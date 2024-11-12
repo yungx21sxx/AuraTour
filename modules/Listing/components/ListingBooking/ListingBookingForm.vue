@@ -10,7 +10,7 @@ import {
 	mdiMinus,
 	mdiPlus,
 	mdiWhatsapp,
-	mdiCalendarEditOutline
+	mdiCalendarEditOutline, mdiCashCheck, mdiInformationVariant
 } from "@mdi/js"
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import { parsePhoneNumber } from 'libphonenumber-js';
@@ -18,6 +18,7 @@ import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 import useBonus from "~/modules/Listing/composables/useBonus";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import TelegramIcon from "~/modules/Listing/icons/TelegramIcon.vue";
+import {BONUS_CACHE_BACK_PERCENT} from "../../constans";
 
 const authUser = useAuthUser()
 const {applyBonus} = useBonus()
@@ -46,15 +47,27 @@ const dates = computed(() => {
 	return {checkIn, checkOut}
 });
 
-
+const isAdmin = computed(() => {
+	return authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
+})
 
 
 </script>
 
 <template>
+	<div class="booking listing-block contacts" v-if="isAdmin && listing.owner">
+		<div class="id">Владелец объекта</div>
+		<div class="name">{{listing.owner.name}}</div>
+		<div class="phone">{{parsePhoneNumber(listing.owner.phone).formatNational()}}</div>
+		<div class="contacts__messengers">
+			<v-btn class="contacts__btn" variant="tonal"  :href="`whatsapp://send?phone=${listing.owner.phone}`" :prepend-icon="mdiWhatsapp" color="#2F9E45">
+				WhatsApp
+			</v-btn>
+		</div>
+	</div>
 	<div class="booking listing-block contacts" v-if="listing.manager">
-		<v-avatar v-if="listing.manager.avatar">
-			<v-img :src="listing.manager.avatar"/>
+		<v-avatar v-if="listing.manager.avatar" size="60">
+			<v-img :src="listing.manager.avatar.urlMin"/>
 		</v-avatar>
 		<v-avatar v-else color="#7059FF" size="60">{{listing.manager.name[0]}}</v-avatar>
 		<div class="name">{{listing.manager.name}}</div>
@@ -157,14 +170,14 @@ const dates = computed(() => {
 				<span class="price">{{listing.calculatedPrices ? listing.calculatedPrices.dailyPrice.toLocaleString() : listing.minPrice.toLocaleString()}} ₽</span>
 			</div>
 			<div v-if="listing.calculatedPrices">
-				<div class="mt-4" v-if="authUser && authUser.bonusPoints > 0">Количество бонусов: <strong>{{authUser.bonusPoints}}</strong></div>
-				<v-switch
-					v-if="authUser && authUser.bonusPoints > 0"
-					v-model="applyBonus"
-					label="Списать бонусы"
-					color="rgb(112, 89, 255)"
-					hide-details
-				/>
+<!--				<div class="mt-4" v-if="authUser && authUser.bonusPoints > 0">Количество бонусов: <strong>{{authUser.bonusPoints}}</strong></div>-->
+<!--				<v-switch-->
+<!--					v-if="authUser && authUser.bonusPoints > 0"-->
+<!--					v-model="applyBonus"-->
+<!--					label="Списать бонусы"-->
+<!--					color="rgb(112, 89, 255)"-->
+<!--					hide-details-->
+<!--				/>-->
 				<div class="price-block">
 					<span class="days">За {{formatDays(listing.calculatedPrices.daysCount)}}</span>
 					<div class="price" style="color: #2a2536;" v-if="authUser && authUser.bonusPoints > 0 && applyBonus">
@@ -194,18 +207,25 @@ const dates = computed(() => {
 		></v-alert>
 		<div v-if="listing.isHotelType && dates.checkIn && dates.checkOut">
 			<BtnSecondary block class="mt-6" @click="openSetDateModal" :prepend-icon="mdiCalendarEditOutline">Изменить даты</BtnSecondary>
-			<div v-if="authUser && authUser.bonusPoints > 0">
-				<div class="mt-4">Количество бонусов: <strong>{{authUser.bonusPoints}}</strong></div>
-				<v-switch
-					v-model="applyBonus"
-					label="Списать бонусы"
-					color="rgb(112, 89, 255)"
-					hide-details
-					block
-				/>
-			</div>
-		
+<!--			<div v-if="authUser && authUser.bonusPoints > 0">-->
+<!--				<div class="mt-4">Количество бонусов: <strong>{{authUser.bonusPoints}}</strong></div>-->
+<!--				<v-switch-->
+<!--					v-model="applyBonus"-->
+<!--					label="Списать бонусы"-->
+<!--					color="rgb(112, 89, 255)"-->
+<!--					hide-details-->
+<!--					block-->
+<!--				/>-->
+<!--			</div>-->
 		</div>
+<!--		<div v-if="!listing.isHotelType && !applyBonus && listing.calculatedPrices?.totalPrice" style="display: flex; justify-content: center; margin-top: 24px;">-->
+<!--			<v-chip-->
+<!--				:prepend-icon="mdiCashCheck"-->
+<!--				:append-icon="mdiInformationVariant"-->
+<!--				variant="outlined"-->
+<!--				v-tooltip:bottom="'Зарегестрируйтесь у нас на сайте и получайте кэшбэк за каждое бронирование!'"-->
+<!--			>Вернем {{(listing.calculatedPrices?.totalPrice * BONUS_CACHE_BACK_PERCENT).toFixed(0)}} ₽ бонусами</v-chip>-->
+<!--		</div>-->
 	</div>
 	
 	<ListingBookingSetDate/>

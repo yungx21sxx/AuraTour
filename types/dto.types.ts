@@ -24,7 +24,7 @@ export interface FiltersDTO {
 export interface GetAvailableListingsDTO {
 	booking: BookingInfoDTO,
 	filters: FiltersDTO | null,
-	sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance'
+	sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'early' | 'last'
 }
 
 
@@ -134,6 +134,8 @@ export interface RoomCreateDTO {
 
 export interface PricePeriodCreateDTO {
 	price: number,
-	startDate: Date,
-	endDate: Date,
+	startDay: number,
+	endDay: number,
+	startMonth: number,
+	endMonth: number
 }

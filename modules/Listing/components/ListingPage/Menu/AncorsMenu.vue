@@ -11,21 +11,30 @@ const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const inFavorite = computed(() => {
 	return favoriteListingIDs.value.includes(listing.value.id)
 })
+
+async function copyToClipboard() {
+	try {
+		await navigator.clipboard.writeText(window.location.href);
+		alert('Ссылка скопирована в буфер обмена');
+	} catch (err) {
+		console.error('Ошибка при копировании: ', err);
+	}
+}
 </script>
 
 <template>
 	<div class="nav">
 		<ListingAncors/>
 		<div class="nav__actions" v-if="!isMobile">
-			<v-btn variant="text" v-if="!inFavorite" :prepend-icon="mdiHeartOutline">Сохранить</v-btn>
-			<v-btn variant="text" v-else :prepend-icon="mdiHeart">Сохранено</v-btn>
+			<v-btn variant="text" v-if="!inFavorite" :prepend-icon="mdiHeartOutline" @click="addToFavorites(listing.id)">Сохранить</v-btn>
+			<v-btn variant="text" v-else :prepend-icon="mdiHeart" @click="removeFromFavorites(listing.id)">Сохранено</v-btn>
 			<v-menu>
 				<template v-slot:activator="{ props }">
 					<v-btn v-bind="props" variant="text" :prepend-icon="mdiShareVariant">Поделиться</v-btn>
 				</template>
 				<v-list>
 					<v-list-item>
-						<v-btn>Скопировать ссылку</v-btn>
+						<v-btn @click="copyToClipboard">Скопировать ссылку</v-btn>
 					</v-list-item>
 				</v-list>
 			</v-menu>

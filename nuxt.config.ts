@@ -49,23 +49,20 @@ export default defineNuxtConfig({
       }
     },
   },
-
-  // yandexMetrika: {
-  //   id: '96929944',
-  //   clickmap:true,
-  //   trackLinks:true,
-  //   accurateTrackBounce:true,
-  //   webvisor:true,
-  //   consoleLog: false,
-  //   defer: true,
-  // },
+  yandexMetrika: {
+    id: '96929944',
+    clickmap:true,
+    trackLinks:true,
+    accurateTrackBounce:true,
+    webvisor:true,
+    consoleLog: false,
+    defer: true,
+  },
   site: {
     url: 'https://aura-tour-abkhazia.ru/',
   },
-
   routeRules: {
     '/api/**': {cors: true},
-    '/lk/**': {ssr: false},
     '/': {prerender: true},
     // '/search/city/gagra': {prerender: true},
   },
@@ -78,6 +75,9 @@ export default defineNuxtConfig({
       },
       labComponents: true,
       directives: true,
+      locale: {
+        locale: 'ru',
+      },
     }
   },
 

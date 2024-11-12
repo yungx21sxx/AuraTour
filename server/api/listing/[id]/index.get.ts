@@ -24,6 +24,13 @@ export default defineEventHandler(async (event) => {
 					}
 				}
 			},
+			videos: {
+				select: {
+					title: true,
+					formatedDuration: true,
+					url: true
+				}
+			},
 			type: {
 				select: {
 					name: true,
@@ -36,7 +43,8 @@ export default defineEventHandler(async (event) => {
 					surname: true,
 					phone: true,
 					email: true,
-					telegram: true
+					telegram: true,
+					avatar: true,
 				}
 			},
 			owner: {
@@ -61,22 +69,10 @@ export default defineEventHandler(async (event) => {
 					width: true
 				}
 			},
-			pricePeriods: {
-				select: {
-					price: true,
-					startDate: true,
-					endDate: true,
-				}
-			},
+			pricePeriods: true,
 			rooms: {
 				include: {
-					pricePeriods: {
-						select: {
-							price: true,
-							startDate: true,
-							endDate: true,
-						}
-					},
+					pricePeriods: true,
 					amenities: {
 						select: {
 							name: true
@@ -114,7 +110,6 @@ export default defineEventHandler(async (event) => {
 	});
 	//@ts-ignore
 	const {amenities, food, rooms, photos, reviews, ...listingData} = listing;
-	console.log(reviews)
 	return {
 		...listingData,
 		food: food.map(i => i.food.name),

@@ -31,11 +31,7 @@ export default defineEventHandler(async event => {
 				id : listing.typeId
 			}
 		},
-		owner: {
-			connect: {
-				id: createByUser ? user.id : listing.ownerId
-			}
-		},
+		
 		coords: {
 			create: {
 				// @ts-ignore
@@ -53,10 +49,30 @@ export default defineEventHandler(async event => {
 		minPrice: listing.minPrice
 	}
 
+	if (listing.videos.length > 0) {
+		query.videos = {
+			connect: listing.videos.map(video => ({id: video.videoId}))
+		}
+	}
+
 	if (!createByUser) {
 		query.manager = {
 			connect: {
 				id: listing.managerId,
+			}
+		}
+		if (listing.ownerId) {
+			query.owner = {
+				connect: {
+					id: listing.ownerId
+				}
+			}
+		}
+	}
+	if (createByUser && user.id) {
+		query.owner = {
+			connect: {
+				id: user.id
 			}
 		}
 	}
@@ -114,7 +130,11 @@ export default defineEventHandler(async event => {
 
 	if (listing.typeId === 1) {
 		//@ts-ignore
-		query.flatProperties = listing.flatProperties as FlatProperties
+		query.flatProperties = {
+			create: {
+				...listing.flatProperties
+			}
+		}
 	}
 
 	try {

@@ -35,22 +35,10 @@ export default defineEventHandler(async (event) => {
                     width: true
                 }
             },
-            pricePeriods: {
-                select: {
-                    price: true,
-                    startDate: true,
-                    endDate: true,
-                }
-            },
+            pricePeriods: true,
             rooms: {
                 include: {
-                    pricePeriods: {
-                        select: {
-                            price: true,
-                            startDate: true,
-                            endDate: true,
-                        }
-                    },
+                    pricePeriods: true,
                     amenities: {
                         select: {
                             name: true
@@ -83,6 +71,7 @@ export default defineEventHandler(async (event) => {
                     }
                 }
             },
+            videos: true
         }
     })
     //@ts-ignore
@@ -94,6 +83,12 @@ export default defineEventHandler(async (event) => {
         amenities: amenities.map(i => i.amenity.id),
         //@ts-ignore
         foodOptions: food.map(i => i.food.id),
+        videos: listingData.videos.map(video => ({
+            title: video.title,
+            videoId: video.id,
+            formatedDuration: video.formatedDuration,
+            url: video.url
+        })),
         rooms: rooms.map((room: Room) => {
             //@ts-ignore
             const {amenities, photos, ...roomData} = room

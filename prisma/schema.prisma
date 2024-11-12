@@ -117,6 +117,17 @@ model Listing {
   pricePeriods   PricePeriod[]
   reviews        Review[]
   rooms          Room[]
+  videos         Video[]
+}
+
+model Video {
+  id               Int      @id @default(autoincrement())
+  url              String
+  title            String
+  duration         Int
+  formatedDuration String
+  listing          Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId        Int?
 }
 
 model FlatProperties {
@@ -124,7 +135,7 @@ model FlatProperties {
   maxFloor Int
   elevator Boolean
   flatId   Int     @unique
-  flat     Listing @relation(fields: [flatId], references: [id])
+  flat     Listing @relation(fields: [flatId], references: [id], onDelete: Cascade)
 }
 
 model ListingStatistic {
@@ -156,6 +167,7 @@ model Photo {
   id        Int      @id @default(autoincrement())
   urlMin    String
   urlFull   String
+  rotation  Int      @default(0)
   listingId Int?
   roomId    Int?
   position  Int?     @default(2)
@@ -187,14 +199,16 @@ model RoomAmenity {
 }
 
 model PricePeriod {
-  id        Int      @id @default(autoincrement())
-  price     Int
-  startDate DateTime
-  endDate   DateTime
-  listingId Int?
-  roomId    Int?
-  room      Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  listing   Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  id         Int      @id @default(autoincrement())
+  price      Int
+  startDay   Int
+  startMonth Int
+  endDay     Int
+  endMonth   Int
+  listingId  Int?
+  roomId     Int?
+  room       Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
 model Booking {

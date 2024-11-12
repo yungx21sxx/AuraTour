@@ -29,14 +29,11 @@
 							<h3>Выберите даты</h3>
 						</div>
 						<div class="header__dates dates" v-if="!range.start && !range.end">
-							<h2 class="header__date">
-								Заезд
-							</h2>
-							<p>Введите даты поездки чтобы увидеть цены</p>
+						
 						</div>
 						<div class="header__dates" v-else>
 							<h2 class="header__date">
-								{{beautifyDate(range.start || new Date)}} - {{beautifyDate(range.end || new Date)}}
+								{{beautifyDate(range.start || new Date())}} - {{beautifyDate(range.end || new Date())}}
 							</h2>
 						</div>
 					
@@ -45,9 +42,8 @@
 					<div class="modal__date">
 						<DatePicker
 							v-model.range="range"
-							:min-date="new Date()"
 							expanded
-							:rows="isMobileOrTablet ? 12 : 1"
+							:rows="isMobileOrTablet ? 1 : 1"
 							:columns="isMobileOrTablet ? 1 : 2"
 						/>
 					</div>

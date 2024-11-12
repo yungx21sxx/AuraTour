@@ -24,6 +24,7 @@
 	import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 	import useGallery from "~/modules/Listing/composables/useGallery";
 	import useStatistics from "~/modules/Common/useStatistics";
+	import ListingVideoPlayer from "~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue";
 	const {isMobileOrTablet} = useDevice();
 	
 	const authUser = useAuthUser();
@@ -48,13 +49,15 @@
 	const dates = computed(() => {
 		const {checkIn, checkOut} = dateModal.value;
 		return {checkIn, checkOut};
-	})
+	});
+	
+	
 	
 	watch(dates, async ({checkIn, checkOut}) => {
 		updateListingPrices(checkIn, checkOut);
 	})
 	
-	const isAdmin = computed(() => {
+	const access = computed(() => {
 		const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
 		let isListingOwner: boolean = false;
 		
@@ -62,23 +65,22 @@
 			isListingOwner = authUser.value && authUser.value.id === listing.value.owner.id;
 		}
 		
-		return fullAccess || isListingOwner
+		return {fullAccess, isListingOwner}
 	})
 	
 	const ListingAdminPanel = computed(() => {
-		if (isAdmin) {
+		if (access.value.isListingOwner || access.value.fullAccess) {
 			return defineAsyncComponent(() => import('@/modules/Admin/Listing/components/ListingAdminPanel.vue'))
 		}
 		return null;
 	})
 	
 	onMounted(() => {
-		if (!isAdmin) {
+		if (!access.value.isListingOwner && !access.value.fullAccess) {
 			const {incrementStatistic} = useStatistics()
 			incrementStatistic('views', listing.value.id)
 		}
 	})
-	
 
 </script>
 
@@ -89,7 +91,7 @@
 			<MenuMain/>
 		</div>
 		<div class="wrapper">
-			<ListingAdminPanel v-if="isAdmin"/>
+			<ListingAdminPanel/>
 			<ListingHeader/>
 			<GalleryDesktopPreviews v-if="!isMobileOrTablet && listing.photos.length > 3"/>
 		</div>
@@ -100,6 +102,9 @@
 				<div v-if="isMobileOrTablet" style="text-align: center; margin-bottom: 24px;">
 					<BtnPrimary  width="300px" :prepend-icon="mdiImage" @click="galleyThumbsModalIsOpen = true">Показать все фото</BtnPrimary>
 				</div>
+				<client-only>
+					<ListingVideoPlayer v-if="listing.videos.length > 0"/>
+				</client-only>
 				<ListingBookingForm target="sidebar" v-if="isMobileOrTablet"/>
 				<ListingRooms id="rooms" />
 				<ListingDescription id="about"/>

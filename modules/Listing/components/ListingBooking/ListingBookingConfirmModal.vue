@@ -53,6 +53,8 @@ const chosenRoom = computed<IRoomResponse | null>(() => {
 	return room;
 })
 
+console.log(chosenRoom.value)
+
 interface IPrices {
 	daysCount: number
 	totalPrice: number,
@@ -120,13 +122,17 @@ async function submit() {
 		console.error('Form ref is not defined');
 		return;
 	}
-	if (!prices) return;
+	
+	
 	pending.value = true;
 	serverErrors.value = [];
 	
-	const applyBonusToBooking = authUser.value && applyBonus.value && authUser.value.bonusPoints > 0
+	const applyBonusToBooking: boolean = !!(authUser.value && applyBonus.value && authUser.value.bonusPoints > 0);
+	if (!prices.value) return;
 	
 	const dto: BookingCreateDTO = {
+		childrens: 0,
+		status: 'PENDING',
 		...listingBookingInfo.value,
 		...bookingFormData.value,
 		totalPrice: prices.value?.totalPrice,
@@ -137,25 +143,20 @@ async function submit() {
 		userId: authUser.value?.id || null,
 		bonusApplied: applyBonusToBooking,
 		bonusAppliedCount: applyBonusToBooking ? authUser.value?.bonusPoints : 0,
-		totalPriceWithBonus: prices.value?.totalPriceWithBonus || 0,
-		prepayWithBonus: prices.value?.prepayWithBonus || 0
+		totalPriceWithBonus: applyBonusToBooking ? prices.value?.totalPriceWithBonus : 0,
+		prepayWithBonus: applyBonusToBooking ? prices.value?.prepayWithBonus : 0
 	}
 	try {
-		// await Promise.all([
-		// 	// sendBookingInfo(
-		// 	// 	dto,
-		// 	// 	`https://aura-tour-abkhazia.ru/listing/${listing.value.id}`,
-		// 	// 	chosenRoom.value?.name || null
-		// 	// ),
-		// 	$fetch('/api/bookings/create', {
-		// 		method: 'POST',
-		// 		body: dto
-		// 	})
-		// ])
 		const {success, uuid} = await $fetch('/api/bookings/create', {
 			method: 'POST',
 			body: dto
 		})
+		await sendBookingInfo(
+				dto,
+				`https://aura-tour-abkhazia.ru/listing/${listing.value.id}`,
+				chosenRoom.value?.name || null,
+			listing.value.manager.name
+		);
 		if (!authUser.value) {
 			localStorage.setItem('bookingUUID', uuid);
 		}
@@ -173,7 +174,7 @@ async function submit() {
 		if (error && error.data) {
 			serverErrors.value = [error.data.message];
 		} else {
-			serverErrors.value = ['Произошла ошибка при регистрации'];
+			console.log(error)
 		}
 	} finally {
 		pending.value = false;
@@ -265,7 +266,7 @@ const goBack = () => {
 							</v-menu>
 						</div>
 						<div class="room mb-4" v-if="chosenRoom">
-							<img :src="chosenRoom.photos[0].urlMin" v-if="chosenRoom.photos" class="room__img"/>
+							<img :src="chosenRoom.photos[0].urlMin" v-if="chosenRoom.photos.length > 0" class="room__img"/>
 							<div class="room__info">
 								<div class="room__name">{{chosenRoom.name}}</div>
 								<div class="room__places">{{getWordWithProperEnding(chosenRoom.places, 'место')}}</div>
@@ -278,16 +279,16 @@ const goBack = () => {
 						</div>
 						<div class="prices" v-if="prices">
 							<div class="total">Итоговая сумма:</div>
-							<div v-if="authUser && authUser.bonusPoints > 0">
-								<v-switch
-									v-model="applyBonus"
-									label="Списать бонусы"
-									color="rgb(112, 89, 255)"
-									hide-details
-									block
-								/>
-							</div>
-							<div class="price-block">
+<!--							<div v-if="authUser && authUser.bonusPoints > 0">-->
+<!--								<v-switch-->
+<!--									v-model="applyBonus"-->
+<!--									label="Списать бонусы"-->
+<!--									color="rgb(112, 89, 255)"-->
+<!--									hide-details-->
+<!--									block-->
+<!--								/>-->
+<!--							</div>-->
+							<div class="price-block mt-4">
 								<span class="days">За {{formatDays(prices.daysCount)}}</span>
 								<div class="price" style="color: #2a2536;" v-if="authUser && authUser.bonusPoints > 0 && applyBonus">
 									<span>{{(prices.totalPriceWithBonus).toLocaleString()}} ₽</span>
@@ -343,6 +344,7 @@ const goBack = () => {
 									</li>
 								</ul>
 							</div>
+							<p class="policy text-gray text-center mt-6">Отправляя заявку на бронирование, вы соглашаетесь c <NuxtLink to="/obrabotka_personalnyh_dannyh">обработкой персональных данных</NuxtLink> и <NuxtLink to="/polzovatelskoe_soglashenie">условиями пользовательских соглашений</NuxtLink></p>
 						</v-form>
 					</div>
 				</v-window-item>

@@ -19,6 +19,10 @@ a {
 }
 
 
+.ProseMirror {
+	min-height: 300px;
+}
+
 .v-application {
 	background: $bg !important;
 	color: $text-main !important;
@@ -128,5 +132,10 @@ a {
 
 .v-timeline-item__opposite {
 	display: none;
+}
+
+
+.v-input__details {
+	padding-bottom: 6px;
 }
 

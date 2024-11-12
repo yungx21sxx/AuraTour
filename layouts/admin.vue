@@ -8,7 +8,7 @@
 				
 				<v-toolbar-title>Админка</v-toolbar-title>
 				<v-spacer></v-spacer>
-				<v-btn :prepend-icon="mdiMagnify" @click="userSearchDialog = true" >Пользователи</v-btn>
+				<v-btn :prepend-icon="mdiMagnify" @click="userSearchDialogIsOpen = true" >Пользователи</v-btn>
 			</v-app-bar>
 			
 			<v-navigation-drawer
@@ -34,6 +34,7 @@
 					<v-list-item title="Статистика" value="shared" href="/admin/statistics"></v-list-item>
 					<v-list-item title="Объекты на модерации" value="starred" href="/admin/moderation"></v-list-item>
 					<v-list-item title="Создать объект" value="starred" href="/admin/create-listing"></v-list-item>
+					<v-list-item title="Найти объект" value="starred" href="/admin/listing-search"></v-list-item>
 				</v-list>
 				<BtnSecondary block href="/">Назад на главную</BtnSecondary>
 			</v-navigation-drawer>
@@ -45,7 +46,7 @@
 			</v-main>
 		</v-layout>
 		
-		<UserSearchDialog v-model:is-open="userSearchDialog" @onUserSelect="onUserSelect"/>
+		<UserSearchDialog v-model:is-open="userSearchDialogIsOpen" @onUserSelect="onUserSelect"/>
 	</v-app>
  
 	
@@ -70,7 +71,7 @@
 		navigateTo('/')
 	}
 	
-	const userSearchDialog = ref(false);
+	const userSearchDialogIsOpen = ref(false);
 	
 	const onUserSelect = async (user: ListingBookingUserResponse) => {
 		await navigateTo({

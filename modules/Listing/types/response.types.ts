@@ -95,8 +95,11 @@ export interface IListingOwner {
 
 export interface IListingPricePeriod {
     price: number,
-    startDate: Date,
-    endDate: Date,
+    startDay: number,
+    endDay: number,
+
+    startMonth: number,
+    endMonth: number
 }
 export interface IReviewResponse {
     id: number;
@@ -130,12 +133,19 @@ export interface IRoomResponse {
     } | null;
 }
 
+export interface IVideoResponse {
+    title: string;
+    formatedDuration: string;
+    url: string;
+}
+
 export interface IListingResponse {
     id: number,
     isHotelType: boolean,
     note: string | null,
     title: string,
     description: string,
+    validated: boolean,
 
     photos: IPhoto[],
 
@@ -179,6 +189,8 @@ export interface IListingResponse {
     } | null;
 
     rooms: IRoomResponse[] | [];
+
+    videos: IVideoResponse[];
 
     reviewCount: number,
     averageRating: number,

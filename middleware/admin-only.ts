@@ -2,11 +2,10 @@ import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 
 export default defineNuxtRouteMiddleware(async () => {
     const user = useAuthUser();
-    const roles = ['ADMIN' | 'MANAGER'];
+    const roles: string[] = ['ADMIN', 'MANAGER'];
 
-    if (!user.value &&
-        !roles.includes(user.value.role)
-    ) {
+    const role = user.value?.role;
+    if (!role || !roles.includes(role)) {
         return navigateTo({ name: "index" });
     }
 });

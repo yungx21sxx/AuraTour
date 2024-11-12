@@ -49,23 +49,23 @@ export default defineEventHandler(async (event) => {
     }
 
     // Если пользователь пытается обновить профиль, но у него есть незавершённое изменение email
-    if (isEditingOwnAccount && !isAdminOrManager) {
-        const pendingEmailChange = await prisma.emailVerificationCode.findFirst({
-            where: {
-                userId: userId,
-                expiresAt: {
-                    gt: new Date(),
-                },
-            },
-        });
-
-        if (pendingEmailChange) {
-            throw createError({
-                statusCode: 403,
-                statusMessage: 'You must confirm your new email before updating your profile',
-            });
-        }
-    }
+    // if (isEditingOwnAccount && !isAdminOrManager) {
+    //     const pendingEmailChange = await prisma.emailVerificationCode.findFirst({
+    //         where: {
+    //             userId: userId,
+    //             expiresAt: {
+    //                 gt: new Date(),
+    //             },
+    //         },
+    //     });
+    //
+    //     if (pendingEmailChange) {
+    //         throw createError({
+    //             statusCode: 403,
+    //             statusMessage: 'You must confirm your new email before updating your profile',
+    //         });
+    //     }
+    // }
 
     // Читаем тело запроса и валидируем его
     const body = await readBody(event);
@@ -83,7 +83,7 @@ export default defineEventHandler(async (event) => {
     const data = parsedData.data;
 
     // Обработка изменения роли
-    if (data.role && data.role !== user.role) {
+    if (data.role && data.role !== user.role && !isAdminOrManager) {
         if (isEditingOwnAccount) {
             // Пользователи могут менять роль только между TOURIST и LANDLORD
             const validRoleChanges: Record<string, string> = {

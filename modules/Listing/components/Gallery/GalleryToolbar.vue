@@ -9,6 +9,15 @@ const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const inFavorite = computed(() => {
 	return favoriteListingIDs.value.includes(listing.value.id)
 })
+
+async function copyToClipboard() {
+	try {
+		await navigator.clipboard.writeText(window.location.href);
+		alert('Ссылка скопирована в буфер обмена');
+	} catch (err) {
+		console.error('Ошибка при копировании: ', err);
+	}
+}
 </script>
 
 <template>
@@ -17,18 +26,18 @@ const inFavorite = computed(() => {
 			<v-btn :prepend-icon="mdiChevronLeft" @click="emits('onClose')">Назад</v-btn>
 		</template>
 		<template #append>
-			<v-btn v-if="isMobile && !inFavorite" :icon="mdiHeartOutline"/>
-			<v-btn v-if="isMobile && inFavorite" :icon="mdiHeart"/>
+			<v-btn v-if="isMobile && !inFavorite" :icon="mdiHeartOutline" @click="addToFavorites(listing.id)"/>
+			<v-btn v-if="isMobile && inFavorite" :icon="mdiHeart" @click="removeFromFavorites(listing.id)"/>
 			<v-btn variant="text" v-if="!isMobile && !inFavorite" :prepend-icon="mdiHeartOutline">Сохранить</v-btn>
 			<v-btn variant="text" v-if="!isMobile && inFavorite" :prepend-icon="mdiHeart">Сохранено</v-btn>
 			<v-menu>
 				<template v-slot:activator="{ props }">
-					<v-btn v-if="isMobile" :icon="mdiShareVariant"/>
+					<v-btn v-if="isMobile" v-bind="props" :icon="mdiShareVariant"/>
 					<v-btn v-else v-bind="props" variant="text" :prepend-icon="mdiShareVariant">Поделиться</v-btn>
 				</template>
 				<v-list>
 					<v-list-item>
-						<v-btn>Скопировать ссылку</v-btn>
+						<v-btn @click="copyToClipboard">Скопировать ссылку</v-btn>
 					</v-list-item>
 				</v-list>
 			</v-menu>
