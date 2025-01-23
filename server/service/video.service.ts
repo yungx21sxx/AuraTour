@@ -66,33 +66,49 @@ class VideoService {
         return forms[2];
     }
 
-    async writeVideo(file: MultiPartData, title: string) {
-        const {filePathCompressed, fileUrl, filePathOriginal, uploadDir} = this.createFileURL(file.filename);
+    async writeVideo(file: File, title: string, listingId: number) {
+        const { filePathCompressed, fileUrl, filePathOriginal, uploadDir } = this.createFileURL(file.name);
 
         if (!fs.existsSync(uploadDir)) {
             fs.mkdirSync(uploadDir, '0777');
         }
 
         try {
-            await writeFile(filePathOriginal, file.data);
+            console.time("01: Write original video file");
+
+            const videoBuffer = await file.arrayBuffer();
+            await writeFile(filePathOriginal, Buffer.from(videoBuffer));
+
+            console.timeEnd("01: Write original video file");
+
+            console.time("02: Get video duration");
 
             const videoDuration = await this.getVideoDuration(filePathOriginal);
-            const formatedDuration = this.formatTime(Math.round(videoDuration))
+            const formatedDuration = this.formatTime(Math.round(videoDuration));
+
+            console.timeEnd("02: Get video duration");
 
             const videoCodec = "libx264";
             const audioCodec = "aac";
-            const videoBitrate = "2000k";
+            const videoBitrate = "4000k";
+
+            console.time("03: Compress video with ffmpeg");
+
             await new Promise((resolve, reject) => {
                 ffmpeg()
                     .input(filePathOriginal)
                     .videoFilters(
-                        "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2"
+                        "scale=1280:720:force_original_aspect_ratio=decrease"
                     )
                     .videoCodec(videoCodec)
                     .audioCodec(audioCodec)
                     .outputOptions([
+                        "-preset", "ultrafast",
                         "-b:v", videoBitrate,
+                        "-c:a", "copy",
+                        "-crf", "28",
                         "-movflags", "faststart",
+                        "-threads", "2",
                         "-pix_fmt", "yuv420p",
                     ])
                     .format("mp4")
@@ -102,26 +118,39 @@ class VideoService {
                     .run();
             });
 
-            await unlink(filePathOriginal);
+            console.timeEnd("03: Compress video with ffmpeg");
+
+            console.time("04: Delete original file");
+
+            unlink(filePathOriginal);
+
+            console.timeEnd("04: Delete original file");
+
+            console.time("05: Save video metadata to database");
 
             const createdVideo = await prisma.video.create({
                 data: {
+                    listingId,
                     title,
                     url: fileUrl,
                     duration: Math.round(videoDuration),
-                    formatedDuration
+                    formatedDuration: formatedDuration
                 }
-            })
+            });
+
+            console.timeEnd("05: Save video metadata to database");
+
+            console.log(createdVideo);
 
             return {
                 title,
                 url: fileUrl,
-                formatedDuration,
+                formatedDuration: createdVideo.formatedDuration,
                 videoId: createdVideo.id
-            }
+            };
         } catch (e: any) {
-            console.log(e)
-            throw new Error(e)
+            console.log(e);
+            throw new Error(e);
         }
     }
 }
