@@ -18,8 +18,8 @@
 			<div class="chip" v-if="listing.places">
 				<BedIcon/>
 				<span>
-						{{getWordWithProperEnding( listing.places, 'место')}}
-					</span>
+					{{getWordWithProperEnding( listing.places, 'место')}}
+				</span>
 			</div>
 			<div class="chip" v-if="listing.area">
 				<FitIcon/>
@@ -51,18 +51,34 @@
 			<h3 class="info__subtitle">Какие удобства вас ждут</h3>
 			<div class="info__chips listing-chips">
 				<div
-					class="chip"
-					v-for="amenity of listing.amenities"
-				>{{amenity}}</div>
+					v-for="(amenity, index) of listing.amenities"
+				>{{index !== listing.amenities.length - 1 ? amenity + ', ' : amenity}}</div>
+			</div>
+		</div>
+		<div class="info__amenities mt-4" v-if="listing.infrastructure.length > 0">
+			<h3 class="info__subtitle">Инфраструктура</h3>
+			<div class="info__chips listing-chips">
+				<div
+					v-for="(infrastructure, index) of listing.infrastructure"
+				>{{index !== listing.infrastructure.length - 1 ? infrastructure + ', ' : infrastructure}}</div>
 			</div>
 		</div>
 		<div class="info__food mt-4">
 			<h3 class="info__subtitle">Питание</h3>
 			<div class="info__chips listing-chips">
 				<div
-					class="chip"
-					v-for="food of listing.food"
-				>{{food}}</div>
+					v-for="(food, index) of listing.food"
+				>{{index !== listing.food.length - 1 ? food + ', ' : food}}</div>
+			</div>
+			<div class="info__text" v-if="listing.foodDescription">
+				<v-alert
+					type="info"
+					variant="tonal"
+				>
+					<template #text>
+						<p style="white-space: pre-wrap;">{{listing.foodDescription}}</p>
+					</template>
+				</v-alert>
 			</div>
 		</div>
 	
@@ -90,5 +106,6 @@
 	background: #F1F3F9;
 	padding: 3px 12px;
 }
+
 
 </style>
