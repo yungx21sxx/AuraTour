@@ -7,8 +7,9 @@
 dist
 uploads
 videos
+server/routes
 
-
+upload-info.md
 # Node dependencies
 node_modules
 
@@ -21,9 +22,4 @@ logs
 .fleet
 .idea
 
-# Local env files
-.env
-.env.*
-!.env.example
-!/server/routes/uploads/\[photo\].get.ts
-!/server/routes/uploads/
+nodjs.conf

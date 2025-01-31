@@ -1,10 +1,15 @@
 <script setup lang="ts">
 
-	import { VideoPlayer } from '@videojs-player/vue';
 	import 'video.js/dist/video-js.css';
 	import useListing from "~/modules/Listing/composables/useListing";
+	import {VideoPlayer} from "@videojs-player/vue";
 	
 	const {listing} = useListing();
+	const loaded = ref(false);
+	
+	onMounted(() => {
+		loaded.value = true;
+	});
 
 
 </script>

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import {mdiEmailOutline, mdiInstagram, mdiMail, mdiMailbox, mdiMapMarkerOutline, mdiPhoneOutline} from "@mdi/js";
+import {
+	mdiEmailOutline,
+	mdiInstagram,
+	mdiMail,
+	mdiMailbox,
+	mdiMapMarkerOutline,
+	mdiPhoneOutline,
+	mdiWrenchCogOutline
+} from "@mdi/js";
 import MainLogo from "~/modules/Menu/icons/MainLogo.vue";
 import InstIcon from "~/modules/Pages/MainPage/Icons/InstIcon.vue";
 import TelegaIcon from "~/modules/Pages/MainPage/Icons/TelegaIcon.vue";
@@ -25,22 +33,33 @@ const gotToLK = async () => {
 	<div class="footer footer_desktop">
 		<div class="wrapper footer__body">
 			<div class="footer__left">
-				<NuxtLink to="/" class="footer__logo">
+				<NuxtLink to="/" class="footer__logo" aria-label="Главная страница">
 					<MainLogo variant="light"/>
 				</NuxtLink>
 				<div class="share mt-12">
 					<h3 class="share__title">Новости и лучшие предложения</h3>
 					<div class="share__links">
-						<NuxtLink target="_blank" to="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0" class="share__link">
+						<NuxtLink target="_blank" external to="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0" class="share__link">
 							<InstIcon/>
 							<span>Instagram</span>
 						</NuxtLink>
 						<div class="divider"></div>
-						<NuxtLink target="_blank" to="https://t.me/laura_tour" class="share__link">
+						<NuxtLink target="_blank" external to="https://t.me/laura_tour" class="share__link">
 							<TelegaIcon/>
 							<span>Telegram</span>
 						</NuxtLink>
 					</div>
+					<v-chip
+						href="https://wa.me/79288514084"
+						external
+						color="orange"
+						variant="tonal"
+						class="mt-1 mb-4"
+						:prepend-icon="mdiWrenchCogOutline"
+						rel="nofollow"
+					>
+						Создание сайта
+					</v-chip>
 				</div>
 				
 			</div>
@@ -49,29 +68,29 @@ const gotToLK = async () => {
 				<div class="footer__links">
 					<NuxtLink to="/" class="footer__link">Главная</NuxtLink>
 					<NuxtLink to="/search" class="footer__link">Поиск</NuxtLink>
-					<NuxtLink to="/favorites" class="footer__link">Избранное</NuxtLink>
+					<NuxtLink rel="nofollow" to="/favorites" class="footer__link">Избранное</NuxtLink>
 					<NuxtLink to="/help" class="footer__link">Помощь</NuxtLink>
 					<NuxtLink to="/contacts" class="footer__link">Контакты и реквизиты</NuxtLink>
-					<NuxtLink @click="gotToLK" class="footer__link">Личный кабинет</NuxtLink>
+					<p @click="gotToLK" class="footer__link">Личный кабинет</p>
 				</div>
 				
 			</div>
 			<div class="footer__contacts">
-				<NuxtLink class="contact" to="tel:/+79409976702">
+				<NuxtLink class="contact" external to="tel:/+79409976702">
 					<v-icon class="contact__icon" color="#7059FF" :icon="mdiPhoneOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Служба поддержки</div>
 						<div class="contact__text">+7 (940) 997-67-02</div>
 					</div>
 				</NuxtLink>
-				<NuxtLink class="contact">
+				<div class="contact">
 					<v-icon class="contact__icon" color="#7059FF" :icon="mdiMapMarkerOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Адрес</div>
 						<div class="contact__text">г. Гудаута, Очамчирская 90</div>
 					</div>
-				</NuxtLink>
-				<NuxtLink class="contact" to="mailto:lana.2015lana@mail.ru">
+				</div>
+				<NuxtLink class="contact" external to="mailto:lana.2015lana@mail.ru">
 					<v-icon class="contact__icon" color="#7059FF" :icon="mdiEmailOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Почта</div>
@@ -86,11 +105,11 @@ const gotToLK = async () => {
 			<v-divider class="mt-4"/>
 			<div class="rules mt-4 d-flex">
 				<p class="footer__copyright">
-					2024 © Аура Тур
+					© 2022-2025 Аура Тур
 				</p>
 				<div class="links ml-auto">
-					<NuxtLink to="/obrabotka_personalnyh_dannyh" class="footer__link">Обработка персональных данных</NuxtLink>
-					<NuxtLink to="/polzovatelskoe_soglashenie" class="footer__link">Пользовательское соглашение</NuxtLink>
+					<NuxtLink to="/obrabotka-personalnyh-dannyh" class="footer__link">Обработка персональных данных</NuxtLink>
+					<NuxtLink to="/polzovatelskoe-soglashenie" class="footer__link">Пользовательское соглашение</NuxtLink>
 				</div>
 			</div>
 		</div>
@@ -98,22 +117,33 @@ const gotToLK = async () => {
 	<div class="footer footer_mobile">
 		<div class="wrapper footer__body">
 			
-			<NuxtLink to="/" class="footer__logo">
+			<NuxtLink to="/" class="footer__logo" aria-label="Главная страница">
 				<NuxtIcon name="nav/text-logo-blue" class="footer__logo-text" filled/>
 			</NuxtLink>
 			<div class="share mt-4">
 				<h3 class="share__title">Новости и лучшие предложения</h3>
 				<div class="share__links">
-					<NuxtLink target="_blank" to="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0" class="share__link">
+					<NuxtLink target="_blank" external to="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0" class="share__link">
 						<InstIcon/>
 						<span>Instagram</span>
 					</NuxtLink>
 					<div class="divider"></div>
-					<NuxtLink target="_blank" to="https://t.me/laura_tour" class="share__link">
+					<NuxtLink target="_blank" external to="https://t.me/laura_tour" class="share__link">
 						<TelegaIcon/>
 						<span>Telegram</span>
 					</NuxtLink>
 				</div>
+				<v-chip
+					href="https://wa.me/79288514084"
+					external
+					color="orange"
+					variant="tonal"
+					class="mt-1 mb-4"
+					:prepend-icon="mdiWrenchCogOutline"
+					rel="nofollow"
+				>
+					Создание сайта
+				</v-chip>
 			</div>
 			
 			<div class="footer__contacts">
@@ -124,13 +154,13 @@ const gotToLK = async () => {
 						<div class="contact__text">+7 (940) 997-67-02</div>
 					</div>
 				</NuxtLink>
-				<NuxtLink class="contact">
+				<div class="contact">
 					<v-icon class="contact__icon" color="#7059FF" :icon="mdiMapMarkerOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Адрес</div>
 						<div class="contact__text">г. Гудаута, Очамчирская 90</div>
 					</div>
-				</NuxtLink>
+				</div>
 				<NuxtLink class="contact" to="mailto:lana.2015lana@mail.ru">
 					<v-icon class="contact__icon" color="#7059FF" :icon="mdiEmailOutline"></v-icon>
 					<div class="contact__body">
@@ -145,10 +175,10 @@ const gotToLK = async () => {
 				<div class="footer__links">
 					<NuxtLink to="/" class="footer__link">Главная</NuxtLink>
 					<NuxtLink to="/search" class="footer__link">Поиск</NuxtLink>
-					<NuxtLink to="/favorites" class="footer__link">Избранное</NuxtLink>
+					<NuxtLink to="/favorites" rel="nofollow" class="footer__link">Избранное</NuxtLink>
 					<NuxtLink to="/help" class="footer__link">Помощь</NuxtLink>
 					<NuxtLink to="/contacts" class="footer__link">Контакты и реквизиты</NuxtLink>
-					<NuxtLink  @click="gotToLK" class="footer__link">Личный кабинет</NuxtLink>
+					<p  @click="gotToLK" class="footer__link">Личный кабинет</p>
 				</div>
 			
 			</div>
@@ -156,11 +186,11 @@ const gotToLK = async () => {
 			<v-divider class="mt-4"/>
 			<div class="rules mt-4">
 				<p class="footer__copyright">
-					2024 © Аура Тур
+					© 2022-2025 Аура Тур
 				</p>
 				<div class="links mt-4">
-					<NuxtLink to="/obrabotka_personalnyh_dannyh" class="footer__link d-block">Обработка персональных данных</NuxtLink>
-					<NuxtLink to="/polzovatelskoe_soglashenie" class="footer__link d-block">Пользовательское соглашение</NuxtLink>
+					<NuxtLink to="/obrabotka-personalnyh-dannyh" class="footer__link d-block">Обработка персональных данных</NuxtLink>
+					<NuxtLink to="/polzovatelskoe-soglashenie" class="footer__link d-block">Пользовательское соглашение</NuxtLink>
 				</div>
 			</div>
 			
@@ -196,7 +226,7 @@ const gotToLK = async () => {
 		display: flex;
 		align-items: center;
 		gap: 16px;
-		margin-bottom: 32px;
+		margin-bottom: 24px;
 	}
 
 	.footer_desktop {

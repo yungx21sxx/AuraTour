@@ -4,9 +4,14 @@ import FilterForm from "~/modules/Search/components/filters/FilterForm.vue";
 import useFilters from "~/modules/Search/composables/useFilters";
 import useCatalog from "~/modules/Search/composables/useCatalog";
 import {mdiClose} from "@mdi/js";
-const {filtersModalIsOpen} = useFilters();
-const {listingsList} = useCatalog()
+import {numberToVariantsString} from "../../../../utils/utils";
+const {filtersModalIsOpen, resetFilters, performNavigation} = useFilters();
+const {isFiltering, listingsList} = useCatalog()
 const {isMobile} = useDevice();
+
+const onFiltersSave = async () => {
+	filtersModalIsOpen.value = false;
+}
 </script>
 
 <template>
@@ -26,7 +31,7 @@ const {isMobile} = useDevice();
 					<v-btn
 						text="Сбросить"
 						variant="text"
-						@click="filtersModalIsOpen = false"
+						@click="resetFilters"
 					></v-btn>
 				</v-toolbar-items>
 			</v-toolbar>
@@ -34,10 +39,15 @@ const {isMobile} = useDevice();
 				<FilterForm class="mb-12"/>
 			</v-card-item>
 			<div class="fixed-btn">
-				<v-btn width="100%"  color="#7059FF" @click="filtersModalIsOpen = false">Показать {{listingsList.count}} вариантов</v-btn>
+				<v-btn
+					width="100%"
+					color="#7059FF"
+					@click="onFiltersSave"
+					:loading="isFiltering"
+				>
+					{{ listingsList.count > 0 ? `Показать ${numberToVariantsString(listingsList.count)}` : 'Жилье не найдено' }}
+				</v-btn>
 			</div>
-			
-			
 		</v-card>
 	</v-dialog>
 </template>

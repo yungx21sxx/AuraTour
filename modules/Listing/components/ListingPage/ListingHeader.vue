@@ -4,7 +4,6 @@
 	import useListing from "~/modules/Listing/composables/useListing";
 	import useListingBooking from "~/modules/Listing/composables/useListingBooking";
 	import {mdiHeartOutline, mdiHeart, mdiMapMarkerOutline, mdiWaves, mdiShareVariant} from "@mdi/js"
-	import ListingAncors from "~/modules/Listing/components/ListingPage/ListingAncors.vue";
 	import AncorsMenu from "~/modules/Listing/components/ListingPage/Menu/AncorsMenu.vue";
 	
 	const {listing} = useListing();
@@ -44,10 +43,10 @@
 </script>
 
 <template>
-	<div class="header listing-block">
+	<header class="header listing-block">
 		<div class="header__top mb-2">
 			<v-breadcrumbs :items="breadcrumbs"  style="margin-left: -2px;"></v-breadcrumbs>
-			<span v-if="!isMobile">Объект №{{listing.id}}</span>
+			<span v-show="!isMobile">Объект №{{listing.id}}</span>
 		</div>
 		
 		<h1 class="header__title mb-4">{{listing.title}}</h1>
@@ -77,7 +76,7 @@
 			
 		</div>
 		<AncorsMenu class="header__nav mt-2"/>
-	</div>
+	</header>
 
 </template>
 

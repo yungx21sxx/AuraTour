@@ -53,7 +53,6 @@ const chosenRoom = computed<IRoomResponse | null>(() => {
 	return room;
 })
 
-console.log(chosenRoom.value)
 
 interface IPrices {
 	daysCount: number
@@ -191,8 +190,8 @@ const goBack = () => {
 </script>
 
 <template>
-	<v-dialog v-model="listingBookingConfirmModal" :fullscreen="isMobileOrTablet" max-width="750px">
-		<v-card >
+	<v-dialog v-model="listingBookingConfirmModal" :fullscreen="isMobileOrTablet" max-width="750px" scrollable>
+		<v-card>
 			<v-toolbar color="#F0F3F7">
 				<v-btn
 					:icon="mdiClose"
@@ -200,9 +199,9 @@ const goBack = () => {
 				></v-btn>
 				<v-toolbar-title>Заявка на бронирование</v-toolbar-title>
 			</v-toolbar>
-			<v-window v-model="step">
-				<v-window-item :value="1">
-					<div class="booking">
+			<v-window v-model="step" style="overflow-y: scroll">
+				<v-window-item :value="1" style="overflow-y: scroll">
+					<div class="booking" style="overflow-y: scroll">
 						<h3 class="mb-4">Информация о бронирование</h3>
 						<div class="booking__date">
 							<v-card class="booking__input" :ripple="{ class: 'ripple-color' }" @click="openSetDateModal">
@@ -344,7 +343,7 @@ const goBack = () => {
 									</li>
 								</ul>
 							</div>
-							<p class="policy text-gray text-center mt-6">Отправляя заявку на бронирование, вы соглашаетесь c <NuxtLink to="/obrabotka_personalnyh_dannyh">обработкой персональных данных</NuxtLink> и <NuxtLink to="/polzovatelskoe_soglashenie">условиями пользовательских соглашений</NuxtLink></p>
+							<p class="policy text-gray text-center mt-6">Отправляя заявку на бронирование, вы соглашаетесь c <NuxtLink to="/obrabotka-personalnyh-dannyh">обработкой персональных данных</NuxtLink> и <NuxtLink to="/polzovatelskoe-soglashenie">условиями пользовательских соглашений</NuxtLink></p>
 						</v-form>
 					</div>
 				</v-window-item>
@@ -353,7 +352,7 @@ const goBack = () => {
 						max-width="600"
 						rounded="lg"
 						width="100%"
-						class="pa-4 text-center mx-auto"
+						style="padding: 16px; text-align: center; margin: 0 auto;"
 					>
 						<v-icon
 							class="mb-5"

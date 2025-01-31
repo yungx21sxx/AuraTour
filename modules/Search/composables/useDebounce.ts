@@ -1,25 +1,14 @@
-export function useDebounce() {
-    const debounceTimer = ref(null);
 
-    function debounce(fn, delay = 500) {
-        return function (...args) {
-            if (debounceTimer.value) {
-                clearTimeout(debounceTimer.value);
-            }
-            debounceTimer.value = setTimeout(() => {
-                fn(...args);
-                debounceTimer.value = null;
-            }, delay);
-        };
-    }
+export function useDebounce<T extends (...args: any[]) => void>(fn: T, delay = 500) {
+    let debounceTimer = ref<number | null>(null);
 
-    onBeforeUnmount(() => {
+    return (...args: Parameters<T>) => {
         if (debounceTimer.value) {
             clearTimeout(debounceTimer.value);
         }
-    });
-
-    return {
-        debounce,
+        debounceTimer.value = setTimeout(() => {
+            fn(...args);
+            debounceTimer.value = null;
+        }, delay);
     };
 }

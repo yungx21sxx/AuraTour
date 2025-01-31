@@ -2,6 +2,7 @@
 	<v-dialog
 		fullscreen
 		v-model="currentPhoto.modal"
+		@close="closeModal"
 	>
 		
 		<v-card  border="0" style="height: 80svh;" color="black">
@@ -19,18 +20,28 @@
 						:pagination="{
 	                        type: 'fraction',
 	                    }"
+						:lazy="true"
 						@swiper="getSwiperInstance"
 						:thumbs="{ swiper: thumbsSwiper }"
-						:modules="[SwiperZoom, SwiperPagination, SwiperNavigation, SwiperScrollbar, SwiperThumbs, SwiperFreeMode]"
+						:modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, Virtual]"
+						:virtual="true"
 						class="img-preview"
-						@slide-change="onSlideChange"
 					>
 						<swiper-slide
-							v-for="photo of photos"
+							v-for="(photo, index) in  photos"
+							:key="photo.id"
 							class="img-preview__slide"
+							:virtualIndex="index"
 						>
 							<div class="swiper-zoom-container">
-								<img loading="lazy" :alt="listing.title"  class="img-preview__img" :src="photo.urlFull" />
+								<img
+									loading="lazy"
+									:alt="listing.title"
+									class="img-preview__img"
+									:src="photo.urlFull"
+									@load="(e) => e.target.classList.add('loaded')"
+								/>
+								<div class="swiper-lazy-preloader"></div>
 							</div>
 						</swiper-slide>
 					</swiper>
@@ -39,7 +50,7 @@
 					@swiper="setThumbsSwiper"
 					:spaceBetween="10"
 					:slides-per-view="'auto'"
-					:modules="[SwiperZoom, SwiperPagination, SwiperNavigation, SwiperScrollbar, SwiperThumbs, SwiperFreeMode]"
+					:modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, FreeMode]"
 					:freeMode="true"
 					:watchSlidesProgress="true"
 					class="img-preview__thumbs"
@@ -54,10 +65,20 @@
 </template>
 <script setup lang="ts">
 
-import useListing from "~/components/pages/Listing/useListing";
 import useGallery from "~/modules/Listing/composables/useGallery";
 import {mdiChevronLeft, mdiHeartOutline, mdiShareVariant} from "@mdi/js";
 import GalleryToolbar from "~/modules/Listing/components/Gallery/GalleryToolbar.vue";
+import useListing from "~/modules/Listing/composables/useListing";
+import { Swiper, SwiperSlide  } from 'swiper/vue';
+import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Zoom, Virtual} from 'swiper/modules';
+
+
+import 'swiper/css';
+import 'swiper/css/pagination';
+import 'swiper/css/navigation';
+import 'swiper/css/thumbs';
+import 'swiper/css/zoom';
+import 'swiper/css/virtual';
 
 
 const {currentPhoto} = useGallery()
@@ -65,52 +86,25 @@ const {currentPhoto} = useGallery()
 const {listing} = useListing();
 
 
-const swiperController = ref();
-const thumbsSwiper = ref();
-//@ts-ignore
-const getSwiperInstance = (swiper) => {
+
+const swiperController = ref<Swiper>();
+const thumbsSwiper = ref<Swiper>();
+
+const getSwiperInstance = (swiper: Swiper) => {
 	swiperController.value = swiper;
 }
-//
-// onMounted(() => {
-// 	const swiper = useSwiper();
-// 	//@ts-ignore
-// 	swiper.on('zoomChange', (_,scale) => {
-// 		if (scale > 1) {
-// 			swiper.allowSlideNext = false;
-// 			swiper.allowSlidePrev = false;
-// 		} else {
-// 			swiper.allowSlideNext = true;
-// 			swiper.allowSlidePrev = true;
-// 		}
-// 	})
-// })
-
-const onZoomChange =  (swiper, scale) => {
-	if (scale > 1) {
-		swiper.allowSlideNext = false;
-		swiper.allowSlidePrev = false;
-	} else {
-		swiper.allowSlideNext = true;
-		swiper.allowSlidePrev = true;
-	}
-}
 
 
-//@ts-ignore
-const setThumbsSwiper = (swiper) => {
+const setThumbsSwiper = (swiper: Swiper) => {
 	thumbsSwiper.value = swiper;
 };
 
 const closeModal = () => {
+	if (!currentPhoto.value.room) {
+		currentPhoto.value.index = swiperController.value.activeIndex
+	}
 	currentPhoto.value.room = null;
 	currentPhoto.value.modal = false;
-}
-
-//@ts-ignore
-const onSlideChange = (swiper) => {
-	if (!currentPhoto.value.room)
-		currentPhoto.value.index = swiper.activeIndex
 }
 
 
@@ -124,9 +118,11 @@ const photos = computed(() => {
 //Срабаьывает в момент открытия и закрытия модального окна
 watch(currentPhoto, () => {
 	setTimeout(() => {
-		const currentPhotoIndex = currentPhoto.value.room ? currentPhoto.value.room.photoIndex : currentPhoto.value.index;
-		swiperController.value.slideTo(currentPhotoIndex, 0)
-	}, 100)
+		if (swiperController.value) {
+			const currentPhotoIndex = currentPhoto.value.room ? currentPhoto.value.room.photoIndex : currentPhoto.value.index;
+			swiperController.value.slideTo(currentPhotoIndex, 0)
+		}
+	},0)
 }, {
 	deep: true
 })
@@ -142,7 +138,7 @@ watch(currentPhoto, () => {
 
 
 .img-preview {
-	height: calc(100svh - 62px - 100px);
+	height: calc(100dvh - 62px - 100px);
 	width: 100%;
 	
 	&__wrapper {
@@ -160,6 +156,15 @@ watch(currentPhoto, () => {
 	}
 	
 	
+}
+
+.img-preview__img {
+	opacity: 0;
+	transition: opacity 0.5s ease-in-out;
+}
+
+.img-preview__img.loaded {
+	opacity: 1;
 }
 .swiper-slide-thumb-active .thumbs__img {
 	border: 2px solid $accent-blue;
@@ -180,12 +185,12 @@ watch(currentPhoto, () => {
 	width: 90px;
 	height: 65px;
 }
-.img-preview__thumbs__img {
+.thumbs__img {
 	border-radius: 10px;
 	border: 2px solid rgba(0,0,0,0);
-	width: 85px;
-	height: 60px;
-	//object-fit: cover;
+	width: 90px;
+	height: 62px;
+	object-fit: cover;
 }
 
 

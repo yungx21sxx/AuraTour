@@ -54,20 +54,23 @@ const sortSelect = computed(() => {
 	return sortSelect;
 })
 
-watch([sortBy, selectedManagerId], async () => {
-	debouncedRefreshListingList();
-});
+
 
 const { data: initialData, error: initialError } = await useAsyncData('initialCatalog', () => fetchCatalog());
 
+watch([sortBy, selectedManagerId], async () => {
+	isFiltering.value = true
+	debouncedRefreshListingList();
+});
 
 // Обработка ошибки при загрузке данных на сервере
 if (initialError.value) {
 	console.error('Ошибка при загрузке данных на сервере:', initialError.value);
 }
 
+
 // Инициализируем данные
-if (initialData.value) {
+if (initialData.value && listingsList.value.listings.length === 0) {
 	listingsList.value.listings = initialData.value.listings;
 	listingsList.value.count = initialData.value.count;
 	currentPage.value = 2; // Устанавливаем следующую страницу для загрузки
@@ -122,7 +125,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 <template>
 	<div class="catalog__content">
 		<div class="catalog__filters">
-			<h3 id="listings">Найдено {{ listingsList.count }} вариантов жилья</h3>
+			<h2 id="listings" class="catalog__title">Найдено {{ listingsList.count }} вариантов жилья</h2>
 			<VSelect
 				hide-details
 				class="catalog__select"
@@ -151,29 +154,33 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 				</h3>
 				<p class="mb-4">Смотрите на карте цены на соседние объекты, близость к пляжам и выбирайте лучшее предложение</p>
 				<BtnPrimary class="btn-desktop" @click="mapCatalogIsOpen = true">Показать на карте</BtnPrimary>
-				<BtnPrimary @click="mapModalIsOpen = true" :prepend-icon="mdiMapOutline" class="btn-mobile">Показать на карте</BtnPrimary>
 			</div>
 			<v-icon :icon="mdiCloseCircle"></v-icon>
 		</div>
+		<BtnPrimary @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</BtnPrimary>
 		
-		<template v-if="isFiltering">
+		<div v-if="isFiltering">
 			<ListingItemSceleton v-for="n in 5" :key="n"/>
-		</template>
+		</div>
 		
-		<template v-else v-for="listing in listingsList.listings" :key="listing.id">
-			<ListingItemCatalog :listing="listing" />
-		</template>
-		
-		<div v-if="isLoading && hasMore && !isFiltering" class="loading-indicator">
+		<div v-else>
+			<ListingItemCatalog
+				itemtype="https://schema.org/LodgingBusiness"
+				v-for="listing in listingsList.listings"
+				:listing="listing"
+				:key="listing.id"
+			/>
+		</div>
+		<div v-if="hasMore && !isFiltering" class="loading-indicator">
 			<v-progress-circular
 				color="#7059FF"
 				indeterminate
 			></v-progress-circular>
 		</div>
-		
-		<!-- Элемент-наблюдатель для Intersection Observer -->
-		<div v-if="hasMore && !isFiltering" ref="observer" class="observer">
+		<div v-if="hasMore && !isFiltering && !isLoading" ref="observer" class="observer">
 		</div>
+		<!-- Элемент-наблюдатель для Intersection Observer -->
+	
 		<!-- Сообщение об окончании списка -->
 		<div v-else-if="!hasMore && !isFiltering">
 			<v-alert
@@ -187,6 +194,11 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 
 <style scoped lang="scss">
 
+.observer {
+	height: 30px;
+}
+
+
 .map {
 	display: flex;
 	background: #F1F3F9;
@@ -198,15 +210,16 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 		height: 125px;
 		width: auto;
 	}
-	.btn-mobile {
+	
+	&__btn-mobile {
 		display: none;
+		max-width: 400px;
 	}
-	@media screen and (max-width: 600px){
+	
+	@media screen and (max-width: 500px){
 		padding: 16px;
-		img, .btn-desktop {
-			display: none;
-		}
-		.btn-mobile {
+		display: none;
+		&__btn-mobile {
 			display: flex;
 		}
 		p {
@@ -229,6 +242,12 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 		margin-bottom: 16px;
 		width: 100%;
 		align-items: center;
+	}
+	
+	&__title {
+		font-size: 18px;
+		font-weight: 600;
+		color: $text-gray;
 	}
 	
 	&__select {

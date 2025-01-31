@@ -39,7 +39,10 @@
 	<v-dialog fullscreen v-model="burgerMenuIsOpen">
 		<v-card class="nav">
 			<div class="toolbar">
-				<MainLogo :variant="'dark'" class="toolbar__logo"/>
+				<NuxtLink to="/" external style="display: flex; align-items: center">
+					<MainLogo :variant="'dark'" class="toolbar__logo"/>
+				</NuxtLink>
+				
 				<v-icon :icon="mdiClose" @click="close"></v-icon>
 			</div>
 			<div>
@@ -117,6 +120,18 @@
 									external
 									:to="`/search/city/${city.slug}`"
 								>{{city.cityName}}</NuxtLink>
+							</div>
+						</div>
+						<div class="nav__cities">
+							<div class="nav__title">Типы жилья</div>
+							<div class="nav__chips">
+								<NuxtLink
+									class="nav__chip"
+									v-for="type of searchData.listingTypes"
+									:key="type.id"
+									external
+									:to="`/search/type/${type.slug}`"
+								>{{type.name}}</NuxtLink>
 							</div>
 						</div>
 					</v-window-item>

@@ -79,11 +79,7 @@ export interface IListingPreviewResponse {
     isHotelType: boolean
 }
 
-export interface IListingManager {
-    name: string,
-    phone: string,
-    avatar: string
-}
+
 
 export interface IListingOwner {
     name: string,
@@ -93,14 +89,7 @@ export interface IListingOwner {
 }
 
 
-export interface IListingPricePeriod {
-    price: number,
-    startDay: number,
-    endDay: number,
 
-    startMonth: number,
-    endMonth: number
-}
 export interface IReviewResponse {
     id: number;
     rating: number;
@@ -114,6 +103,23 @@ export interface IReviewResponse {
         name: string,
     } | null
     createdAt: Date;
+}
+
+
+export interface IVideoResponse {
+    title: string;
+    formatedDuration: string;
+    url: string;
+    id: number;
+}
+
+export interface IListingPricePeriod {
+    price: number,
+    startDay: number,
+    endDay: number,
+
+    startMonth: number,
+    endMonth: number
 }
 
 export interface IRoomResponse {
@@ -135,11 +141,10 @@ export interface IRoomResponse {
     } | null;
 }
 
-export interface IVideoResponse {
-    title: string;
-    formatedDuration: string;
-    url: string;
-    id: number;
+export interface IListingManager {
+    name: string,
+    phone: string,
+    avatar: string
 }
 
 export interface IListingResponse {
@@ -199,5 +204,4 @@ export interface IListingResponse {
 
     reviewCount: number,
     averageRating: number,
-
 }
