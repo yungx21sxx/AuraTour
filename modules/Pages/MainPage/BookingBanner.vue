@@ -6,6 +6,7 @@ import useSearch from "~/modules/Booking/composables/useSearch";
 import BonusProgramModal from "~/modules/Common/BonusProgramModal.vue";
 import InstIcon from "~/modules/Pages/MainPage/Icons/InstIcon.vue";
 import TelegaIcon from "~/modules/Pages/MainPage/Icons/TelegaIcon.vue";
+import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
 
 const {searchData} = useSearch();
 
@@ -28,12 +29,12 @@ const bonusProgramInfo = ref(false);
 				<div class="share">
 					<p class="share__title">Новости и лучшие предложения</p>
 					<div class="share__links">
-						<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0" class="share__link">
-							<InstIcon/>
-							<span>Instagram</span>
+						<NuxtLink target="_blank" external to="https://vk.com/aura_tourr" class="share__link">
+							<VkIcon class="vk-icon"/>
+							<span>ВКонтакте</span>
 						</NuxtLink>
 						<div class="divider"></div>
-						<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://t.me/laura_tour" class="share__link">
+						<NuxtLink target="_blank" external to="https://t.me/laura_tour" class="share__link">
 							<TelegaIcon/>
 							<span>Telegram</span>
 						</NuxtLink>
@@ -67,6 +68,10 @@ const bonusProgramInfo = ref(false);
 </template>
 
 <style lang="scss" scoped>
+
+.vk-icon {
+	height: 14px;
+}
 .banner {
 	height: 650px;
 	background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.1)),
