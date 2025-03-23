@@ -14,6 +14,7 @@ import TelegaIcon from "~/modules/Pages/MainPage/Icons/TelegaIcon.vue";
 import useAuthModal from "~/modules/Auth/composables/useAuthModal";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import WhatsIcon from "~/modules/Common/icons/WhatsIcon.vue";
+import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
 	
 const {isMobile} = useDevice();
 const {openAuthModal} = useAuthModal();
@@ -39,9 +40,9 @@ const gotToLK = async () => {
 				<div class="share mt-12">
 					<h3 class="share__title">Новости и лучшие предложения</h3>
 					<div class="share__links">
-						<NuxtLink target="_blank" external to="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0" class="share__link">
-							<InstIcon/>
-							<span>Instagram</span>
+						<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://vk.com/aura_tourr" class="share__link">
+							<VkIcon class="vk-icon"/>
+							<span>ВКонтакте</span>
 						</NuxtLink>
 						<div class="divider"></div>
 						<NuxtLink target="_blank" external to="https://t.me/laura_tour" class="share__link">
@@ -123,9 +124,9 @@ const gotToLK = async () => {
 			<div class="share mt-4">
 				<h3 class="share__title">Новости и лучшие предложения</h3>
 				<div class="share__links">
-					<NuxtLink target="_blank" external to="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0" class="share__link">
-						<InstIcon/>
-						<span>Instagram</span>
+					<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://vk.com/aura_tourr" class="share__link">
+						<VkIcon class="vk-icon"/>
+						<span>ВКонтакте</span>
 					</NuxtLink>
 					<div class="divider"></div>
 					<NuxtLink target="_blank" external to="https://t.me/laura_tour" class="share__link">
@@ -200,6 +201,9 @@ const gotToLK = async () => {
 </template>
 
 <style scoped lang="scss">
+	.vk-icon {
+		height: 14px;
+	}
 	.rules .footer__link {
 		font-size: 14px;
 	}

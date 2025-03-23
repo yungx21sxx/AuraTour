@@ -143,6 +143,7 @@ useHead({
 				},
 				"sameAs": [
 					"https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0",
+					"https://vk.com/aura_tourr",
 					"https://t.me/laura_tour"
 				]
 			})
