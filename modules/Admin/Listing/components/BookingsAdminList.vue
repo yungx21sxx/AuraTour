@@ -119,7 +119,7 @@
 	/>
 	<BookingCalendarModal :bookings="bookings" v-model:is-open="bookingCalendar"/>
 	<div class="mt-8">
-		<div v-if="access.fullAccess">
+		<div>
 			<BtnPrimary :block="isMobile" class="mb-4 text-center" @click="createBooking">Создать бронирование</BtnPrimary>
 			<BtnSecondary :block="isMobile" class="mb-4 text-center" :prepend-icon="mdiCalendarMonthOutline" @click="bookingCalendar = true">Открыть календарь</BtnSecondary>
 		</div>

@@ -212,7 +212,6 @@ class ListingsService {
 				},
 				_count: true
 			},
-
 		})
 
 		for (let i = 0; i < categories.length; i++) {

@@ -6,7 +6,6 @@ export default defineEventHandler(async (event) => {
     const query = getQuery(event);
     const startDate = query.startDate ? new Date(query.startDate as string) : null;
     const endDate = query.endDate ? new Date(query.endDate as string) : null;
-
     if (!listingId || isNaN(listingId)) {
         return sendError(event, new Error('Invalid listing ID'));
     }

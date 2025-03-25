@@ -5,7 +5,7 @@ export default defineEventHandler(async (event: H3Event) => {
     const id = Number(event.context.params.listingId);
     return prisma.review.findMany({
         where: {
-            listingId: id
+            listingId: id,
         },
         include: {
             user: {
@@ -14,6 +14,9 @@ export default defineEventHandler(async (event: H3Event) => {
                     id: true,
                 }
             }
+        },
+        orderBy: {
+            createdAt: "desc" // Новые отзывы в начале
         }
     })
 })

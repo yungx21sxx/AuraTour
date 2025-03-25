@@ -143,7 +143,7 @@
 							:prepend-icon="mdiDeleteForeverOutline"
 							@click="openDeleteConfirmSnackBar(review.id)"
 						>Удалить</v-chip>
-						<v-chip v-if="isAdmin && !review.isAdminCreated" :prepend-icon="mdiAccountOutline">Профиль пользователя</v-chip>
+<!--						<v-chip v-if="isAdmin && !review.isAdminCreated" :prepend-icon="mdiAccountOutline">Профиль пользователя</v-chip>-->
 					</v-chip-group>
 					<div class="review__header review__header_desktop">
 						<div class="review__info">

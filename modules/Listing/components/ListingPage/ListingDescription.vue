@@ -5,6 +5,7 @@
 	import RoomsIcon from "~/modules/Listing/icons/RoomsIcon.vue";
 	import FitIcon from "~/modules/Listing/icons/FitIcon.vue";
 	import BedIcon from "~/modules/Listing/icons/BedIcon.vue";
+	import {mdiCalendar} from "@mdi/js";
 	
 	const {listing} = useListing()
 	
@@ -33,6 +34,17 @@
 				const bStartDay = pricePeriods.find(p => p.price === b.price)?.startDay || 0;
 				return aStartMonth - bStartMonth || aStartDay - bStartDay;
 			});
+	});
+	const showPrices = ref(false);
+	const priceContainer = ref(null);
+	const togglePrices = () => showPrices.value = !showPrices.value;
+	watch(showPrices, async (newValue) => {
+		await nextTick(); // Ждём обновления DOM
+		if (newValue) {
+			priceContainer.value.style.maxHeight = priceContainer.value.scrollHeight + "px";
+		} else {
+			priceContainer.value.style.maxHeight = "0px";
+		}
 	});
 
 </script>
@@ -107,27 +119,40 @@
 				</v-alert>
 			</div>
 			<div class="mt-4" v-if="!listing.isHotelType && listing?.pricePeriods?.length > 0">
-				<h3 class="info__subtitle">Все цены</h3>
-				<v-table>
-					<thead>
-					<tr>
-						<th class="text-left">
-							Дата
-						</th>
-						<th class="text-left">
-							Цена
-						</th>
-					</tr>
-					</thead>
-					<tbody>
-					<tr
-						v-for="period of formattedPricePeriods"
+				<v-btn
+					variant="tonal"
+					color="#7059FF"
+					:prepend-icon="mdiCalendar"
+					style="margin-top: 8px;"
+					@click="togglePrices"
+				>
+					<v-fade-transition mode="out-in">
+						<span :key="showPrices">{{ showPrices ? 'Скрыть цены' : 'См. все цены' }}</span>
+					</v-fade-transition>
+				</v-btn>
+				
+				<v-scroll-y-transition>
+					<div
+						ref="priceContainer"
+						:class="{ expanded: showPrices }"
+						style="overflow: hidden; max-height: 0; transition: max-height 0.3s ease-in-out"
 					>
-						<td>{{ period.range }}</td>
-						<td>{{ period.price.toLocaleString('ru-RU') }} ₽</td>
-					</tr>
-					</tbody>
-				</v-table>
+						<v-table>
+							<thead>
+							<tr>
+								<th class="text-left">Дата</th>
+								<th class="text-left">Цена</th>
+							</tr>
+							</thead>
+							<tbody>
+							<tr v-for="period of formattedPricePeriods" :key="period.range">
+								<td>{{ period.range }}</td>
+								<td>{{ period.price.toLocaleString('ru-RU') }} ₽</td>
+							</tr>
+							</tbody>
+						</v-table>
+					</div>
+				</v-scroll-y-transition>
 			</div>
 		</div>
 	

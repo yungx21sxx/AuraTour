@@ -42,9 +42,9 @@ export default defineEventHandler(async (event) => {
     }
 
     // Проверка валидности дат
-    if ((startDate && isNaN(Date.parse(startDate))) || (endDate && isNaN(Date.parse(endDate)))) {
-        return sendError(event, createError({ statusCode: 400, statusMessage: 'Invalid date format' }));
-    }
+    // if ((startDate && isNaN(Date.parse(startDate))) || (endDate && isNaN(Date.parse(endDate)))) {
+    //     return sendError(event, createError({ statusCode: 400, statusMessage: 'Invalid date format' }));
+    // }
 
     // Проверка прав доступа (опционально)
     // const user = event.context.auth?.user;

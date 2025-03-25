@@ -163,13 +163,14 @@
 						v-else
 						@click="openSetDateModal()"
 					>
-						Проверить цены
+						Выбрать даты
 					</BtnPrimary>
 				</div>
 				<v-btn
-					variant="text"
+					variant="tonal"
+					color="#7059FF"
 					:prepend-icon="mdiCalendar"
-					style="margin-left: -12px; margin-top: 4px;"
+					style="margin-top: 8px;"
 					@click="togglePrices"
 					v-if="room.pricePeriods.length > 0"
 				>
