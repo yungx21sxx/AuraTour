@@ -20,7 +20,6 @@ import {FiltersDTO} from "~/modules/Search/types/dto.types";
 // 	infrastructureId: number[]
 // }
 //
-
 class FiltersService {
 	private buildFilterQuery(filters: FiltersDTO, exclude: string[] = []) {
 		const where: any = {

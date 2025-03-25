@@ -171,7 +171,7 @@ const managerPhone = await parsePhone(listing.value?.manager?.phone)
 				</v-menu>
 			</div>
 			<p class="dates-alert mb-4" v-if="!listing.calculatedPrices">Выберите даты поездки</p>
-			<BtnPrimary block @click="openSetDateModal" v-if="!listing.calculatedPrices">Проверить цены</BtnPrimary>
+			<BtnPrimary block @click="openSetDateModal" v-if="!listing.calculatedPrices">Выбрать даты</BtnPrimary>
 			<div class="order-info" v-if="!listing.isHotelType">
 				<div class="price-block">
 					<span class="days">За сутки</span>

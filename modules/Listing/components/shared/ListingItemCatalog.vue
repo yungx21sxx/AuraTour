@@ -126,7 +126,10 @@
 			<NuxtLink :to="listingLink" target="_blank" :rel="!listing.isHotelType ? 'nofollow' : null">
 				<h3 class="info__title text-main" itemprop="name">{{ listing.title }}</h3>
 			</NuxtLink>
-			
+			<div class="rating" v-if="listing.reviewCount !== 0">
+				<div class="rating__chip">{{ Number(listing.averageRating).toFixed(1) }}</div>
+				<div class="rating__count">{{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}</div>
+			</div>
 			<div class="listing__address" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
 				<v-icon size="18px" color="#7059FF" :icon="mdiMapMarker"></v-icon>
 				<span itemprop="streetAddress">{{ listing.address }}</span>
@@ -190,6 +193,23 @@
 </template>
 
 <style scoped lang="scss">
+	
+	.rating {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 16px;
+		font-size: 14px;
+		&__chip {
+			background: $accent-blue;
+			color: white;
+			border-radius: 7px;
+			padding: 0 6px;
+		}
+		&__count {
+			color: #626262;
+		}
+	}
 	
 	.chip {
 		display: flex;
