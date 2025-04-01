@@ -112,12 +112,12 @@
 		];
 		
 		if (month < 1 || month > 12) {
-			throw new Error("Некорректный номер месяца");
+			return "Некорректный номер месяца";
 		}
 		
 		const daysInMonth = new Date(new Date().getFullYear(), month, 0).getDate();
 		if (day < 1 || day > daysInMonth) {
-			throw new Error(`Некорректный день: ${day} в месяце ${months[month - 1]}`);
+			return "Некорректная дата";
 		}
 		
 		return `${day} ${months[month - 1]}`;

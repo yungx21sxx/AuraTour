@@ -229,11 +229,16 @@ async function generateReviews() {
 	}
 }
 // await prisma.review.deleteMany()
-await generateReviews()
+// await generateReviews()
 
 
 
-
+const reviews = await prisma.review.findMany({
+	where: {
+		isAdminCreated: false
+	}
+})
+console.log(reviews)
 // for (let i = 0; i < 20; i++) {
 // 	console.log(getRandomMultipleOf100())
 // }

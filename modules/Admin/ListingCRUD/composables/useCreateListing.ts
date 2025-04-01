@@ -144,7 +144,6 @@ export default () => {
 				method: 'POST',
 				body: listingFormData.value,
 			})
-
 			if (['TOURIST' , 'LANDLORD'].includes(userRole)) {
 				const {sendListingValidationMassage} = useTelegram();
 				await sendListingValidationMassage('create', listingResponse.id);
@@ -202,8 +201,10 @@ export default () => {
 		if (!listingResponse) {
 			return;
 		}
+
 		if (['TOURIST' , 'LANDLORD'].includes(userRole)) {
 			const {sendListingValidationMassage} = useTelegram();
+			console.log(userRole);
 			await sendListingValidationMassage('update', listingResponse.id);
 		}
 		await navigateTo({
