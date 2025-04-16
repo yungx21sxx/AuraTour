@@ -115,6 +115,7 @@ export default defineNuxtConfig({
       },
       prerender: true
     },
+    '/hotels': {sitemap: false, robots: false},
     '/admin/**': {sitemap: false, robots: false},
     '/search': {
       sitemap: {
