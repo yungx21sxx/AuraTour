@@ -29,11 +29,12 @@ useHead({
     ]
 })
 
-onMounted(() => {
+onBeforeMount(() => {
     const script = document.createElement('script')
     script.src = '//www.delfin-tour.ru/export/frame'
-    script.defer = true
-    script.setAttribute('data-delfin', '12975')
+    script.defer = true;
+    script.async = true;
+    script.setAttribute('data-delfin', '12979')
     const dolphinNode = document.querySelector('#dolphin');
     if (dolphinNode) {
         dolphinNode.appendChild(script)

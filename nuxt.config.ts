@@ -4,7 +4,6 @@ const ONE_DAY = 60 * 60 * 24 * 1000;
 const ONE_WEEK = ONE_DAY * 7;
 
 export default defineNuxtConfig({
-  ssr: true,
 
   devtools: {
     enabled: true,
@@ -12,7 +11,6 @@ export default defineNuxtConfig({
       enabled: true
     }
   },
-
 
 
   sourcemap: {
@@ -52,14 +50,6 @@ export default defineNuxtConfig({
   },
 
   vite: {
-    server: {
-      watch: {
-        usePolling: true, // Следит за изменениями даже если вкладка не активна
-      },
-      hmr: {
-        overlay: false, // Чтобы не показывал ошибки поверх страницы
-      },
-    },
     build: {
       rollupOptions: {
         output: {
@@ -115,7 +105,7 @@ export default defineNuxtConfig({
       },
       prerender: true
     },
-    '/hotels': {sitemap: false, robots: false},
+    '/hotels': {sitemap: false, robots: false, prerender: true},
     '/admin/**': {sitemap: false, robots: false},
     '/search': {
       sitemap: {
