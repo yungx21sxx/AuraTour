@@ -123,9 +123,8 @@
 				>
 					<v-chip
 						v-for="type of filtersInitData.housingTypes.filter(type => type.count > 0)"
-						variant="elevated"
 						:value="type.id"
-						style="background: rgba(255,255,255,.9); color: #333D46; "
+						class="!bg-slate-50 rounded-lg !text-md3-primary border-md3-outlineVariant border-1 p-4"
 						:key="type.id"
 						:text="type.name"
 						filter

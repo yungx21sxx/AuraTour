@@ -17,8 +17,8 @@
 		fullscreen
 		v-model="galleyThumbsModalIsOpen"
 	>
-		<v-card color="black">
-			<GalleryToolbar @on-close="galleyThumbsModalIsOpen = false" color="black"/>
+		<v-card>
+			<GalleryToolbar @on-close="galleyThumbsModalIsOpen = false" />
 		
 			<div class="wrapper gallery-thumbs">
 				<v-img

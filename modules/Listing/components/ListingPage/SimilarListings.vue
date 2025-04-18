@@ -50,7 +50,7 @@
 			<template #default>
 				<ListingsSlider :listings="data.listings">
 					<template #action>
-						<v-btn @click="goToCategory" class="types__btn" color="#7059FF" elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
+						<v-btn @click="goToCategory" class="types__btn"  elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
 					</template>
 				</ListingsSlider>
 			</template>

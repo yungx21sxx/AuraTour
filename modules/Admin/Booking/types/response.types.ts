@@ -4,6 +4,8 @@ export interface BookingItemWithListingAdminResponse {
     id: number;
     status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',
 
+    isLandlordCreated: boolean,
+
     createdAt: Date,
 
     checkIn: Date,

@@ -146,8 +146,13 @@
 							</div>
 							<div class="header__status">
 								<v-chip
+									:prepend-icon="getStatusIcon('CONFIRMED')"
+									:color="getStatusColor('CONFIRMED')"
+									v-if="booking?.isLandlordCreated">Закрыто владельцем</v-chip>
+								<v-chip
 									:prepend-icon="getStatusIcon(booking.status)"
 									:color="getStatusColor(booking.status)"
+									v-else
 								>{{ getStatusText(booking.status) }}</v-chip>
 							</div>
 						</div>
@@ -164,6 +169,9 @@
 						</div>
 						<div class="details__item">
 							<strong>Телефон:</strong> {{ booking.userPhone }}
+						</div>
+						<div class="details__item">
+							<strong>Взрослые:</strong> {{ booking.adults }}
 						</div>
 						<div class="details__item" v-if="booking.childrens > 0">
 							<strong>Дети:</strong> {{ booking.childrens }}
@@ -214,8 +222,8 @@
 							<BtnPrimary v-if="access.fullAccess" :href="`/admin/user/${booking.user.id}`" class="mt-4 mb-4">Профиль пользователя</BtnPrimary>
 						</div>
 						<v-divider></v-divider>
-						<BtnSecondary v-if="access.fullAccess" class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
-						<v-btn variant="elevated" v-if="access.fullAccess" color="red" class="mt-4" :prepend-icon="mdiPencil" @click="deleteConfirmSnackBar = true">Удалить</v-btn>
+						<BtnSecondary class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
+						<v-btn variant="elevated" color="red" class="mt-4" :prepend-icon="mdiPencil" @click="deleteConfirmSnackBar = true">Удалить</v-btn>
 						
 						<v-snackbar
 							v-model="deleteConfirmSnackBar"

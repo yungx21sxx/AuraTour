@@ -57,7 +57,7 @@
 	.gallery {
 		
 		&__slider {
-			border-radius: 10px;
+			border-radius: 12px;
 			margin-bottom: 16px;
 			@media screen and (max-width: 630px) {
 				height: 320px !important;

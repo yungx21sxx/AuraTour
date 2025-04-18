@@ -65,9 +65,9 @@
 				:min="filtersInitData.priceFrom"
 				:step="1"
 				hide-details
+				color="primary"
 				aria-label="price range"
 				class="align-center"
-				color="#7059FF"
 				density="compact"
 			>
 			</v-range-slider>
@@ -110,22 +110,22 @@
 				<v-radio-group v-model="chosenFilters.minRoomCount" aria-label="sdfdsfdsfdsf" class="filter__radio" :disabled="roomFiltersDisable">
 					<v-radio :value="1">
 						<template #label>
-							<strong>Неважно</strong>
+							Неважно
 						</template>
 					</v-radio>
 					<v-radio :value="2">
 						<template #label>
-							<strong>2 и более</strong>
+							2 и более
 						</template>
 					</v-radio>
 					<v-radio :value="3">
 						<template #label>
-							<strong>3 и более</strong>
+							3 и более
 						</template>
 					</v-radio>
 					<v-radio :value="4">
 						<template #label>
-							<strong>4 и более</strong>
+							4 и более
 						</template>
 					</v-radio>
 				</v-radio-group>

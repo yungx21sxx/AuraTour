@@ -151,7 +151,6 @@
 					</div>
 					<BtnPrimary
 						class="order__btn"
-						color="#7059FF"
 						v-if="room.calculatedPrices"
 						@click="openBookingModal(room.id)"
 					>
@@ -159,7 +158,6 @@
 					</BtnPrimary>
 					<BtnPrimary
 						class="order__btn"
-						color="#7059FF"
 						v-else
 						@click="openSetDateModal()"
 					>
@@ -168,7 +166,6 @@
 				</div>
 				<v-btn
 					variant="tonal"
-					color="#7059FF"
 					:prepend-icon="mdiCalendar"
 					style="margin-top: 8px;"
 					@click="togglePrices"
@@ -259,7 +256,7 @@
 	
 	&__carousel {
 		height: 200px;
-		border-radius: 7px;
+		border-radius: 16px;
 	}
 	&__amenities {
 		display: flex;

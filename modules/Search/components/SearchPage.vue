@@ -3,8 +3,6 @@
 import HeaderDesktop from "~/modules/Search/components/HeaderDesktop.vue";
 import FilterForm from "~/modules/Search/components/filters/FilterForm.vue";
 import FilterFormModal from "~/modules/Search/components/filters/FilterFormModal.vue";
-import ListingItemCatalog from "~/modules/Listing/components/shared/ListingItemCatalog.vue";
-import useSearchPageLogic from '~/modules/Search/composables/useSearchPageLogic';
 import type {TSearchType} from "~/modules/Search/types/search.types";
 import useBooking from '~/modules/Booking/composables/useBooking';
 import useSearch from '~/modules/Booking/composables/useSearch';
@@ -14,14 +12,13 @@ import useFilters from '~/modules/Search/composables/useFilters';
 
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import type { FiltersDTO } from '~/modules/Search/types/dto.types';
-import ListingItemSceleton from "~/modules/Listing/components/shared/ListingItemSceleton.vue";
+
 import HeaderSEO from "~/modules/Search/components/HeaderSEO.vue";
-import {mdiCloseCircle} from "@mdi/js";
-import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
+
 import CatalogListingsList from "~/modules/Search/components/CatalogListingsList.vue";
 import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 import CatalogListingsMap from "~/modules/Search/components/CatalogListingsMap.vue";
-import {map} from "zod";
+
 import CatalogListingsMapModal from "~/modules/Search/components/CatalogListingsMapModal.vue";
 
 
@@ -139,7 +136,7 @@ if (!seoPage.value) {
 	<HeaderSEO v-if="seoPage"/>
 	<HeaderDesktop v-else />
 	<main class="catalog wrapper">
-		<aside class="catalog__sidebar">
+		<aside class="catalog__sidebar border-slate-700 border ">
 			<!-- Сайдбар с фильтрами -->
 			<FilterForm />
 		</aside>
@@ -163,10 +160,11 @@ if (!seoPage.value) {
 	margin-top: 32px;
 	
 	&__sidebar {
-		background: $bg-card;
-		padding: 16px;
+		padding: 20px;
 		border-radius: 16px;
 		height: fit-content;
+		@apply bg-md3-surfaceContainerLow bg-opacity-80 shadow-sm;
+		//@apply border-md3-outlineVariant border;
 	}
 	
 	@media screen and (max-width: 950px) {

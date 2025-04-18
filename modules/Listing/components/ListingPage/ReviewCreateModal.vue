@@ -192,7 +192,7 @@
 	.dates {
 		width: 100%;
 		background: #F0F3F7 !important;
-		border-radius: 8px;
+		border-radius: 12px;
 		box-shadow: none !important;
 		padding: 12px 12px;
 		display: flex;

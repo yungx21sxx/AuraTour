@@ -4,6 +4,7 @@ import {bookingSchema} from "~/server/schemas/bookings.schemas";
 import {Prisma} from "@prisma/client";
 import {upsertListingStatistic} from "~/server/service/statistics.service";
 import {v1} from "uuid"
+import {sendBookingVoucherEmail} from "~/server/utils/mail.utils";
 
 export default defineEventHandler(async (event) => {
     try {
@@ -14,6 +15,7 @@ export default defineEventHandler(async (event) => {
             userPhone,
             checkIn,
             checkOut,
+            userEmail,
             adults,
             childrens = 0,
             comment,
@@ -40,9 +42,12 @@ export default defineEventHandler(async (event) => {
             });
         }
 
-            // Получение менеджера объекта
         const listing = await prisma.listing.findUnique({
             where: { id: listingId },
+            include: {
+                manager: true,
+                rooms: true
+            }
         });
 
         if (!listing) {
@@ -64,6 +69,7 @@ export default defineEventHandler(async (event) => {
         // Создание бронирования
         const bookingUUID = v1();
         const isAdminCreated = event.context.user && ['ADMIN', 'MANAGER'].includes(event.context.user.role);
+        const isLandlordCreated = event.context.user && ['LANDLORD'].includes(event.context.user.role);
 
         const newBooking = await prisma.booking.create({
             data: {
@@ -72,6 +78,7 @@ export default defineEventHandler(async (event) => {
                 userName,
                 userSurname,
                 userPhone,
+                userEmail,
                 adults,
                 childrens,
                 comment,
@@ -80,19 +87,58 @@ export default defineEventHandler(async (event) => {
                 totalPrice,
                 prepay,
                 listingId,
+                isLandlordCreated,
                 roomId,
                 userId: userId || null,
                 managerId: managerId || null,
                 uuid: bookingUUID,
                 daysCount,
                 bonusApplied,
-                bonusAppliedCount,
+                bonusAppliedCount: 0,
                 isAdminCreated,
-                status,
+                status: isLandlordCreated ? 'CONFIRMED' : status,
                 prepayWithBonus,
                 totalPriceWithBonus,
             },
         });
+
+        if (userEmail && userEmail.length > 1) {
+            await sendBookingVoucherEmail(userEmail, {
+                id: newBooking.id,
+                userName,
+                status,
+                userSurname,
+                userPhone,
+                userEmail,
+                checkIn: new Date(checkIn),
+                checkOut: new Date(checkOut),
+                createdAt: new Date(),
+                totalPrice,
+                prepay,
+                listingName: listing.title,
+                roomName: roomId ? listing.rooms.find((room) => room.id === roomId)?.name : null,
+                managerName: listing.manager?.name,
+                managerPhone: listing.manager?.phone,
+                daysCount,
+                adults,
+                childrens,
+            })
+            const userFromDB = await prisma.user.findUnique({
+                where: {
+                    email: userEmail
+                }
+            })
+            if (!userFromDB) {
+                await prisma.user.create({
+                    data: {
+                        email: userEmail,
+                        name: userName,
+                        surname: userSurname,
+                        phone: userPhone,
+                    }
+                })
+            }
+        }
 
         // if (userId && status === 'CONFIRMED' && bonusApplied) {
         //     await prisma.bonusTransaction.create({

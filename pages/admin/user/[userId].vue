@@ -5,7 +5,7 @@ import {formatDate} from "~/modules/Listing/utils/dates";
 
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import {mdiCashCheck} from "@mdi/js";
-import {bo} from "~/.output/server/chunks/build/server.mjs";
+
 
 definePageMeta({
 	layout: 'admin',

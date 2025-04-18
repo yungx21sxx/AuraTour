@@ -6,7 +6,7 @@
 		YandexMapDefaultSchemeLayer, YandexMapMarker,
 		YandexMapZoomControl,
 	} from "vue-yandex-maps";
-	import {ymaps3Import} from "@yandex/ymaps3-types/import"
+
 	import type {Feature, YMap} from "@yandex/ymaps3-types";
 	import debounce from "lodash.debounce";
 	import useCreateOrUpdateListing from "~/modules/Admin/ListingCRUD/composables/useCreateListing";

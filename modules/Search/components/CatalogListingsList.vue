@@ -146,18 +146,18 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 			label="Администратор"
 		/>
 		
-		<div class="map">
+		<div class="map p-4 bg-md3-tertiaryContainer">
 			<img src="/map.png" alt="map">
 			<div class="map__info">
-				<h3 class="map__title mb-2">
+				<h3 class="mb-4 text-xl text-md3-onTertiaryContainer">
 					Найди лучшее жилье на карте!
 				</h3>
-				<p class="mb-4">Смотрите на карте цены на соседние объекты, близость к пляжам и выбирайте лучшее предложение</p>
-				<BtnPrimary class="btn-desktop" @click="mapCatalogIsOpen = true">Показать на карте</BtnPrimary>
+				<p class="mb-4 text-md3-inverseOnSurface">Смотрите на карте цены на соседние объекты, близость к пляжам и выбирайте лучшее предложение</p>
+				<v-btn :prepend-icon="mdiMapOutline" variant="outlined" color="white" class="btn-desktop" @click="mapCatalogIsOpen = true">Показать на карте</v-btn>
 			</div>
 			<v-icon :icon="mdiCloseCircle"></v-icon>
 		</div>
-		<BtnPrimary @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</BtnPrimary>
+		<v-btn variant="tonal" @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</v-btn>
 		
 		<div v-if="isFiltering">
 			<ListingItemSceleton v-for="n in 5" :key="n"/>
@@ -201,10 +201,10 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 
 .map {
 	display: flex;
-	background: #F1F3F9;
+	//background: #F1F3F9;
 	border-radius: 16px;
-	padding: 10px;
-	gap: 10px;
+	padding: 16px;
+	gap: 16px;
 	margin-bottom: 16px;
 	img {
 		height: 125px;

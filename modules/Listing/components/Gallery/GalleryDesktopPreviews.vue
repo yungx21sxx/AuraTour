@@ -120,7 +120,7 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 }
 .swiper-multiply {
 	height: 450px;
-	border-radius: 10px;
+	border-radius: 12px;
 	.swiper-scrollbar-drag {
 		background: rgba(white, .9) !important;
 		height: 10px !important;

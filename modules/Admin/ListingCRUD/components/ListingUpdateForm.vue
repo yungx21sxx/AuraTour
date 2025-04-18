@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import TextEditor from "~/modules/Common/UI/TextEditor.vue";
 import type {RoomCreateDTO} from "~/types/dto.types";
 import useBooking from "~/modules/Booking/composables/useBooking";
 import useCreateListing from "~/modules/Admin/ListingCRUD/composables/useCreateListing";
@@ -10,10 +9,9 @@ import CreateRooms from "~/modules/Admin/ListingCRUD/components/CreateRooms.vue"
 import SetManager from "~/modules/Admin/ListingCRUD/components/SetManager.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-import VideoUploader from "~/modules/Admin/ListingCRUD/components/VideoUploader.vue";
 const authUser = useAuthUser();
 
-const isAdminOrManager = computed(() => ['ADMIN', 'MANAGER'].includes(authUser.value?.role))
+const isAdminOrManager = computed(() => ['ADMIN'].includes(authUser.value?.role))
 
 const route = useRoute()
 const {listingFormData, fetchListingUpdateData, initialData, fetchInitialData, setPhoneRaw, updateListing, rooms, createListing, createOrUpdateError, errorMassages} = useCreateListing()

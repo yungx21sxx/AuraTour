@@ -82,7 +82,7 @@
 			font-size: 32px;
 		}
 		.city {
-			border-radius: 16px;
+			border-radius: 16px !important;
 		}
 		
 		
@@ -95,6 +95,7 @@
 		
 		&__cities_mobile {
 			display: none;
+			border-radius: 12px !important;
 		}
 		
 		@media screen and (max-width: 650px){
@@ -106,6 +107,7 @@
 				display: grid;
 				margin-top: 24px;
 				grid-template-columns: 1fr 1fr;
+			
 				gap: 16px;
 			}
 			

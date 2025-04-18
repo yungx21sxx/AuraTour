@@ -33,7 +33,7 @@
 				}]">
 					<div class="modal__header header">
 						<div class="header__title">
-							<v-btn color="#7059FF" :icon="mdiArrowLeftCircleOutline" @click="closeSetDateModal" variant="tonal"/>
+							<v-btn :icon="mdiArrowLeftCircleOutline" @click="closeSetDateModal" variant="tonal"/>
 							<h3>Выберите даты</h3>
 						</div>
 						<div class="header__dates dates" v-if="!range.start && !range.end">
@@ -60,7 +60,7 @@
 							:columns="isMobileOrTablet ? 1 : 2"
 						/>
 					</div>
-					<v-btn class="modal__footer" color="#7059FF" @click="save">Сохранить</v-btn>
+					<v-btn class="modal__footer" @click="save">Сохранить</v-btn>
 				</div>
 			</v-card-item>
 		</v-card>
@@ -71,7 +71,7 @@
 .header__title {
 	display: flex;
 	align-items: center;
-	background: #FFFFFF;
+	
 	gap: 32px;
 }
 

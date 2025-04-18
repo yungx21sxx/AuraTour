@@ -1,9 +1,46 @@
 //@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
 //
 * {
-	font-family: "Rubik", sans-serif;
+	font-family: "Inter", sans-serif;
 	font-optical-sizing: auto;
 	font-style: normal;
+}
+
+
+h1, h2, h3, h4 {
+	@apply text-md3-onSurfaceVariant;
+}
+
+
+h1 {
+	font-size: 2em;
+	font-weight: 600;
+	//margin-bottom: 0.67em;
+}
+h2 {
+	font-size: 1.5em;
+	font-weight: 600;
+	//margin-bottom: 0.75em;
+}
+h3 {
+	font-size: 1.17em;
+	font-weight: 600;
+	//margin-bottom: 0.83em;
+}
+h4 {
+	font-size: 1em;
+	font-weight: 600;
+	//margin-bottom: 1em;
+}
+h5 {
+	font-size: 0.83em;
+	font-weight: 600;
+	//margin-bottom: 1.33em;
+}
+h6 {
+	font-size: 0.67em;
+	font-weight: 600;
+	//margin-bottom: 1.67em;
 }
 
 .bg-gray {
@@ -30,7 +67,7 @@ a {
 }
 
 .v-application {
-	background: $bg !important;
+	background: #ffffff !important;
 	color: $text-main !important;
 }
 
@@ -82,11 +119,15 @@ a {
 	outline: none !important;
 }
 
-
+.v-table {
+	background: white !important;
+}
 
 .listing-block {
-	background: #FFFFFF;
-	border-radius: 10px;
+
+
+	background: white;
+	border-radius: 16px;
 
 	@media screen and (max-width: 640px) {
 		padding: 16px !important;
@@ -125,9 +166,7 @@ a {
 }
 
 
-.catalog__sidebar {
-	border: 1px solid #d4d2d8;
-}
+
 
 .filters-modal .v-card-item__content {
 	overflow: visible;
@@ -181,9 +220,9 @@ a {
 	margin-top: 32px !important;
 }
 
-.d-flex {
-	display: flex;
-}
+//.d-flex {
+//	display: flex;
+//}
 
 .d-block {
 	display: block;
@@ -195,4 +234,10 @@ a {
 
 .v-btn--variant-elevated {
 	box-shadow: 0 4px 12px 0 rgba(0, 36, 70, 0.1) !important;
+}
+
+
+.vc-dots .vc-dot  {
+	width: 8px !important;
+	height: 6px !important;
 }

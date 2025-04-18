@@ -49,7 +49,7 @@
 				<v-window v-model="menuPosition">
 					<v-window-item :value="1">
 						<div class="nav__body">
-							<v-card @click="menuPosition += 1"  elevation="0" class="nav__search" color="#F0F3F7">
+							<v-card @click="menuPosition += 1"  elevation="0" class="nav__search" color="surfaceVariant">
 								<v-icon :icon="mdiMagnify"/>
 								<span class="ml-2">Выберите курорт | Даты</span>
 							</v-card>
@@ -113,25 +113,25 @@
 						<div class="nav__cities">
 							<div class="nav__title">Популярные направления</div>
 							<div class="nav__chips">
-								<NuxtLink
-									class="nav__chip"
+								<v-chip
 									v-for="city of searchData.cities.slice(0, 6)"
+									variant="outlined"
 									:key="city.id"
 									external
 									:to="`/search/city/${city.slug}`"
-								>{{city.cityName}}</NuxtLink>
+								>{{city.cityName}}</v-chip>
 							</div>
 						</div>
 						<div class="nav__cities">
 							<div class="nav__title">Типы жилья</div>
 							<div class="nav__chips">
-								<NuxtLink
-									class="nav__chip"
+								<v-chip
+									variant="outlined"
 									v-for="type of searchData.listingTypes"
 									:key="type.id"
 									external
 									:to="`/search/type/${type.slug}`"
-								>{{type.name}}</NuxtLink>
+								>{{type.name}}</v-chip>
 							</div>
 						</div>
 					</v-window-item>

@@ -37,8 +37,8 @@ const gotToLK = async () => {
 				<NuxtLink to="/" class="footer__logo" aria-label="Главная страница">
 					<MainLogo variant="light"/>
 				</NuxtLink>
-				<div class="share mt-12">
-					<h3 class="share__title">Новости и лучшие предложения</h3>
+				<div class="share mt-12 ">
+					<h3 class="share__title text-white">Подписывайтесь на наши соц. сети!</h3>
 					<div class="share__links">
 						<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://vk.com/aura_tourr" class="share__link">
 							<VkIcon class="vk-icon"/>
@@ -65,7 +65,7 @@ const gotToLK = async () => {
 				
 			</div>
 			<div class="footer__breadcrumbs">
-				<h4 class="footer__title">Карта сайта</h4>
+				<h4 class="footer__title text-white">Карта сайта</h4>
 				<div class="footer__links">
 					<NuxtLink to="/" class="footer__link">Главная</NuxtLink>
 					<NuxtLink to="/search" class="footer__link">Поиск</NuxtLink>
@@ -172,7 +172,7 @@ const gotToLK = async () => {
 			</div>
 			
 			<div class="footer__breadcrumbs">
-				<h4 class="footer__title">Карта сайта</h4>
+				<h4 class="footer__title text-white">Карта сайта</h4>
 				<div class="footer__links">
 					<NuxtLink to="/" class="footer__link">Главная</NuxtLink>
 					<NuxtLink to="/search" class="footer__link">Поиск</NuxtLink>
@@ -251,7 +251,9 @@ const gotToLK = async () => {
 	//Общие стили
 	.footer {
 		color: white;
-		background: #2A2536;
+		
+		@apply bg-slate-800;
+		
 		padding: 32px 0;
 		margin-top: 48px;
 		

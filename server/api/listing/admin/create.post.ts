@@ -18,7 +18,7 @@ export default defineEventHandler(async event => {
 			}
 		})
 	}
-	const createByUser = ['TOURIST', 'LANDLORD'].includes(user.role);
+	const createByUser = ['TOURIST', 'LANDLORD', 'MANAGER'].includes(user.role);
 
 	const query: Record<string, any> = {
 		title: listing.title,
@@ -68,6 +68,8 @@ export default defineEventHandler(async event => {
 			}
 		}
 	}
+
+
 	if (createByUser && user.id) {
 		query.owner = {
 			connect: {
@@ -183,6 +185,7 @@ export default defineEventHandler(async event => {
 				}
 			})
 		}))
+
 
 		return createdListing
 

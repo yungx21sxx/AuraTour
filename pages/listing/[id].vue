@@ -24,6 +24,7 @@
 	import useGallery from "~/modules/Listing/composables/useGallery";
 	import useStatistics from "~/modules/Common/useStatistics";
 	import {generateSeoDescription} from "~/modules/Listing/utils/description";
+	import TestBookingCalendar from "~/modules/Admin/Listing/components/TestBookingCalendar.vue";
 
 	const VideoUploader = defineAsyncComponent(() => import('~/modules/Admin/Listing/components/VideoUploader.vue'));
 	const ListingVideoPlayer = defineAsyncComponent(() => import('~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue'));
@@ -225,7 +226,7 @@
 
 <template>
 	<AncorsMenuFixed/>
-	<div class="bg-gray" id="scroll-container">
+	<div  id="scroll-container" class="bg-md3-surface mb--12">
 		<div class="menu-main">
 			<MenuMain/>
 		</div>
@@ -283,9 +284,9 @@
 			margin-bottom: 20px;
 		}
 	}
-	.bg-gray {
-		background: #F7F8F9;
-	}
+	//.bg-gray {
+	//	background: #F7F8F9;
+	//}
 	@media screen and (max-width: 630px) {
 		.bg-gray {
 			padding-top: 0;

@@ -56,11 +56,8 @@ import ConsultIcon from "~/modules/Pages/About/icons/ConsultIcon.vue";
 	
 	
 	.service {
-		box-shadow: $elevation;
-		
-		
-		background: #FFFFFF;
-		border-radius: 10px;
+		@apply flex justify-center flex-col items-center bg-md3-surface;
+		border-radius: 12px;
 		padding: 24px 16px;
 		&__icon {
 			display: block;

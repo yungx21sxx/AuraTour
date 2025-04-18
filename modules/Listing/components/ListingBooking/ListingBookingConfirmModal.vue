@@ -33,6 +33,7 @@ let bookingFormData = ref({
 	userName: authUser.value?.name || '',
 	userSurname: authUser.value?.surname || '',
 	userPhone: authUser.value?.phone || '',
+	userEmail: authUser.value?.email || '',
 	comment: '',
 	transfer: false,
 	transferComment: ''
@@ -43,6 +44,7 @@ const formRules = {
 	name: [(v: string) => !!v || 'Введите имя'],
 	surname: [(v: string) => !!v || 'Введите фамилию'],
 	phone: [(v: string) => !!v || 'Введите номер'],
+	email: [(v: string) => !!v || 'Введите email'],
 }
 const serverErrors = ref([]);
 const formRef = ref();
@@ -325,6 +327,9 @@ const goBack = () => {
 								<v-text-field variant="outlined" required label="Фамилия"  :rules="formRules.surname" v-model="bookingFormData.userSurname"/>
 							</div>
 							<PhoneInput variant="outlined" class="mb-2" required :rules="formRules.phone" v-model="bookingFormData.userPhone"/>
+							<v-text-field variant="outlined" required label="Email" :rules="formRules.email" v-model="bookingFormData.userEmail"/>
+							<v-alert type="info" class="mb-6">Мы отправим ваучер с деталями бронирования на вашу почту. Сразу после отправки заявки для вас автоматически создастся личный кабинет (если вы не зарегистрированы), где можно будет удобно следить за статусом бронирования. Войти в него можно сразу после оформления.
+							</v-alert>
 							
 							<v-textarea v-model="bookingFormData.comment" style="height: 150px !important;" variant="outlined" placeholder="Дополнительная информация и Ваши пожелания:" label="Комментарий (Необязательно)"/>
 							

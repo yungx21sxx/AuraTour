@@ -7,6 +7,7 @@ export const bookingSchema = z.object({
         .optional(),
     userSurname: z.string(),
     userPhone: z.string().min(1, 'Телефон обязателен для заполнения'),
+    userEmail: z.string().email('Некорректный email').optional(),
     checkIn: z.string().refine((date) => !isNaN(Date.parse(date)), {
         message: 'Некорректная дата заезда',
     }),
