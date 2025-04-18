@@ -102,7 +102,7 @@ onBeforeMount(() => {
     
     .booking-container {
         position: relative;
-        margin-bottom: 100px;
+        margin-bottom: 300px;
     }
     
     .loading-overlay {
