@@ -30,18 +30,18 @@ useHead({
 })
 
 onBeforeMount(() => {
+    // Добавляем скрипт Stells
     const script = document.createElement('script')
-    script.src = '//www.delfin-tour.ru/export/frame'
+    script.src = 'https://stells.info/assets/js/partner.fire.js'
+    script.type = 'text/javascript'
+    script.charset = 'utf-8'
     script.defer = true;
     script.async = true;
-    script.setAttribute('data-delfin', '12979')
-    const dolphinNode = document.querySelector('#dolphin');
-    if (dolphinNode) {
-        dolphinNode.appendChild(script)
-        
-        script.onload = () => {
-            isLoading.value = false
-        }
+    
+    document.head.appendChild(script)
+    
+    script.onload = () => {
+        isLoading.value = false
     }
 })
 
@@ -76,7 +76,7 @@ onBeforeMount(() => {
             </div>
         </div>
     </header>
-    <div class="booking-container">
+    <div class="booking-container mt-4">
         <div v-if="isLoading" class="loading-overlay">
             <div class="loading-content">
                 <v-progress-circular
@@ -87,7 +87,9 @@ onBeforeMount(() => {
                 <div class="loading-text">Загрузка модуля бронирования...</div>
             </div>
         </div>
-        <div id="dolphin" class="dolphin-wrapper wrapper"></div>
+        <div id="booking-container" class="dolphin-wrapper wrapper">
+            <div class="s-partnership" style="display:none;">Nsp2%2FtpB1zK6b1VPxUxdH9u34f6TYe13xdBKuH%2FTEAA%3D</div>
+        </div>
     </div>
 </template>
 
@@ -100,6 +102,7 @@ onBeforeMount(() => {
     
     .booking-container {
         position: relative;
+        margin-bottom: 100px;
     }
     
     .loading-overlay {
