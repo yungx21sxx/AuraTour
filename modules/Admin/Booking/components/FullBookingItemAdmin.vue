@@ -8,6 +8,7 @@ import {getStatusColor, getStatusIcon, getStatusText, beautifyDates} from "~/mod
 import BookingCreateOrUpdateModal from "~/modules/Admin/Listing/components/BookingCreateOrUpdateModal.vue";
 import type {ListingBookingItemAdminResponse} from "~/modules/Admin/Listing/types/response.types";
 import BookingEditModal from "~/modules/Admin/Booking/components/BookingEditModal.vue";
+import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 
 const {booking} = defineProps<{
 	booking: BookingItemWithListingAdminResponse
@@ -26,6 +27,8 @@ const deleteBooking = async (bookingId: number) => {
 	})
 	emit('onUpdate');
 }
+
+
 
 const bookingCreateOrUpdateModalOpen = ref(false);
 const bookingToUpdate = ref<BookingItemWithListingAdminResponse>(booking)
@@ -69,8 +72,14 @@ const onSaveHandler = async () => {
 						<p class="header__dates">Cоздано: {{beautifyDates(booking.createdAt)}}</p>
 						<div class="header__status">
 							<v-chip
+								:prepend-icon="getStatusIcon('CONFIRMED')"
+								:color="getStatusColor('CONFIRMED')"
+								v-if="booking.isLandlordCreated"
+							>Закрыто владельцем</v-chip>
+							<v-chip
 								:prepend-icon="getStatusIcon(booking.status)"
 								:color="getStatusColor(booking.status)"
+								v-else
 							>{{ getStatusText(booking.status) }}</v-chip>
 						</div>
 					</div>

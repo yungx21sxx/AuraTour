@@ -2,7 +2,6 @@
 
 const ONE_DAY = 60 * 60 * 24 * 1000;
 const ONE_WEEK = ONE_DAY * 7;
-
 export default defineNuxtConfig({
 
   devtools: {
@@ -12,7 +11,7 @@ export default defineNuxtConfig({
     }
   },
 
-
+  css: ['@/assets/css/globals.scss'],
   sourcemap: {
     server: process.env.NODE_ENV !== "production",
     client: process.env.NODE_ENV !== "production",
@@ -32,10 +31,15 @@ export default defineNuxtConfig({
     '@nuxtjs/google-fonts',
     '@nuxt/image',
     '@nuxtjs/seo',
+    '@nuxtjs/tailwindcss'
   ],
+  tailwindcss: {
+    cssPath: '~/assets/css/tailwind.css',
+    editorSupport: true
+  },
   googleFonts: {
     families: {
-      Rubik: true,
+      Inter: true,
     }
   },
   sitemap: {
@@ -68,9 +72,6 @@ export default defineNuxtConfig({
         }
       }
     },
-    // optimizeDeps: {
-    //   include: ['vuetify', 'libphonenumber-js', '@videojs-player/vue', 'apexcharts', 'vue3-apexcharts', 'v-calendar', 'video.js', '@popperjs/core', 'vue-draggable-next', 'vue-yandex-maps']
-    // },
     css: {
       preprocessorOptions: {
         scss: {
@@ -159,32 +160,123 @@ export default defineNuxtConfig({
   },
   vuetify: {
     vuetifyOptions: {
+      theme: {
+        defaultTheme: 'md3DeepPurpleTheme',
+        themes: {
+          md3DeepPurpleTheme: {
+            dark: false,
+            colors: {
+              "primary": "#415F91",
+              "surfaceTint": "#415F91",
+              "onPrimary": "#FFFFFF",
+              "primaryContainer": "#506DA0",
+              "onPrimaryContainer": "#FFFFFF",
+              "secondary": "#2E3647",
+              "onSecondary": "#FFFFFF",
+              "secondaryContainer": "#646D80",
+              "onSecondaryContainer": "#FFFFFF",
+              "tertiary": "#452E4A",
+              "onTertiary": "#FFFFFF",
+              "tertiaryContainer": "#7F6484",
+              "onTertiaryContainer": "#FFFFFF",
+              "error": "#740006",
+              "onError": "#FFFFFF",
+              "errorContainer": "#CF2C27",
+              "onErrorContainer": "#FFFFFF",
+              "background": "#F9F9FF",
+              "onBackground": "#191C20",
+              "surface": "#F9F9FF",
+              "onSurface": "#0F1116",
+              "surfaceVariant": "#E0E2EC",
+              "onSurfaceVariant": "#33363E",
+              "outline": "#4F525A",
+              "outlineVariant": "#6A6D75",
+              "shadow": "#000000",
+              "scrim": "#000000",
+              "inverseSurface": "#2E3036",
+              "inverseOnSurface": "#F0F0F7",
+              "inversePrimary": "#AAC7FF",
+              "primaryFixed": "#506DA0",
+              "onPrimaryFixed": "#FFFFFF",
+              "primaryFixedDim": "#375586",
+              "onPrimaryFixedVariant": "#FFFFFF",
+              "secondaryFixed": "#646D80",
+              "onSecondaryFixed": "#FFFFFF",
+              "secondaryFixedDim": "#4C5567",
+              "onSecondaryFixedVariant": "#FFFFFF",
+              "tertiaryFixed": "#7F6484",
+              "onTertiaryFixed": "#FFFFFF",
+              "tertiaryFixedDim": "#654C6B",
+              "onTertiaryFixedVariant": "#FFFFFF",
+              "surfaceDim": "#C5C6CD",
+              "surfaceBright": "#F9F9FF",
+              "surfaceContainerLowest": "#FFFFFF",
+              "surfaceContainerLow": "#F3F3FA",
+              "surfaceContainer": "#E7E8EE",
+              "surfaceContainerHigh": "#DCDCE3",
+              "surfaceContainerHighest": "#D1D1D8"
+
+            }
+          }
+        }
+      },
       defaults: {
-        VCard: {
-          elevation: 0,
-          variant: 'flat'
+        global: {
+          // rounded: 'lg', // Скругления оставляем
+          density: 'comfortable',
+          class: '',
         },
         VBtn: {
+          variant: 'flat',
+          color: 'surfaceTint',
+          rounded: 'pill',
+          height: 40,
+          elevation: 0,  // Кнопки тоже без теней
+          style: 'font-weight: 500',
+        },
+        VCard: {
+          elevation: 0,
+          rounded: 'lg',
+          color: 'surface',
+        },
+        VTextField: {
+          variant: 'outlined',
+          density: 'comfortable',
+          rounded: 'md',
+          color: 'primary',
+          elevation: 0,
+        },
+        VSheet: {
+          // elevation: 0,
+          rounded: 'lg',
+          color: 'surface',
+        },
+        VChip: {
+          rounded: 'pill', // Вернуть нормальное полное скругление для чипа
+          elevation: 0,    // Чтобы без теней
+        },
+        VAppBar: {
           elevation: 0,
         }
       },
       icons: {
         defaultSet: 'mdi-svg'
       },
-      labComponents: ['VNumberInput', 'VDateInput'],
+      labComponents: ['VDateInput'],
       directives: ['Ripple'],
     },
     moduleOptions: {
       importComposables: false,
-      styles: { configFile: '/assets/scss/settings.scss' }
+      // disableVuetifyStyles: true,
+      // styles: { configFile: 'assets/scss/settings.scss' }
     }
   },
   experimental: {
     inlineRouteRules: true,
   },
   nitro: {
-    minify: true,
-    serveStatic: false,
+    // minify: true,
+    // serveStatic: false,
     compressPublicAssets: {
       brotli: true, gzip: true
     },

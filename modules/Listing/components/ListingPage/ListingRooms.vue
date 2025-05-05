@@ -71,7 +71,7 @@
 	
 	&__carousel {
 		height: 200px;
-		border-radius: 7px;
+		border-radius: 12px;
 	}
 	&__amenities {
 		display: flex;

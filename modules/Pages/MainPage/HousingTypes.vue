@@ -31,7 +31,7 @@
 					<div itemscope itemtype="https://schema.org/CollectionPage" class="types__list" style="height: 425px; margin-top: 16px;">
 						<ListingsSlider :listings="housingType.listings" :key="housingType.id">
 							<template #action>
-								<BtnPrimary @click="goToCategory" class="types__btn" color="#7059FF" elevation="0">Смотреть {{numberToVariantsString(housingType.totalCount)}}</BtnPrimary>
+								<BtnPrimary @click="goToCategory" class="types__btn">Смотреть {{numberToVariantsString(housingType.totalCount)}}</BtnPrimary>
 							</template>
 						</ListingsSlider>
 					</div>

@@ -7,7 +7,7 @@ import TelegramIcon from "~/modules/Listing/icons/TelegramIcon.vue";
 <template>
 	<div class="pass" itemscope itemtype="https://schema.org/Service">
 		<div class="pass-content">
-			<h2 itemprop="name">Авторские туры по Абхазии</h2>
+			<h2 itemprop="name" class="text-white">Авторские туры по Абхазии</h2>
 			<p itemprop="description">
 				Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий.
 				Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.

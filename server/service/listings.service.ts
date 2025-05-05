@@ -466,6 +466,27 @@ class ListingsService {
 			photosWithPosition.push(currentPhoto)
 		}
 
+		if (ownerId) {
+			try {
+				const owner = await prisma.user.findUnique({
+					where: {
+						id: ownerId
+					}
+				})
+				if (owner && !['ADMIN', 'MANAGER'].includes(owner.role)) {
+					await prisma.user.update({
+						where: {
+							id: ownerId
+						},
+						data: {
+							role: 'LANDLORD'
+						}
+					})
+				}
+			} catch (error) {
+				console.log(error)
+			}
+		}
 
 		if (!id) {
 			throw new Error("Listing ID is required for update operation.");
@@ -604,7 +625,7 @@ class ListingsService {
 				id: updatedListing.id
 			},
 			data: {
-				validated: ['ADMIN', 'MANAGER'].includes(userRole),
+				validated: ['ADMIN'].includes(userRole),
 			}
 		})
 

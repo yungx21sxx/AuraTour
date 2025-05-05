@@ -112,15 +112,15 @@
 			@onSave="onReviewSave"
 		/>
 		<div class="reviews listing-block">
-			<div class="rating">
+			<div class="rating mb-8">
 				<h3>Отзывы гостей</h3>
 				<div class="reviews-info" v-if="listing.reviewCount > 0">
-					<span class="average">{{reviewsParams.averageRating}}</span>
+					<span class="average bg-primary">{{reviewsParams.averageRating}}</span>
 					<span class="count">{{getWordWithProperEnding(reviewsParams.reviewsCount, 'отзыв')}}</span>
 				</div>
 				<span class="count" v-else>Нет отзывов</span>
 			</div>
-			<div class="header mt-4 mb-8">
+			<div class="header mt-4 mb-12">
 				<p v-if="authUser">Отдыхали здесь? Поделитесь впечатлениями!</p>
 				<p v-else>Войдите или зарегестрируйтесь, чтобы оставить отзыв.</p>
 				<BtnPrimary @click="createReview" v-if="authUser">
@@ -128,8 +128,8 @@
 				</BtnPrimary>
 				<BtnPrimary v-else @click="openAuthModal">Войти</BtnPrimary>
 			</div>
-			<div class="review mb-4" v-for="review of reviews" :key="review.id">
-				<v-avatar color="#7059FF" size="large">
+			<div class="review mb-8" v-for="review of reviews" :key="review.id">
+				<v-avatar color="primary"  size="large">
 					{{review.isAdminCreated ? review.userName[0] : review.user.name[0] }}
 				</v-avatar>
 				<div class="review__main">
@@ -181,7 +181,7 @@
 							<span class="average" style="width: fit-content">{{review.rating.toFixed(1)}}</span>
 						</div>
 					</div>
-					<p class="review__text mt-4">
+					<p class="review__text mt-4 text-sm text-gray-700">
 						{{review.text}}
 					</p>
 				</div>

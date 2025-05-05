@@ -5,7 +5,7 @@ import {
 	mdiChevronLeft,
 	mdiChevronRight,
 	mdiHomeCityOutline, mdiHomePlusOutline,
-	mdiLogout
+	mdiLogout, mdiMenu
 } from "@mdi/js";
 	import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
@@ -23,7 +23,7 @@ import {
 				color="primary"
 				prominent
 			>
-				<v-app-bar-nav-icon v-if="isMobile" variant="text" @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
+				<v-icon class="ml-4" :icon="mdiMenu" v-if="isMobile" variant="text" @click.stop="drawer = !drawer"></v-icon>
 				
 				<v-toolbar-title>Личный кабинет</v-toolbar-title>
 				

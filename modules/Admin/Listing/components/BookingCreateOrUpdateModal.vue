@@ -1,5 +1,5 @@
 <template>
-	<v-dialog v-model="isOpen" max-width="600px" :fullscreen="isMobile">
+	<v-dialog v-model="isOpen" max-width="800px" :fullscreen="isMobile">
 		<v-card>
 			<v-toolbar>
 				<v-btn  @click="closeDialog" :icon="mdiClose"/>
@@ -9,6 +9,7 @@
 			</v-toolbar>
 			<v-card-text>
 				<v-form ref="formRef" v-model="isFormValid">
+					<v-alert v-if="isLandlordCreated" type="info" class="mb-4">Добавляйте только подтвержденнные бронирования</v-alert>
 					<div>
 						<BtnPrimary block :prepend-icon="mdiMagnify" @click="openUserSearchDialog" class="mb-4">{{chosenUserId ? 'Обновить пользователя' : 'Найти пользователя'}}</BtnPrimary>
 						<p class="mt-4 mb-4">Перед тем как вводить данные пользователя, попробуйте найти его в базе данных.</p>
@@ -39,6 +40,13 @@
 						required
 					></v-text-field>
 					
+					<v-alert type="info" class="mb-4">Можно ввести почту пользователя, чтобы выслать ему ваучер на бронирование.</v-alert>
+					<v-text-field
+						label="Почта (необязательно)"
+						v-model="formData.userEmail"
+					></v-text-field>
+					
+					<v-divider/>
 					<!-- Статус бронирования -->
 					<v-select
 						label="Статус"
@@ -47,6 +55,7 @@
 						item-title="text"
 						:rules="[rules.required]"
 						required
+						v-if="!isLandlordCreated"
 					></v-select>
 					
 					<!-- Даты заезда и выезда -->
@@ -59,7 +68,7 @@
 						label="Выберите номер"
 						required
 					></v-select>
-					<v-card class="dates" @click="datePickerModal = true">
+					<v-card class="dates mb-8" @click="datePickerModal = true">
 						<v-icon :icon="mdiCalendarMonthOutline"></v-icon>
 						<span v-if="dateRange.start && dateRange.end">{{formatDate(dateRange.start)}} - {{formatDate(dateRange.end)}}</span>
 						<span v-else>Выберите даты проживания</span>
@@ -67,16 +76,16 @@
 					
 					<DateRangePickModal v-model:range="dateRange" v-model:is-open="datePickerModal"/>
 					
-					<p v-if="chosenUser" class="mb-4">Бонусов у пользователя: {{chosenUser.bonusPoints}}</p>
-					<div v-if="calculatedPrices && chosenUser && chosenUser?.bonusPoints > 0">
-						<v-switch
-							v-model="bonusApplied"
-							label="Списать бонусы"
-							color="rgb(112, 89, 255)"
-							hide-details
-							block
-						/>
-					</div>
+<!--						<p v-if="chosenUser" class="mb-4">Бонусов у пользователя: {{chosenUser.bonusPoints}}</p>-->
+<!--						<div v-if="calculatedPrices && chosenUser && chosenUser?.bonusPoints > 0">-->
+<!--							<v-switch-->
+<!--								v-model="bonusApplied"-->
+<!--								label="Списать бонусы"-->
+<!--								color="rgb(112, 89, 255)"-->
+<!--								hide-details-->
+<!--								block-->
+<!--							/>-->
+<!--						</div>-->
 					
 					<div v-if="calculatedPrices">
 						<div class="price-block">
@@ -140,7 +149,7 @@
 			<v-card-actions>
 				<v-spacer></v-spacer>
 				<v-btn color="grey"  @click="closeDialog">Отмена</v-btn>
-				<v-btn color="primary" @click="onSubmit" :disabled="!isFormValid">
+				<v-btn :loading="pending" color="primary" @click="onSubmit" :disabled="!isFormValid">
 					{{ bookingToUpdate ? 'Сохранить изменения' : 'Создать бронирование' }}
 				</v-btn>
 			</v-card-actions>
@@ -170,17 +179,19 @@ import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import type {BookingCreateDTO} from "~/modules/Listing/types/dto.types";
 import {ListingBookingApi} from "~/modules/Admin/Listing/api/listingBookingApi";
 import type {H3Error} from "h3";
+import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 
 
 const {listing, initListingData} = useListing();
 const {isMobile} = useDevice()
+const authUser = useAuthUser();
+const isLandlordCreated = computed(() => authUser.value && ['LANDLORD', 'TOURIST'].includes(authUser.value.role))
 
 const isUserSearchDialogOpen = ref(false);
 
 function openUserSearchDialog() {
 	isUserSearchDialogOpen.value = true;
 }
-
 
 
 // Пропсы компонента
@@ -282,6 +293,7 @@ const formData = ref({
 	userName: '',
 	userSurname: '',
 	userPhone: '',
+	userEmail: '',
 	status: 'PENDING',
 	adults: 1,
 	childrens: 0,
@@ -294,6 +306,7 @@ function handleUserSelect(user: ListingBookingUserResponse) {
 	formData.value.userName = user.name;
 	formData.value.userSurname = user.surname;
 	formData.value.userPhone = user.phone;
+	formData.value.userEmail = user.email;
 	chosenUserId.value = user.id;
 	chosenUser.value = user;
 }
@@ -352,6 +365,7 @@ function initializeForm() {
 			userName: bookingToUpdate.value.userName || '',
 			userSurname: bookingToUpdate.value.userSurname || '',
 			userPhone: bookingToUpdate.value.userPhone || '',
+			userEmail: bookingToUpdate.value.userEmail || '',
 			status: bookingToUpdate.value.status || 'PENDING',
 			adults: bookingToUpdate.value.adults || 1,
 			childrens: bookingToUpdate.value.childrens || 0,
@@ -371,6 +385,7 @@ function initializeForm() {
 			userName: '',
 			userSurname: '',
 			userPhone: '',
+			userEmail: '',
 			status: 'PENDING',
 			adults: 1,
 			childrens: 0,
@@ -395,7 +410,6 @@ const pending = ref(false)
 const serverErrors = ref([])
 // Отправка формы
 async function onSubmit() {
-	console.log('dsfsdf')
 	if (formRef.value) {
 		const { valid } = await formRef.value.validate();
 		if (!valid) {
@@ -431,8 +445,12 @@ async function onSubmit() {
 		if (bookingToUpdate.value) {
 			await ListingBookingApi.updateBooking(dto, bookingToUpdate.value.id)
 		} else {
+			if (formData.value.userEmail !== '') {
+				dto.userEmail = formData.value.userEmail
+			}
 			await ListingBookingApi.createBooking(dto)
 		}
+		initializeForm();
 		emit('onSave')
 	} catch (error: H3Error) {
 		serverErrors.value = [error.data.message]

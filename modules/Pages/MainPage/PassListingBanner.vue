@@ -10,13 +10,13 @@ const landLordModal = useLandLordModal()
 <template>
 	<div class="pass" itemscope itemtype="https://schema.org/Service">
 		<div class="pass-content">
-			<h2 itemprop="name">Сдать жилье на АураТур</h2>
+			<h2 itemprop="name" class="text-white">Сдать жилье на АураТур</h2>
 			<p itemprop="description">
 				Мы возьмем на себя полное обслуживание, поиск гостей и гарантируем высокую заполняемость.
 			</p>
-			<BtnSecondary @click="landLordModal = true" itemprop="provider">
+			<v-btn @click="landLordModal = true" itemprop="provider">
 				Подробнее
-			</BtnSecondary>
+			</v-btn>
 		</div>
 	</div>
 </template>

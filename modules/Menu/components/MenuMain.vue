@@ -95,7 +95,7 @@
 				            {{authUser.name}}
 			            </v-btn>
 		            </template>
-		            <v-card min-width="300">
+		            <v-card min-width="300" elevation="2">
 			            <v-card-item>
 				           <v-list>
 					           <v-list-item
@@ -143,7 +143,7 @@
 	            <div :class="['divider', {
 					'divider_dark': variant === 'dark'
 	            }]"></div>
-	            <VBtn icon variant="text" external aria-label="Instagram" target="_blank" href="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0">
+	            <VBtn class="ml-1 mr-2" icon variant="text" external aria-label="Instagram" target="_blank" href="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0">
 		            <InstMenuIcon :variant="variant"/>
 	            </VBtn>
 	            <VBtn icon variant="text" aria-label="Telegram" external class="telega" target="_blank" href="https://t.me/laura_tour">

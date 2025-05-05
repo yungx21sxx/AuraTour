@@ -20,25 +20,21 @@ const bonusProgramInfo = ref(false);
 		class="banner"
 	>
 		<div class="banner__body">
-			<MenuMain variant="light" class="banner__menu" />
+			<MenuMain variant="light" class="banner__menu mt-2" />
 			<div class="banner__wrapper wrapper">
 				<h1 class="banner__title">
 					Жилье в Абхазии <br />
 					посуточно
 				</h1>
-				<div class="share">
-					<p class="share__title">Новости и лучшие предложения</p>
-					<div class="share__links">
-						<NuxtLink target="_blank" external to="https://vk.com/aura_tourr" class="share__link">
-							<VkIcon class="vk-icon"/>
-							<span>ВКонтакте</span>
-						</NuxtLink>
-						<div class="divider"></div>
-						<NuxtLink target="_blank" external to="https://t.me/laura_tour" class="share__link">
-							<TelegaIcon/>
-							<span>Telegram</span>
-						</NuxtLink>
-					</div>
+				<div class="d-flex gap-2 mb-16 md:mb-8">
+					<v-btn density="compact" variant="outlined" color="white" target="_blank" external to="https://vk.com/aura_tourr" class="">
+						<VkIcon class="vk-icon mr-2"/>
+						<span>ВКонтакте</span>
+					</v-btn>
+					<v-btn density="compact" variant="outlined" color="white" target="_blank" external to="https://t.me/laura_tour" class="">
+						<TelegaIcon class="mr-2"/>
+						<span>Telegram</span>
+					</v-btn>
 				</div>
 				<BookingMainForm />
 				<div class="banner__cities">
@@ -113,7 +109,7 @@ const bonusProgramInfo = ref(false);
 	}
 	
 	&__title {
-		font-size: 42px;
+		font-size: clamp(32px, 9vw, 48px);
 		color: #ffffff;
 		/* line-height: 56px; */
 		font-weight: 600;
@@ -150,7 +146,7 @@ const bonusProgramInfo = ref(false);
 	@media screen and (max-width: 750px) {
 		height: 100svh;
 		&__title {
-			font-size: 30px;
+			//font-size: 30px;
 			margin-bottom: 16px;
 		}
 		

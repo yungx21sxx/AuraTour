@@ -37,7 +37,6 @@
 					v-for="{count, id, name} of variants"
 					:value="id"
 					v-model="modelValue"
-					color="#7059FF"
 					:disabled="count === 0"
 					class="filter__checkbox"
 				>

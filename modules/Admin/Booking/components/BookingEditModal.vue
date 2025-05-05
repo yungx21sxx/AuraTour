@@ -47,6 +47,7 @@
 						item-title="text"
 						:rules="[rules.required]"
 						required
+						v-if="authUser && ['ADMIN', 'MANAGER'].includes(authUser.role)"
 					></v-select>
 					
 					<!-- Даты заезда и выезда -->
@@ -170,6 +171,7 @@ import type {BookingCreateDTO} from "~/modules/Listing/types/dto.types";
 import {ListingBookingApi} from "~/modules/Admin/Listing/api/listingBookingApi";
 import type {H3Error} from "h3";
 import type {BookingItemWithListingAdminResponse} from "~/modules/Admin/Booking/types/response.types";
+import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 
 const {isMobile} = useDevice()
 
@@ -179,7 +181,7 @@ function openUserSearchDialog() {
 	isUserSearchDialogOpen.value = true;
 }
 
-
+const authUser = useAuthUser();
 
 // Пропсы компонента
 const props = defineProps<{
@@ -302,6 +304,14 @@ const rules = {
 };
 
 
+const bookingStatus = computed(() => {
+	if (authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role)) {
+		return bookingToUpdate.value.status;
+	} else {
+		return 'CONFIRMED';
+	}
+})
+
 
 // Инициализация формы
 function initializeForm() {
@@ -310,7 +320,7 @@ function initializeForm() {
 			userName: bookingToUpdate.value.userName || '',
 			userSurname: bookingToUpdate.value.userSurname || '',
 			userPhone: bookingToUpdate.value.userPhone || '',
-			status: bookingToUpdate.value.status || 'PENDING',
+			status: bookingStatus.value,
 			adults: bookingToUpdate.value.adults || 1,
 			childrens: bookingToUpdate.value.childrens || 0,
 			comment: bookingToUpdate.value.comment || '',

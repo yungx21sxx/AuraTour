@@ -18,7 +18,7 @@ const consultModal = ref(false)
 		
 		<section class="promo" itemscope itemtype="https://schema.org/Offer">
 			<ConsultingIcon/>
-			<h3 itemprop="name">Персональный подбор жилья</h3>
+			<h3 itemprop="name" class="text-white">Персональный подбор жилья</h3>
 			<p itemprop="description">Расскажем о всех доступных предложениях и подберем самое лучшее.</p>
 			<button @click="consultModal = true">
 				<span>Оставить заявку</span>
@@ -28,7 +28,7 @@ const consultModal = ref(false)
 		
 		<section class="promo" itemscope itemtype="https://schema.org/Offer">
 			<TransferIcon/>
-			<h3 itemprop="name">Бесплатная экскурсия</h3>
+			<h3 itemprop="name"  class="text-white">Бесплатная экскурсия</h3>
 			<p itemprop="description">При бронировании жилья на срок от 10 дней, экскурсия в подарок.</p>
 			<NuxtLink itemprop="url" style="color: white" to="/search" external>
 				<span>Смотреть жилье</span>

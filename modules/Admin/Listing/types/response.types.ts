@@ -1,15 +1,16 @@
 export interface ListingBookingItemAdminResponse {
     id: number;
     status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',
-
+    isLandlordCreated: boolean,
     checkIn: Date,
     checkOut: Date,
     daysCount: number,
-
+    createdAt: Date,
     userName: string,
     userSurname: string,
     userPhone: string,
-
+    userEmail?: string | null,
+    adults: number;
     childrens: number;
     comment: string;
     transfer: boolean;

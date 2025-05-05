@@ -6,6 +6,7 @@ export interface BookingCreateDTO {
     userName: string;
     userSurname: string;
     userPhone: string;
+    userEmail: string;
     comment: string;
     transfer: boolean;
     transferComment: string;

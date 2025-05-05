@@ -13,12 +13,18 @@
 	const access = computed(() => {
 		const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
 		let isListingOwner: boolean = false;
+		let isListingManager: boolean = false;
 		
 		if (listing.value.owner) {
 			isListingOwner = authUser.value && authUser.value.id === listing.value.owner.id;
 		}
 		
+		if (listing.value.manager) {
+			isListingManager = authUser.value && authUser.value.id === listing.value.manager.id;
+		}
+		
 		return {
+			isListingManager,
 			fullAccess,
 			isListingOwner
 		}
@@ -140,7 +146,7 @@
 		<div class="mb-6 menu" v-if="access.fullAccess">
 			<v-btn color="green" :href="`/admin/edit-listing/${listing.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>
 			<v-btn color="blue" href="/admin/create-listing" :prepend-icon="mdiPlus" v-if="access.fullAccess">Создать объект</v-btn>
-			<v-btn color="red" @click="listingDeleteSnackBar = true"  :prepend-icon="mdiDeleteForeverOutline">Удалить объект</v-btn>
+			<v-btn color="red" @click="listingDeleteSnackBar = true"  :prepend-icon="mdiDeleteForeverOutline" v-if="authUser && authUser.role === 'MANAGER'">Удалить объект</v-btn>
 		</div>
 		<div class="mb-6 menu" v-else>
 			<v-btn color="green" :href="`/lk/edit-listing/${listing.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>

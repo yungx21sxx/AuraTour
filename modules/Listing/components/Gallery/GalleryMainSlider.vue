@@ -94,11 +94,11 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 
 <style lang="scss">
 
-.swiper-button-next:after, .swiper-button-prev:after {
+.main-slider .swiper-button-next:after, .main-slider .swiper-button-prev:after {
 	color: #FFFFFF !important;
 	padding: 16px;
 }
-.swiper-pagination-fraction {
+.main-slider .swiper-pagination-fraction {
 	color: #FFFFFF !important;
 }
 .actions {
@@ -135,7 +135,7 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 	&__img {
 		width: 100%;
 		height: 100%;
-		border-radius: 10px;
+		border-radius: 12px;
 		object-fit: cover;
 		object-position: center;
 		//opacity: 0;
@@ -178,7 +178,7 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 	height: 65px;
 }
 .thumbs__img {
-	border-radius: 10px;
+	border-radius: 12px;
 	border: 2px solid rgba(0,0,0,0);
 	width: 85px;
 	height: 60px;

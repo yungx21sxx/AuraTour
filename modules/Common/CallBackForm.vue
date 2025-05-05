@@ -79,14 +79,18 @@ const submit = async () => {
 							+7 (940) 997-67-02
 						</NuxtLink>
 						<div class="contacts__chips">
-							<NuxtLink class="contact__link" target="_blank" to="https://wa.me/79409976702" external>
-								<WhatsIcon/>
-								<span>WhatsApp</span>
-							</NuxtLink>
-							<NuxtLink class="contact__link" target="_blank" to="https://t.me/Laura555auratur" external>
-								<TelegaIcon/>
-								<span>Telegram</span>
-							</NuxtLink>
+							<v-chip target="_blank" variant="outlined" to="https://wa.me/79409976702" external>
+								<template #prepend>
+									<WhatsIcon class="mr-2"/>
+								</template>
+								WhatsApp
+							</v-chip>
+							<v-chip target="_blank" variant="outlined" to="https://t.me/Laura555auratur" external>
+								<template #prepend>
+									<TelegaIcon class="mr-2"/>
+								</template>
+								Telegram
+							</v-chip>
 						</div>
 					</div>
 				</div>
@@ -113,7 +117,7 @@ const submit = async () => {
 					</div>
 				</div>
 			</div>
-			<v-form class="form" ref="formRef" @submit.prevent="submit" >
+			<v-form class="form bg-white border-md3-secondaryContainer border" ref="formRef" @submit.prevent="submit" >
 				<h3>Оставить заявку</h3>
 				<v-text-field :rules="rule" variant="outlined" label="Ваше имя" v-model="formData.name"/>
 				<v-text-field label="Номер телефона" :rules="rule" variant="outlined" v-model="formData.phone"/>
@@ -142,8 +146,8 @@ const submit = async () => {
 
 	.form {
 		padding: 20px 30px;
-		box-shadow: 0 4px 18px rgba(0,0,0,0.07);
-		border-radius: 8px;
+		//box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+		border-radius: 12px;
 		
 		@media screen and (max-width: 500px){
 			padding: 10px 16px;

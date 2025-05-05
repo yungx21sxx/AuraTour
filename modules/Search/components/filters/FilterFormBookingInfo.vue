@@ -154,14 +154,14 @@ const scrollBottom = () => window.scrollBy(0, 140);
 							</v-card-item>
 						</v-card>
 					</v-menu>
-					<v-chip aria-label="filters" style="background: #7059FF"  size="large" variant="flat"  :prepend-icon="mdiTuneVariant" class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры</v-chip>
+					<v-chip aria-label="filters"   size="large" variant="flat"  :prepend-icon="mdiTuneVariant" class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры</v-chip>
 				</div>
-				<BtnPrimary  color="#7059FF"  :prepend-icon="mdiTuneVariant" class="search__filter-btn" @click="filtersModalIsOpen = true">Фильтры жилья</BtnPrimary>
+				<BtnPrimary   :prepend-icon="mdiTuneVariant" class="search__filter-btn" @click="filtersModalIsOpen = true">Фильтры жилья</BtnPrimary>
 			</div>
 		
 		</div>
 		<div class="booking__desktop">
-			<v-card aria-label="Выберите dates" class="booking__input booking__input_first booking__location" :ripple="{ class: 'ripple-color' }"  @click="openLocationModal">
+			<v-card aria-label="Выберите dates" class="booking__input booking__input_first booking__location"   @click="openLocationModal">
 				<v-icon :icon="mdiMagnify"></v-icon>
 				<span v-if="!chosenCity">Выберите курорт</span>
 				<div v-else>
@@ -199,9 +199,9 @@ const scrollBottom = () => window.scrollBy(0, 140);
 						</span>
 							</div>
 							<div class="amount__range">
-								<v-btn :icon="mdiPlus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.adults -= 1" :disabled="peopleCount.adults === 1"/>
+								<v-btn :icon="mdiPlus" density="comfortable" variant="tonal"  @click="peopleCount.adults -= 1" :disabled="peopleCount.adults === 1"/>
 								<strong class="amount__output">{{ peopleCount.adults }}</strong>
-								<v-btn :icon="mdiPlus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.adults += 1"/>
+								<v-btn :icon="mdiPlus" density="comfortable" variant="tonal"  @click="peopleCount.adults += 1"/>
 							</div>
 						</div>
 						<div class="amount">
@@ -214,18 +214,18 @@ const scrollBottom = () => window.scrollBy(0, 140);
 						</span>
 							</div>
 							<div class="amount__range">
-								<v-btn :icon="mdiMinus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.children -= 1" :disabled="peopleCount.children === 0"/>
+								<v-btn :icon="mdiMinus" density="comfortable" variant="tonal"  @click="peopleCount.children -= 1" :disabled="peopleCount.children === 0"/>
 								<strong class="amount__output">{{ peopleCount.children }}</strong>
-								<v-btn :icon="mdiPlus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.children += 1"/>
+								<v-btn :icon="mdiPlus" density="comfortable" variant="tonal"  @click="peopleCount.children += 1"/>
 							</div>
 						
 						</div>
-						<v-btn color="#7059FF"  width="100%" @click="guestSetMenuIsOpen = false">Готово</v-btn>
+						<v-btn  width="100%" @click="guestSetMenuIsOpen = false">Готово</v-btn>
 					</v-card-item>
 				</v-card>
 			</v-menu>
 			<div class="booking__submit">
-				<BtnPrimary aria-label="show listings" @click="scrollBottom" :append-icon="mdiArrowRightCircleOutline" width="100%" class="booking__submit_btn"  color="#7059FF"  >Найти жилье</BtnPrimary>
+				<v-btn  aria-label="show listings" @click="scrollBottom" :prepend-icon="mdiMagnify" width="100%" class="booking__submit_btn"   >Найти жилье</v-btn>
 			</div>
 		</div>
 	
@@ -289,7 +289,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 	}
 	
 	.booking__location {
-		background: rgba(255, 255, 255, .8) !important;
+		background: rgba(255, 255, 255, 1) !important;
 		padding-left: 16px;
 		width: 100%;
 		display: flex;
@@ -328,7 +328,6 @@ const scrollBottom = () => window.scrollBy(0, 140);
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 16px;
-	background: #FFFFFF;
 	&__info  {
 		& > * {
 			display: block;
@@ -366,10 +365,9 @@ const scrollBottom = () => window.scrollBy(0, 140);
 	display: grid;
 	grid-template-columns: 270px 1fr .7fr 170px;
 	align-items: center;
-	box-shadow: $elevation;
-	border: 1px solid $light-gray;
+	@apply border-md3-outlineVariant border;
 	//margin-top: 32px;
-	background: rgba(255, 255, 255, 0.90);
+	background: white;
 	border-radius: 16px;
 	padding-right: 16px;
 	

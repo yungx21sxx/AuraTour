@@ -104,9 +104,9 @@ async function onSubmit() {
 						</span>
 						</div>
 						<div class="amount__range">
-							<v-btn :icon="mdiMinus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.children -= 1" :disabled="peopleCount.children === 0"/>
+							<v-btn :icon="mdiMinus" density="comfortable" variant="tonal"  @click="peopleCount.children -= 1" :disabled="peopleCount.children === 0"/>
 							<strong class="amount__output">{{ peopleCount.children }}</strong>
-							<v-btn :icon="mdiPlus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.children += 1"/>
+							<v-btn :icon="mdiPlus" density="comfortable" variant="tonal"  @click="peopleCount.children += 1"/>
 						</div>
 					</div>
 					<BtnPrimary width="100%" @click="guestSetMenuIsOpen = false">Готово</BtnPrimary>
@@ -114,7 +114,7 @@ async function onSubmit() {
 			</v-card>
 		</v-menu>
 		<div class="booking__submit">
-			<v-btn :append-icon="mdiArrowRightCircleOutline" width="100%" class="booking__submit_btn"  color="#7059FF"  @click="onSubmit">Найти жилье</v-btn>
+			<v-btn :append-icon="mdiArrowRightCircleOutline" width="100%" class="booking__submit_btn"    @click="onSubmit">Найти жилье</v-btn>
 		</div>
 		
 	</div>
@@ -176,7 +176,7 @@ async function onSubmit() {
 			
 			&__input {
 				border-bottom: 1px solid rgba(178, 178, 178, 0.71);
-				
+				border-radius: 0 !important;
 				&_people {
 					border-bottom: none;
 				}
@@ -198,8 +198,8 @@ async function onSubmit() {
 		grid-template-columns: 270px 1fr .7fr 170px;
 		align-items: center;
 		//margin-top: 32px;
-		background: rgba(255, 255, 255, 0.90);
-		border-radius: 10px;
+		background: rgba(255, 255, 255, 1);
+		border-radius: 16px;
 		padding-right: 16px;
 		
 		&__date {

@@ -165,7 +165,7 @@ useHead({
 		<HousingTypes :housing-types="housingTypes" v-if="loaded"/>
 		<HousingTypesLoader v-else/>
 	</div>
-	<div class="bg-gray">
+	<div class="bg-md3-surface">
 		<CallBackForm/>
 	</div>
 

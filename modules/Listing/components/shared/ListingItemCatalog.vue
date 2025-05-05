@@ -74,12 +74,13 @@
 </script>
 
 <template>
-	<article
+	<v-card
 		:class="['listing', {
 			'listing_mobile': mobile
 		}]"
 		v-bind="$attrs"
 		itemscope
+		border
 	>
 		<v-carousel
 			class="listing__carousel"
@@ -127,7 +128,7 @@
 				<h3 class="info__title text-main" itemprop="name">{{ listing.title }}</h3>
 			</NuxtLink>
 			<div class="rating" v-if="listing.reviewCount !== 0">
-				<div class="rating__chip">{{ Number(listing.averageRating).toFixed(1) }}</div>
+				<div class="rating__chip bg-primary text-on-primary">{{ Number(listing.averageRating).toFixed(1) }}</div>
 				<div class="rating__count">{{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}</div>
 			</div>
 			<div class="listing__address" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
@@ -189,7 +190,7 @@
 			</div>
 			<BtnPrimary :rel="!listing.isHotelType ? 'nofollow' : null" class="order__btn" :href="listingLink" target="_blank">Выбрать</BtnPrimary>
 		</div>
-	</article>
+	</v-card>
 </template>
 
 <style scoped lang="scss">
@@ -246,7 +247,7 @@
 		display: grid;
 		grid-template-columns: 2fr 3fr 1.5fr;
 		margin-bottom: 16px;
-		box-shadow: 0 4px 12px 0 rgba(#002446,.1) !important;
+		//box-shadow: 0 4px 12px 0 rgba(#002446,.1) !important;
 		border-radius: 16px;
 		
 		&__address {

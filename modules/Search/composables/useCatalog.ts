@@ -2,7 +2,7 @@
 import {type IQueryBooking} from "~/modules/Booking/types/query.types";
 import {type BookingInfoDTO} from "~/modules/Booking/types/dto.types";
 import type  {FiltersDTO, GetAvailableListingsDTO} from "~/modules/Search/types/dto.types";
-import {type IListingCatalogResponse, ISeoPage} from "~/modules/Search/types/response.types";
+import type {IListingCatalogResponse, ISeoPage} from "~/modules/Search/types/response.types";
 import {useDebounce} from "~/modules/Search/composables/useDebounce";
 import type {H3Error} from "h3";
 

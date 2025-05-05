@@ -5,8 +5,8 @@
 		@close="closeModal"
 	>
 		
-		<v-card  border="0" style="height: 80svh;" color="black">
-			<GalleryToolbar @on-close="closeModal" color="black"/>
+		<v-card  border="0" style="height: 80svh;" >
+			<GalleryToolbar @on-close="closeModal"/>
 			<div class="img-preview__wrapper">
 				<client-only>
 					<swiper
@@ -141,6 +141,10 @@ watch(currentPhoto, () => {
 	height: calc(100dvh - 62px - 100px);
 	width: 100%;
 	
+	.swiper-button-next:after, .swiper-button-prev:after {
+		color: #7059FF !important;
+	}
+	
 	&__wrapper {
 		display: flex;
 		gap: 16px;
@@ -186,7 +190,7 @@ watch(currentPhoto, () => {
 	height: 65px;
 }
 .thumbs__img {
-	border-radius: 10px;
+	border-radius: 12px;
 	border: 2px solid rgba(0,0,0,0);
 	width: 90px;
 	height: 62px;

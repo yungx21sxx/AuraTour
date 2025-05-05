@@ -61,7 +61,7 @@
 							:columns="isMobileOrTablet ? 1 : 2"
 						/>
 					</div>
-					<v-btn class="modal__footer" color="#7059FF" @click="save">Сохранить</v-btn>
+					<v-btn class="modal__footer"  @click="save">Сохранить</v-btn>
 				</div>
 			</v-card-item>
 		</v-card>
@@ -72,7 +72,6 @@
 .header__title {
 	display: flex;
 	align-items: center;
-	background: #FFFFFF;
 	gap: 32px;
 }
 

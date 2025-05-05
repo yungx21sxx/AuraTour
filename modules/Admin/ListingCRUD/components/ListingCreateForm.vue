@@ -11,7 +11,7 @@ import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 
 const authUser = useAuthUser();
 
-const isAdminOrManager = computed(() => ['ADMIN', 'MANAGER'].includes(authUser.value?.role))
+const isAdminOrManager = computed(() => ['ADMIN'].includes(authUser.value?.role))
 
 definePageMeta({
 	layout: 'admin',

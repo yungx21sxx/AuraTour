@@ -32,8 +32,8 @@ const breadcrumbs = [
 		<MenuMain/>
 		<div class="wrapper header__body">
 			<v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs"/>
-			<h1 class="header__title" v-if="cityName">{{cityName}}: поиск жилья</h1>
-			<h1 class="header__title" v-else>Поиск жилья в Абхазии</h1>
+			<h1 class="header__title text-md3-secondaryFixedDim" v-if="cityName">{{cityName}}: поиск жилья</h1>
+			<h1 class="header__title text-md3-secondaryFixedDim" v-else>Поиск жилья в Абхазии</h1>
 			<FilterFormBookingInfo/>
 		</div>
 		
@@ -43,7 +43,7 @@ const breadcrumbs = [
 
 <style scoped lang="scss">
 	.header {
-		background: $bg-card;
+		//background: $bg-card;
 		border-top: 1px solid $bg;
 	
 		

@@ -1,7 +1,6 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["fullTextSearch"]
-  binaryTargets   = ["native", "debian-openssl-3.0.x"]
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {
@@ -242,11 +241,14 @@ model Booking {
   userName    String
   userSurname String
   userPhone   String
+  userEmail   String?
 
   uuid String @unique
 
   bonusApplied      Boolean?
   bonusAppliedCount Int?
+
+  isLandlordCreated Boolean @default(false)
 
   totalPriceWithBonus Int?
   prepayWithBonus     Int?

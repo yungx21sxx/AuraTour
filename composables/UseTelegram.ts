@@ -44,12 +44,12 @@ export default () => {
 		return useFetch(url)
 	}
 	
-	const sendListingValidationMassage = (type: 'create' | 'update', listingId: number) => {
-		const text = `Отельер оставил заявку на ${type === 'create' ? 'размещение жилья' : 'обновление жилья'}. Ссылка: https://aura-tour-abkhazia.ru/listing/${listingId}`;
+	const sendListingValidationMassage = (type: 'create' | 'update', listingId: number, managerName?: string) => {
+		const text = !managerName ? `Отельер оставил заявку на ${type === 'create' ? 'размещение жилья' : 'обновление жилья'}. Ссылка: https://aura-tour-abkhazia.ru/listing/${listingId}`
+			: `Менеджер ${managerName} оставил(a) заявку на ${type === 'create' ? 'размещение жилья' : 'обновление жилья'}. Ссылка: https://aura-tour-abkhazia.ru/listing/${listingId}`
 		const url = getUrl(text, moderationBotToken, moderationBotChatId);
 		return useFetch(url)
 	}
-
 
 	const fetchForCallData = async (phone: string, name: string, question: string | null) => {
 		let text = `Клиент оставил заявку на подбор объектов: %0A👶Имя: ${name} %0A📱Номер телефона: ${phone} ${question ? `%0A Вопрос: ${question}` : ''} %0A `
