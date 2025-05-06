@@ -49,7 +49,7 @@ export async function sendBookingVoucherEmail(email: string, booking: ListingBoo
         </p>
         <ul style="color: #555555; line-height: 1.6; margin-left: -16px;">
           <li><strong>Объект размещения:</strong> ${booking.listingName}</li>
-          ${booking.roomName ? '' : `<li><strong>Номер:</strong> ${booking.roomName}</li>`}
+          ${booking.roomName ? `<li><strong>Номер:</strong> ${booking.roomName}</li>` : ''}
           <li><strong>Даты:</strong> с ${formattedCheckIn} по ${formattedCheckOut} (${booking.daysCount} ночей)</li>
           <li><strong>Контактный телефон:</strong> ${booking.userPhone}</li>
           <li><strong>Дети:</strong> ${booking.childrens}</li>

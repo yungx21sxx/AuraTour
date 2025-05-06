@@ -205,7 +205,7 @@
 	
 	h4 {
 		margin-bottom: 16px;
-		color: $text-gray;
+		color: #6a6d81;
 	}
 	.modal__header {
 		display: flex;
@@ -229,7 +229,7 @@
 			align-items: center;
 		}
 		span {
-			color: $text-gray;
+			color: #6a6d81;
 		}
 	}
 	
@@ -244,7 +244,7 @@
 			justify-content: space-between;
 			p {
 				opacity: 1 !important;
-				color: $text-main !important;
+				color: #111016FF !important;
 			}
 		}
 	}

@@ -155,7 +155,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 				<p class="mb-4 text-md3-inverseOnSurface">Смотрите на карте цены на соседние объекты, близость к пляжам и выбирайте лучшее предложение</p>
 				<v-btn :prepend-icon="mdiMapOutline" variant="outlined" color="white" class="btn-desktop" @click="mapCatalogIsOpen = true">Показать на карте</v-btn>
 			</div>
-			<v-icon :icon="mdiCloseCircle"></v-icon>
+
 		</div>
 		<v-btn variant="tonal" @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</v-btn>
 		
@@ -247,7 +247,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 	&__title {
 		font-size: 18px;
 		font-weight: 600;
-		color: $text-gray;
+		color: #6a6d81;
 	}
 	
 	&__select {

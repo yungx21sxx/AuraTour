@@ -147,7 +147,7 @@ async function onSubmit() {
 	.booking {
 		position: relative;
 		//box-shadow: 5px 5px 12px rgba(0,0,0,.07);
-		border: 1px solid $light-gray;
+		border: 1px solid #D9D9D9;
 		@media screen and (max-width: 890px) {
 			grid-template-columns: .7fr 1fr 1fr 140px;
 			
@@ -222,7 +222,7 @@ async function onSubmit() {
 			gap: 8px;
 			align-items: center;
 			height: 65px;
-			color: $text-main;
+			color: #111016FF;
 			
 			@media screen and (max-width: 600px){
 				height: 55px;
@@ -235,7 +235,7 @@ async function onSubmit() {
 			}
 			
 			&:not(&_first)::before {
-				background: $light-gray;
+				background: #D9D9D9;
 				bottom: 15px;
 				content: "";
 				left: -1px;

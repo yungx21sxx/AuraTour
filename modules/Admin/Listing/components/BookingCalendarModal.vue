@@ -143,7 +143,7 @@
 							block
 						>Завершено</v-chip>
 					</div>
-					<p class="text-slate-600 text-sm mt-4">Количество точек под датой - означает количество броней, который на нее приходятся. Нажмите на дату, чтобы посмотреть подробную информацию.</p>
+					<p class="text-slate-600 text-sm mt-4">Количество точек под датой - означает количество броней, которые на нее приходятся. Нажмите на дату, чтобы посмотреть подробную информацию.</p>
 					<v-divider class="my-4"></v-divider>
 					<h3>Календарь бронирований</h3>
 					<Calendar
@@ -182,7 +182,7 @@
 														:prepend-icon="getStatusIcon(attr.bookingData.status)"
 														:color="getStatusColor(attr.bookingData.status)"
 														v-else
-													>{{ getStatusText(booking.status) }}</v-chip>
+													>{{ getStatusText(attr.bookingData.status) }}</v-chip>
 												</div>
 											</div>
 										

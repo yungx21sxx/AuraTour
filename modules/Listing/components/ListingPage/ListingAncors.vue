@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
 
 
 .navigation-list li.active:after {
-	background: #316bff;
+	@apply bg-md3-primary;
 	border-top-left-radius: 3px;
 	border-top-right-radius: 3px;
 	bottom: 0;

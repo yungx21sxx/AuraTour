@@ -18,7 +18,8 @@ export default defineEventHandler(async event => {
 			}
 		})
 	}
-	const createByUser = ['TOURIST', 'LANDLORD', 'MANAGER'].includes(user.role);
+	const createByUser = ['TOURIST', 'LANDLORD'].includes(user.role);
+	const createdByManager = user.role === 'MANAGER';
 
 	const query: Record<string, any> = {
 		title: listing.title,
@@ -40,7 +41,7 @@ export default defineEventHandler(async event => {
 				longitude: listing.coords.longitude
 			}
 		},
-		validated: !createByUser,
+		validated: !['TOURIST', 'LANDLORD', 'MANAGER'].includes(user.role),
 		address: listing.address,
 		seaDistance: listing.seaDistance,
 		photos: {
@@ -54,7 +55,7 @@ export default defineEventHandler(async event => {
 		query.foodDescription = listing.foodDescription
 	}
 
-	if (!createByUser) {
+	if (!createByUser && !createdByManager) {
 		query.manager = {
 			connect: {
 				id: listing.managerId,

@@ -22,6 +22,7 @@ export default () => {
 			`Дети: ${bookingData.childrens}`,
 			`Фамилия: ${bookingData.userSurname}`,
 			`Имя: ${bookingData.userName}`,
+			`Почта: ${bookingData.userEmail}`,
 			`Комментарий: ${bookingData.comment}`,
 			`Телефон: ${parsedPhone}`,
 			`Трансфер: ${bookingData.transfer ? 'Да' : 'Нет'}`,

@@ -129,7 +129,7 @@
 <template>
 	<div class="listing-block">
 		
-		<div class="mb-6" v-if="access.fullAccess && !listing.validated">
+		<div class="mb-6" v-if="authUser?.role === 'ADMIN' && !listing.validated">
 			<h3 class="mb-4">Модерация объекта</h3>
 			<v-select
 				v-if="!listing.manager"
@@ -143,10 +143,11 @@
 			<v-alert v-else type="info" class="mb-4" text="Был запрос на редактирование объекта, опубликовать его?"></v-alert>
 			<BtnPrimary @click="validateListing">Опубликовать объект</BtnPrimary>
 		</div>
+		<v-alert v-else-if="!listing.validated" type="warning" class="mb-4">Объект был снят с публикации, ожидайте подтверждения</v-alert><v-alert v-else type="success" class="mb-4">Объект опубликован</v-alert>
 		<div class="mb-6 menu" v-if="access.fullAccess">
 			<v-btn color="green" :href="`/admin/edit-listing/${listing.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>
 			<v-btn color="blue" href="/admin/create-listing" :prepend-icon="mdiPlus" v-if="access.fullAccess">Создать объект</v-btn>
-			<v-btn color="red" @click="listingDeleteSnackBar = true"  :prepend-icon="mdiDeleteForeverOutline" v-if="authUser && authUser.role === 'MANAGER'">Удалить объект</v-btn>
+			<v-btn color="red" @click="listingDeleteSnackBar = true"  :prepend-icon="mdiDeleteForeverOutline" v-if="authUser && authUser.role !== 'MANAGER'">Удалить объект</v-btn>
 		</div>
 		<div class="mb-6 menu" v-else>
 			<v-btn color="green" :href="`/lk/edit-listing/${listing.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>

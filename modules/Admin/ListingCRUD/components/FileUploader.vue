@@ -171,7 +171,7 @@ const deletePhoto = async (id: number) => {
 <style scoped lang="scss">
 
 .hint {
-	color: $text-gray;
+	color: #6a6d81;
 }
 
 .image-control {

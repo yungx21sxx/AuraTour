@@ -206,9 +206,9 @@ const goBack = () => {
 					<div class="booking" style="overflow-y: scroll">
 						<h3 class="mb-4">Информация о бронирование</h3>
 						<div class="booking__date">
-							<v-card class="booking__input" :ripple="{ class: 'ripple-color' }" @click="openSetDateModal">
+							<v-card class="booking__input bg-md3-surfaceVariant" color="surfaceVariant" @click="openSetDateModal">
 								<span class="label">Даты проживания</span>
-								<div class="booking__input-body">
+								<div class="booking__input-body ">
 									<v-icon :icon="mdiCalendarMonthOutline" color="#333D46"></v-icon>
 									<span v-if="!dates.checkIn">Дата</span>
 									<span v-else>{{ beautifyDate(dates.checkIn)}} - {{ beautifyDate(dates.checkOut)}}</span>
@@ -216,7 +216,7 @@ const goBack = () => {
 							</v-card>
 							<v-menu :close-on-content-click="false" v-model="guestSetMenuIsOpen">
 								<template v-slot:activator="{ props }">
-									<v-card v-bind="props" class="booking__input" :ripple="{ class: 'ripple-color' }">
+									<v-card v-bind="props" class="booking__input" color="surfaceVariant" >
 										<span class="label">Кол-во гостей</span>
 										<div class="booking__input-body">
 											<v-icon :icon="mdiAccountOutline" color="#333D46"></v-icon>
@@ -369,7 +369,7 @@ const goBack = () => {
 						<p class="mb-6 text-medium-emphasis text-body-2">
 							Дождитесь пока вам перезвонит владелец жилья, чтобы уточнить данные.
 						</p>
-						<v-btn color="#7059FF" @click="goBack">Вернуться назад</v-btn>
+						<v-btn @click="goBack">Вернуться назад</v-btn>
 					</v-sheet>
 				</v-window-item>
 			</v-window>

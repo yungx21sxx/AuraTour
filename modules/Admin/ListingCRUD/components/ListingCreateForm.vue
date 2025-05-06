@@ -11,7 +11,7 @@ import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 
 const authUser = useAuthUser();
 
-const isAdminOrManager = computed(() => ['ADMIN'].includes(authUser.value?.role))
+const isAdmin = computed(() => ['ADMIN'].includes(authUser.value?.role))
 
 definePageMeta({
 	layout: 'admin',
@@ -52,6 +52,13 @@ onMounted(() => {
 	}
 })
 
+const submitCreateListing = async () => {
+	if (!authUser.value) {
+		return;
+	}
+	await createListing(authUser.value.role, authUser.value?.name)
+}
+
 </script>
 
 <template>
@@ -70,7 +77,7 @@ onMounted(() => {
 					</v-card-item>
 				</v-card>
 				
-				<SetManager v-if="isAdminOrManager"/>
+				<SetManager v-if="isAdmin"/>
 				
 				<SetLocation/>
 				<FileUploader v-model="listingFormData.photos"/>
@@ -156,16 +163,15 @@ onMounted(() => {
 				</v-card>
 				<CreateRooms v-else-if="isHotelType"/>
 				
-				<BtnPrimary v-if="isAdminOrManager" class="mt-8" width="100%"  @click="createListing(authUser.role)">Сохранить объект</BtnPrimary>
-				<BtnPrimary v-else class="mt-8 mb-4" width="100%" @click="createListing(authUser.role)">Отправить на модерацию</BtnPrimary>
+				<BtnPrimary v-if="isAdmin" class="mt-8" width="100%"  @click="submitCreateListing">Сохранить объект</BtnPrimary>
+				<BtnPrimary v-else class="mt-8 mb-4" width="100%" @click="submitCreateListing">Отправить на модерацию</BtnPrimary>
 				
 				<div v-if="errorMassages.length > 0">
-					<h4 class="mb-2 mb-4">Не заполенны следующие поля:</h4>
-					<ul class="mb-8">
-						<li
-							v-for="error of errorMassages"
-						>{{error}}</li>
-					</ul>
+					<v-alert
+						type="error"
+						v-for="error of errorMassages"
+						class="mb-4"
+					>{{error}}</v-alert>
 				</div>
 			</v-form>
 		</div>

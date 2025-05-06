@@ -96,6 +96,9 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 
 
 <style lang="scss">
+.swiper-scrollbar-drag {
+	@apply bg-md3-primary;
+}
 .action {
 	margin-left: auto;
 	@media screen and (max-width: 370px){
@@ -122,7 +125,7 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 	height: 450px;
 	border-radius: 12px;
 	.swiper-scrollbar-drag {
-		background: rgba(white, .9) !important;
+		//background: rgba(white, .9) !important;
 		height: 10px !important;
 	}
 	

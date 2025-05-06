@@ -40,7 +40,7 @@
 		font-size: 14px;
 		margin-top: 16px;
 		margin-bottom: 16px;
-		color: $text-gray
+		color: #6a6d81
 	}
 	.btn {
 		margin-top: 16px;

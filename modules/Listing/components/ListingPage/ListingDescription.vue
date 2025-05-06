@@ -121,7 +121,7 @@
 			<div class="mt-4" v-if="!listing.isHotelType && listing?.pricePeriods?.length > 0">
 				<v-btn
 					variant="tonal"
-					color="#7059FF"
+			
 					:prepend-icon="mdiCalendar"
 					style="margin-top: 8px;"
 					@click="togglePrices"
@@ -176,7 +176,7 @@
 	gap: 8px;
 	font-size: 16px;
 	border-radius: 999px;
-	color: $text-main;
+	color: #111016FF;
 	background: #F1F3F9;
 	padding: 3px 12px;
 }

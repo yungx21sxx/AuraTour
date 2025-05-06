@@ -83,7 +83,7 @@
 <style scoped lang="scss">
 
 .header {
-	color: $text-main;
+	color: #111016FF;
 	&__title {
 		font-size: 32px;
 	}

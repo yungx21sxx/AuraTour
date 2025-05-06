@@ -24,6 +24,12 @@ const isHotelType = computed<boolean>(() => {
 	return listingFormData.value.typeId ? [2, 6, 8].includes(listingFormData.value.typeId) : false
 })
 
+const submitUpdateListing = async () => {
+	if (!authUser.value) return;
+	
+	await updateListing(authUser.value.role, authUser.value?.name)
+}
+
 </script>
 
 <template>
@@ -127,8 +133,8 @@ const isHotelType = computed<boolean>(() => {
 			</v-card>
 			<CreateRooms v-else-if="isHotelType"/>
 			
-			<BtnPrimary v-if="isAdminOrManager" class="mt-8" width="100%"  @click="updateListing(authUser.role)">Сохранить объект</BtnPrimary>
-			<BtnPrimary v-else class="mt-8" width="100%" @click="updateListing(authUser.role)">Отправить на модерацию</BtnPrimary>
+			<BtnPrimary v-if="isAdminOrManager" class="mt-8" width="100%"  @click="submitUpdateListing">Сохранить объект</BtnPrimary>
+			<BtnPrimary v-else class="mt-8" width="100%" @click="submitUpdateListing">Отправить на модерацию</BtnPrimary>
 			
 			<div v-if="errorMassages.length > 0">
 				<h4 class="mb-2 mt-4">Не заполенны следующие поля:</h4>

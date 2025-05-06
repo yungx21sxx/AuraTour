@@ -17,7 +17,7 @@
                             Направления
                         </v-btn>
                     </template>
-                    <v-card max-width="350">
+                    <v-card max-width="350" elevation="1">
                         <v-card-item>
 	                        <h4 class="mt-2 mb-4">Популярные направления</h4>
 	                        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
@@ -95,7 +95,7 @@
 				            {{authUser.name}}
 			            </v-btn>
 		            </template>
-		            <v-card min-width="300" elevation="2">
+		            <v-card min-width="300" elevation="1">
 			            <v-card-item>
 				           <v-list>
 					           <v-list-item
@@ -169,7 +169,7 @@
 	margin-left: -6px;
 }
 h4 {
-	color: $text-gray;
+	color: #6a6d81;
 }
 .nav {
     padding: 4px 0;
@@ -200,7 +200,7 @@ h4 {
 		width: 1px;
 		
 		&_dark {
-			background: rgba($text-main, .5);
+			background: rgba(#111016FF, .5);
 		}
 	}
     &__btn {

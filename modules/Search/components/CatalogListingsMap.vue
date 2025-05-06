@@ -272,7 +272,7 @@
 	right: 100%;
 	border-radius: 12px;
 	padding: 4px 8px;
-	background: $accent-blue;
+	background: #7059FF;
 	border: 1px solid #fff;
 	box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
 	display: flex;

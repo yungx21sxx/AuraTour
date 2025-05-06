@@ -68,7 +68,7 @@ import {
 			<v-main v-else>
 				<div class="wrapper">
 					<div class="grid">
-						<div class="nav-menu">
+						<div class="nav-menu bg-md3-surface p-4 rounded-2xl">
 							<v-list>
 								<v-list-item
 									:title="`${authUser.name} ${authUser.surname || ''}`"
@@ -110,7 +110,7 @@ import {
 
 .grid {
 	display: grid;
-	grid-template-columns: 250px 1fr;
+	grid-template-columns: 280px 1fr;
 	gap: 48px;
 	margin-top: 32px;
 }

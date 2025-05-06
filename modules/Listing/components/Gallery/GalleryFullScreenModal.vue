@@ -171,7 +171,7 @@ watch(currentPhoto, () => {
 	opacity: 1;
 }
 .swiper-slide-thumb-active .thumbs__img {
-	border: 2px solid $accent-blue;
+	border: 2px solid #7059FF;
 }
 
 .img-preview__thumbs {

@@ -57,13 +57,13 @@ const openAuth = () => {
 
 <style scoped lang="scss">
 h3 {
-	color: $text-main;
+	color: #111016FF;
 	margin-bottom: 16px;
 }
 
 p {
 	font-size: 14px;
-	color: $text-gray;
+	color: #6a6d81;
 }
 
 </style>

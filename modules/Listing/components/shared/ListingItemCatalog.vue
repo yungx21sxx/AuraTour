@@ -202,7 +202,7 @@
 		margin-bottom: 16px;
 		font-size: 14px;
 		&__chip {
-			background: $accent-blue;
+			background: #7059FF;
 			color: white;
 			border-radius: 7px;
 			padding: 0 6px;
@@ -254,7 +254,7 @@
 			display: flex;
 			align-items: center;
 			gap: 4px;
-			color: $text-gray;
+			color: #6a6d81;
 			margin-bottom: 8px;
 			font-size: 14px;
 		}
@@ -270,7 +270,7 @@
 			flex-wrap: wrap;
 		}
 		&__amenity {
-			color: $text-gray;
+			color: #6a6d81;
 			//margin-right: 8px;
 			display: flex;
 			align-items: center;
@@ -298,7 +298,7 @@
 		}
 		
 		&__address, &__reviews {
-			color: $text-gray;
+			color: #6a6d81;
 		}
 		
 		 &__city {

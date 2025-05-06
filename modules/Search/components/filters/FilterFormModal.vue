@@ -17,7 +17,7 @@ const onFiltersSave = async () => {
 <template>
 	<v-dialog v-model="filtersModalIsOpen" max-width="600" :fullscreen="isMobile">
 		<v-card>
-			<v-toolbar color="surface-variant">
+			<v-toolbar >
 				<v-btn
 					:icon="mdiClose"
 					@click="filtersModalIsOpen = false"

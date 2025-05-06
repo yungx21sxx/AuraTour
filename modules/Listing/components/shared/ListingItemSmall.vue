@@ -51,14 +51,14 @@ const {listing} = defineProps<{
 
 	.listing {
 		width: 280px;
-		color: $text-main;
+		color: #111016FF;
 		&__advs {
 			display: flex;
 			flex-wrap: wrap;
 			margin-bottom: 16px;
 		}
 		&__adv {
-			color: $text-main;
+			color: #111016FF;
 			//margin-right: 8px;
 			display: flex;
 			align-items: center;
@@ -89,7 +89,7 @@ const {listing} = defineProps<{
 			text-overflow: ellipsis;
 		}
 		&__city {
-			color: $text-gray;
+			color: #6a6d81;
 			margin-bottom: 12px;
 			margin-left: -10px;
 		}

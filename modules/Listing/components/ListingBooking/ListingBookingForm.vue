@@ -274,7 +274,7 @@ const managerPhone = await parsePhone(listing.value?.manager?.phone)
 		.name {
 			font-size: 24px;
 			font-weight: 600;
-			color: $text-main;
+			color: #111016FF;
 			margin-top: 16px;
 			margin-bottom: 8px;
 		}
@@ -290,7 +290,7 @@ const managerPhone = await parsePhone(listing.value?.manager?.phone)
 		}
 		.id {
 			margin-bottom: 16px;
-			color: $text-gray;
+			color: #6a6d81;
 		}
 	}
 	.order-info {

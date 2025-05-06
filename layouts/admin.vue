@@ -4,7 +4,7 @@
 			<v-app-bar
 				color="primary"
 			>
-				<v-app-bar-nav-icon variant="text" @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
+				<v-icon class="ml-4" :icon="mdiMenu" @click.stop="drawer = !drawer"></v-icon>
 				
 				<v-toolbar-title>Админка</v-toolbar-title>
 				<v-spacer></v-spacer>
@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
-	import {mdiMagnify} from "@mdi/js";
+	import {mdiMagnify, mdiMenu} from "@mdi/js";
 	import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 	import UserSearchDialog from "~/modules/Admin/Listing/components/UserSearchDialog.vue";
 	import type {ListingBookingUserResponse} from "~/modules/Admin/Listing/types/response.types";

@@ -57,7 +57,7 @@
 	
 	&__included {
 		margin-top: 8px;
-		color: $text-gray !important;
+		color: #6a6d81 !important;
 		font-size: 14px;
 	}
 	&__main {
@@ -79,7 +79,7 @@
 		margin-bottom: 16px;
 	}
 	&__amenity {
-		color: $text-gray;
+		color: #6a6d81;
 		//margin-right: 8px;
 		display: flex;
 		align-items: center;

@@ -19,6 +19,7 @@ export default defineEventHandler(async event => {
                     createdAt: 'desc',
                 },
                 include: {
+                    room: {select: {name: true}},
                     listing: {
                         include: {
                             city: true,

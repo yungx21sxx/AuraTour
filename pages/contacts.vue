@@ -71,11 +71,11 @@ useSeoMeta({
 	align-items: center;
 	gap: 8px;
 	margin-bottom: 16px;
-	color: $text-main;
+	color: #111016FF;
 	
 	&__desc {
 		font-size: 12px;
-		color: $text-gray;
+		color: #6a6d81;
 	}
 }
 
