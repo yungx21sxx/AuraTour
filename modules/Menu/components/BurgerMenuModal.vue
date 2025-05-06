@@ -118,7 +118,7 @@
 									variant="outlined"
 									:key="city.id"
 									external
-									:to="`/search/city/${city.slug}`"
+									:href="`/search/city/${city.slug}`"
 								>{{city.cityName}}</v-chip>
 							</div>
 						</div>
@@ -130,7 +130,7 @@
 									v-for="type of searchData.listingTypes"
 									:key="type.id"
 									external
-									:to="`/search/type/${type.slug}`"
+									:href="`/search/type/${type.slug}`"
 								>{{type.name}}</v-chip>
 							</div>
 						</div>

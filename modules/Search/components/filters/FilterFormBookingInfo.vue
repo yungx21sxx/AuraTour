@@ -154,7 +154,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 							</v-card-item>
 						</v-card>
 					</v-menu>
-					<v-chip aria-label="filters"   size="large" variant="flat"  :prepend-icon="mdiTuneVariant" class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры</v-chip>
+					<v-chip aria-label="filters" color="primary" size="large" variant="flat"  :prepend-icon="mdiTuneVariant" class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры</v-chip>
 				</div>
 				<BtnPrimary   :prepend-icon="mdiTuneVariant" class="search__filter-btn" @click="filtersModalIsOpen = true">Фильтры жилья</BtnPrimary>
 			</div>
