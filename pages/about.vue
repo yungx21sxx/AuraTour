@@ -179,7 +179,7 @@ useSeoMeta({
 
 
 .service {
-	box-shadow: $elevation;
+	box-shadow: 0 4px 12px 0 rgba(#002446,.06);
 	
 	
 	background: #FFFFFF;
@@ -189,14 +189,14 @@ useSeoMeta({
 		display: block;
 	}
 	&__text {
-		color: $text-gray;
+		color: #6a6d81;
 	}
 	
 	&__title {
 		font-size: 18px;
 		margin-bottom: 8px;
 		margin-top: 16px;
-		color: $text-main;
+		color: #111016FF;
 	}
 }
 
@@ -205,14 +205,14 @@ useSeoMeta({
 	max-width: 800px;
 	font-size: 18px;
 	font-weight: 500;
-	color: $text-main;
+	color: #111016FF;
 }
 
 h2 {
 	margin-bottom: 16px;
 	margin-top: 24px;
 	span {
-		color: $accent-blue;
+		color: #7059FF;
 	}
 }
 .contacts-page {
@@ -261,11 +261,11 @@ h2 {
 	align-items: center;
 	gap: 8px;
 	margin-bottom: 24px;
-	color: $text-main;
+	color: #111016FF;
 	
 	&__desc {
 		font-size: 12px;
-		color: $text-gray;
+		color: #6a6d81;
 	}
 }
 

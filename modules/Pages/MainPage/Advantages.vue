@@ -63,14 +63,14 @@ import ConsultIcon from "~/modules/Pages/About/icons/ConsultIcon.vue";
 			display: block;
 		}
 		&__text {
-			color: $text-gray;
+			color: #6a6d81;
 		}
 		
 		&__title {
 			font-size: 18px;
 			margin-bottom: 8px;
 			margin-top: 16px;
-			color: $text-main;
+			color: #111016FF;
 		}
 	}
 

@@ -1,20 +1,5 @@
-@use 'vuetify/settings' with (
-  $rounded: (
-    'none': 0,
-    'sm': 4px,
-    'md': 8px,
-    'lg': 16px,
-    'xl': 24px,
-    'pill': 9999px
-  )
+@forward 'vuetify/settings' with (
+
+	$button-border-radius: 9999px,
+
 );
-
-@use 'vuetify/lib/styles/tools/_elevation' as elevation;
-@use 'vuetify/lib/styles/tools/_rounded' as rounded;
-
-.my-elevation-0 {
-	@include elevation.elevation(0);
-}
-.my-pill {
-	@include rounded.rounded('pill');
-}

@@ -303,7 +303,7 @@
 
 .hint {
 	text-align: center;
-	color: $text-gray;
+	color: #6a6d81;
 }
 
 .form__flex {
@@ -365,7 +365,7 @@
 		margin-bottom: 16px;
 	}
 	&__amenity {
-		color: $text-gray;
+		color: #6a6d81;
 		//margin-right: 8px;
 		display: flex;
 		align-items: center;

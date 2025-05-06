@@ -192,7 +192,7 @@ onBeforeMount(() => {
 	
 
     &__text {
-        background: linear-gradient(to right, rgba($accent-orange, 0.7), rgba(255, 255, 255, 0.2));
+        background: linear-gradient(to right, rgba(#F2A30F, 0.7), rgba(255, 255, 255, 0.2));
         backdrop-filter: blur(16px);
         border-radius: 12px;
         padding: 16px;
@@ -210,7 +210,7 @@ onBeforeMount(() => {
         }
     }
 	&__info {
-		border-left: 3px solid $accent-orange;
+		border-left: 3px solid #F2A30F;
 		padding: 4px 0 4px 12px;
 		margin-bottom: 32px;
 		
@@ -221,7 +221,7 @@ onBeforeMount(() => {
 		}
 		
 		button {
-			color: $accent-orange;
+			color: #F2A30F;
 		}
 	}
 	&__body {

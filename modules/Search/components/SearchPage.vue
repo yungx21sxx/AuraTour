@@ -136,7 +136,7 @@ if (!seoPage.value) {
 	<HeaderSEO v-if="seoPage"/>
 	<HeaderDesktop v-else />
 	<main class="catalog wrapper">
-		<aside class="catalog__sidebar border-slate-700 border ">
+		<aside class="catalog__sidebar  border ">
 			<!-- Сайдбар с фильтрами -->
 			<FilterForm />
 		</aside>

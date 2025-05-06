@@ -235,7 +235,7 @@
 			gap: 8px;
 			align-items: center;
 			font-size:  14px;
-			color: $text-gray;
+			color: #6a6d81;
 		}
 		
 		&__rating {
@@ -245,7 +245,7 @@
 			gap: 8px;
 			span {
 				font-size: 14px;
-				color: $text-gray;
+				color: #6a6d81;
 			}
 		}
 		
@@ -297,7 +297,7 @@
 			gap: 8px;
 		}
 		.average {
-			background: $accent-blue;
+			background: #7059FF;
 			padding: 0 16px;
 			border-radius: 4px;
 			color: #fff;

@@ -160,7 +160,7 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 	
 }
 .swiper-slide-thumb-active .thumbs__img {
-	border: 2px solid $accent-blue;
+	border: 2px solid #7059FF;
 }
 
 .thumbs {

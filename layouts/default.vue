@@ -11,7 +11,7 @@
 
 <style lang="scss">
 .main {
-	min-height: calc(100svh - $nav-mobile-height - 270px);
+	min-height: calc(100svh - 56px - 270px);
 }
 </style>
 <script setup lang="ts">

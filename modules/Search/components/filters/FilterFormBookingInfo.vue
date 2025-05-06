@@ -154,7 +154,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 							</v-card-item>
 						</v-card>
 					</v-menu>
-					<v-chip aria-label="filters"   size="large" variant="flat"  :prepend-icon="mdiTuneVariant" class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры</v-chip>
+					<v-chip aria-label="filters" color="primary" size="large" variant="flat"  :prepend-icon="mdiTuneVariant" class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры</v-chip>
 				</div>
 				<BtnPrimary   :prepend-icon="mdiTuneVariant" class="search__filter-btn" @click="filtersModalIsOpen = true">Фильтры жилья</BtnPrimary>
 			</div>
@@ -276,7 +276,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 	display: none;
 	
 	.booking__input {
-		background: $bg-input;
+	
 		
 		height: 40px;
 		padding-left: 8px;
@@ -298,7 +298,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 		height: 50px;
 		
 		box-shadow: none !important;
-		border: 1px solid $light-gray;
+		border: 1px solid #D9D9D9;
 		border-radius: 16px;
 	}
 	
@@ -361,7 +361,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 }
 
 .booking__desktop {
-	color: $text-main;
+	color: #111016FF;
 	display: grid;
 	grid-template-columns: 270px 1fr .7fr 170px;
 	align-items: center;
@@ -387,7 +387,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 		}
 		
 		&:not(&_first)::before {
-			background: $light-gray;
+			background: #D9D9D9;
 			bottom: 15px;
 			content: "";
 			left: -1px;

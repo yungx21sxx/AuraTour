@@ -196,6 +196,6 @@ useHead({
 	max-width: 800px;
 	font-size: 18px;
 	font-weight: 500;
-	color: $text-main;
+	color: #111016FF;
 }
 </style>

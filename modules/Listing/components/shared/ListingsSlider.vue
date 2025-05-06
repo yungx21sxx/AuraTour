@@ -67,7 +67,7 @@
 <style lang="scss">
 
 .swiper-button-next:after, .swiper-button-prev:after  {
-	color: $accent-blue;
+	color: #7059FF;
 	padding: 16px;
 }
 

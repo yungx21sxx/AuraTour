@@ -13,7 +13,7 @@ export default defineEventHandler(async (event: H3Event) => {
     const bookings = await prisma.booking.findMany({
         where: {listingId},
         orderBy: {
-            checkIn: 'desc'
+            createdAt: 'desc'
         },
         include: {
             user: {

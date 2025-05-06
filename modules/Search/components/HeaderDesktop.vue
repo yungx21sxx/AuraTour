@@ -44,7 +44,7 @@ const breadcrumbs = [
 <style scoped lang="scss">
 	.header {
 		//background: $bg-card;
-		border-top: 1px solid $bg;
+	
 	
 		
 		&__breadcrumbs {

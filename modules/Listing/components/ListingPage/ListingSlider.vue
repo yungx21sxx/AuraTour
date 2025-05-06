@@ -81,7 +81,7 @@
 		border: 2px solid rgba(0,0,0,0);
 		transition: .3s ease;
 		&_active {
-			border: 2px solid $accent-orange;
+			border: 2px solid #F2A30F;
 		}
 	}
 </style>

@@ -128,15 +128,23 @@ export default () => {
 	}
 	const errorMassages = useState<string[]>(() => [])
 
-	async function createListing(userRole: 'TOURIST' | 'LANDLORD' | 'MANAGER' | 'ADMIN') {
+	async function createListing(userRole: 'TOURIST' | 'LANDLORD' | 'MANAGER' | 'ADMIN', managerName?: string) {
 		if (!listingFormData.value.typeId) {
 			errorMassages.value = ['Не указан тип жилья.']
+			window.scrollTo({
+				top: document.body.scrollHeight,
+				behavior: 'smooth' // или 'auto' для мгновенного скролла
+			});
 			return;
 		}
-		const errors = validateListingFormData(listingFormData.value, [2, 6, 8].includes(listingFormData.value.typeId), ['ADMIN' , 'MANAGER'].includes(userRole) );
+		const errors = validateListingFormData(listingFormData.value, [2, 6, 8].includes(listingFormData.value.typeId), userRole === 'ADMIN');
 
 		if (errors.length > 0) {
 			errorMassages.value = errors;
+			window.scrollTo({
+				top: document.body.scrollHeight,
+				behavior: 'smooth' // или 'auto' для мгновенного скролла
+			});
 			return;
 		}
 		try {
@@ -146,14 +154,23 @@ export default () => {
 			})
 			if (['TOURIST' , 'LANDLORD', 'MANAGER'].includes(userRole)) {
 				const {sendListingValidationMassage} = useTelegram();
-				await sendListingValidationMassage('create', listingResponse.id);
+				if (['MANAGER'].includes(userRole)) {
+					await sendListingValidationMassage('create', listingResponse.id, managerName);
+				} else {
+					await sendListingValidationMassage('create', listingResponse.id);
+				}
+
 			}
 			localStorage.removeItem('listingFormData');
 			await navigateTo({
 				path: `/listing/${listingResponse.id}`,
 			})
 		} catch (e) {
-			console.log(e)
+			errorMassages.value = ['Что-то пошло не так']
+			window.scrollTo({
+				top: document.body.scrollHeight,
+				behavior: 'smooth' // или 'auto' для мгновенного скролла
+			});
 		}
 	}
 
@@ -180,7 +197,7 @@ export default () => {
 	}
 
 
-	async function updateListing(userRole: 'TOURIST' | 'LANDLORD' | 'MANAGER' | 'ADMIN') {
+	async function updateListing(userRole: 'TOURIST' | 'LANDLORD' | 'MANAGER' | 'ADMIN', managerName?: string) {
 		if (!listingFormData.value.typeId) {
 			errorMassages.value = ['Не указан тип жилья.']
 			return;
@@ -188,27 +205,44 @@ export default () => {
 		const errors = validateListingFormData(listingFormData.value, [2, 6, 8].includes(listingFormData.value.typeId), ['ADMIN' , 'MANAGER'].includes(userRole) );
 		if (errors.length > 0) {
 			errorMassages.value = errors;
+			window.scrollTo({
+				top: document.body.scrollHeight,
+				behavior: 'smooth' // или 'auto' для мгновенного скролла
+			});
 			return;
 		}
-
-		const listingResponse = await $fetch('/api/listing/admin/update-listing', {
-			method: 'PUT',
-			body: {
-				listing: listingFormData.value,
-				id: listingToUpdateId.value
+		try {
+			const listingResponse = await $fetch('/api/listing/admin/update-listing', {
+				method: 'PUT',
+				body: {
+					listing: listingFormData.value,
+					id: listingToUpdateId.value
+				}
+			})
+			if (!listingResponse) {
+				return;
 			}
-		})
-		if (!listingResponse) {
+
+			if (['TOURIST' , 'LANDLORD', 'MANAGER'].includes(userRole)) {
+				const {sendListingValidationMassage} = useTelegram();
+				if (userRole === 'MANAGER' && managerName) {
+					await sendListingValidationMassage('update', listingResponse.id, managerName);
+				} else {
+					await sendListingValidationMassage('update', listingResponse.id);
+				}
+			}
+			await navigateTo({
+				path: `/listing/${listingResponse.id}`,
+			})
+		} catch (e) {
+			errorMassages.value = ['Что-то пошло не так']
+			window.scrollTo({
+				top: document.body.scrollHeight,
+				behavior: 'smooth' // или 'auto' для мгновенного скролла
+			});
 			return;
 		}
 
-		if (['TOURIST' , 'LANDLORD', 'MANAGER'].includes(userRole)) {
-			const {sendListingValidationMassage} = useTelegram();
-			await sendListingValidationMassage('update', listingResponse.id);
-		}
-		await navigateTo({
-			path: `/listing/${listingResponse.id}`,
-		})
 	}
 
 	return {

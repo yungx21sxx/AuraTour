@@ -68,15 +68,15 @@ a {
 
 .v-application {
 	background: #ffffff !important;
-	color: $text-main !important;
+	color: #111016FF !important;
 }
 
 .text-main {
-	color: $text-main !important;
+	color: #111016FF !important;
 }
 
 .text-gray {
-	color: $text-gray !important;
+	color: #6a6d81 !important;
 }
 
 .v-btn {
@@ -157,9 +157,7 @@ a {
 //	box-shadow: 0 4px 12px 0 rgba(#002446,.1) !important;
 //}
 
-.booking__input {
-	background: $bg-input !important;
-}
+
 
 .v-infinite-scroll {
 	overflow-y: inherit !important;
@@ -188,41 +186,7 @@ a {
 	opacity: 1 !important;
 }
 
-.mb-2 {
-	margin-bottom: 8px !important;
-}
 
-.mb-4 {
-	margin-bottom: 16px !important;
-}
-
-.mb-6 {
-	margin-bottom: 24px !important;
-}
-
-.mb-8 {
-	margin-bottom: 32px !important;
-}
-
-.mt-2 {
-	margin-top: 8px !important;
-}
-
-.mt-4 {
-	margin-top: 16px !important;
-}
-
-.mt-6 {
-	margin-top: 24px !important;
-}
-
-.mt-8 {
-	margin-top: 32px !important;
-}
-
-//.d-flex {
-//	display: flex;
-//}
 
 .d-block {
 	display: block;

@@ -104,7 +104,7 @@ const gotToLK = async () => {
 		
 		<div class="wrapper">
 			<v-divider class="mt-4"/>
-			<div class="rules mt-4 d-flex">
+			<div class="rules mt-4 flex">
 				<p class="footer__copyright">
 					© 2022-2025 Аура Тур
 				</p>
@@ -272,7 +272,7 @@ const gotToLK = async () => {
 		}
 		
 		&__copyright {
-			color: $light-gray;
+			color: #D9D9D9;
 		}
 		
 		&__logo {
@@ -284,10 +284,10 @@ const gotToLK = async () => {
 			align-items: center;
 			gap: 8px;
 			margin-bottom: 16px;
-			color: $light-gray;
+			color: #D9D9D9;
 			&__desc {
 				font-size: 12px;
-				color: $light-gray;
+				color: #D9D9D9;
 			}
 		}
 		
@@ -300,7 +300,7 @@ const gotToLK = async () => {
 			flex-wrap: wrap;
 		}
 		&__link {
-			color: $light-gray;
+			color: #D9D9D9;
 			margin-right: 24px;
 			margin-bottom: 16px;
 			cursor: pointer;

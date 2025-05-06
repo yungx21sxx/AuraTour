@@ -86,7 +86,7 @@ const phone = ref('')
 <style scoped lang="scss">
 
 p {
-	color: $text-gray;
+	color: #6a6d81;
 }
 
 .contact {
@@ -94,11 +94,11 @@ p {
 	align-items: center;
 	gap: 8px;
 	margin-bottom: 16px;
-	color: $text-main;
+	color: #111016FF;
 	
 	&__desc {
 		font-size: 12px;
-		color: $text-gray;
+		color: #6a6d81;
 	}
 }
 

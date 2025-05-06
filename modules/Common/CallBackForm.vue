@@ -117,7 +117,7 @@ const submit = async () => {
 					</div>
 				</div>
 			</div>
-			<v-form class="form bg-white border-md3-secondaryContainer border" ref="formRef" @submit.prevent="submit" >
+			<v-form class="form bg-white  border" ref="formRef" @submit.prevent="submit" >
 				<h3>Оставить заявку</h3>
 				<v-text-field :rules="rule" variant="outlined" label="Ваше имя" v-model="formData.name"/>
 				<v-text-field label="Номер телефона" :rules="rule" variant="outlined" v-model="formData.phone"/>

@@ -10,8 +10,7 @@
 
 
 <style lang="scss">
-    @import "/assets/scss/main";
-    @import "/assets/scss/icons";
+
 </style>
 <script setup lang="ts">
 import 'v-calendar/style.css';
@@ -24,6 +23,26 @@ const {loadSearchData} = useSearch()
 	
 await loadSearchData();
 
-
+onBeforeMount(() => {
+	const head = document.querySelector('head');
+	if (!head) return;
+	
+	const observer = new MutationObserver((mutationsList) => {
+		for (const mutation of mutationsList) {
+			// mutation.type может быть 'childList', 'attributes', 'characterData'
+			console.log('Изменения в <head>:', mutation);
+		}
+	});
+	
+	observer.observe(head, {
+		childList: true,      // отслеживать добавление/удаление узлов
+		attributes: true,     // отслеживать изменения атрибутов
+		subtree: true,        // отслеживать изменения во всех потомках
+		characterData: true   // отслеживать изменения текста
+	});
+	
+	// Если нужно отключить:
+	// observer.disconnect();
+});
 	
 </script>

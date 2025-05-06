@@ -3,6 +3,7 @@
 	import 'video.js/dist/video-js.css';
 	import useListing from "~/modules/Listing/composables/useListing";
 	import {VideoPlayer} from "@videojs-player/vue";
+	import {mdiVideo} from "@mdi/js";
 	
 	const {listing} = useListing();
 	const loaded = ref(false);
@@ -21,11 +22,13 @@
 			<v-expansion-panel
 				v-for="video of listing.videos"
 				:key="video"
+				elevation="0"
 			>
 				<v-expansion-panel-title>
 					<div>
-						<h4 class="mb-2">{{video.title}}</h4>
-						<p>{{video.formatedDuration}}</p>
+						<div class="mb-2 text-xl font-500">{{video.title}}</div>
+						<p class="mb-4">{{video.formatedDuration}}</p>
+						<v-btn :prepend-icon="mdiVideo" variant="outlined">Смотреть</v-btn>
 					</div>
 				</v-expansion-panel-title>
 				<v-expansion-panel-text>
