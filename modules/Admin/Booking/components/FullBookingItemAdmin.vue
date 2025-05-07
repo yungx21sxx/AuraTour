@@ -93,8 +93,14 @@ const onSaveHandler = async () => {
 					<div class="details__item">
 						<strong>Телефон:</strong> {{ booking.userPhone }}
 					</div>
+					<div class="details__item" v-if="booking?.userEmail">
+						<strong>Почта:</strong> {{ booking?.userEmail }}
+					</div>
 					<div class="details__item" v-if="booking.room">
 						<strong>Номер:</strong> {{ booking.room ? booking.room.name : 'Не указано' }}
+					</div>
+					<div class="details__item">
+						<strong>Взрослые:</strong> {{ booking.adults }}
 					</div>
 					<div class="details__item" v-if="booking.childrens > 0">
 						<strong>Дети:</strong> {{ booking.childrens }}
@@ -145,9 +151,10 @@ const onSaveHandler = async () => {
 						<div class="details__item">
 							<strong>Бонусные баллы:</strong> {{ booking.user.bonusPoints }}
 						</div>
-						<BtnPrimary class="mt-4 mb-4" :href="`/admin/user/${booking.user.id}`">Профиль пользователя</BtnPrimary>
-						<BtnSecondary class="mt-4 mb-4" :href="`/listing/${booking.listing.id}`">Страница объекта</BtnSecondary>
+						<v-btn class="mt-4 mb-4" :href="`/admin/user/${booking.user.id}`">Профиль пользователя</v-btn>
+						
 					</div>
+					<BtnSecondary class="mt-4 mb-4" :href="`/listing/${booking.listing.id}`">Страница объекта</BtnSecondary>
 					<v-divider></v-divider>
 					<BtnSecondary class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
 					<v-btn variant="elevated" color="red" class="mt-4" :prepend-icon="mdiPencil" @click="deleteConfirmSnackBar = true">Удалить</v-btn>

@@ -15,7 +15,9 @@ export interface BookingItemWithListingAdminResponse {
     userName: string,
     userSurname: string,
     userPhone: string,
+    userEmail?: string
 
+    adults: number
     childrens: number;
     comment: string;
     transfer: boolean;

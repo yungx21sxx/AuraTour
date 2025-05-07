@@ -5,6 +5,7 @@ import type {ListingCreateFormData} from "~/modules/Admin/ListingCRUD/types/form
 import useTelegram from "~/composables/UseTelegram";
 
 export default () => {
+	const isLoading = useState('is-loading', () => false);
 	const listingFormData = useState<ListingCreateFormData>('listing-dto', () => ({
 		title: null,
 		description: null,
@@ -148,6 +149,7 @@ export default () => {
 			return;
 		}
 		try {
+			isLoading.value = true;
 			const listingResponse = await $fetch('/api/listing/admin/create', {
 				method: 'POST',
 				body: listingFormData.value,
@@ -171,6 +173,8 @@ export default () => {
 				top: document.body.scrollHeight,
 				behavior: 'smooth' // или 'auto' для мгновенного скролла
 			});
+		} finally {
+			isLoading.value = false;
 		}
 	}
 
@@ -212,6 +216,7 @@ export default () => {
 			return;
 		}
 		try {
+			isLoading.value = true;
 			const listingResponse = await $fetch('/api/listing/admin/update-listing', {
 				method: 'PUT',
 				body: {
@@ -219,9 +224,6 @@ export default () => {
 					id: listingToUpdateId.value
 				}
 			})
-			if (!listingResponse) {
-				return;
-			}
 
 			if (['TOURIST' , 'LANDLORD', 'MANAGER'].includes(userRole)) {
 				const {sendListingValidationMassage} = useTelegram();
@@ -240,7 +242,8 @@ export default () => {
 				top: document.body.scrollHeight,
 				behavior: 'smooth' // или 'auto' для мгновенного скролла
 			});
-			return;
+		} finally {
+			isLoading.value = false;
 		}
 
 	}
@@ -256,7 +259,8 @@ export default () => {
 		setListingPhotos,
 		createListing,
 		updateListing,
-		fetchListingUpdateData
+		fetchListingUpdateData,
+		isLoading
 	}
 
 }

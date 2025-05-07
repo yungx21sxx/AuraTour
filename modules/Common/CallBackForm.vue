@@ -75,17 +75,17 @@ const submit = async () => {
 						<div class="contacts__title">
 							Телефон
 						</div>
-						<NuxtLink external target="_blank" to="tel://+79409976702" class="contacts__text">
+						<NuxtLink external target="_blank" href="tel://+79409976702" class="contacts__text">
 							+7 (940) 997-67-02
 						</NuxtLink>
 						<div class="contacts__chips">
-							<v-chip target="_blank" variant="outlined" to="https://wa.me/79409976702" external>
+							<v-chip target="_blank" variant="outlined" href="https://wa.me/79409976702" external>
 								<template #prepend>
 									<WhatsIcon class="mr-2"/>
 								</template>
 								WhatsApp
 							</v-chip>
-							<v-chip target="_blank" variant="outlined" to="https://t.me/Laura555auratur" external>
+							<v-chip target="_blank" variant="outlined" href="https://t.me/Laura555auratur" external>
 								<template #prepend>
 									<TelegaIcon class="mr-2"/>
 								</template>

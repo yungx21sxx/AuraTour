@@ -52,11 +52,11 @@ export default defineEventHandler(async event => {
         return {
             ...bookingData,
             listing: {
-                id: listing.id,
-                photo: listing.photos[0].urlMin,
-                city: listing.city.name,
-                address: listing.address,
-                title: listing.title,
+                id: listing?.id || null,
+                photo: listing?.photos?.[0]?.urlMin || null,
+                city: listing?.city?.name || null,
+                address: listing?.address || null,
+                title: listing?.title || null,
             }
         }
     })

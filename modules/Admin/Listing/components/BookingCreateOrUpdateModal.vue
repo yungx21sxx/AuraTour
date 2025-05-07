@@ -43,7 +43,8 @@
 					<v-alert type="info" class="mb-4">Можно ввести почту пользователя, чтобы выслать ему ваучер на бронирование.</v-alert>
 					<v-text-field
 						label="Почта (необязательно)"
-						v-model="formData.userEmail"
+						type="email"
+						v-model="userEmail"
 					></v-text-field>
 					
 					<v-divider/>
@@ -145,7 +146,13 @@
 					
 				</v-form>
 			</v-card-text>
+			<div v-if="serverErrors.length > 0">
+				
+				<v-alert type="error" v-for="(error, index) in serverErrors" :key="index">
+					{{ error }}
+				</v-alert>
 			
+			</div>
 			<v-card-actions>
 				<v-spacer></v-spacer>
 				<v-btn color="grey"  @click="closeDialog">Отмена</v-btn>
@@ -153,13 +160,7 @@
 					{{ bookingToUpdate ? 'Сохранить изменения' : 'Создать бронирование' }}
 				</v-btn>
 			</v-card-actions>
-			<div v-if="serverErrors.length > 0" style="color: red; margin: 16px 0; text-align: center">
-				<ul>
-					<li v-for="(error, index) in serverErrors" :key="index">
-						{{ error }}
-					</li>
-				</ul>
-			</div>
+			
 		</v-card>
 	</v-dialog>
 </template>
@@ -293,7 +294,6 @@ const formData = ref({
 	userName: '',
 	userSurname: '',
 	userPhone: '',
-	userEmail: '',
 	status: 'PENDING',
 	adults: 1,
 	childrens: 0,
@@ -306,7 +306,7 @@ function handleUserSelect(user: ListingBookingUserResponse) {
 	formData.value.userName = user.name;
 	formData.value.userSurname = user.surname;
 	formData.value.userPhone = user.phone;
-	formData.value.userEmail = user.email;
+	userEmail.value = user.email;
 	chosenUserId.value = user.id;
 	chosenUser.value = user;
 }
@@ -342,7 +342,7 @@ const rules = {
 	},
 };
 
-
+const userEmail = ref<string | null>(null);
 
 watch(
 	() => props.bookingToUpdate,
@@ -365,7 +365,7 @@ function initializeForm() {
 			userName: bookingToUpdate.value.userName || '',
 			userSurname: bookingToUpdate.value.userSurname || '',
 			userPhone: bookingToUpdate.value.userPhone || '',
-			userEmail: bookingToUpdate.value.userEmail || '',
+		
 			status: bookingToUpdate.value.status || 'PENDING',
 			adults: bookingToUpdate.value.adults || 1,
 			childrens: bookingToUpdate.value.childrens || 0,
@@ -373,6 +373,8 @@ function initializeForm() {
 			transfer: bookingToUpdate.value.transfer || false,
 			transferComment: bookingToUpdate.value.transferComment || '',
 		};
+
+		userEmail.value = bookingToUpdate.value.userEmail || null;
 		bonusApplied.value = props.bookingToUpdate.bonusApplied;
 		dateRange.value.start = new Date(bookingToUpdate.value.checkIn) || null;
 		dateRange.value.end = new Date(bookingToUpdate.value.checkOut) || null;
@@ -385,7 +387,6 @@ function initializeForm() {
 			userName: '',
 			userSurname: '',
 			userPhone: '',
-			userEmail: '',
 			status: 'PENDING',
 			adults: 1,
 			childrens: 0,
@@ -393,6 +394,7 @@ function initializeForm() {
 			transfer: false,
 			transferComment: '',
 		};
+		userEmail.value = null;
 		bonusApplied.value = false;
 		dateRange.value.start = null
 		dateRange.value.end = null;
@@ -420,7 +422,7 @@ async function onSubmit() {
 		console.error('Form ref is not defined');
 		return;
 	}
-	pending.value = true
+	
 	if (!dateRange.value.start && !dateRange.value.end && !calculatedPrices.value) {
 		serverErrors.value = ['Не указаны даты.'];
 		return;
@@ -442,17 +444,19 @@ async function onSubmit() {
 			totalPriceWithBonus: calculatedPrices.value?.totalPriceWithBonus,
 			status: formData.value.status,
 		}
+		if (userEmail.value && userEmail.value.trim() !== '') {
+			dto.userEmail = userEmail.value;
+		}
+		pending.value = true
 		if (bookingToUpdate.value) {
 			await ListingBookingApi.updateBooking(dto, bookingToUpdate.value.id)
 		} else {
-			if (formData.value.userEmail !== '') {
-				dto.userEmail = formData.value.userEmail
-			}
 			await ListingBookingApi.createBooking(dto)
 		}
 		initializeForm();
 		emit('onSave')
 	} catch (error: H3Error) {
+
 		serverErrors.value = [error.data.message]
 	} finally {
 		pending.value = false

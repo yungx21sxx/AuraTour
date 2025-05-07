@@ -19,7 +19,16 @@ const logoSVG = `
     </defs>
     </svg>
 `
-
+function beautifyDate(dateInput: Date): string {
+  const date = new Date(dateInput);
+  const now = new Date();
+  const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+    month: 'short',
+    day: 'numeric',
+    year: now.getFullYear() === date.getFullYear() ? undefined : 'numeric',
+  });
+  return dateFormatter.format(date).replace('.', '');
+}
 export async function sendBookingVoucherEmail(email: string, booking: ListingBookingMainArgs) {
     const transporter = nodemailer.createTransport({
         service: "gmail",
@@ -30,12 +39,13 @@ export async function sendBookingVoucherEmail(email: string, booking: ListingBoo
             pass: 'opyc advt eszx arql',
         },
     });
-
-    const formattedCheckIn = new Date(booking.checkIn).toLocaleDateString();
-    const formattedCheckOut = new Date(booking.checkOut).toLocaleDateString();
+    // Используем явное форматирование даты с указанием локали и опций для предотвращения смещения даты
+    const dateOptions = { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'Europe/Moscow' };
+    const formattedCheckIn = new Date(booking.checkIn).toLocaleDateString('ru-RU', dateOptions);
+    const formattedCheckOut = new Date(booking.checkOut).toLocaleDateString('ru-RU', dateOptions);
 
     const htmlContent = `
-    <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="font-family: Arial, sans-serif;">
       <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 20px; border-radius: 8px;">
        <div>
               ${logoSVG}
@@ -51,6 +61,7 @@ export async function sendBookingVoucherEmail(email: string, booking: ListingBoo
           <li><strong>Объект размещения:</strong> ${booking.listingName}</li>
           ${booking.roomName ? `<li><strong>Номер:</strong> ${booking.roomName}</li>` : ''}
           <li><strong>Даты:</strong> с ${formattedCheckIn} по ${formattedCheckOut} (${booking.daysCount} ночей)</li>
+          <li><strong>Взрослые:</strong> ${booking.adults}</li>
           <li><strong>Контактный телефон:</strong> ${booking.userPhone}</li>
           <li><strong>Дети:</strong> ${booking.childrens}</li>
           <li><strong>Комментарий к брони:</strong> ${booking.comment || '—'}</li>

@@ -2,7 +2,16 @@
 	import {ListingBookingApi} from "~/modules/Admin/Listing/api/listingBookingApi";
 	import useListing from "~/modules/Listing/composables/useListing";
 	import useBooking from "~/modules/Booking/composables/useBooking";
-	import {mdiCalendarMonthOutline, mdiClockOutline, mdiCheckCircle, mdiCancel, mdiCheckCircleOutline, mdiHelpCircle, mdiPencil} from '@mdi/js'
+	import {
+		mdiCalendarMonthOutline,
+		mdiClockOutline,
+		mdiCheckCircle,
+		mdiCancel,
+		mdiCheckCircleOutline,
+		mdiHelpCircle,
+		mdiPencil,
+		mdiClose, mdiPlus
+	} from '@mdi/js'
 	import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 	import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 	import BookingCreateOrUpdateModal from "~/modules/Admin/Listing/components/BookingCreateOrUpdateModal.vue";
@@ -16,6 +25,8 @@
 	}>()
 	
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+	import CreateCloseDatesModel from "~/modules/Admin/Booking/components/CreateCloseDatesModel.vue";
+import type { CloseDatesResponse } from "~/types/booking.types";
 	
 	const authUser = useAuthUser();
 	
@@ -81,8 +92,9 @@
 	}
 	
 	const bookingCreateOrUpdateModalOpen = ref(false);
+	const bookingToUpdate = ref<ListingBookingItemAdminResponse | null>(null);
 	
-	const bookingToUpdate = ref<ListingBookingItemAdminResponse | null>(null)
+	const bookingCloseDatesModal = ref(false);
 	
 	const createBooking = () => {
 		bookingToUpdate.value = null;
@@ -109,6 +121,26 @@
 		await refreshNuxtData('listing-bookings');
 	}
 	
+	
+	const {data: closedDates} = await useAsyncData<CloseDatesResponse[]>('closed-dates', async () => {
+		if (!listing.value || !listing.value.id) {
+			console.error('Ошибка: listing.value.id не определен');
+			return [];
+		}
+		try {
+			// Убедимся, что id передается как строка
+			const listingId = String(listing.value.id);
+			return await $fetch(`/api/bookings/closed-dates/${listingId}`);
+		} catch (error) {
+			console.error('Ошибка при получении закрытых дат:', error);
+			// Добавляем более подробную информацию об ошибке
+			console.error('ID объекта:', listing.value.id, 'Тип:', typeof listing.value.id);
+			return [];
+		}
+	});
+	
+	
+	
 </script>
 
 <template>
@@ -117,10 +149,12 @@
 		:booking-to-update="bookingToUpdate"
 		@onSave="onSaveHandler"
 	/>
-	<BookingCalendarModal :bookings="bookings" v-model:is-open="bookingCalendar"/>
+	<BookingCalendarModal :closed-dates="closedDates || []" :bookings="bookings" v-model:is-open="bookingCalendar"/>
+	<CreateCloseDatesModel v-model="bookingCloseDatesModal"/>
 	<div class="mt-8">
-		<div>
-			<BtnPrimary :block="isMobile" class="mb-4 text-center" @click="createBooking">Создать бронирование</BtnPrimary>
+		<div class="md:flex gap-4">
+			<v-btn :prepend-icon="mdiClose" color="tertiary" :block="isMobile" class="mb-4 text-center" @click="bookingCloseDatesModal = true">Закрыть даты</v-btn>
+			<v-btn :prepend-icon="mdiPlus" :block="isMobile" class="mb-4 text-center" @click="createBooking">Создать бронирование</v-btn>
 			<BtnSecondary :block="isMobile" class="mb-4 text-center" :prepend-icon="mdiCalendarMonthOutline" @click="bookingCalendar = true">Открыть календарь</BtnSecondary>
 		</div>
 		<h2 v-if="bookings.length === 0" class="text-center">

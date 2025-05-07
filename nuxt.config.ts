@@ -36,7 +36,7 @@ export default defineNuxtConfig({
     'nuxt-icons',
     '@nuxt/devtools',
     'vue-yandex-maps/nuxt',
-    'yandex-metrika-module-nuxt3',
+
     '@nuxtjs/google-fonts',
     '@nuxt/image',
     '@nuxtjs/seo',
@@ -99,16 +99,16 @@ export default defineNuxtConfig({
       }
     },
   },
-  yandexMetrika: {
-    id: '96929944',
-    clickmap:true,
-    trackLinks:true,
-    accurateTrackBounce:true,
-    webvisor:true,
-    consoleLog: false,
-    defer: true,
-    async: true
-  },
+  // yandexMetrika: {
+  //   id: '96929944',
+  //   clickmap:true,
+  //   trackLinks:true,
+  //   accurateTrackBounce:true,
+  //   webvisor:true,
+  //   consoleLog: false,
+  //   defer: true,
+  //   async: true
+  // },
   site: {
     url: 'https://aura-tour-abkhazia.ru/',
   },

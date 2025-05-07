@@ -8,7 +8,7 @@
 				
 				<v-toolbar-title>Админка</v-toolbar-title>
 				<v-spacer></v-spacer>
-				<v-btn :prepend-icon="mdiMagnify" @click="userSearchDialogIsOpen = true" >Пользователи</v-btn>
+				<v-btn :prepend-icon="mdiMagnify" @click="userSearchDialogIsOpen = true" color="surface" >Пользователи</v-btn>
 			</v-app-bar>
 			
 			<v-navigation-drawer

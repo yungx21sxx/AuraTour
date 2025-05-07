@@ -98,7 +98,7 @@
 		description: generateSeoDescription(listing.value),
 		ogTitle: listing.value.title,
 		ogDescription: generateSeoDescription(listing.value),
-		ogImage: 'https://aura-tour-abkhazia.ru' + listing.value.photos[0].urlFull,
+		ogImage: 'https://aura-tour-abkhazia.ru' + listing.value.photos[0]?.urlFull,
 	})
 	
 	const hasRooms = listing.value.rooms.length > 0;

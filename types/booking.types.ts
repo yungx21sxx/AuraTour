@@ -11,6 +11,7 @@ export interface ListingBookingMainArgs {
     userSurname: string,
     userPhone: string,
     userEmail: string,
+    adults: number;
     childrens: number;
     comment: string;
     transfer: boolean;
@@ -21,4 +22,18 @@ export interface ListingBookingMainArgs {
     roomName: string | null,
     managerPhone: string,
     managerName: string,
+}
+
+export interface CloseDatesDTO {
+    checkIn: Date,
+    checkOut: Date,
+    listingId: number,
+    closedBy: 'ADMIN' | 'LANDLORD',
+    comment?: string;
+    roomId?: number
+}
+
+export interface CloseDatesResponse extends CloseDatesDTO {
+    id: number;
+    roomName: string | null
 }

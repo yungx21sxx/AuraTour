@@ -4,7 +4,9 @@ import {beautifyDate} from "~/modules/Common/Utils/dates.utils";
 import {formatDate} from "~/modules/Listing/utils/dates";
 
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-import {mdiCashCheck} from "@mdi/js";
+import {mdiCalendarMonthOutline, mdiCashCheck, mdiWhatsapp} from "@mdi/js";
+import {beautifyDates, getStatusColor, getStatusIcon, getStatusText} from "~/modules/Admin/Booking/utils";
+import {parsePhoneNumber} from "libphonenumber-js";
 
 
 definePageMeta({
@@ -17,7 +19,7 @@ const editDetected = ref(false);
 
 const route = useRoute()
 const {data: user, error, refresh} = await useAsyncData('user-full-info', () => $fetch(`/api/users/${route.params.userId}/main-info`));
-
+console.log(user.value)
 const userEditFromData = ref({
 	role: user.value.role,
 	name: user.value.name,
@@ -118,28 +120,29 @@ watch(userEditFromData, () => {
 		<BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>
 		
 		
-		<h2 class="title mt-6">Бонусы</h2>
-		<p class="mb-6">Бонусов накопленно: <strong>{{user.bonusPoints}}</strong></p>
-		
-		<v-select
-			v-model="currentOperation"
-			:items="bonusOperations"
-			item-value="value"
-			item-title="title"
-			label="Тип операции"
-		></v-select>
-		<v-number-input v-model="bonusAmount"/>
-		<BtnPrimary @click="createBonusTransaction">Сохдать транзакцию</BtnPrimary>
-		
-		<h2 class="title mt-6">Транзакции</h2>
-		<v-list lines="two">
-			<v-list-item
-				v-for="transaction of user.BonusTransaction"
-				:title="transaction.description"
-				:prepend-icon="mdiCashCheck"
-				:subtitle="`На сумму: ${Math.abs(transaction.amount).toLocaleString()}`"
-			/>
-		</v-list>
+<!--		-->
+<!--		<h2 class="title mt-6">Бонусы</h2>-->
+<!--		<p class="mb-6">Бонусов накопленно: <strong>{{user.bonusPoints}}</strong></p>-->
+<!--		-->
+<!--		<v-select-->
+<!--			v-model="currentOperation"-->
+<!--			:items="bonusOperations"-->
+<!--			item-value="value"-->
+<!--			item-title="title"-->
+<!--			label="Тип операции"-->
+<!--		></v-select>-->
+<!--		<v-number-input v-model="bonusAmount"/>-->
+<!--		<BtnPrimary @click="createBonusTransaction">Сохдать транзакцию</BtnPrimary>-->
+<!--		-->
+<!--		<h2 class="title mt-6">Транзакции</h2>-->
+<!--		<v-list lines="two">-->
+<!--			<v-list-item-->
+<!--				v-for="transaction of user.BonusTransaction"-->
+<!--				:title="transaction.description"-->
+<!--				:prepend-icon="mdiCashCheck"-->
+<!--				:subtitle="`На сумму: ${Math.abs(transaction.amount).toLocaleString()}`"-->
+<!--			/>-->
+<!--		</v-list>-->
 	</div>
 	
 

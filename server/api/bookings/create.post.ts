@@ -103,6 +103,23 @@ export default defineEventHandler(async (event) => {
         });
 
         if (userEmail && userEmail.length > 1) {
+            const userFromDB = await prisma.user.findUnique({
+                where: {
+                    email: userEmail
+                }
+            })
+            if (!userFromDB) {
+                await prisma.user.create({
+                    data: {
+                        email: userEmail,
+                        name: userName,
+                        surname: userSurname,
+                        phone: userPhone,
+                    }
+                })
+            }
+        }
+        if (newBooking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
             await sendBookingVoucherEmail(userEmail, {
                 id: newBooking.id,
                 userName,
@@ -123,21 +140,7 @@ export default defineEventHandler(async (event) => {
                 adults,
                 childrens,
             })
-            const userFromDB = await prisma.user.findUnique({
-                where: {
-                    email: userEmail
-                }
-            })
-            if (!userFromDB) {
-                await prisma.user.create({
-                    data: {
-                        email: userEmail,
-                        name: userName,
-                        surname: userSurname,
-                        phone: userPhone,
-                    }
-                })
-            }
+            
         }
 
         // if (userId && status === 'CONFIRMED' && bonusApplied) {

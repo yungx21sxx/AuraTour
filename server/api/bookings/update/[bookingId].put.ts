@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
             userName,
             userPhone,
             userSurname,
+            userEmail,
             listingId,
             roomId,
             status,
@@ -46,6 +47,17 @@ export default defineEventHandler(async (event) => {
             where: { id: bookingId },
             include: { user: true },
         });
+
+        const listing = await prisma.listing.findUnique({
+            where: { id: listingId },
+            include: {
+                manager: true,
+                rooms: true
+            }
+        });
+        if (!listing) {
+            return createError({ statusCode: 404, message: 'Объект не найден' });
+        }
 
         if (!currentBooking) {
             return  createError({ statusCode: 404, statusMessage: 'Бронирование не найдено' });
@@ -97,7 +109,46 @@ export default defineEventHandler(async (event) => {
         //         },
         //     });
         // }
-
+        if (userEmail && userEmail.length > 1) {
+            const userFromDB = await prisma.user.findUnique({
+                where: {
+                    email: userEmail
+                }
+            })
+            if (!userFromDB) {
+                await prisma.user.create({
+                    data: {
+                        email: userEmail,
+                        name: userName,
+                        surname: userSurname,
+                        phone: userPhone,
+                    }
+                })
+            }
+        }
+        if (booking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
+            await sendBookingVoucherEmail(userEmail, {
+                id: booking.id,
+                userName,
+                status,
+                userSurname,
+                userPhone,
+                userEmail,
+                checkIn: checkIn,
+                checkOut: checkOut,
+                createdAt: new Date(),
+                totalPrice,
+                prepay,
+                listingName: listing.title,
+                roomName: roomId ? listing.rooms.find((room) => room.id === roomId)?.name : null,
+                managerName: listing.manager?.name,
+                managerPhone: listing.manager?.phone,
+                daysCount,
+                adults,
+                childrens,
+            })
+            
+        }
         // Если статус изменился на 'COMPLETED', начисляем бонусы
         if (status === 'COMPLETED' && currentBooking.status !== 'COMPLETED' && booking.userId && !bonusApplied && userId) {
             const bonusAmount = Math.floor((booking.totalPrice || currentBooking.totalPrice) * 0.03);

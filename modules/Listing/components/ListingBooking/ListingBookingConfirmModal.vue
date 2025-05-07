@@ -156,7 +156,7 @@ async function submit() {
 				dto,
 				`https://aura-tour-abkhazia.ru/listing/${listing.value.id}`,
 				chosenRoom.value?.name || null,
-			listing.value.manager.name
+			listing.value?.manager?.name
 		);
 		if (!authUser.value) {
 			localStorage.setItem('bookingUUID', uuid);
@@ -328,7 +328,8 @@ const goBack = () => {
 							</div>
 							<PhoneInput variant="outlined" class="mb-2" required :rules="formRules.phone" v-model="bookingFormData.userPhone"/>
 							<v-text-field variant="outlined" required label="Email" :rules="formRules.email" v-model="bookingFormData.userEmail"/>
-							<v-alert type="info" class="mb-6">Мы отправим ваучер с деталями бронирования на вашу почту. Сразу после отправки заявки для вас автоматически создастся личный кабинет (если вы не зарегистрированы), где можно будет удобно следить за статусом бронирования. Войти в него можно сразу после оформления.
+							<v-alert type="info" class="mb-6">
+								Мы отправим ваучер с деталями бронирования на вашу почту сразу после подтверждения. После отправки заявки для вас автоматически создастся личный кабинет (если вы не зарегистрированы), где можно будет удобно следить за статусом бронирования. Войти в него можно сразу после оформления.
 							</v-alert>
 							
 							<v-textarea v-model="bookingFormData.comment" style="height: 150px !important;" variant="outlined" placeholder="Дополнительная информация и Ваши пожелания:" label="Комментарий (Необязательно)"/>
