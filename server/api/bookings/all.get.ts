@@ -51,6 +51,7 @@ export default defineEventHandler(async (event) => {
             orderBy: {
                 [sortField]: 'desc', // Сортировка по выбранному полю в порядке убывания
             },
+
             include: {
                 listing: {
                     include: {
@@ -79,16 +80,21 @@ export default defineEventHandler(async (event) => {
                         id: true,
                     }
                 },
+                room: {
+                    select: {
+                        name: true
+                    }
+                },
             },
         });
 
         const parsedBookings = bookings.map(booking => {
-            const {listing, ...bookingData} = booking
+            const {listing, ...bookingData} = booking;
             return {
                 ...bookingData,
                 listing: {
                     id: listing.id,
-                    photo: listing.photos[0].urlMin,
+                    photo: listing.photos[0]?.urlMin,
                     city: listing.city.name,
                     address: listing.address,
                     title: listing.title,

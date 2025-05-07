@@ -68,16 +68,16 @@
 					
 					<DateRangePickModal v-model:range="dateRange" v-model:is-open="datePickerModal"/>
 					
-					<p v-if="chosenUser" class="mb-4">Бонусов у пользователя: {{chosenUser.bonusPoints}}</p>
-					<div v-if="calculatedPrices && chosenUser && chosenUser?.bonusPoints > 0">
-						<v-switch
-							v-model="bonusApplied"
-							label="Списать бонусы"
-							color="rgb(112, 89, 255)"
-							hide-details
-							block
-						/>
-					</div>
+<!--					<p v-if="chosenUser" class="mb-4">Бонусов у пользователя: {{chosenUser.bonusPoints}}</p>-->
+<!--					<div v-if="calculatedPrices && chosenUser && chosenUser?.bonusPoints > 0">-->
+<!--						<v-switch-->
+<!--							v-model="bonusApplied"-->
+<!--							label="Списать бонусы"-->
+<!--							color="rgb(112, 89, 255)"-->
+<!--							hide-details-->
+<!--							block-->
+<!--						/>-->
+<!--					</div>-->
 					
 					<div v-if="calculatedPrices">
 						<div class="price-block">
@@ -268,6 +268,7 @@ function handleUserSelect(user: ListingBookingUserResponse) {
 	formData.value.userName = user.name;
 	formData.value.userSurname = user.surname;
 	formData.value.userPhone = user.phone;
+
 	chosenUserId.value = user.id;
 	chosenUser.value = user;
 }
@@ -329,8 +330,8 @@ function initializeForm() {
 		};
 		dateRange.value.start = new Date(bookingToUpdate.value.checkIn) || null;
 		dateRange.value.end = new Date(bookingToUpdate.value.checkOut) || null;
-		chosenRoomId.value = bookingToUpdate.value.room ? bookingToUpdate.value.room.id : null;
-		chosenUserId.value = bookingToUpdate.value.user ? bookingToUpdate.value.user.id : null
+		chosenRoomId.value = bookingToUpdate.value.room ? bookingToUpdate.value.roomId : null;
+		chosenUserId.value = bookingToUpdate.value.user ? bookingToUpdate.value.userId : null
 }
 initializeForm();
 // Закрытие диалога

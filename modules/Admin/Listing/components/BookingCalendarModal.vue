@@ -15,11 +15,23 @@
 		mdiClose, mdiTrashCanOutline
 	} from '@mdi/js';
 	import BookingCreateOrUpdateModal from "~/modules/Admin/Listing/components/BookingCreateOrUpdateModal.vue";
+	import type { CloseDatesResponse } from "~/types/booking.types";
+	type DateRangeType = 'BOOKING' | 'CLOSED';
+
+	interface LocalBookingItemAdminResponse extends ListingBookingItemAdminResponse {
+		type: DateRangeType;
+	}
+
+	interface LocalCloseDatesResponse extends CloseDatesResponse {
+		type: DateRangeType;
+	}
+
 	
 	const isOpen = defineModel<boolean>('isOpen');
 	
-	const {bookings} = defineProps<{
-		bookings: ListingBookingItemAdminResponse[]
+	const {bookings, closedDates} = defineProps<{
+		bookings: ListingBookingItemAdminResponse[],
+		closedDates: CloseDatesResponse[]
 	}>()
 	const {isMobile} = useDevice();
 	const {beautifyDate, describedGroup} = useBooking();
@@ -43,17 +55,54 @@
 		await refreshNuxtData('listing-bookings');
 	}
 	
-	const bookingCalendar = computed(() => bookings ? bookings.map(i => ({
-		highlight: {
-			color: getStatusColor(i.status),
-			fillMode: 'light',
-			contentClass: 'italic',
-		},
-		dates: [[i.checkIn, i.checkOut]],
-		popover: true,
-		bookingData: i,
-		dot: getStatusColor(i.status)
-	})) : [] )
+
+	const bookingsAndClosedDates = computed<(LocalBookingItemAdminResponse | LocalCloseDatesResponse)[] | null>(() => {
+		if (!bookings && !closedDates) return null;
+		
+		const bookingsAndClosedDates = [
+			...bookings.map(i => ({...i, type: 'BOOKING' as DateRangeType})), 
+			...closedDates.map(i => ({...i, type: 'CLOSED' as DateRangeType})),
+		];
+
+		return bookingsAndClosedDates;
+	})
+
+	const bookingCalendar = computed(() => {
+		if (!bookingsAndClosedDates.value) return [];
+
+		return bookingsAndClosedDates.value.map((i: LocalBookingItemAdminResponse | LocalCloseDatesResponse) => {
+			const baseAttributes = {
+				highlight: {
+					fillMode: 'light' as const,
+					contentClass: 'italic',
+				},
+				dates: [[i.checkIn, i.checkOut]] as [Date, Date][],
+				popover: true as const,
+				bookingData: i,
+			};
+
+			if (i.type === 'BOOKING') {
+				const booking = i as LocalBookingItemAdminResponse;
+				return {
+					...baseAttributes,
+					highlight: {
+					...baseAttributes.highlight,
+					color: getStatusColor(booking.status),
+					},
+					dot: getStatusColor(booking.status),
+				};
+			} else {
+			return {
+				...baseAttributes,
+				highlight: {
+					...baseAttributes.highlight,
+					color: 'gray',
+				},
+				dot: 'gray' as const,
+			};
+			}
+		});
+	});
 	
 	const booking = ref<ListingBookingItemAdminResponse | null>(null);
 	const bookingDetailsModal = ref(false);
@@ -107,6 +156,13 @@
 				return 'grey';
 		}
 	}
+
+	const deleteClosedDates = async (closedDate: CloseDatesResponse) => {
+		await $fetch(`/api/bookings/closed-dates/${closedDate.id}`, {
+			method: 'DELETE',
+		});
+		await refreshNuxtData('closed-dates');
+	}
 	
 </script>
 
@@ -117,8 +173,7 @@
 				<v-btn :icon="mdiClose" @click="isOpen = false"></v-btn>
 				<v-toolbar-title>Календарь бронирований</v-toolbar-title>
 			</v-toolbar>
-			<v-card-item>
-				
+			<div class="mt-4">
 				<div class="wrapper">
 					<div class="space-x-2 flex flex-nowrap">
 						<v-chip
@@ -149,7 +204,7 @@
 					<Calendar
 						class="mt-4 calendar"
 						:attributes="bookingCalendar"
-						
+					
 						expanded
 						:rows="isMobile ? 12 : 2"
 						:columns="isMobile ? 1 : 2"
@@ -161,10 +216,8 @@
 										v-for="attr in attributes"
 										class="mb-6"
 									>
-										<div class="header mb-2" style="padding: 8px">
-											<v-avatar color="#7059FF">
-												{{ attr.bookingData.userName.charAt(0) }}
-											</v-avatar>
+										<div class="mb-2" v-if="attr.bookingData.type === 'BOOKING'">
+		
 											<div class="header__info">
 												<div class="header__name">
 													{{ attr.bookingData.userName }} {{ attr.bookingData.userSurname }}
@@ -173,7 +226,7 @@
 													<v-icon small class="mr-1" :icon="mdiCalendarMonthOutline"></v-icon>
 													{{ beautifyDate(attr.bookingData.checkIn) }} - {{ beautifyDate(attr.bookingData.checkOut) }}
 												</div>
-												<div class="header__status">
+												<div class="header__status mb-4">
 													<v-chip
 														:prepend-icon="getStatusIcon('CONFIRMED')"
 														:color="getStatusColor('CONFIRMED')"
@@ -184,12 +237,22 @@
 														v-else
 													>{{ getStatusText(attr.bookingData.status) }}</v-chip>
 												</div>
+												<v-btn block @click="openBookingDetails(attr.bookingData)">
+													Подробнее
+												</v-btn>
 											</div>
-										
+											
 										</div>
-										<v-btn block @click="openBookingDetails(attr.bookingData)">
-											Подробнее
-										</v-btn>
+										<div   v-else>
+											<p class="mb-4">Комментарий: {{ attr.bookingData.comment || '-' }}</p>
+									
+											<p class="mb-4" v-if="attr.bookingData.roomName">Номер: {{ attr.bookingData.roomName }}</p>
+											<v-chip color="primary" v-if="attr.bookingData.closedBy === 'ADMIN'">Закрыто админом</v-chip>
+											<v-chip color="primary" v-else>Закрыто отельером</v-chip>
+											<v-divider></v-divider>
+											<v-btn variant="outlined" color="red" class="mt-4" @click="deleteClosedDates(attr.bookingData)">Удалить</v-btn>
+										</div>
+										
 									</div>
 								
 								</div>
@@ -198,7 +261,7 @@
 					</Calendar>
 				</div>
 				
-			</v-card-item>
+			</div>
 			
 		</v-card>
 	
@@ -210,7 +273,7 @@
 				<v-toolbar-title>Детали бронирования</v-toolbar-title>
 			</v-toolbar>
 			<v-card-text v-if="booking">
-				<div class="header">
+				<div class="header gap-4">
 					<v-avatar color="#7059FF">
 						{{ booking.userName.charAt(0) }}
 					</v-avatar>
@@ -306,9 +369,7 @@
 	align-items: center;
 }
 
-.header__info {
-	margin-left: 16px;
-}
+
 
 .header__name {
 	font-weight: bold;

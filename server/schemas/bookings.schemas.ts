@@ -34,6 +34,7 @@ export const bookingSchema = z.object({
 export const bookingUpdateSchema = z.object({
     userName: z.string().min(2, 'Имя обязательно для заполнения'),
     userSurname: z.string(),
+    userEmail: z.string().email('Некорректный email').optional(),
     userPhone: z.string().min(1, 'Телефон обязателен для заполнения'),
     listingId: z.number().int().positive(),
     roomId: z.number().int().nullable().optional(),

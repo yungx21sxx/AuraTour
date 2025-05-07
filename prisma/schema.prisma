@@ -119,7 +119,9 @@ model Listing {
 
   foodDescription String?
 
-  bookings       Booking[]
+  bookings    Booking[]
+  closedDates ClosedDates[]
+
   coords         Coords?
   flatProperties FlatProperties?
   city           City                    @relation(fields: [cityId], references: [id])
@@ -136,6 +138,18 @@ model Listing {
   reviews        Review[]
   rooms          Room[]
   videos         Video[]
+}
+
+model ClosedDates {
+  id        Int      @id @default(autoincrement())
+  listingId Int
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  checkIn   DateTime
+  checkOut  DateTime
+  closedBy  String // ADMIN, LANDLORD
+  comment   String?
+  room      Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId    Int?
 }
 
 model Video {
@@ -212,6 +226,7 @@ model Room {
   pricePeriods        PricePeriod[]
   listing             Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
   amenities           RoomAmenity[]
+  closedDates         ClosedDates[]
 }
 
 model RoomAmenity {

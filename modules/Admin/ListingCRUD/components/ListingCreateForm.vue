@@ -19,7 +19,7 @@ definePageMeta({
 });
 
 
-const {listingFormData, initialData, fetchInitialData, createListing, validationFail, roomsDontAdded, errorMassages} = useCreateListing()
+const {listingFormData, initialData, fetchInitialData, createListing, validationFail, roomsDontAdded, errorMassages, isLoading} = useCreateListing()
 
 
 await fetchInitialData()
@@ -163,8 +163,8 @@ const submitCreateListing = async () => {
 				</v-card>
 				<CreateRooms v-else-if="isHotelType"/>
 				
-				<BtnPrimary v-if="isAdmin" class="mt-8" width="100%"  @click="submitCreateListing">Сохранить объект</BtnPrimary>
-				<BtnPrimary v-else class="mt-8 mb-4" width="100%" @click="submitCreateListing">Отправить на модерацию</BtnPrimary>
+				<v-btn :loading="isLoading"  v-if="isAdmin" class="mt-8" width="100%"  @click="submitCreateListing">Сохранить объект</v-btn>
+				<v-btn :loading="isLoading" v-else class="mt-8 mb-4" width="100%" @click="submitCreateListing">Отправить на модерацию</v-btn>
 				
 				<div v-if="errorMassages.length > 0">
 					<v-alert

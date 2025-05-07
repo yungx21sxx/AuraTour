@@ -14,7 +14,7 @@ const authUser = useAuthUser();
 const isAdminOrManager = computed(() => ['ADMIN'].includes(authUser.value?.role))
 
 const route = useRoute()
-const {listingFormData, fetchListingUpdateData, initialData, fetchInitialData, setPhoneRaw, updateListing, rooms, createListing, createOrUpdateError, errorMassages} = useCreateListing()
+const {listingFormData, fetchListingUpdateData, initialData, fetchInitialData, setPhoneRaw, updateListing, rooms, createListing, createOrUpdateError, errorMassages, isLoading} = useCreateListing()
 const {beautifyDate} = useBooking();
 
 await fetchInitialData()
@@ -133,8 +133,8 @@ const submitUpdateListing = async () => {
 			</v-card>
 			<CreateRooms v-else-if="isHotelType"/>
 			
-			<BtnPrimary v-if="isAdminOrManager" class="mt-8" width="100%"  @click="submitUpdateListing">Сохранить объект</BtnPrimary>
-			<BtnPrimary v-else class="mt-8" width="100%" @click="submitUpdateListing">Отправить на модерацию</BtnPrimary>
+			<v-btn :loading="isLoading" v-if="isAdminOrManager" class="mt-8" width="100%"  @click="submitUpdateListing">Сохранить объект</v-btn>
+			<v-btn :loading="isLoading" v-else class="mt-8" width="100%" @click="submitUpdateListing">Отправить на модерацию</v-btn>
 			
 			<div v-if="errorMassages.length > 0">
 				<h4 class="mb-2 mt-4">Не заполенны следующие поля:</h4>
