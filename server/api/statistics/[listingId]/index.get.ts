@@ -4,8 +4,12 @@ import {calculateOccupancyCoefficientOptimized} from "~/server/service/statistic
 export default defineEventHandler(async (event) => {
     const listingId = Number(event.context.params?.listingId);
     const query = getQuery(event);
+    console.log(query)
     const startDate = query.startDate ? new Date(query.startDate as string) : null;
     const endDate = query.endDate ? new Date(query.endDate as string) : null;
+
+
+    console.log(startDate, endDate)
     if (!listingId || isNaN(listingId)) {
         return sendError(event, new Error('Invalid listing ID'));
     }

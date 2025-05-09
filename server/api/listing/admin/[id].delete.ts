@@ -2,6 +2,7 @@ import {prisma} from "~/server/service/prisma.service";
 import path from "path";
 import fs from "fs";
 import {fileURLToPath} from "url";
+import {CacheUtils} from "~/server/utils/cache.utils";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), "../../");
@@ -36,11 +37,13 @@ export default defineEventHandler(async (event) => {
 			fs.rmSync(filePathMin)
 		}
 
-		return prisma.listing.delete({
+		const deletedListing = await prisma.listing.delete({
 			where: {
 				id: parseInt(id as string)
 			}
 		})
+		await CacheUtils.updateCache();
+		return deletedListing;
 	} catch (error) {
 		console.error(error)
 	}

@@ -3,8 +3,10 @@
 	import useFavorites from "~/components/pages/Favorites/useFavorites";
 	import useListing from "~/modules/Listing/composables/useListing";
 	import useListingBooking from "~/modules/Listing/composables/useListingBooking";
-	import {mdiHeartOutline, mdiHeart, mdiMapMarkerOutline, mdiWaves, mdiShareVariant} from "@mdi/js"
+	import {mdiHeartOutline, mdiHeart, mdiMapMarkerOutline, mdiWaves, mdiShareVariant, mdiClock} from "@mdi/js"
 	import AncorsMenu from "~/modules/Listing/components/ListingPage/Menu/AncorsMenu.vue";
+	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+	import auth from "~/plugins/auth";
 	
 	const {listing} = useListing();
 	const {dateModal} = useListingBooking();
@@ -12,6 +14,7 @@
 	const inFavorite = computed(() => {
 		return favoriteListingIDs.value.includes(listing.value.id)
 	})
+	const authUser = useAuthUser();
 	
 	const {isMobile} = useDevice();
 	const breadcrumbs = computed(() => {
@@ -50,6 +53,16 @@
 		</div>
 		
 		<h1 class="header__title mb-4">{{listing.title}}</h1>
+		<v-chip
+			class="mb-4"
+			color="tertiary"
+			variant="flat"
+			v-if="authUser && authUser.role === 'ADMIN'"
+			:prepend-icon="mdiClock"
+		>
+			Дата создания:
+			{{ new Date(listing.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+		</v-chip>
 		<div class="header__location">
 			<div class="header__location-item">
 				<v-icon :icon="mdiMapMarkerOutline" size="20px"/>

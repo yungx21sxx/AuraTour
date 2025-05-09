@@ -283,53 +283,45 @@ class FiltersService {
 		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 	}
 	async getMinAndMaxPriceForCity(cityId: number | null, startDate: Date | null, endDate: Date | null) {
-		const query = cityId ? {
-			cityId: cityId,
-		} : {}
+		const allListings = await CacheUtils.getCachedCatalog(); // Получаем весь каталог из кеша
 
-		const listings = await prisma.listing.findMany({
-			where: {
-				...query,
-				validated: true
-			},
-			include: {
-				pricePeriods: true,
-				type: true,
-				rooms: {
-					include: {
-						pricePeriods: true
-					}
-				}
-			},
+		if (!allListings) {
+			return { minPrice: null, maxPrice: null };
+		}
+		// Фильтруем только валидированные и при необходимости — по городу
+		const listings = allListings.filter(listing => {
+			if (!listing.validated) return false;
+			if (cityId !== null && listing.cityId !== cityId) return false;
+			return true;
 		});
 
-		// Инициализируем переменные для хранения минимальной и максимальной цен
 		let minPrice: number | null = null;
 		let maxPrice: number | null = null;
 
 		listings.forEach(listing => {
 			let pricePeriods: PricePeriod[];
 			let listingMinPrice: number;
+
 			if (listing.rooms.length > 0) {
-				pricePeriods = listing.rooms[0].pricePeriods;
-				listingMinPrice = listing.rooms[0].minPrice
+				// Берём первую комнату
+				pricePeriods = listing.rooms[0].pricePeriods || [];
+				listingMinPrice = listing.rooms[0].minPrice;
 			} else {
-				pricePeriods = listing.pricePeriods
+				pricePeriods = listing.pricePeriods || [];
 				//@ts-ignore
-				listingMinPrice = listing.minPrice
+				listingMinPrice = listing.minPrice;
 			}
 
-			const {dailyPrice} = listingsService.calculatePrices(pricePeriods, listingMinPrice, startDate, endDate );
+			const { dailyPrice } = listingsService.calculatePrices(pricePeriods, listingMinPrice, startDate, endDate);
 
 			if (minPrice === null || dailyPrice < minPrice) {
 				minPrice = dailyPrice;
 			}
-
-
 			if (maxPrice === null || dailyPrice > maxPrice) {
 				maxPrice = dailyPrice;
 			}
 		});
+
 		return { minPrice, maxPrice };
 	}
 	async countListingsPerAmenityByCity(cityId: number | null) {

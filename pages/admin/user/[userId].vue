@@ -4,22 +4,27 @@ import {beautifyDate} from "~/modules/Common/Utils/dates.utils";
 import {formatDate} from "~/modules/Listing/utils/dates";
 
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-import {mdiCalendarMonthOutline, mdiCashCheck, mdiWhatsapp} from "@mdi/js";
+import {mdiAccountCircle, mdiCalendarMonthOutline, mdiCashCheck, mdiPhone, mdiWhatsapp} from "@mdi/js";
 import {beautifyDates, getStatusColor, getStatusIcon, getStatusText} from "~/modules/Admin/Booking/utils";
 import {parsePhoneNumber} from "libphonenumber-js";
+import ListingItemCatalog from "~/modules/Listing/components/shared/ListingItemCatalog.vue";
+import FullBookingItemAdmin from "~/modules/Admin/Booking/components/FullBookingItemAdmin.vue";
 
 
 definePageMeta({
 	layout: 'admin',
-	middleware: ['admin-only']
+	// middleware: ['admin-only']
 })
 
+const authUser = useAuthUser();
 
 const editDetected = ref(false);
 
 const route = useRoute()
-const {data: user, error, refresh} = await useAsyncData('user-full-info', () => $fetch(`/api/users/${route.params.userId}/main-info`));
-console.log(user.value)
+const {data: user, error, refresh: refreshUserInfo} = await useAsyncData('user-full-info', () => $fetch(`/api/users/${route.params.userId}/main-info`));
+const {data: listings, error: errorListings} = await useAsyncData('user-listings', () => $fetch(`/api/users/${route.params.userId}/listings`));
+const {data: bookings, refresh: refreshBookings} = await useAsyncData('user-bookings', () => $fetch(`/api/users/${route.params.userId}/bookings`));
+console.log(bookings.value)
 const userEditFromData = ref({
 	role: user.value.role,
 	name: user.value.name,
@@ -61,7 +66,7 @@ async function updateUserInfo() {
 			method: 'PUT',
 			body: dto
 		})
-		await refresh();
+		await refreshUserInfo();
 		alert('Информация обновленна')
 	} catch (e) {
 		console.log(e)
@@ -93,7 +98,7 @@ const createBonusTransaction = async () => {
 				amount: bonusAmount.value
 			}
 		});
-		await refresh();
+		await refreshUserInfo();
 		alert('Операция выполнена');
 	} catch (e) {
 		alert(e.data.message);
@@ -111,13 +116,70 @@ watch(userEditFromData, () => {
 	<div style="padding: 16px">
 		<p class="mb-6">Дата регистрации: <strong>{{formatDate(user.createdAt) }}</strong></p>
 		
-		<v-select v-model="userEditFromData.role" :items="userRoles" item-title="name" item-value="value" label="Роль пользователя"/>
-		<v-text-field  v-model="userEditFromData.name" label="Имя"></v-text-field>
-		<v-text-field  v-model="userEditFromData.surname" label="Фамилия"></v-text-field>
-		<v-text-field type="email" v-model="userEditFromData.email" label="Почта"></v-text-field>
-		<PhoneInput  v-model="userEditFromData.phone" label="Телефон"></PhoneInput>
+		<div v-if="authUser && authUser.role === 'ADMIN'">
+			<v-select v-model="userEditFromData.role" :items="userRoles" item-title="name" item-value="value" label="Роль пользователя"/>
+			<v-text-field  v-model="userEditFromData.name" label="Имя"></v-text-field>
+			<v-text-field  v-model="userEditFromData.surname" label="Фамилия"></v-text-field>
+			<v-text-field type="email" v-model="userEditFromData.email" label="Почта"></v-text-field>
+			<PhoneInput  v-model="userEditFromData.phone" label="Телефон"></PhoneInput>
+			
+			<BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>
+		</div>
 		
-		<BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>
+		<div v-else>
+			<v-card class="max-w-md my-8 p-6 shadow-lg rounded-xl border border-gray-200 bg-white">
+				<div class="flex items-center space-x-4 mb-4">
+					<v-avatar size="56">
+						<v-icon color="primary" size="36" :icon="mdiAccountCircle"></v-icon>
+					</v-avatar>
+					<div>
+						<div class="text-xl font-semibold text-gray-900">{{ user.name }} {{ user.surname }}</div>
+						<div class="text-sm text-gray-500">{{ userRoles.find(i => i.value === user.role)?.name }}</div>
+					</div>
+				</div>
+				<div class="mb-2">
+					<span class="font-medium text-gray-700">Email:</span>
+					<span class="text-gray-800">{{ user.email }}</span>
+					<v-chip v-if="user.emailVerified" color="success" small class="ml-2">Подтвержден</v-chip>
+				</div>
+				<div class="mb-2">
+					<span class="font-medium text-gray-700">Телефон:</span>
+					<span class="text-gray-800">{{ user.phone }}</span>
+				</div>
+				<div class="mb-2">
+					<span class="font-medium text-gray-700">Бонусные баллы:</span>
+					<span class="text-gray-800">{{ user.bonusPoints }}</span>
+				</div>
+				<div class="mb-2">
+					<span class="font-medium text-gray-700">Создан:</span>
+					<span class="text-gray-800">{{ new Date(user.createdAt).toLocaleString() }}</span>
+				</div>
+			
+				<v-btn :prepend-icon="mdiPhone" color="primary" :href="`tel:${user.phone}`" target="_blank" class="w-full mb-4" elevation="2">
+					Позвонить
+				</v-btn>
+				<v-btn :prepend-icon="mdiWhatsapp" color="success" :href="`https://wa.me/${user.phone.replace('+','')}`" target="_blank" class="w-full" elevation="2">
+					WhatsApp
+				</v-btn>
+		
+			</v-card>
+		</div>
+		
+		<div v-if="listings && listings.length > 0 && authUser && authUser.role === 'ADMIN'">
+			<h2 class="title mt-6 mb-4">Объекты</h2>
+			<ListingItemCatalog
+				v-for="listing of listings"
+				:listing="listing"
+				:key="listing.id"
+				target="lk"
+			/>
+		</div>
+		<div v-if="bookings && bookings.length > 0">
+			<h2 class="title mt-6 mb-4">Бронирования</h2>
+			<v-expansion-panels>
+				<FullBookingItemAdmin :booking="booking" v-for="booking of bookings" :key="booking.id" @onUpdate="refreshBookings"/>
+			</v-expansion-panels>
+		</div>
 		
 		
 <!--		-->

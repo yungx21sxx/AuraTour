@@ -1,6 +1,7 @@
 export interface BookingInfoDTO {
 	regionId: number | null,
 	cityId: number | null,
+	citySlug: string | null,
 	checkIn: Date,
 	checkOut: Date,
 	peoples: number
@@ -62,23 +63,34 @@ export interface ReviewCreateDTO {
 }
 
 
-
 export interface BookingCreateDTO {
-	startDate: Date;
-	endDate: Date;
+	checkIn: Date;
+	checkOut: Date;
+	userName: string;
+	userSurname: string;
+	userPhone: string;
+	userEmail: string | undefined;
 	adults: number;
 	childrens: number;
-	surname: string;
-	name: string;
-	comment: string;
-	phone: string;
+	isUserCreated: boolean;
+	comment: string | undefined;
 	transfer: boolean;
-	transferComment: string;
+	transferComment: string | undefined;
+	totalPrice: number;
+	prepay: number;
 	listingId: number;
-	roomId: number | null;
-	userId: number | null;
-	totalPrice: number,
-	prepay: number
+	isLandlordCreated: any;
+	roomId: any;
+	userId: any;
+	managerId: any;
+	uuid: string;
+	daysCount: number;
+	bonusApplied: boolean;
+	bonusAppliedCount: number;
+	isAdminCreated: any;
+	status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',
+	totalPriceWithBonus?: number,
+	prepayWithBonus?: number,
 }
 
 interface Coords {

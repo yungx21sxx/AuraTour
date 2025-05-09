@@ -74,15 +74,6 @@ model Infrastructure {
   listings ListingInfrastructure[]
 }
 
-model ListingInfrastructure {
-  listingId        Int
-  infrastructureId Int
-  infrastructure   Infrastructure @relation(fields: [infrastructureId], references: [id], onDelete: Cascade)
-  listing          Listing        @relation(fields: [listingId], references: [id], onDelete: Cascade)
-
-  @@id([listingId, infrastructureId])
-}
-
 model Food {
   id       Int           @id @default(autoincrement())
   name     String
@@ -97,6 +88,15 @@ model ListingFood {
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@id([listingId, foodId])
+}
+
+model ListingInfrastructure {
+  listingId        Int
+  infrastructureId Int
+  infrastructure   Infrastructure @relation(fields: [infrastructureId], references: [id], onDelete: Cascade)
+  listing          Listing        @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, infrastructureId])
 }
 
 model Listing {
@@ -116,6 +116,9 @@ model Listing {
   createdAt    DateTime @default(now())
   note         String?
   typeId       Int
+
+  score                  Float?    @default(0)
+  freshnessOverrideStart DateTime?
 
   foodDescription String?
 
@@ -258,6 +261,8 @@ model Booking {
   userPhone   String
   userEmail   String?
 
+  isUserCreated Boolean @default(false)
+
   uuid String @unique
 
   bonusApplied      Boolean?
@@ -311,7 +316,8 @@ model User {
   userBookings      Booking[]          @relation("UserBookings")
   manageredBookings Booking[]          @relation("ManagedBookings")
 
-  telegram String?
+  telegram   String?
+  telegramId Int?
 
   EmailVerificationCode EmailVerificationCode[]
   managerListings       Listing[]               @relation("ManagerRelation")

@@ -3,7 +3,6 @@
 	<NuxtLayout>
 		<NuxtPage/>
 		<AuthModal/>
-		<BurgerMenuModal/>
 		<LandLordInfoModal/>
 	</NuxtLayout>
 </template>

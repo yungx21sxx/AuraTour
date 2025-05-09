@@ -1,6 +1,6 @@
 <template>
 	<v-app>
-		<v-layout>
+		<v-layout v-if="authUser">
 			<v-app-bar
 				color="primary"
 			>
@@ -45,7 +45,17 @@
 				</div>
 			</v-main>
 		</v-layout>
-		
+		<v-layout v-else>
+			<div class="wrapper">
+				<MenuMain/>
+				<v-empty-state
+					class="mx-auto"
+					:icon="mdiAccountRemoveOutline"
+					title="Доступ отказан"
+					text="Если вы вошли через Telegram, пожалуйста, откройте эту ссылку в браузере, будучи авторизованными на сайте. Если в браузере видете тоже самое то зайдите в свой аккаунт."
+				></v-empty-state>
+			</div>
+		</v-layout>
 		<UserSearchDialog v-model:is-open="userSearchDialogIsOpen" @onUserSelect="onUserSelect"/>
 	</v-app>
  
@@ -54,10 +64,11 @@
 
 <script setup lang="ts">
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
-	import {mdiMagnify, mdiMenu} from "@mdi/js";
+	import {mdiAccountRemoveOutline, mdiMagnify, mdiMenu} from "@mdi/js";
 	import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 	import UserSearchDialog from "~/modules/Admin/Listing/components/UserSearchDialog.vue";
 	import type {ListingBookingUserResponse} from "~/modules/Admin/Listing/types/response.types";
+	import MenuMain from "~/modules/Menu/components/MenuMain.vue";
 	
 	const authUser = useAuthUser();
 	const drawer = ref(false)

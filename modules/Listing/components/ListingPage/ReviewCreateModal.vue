@@ -132,23 +132,23 @@
 
 <template>
 	<v-dialog v-model="isOpen" :fullscreen="isMobile" :max-width="500">
-		
 		<v-card>
 			<v-toolbar>
 				<v-btn :icon="mdiClose" @click="isOpen = false"/>
 				<v-toolbar-title>
-					Оставить отзыв
+					{{reviewToUpdate ? 'Редактировать отзыв' : 'Новый отзыв'}}
 				</v-toolbar-title>
 			</v-toolbar>
 			<v-card-item>
-				<v-form ref="formRef" @submit.prevent="submit">
+				<v-form ref="formRef" @submit.prevent="submit" class="mt-4">
 					<v-text-field v-model="nameInput" :rules="nameRules" v-if="isAdmin" label="Придумайте имя"/>
-					<v-date-input
+					<v-text-field
+						type="date"
 						label="Когда был оставлен отзыв?"
 						:prepend-icon="mdiCalendarMonthOutline"
 						v-model="createDate"
 						v-if="isAdmin"
-					></v-date-input>
+					></v-text-field>
 					<v-textarea v-model="textInput" :rules="textRules" label="Текст отзыва"/>
 					<v-card class="dates" @click="datePickerModal = true">
 						<v-icon :icon="mdiCalendarMonthOutline"></v-icon>
@@ -171,7 +171,9 @@
 						:loading="isLoading"
 						class="mt-6"
 						block
-					>Оставить отзыв</BtnPrimary>
+					>
+						{{reviewToUpdate ? 'Сохранить' : 'Оставить отзыв'}}
+					</BtnPrimary>
 					<div v-if="serverErrors.length > 0" style="color: red; margin-top: 16px;">
 						<ul>
 							<li v-for="(error, index) in serverErrors" :key="index">

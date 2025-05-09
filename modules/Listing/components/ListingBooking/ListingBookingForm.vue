@@ -68,9 +68,10 @@ const managerPhone = await parsePhone(listing.value?.manager?.phone)
 			<div class="name">{{listing.owner.name}}</div>
 			<div class="phone">{{ownerPhone}}</div>
 			<div class="contacts__messengers">
-				<v-btn class="contacts__btn" variant="tonal"  :href="`whatsapp://send?phone=${listing.owner.phone}`" :prepend-icon="mdiWhatsapp" color="#2F9E45">
+				<v-btn class="contacts__btn" block variant="tonal"  :href="`whatsapp://send?phone=${listing.owner.phone}`" :prepend-icon="mdiWhatsapp" color="#2F9E45">
 					WhatsApp
 				</v-btn>
+				<v-btn :to="`/admin/user/${listing.owner.id}`" block class="contacts__btn">Профиль</v-btn>
 			</div>
 		</div>
 		<div class="booking listing-block contacts" v-if="listing.manager">

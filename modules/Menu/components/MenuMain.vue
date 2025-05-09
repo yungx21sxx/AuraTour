@@ -161,6 +161,7 @@
                 <BurgerIcon :variant="variant"/>
             </v-btn>
         </div>
+	    <BurgerMenuModal/>
     </nav>
 </template>
 
@@ -265,6 +266,7 @@ import {useAuth} from "~/modules/Auth/composables/useAuth";
 import useLandLordModal from "~/modules/Common/useLandLordModal";
 import InstMenuIcon from "~/modules/Menu/icons/InstMenuIcon.vue";
 import TelegaMenuIcon from "~/modules/Menu/icons/TelegaMenuIcon.vue";
+import BurgerMenuModal from "~/modules/Menu/components/BurgerMenuModal.vue";
 const landLordInfoModalIsOpen = useLandLordModal()
 
 const { open } = useBurgerMenu();
