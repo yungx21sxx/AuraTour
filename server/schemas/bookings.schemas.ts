@@ -25,6 +25,7 @@ export const bookingSchema = z.object({
     listingId: z.number().int().positive('ID объекта должен быть положительным числом'),
     roomId: z.number().int().nullable().optional(),
     userId: z.number().nullable().optional(),
+    isUserCreated: z.boolean().optional(),
     bonusApplied: z.boolean(),
     bonusAppliedCount: z.number().optional(),
     totalPriceWithBonus: z.number().nonnegative().optional(),

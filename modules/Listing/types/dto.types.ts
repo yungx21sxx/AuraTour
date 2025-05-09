@@ -3,6 +3,7 @@ export interface BookingCreateDTO {
     checkOut: Date;
     adults: number;
     childrens: number;
+    isUserCreated: boolean;
     userName: string;
     userSurname: string;
     userPhone: string;

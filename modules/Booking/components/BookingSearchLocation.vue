@@ -2,72 +2,44 @@
 	import useBooking from "~/modules/Booking/composables/useBooking";
 	import useSearch from "~/modules/Booking/composables/useSearch";
 	import useShowListingCount from "~/composables/useShowListingCount";
-	import {mdiMagnify, mdiArrowLeftCircleOutline, mdiShare, mdiArrowRightCircleOutline, mdiChevronLeft} from "@mdi/js"
+	import {mdiMagnify, mdiArrowLeftCircleOutline, mdiShare, mdiArrowRightCircleOutline, mdiChevronLeft, mdiHomeOutline, mdiCityVariantOutline, mdiBed} from "@mdi/js"
 	import type {ICitySearchItem} from "~/modules/Booking/types/response.types";
-	
-	function levenshteinDistance(a, b) {
-		const an = a ? a.length : 0;
-		const bn = b ? b.length : 0;
-		if (an === 0) return bn;
-		if (bn === 0) return an;
-		
-		const matrix = [];
-		
-		// Инициализируем первую строку матрицы
-		for (let i = 0; i <= bn; i++) {
-			matrix[i] = [i];
-		}
-		// Инициализируем первую колонку матрицы
-		for (let j = 0; j <= an; j++) {
-			matrix[0][j] = j;
-		}
-		
-		// Заполняем матрицу
-		for (let i = 1; i <= bn; i++) {
-			for (let j = 1; j <= an; j++) {
-				const cost = a[j - 1].toLowerCase() === b[i - 1].toLowerCase() ? 0 : 1;
-				matrix[i][j] = Math.min(
-					matrix[i - 1][j] + 1,      // Удаление
-					matrix[i][j - 1] + 1,      // Вставка
-					matrix[i - 1][j - 1] + cost // Замена
-				);
-			}
-		}
-		
-		return matrix[bn][an];
-	}
-	
+	import type {IMultiSearchResponse, IHotelSearchItem, IListingTypeSearchItem} from "~/types/search.types";
+	import { useDebounce } from "~/modules/Search/composables/useDebounce";
 	const searchQuery = ref<string>('');
 	const {searchData, setChosenCity} = useSearch();
+	const isLoading = ref(false);
+	const multiSearchResults = ref<IMultiSearchResponse | null>(null);
 	
-	const searchResults = computed<ICitySearchItem[]>(() => {
+	// Функция для выполнения поиска с debounce
+	const debouncedSearch = useDebounce(async () => {
 		if (!searchQuery.value.trim()) {
-			return [];
+			multiSearchResults.value = null;
+			return;
 		}
 		
-		const query = searchQuery.value.toLowerCase();
+		try {
+			isLoading.value = true;
+			const response = await $fetch<IMultiSearchResponse>(`/api/search/multi?query=${encodeURIComponent(searchQuery.value)}`);
+			multiSearchResults.value = response;
+		} catch (error) {
+			console.error('Ошибка при поиске:', error);
+		} finally {
+			isLoading.value = false;
+		}
+	}, 300);
+	
+	// Отслеживаем изменения в поисковом запросе
+	watch(searchQuery, () => {
+		debouncedSearch();
+	});
+	
+	// Вычисляемое свойство для проверки наличия результатов поиска
+	const hasSearchResults = computed(() => {
+		if (!multiSearchResults.value) return false;
 		
-		const cities = searchData.value.cities
-		
-		return cities.filter((city) => {
-			const cityName = city.cityName.toLowerCase();
-			
-			// Если название города начинается с поискового запроса
-			if (cityName.startsWith(query)) {
-				return true;
-			}
-			
-			// Если длина поискового запроса меньше 3 символов, не используем расстояние Левенштейна
-			if (query.length < 3) {
-				return false;
-			}
-			
-			// Вычисляем расстояние Левенштейна
-			const distance = levenshteinDistance(query, cityName);
-			const threshold = Math.floor(cityName.length * 0.4); // Пороговое значение
-			
-			return distance <= threshold;
-		});
+		const { cities, listingTypes, hotels } = multiSearchResults.value;
+		return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0;
 	});
 	
 	const {bookingModals} = useBooking();
@@ -85,6 +57,25 @@
 		bookingModals.value.location.slug = city.slug;
 		setChosenCity(city)
 		closeModal();
+	}
+	
+	function onListingTypeSelect(type: IListingTypeSearchItem) {
+		navigateToUrl(`/search/?housingTypesId=${type.id}`);
+		closeModal();
+	}
+	
+	function onHotelSelect(hotel: IHotelSearchItem) {
+		navigateToUrl(`/listing/${hotel.id}`);
+		closeModal();
+	}
+	
+	function navigateToUrl(url: string) {
+		navigateToPage(url);
+	}
+	
+	function navigateToPage(url: string) {
+		const router = useRouter();
+		router.push(url);
 	}
 	
 	
@@ -114,22 +105,91 @@
 					></v-text-field>
 					
 					<div class="modal__search-res">
-						<v-list dense v-if="searchResults.length > 0 || searchQuery.length > 0">
-							<v-card
-								v-for="city of searchResults"
-								:key="city.id"
-								elevation="0"
-								@click="onCitySelect(city)"
-							>
-								<div class="search-res">
-									<v-icon :icon="mdiMagnify"></v-icon>
-									<div class="search-res__block">
-										<p class="search-res__city">{{ city.cityName }}, <span>{{ city.regionName }}</span></p>
-										<v-chip class="search-res__count" prepend-icon="mdi-home" v-if="showListingCount">{{city.listingsCount}}</v-chip>
-									</div>
+						<div v-if="isLoading" class="modal__loading">
+							<v-progress-circular indeterminate color="#7059FF"></v-progress-circular>
+						</div>
+						
+						<div v-else-if="searchQuery.length > 0 && multiSearchResults">
+							<div v-if="hasSearchResults">
+								<!-- Результаты поиска городов -->
+								<div v-if="multiSearchResults.cities.length > 0" class="search-section">
+									<h4 class="search-section__title">
+										Города
+									</h4>
+								
+									<v-card
+										v-for="city in multiSearchResults.cities"
+										:key="`city-${city.id}`"
+										elevation="0"
+										@click="onCitySelect(city)"
+										class="search-card"
+									>
+										<div class="search-res">
+											<v-icon :icon="mdiCityVariantOutline" color="#7059FF"></v-icon>
+											<div class="search-res__block">
+												<p class="search-res__city">{{ city.cityName }}, <span>{{ city.regionName }}</span></p>
+												<v-chip class="search-res__count" color="#7059FF" variant="tonal" v-if="showListingCount">
+													<v-icon start :icon="mdiHomeOutline"></v-icon>
+													{{city.listingsCount}}
+												</v-chip>
+											</div>
+										</div>
+									</v-card>
 								</div>
-							</v-card>
-						</v-list>
+								
+								<!-- Результаты поиска типов жилья -->
+								<div v-if="multiSearchResults.listingTypes.length > 0" class="search-section">
+									<h4 class="search-section__title">
+										Типы жилья
+									</h4>
+									<v-card
+										v-for="type in multiSearchResults.listingTypes"
+										:key="`type-${type.id}`"
+										elevation="0"
+										@click="onListingTypeSelect(type)"
+										class="search-card"
+									>
+										<div class="search-res">
+											<v-icon :icon="mdiHomeOutline" color="#7059FF"></v-icon>
+											<div class="search-res__block">
+												<p class="search-res__city">{{ type.name }}</p>
+												<v-chip class="search-res__count" color="#7059FF" variant="tonal" v-if="showListingCount">
+													<v-icon start :icon="mdiHomeOutline"></v-icon>
+													{{type.listingsCount}}
+												</v-chip>
+											</div>
+										</div>
+									</v-card>
+								</div>
+								
+								<!-- Результаты поиска отелей -->
+								<div v-if="multiSearchResults.hotels.length > 0" class="search-section">
+									<h4 class="search-section__title">
+										Отели
+									</h4>
+									<v-card
+										v-for="hotel in multiSearchResults.hotels"
+										:key="`hotel-${hotel.id}`"
+										elevation="0"
+										@click="onHotelSelect(hotel)"
+										class="search-card"
+									>
+										<div class="search-res">
+											<v-icon :icon="mdiBed" color="#7059FF"></v-icon>
+											<div class="search-res__block">
+												<p class="search-res__city">{{ hotel.name }}</p>
+												<v-chip class="search-res__count" color="#7059FF" variant="tonal">
+													от {{ hotel.minPrice }} ₽
+												</v-chip>
+											</div>
+										</div>
+									</v-card>
+								</div>
+							</div>
+							<div v-else class="no-results">
+								<p>Ничего не найдено по запросу "{{ searchQuery }}"</p>
+							</div>
+						</div>
 						
 						<v-list dense v-else>
 							<v-window v-model="slide">
@@ -213,24 +273,67 @@
 		gap: 32px;
 		margin-bottom: 32px;
 	}
+	
+	.search-section {
+		margin-bottom: 24px;
+		
+		&__title {
+			display: flex;
+			align-items: center;
+	
+		
+			font-weight: 600;
+		}
+	}
+	
+	.search-card {
+		transition: all 0.2s ease;
+		border-radius: 8px;
+	
+		&:hover {
+			background-color: rgba(112, 89, 255, 0.05);
+			cursor: pointer;
+		}
+	}
+	
 	.search-res {
 		display: flex;
 		align-items: center;
 		gap: 16px;
-		padding: 8px;
-		margin: 8px 0;
+		padding: 12px;
+		margin: 4px 0;
+		border-radius: 8px;
+		
 		&__count {
 			margin-left: auto;
+			font-size: 12px;
 		}
 		
 		&__block {
 			width: 100%;
 			display: flex;
+			gap: 4px;
 			align-items: center;
 		}
+		
+		&__city {
+			font-weight: 500;
+			font-size: 14px;
+		}
+		
 		span {
 			color: #6a6d81;
+			font-weight: normal;
 		}
+	}
+	
+	.no-results {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		height: 100px;
+		color: #6a6d81;
+		font-style: italic;
 	}
 	
 	.checkbox {
@@ -249,11 +352,26 @@
 		}
 	}
 	
-	
 	.modal_desktop {
 		.modal__search-res {
 			height: 500px;
-			overflow-y: scroll;
+			overflow-y: auto;
+			scrollbar-width: thin;
+		
+			
+			&::-webkit-scrollbar {
+				width: 6px;
+			}
+			
+			&::-webkit-scrollbar-track {
+			
+				border-radius: 10px;
+			}
+			
+			&::-webkit-scrollbar-thumb {
+			
+				border-radius: 10px;
+			}
 		}
 	}
 

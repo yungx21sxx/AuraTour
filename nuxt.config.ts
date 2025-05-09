@@ -22,6 +22,9 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     jwtSecret: process.env.JWT_SECRET,
+    public: {
+      baseUrl: process.env.BASE_URL || 'http://localhost:3000',
+    }
   },
 
   modules: [
@@ -98,17 +101,18 @@ export default defineNuxtConfig({
         // },
       }
     },
+    server: process.env.NODE_ENV === 'development'
+        ? {
+          proxy: {
+            '/uploads': {
+              target: 'https://aura-tour-abkhazia.ru',
+              changeOrigin: true,
+              rewrite: (path) => path.replace(/^\/uploads/, '/uploads'),
+            },
+          },
+        }
+        : undefined,
   },
-  // yandexMetrika: {
-  //   id: '96929944',
-  //   clickmap:true,
-  //   trackLinks:true,
-  //   accurateTrackBounce:true,
-  //   webvisor:true,
-  //   consoleLog: false,
-  //   defer: true,
-  //   async: true
-  // },
   site: {
     url: 'https://aura-tour-abkhazia.ru/',
   },

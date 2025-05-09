@@ -25,6 +25,7 @@ const userExtractPaths: string[] = [
     '/api/listing/admin/*',
     '/api/users/*',
     '/api/bookings/create',
+    '/api/telegram/auth-success',
 ];
 
 // Функция для проверки соответствия пути с шаблоном

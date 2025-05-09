@@ -11,7 +11,35 @@
 		<div v-if="isLoading">Загрузка данных...</div>
 		<div v-else-if="error">Ошибка загрузки данных: {{ error }}</div>
 		<div v-else>
-			<ApexCharts v-if="loaded" class="mt-4" type="line" :options="chartOptions" :series="series" />
+<!--			<ApexCharts v-if="loaded" class="mt-4" type="line" :options="chartOptions" :series="series" />-->
+			<v-container v-if="!emptyData">
+				<v-row>
+					<v-col
+						v-for="item in series"
+						:key="item.name"
+						cols="12"
+						md="4"
+					>
+						<v-card color="primary">
+					
+							<v-card-title><span class="text-xl">{{item.count}}</span></v-card-title>
+							<v-card-subtitle>{{ item.name }}</v-card-subtitle>
+							<v-card-text>
+								<v-sparkline
+									:model-value="item.data"
+									:labels="item.labels"
+									line-width="2"
+									stroke-linecap="round"
+									padding="8"
+									height="64"
+									auto-draw
+								/>
+							</v-card-text>
+						</v-card>
+					</v-col>
+				</v-row>
+			</v-container>
+			<v-alert v-else type="info" class="mb-4" text="Нет данных"></v-alert>
 		</div>
 	</div>
 </template>
@@ -40,8 +68,6 @@ interface StatisticItem {
 	bookings: number;
 	submits: number;
 	revenue: number;
-	createdAt: string;
-	updatedAt: string;
 }
 
 const datePickerModal = ref(false)
@@ -49,29 +75,10 @@ const dateRange = ref<{ start: string; end: string }>({
 	start: '',
 	end: '',
 });
+const emptyData = ref(false);
+
 
 const series = ref<{ name: string; data: number[] }[]>([]);
-const chartOptions = ref<ApexOptions>({
-	chart: {
-		id: 'statistics-chart',
-		animations: {
-			enabled: true,
-		},
-	},
-	xaxis: {
-		categories: [] as string[],
-	},
-	tooltip: {
-		shared: true,
-		intersect: false,
-	},
-	stroke: {
-		curve: 'smooth',
-	},
-	markers: {
-		size: 5,
-	},
-});
 
 const isLoading = ref<boolean>(false);
 const error = ref<string | null>(null);
@@ -109,13 +116,12 @@ const fetchData = async (): Promise<void> => {
 	isLoading.value = true;
 	error.value = null;
 	
-	const params = new URLSearchParams();
-	if (dateRange.value.start) params.append('startDate', dateRange.value.start);
-	if (dateRange.value.end) params.append('endDate', dateRange.value.end);
-	
 	try {
 		const response = await $fetch(`/api/statistics/${listing.value.id}`, {
-			params,
+			query: {
+				startDate: dateRange.value.start ? dateRange.value.start.toISOString() : null,
+				endDate: dateRange.value.end ? dateRange.value.end.toISOString() : null
+			}
 		});
 		processChartData(response.statistics);
 	} catch (err) {
@@ -127,70 +133,58 @@ const fetchData = async (): Promise<void> => {
 };
 
 const processChartData = (data: StatisticItem[]): void => {
-	const start = new Date(dateRange.value.start);
-	const end = new Date(dateRange.value.end);
+	emptyData.value = !data.length;
+	if (!data.length) {
+		return;
+	};
 	
-	// Получаем все даты в диапазоне
-	const datesInRange = getDatesInRange(start, end);
+	// Сортировка данных по дате
+	const sortedData = [...data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 	
-	// Инициализируем массивы данных
+	const maxPoints = 7;
+	const chunkSize = Math.ceil(sortedData.length / maxPoints);
+	const grouped: StatisticItem[][] = [];
+	
+	for (let i = 0; i < sortedData.length; i += chunkSize) {
+		grouped.push(sortedData.slice(i, i + chunkSize));
+	}
+	
 	const views: number[] = [];
 	const likes: number[] = [];
 	const favorites: number[] = [];
 	const bookings: number[] = [];
 	const submits: number[] = [];
 	const revenue: number[] = [];
-	const categories: string[] = [];
+	const labels: string[] = [];
 	
-	// Создаем карту данных для быстрого доступа
-	const dataMap = new Map<string, StatisticItem>();
-	data.forEach((item) => {
-		const dateKey = item.date.split('T')[0]; // Получаем дату в формате 'yyyy-MM-dd'
-		dataMap.set(dateKey, item);
-	});
+	for (const group of grouped) {
+		views.push(group.reduce((sum, item) => sum + item.views, 0));
+		likes.push(group.reduce((sum, item) => sum + item.likes, 0));
+		favorites.push(group.reduce((sum, item) => sum + item.favorites, 0));
+		bookings.push(group.reduce((sum, item) => sum + item.bookings, 0));
+		submits.push(group.reduce((sum, item) => sum + item.submits, 0));
+		revenue.push(group.reduce((sum, item) => sum + item.revenue, 0));
+		
+		// Метка — дата первого элемента группы (можно заменить на среднюю дату)
+		const firstDate = new Date(group[0].date);
+		labels.push(formatDateLabel(firstDate));
+	}
 	
-	datesInRange.forEach((date) => {
-		const dateStr = formatDate(date); // 'yyyy-MM-dd'
-		categories.push(formatDateLabel(date)); // 'dd MMM'
-		const item = dataMap.get(dateStr);
-		if (item) {
-			views.push(item.views);
-			likes.push(item.likes);
-			favorites.push(item.favorites);
-			bookings.push(item.bookings);
-			submits.push(item.submits);
-			// revenue.push(item.revenue);
-		} else {
-			// Если данных нет, добавляем нули
-			views.push(0);
-			likes.push(0);
-			favorites.push(0);
-			bookings.push(0);
-			submits.push(0);
-			// revenue.push(0);
-		}
-	});
+	const sum = (key: keyof StatisticItem) =>
+		data.reduce((acc, item) => acc + (item[key] || 0), 0);
 	
 	series.value = [
-		{ name: 'Просмотры', data: views },
-		{ name: 'Лайки', data: likes },
-		{ name: 'Избранное', data: favorites },
-		{ name: 'Бронирования', data: bookings },
-		{ name: 'Заявки', data: submits },
+		{ name: 'Просмотры', data: views, count: sum('views'), labels },
+		{ name: 'Лайки', data: likes, count: sum('likes'), labels },
+		{ name: 'Избранное', data: favorites, count: sum('favorites'), labels },
+		{ name: 'Бронирования', data: bookings, count: sum('bookings'), labels },
+		{ name: 'Заявки', data: submits, count: sum('submits'), labels },
+		// { name: 'Доход', data: revenue, count: sum('revenue'), labels },
 	];
-	
-	chartOptions.value.xaxis.categories = categories;
 };
 
 // Инициализируем диапазон дат на последнюю неделю
 onMounted(() => {
-	const today = new Date();
-	const lastWeek = new Date();
-	lastWeek.setDate(today.getDate() - 7);
-	
-	dateRange.value.start = lastWeek;
-	dateRange.value.end = today;
-	
 	fetchData(); // Загружаем данные при первой загрузке
 });
 

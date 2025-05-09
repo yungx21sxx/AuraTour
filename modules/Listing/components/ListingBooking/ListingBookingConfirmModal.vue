@@ -134,6 +134,7 @@ async function submit() {
 	const dto: BookingCreateDTO = {
 		childrens: 0,
 		status: 'PENDING',
+		isUserCreated: true,
 		...listingBookingInfo.value,
 		...bookingFormData.value,
 		totalPrice: prices.value?.totalPrice,
@@ -152,12 +153,12 @@ async function submit() {
 			method: 'POST',
 			body: dto
 		})
-		await sendBookingInfo(
-				dto,
-				`https://aura-tour-abkhazia.ru/listing/${listing.value.id}`,
-				chosenRoom.value?.name || null,
-			listing.value?.manager?.name
-		);
+		// await sendBookingInfo(
+		// 		dto,
+		// 		`https://aura-tour-abkhazia.ru/listing/${listing.value.id}`,
+		// 		chosenRoom.value?.name || null,
+		// 	listing.value?.manager?.name
+		// );
 		if (!authUser.value) {
 			localStorage.setItem('bookingUUID', uuid);
 		}

@@ -51,7 +51,7 @@ async function onSubmit() {
 	<div class="booking">
 		<v-card class="booking__input booking__input_first booking__location" :ripple="{ class: 'ripple-color' }"  @click="openLocationModal">
 			<v-icon :icon="mdiMagnify"/>
-			<span v-if="!chosenCity">Выберите курорт</span>
+			<span v-if="!chosenCity">Город или отель</span>
 			<div v-else>
 				<span>{{chosenCity.cityName}}</span>
 			</div>

@@ -3,7 +3,7 @@
 	import useBooking from "~/modules/Booking/composables/useBooking";
 	import {getWordWithProperEnding} from "~/utils/utils";
 	import useFavorites from "~/components/pages/Favorites/useFavorites";
-	import {mdiHeartOutline, mdiHeart, mdiMapMarker, mdiBed} from '@mdi/js'
+	import {mdiHeartOutline, mdiHeart, mdiMapMarker, mdiBed, mdiScoreboard, mdiCalendar} from '@mdi/js'
 	import BedIcon from "~/modules/Listing/icons/BedIcon.vue";
 	import FitIcon from "~/modules/Listing/icons/FitIcon.vue";
 	import RoomsIcon from "~/modules/Listing/icons/RoomsIcon.vue";
@@ -127,6 +127,13 @@
 			<NuxtLink :to="listingLink" target="_blank" :rel="!listing.isHotelType ? 'nofollow' : null">
 				<h3 class="info__title text-main" itemprop="name">{{ listing.title }}</h3>
 			</NuxtLink>
+			<v-chip-group v-if="authUser && authUser.role === 'ADMIN'" class="mb-4">
+				
+				<v-chip :prepend-icon="mdiScoreboard">{{listing.score}}</v-chip>
+				<v-chip :prepend-icon="mdiCalendar">
+					{{ new Date(listing.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+				</v-chip>
+			</v-chip-group>
 			<div class="rating" v-if="listing.reviewCount !== 0">
 				<div class="rating__chip bg-primary text-on-primary">{{ Number(listing.averageRating).toFixed(1) }}</div>
 				<div class="rating__count">{{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}</div>

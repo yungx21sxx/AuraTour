@@ -5,6 +5,7 @@ import {Prisma} from "@prisma/client";
 import {upsertListingStatistic} from "~/server/service/statistics.service";
 import {v1} from "uuid"
 import {sendBookingVoucherEmail} from "~/server/utils/mail.utils";
+import {telegramService} from "~/server/service/telegram.service";
 
 export default defineEventHandler(async (event) => {
     try {
@@ -16,6 +17,7 @@ export default defineEventHandler(async (event) => {
             checkIn,
             checkOut,
             userEmail,
+            isUserCreated,
             adults,
             childrens = 0,
             comment,
@@ -70,6 +72,26 @@ export default defineEventHandler(async (event) => {
         const bookingUUID = v1();
         const isAdminCreated = event.context.user && ['ADMIN', 'MANAGER'].includes(event.context.user.role);
         const isLandlordCreated = event.context.user && ['LANDLORD'].includes(event.context.user.role);
+        let newUserId: null | number = null;
+
+        if (userEmail && userEmail.length > 1) {
+            const userFromDB = await prisma.user.findUnique({
+                where: {
+                    email: userEmail
+                }
+            })
+            if (!userFromDB) {
+                const createdUser = await prisma.user.create({
+                    data: {
+                        email: userEmail,
+                        name: userName,
+                        surname: userSurname,
+                        phone: userPhone,
+                    }
+                })
+                newUserId = createdUser.id
+            }
+        }
 
         const newBooking = await prisma.booking.create({
             data: {
@@ -81,6 +103,7 @@ export default defineEventHandler(async (event) => {
                 userEmail,
                 adults,
                 childrens,
+                isUserCreated: isUserCreated ? true : false,
                 comment,
                 transfer,
                 transferComment,
@@ -89,7 +112,7 @@ export default defineEventHandler(async (event) => {
                 listingId,
                 isLandlordCreated,
                 roomId,
-                userId: userId || null,
+                userId: userId ? userId : newUserId,
                 managerId: managerId || null,
                 uuid: bookingUUID,
                 daysCount,
@@ -102,23 +125,7 @@ export default defineEventHandler(async (event) => {
             },
         });
 
-        if (userEmail && userEmail.length > 1) {
-            const userFromDB = await prisma.user.findUnique({
-                where: {
-                    email: userEmail
-                }
-            })
-            if (!userFromDB) {
-                await prisma.user.create({
-                    data: {
-                        email: userEmail,
-                        name: userName,
-                        surname: userSurname,
-                        phone: userPhone,
-                    }
-                })
-            }
-        }
+
         if (newBooking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
             await sendBookingVoucherEmail(userEmail, {
                 id: newBooking.id,
@@ -163,6 +170,33 @@ export default defineEventHandler(async (event) => {
         // }
 
         await upsertListingStatistic(listingId, 'submits', 1)
+
+        if (managerId && isUserCreated) {
+            const admins = await prisma.user.findMany({
+                where: {
+                    role: 'ADMIN',
+                }
+            })
+            const manager = await prisma.user.findUnique({
+                where: {
+                    id: managerId
+                },
+                select: {
+                    telegramId: true,
+                    name: true
+                }
+            })
+            if (!manager) {
+                throw createError({ statusCode: 404, message: 'Менеджер не найден' });
+            }
+            await telegramService.notifyBookingToManager(
+                manager.telegramId,
+                manager.name,
+                admins.map((admin) => admin.telegramId).filter(i => i !== null),
+                newBooking
+            );
+        }
+
 
         return {
             success: true,

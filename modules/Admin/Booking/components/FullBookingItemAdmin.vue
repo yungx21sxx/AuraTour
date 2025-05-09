@@ -56,7 +56,7 @@ const onSaveHandler = async () => {
 		>
 			<template #title>
 				<div class="header">
-					<img :src="booking.listing.photo" class="header__img"/>
+					<img :src="booking.listing?.photo" class="header__img"/>
 					<div class="header__info">
 						<div class="header__title">
 							{{booking.listing.title}}
@@ -133,7 +133,7 @@ const onSaveHandler = async () => {
 						<strong>Использовано бонусов:</strong> {{ booking.bonusAppliedCount }}
 					</div>
 					<div class="details__item">
-						<strong>Менеджер:</strong> {{ booking.managedBy.name }}
+						<strong>Менеджер:</strong> {{ booking.managedBy?.name }}
 					</div>
 					<!-- Информация о пользователе -->
 					<div class="details__user" v-if="booking.user">

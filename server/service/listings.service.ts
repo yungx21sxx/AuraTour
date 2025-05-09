@@ -9,6 +9,7 @@ import {type ListingCreateDTO} from "~/modules/Admin/ListingCRUD/types/dto.types
 import {prisma} from "~/server/service/prisma.service";
 import type {Listing, PricePeriod, Prisma, Room} from "@prisma/client";
 import {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
+import {CacheUtils} from "~/server/utils/cache.utils";
 
 class ListingsService {
 	private toUTCStartOfDay(dateString: Date): Date {
@@ -363,21 +364,23 @@ class ListingsService {
 		}
 
 		// Основной запрос с включением всех необходимых данных
-		const listings = await prisma.listing.findMany({
-			where: baseConditions,
-			orderBy: [{ createdAt: sortBy === 'early' ? 'asc' : 'desc' }],
-			include: {
-				pricePeriods: true,
-				photos: true,
-				coords: { select: { longitude: true, width: true } },
-				amenities: { include: { amenity: true } },
-				food: { include: { food: true } },
-				city: { include: { region: true } },
-				_count: { select: { rooms: true } },
-				reviews: { select: { rating: true } }, // Включаем отзывы сразу
-				rooms: { include: { pricePeriods: true } }, // Включаем комнаты сразу
-			},
-		});
+		// const listings = await prisma.listing.findMany({
+		// 	where: baseConditions,
+		// 	orderBy: [{ createdAt: sortBy === 'early' ? 'asc' : 'desc' }],
+		// 	include: {
+		// 		pricePeriods: true,
+		// 		photos: true,
+		// 		coords: { select: { longitude: true, width: true } },
+		// 		amenities: { include: { amenity: true } },
+		// 		food: { include: { food: true } },
+		// 		city: { include: { region: true } },
+		// 		_count: { select: { rooms: true } },
+		// 		reviews: { select: { rating: true } }, // Включаем отзывы сразу
+		// 		rooms: { include: { pricePeriods: true } }, // Включаем комнаты сразу
+		// 	},
+		// });
+
+		const listings = await CacheUtils.searchFilteredListingsFromCache(bookingInfo, sortFilters, managerId);
 
 		// Предварительно вычисляем данные для фильтрации
 		const calculatedListings = listings.map(listing => {
@@ -425,7 +428,9 @@ class ListingsService {
 			switch (sortBy) {
 				case 'increase': return a.dailyPrice - b.dailyPrice;
 				case 'decrease': return b.dailyPrice - a.dailyPrice;
-				case 'popularity': return b.reviewCount - a.reviewCount;
+				case "early": return new Date(a.createdAt) < new Date(b.createdAt) ? -1 : 1;
+				case 'last': return new Date(a.createdAt) > new Date(b.createdAt) ? -1 : 1;
+				case 'popularity': return b.score - a.score;
 				case 'sea-distance': return a.seaDistance - b.seaDistance;
 				default: return 0;
 			}
@@ -437,7 +442,7 @@ class ListingsService {
 				count: sortedListings.length,
 				listings: sortedListings
 					.slice((page - 1) * pageSize, page * pageSize)
-					.map(({ typeId, validated, description, ownerId, managerId, createdAt, coords, note, _count, photos, ...listing }) => ({
+					.map(({ typeId, validated, description, ownerId, managerId, coords, note, _count, photos, ...listing }) => ({
 						...listing,
 						photos: photos.slice(0, 6)
 					}))
@@ -864,7 +869,7 @@ class ListingsService {
 			})
 		}
 		return calculatedListings.map(listing => {
-			const {typeId, validated, description, ownerId, managerId, createdAt, coords, note, _count, photos, ...listingData} = listing;
+			const {typeId, validated, description, ownerId, managerId, coords, note, _count, photos, ...listingData} = listing;
 			return {
 				...listingData,
 				validated,
