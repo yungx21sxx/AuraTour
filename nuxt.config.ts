@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
+import {fileURLToPath} from "url";
 const ONE_DAY = 60 * 60 * 24 * 1000;
 const ONE_WEEK = ONE_DAY * 7;
 export default defineNuxtConfig({
@@ -13,8 +14,16 @@ export default defineNuxtConfig({
   build: {
     transpile: ['vuetify'],
   },
-
-  css: ['@/assets/css/globals.scss', '@/assets/scss/main.scss', '@/assets/scss/icons.scss'],
+  future: {
+    compatibilityVersion: 4,
+  },
+  dir: {
+    app: 'app',
+  },
+  alias: {
+    '#server': fileURLToPath(new URL('./server', import.meta.url)),
+  },
+  css: ['./app/assets/css/globals.scss', './app/assets/scss/main.scss', './app/assets/scss/icons.scss'],
   sourcemap: {
     server: process.env.NODE_ENV !== "production",
     client: process.env.NODE_ENV !== "production",
@@ -191,6 +200,9 @@ export default defineNuxtConfig({
     compressPublicAssets: {
       brotli: true, gzip: true
     },
+    experimental: {
+      websocket: true
+    }
   },
 
   features: {

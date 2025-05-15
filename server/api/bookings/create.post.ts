@@ -1,11 +1,11 @@
-import { prisma } from "~/server/service/prisma.service"
+import { prisma } from "#server/service/prisma.service"
 import {z} from "zod";
-import {bookingSchema} from "~/server/schemas/bookings.schemas";
+import {bookingSchema} from "#server/schemas/bookings.schemas";
 import {Prisma} from "@prisma/client";
-import {upsertListingStatistic} from "~/server/service/statistics.service";
+import {upsertListingStatistic} from "#server/service/statistics.service";
 import {v1} from "uuid"
-import {sendBookingVoucherEmail} from "~/server/utils/mail.utils";
-import {telegramService} from "~/server/service/telegram.service";
+import {sendBookingVoucherEmail} from "#server/utils/mail.utils";
+import {telegramService} from "#server/service/telegram.service";
 
 export default defineEventHandler(async (event) => {
     try {

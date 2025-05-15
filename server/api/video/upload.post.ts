@@ -1,7 +1,7 @@
 import {defineEventHandler, H3Event, readMultipartFormData} from "h3";
 import path, { join } from "path";
 import {fileURLToPath} from "url";
-import videoService from "~/server/service/video.service";
+import videoService from "#server/service/video.service";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), "../../");

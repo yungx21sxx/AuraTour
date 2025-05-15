@@ -1,5 +1,5 @@
 import { Bot, Context } from "grammy"
-import {BookingCreateDTO} from "~/types/dto.types";
+import {BookingCreateDTO} from "~~/types/dto.types";
 import {parsePhoneNumber} from "libphonenumber-js";
 
 

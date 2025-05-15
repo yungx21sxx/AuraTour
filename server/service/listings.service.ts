@@ -2,14 +2,14 @@ import type {
 	FiltersDTO,
 	GetAvailableListingsDTO,
 	RoomCreateDTO
-} from "~/types/dto.types";
+} from "~~/types/dto.types";
 
 import {type ListingCreateDTO} from "~/modules/Admin/ListingCRUD/types/dto.types";
 
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import type {Listing, PricePeriod, Prisma, Room} from "@prisma/client";
 import {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
-import {CacheUtils} from "~/server/utils/cache.utils";
+import {CacheUtils} from "#server/utils/cache.utils";
 
 class ListingsService {
 	private toUTCStartOfDay(dateString: Date): Date {
@@ -18,6 +18,7 @@ class ListingsService {
 	}
 	transformResponse(listing: any, transformType: 'catalog' | 'listing') {
 		const {food, city, amenities, photos, type, cityId, typeId,  pricePeriods, rooms, coords, ...mainListingData} = listing;
+		console.log(listing)
 		const catalogResponse = {
 			//@ts-ignore
 			city: city.name,
@@ -157,7 +158,6 @@ class ListingsService {
 			where: { typeId, validated: true },
 			include: {
 				city: true,
-				photos: true,
 				amenities: {
 					include: {
 						amenity: true
@@ -333,6 +333,8 @@ class ListingsService {
 	// 	infrastructureId: number[]
 	// }
 	//
+
+
 	async searchFilteredListings(bookingInfo: BookingInfoDTO, sortFilters: FiltersDTO, sortBy: GetAvailableListingsDTO['sortBy'] = "popularity", target: 'map' | 'list', page: number, managerId: number | null) {
 		const pageSize: number = 10;
 
@@ -359,28 +361,30 @@ class ListingsService {
 				baseConditions.AND.push({ infrastructure: { some: { infrastructureId: { in: sortFilters.infrastructureId } } } });
 			}
 			if (sortFilters.minRoomCount && !(sortFilters.housingTypesId.includes(2) || sortFilters.housingTypesId.includes(6) || sortFilters.housingTypesId.includes(8))) {
-				baseConditions.badCount = { gte: 0 };
+				baseConditions.roomCount = { gte: 0 };
+
 			}
 		}
 
-		// Основной запрос с включением всех необходимых данных
-		// const listings = await prisma.listing.findMany({
-		// 	where: baseConditions,
-		// 	orderBy: [{ createdAt: sortBy === 'early' ? 'asc' : 'desc' }],
-		// 	include: {
-		// 		pricePeriods: true,
-		// 		photos: true,
-		// 		coords: { select: { longitude: true, width: true } },
-		// 		amenities: { include: { amenity: true } },
-		// 		food: { include: { food: true } },
-		// 		city: { include: { region: true } },
-		// 		_count: { select: { rooms: true } },
-		// 		reviews: { select: { rating: true } }, // Включаем отзывы сразу
-		// 		rooms: { include: { pricePeriods: true } }, // Включаем комнаты сразу
-		// 	},
-		// });
 
-		const listings = await CacheUtils.searchFilteredListingsFromCache(bookingInfo, sortFilters, managerId);
+		// Основной запрос с включением всех необходимых данных
+		const listings = await prisma.listing.findMany({
+			where: baseConditions,
+			orderBy: [{ createdAt: sortBy === 'early' ? 'asc' : 'desc' }],
+			include: {
+				pricePeriods: true,
+				photos: true,
+				coords: { select: { longitude: true, width: true } },
+				amenities: { include: { amenity: true } },
+				food: { include: { food: true } },
+				city: { include: { region: true } },
+				_count: { select: { rooms: true } },
+				reviews: { select: { rating: true } }, // Включаем отзывы сразу
+				rooms: { include: { pricePeriods: true } }, // Включаем комнаты сразу
+			},
+		});
+
+		// const listings = await CacheUtils.searchFilteredListingsFromCache(bookingInfo, sortFilters, managerId);
 
 		// Предварительно вычисляем данные для фильтрации
 		const calculatedListings = listings.map(listing => {

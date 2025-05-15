@@ -1,4 +1,4 @@
-import listingsService from "~/server/service/listings.service";
+import listingsService from "#server/service/listings.service";
 import type {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
 
 

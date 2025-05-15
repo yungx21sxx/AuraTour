@@ -1,5 +1,5 @@
 import { defineEventHandler, getQuery } from 'h3';
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import Fuse from 'fuse.js';
 
 export default defineEventHandler(async (event) => {

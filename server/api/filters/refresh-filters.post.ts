@@ -1,4 +1,4 @@
-import filtersService from "~/server/service/filters.service";
+import filtersService from "#server/service/filters.service";
 import type {GetAvailableListingsDTO, GetRefreshedFiltersDTO} from "~/modules/Search/types/dto.types";
 import {IFiltersResponse} from "~/modules/Search/types/response.types";
 export default defineEventHandler(async event => {

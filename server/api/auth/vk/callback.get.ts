@@ -1,5 +1,5 @@
 import { defineEventHandler, setCookie } from 'h3';
-import { prisma } from "~/server/service/prisma.service";
+import { prisma } from "#server/service/prisma.service";
 
 import jwt from 'jsonwebtoken';
 

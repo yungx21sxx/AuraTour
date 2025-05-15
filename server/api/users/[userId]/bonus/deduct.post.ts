@@ -1,8 +1,8 @@
 // server/api/users/[id]/bonus/deduct.post.ts
 
 import { defineEventHandler, readBody, createError } from 'h3';
-import { prisma } from '~/server/service/prisma.service';
-import {bonusUpdateSchema} from "~/server/schemas/bonus.schemas";
+import { prisma } from '#server/service/prisma.service';
+import {bonusUpdateSchema} from "#server/schemas/bonus.schemas";
 
 export default defineEventHandler(async (event) => {
     const  id  = event.context.params.userId;

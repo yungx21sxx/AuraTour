@@ -3,7 +3,7 @@ import path from "path";
 import {fileURLToPath} from "url";
 
 import type {H3Event, MultiPartData} from "h3";
-import photoService from "~/server/service/photo.service";
+import photoService from "#server/service/photo.service";
 
 export default defineEventHandler(async (event: H3Event) => {
 

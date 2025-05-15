@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 
 export const getUserFromToken = async (token: string) => {
     try {
@@ -14,11 +14,6 @@ export const getUserFromToken = async (token: string) => {
                 phone: true,
                 role: true,
                 bonusPoints: true,
-                avatar: {
-                    select: {
-                        urlMin: true
-                    }
-                }
             },
         });
         return user;

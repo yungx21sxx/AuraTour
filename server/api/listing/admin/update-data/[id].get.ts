@@ -1,4 +1,4 @@
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import type {Photo, Room} from "@prisma/client";
 
 export default defineEventHandler(async (event) => {

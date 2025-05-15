@@ -160,7 +160,7 @@
 import { ref, watch } from 'vue';
 import {mdiCalendarMonthOutline, mdiClose, mdiMagnify} from "@mdi/js";
 import {formatDate} from "~/modules/Listing/utils/dates";
-import DateRangePickModal from "~/modules/Common/UI/DateRangePickModal.vue";
+import DateRangePickModal from "@/modules/Common/UI/DateRangePickModal.vue";
 import {calculatePrices} from "~/modules/Listing/utils/calculatePrices";
 import {PREPAY_PERCENT} from "~/modules/Listing/constans";
 import {formatDays} from "../../../../utils/utils";

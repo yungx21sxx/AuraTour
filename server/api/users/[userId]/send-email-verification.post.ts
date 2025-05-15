@@ -1,5 +1,5 @@
 import {H3Event} from "h3";
-import { prisma } from "~/server/service/prisma.service";
+import { prisma } from "#server/service/prisma.service";
 import { z } from "zod"
 
 const sendEmailVerificationSchema = z.object({

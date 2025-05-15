@@ -1,5 +1,5 @@
 
-import { telegramService } from "~/server/service/telegram.service"
+import { telegramService } from "#server/service/telegram.service"
 
 export default defineNitroPlugin(() => {
     telegramService.start().catch((err) => {
