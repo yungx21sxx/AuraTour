@@ -1,9 +1,9 @@
 // server/api/users/[id].patch.ts
 
 import { defineEventHandler, readBody, createError } from 'h3';
-import { prisma } from '~/server/service/prisma.service';
+import { prisma } from '#server/service/prisma.service';
 import { z } from 'zod';
-import { userUpdateSchema } from "~/server/schemas/user.schemas";
+import { userUpdateSchema } from "#server/schemas/user.schemas";
 
 export default defineEventHandler(async (event) => {
     const userId = parseInt(event.context.params.userId, 10);

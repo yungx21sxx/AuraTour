@@ -1,7 +1,7 @@
 import { defineEventHandler, createError, H3Event } from 'h3';
 import { z } from 'zod';
-import { prisma } from '~/server/service/prisma.service';
-import {reviewSchema} from "~/server/schemas/reviews.schemas";
+import { prisma } from '#server/service/prisma.service';
+import {reviewSchema} from "#server/schemas/reviews.schemas";
 
 const reviewUpdateSchema = reviewSchema.partial();
 

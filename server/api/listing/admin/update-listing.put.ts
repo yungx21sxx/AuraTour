@@ -1,7 +1,7 @@
-import {prisma} from "~/server/service/prisma.service";
-import listingsService from "~/server/service/listings.service";
+import {prisma} from "#server/service/prisma.service";
+import listingsService from "#server/service/listings.service";
 import {ListingCreateDTO} from "~/modules/Admin/ListingCRUD/types/dto.types";
-import {CacheUtils} from "~/server/utils/cache.utils";
+import {CacheUtils} from "#server/utils/cache.utils";
 
 export default defineEventHandler(async event => {
 	const {listing, id} = await readBody<{listing: ListingCreateDTO, id: number}>(event, {strict: true});

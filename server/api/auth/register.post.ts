@@ -1,6 +1,6 @@
-import {generateVerificationCode, sendEmailVerificationCode} from "~/server/utils/mail.utils";
-import { prisma } from "~/server/service/prisma.service";
-import { registerSchema } from "~/server/schemas/auth.schemas";
+import {generateVerificationCode, sendEmailVerificationCode} from "#server/utils/mail.utils";
+import { prisma } from "#server/service/prisma.service";
+import { registerSchema } from "#server/schemas/auth.schemas";
 import { z } from 'zod';
 
 

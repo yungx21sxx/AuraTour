@@ -1,6 +1,6 @@
 import { defineSitemapEventHandler } from '#imports'
 import type { SitemapUrl } from '#sitemap/types'
-import {prisma} from "~~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 
 export default defineSitemapEventHandler(async () => {
 

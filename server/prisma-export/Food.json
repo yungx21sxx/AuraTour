@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "name": "Кухня",
+    "value": "kitchen"
+  },
+  {
+    "id": 2,
+    "name": "Кафе/Ресторан",
+    "value": "restaurant"
+  },
+  {
+    "id": 3,
+    "name": "Завтрак влкючен",
+    "value": "breakfast"
+  },
+  {
+    "id": 4,
+    "name": "3-x раз. питание",
+    "value": "all-inclusive"
+  },
+  {
+    "id": 5,
+    "name": "Шведский стол",
+    "value": "all"
+  }
+]

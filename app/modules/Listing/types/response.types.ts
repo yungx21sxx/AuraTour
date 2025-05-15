@@ -10,18 +10,17 @@ export interface IListingItemResponse {
     city: string,
     id: number,
     photos: string[],
-    places: number,
+    places: number | null,
     dailyPrice: number,
     totalPrice: number | null,
-    area: number,
+    area: number | null,
     title: string,
     type: string,
-    seaDistance: number,
+    seaDistance: number | null,
     reviewCount: number,
     averageRating: number,
     minPrice: number,
-    badCount: number,
-    amenities: string[],
+    roomCount: number | null,
     isHotelType: boolean
 }
 

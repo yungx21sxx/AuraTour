@@ -4,7 +4,7 @@ import * as uuid from "uuid";
 import fs from "fs";
 import sharp from "sharp";
 import {fileURLToPath} from "url";
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import type {PhotoUploadResponse} from "~/types/response.types";
 import {MultiPartData} from "h3";
 import heicConvert from "heic-convert";

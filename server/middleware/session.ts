@@ -2,7 +2,7 @@ import { parseCookies } from 'h3';
 
 import { H3Event } from 'h3';
 import { parseURL } from 'ufo';
-import {getUserFromToken} from "~/server/utils/auth.utils";
+import {getUserFromToken} from "#server/utils/auth.utils";
 
 interface RolePermissions {
     [endpoint: string]: string[]; // Массив ролей, которые имеют доступ к эндпоинту

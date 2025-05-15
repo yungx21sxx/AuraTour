@@ -1,7 +1,7 @@
 import {H3Event} from "h3";
-import {loginSchema} from "~/server/schemas/auth.schemas";
-import {prisma} from "~/server/service/prisma.service";
-import {generateVerificationCode, sendEmailVerificationCode} from "~/server/utils/mail.utils";
+import {loginSchema} from "#server/schemas/auth.schemas";
+import {prisma} from "#server/service/prisma.service";
+import {generateVerificationCode, sendEmailVerificationCode} from "#server/utils/mail.utils";
 
 
 export default defineEventHandler(async (event: H3Event) => {

@@ -1,7 +1,7 @@
 import {fileURLToPath} from "url";
 import path from "path";
 import fs from "fs";
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), "../../");

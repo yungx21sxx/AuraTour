@@ -1,4 +1,4 @@
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import type {InitialDataResponse} from "~/types/response.types";
 export default defineEventHandler(async (event): Promise<InitialDataResponse> => {
 	// Получение данных из базы данных

@@ -1,9 +1,9 @@
 
 
-import { prisma } from "~/server/service/prisma.service";
+import { prisma } from "#server/service/prisma.service";
 import { setCookie } from 'h3';
 import jwt from 'jsonwebtoken';
-import { verifySchema } from "~/server/schemas/auth.schemas";
+import { verifySchema } from "#server/schemas/auth.schemas";
 import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {

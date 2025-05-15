@@ -1,6 +1,6 @@
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import type {PricePeriod} from "@prisma/client";
-import listingsService from "~/server/service/listings.service";
+import listingsService from "#server/service/listings.service";
 import {FiltersDTO} from "~/modules/Search/types/dto.types";
 
 // interface BookingInfoDTO {

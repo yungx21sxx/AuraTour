@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import type {ListingBookingMainArgs} from "~/types/booking.types";
 
 
@@ -39,6 +39,7 @@ export async function sendBookingVoucherEmail(email: string, booking: ListingBoo
             pass: 'opyc advt eszx arql',
         },
     });
+
     // Используем явное форматирование даты с указанием локали и опций для предотвращения смещения даты
     const dateOptions = { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'Europe/Moscow' };
     const formattedCheckIn = new Date(booking.checkIn).toLocaleDateString('ru-RU', dateOptions);

@@ -1,0 +1,58 @@
+[
+  {
+    "id": 2,
+    "userId": 8,
+    "bookingId": null,
+    "amount": 10000000,
+    "description": "Начисление бонусов.",
+    "createdAt": "2024-10-18T14:14:12.889Z"
+  },
+  {
+    "id": 3,
+    "userId": 8,
+    "bookingId": null,
+    "amount": -10000000,
+    "description": "Начисление бонусов.",
+    "createdAt": "2024-10-18T14:14:41.803Z"
+  },
+  {
+    "id": 6,
+    "userId": 8,
+    "bookingId": null,
+    "amount": 1000,
+    "description": "Начисление бонусов.",
+    "createdAt": "2024-11-09T05:59:48.685Z"
+  },
+  {
+    "id": 8,
+    "userId": 15,
+    "bookingId": null,
+    "amount": 100,
+    "description": "Начисление бонусов.",
+    "createdAt": "2024-11-09T07:45:03.899Z"
+  },
+  {
+    "id": 9,
+    "userId": 1,
+    "bookingId": null,
+    "amount": 2,
+    "description": "Начисление бонусов.",
+    "createdAt": "2024-11-13T18:32:33.408Z"
+  },
+  {
+    "id": 10,
+    "userId": 1,
+    "bookingId": null,
+    "amount": 2,
+    "description": "Начисление бонусов.",
+    "createdAt": "2024-11-13T18:32:38.407Z"
+  },
+  {
+    "id": 13,
+    "userId": 118,
+    "bookingId": null,
+    "amount": 5000,
+    "description": "Начисление бонусов.",
+    "createdAt": "2025-04-21T20:22:38.051Z"
+  }
+]

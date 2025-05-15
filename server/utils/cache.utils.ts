@@ -1,4 +1,4 @@
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import {Prisma} from "@prisma/client";
 import {FiltersDTO} from "~/types/dto.types";
 import {BookingInfoDTO} from "~/modules/Booking/types/dto.types";

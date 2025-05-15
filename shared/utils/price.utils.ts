@@ -1,0 +1,79 @@
+import type {PricePeriodResponse} from "#shared/types/response/listing.response";
+import {calculateNights} from "#shared/utils/dates.utils";
+
+
+
+
+// Helper function to check if a specific date is within a price period
+function isDateInPeriod(date: Date, period: PricePeriodResponse): boolean {
+    const day = date.getDate();
+    const month = date.getMonth() + 1; // JS months are 0-based
+
+    const startDate = new Date(2000, period.startMonth - 1, period.startDay); // Year is arbitrary
+    const endDate = new Date(2000, period.endMonth - 1, period.endDay);
+
+    // If the period spans across the year boundary (e.g., Dec to Jan)
+    if (endDate < startDate) {
+        return (
+            (month > period.startMonth || (month === period.startMonth && day >= period.startDay)) ||
+            (month < period.endMonth || (month === period.endMonth && day <= period.endDay))
+        );
+    }
+
+    // Regular case (within the same year)
+    return (
+        (month > period.startMonth || (month === period.startMonth && day >= period.startDay)) &&
+        (month < period.endMonth || (month === period.endMonth && day <= period.endDay))
+    );
+}
+
+// Helper function to find the price for a specific date
+function findPriceForDate(date: Date, pricePeriods: PricePeriodResponse[]): number | null {
+    for (const period of pricePeriods) {
+        console.log(isDateInPeriod(date, period))
+        if (isDateInPeriod(date, period)) {
+            console.log(period.price)
+            return period.price;
+        }
+    }
+    return null;
+}
+
+
+export function calculatePrices(pricePeriods: PricePeriodResponse[], minPrice: number, checkIn: Date | null, checkOut: Date | null): {dailyPrice: number, totalPrice: number, daysCount: number} | null {
+
+    if (!checkOut || !checkIn) {
+        return null;
+    }
+
+    checkIn = new Date(checkIn);
+    checkOut = new Date(checkOut);
+
+    //@ts-ignore
+    const dayInMilliseconds = 24 * 60 * 60 * 1000;
+
+
+
+    let totalPrice = 0;
+    let currentDate = new Date(checkIn.getTime());
+
+    while (currentDate < checkOut) {
+        const price = findPriceForDate(currentDate, pricePeriods) ?? minPrice;
+        totalPrice += price;
+
+        // Move to the next day
+        currentDate = new Date(currentDate.getTime() + dayInMilliseconds);
+    }
+
+    return {
+        totalPrice,
+        daysCount: calculateNights(checkIn, checkOut),
+        dailyPrice: Math.trunc(totalPrice / calculateNights(checkIn, checkOut))
+    };
+}
+
+export function countDays(startDate: Date, endDate: Date): number {
+    const oneDay = 24 * 60 * 60 * 1000; // Количество миллисекунд в одном дне
+    const differenceInTime = endDate.getTime() - startDate.getTime();
+    return Math.round(differenceInTime / oneDay);
+}

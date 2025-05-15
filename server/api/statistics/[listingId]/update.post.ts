@@ -1,5 +1,5 @@
-import { prisma } from "~/server/service/prisma.service";
-import {upsertListingStatistic} from "~/server/service/statistics.service";
+import { prisma } from "#server/service/prisma.service";
+import {upsertListingStatistic} from "#server/service/statistics.service";
 
 interface UpdateStatisticsBody {
     metric: 'views' | 'likes' | 'favorites' | 'bookings' | 'revenue' | 'submits';

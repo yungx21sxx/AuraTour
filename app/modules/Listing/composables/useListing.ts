@@ -42,6 +42,7 @@ export default () => {
 			listing.value.rooms.forEach(room => {
 				room.calculatedPrices = calculatePrices(room.pricePeriods, room.minPrice, checkIn, checkOut);
 			});
+			console.log(listing.value.rooms);
 		}
 	}
 

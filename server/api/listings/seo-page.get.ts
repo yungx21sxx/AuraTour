@@ -1,4 +1,4 @@
-import { prisma } from "~/server/service/prisma.service";
+import { prisma } from "#server/service/prisma.service";
 
 export default defineEventHandler(async (event) => {
     const query = getQuery(event);

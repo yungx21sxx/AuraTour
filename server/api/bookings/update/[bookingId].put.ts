@@ -1,8 +1,8 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import { z } from 'zod';
-import {bookingUpdateSchema} from "~/server/schemas/bookings.schemas";
-import {upsertListingStatistic} from "~/server/service/statistics.service";
-import {prisma} from "~/server/service/prisma.service";
+import {bookingUpdateSchema} from "#server/schemas/bookings.schemas";
+import {upsertListingStatistic} from "#server/service/statistics.service";
+import {prisma} from "#server/service/prisma.service";
 
 
 export default defineEventHandler(async (event) => {

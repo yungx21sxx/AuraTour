@@ -1,8 +1,8 @@
-import {prisma} from "~/server/service/prisma.service";
+import {prisma} from "#server/service/prisma.service";
 import path from "path";
 import fs from "fs";
 import {fileURLToPath} from "url";
-import {CacheUtils} from "~/server/utils/cache.utils";
+import {CacheUtils} from "#server/utils/cache.utils";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), "../../");

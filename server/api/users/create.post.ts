@@ -1,5 +1,5 @@
-import { prisma } from '~/server/service/prisma.service';
-import {userCreateSchema} from "~/server/schemas/user.schemas";
+import { prisma } from '#server/service/prisma.service';
+import {userCreateSchema} from "#server/schemas/user.schemas";
 import {z} from "zod";
 
 

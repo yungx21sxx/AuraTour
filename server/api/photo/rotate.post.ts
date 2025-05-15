@@ -1,4 +1,4 @@
-import { prisma } from "~/server/service/prisma.service";
+import { prisma } from "#server/service/prisma.service";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";

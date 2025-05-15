@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import type {IListingPreviewResponse} from "~/types/response.types";
+import type {IListingPreviewResponse} from "~~/types/response.types";
 import {mdiMapMarker, mdiCircleSmall}  from "@mdi/js";
 
 const {listing} = defineProps<{
@@ -15,7 +15,7 @@ const {listing} = defineProps<{
 	          itemscope itemtype="https://schema.org/RealEstateListing">
 		
 		<!-- Фото -->
-		<v-img class="listing__photo" cover :src="listing.photos[0]" itemprop="image"/>
+		<v-img class="listing__photo" cover v-if="listing.photos.length" :src="listing.photos[0]" itemprop="image"/>
 		
 		<div class="listing__info">
 			<!-- Название объекта -->
