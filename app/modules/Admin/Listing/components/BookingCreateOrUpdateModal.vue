@@ -410,6 +410,13 @@ function closeDialog() {
 
 const pending = ref(false)
 const serverErrors = ref([])
+
+function formatDateToYMD(date) {
+	const year = date.getFullYear();
+	const month = `${date.getMonth() + 1}`.padStart(2, '0'); // Месяцы с 0!
+	const day = `${date.getDate()}`.padStart(2, '0');
+	return `${year}-${month}-${day}`;
+}
 // Отправка формы
 async function onSubmit() {
 	if (formRef.value) {
@@ -430,8 +437,8 @@ async function onSubmit() {
 	try {
 		const dto: BookingCreateDTO = {
 			...formData.value,
-			checkIn: dateRange.value.start,
-			checkOut: dateRange.value.end,
+			checkIn: formatDateToYMD(dateRange.value.start),
+			checkOut: formatDateToYMD(dateRange.value.end),
 			userId: chosenUserId.value || null,
 			roomId: chosenRoomId.value || null,
 			bonusApplied: bonusApplied.value,

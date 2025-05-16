@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { subDays, differenceInDays } from 'date-fns'
+import fs from "fs";
 const prisma = new PrismaClient()
 
 
@@ -58,6 +59,56 @@ async function updateListingScores() {
     console.log('Все рейтинги успешно обновлены!')
 }
 
-updateListingScores()
+// updateListingScores()
 
 // migrate()
+
+function toMoscowDateStringFromTimestamp(timestampStr: string): string {
+    const timestamp = Number(timestampStr);
+    const date = new Date(timestamp);
+
+    // Переводим в московское время
+    const utc = date.getTime() + date.getTimezoneOffset() * 60 * 1000;
+    const moscowTime = new Date(utc + 3 * 60 * 60 * 1000);
+
+    // Возвращаем только дату в формате YYYY-MM-DD
+    return moscowTime.toISOString().split("T")[0];
+}
+
+function toMoscowDateString(date: Date): Date {
+    // Москва UTC+3
+    const utc = date.getTime() + date.getTimezoneOffset() * 60 * 1000;
+    const moscow = new Date(utc + 3 * 60 * 60 * 1000);
+
+    const year = moscow.getFullYear();
+    const month = String(moscow.getMonth() + 1).padStart(2, '0');
+    const day = String(moscow.getDate()).padStart(2, '0');
+
+    return new Date(`${year}-${month}-${day}`);
+}
+
+// console.log(toMoscowDateString(new Date('2025-06-22T21:00:00.000Z')));
+// console.log(new Date('2025-06-23T00:00:00.000Z').toLocaleDateString('ru-RU'))
+
+async function migrateDates() {
+    const bookings = await prisma.booking.findMany({
+        orderBy: {
+            id: 'desc'
+        }
+    });
+
+    // fs.writeFileSync('bookings.json', JSON.stringify(bookings, null, 2), 'utf-8');
+    for (const booking of bookings) {
+        await prisma.booking.update({
+            where: {
+                id: booking.id
+            },
+            data: {
+                checkIn: toMoscowDateString(new Date(booking.checkIn)),
+                checkOut: toMoscowDateString(new Date(booking.checkOut))
+            }
+        })
+    }
+}
+
+migrateDates()

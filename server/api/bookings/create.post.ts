@@ -36,6 +36,11 @@ export default defineEventHandler(async (event) => {
             prepayWithBonus = prepay,
         } = bookingSchema.parse(body);
 
+        // function parseDateAsMsk(dateStr: String): Date {
+        //     // '2025-05-15' → '2025-05-15T00:00:00+03:00'
+        //     return new Date(`${dateStr}T00:00:00+03:00`);
+        // }
+
         // Проверяем, что указан либо email, либо телефон
         if (!userPhone) {
             return createError({
@@ -92,7 +97,7 @@ export default defineEventHandler(async (event) => {
                 newUserId = createdUser.id
             }
         }
-
+        // console.log(parseDateAsMsk(checkIn),parseDateAsMsk(checkOut) )
         const newBooking = await prisma.booking.create({
             data: {
                 checkIn: new Date(checkIn),
