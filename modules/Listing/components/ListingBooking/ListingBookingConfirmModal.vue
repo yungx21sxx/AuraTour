@@ -113,6 +113,13 @@ const prices = computed<IPrices | null>(() => {
 	};
 });
 
+function formatDateToYMD(date) {
+	const year = date.getFullYear();
+	const month = `${date.getMonth() + 1}`.padStart(2, '0'); // Месяцы с 0!
+	const day = `${date.getDate()}`.padStart(2, '0');
+	return `${year}-${month}-${day}`;
+}
+
 async function submit() {
 	if (formRef.value) {
 		const { valid } = await formRef.value.validate();
@@ -130,12 +137,15 @@ async function submit() {
 	
 	const applyBonusToBooking: boolean = !!(authUser.value && applyBonus.value && authUser.value.bonusPoints > 0);
 	if (!prices.value) return;
-	
+	const {checkIn, checkOut, children, adults} = listingBookingInfo.value
 	const dto: BookingCreateDTO = {
 		childrens: 0,
 		status: 'PENDING',
 		isUserCreated: true,
-		...listingBookingInfo.value,
+		checkIn: formatDateToYMD(checkIn),
+		checkOut: formatDateToYMD(checkOut),
+		adults,
+		children,
 		...bookingFormData.value,
 		totalPrice: prices.value?.totalPrice,
 		prepay: prices.value?.prepay,
@@ -148,6 +158,7 @@ async function submit() {
 		totalPriceWithBonus: applyBonusToBooking ? prices.value?.totalPriceWithBonus : 0,
 		prepayWithBonus: applyBonusToBooking ? prices.value?.prepayWithBonus : 0
 	}
+	console.log(dto)
 	try {
 		const {success, uuid} = await $fetch('/api/bookings/create', {
 			method: 'POST',
@@ -164,9 +175,10 @@ async function submit() {
 		}
 		step.value = 2;
 		const defaultArgs = {
-			userName: '',
-			userSurname:  '',
-			userPhone:  '',
+			userName: authUser.value?.name || '',
+			userSurname: authUser.value?.surname || '',
+			userPhone: authUser.value?.phone || '',
+			userEmail: authUser.value?.email || '',
 			comment: '',
 			transfer: false,
 			transferComment: ''

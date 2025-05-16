@@ -24,8 +24,8 @@ export class TelegramService {
     }
 
     private beautifyDate(date: Date) {
-        const dateOptions = {year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'Europe/Moscow'};
-        return new Date(date).toLocaleDateString('ru-RU', dateOptions);
+        // const dateOptions = {year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'Europe/Moscow'};
+        return new Date(date).toLocaleDateString('ru-RU');
     }
 
     private escape(text?: string | null): string {

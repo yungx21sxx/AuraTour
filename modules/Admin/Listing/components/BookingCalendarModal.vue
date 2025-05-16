@@ -174,7 +174,7 @@
 				<v-toolbar-title>Календарь бронирований</v-toolbar-title>
 			</v-toolbar>
 			<div class="mt-4">
-				<div class="wrapper">
+				<div class="wrapper overflow-visible overflow-y-scroll">
 					<div class="space-x-2 flex flex-nowrap">
 						<v-chip
 							:prepend-icon="getStatusIcon('PENDING')"
@@ -206,12 +206,12 @@
 						:attributes="bookingCalendar"
 					
 						expanded
-						:rows="isMobile ? 12 : 2"
+						:rows="isMobile ? 4 : 2"
 						:columns="isMobile ? 1 : 2"
 					>
 						<template #day-popover="{ attributes }">
 							<div>
-								<div class="popover-content" style="padding: 8px">
+								<div class="popover-content min-w-[200px]" style="padding: 8px">
 									<div
 										v-for="attr in attributes"
 										class="mb-6"
