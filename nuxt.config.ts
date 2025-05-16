@@ -186,8 +186,8 @@ export default defineNuxtConfig({
     inlineRouteRules: true,
   },
   nitro: {
-    // minify: true,
-    // serveStatic: false,
+    minify: true,
+    serveStatic: false,
     compressPublicAssets: {
       brotli: true, gzip: true
     },
