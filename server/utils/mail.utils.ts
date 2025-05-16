@@ -3,7 +3,7 @@ import {prisma} from "~/server/service/prisma.service";
 import type {ListingBookingMainArgs} from "~/types/booking.types";
 
 
-const logoSVG = '<img url="https://aura-tour-abkhazia.ru/logo.svg" alt="Logo">';
+const logoSVG = '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" />';
 function beautifyDate(dateInput: Date): string {
   const date = new Date(dateInput);
   const now = new Date();
