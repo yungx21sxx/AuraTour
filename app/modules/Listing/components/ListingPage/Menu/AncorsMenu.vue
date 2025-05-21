@@ -6,10 +6,11 @@ import useFavorites from "~/components/pages/Favorites/useFavorites";
 import useListing from "~/modules/Listing/composables/useListing";
 
 const {isMobile} = useDevice()
-const {listing} = useListing();
+const {listing, listingSourceType, aleanListing} = useListing();
 const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const inFavorite = computed(() => {
-	return favoriteListingIDs.value.includes(listing.value.id)
+	const isManual = listingSourceType.value === 'MANUAL';
+	return favoriteListingIDs.value.includes(isManual ? listing.value.id : aleanListing.value.id)
 })
 
 async function copyToClipboard() {

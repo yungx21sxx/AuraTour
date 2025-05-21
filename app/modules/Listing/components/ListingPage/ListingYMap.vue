@@ -2,7 +2,7 @@
 import useListing from "~/modules/Listing/composables/useListing";
 import {hydrateOnVisible} from "vue";
 
-const { listing } = useListing();
+const { mainListingData, listingSourceType } = useListing();
 
 const AsyncMap = defineAsyncComponent({
 	loader: () => import('./AsyncMap.vue'),
@@ -26,12 +26,13 @@ const AsyncMap = defineAsyncComponent({
 </script>
 
 <template>
-	<div class="map listing-block">
+	<div class="map mt-8">
 		<h2 class="mb-2">Жилье на карте</h2>
-		<p class="mb-6">{{ listing.city.name }}, {{ listing.address }}</p>
+		<p class="mb-6" v-if="listingSourceType === 'MANUAL'">{{ mainListingData.city.name }}, {{ mainListingData.address }}</p>
+		<p v-else class="mb-6">{{ mainListingData.address }}</p>
 		<Suspense>
 			<template #default>
-				<AsyncMap :listing="listing" />
+				<AsyncMap :listing="mainListingData" />
 			</template>
 			<template #fallback>
 				<div class="map-loading">

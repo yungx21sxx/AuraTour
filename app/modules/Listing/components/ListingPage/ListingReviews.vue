@@ -21,12 +21,12 @@
 	
 	const {openAuthModal} = useAuthModal()
 	
-	const {data: reviews, refresh} = await useAsyncData<IReviewResponse[]>('reviews', () => ReviewsApi.fetchReviews(listing.value.id));
-	
-	const reviewsParams = computed(() => ({
+	const {data: reviews, refresh} = await useAsyncData('reviews', () => ReviewsApi.fetchReviews(listing.value.id));
+
+	const reviewsParams = computed(() => reviews.value ? {
 		averageRating:  reviews.value.reduce((acc, review) => acc + review.rating, 0) / reviews.value.length,
 		reviewsCount: reviews.value.length
-	}))
+	} : null)
 	const isReviewCreateModalOpen = ref(false);
 	const reviewToUpdateData = ref<ReviewCreateDTO | null>(null);
 	const reviewToUpdateId = ref<number | null>(null)
@@ -59,7 +59,7 @@
 	}
 	
 	function startEditReview(review: IReviewResponse) {
-		if (!authUser && authUser.value.id !== review.user?.id) {
+		if (!authUser.value && authUser.value.id !== review.user?.id) {
 			return;
 		}
 		reviewToUpdateId.value = review.id
@@ -111,16 +111,16 @@
 			:review-id="reviewToUpdateId"
 			@onSave="onReviewSave"
 		/>
-		<div class="reviews listing-block">
-			<div class="rating mb-8">
-				<h3>Отзывы гостей</h3>
-				<div class="reviews-info" v-if="listing.reviewCount > 0">
+		<div class="reviews mt-12">
+			<div class="rating mb-6">
+				<h2>Отзывы гостей</h2>
+				<div class="reviews-info" v-if="reviews && reviews.length > 0">
 					<span class="average bg-primary">{{reviewsParams.averageRating}}</span>
 					<span class="count">{{getWordWithProperEnding(reviewsParams.reviewsCount, 'отзыв')}}</span>
 				</div>
 				<span class="count" v-else>Нет отзывов</span>
 			</div>
-			<div class="header mt-4 mb-12">
+			<div class="header mt-4 mb-2">
 				<p v-if="authUser">Отдыхали здесь? Поделитесь впечатлениями!</p>
 				<p v-else>Войдите или зарегестрируйтесь, чтобы оставить отзыв.</p>
 				<BtnPrimary @click="createReview" v-if="authUser">
@@ -128,7 +128,7 @@
 				</BtnPrimary>
 				<BtnPrimary v-else @click="openAuthModal">Войти</BtnPrimary>
 			</div>
-			<div class="review mb-8" v-for="review of reviews" :key="review.id">
+			<div class="review bg-md3-surface p-4 rounded-2xl mb-8" v-for="review of reviews" :key="review.id">
 				<v-avatar color="primary"  size="large">
 					{{review.isAdminCreated ? review.userName[0] : review.user.name[0] }}
 				</v-avatar>

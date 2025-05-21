@@ -19,18 +19,18 @@
 			:lazy="true"
 		>
 			<swiper-slide
-				v-for="(photo, index) in listing.photos"
-				:key="photo.id"
+				v-for="(photo, index) in photos"
+				:key="index"
 				class="main-slider__slide"
-				@click="openGalleryModal(photo.id)"
+				@click="openGalleryModal(index)"
 				:virtualIndex="index"
 			>
 				<img
 					loading="lazy"
 					style="object-fit: cover"
-					:alt="listing.title + ' | Аура Тур'"
+					:alt="photo.alt"
 					class="main-slider__img"
-					:src="photo.urlFull"
+					:src="photo.url"
 					@load="(e) => e.target.classList.add('loaded')"
 				>
 				<div class="swiper-lazy-preloader"></div>
@@ -70,7 +70,20 @@ function openGalleryModal(index: number) {
 	currentPhoto.value.modal = true;
 }
 
-const {listing} = useListing();
+const {listing, listingSourceType, aleanListing} = useListing();
+
+const photos = computed(() => {
+	const isManual = listingSourceType.value === 'MANUAL';
+	return isManual ?
+		listing.value.photos.map(photo => ({
+			url: photo.urlFull,
+			alt: listing.value.title
+		}))
+		: aleanListing.value.HotelImageList?.map(photo => ({
+			url: photo.Url,
+			alt: aleanListing.value.HotelName
+		}));
+});
 
 
 const swiperController = ref();

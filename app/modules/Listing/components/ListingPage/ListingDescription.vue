@@ -50,12 +50,12 @@
 </script>
 
 <template>
-	<div class="info listing-block">
+	<div class="info mt-6">
 		<h2 class="info__title">Описание</h2>
 		<div class="info__chips" v-if="!listing.isHotelType">
 			<div class="chip" v-if="listing.places">
 				<BedIcon/>
-				<span>
+					<span>
 					{{getWordWithProperEnding( listing.places, 'место')}}
 				</span>
 			</div>
@@ -65,10 +65,10 @@
 					{{listing.area}} м<sup>2</sup>
 				</span>
 			</div>
-			<div class="chip" v-if="listing.badCount">
+			<div class="chip" v-if="listing.roomCount">
 				<RoomsIcon/>
 				<span>
-					{{getRoomString(listing.badCount)}}
+					{{getRoomString(listing.roomCount)}}
 				</span>
 			</div>
 			<template v-if="listing.flatProperties">
@@ -84,30 +84,33 @@
 				</div>
 			</template>
 		</div>
-		<p class="info__text mb-6 mt-4" style="white-space: pre-wrap;">{{listing.description}}</p>
+		<p class="info__text text-md3-onSurfaceVariant mb-6 mt-4" style="white-space: pre-wrap;">{{listing.description}}</p>
 		<div class="info__amenities mt-4">
 			<h3 class="info__subtitle">Какие удобства вас ждут</h3>
-			<div class="info__chips listing-chips">
-				<div
+			<v-chip-group column>
+				<v-chip
+					variant="outlined"
 					v-for="(amenity, index) of listing.amenities"
-				>{{index !== listing.amenities.length - 1 ? amenity + ', ' : amenity}}</div>
-			</div>
+				>{{amenity}}</v-chip>
+			</v-chip-group>
 		</div>
 		<div class="info__amenities mt-4" v-if="listing.infrastructure.length > 0">
 			<h3 class="info__subtitle">Инфраструктура</h3>
-			<div class="info__chips listing-chips">
-				<div
+			<v-chip-group column>
+				<v-chip
+					variant="outlined"
 					v-for="(infrastructure, index) of listing.infrastructure"
-				>{{index !== listing.infrastructure.length - 1 ? infrastructure + ', ' : infrastructure}}</div>
-			</div>
+				>{{infrastructure}}</v-chip>
+			</v-chip-group>
 		</div>
 		<div class="info__food mt-4">
 			<h3 class="info__subtitle">Питание</h3>
-			<div class="info__chips listing-chips">
-				<div
+			<v-chip-group column>
+				<v-chip
+					variant="outlined"
 					v-for="(food, index) of listing.food"
-				>{{index !== listing.food.length - 1 ? food + ', ' : food}}</div>
-			</div>
+				>{{food}}</v-chip>
+			</v-chip-group>
 			<div class="info__text" v-if="listing.foodDescription">
 				<v-alert
 					type="info"
@@ -118,7 +121,7 @@
 					</template>
 				</v-alert>
 			</div>
-			<div class="mt-4" v-if="!listing.isHotelType && listing?.pricePeriods?.length > 0">
+			<div class="mt-4 mb-6" v-if="!listing.isHotelType && listing?.pricePeriods?.length > 0">
 				<v-btn
 					variant="tonal"
 			
@@ -163,22 +166,13 @@
 <style scoped lang="scss">
 
 .info__chips {
-	margin: 16px 0 24px 0;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
+	@apply my-4 flex flex-wrap gap-3;
 }
 
-
 .chip {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 16px;
-	border-radius: 999px;
-	color: #111016FF;
-	background: #F1F3F9;
-	padding: 3px 12px;
+	@apply flex items-center gap-2 px-3 py-1.5 rounded-full text-md3-onSurface text-sm border
+	border-md3-outline bg-transparent;
+	border: 1px solid #4f525a;
 }
 
 

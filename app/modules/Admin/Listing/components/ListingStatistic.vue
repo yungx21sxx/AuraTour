@@ -111,13 +111,13 @@ function formatDateLabel(date: Date): string {
 	return `${day} ${month}`;
 }
 
-const {listing} = useListing()
+const {mainListingData} = useListing()
 const fetchData = async (): Promise<void> => {
 	isLoading.value = true;
 	error.value = null;
 	
 	try {
-		const response = await $fetch(`/api/statistics/${listing.value.id}`, {
+		const response = await $fetch(`/api/statistics/${mainListingData.value.id}`, {
 			query: {
 				startDate: dateRange.value.start ? dateRange.value.start.toISOString() : null,
 				endDate: dateRange.value.end ? dateRange.value.end.toISOString() : null

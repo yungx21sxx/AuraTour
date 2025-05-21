@@ -38,7 +38,7 @@ export default defineEventHandler(async (event) => {
             bonusAppliedCount,
             prepayWithBonus,
             totalPriceWithBonus,
-            daysCount,
+            nightsCount,
         } = bookingUpdateSchema.parse(body);
 
 
@@ -52,7 +52,11 @@ export default defineEventHandler(async (event) => {
             where: { id: listingId },
             include: {
                 manager: true,
-                rooms: true
+                manualListingData: {
+                    include: {
+                        rooms: true
+                    }
+                }
             }
         });
         if (!listing) {
@@ -86,7 +90,7 @@ export default defineEventHandler(async (event) => {
                 bonusAppliedCount,
                 prepayWithBonus,
                 totalPriceWithBonus,
-                daysCount,
+                nightsCount,
                 userId
             },
         });
@@ -126,6 +130,7 @@ export default defineEventHandler(async (event) => {
                 })
             }
         }
+
         if (booking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
             await sendBookingVoucherEmail(userEmail, {
                 id: booking.id,
@@ -140,10 +145,10 @@ export default defineEventHandler(async (event) => {
                 totalPrice,
                 prepay,
                 listingName: listing.title,
-                roomName: roomId ? listing.rooms.find((room) => room.id === roomId)?.name : null,
+                roomName: roomId ? listing.manualListingData.rooms.find((room) => room.id === roomId)?.name : null,
                 managerName: listing.manager?.name,
                 managerPhone: listing.manager?.phone,
-                daysCount,
+                nightsCount,
                 adults,
                 childrens,
             })

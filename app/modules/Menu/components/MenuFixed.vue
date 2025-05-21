@@ -47,8 +47,8 @@
   top: 0;
   left: 0;
   width: 100%;
-  background-color: white;
-  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+  @apply bg-md3-surface md:py-1 shadow-xl;
+  //box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   transition: transform 0.3s ease-in-out;
 }

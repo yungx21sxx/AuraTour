@@ -89,7 +89,7 @@
 							<span class="price" v-else>{{calculatedPrices.prepay.toLocaleString()}} руб.</span>
 						</div>
 						<div class="price-block">
-							<span class="days">За {{formatDays(calculatedPrices.daysCount)}}</span>
+							<span class="days">За {{formatDays(calculatedPrices.nightsCount)}}</span>
 							<div class="price" v-if="calculatedPrices && chosenUser && chosenUser.bonusPoints > 0 && bonusApplied">
 								<span>{{calculatedPrices.totalPriceWithBonus.toLocaleString()}} руб.</span>
 								<strike>{{calculatedPrices.totalPrice.toLocaleString()}} руб.</strike>
@@ -228,7 +228,7 @@ const calculatedPrices = computed(() => {
 		? chosenRoom.value.minPrice
 		: listing.value.minPrice;
 	
-	const { totalPrice, daysCount, dailyPrice } = calculatePrices(
+	const { totalPrice, nightsCount, dailyPrice } = calculatePrices(
 		pricePeriods,
 		minPrice,
 		dateRange.value.start,
@@ -242,7 +242,7 @@ const calculatedPrices = computed(() => {
 	
 	return {
 		totalPrice,
-		daysCount,
+		nightsCount,
 		dailyPrice,
 		prepay,
 		totalPriceWithBonus,
@@ -374,7 +374,7 @@ async function onSubmit() {
 			roomId: chosenRoomId.value || null,
 			bonusApplied: bonusApplied.value,
 			bonusAppliedCount: (bonusApplied && chosenUser.value) ? chosenUser.value.bonusPoints : 0,
-			daysCount: calculatedPrices.value?.daysCount,
+			nightsCount: calculatedPrices.value?.nightsCount,
 			listingId: listing.value.id,
 			prepay: calculatedPrices.value?.prepay,
 			prepayWithBonus: calculatedPrices.value?.prepayWithBonus,

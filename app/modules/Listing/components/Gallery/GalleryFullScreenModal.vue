@@ -36,7 +36,7 @@
 							<div class="swiper-zoom-container">
 								<img
 									loading="lazy"
-									:alt="listing.title"
+									:alt="listingSourceType === 'MANUAL' ? listing.title : photo.alt"
 									class="img-preview__img"
 									:src="photo.urlFull"
 									@load="(e) => e.target.classList.add('loaded')"
@@ -56,7 +56,7 @@
 					class="img-preview__thumbs"
 				>
 					<swiper-slide class="img-preview__thumbs__slide" v-for="photo of photos">
-						<v-img cover :alt="listing.title"  class="thumbs__img" :src="photo.urlMin" />
+						<v-img cover  class="thumbs__img" :src="photo.urlMin" />
 					</swiper-slide>
 				</swiper>
 			</div>
@@ -83,7 +83,7 @@ import 'swiper/css/virtual';
 
 const {currentPhoto} = useGallery()
 
-const {listing} = useListing();
+const {listing, aleanListing, listingSourceType} = useListing();
 
 
 
@@ -109,10 +109,34 @@ const closeModal = () => {
 
 
 const photos = computed(() => {
-	if (currentPhoto.value.room) {
-		return listing.value.rooms.find(room => room.id === currentPhoto.value.room?.roomId).photos;
+	const isManual = listingSourceType.value === 'MANUAL';
+	
+	if (isManual) {
+		if (currentPhoto.value.room) {
+			return listing.value.rooms.find(room => room.id === currentPhoto.value.room?.roomId).photos;
+		}
+		return listing.value.photos;
+	} else {
+		if (currentPhoto.value.room) {
+			return aleanListing.value.RoomCategoryList
+				?.find(room => room.id === currentPhoto.value.room?.roomId)
+				?.RoomImageList
+				?.map(photo => ({
+					urlFull: photo.Url,
+					urlMin: photo.Url,
+					index: photo.Index,
+					alt: aleanListing.value.HotelName
+				}))
+		}
+		return aleanListing.value.HotelImageList.map(photo => ({
+			urlFull: photo.Url,
+			urlMin: photo.Url,
+			index: photo.Index,
+			alt: aleanListing.value.HotelName
+		}))
+		
 	}
-	return listing.value.photos;
+	
 })
 
 //Срабаьывает в момент открытия и закрытия модального окна

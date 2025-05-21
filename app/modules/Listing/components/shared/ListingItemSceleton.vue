@@ -18,7 +18,7 @@
 				type="article"
 			/>
 		</div>
-		<div class="listing__order order">
+		<!-- <div class="listing__order order">
 			<v-skeleton-loader
 				type="list-item"
 			/>
@@ -26,7 +26,7 @@
 				class="order__btn"
 				type="button"
 			/>
-		</div>
+		</div> -->
 		
 	</v-card>
 
@@ -35,8 +35,6 @@
 <style scoped lang="scss">
 
 .listing {
-	display: grid;
-	grid-template-columns: 2fr 3fr 1.5fr;
 	margin-bottom: 16px;
 }
 

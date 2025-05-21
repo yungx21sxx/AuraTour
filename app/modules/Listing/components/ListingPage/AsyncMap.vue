@@ -11,9 +11,11 @@ import {
 } from 'vue-yandex-maps';
 import { mdiHome } from "@mdi/js";
 import type {IListingResponse} from "~/modules/Listing/types/response.types";
+import type {ManualListingDataResponse} from "#shared/types/response/listing.response";
+import type {AleanHotelDescription} from "#shared/types/response/alean.response";
 
 defineProps<{
-	listing: IListingResponse
+	listing: ManualListingDataResponse | AleanHotelDescription 
 }>();
 
 const map = shallowRef<YMap | null>(null);
@@ -25,7 +27,7 @@ const map = shallowRef<YMap | null>(null);
 		class="map__canvas"
 		:settings="{
       location: {
-        center: [listing.coords.longitude, listing.coords.width],
+        center: [listing.longitude, listing.latitude],
         zoom: 17,
       },
     }"
@@ -39,7 +41,7 @@ const map = shallowRef<YMap | null>(null);
 		<yandex-map-marker
 			position="top left-center"
 			:settings="{
-        coordinates: [listing.coords.longitude, listing.coords.width],
+        coordinates: [listing.longitude, listing.latitude],
       }"
 		>
 			<div class="marker">
@@ -70,7 +72,7 @@ const map = shallowRef<YMap | null>(null);
 	
 	&__canvas {
 		height: 500px !important;
-		
+		border-radius: 16px !important;
 		@media screen and (max-width: 600px ){
 			height: 350px !important;
 		}

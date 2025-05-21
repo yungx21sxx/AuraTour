@@ -22,7 +22,7 @@
 		name: null,
 		places: null,
 		area: null,
-		badCount: null,
+		roomCount: null,
 		minPrice: null,
 		extraPlaces: 0,
 		includedDescription: null,
@@ -43,7 +43,7 @@
 		area: [
 			(v: number) => (!!v) || 'Введите площадь.',
 		],
-		badCount: [
+		roomCount: [
 			(v: number) => (!!v) || 'Введите количество комнат.',
 		],
 		minPrice: [
@@ -156,11 +156,11 @@
 							:rules="formRules.places"
 						/>
 						<v-number-input
-							v-model.number="roomFormData.badCount"
+							v-model.number="roomFormData.roomCount"
 							label="Количество комнат"
 							type="number"
 							variant="outlined"
-							:rules="formRules.badCount"
+							:rules="formRules.roomCount"
 						/>
 					</div>
 					<v-number-input
@@ -264,7 +264,7 @@
 					<div class="chip">
 						<RoomsIcon/>
 						<span>
-							{{getRoomString(room.badCount)}}
+							{{getRoomString(room.roomCount)}}
 						</span>
 					</div>
 				</div>

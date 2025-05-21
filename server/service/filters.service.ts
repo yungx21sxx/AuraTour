@@ -1,7 +1,9 @@
 import {prisma} from "#server/service/prisma.service";
-import type {PricePeriod} from "@prisma/client";
+import {PricePeriod, Prisma} from "@prisma/client";
 import listingsService from "#server/service/listings.service";
 import {FiltersDTO} from "~/modules/Search/types/dto.types";
+import {CatalogCalculatedPrices, PriceUtils} from "#shared/utils/price.utils";
+import {CacheUtils} from "#server/utils/cache.utils";
 
 // interface BookingInfoDTO {
 // 	citySlug: string | null;
@@ -22,7 +24,7 @@ import {FiltersDTO} from "~/modules/Search/types/dto.types";
 //
 class FiltersService {
 	private buildFilterQuery(filters: FiltersDTO, exclude: string[] = []) {
-		const where: any = {
+		const where: Prisma.ListingWhereInput = {
 			AND: []
 		};
 
@@ -210,32 +212,77 @@ class FiltersService {
 		const listings = await prisma.listing.findMany({
 			where,
 			include: {
-				pricePeriods: true,
-				rooms: { include: { pricePeriods: true } }
+				manualListingData: {
+					include: {
+						pricePeriods: true,
+						rooms: {
+							include: {
+								pricePeriods: true
+							}
+						}
+					}
+				},
+				aleanListingData: {
+					include: {
+						RoomCategoryList: {
+							include: {
+								pricePeriods: true
+							}
+						}
+					}
+				}
 			}
 		});
 
 		let minPrice: number | null = null;
 		let maxPrice: number | null = null;
+		const priceUtils = new PriceUtils();
 
 		listings.forEach(listing => {
-			const pricePeriods = listing.rooms.length > 0
-				? listing.rooms[0].pricePeriods
-				: listing.pricePeriods;
+			let calculatedPrices: CatalogCalculatedPrices | null = null;
+			let listingMinPrice: number = listing.minPrice;
 
-			const listingMinPrice = listing.rooms.length > 0
-				? listing.rooms[0].minPrice
-				: (listing as any).minPrice;
+			// Обработка Alean данных
+			if (listing.aleanListingData) {
+				// Если есть категории комнат, берем первую
+				if (listing.aleanListingData.RoomCategoryList && listing.aleanListingData.RoomCategoryList.length > 0) {
+					const roomCategory = listing.aleanListingData.RoomCategoryList[0];
+					const pricePeriods = roomCategory.pricePeriods || [];
+					calculatedPrices = priceUtils.calculateAleanPrices(pricePeriods, listingMinPrice, startDate, endDate);
+				}
+			}
+			// Обработка Manual данных
+			else if (listing.manualListingData) {
+				let pricePeriods;
+				
+				if (listing.manualListingData.rooms && listing.manualListingData.rooms.length > 0) {
+					// Берём первую комнату
+					pricePeriods = listing.manualListingData.rooms[0].pricePeriods || [];
+					listingMinPrice = listing.manualListingData.minPrice || listing.minPrice;
+				} else {
+					pricePeriods = listing.manualListingData.pricePeriods || [];
+					listingMinPrice = listing.minPrice;
+				}
+				
+				calculatedPrices = priceUtils.calculateManualPrices(pricePeriods, listingMinPrice, startDate, endDate);
+			}
 
-			const { dailyPrice } = listingsService.calculatePrices(
-				pricePeriods,
-				listingMinPrice,
-				startDate,
-				endDate
-			);
-
-			if (minPrice === null || dailyPrice < minPrice) minPrice = dailyPrice;
-			if (maxPrice === null || dailyPrice > maxPrice) maxPrice = dailyPrice;
+			// Обновляем минимальную и максимальную цены
+			if (calculatedPrices) {
+				if (minPrice === null || calculatedPrices.dailyPrice < minPrice) {
+					minPrice = calculatedPrices.dailyPrice;
+				}
+				if (maxPrice === null || calculatedPrices.dailyPrice > maxPrice) {
+					maxPrice = calculatedPrices.dailyPrice;
+				}
+			} else if (listingMinPrice) {
+				if (minPrice === null || listingMinPrice < minPrice) {
+					minPrice = listingMinPrice;
+				}
+				if (maxPrice === null || listingMinPrice > maxPrice) {
+					maxPrice = listingMinPrice;
+				}
+			}
 		});
 
 		return { minPrice, maxPrice };
@@ -283,46 +330,120 @@ class FiltersService {
 		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 	}
 	async getMinAndMaxPriceForCity(cityId: number | null, startDate: Date | null, endDate: Date | null) {
-		const allListings = await CacheUtils.getCachedCatalog(); // Получаем весь каталог из кеша
+		try {
 
-		if (!allListings) {
-			return { minPrice: null, maxPrice: null };
+			
+			// Если даты не указаны, используем текущую дату и дату через 1 день
+			const effectiveStartDate = startDate || new Date();
+			const effectiveEndDate = endDate || new Date(new Date().setDate(new Date().getDate() + 1));
+			
+
+			
+			// Проверяем доступность CacheUtils
+			if (!CacheUtils || typeof CacheUtils.getCachedCatalog !== 'function') {
+				console.error('CacheUtils не определен или метод getCachedCatalog недоступен');
+				return { minPrice: 1000, maxPrice: 50000 }; // Значения по умолчанию
+			}
+			
+			const allListings = await CacheUtils.getCachedCatalog(); // Получаем весь каталог из кеша
+
+			if (!allListings || !Array.isArray(allListings) || allListings.length === 0) {
+				console.log('Кеш каталога пуст или некорректен, возвращаем значения по умолчанию');
+				return { minPrice: 1000, maxPrice: 50000 }; // Значения по умолчанию
+			}
+
+			
+			// Фильтруем только валидированные и при необходимости — по городу
+			const listings = allListings.filter(listing => {
+				if (!listing || !listing.validated) return false;
+				if (cityId !== null && listing.cityId !== cityId) return false;
+				return true;
+			});
+
+			
+			// Проверяем, есть ли объекты после фильтрации
+			if (listings.length === 0) {
+				return { minPrice: 1000, maxPrice: 50000 }; // Значения по умолчанию
+			}
+
+			let minPrice: number | null = null;
+			let maxPrice: number | null = null;
+			const priceUtils = new PriceUtils();
+			let validPricesCount = 0;
+
+			listings.forEach((listing, index) => {
+				try {
+					let calculatedPrices: CatalogCalculatedPrices | null = null;
+					let listingMinPrice: number | null = listing.minPrice || null;
+
+					// Проверяем, что minPrice существует и является числом
+					if (listingMinPrice === null || isNaN(listingMinPrice) || listingMinPrice <= 0) {
+						return; // Пропускаем этот объект
+					}
+
+					// Обработка Alean данных
+					if (listing.aleanListingData) {
+						// Если есть категории комнат, берем первую
+						if (listing.aleanListingData.RoomCategoryList && listing.aleanListingData.RoomCategoryList.length > 0) {
+							const roomCategory = listing.aleanListingData.RoomCategoryList[0];
+							const pricePeriods = roomCategory.pricePeriods || [];
+							calculatedPrices = priceUtils.calculateAleanPrices(pricePeriods, listingMinPrice, effectiveStartDate, effectiveEndDate);
+
+						}
+					}
+					// Обработка Manual данных
+					else if (listing.manualListingData) {
+						let pricePeriods;
+						
+						if (listing.manualListingData.rooms && listing.manualListingData.rooms.length > 0) {
+							// Берём первую комнату
+							pricePeriods = listing.manualListingData.rooms[0].pricePeriods || [];
+							listingMinPrice = listing.manualListingData?.minPrice || listing.minPrice;
+						} else {
+							pricePeriods = listing.manualListingData.pricePeriods || [];
+							listingMinPrice = listing.minPrice;
+						}
+						
+						calculatedPrices = priceUtils.calculateManualPrices(pricePeriods, listingMinPrice, effectiveStartDate, effectiveEndDate);
+					}
+
+					// Обновляем минимальную и максимальную цены
+					if (!calculatedPrices) {
+						if (listingMinPrice !== null && !isNaN(listingMinPrice) && listingMinPrice > 0) {
+							if (minPrice === null || listingMinPrice < minPrice) {
+								minPrice = listingMinPrice;
+							}
+							if (maxPrice === null || listingMinPrice > maxPrice) {
+								maxPrice = listingMinPrice;
+							}
+							validPricesCount++;
+						}
+					} else {
+						if (calculatedPrices.dailyPrice !== null && !isNaN(calculatedPrices.dailyPrice) && calculatedPrices.dailyPrice > 0) {
+							if (minPrice === null || calculatedPrices.dailyPrice < minPrice) {
+								minPrice = calculatedPrices.dailyPrice;
+							}
+							if (maxPrice === null || calculatedPrices.dailyPrice > maxPrice) {
+								maxPrice = calculatedPrices.dailyPrice;
+							}
+							validPricesCount++;
+						}
+					}
+				} catch (listingError) {
+				}
+			});
+
+
+			// Если не удалось найти ни одной корректной цены, устанавливаем значения по умолчанию
+			if (validPricesCount === 0 || minPrice === null || maxPrice === null || minPrice <= 0 || maxPrice <= 0) {
+				minPrice = 1000; // Минимальная цена по умолчанию
+				maxPrice = 50000; // Максимальная цена по умолчанию
+			}
+
+			return { minPrice, maxPrice };
+		} catch (error) {
+			return { minPrice: 1000, maxPrice: 50000 }; // Значения по умолчанию в случае ошибки
 		}
-		// Фильтруем только валидированные и при необходимости — по городу
-		const listings = allListings.filter(listing => {
-			if (!listing.validated) return false;
-			if (cityId !== null && listing.cityId !== cityId) return false;
-			return true;
-		});
-
-		let minPrice: number | null = null;
-		let maxPrice: number | null = null;
-
-		listings.forEach(listing => {
-			let pricePeriods: PricePeriod[];
-			let listingMinPrice: number;
-
-			if (listing.rooms.length > 0) {
-				// Берём первую комнату
-				pricePeriods = listing.rooms[0].pricePeriods || [];
-				listingMinPrice = listing.rooms[0].minPrice;
-			} else {
-				pricePeriods = listing.pricePeriods || [];
-				//@ts-ignore
-				listingMinPrice = listing.minPrice;
-			}
-
-			const { dailyPrice } = listingsService.calculatePrices(pricePeriods, listingMinPrice, startDate, endDate);
-
-			if (minPrice === null || dailyPrice < minPrice) {
-				minPrice = dailyPrice;
-			}
-			if (maxPrice === null || dailyPrice > maxPrice) {
-				maxPrice = dailyPrice;
-			}
-		});
-
-		return { minPrice, maxPrice };
 	}
 	async countListingsPerAmenityByCity(cityId: number | null) {
 		const amenities = await prisma.amenity.findMany();

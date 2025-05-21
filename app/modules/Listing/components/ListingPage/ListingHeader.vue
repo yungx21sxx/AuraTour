@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 	import useFavorites from "~/components/pages/Favorites/useFavorites";
 	import useListing from "~/modules/Listing/composables/useListing";
 	import useListingBooking from "~/modules/Listing/composables/useListingBooking";
@@ -8,17 +7,20 @@
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	import auth from "~/plugins/auth";
 	
-	const {listing} = useListing();
+	const {listing,  aleanListing, listingSourceType, mainListingData} = useListing();
 	const {dateModal} = useListingBooking();
 	const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 	const inFavorite = computed(() => {
-		return favoriteListingIDs.value.includes(listing.value.id)
+		return favoriteListingIDs.value.includes(mainListingData.value.id)
 	})
 	const authUser = useAuthUser();
 	
+	
 	const {isMobile} = useDevice();
 	const breadcrumbs = computed(() => {
-		const datesQuery = dateModal.value.checkIn && dateModal.value.checkOut ? `&checkIn=${dateModal.value.checkIn.toDateString()}&checkOut=${dateModal.value.checkOut.toDateString()}` : ''
+		const datesQuery = dateModal.value.checkIn && dateModal.value.checkOut ? `&checkIn=${dateModal.value.checkIn.toDateString()}&checkOut=${dateModal.value.checkOut.toDateString()}` : '';
+		const citySlug = listingSourceType.value === 'ALEAN' ? aleanListing.value.city.slug : listing.value.city.slug;
+		const cityName = listingSourceType.value === 'ALEAN' ? aleanListing.value.city.name : listing.value.city.name;
 		return [
 			{
 				title: 'Поиск',
@@ -26,12 +28,14 @@
 				href: `/search?${datesQuery}`,
 			},
 			{
-				title: listing.value.city.name,
+				title: cityName,
 				disabled: false,
-				href: `/search/city/${listing.value.city.slug}?${datesQuery}`,
+				href: `/search/city/${citySlug}?${datesQuery}`,
 			},
 		]
 	});
+	
+	
 	
 	async function copyToClipboard() {
 		try {
@@ -42,17 +46,45 @@
 		}
 	}
 	
+	const headerData = computed(() => {
+		const isManual = listingSourceType.value === 'MANUAL';
+		return {
+			id: isManual ? listing.value?.id : aleanListing.value?.id,
+			title: isManual ? listing.value.title : aleanListing.value.HotelName,
+			city: isManual ? listing.value?.city : aleanListing.value?.city,
+			address: isManual ? listing.value.address : aleanListing.value.address,
+			createdAt: isManual ? listing.value.createdAt : aleanListing.value.createdAt
+		}
+	})
+	
+	const seaDistance = computed(() => {
+		const isManual = listingSourceType.value === 'MANUAL';
+		
+		if (isManual) {
+			return `${listing.value.seaDistance} м до моря`;
+		} else {
+			if (aleanListing.value.DistanceList) {
+				const seaItem = aleanListing.value.DistanceList.find(i => i.Name.toLowerCase().includes('мор'));
+				if (seaItem) {
+					return `${seaItem.Distance} м до моря`;
+				}
+			}
+		}
+		return null;
+	});
 
 </script>
 
 <template>
-	<header class="header listing-block">
+	<header class="header md:mb-8 mb-6">
 		<div class="header__top mb-2">
 			<v-breadcrumbs :items="breadcrumbs"  style="margin-left: -2px;"></v-breadcrumbs>
-			<span v-show="!isMobile">Объект №{{listing.id}}</span>
+			<span v-show="!isMobile">Объект №{{headerData.id}}</span>
 		</div>
 		
-		<h1 class="header__title mb-4">{{listing.title}}</h1>
+		<h1 class="header__title mb-4">
+			{{headerData.title}}
+		</h1>
 		<v-chip
 			class="mb-4"
 			color="tertiary"
@@ -61,20 +93,21 @@
 			:prepend-icon="mdiClock"
 		>
 			Дата создания:
-			{{ new Date(listing.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+			{{ new Date(headerData.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }) }}
 		</v-chip>
 		<div class="header__location">
 			<div class="header__location-item">
 				<v-icon :icon="mdiMapMarkerOutline" size="20px"/>
-				<span>{{listing.city.name}}, {{listing.address}}</span>
+				<span v-if="listingSourceType === 'MANUAL'">{{headerData.city.name}}, {{headerData.address}}</span>
+				<span v-else>{{headerData.address}}</span>
 			</div>
-			<div class="header__location-item">
+			<div class="header__location-item" v-if="seaDistance">
 				<v-icon :icon="mdiWaves" size="20px"/>
-				<span>{{listing.seaDistance}}м до моря</span>
+				<span>{{seaDistance}}</span>
 			</div>
 			<div style="display: flex; margin-left: -12px; margin-top: 8px;" v-if="isMobile">
-				<v-btn color="#6A6D81" variant="text" v-if="!inFavorite" :prepend-icon="mdiHeartOutline" @click="addToFavorites(listing.id)">Сохранить</v-btn>
-				<v-btn color="#6A6D81" variant="text" v-else :prepend-icon="mdiHeart" @click="removeFromFavorites(listing.id)">Сохранено</v-btn>
+				<v-btn color="#6A6D81" variant="text" v-if="!inFavorite" :prepend-icon="mdiHeartOutline" @click="addToFavorites(headerData.id)">Сохранить</v-btn>
+				<v-btn color="#6A6D81" variant="text" v-else :prepend-icon="mdiHeart" @click="removeFromFavorites(headerData.id)">Сохранено</v-btn>
 				<v-menu>
 					<template v-slot:activator="{ props }">
 						<v-btn color="#6A6D81" v-bind="props" variant="text" :prepend-icon="mdiShareVariant">Поделиться</v-btn>

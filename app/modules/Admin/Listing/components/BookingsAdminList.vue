@@ -18,7 +18,7 @@
 	import type {ListingBookingItemAdminResponse} from "~/modules/Admin/Listing/types/response.types";
 	import BookingCalendarModal from "~/modules/Admin/Listing/components/BookingCalendarModal.vue";
 	
-	const {listing} = useListing();
+	const {mainListingData, listing, aleanListing} = useListing();
 	
 	defineProps<{
 		bookings: ListingBookingItemAdminResponse[]
@@ -26,13 +26,13 @@
 	
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	import CreateCloseDatesModel from "~/modules/Admin/Booking/components/CreateCloseDatesModel.vue";
-import type { CloseDatesResponse } from "~/types/booking.types";
+	import type { CloseDatesResponse } from "~~/types/booking.types";
 	
 	const authUser = useAuthUser();
 	
 	const access = computed(() => {
 		const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
-		const isListingOwner = authUser.value && (listing.value.owner && authUser.value.id === listing.value.owner.id);
+		const isListingOwner = authUser.value && (mainListingData.value.owner && authUser.value.id === mainListingData.value.owner.id);
 		
 		return {
 			fullAccess,
@@ -123,21 +123,29 @@ import type { CloseDatesResponse } from "~/types/booking.types";
 	
 	
 	const {data: closedDates} = await useAsyncData<CloseDatesResponse[]>('closed-dates', async () => {
-		if (!listing.value || !listing.value.id) {
+		if (!mainListingData.value || !mainListingData.value.id) {
 			console.error('Ошибка: listing.value.id не определен');
 			return [];
 		}
 		try {
 			// Убедимся, что id передается как строка
-			const listingId = String(listing.value.id);
+			const listingId = String(mainListingData.value.id);
 			return await $fetch(`/api/bookings/closed-dates/${listingId}`);
 		} catch (error) {
 			console.error('Ошибка при получении закрытых дат:', error);
 			// Добавляем более подробную информацию об ошибке
-			console.error('ID объекта:', listing.value.id, 'Тип:', typeof listing.value.id);
+			console.error('ID объекта:', mainListingData.value.id, 'Тип:', typeof mainListingData.value.id);
 			return [];
 		}
 	});
+	
+	const getRoomName = (roomId: number, sourceType: 'MANUAL' | 'ALEAN') => {
+		if (sourceType === 'MANUAL') {
+			return listing.value?.rooms?.find(room => room.id === roomId)?.name;
+		} else {
+			return aleanListing.value?.RoomCategoryList?.find(room => room.id === roomId)?.RoomCategoryName;
+		}
+	}
 	
 	
 	
@@ -198,8 +206,8 @@ import type { CloseDatesResponse } from "~/types/booking.types";
 						<div class="details__item">
 							<strong>Дата создания:</strong> {{ beautifyDate( booking.createdAt ) }}
 						</div>
-						<div class="details__item" v-if="booking.room">
-							<strong>Выбранный номер:</strong> {{ booking.room ? booking.room.name : 'Не указано' }}
+						<div class="details__item" v-if="booking.roomId || booking.aleanRoomId">
+							<strong>Выбранный номер:</strong> {{ getRoomName(booking.roomId ? booking.roomId : booking.aleanRoomId, booking.sourceType) }}
 						</div>
 						<div class="details__item">
 							<strong>Телефон:</strong> {{ booking.userPhone }}
@@ -220,7 +228,7 @@ import type { CloseDatesResponse } from "~/types/booking.types";
 							</div>
 						</div>
 						<div class="details__item">
-							<strong>Количество ночей:</strong> {{ booking.daysCount }}
+							<strong>Количество ночей:</strong> {{ booking.nightsCount }}
 						</div>
 						<div class="details__item details__item_bonus" v-if="booking.bonusApplied">
 							<strong>Общая цена:</strong> <span>{{booking.totalPriceWithBonus}} руб.</span><strike>{{ booking.totalPrice }} руб.</strike>
@@ -250,9 +258,9 @@ import type { CloseDatesResponse } from "~/types/booking.types";
 							<div class="details__item">
 								<strong>Телефон:</strong> {{ booking.user.phone }}
 							</div>
-							<div class="details__item">
-								<strong>Бонусные баллы:</strong> {{ booking.user.bonusPoints }}
-							</div>
+<!--							<div class="details__item">-->
+<!--								<strong>Бонусные баллы:</strong> {{ booking.user.bonusPoints }}-->
+<!--							</div>-->
 							<BtnPrimary v-if="access.fullAccess" :href="`/admin/user/${booking.user.id}`" class="mt-4 mb-4">Профиль пользователя</BtnPrimary>
 						</div>
 						<v-divider></v-divider>

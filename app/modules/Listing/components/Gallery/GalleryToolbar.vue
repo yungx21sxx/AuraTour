@@ -4,10 +4,16 @@ import useListing from "~/modules/Listing/composables/useListing";
 import useFavorites from "~/components/pages/Favorites/useFavorites";
 const {isMobile} = useDevice()
 const emits = defineEmits(['onClose'])
-const {listing} = useListing();
+const {listing, aleanListing, listingSourceType} = useListing();
+
+const listingId = computed(() => {
+	const isManual = listingSourceType.value === 'MANUAL';
+	return isManual ? listing.value.id : aleanListing.value.id
+})
+
 const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const inFavorite = computed(() => {
-	return favoriteListingIDs.value.includes(listing.value.id)
+	return favoriteListingIDs.value.includes(listingId.value)
 })
 
 async function copyToClipboard() {
@@ -26,8 +32,8 @@ async function copyToClipboard() {
 			<v-btn :prepend-icon="mdiChevronLeft" @click="emits('onClose')">Назад</v-btn>
 		</template>
 		<template #append>
-			<v-btn v-if="isMobile && !inFavorite" :icon="mdiHeartOutline" @click="addToFavorites(listing.id)"/>
-			<v-btn v-if="isMobile && inFavorite" :icon="mdiHeart" @click="removeFromFavorites(listing.id)"/>
+			<v-btn v-if="isMobile && !inFavorite" :icon="mdiHeartOutline" @click="addToFavorites(listingId)"/>
+			<v-btn v-if="isMobile && inFavorite" :icon="mdiHeart" @click="removeFromFavorites(listingId)"/>
 			<v-btn variant="text" v-if="!isMobile && !inFavorite" :prepend-icon="mdiHeartOutline">Сохранить</v-btn>
 			<v-btn variant="text" v-if="!isMobile && inFavorite" :prepend-icon="mdiHeart">Сохранено</v-btn>
 			<v-menu>

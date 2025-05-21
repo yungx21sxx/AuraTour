@@ -7,7 +7,7 @@ export interface RoomCreateFormData {
     area: number | null
 
     //Количество комнат
-    badCount: number | null
+    roomCount: number | null
 
     minPrice: number | null
     pricePeriods: PricePeriodCreateDTO[];
@@ -36,7 +36,7 @@ export interface ListingCreateFormData {
 
     address: string | null;
     places: number | null;
-    badCount: number | null;
+    roomCount: number | null;
     minDaysOrder: number | null;
 
     //только если

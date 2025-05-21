@@ -1,4 +1,5 @@
 import { prisma } from '#server/service/prisma.service'
+import {Prisma} from "@prisma/client";
 
 export default defineEventHandler(async (event) => {
     try {
@@ -56,11 +57,21 @@ export default defineEventHandler(async (event) => {
                 listing: {
                     include: {
                         city: true,
-                        photos: {
+                        manualListingData: {
                             select: {
-                                urlMin: true
+                                photos: {
+                                    select: {
+                                        urlMin: true
+                                    }
+                                }
+                            }
+                        },
+                        aleanListingData: {
+                            select: {
+                                HotelImageList: true
                             }
                         }
+
                     },
                 },
                 user: {
@@ -93,8 +104,9 @@ export default defineEventHandler(async (event) => {
             return {
                 ...bookingData,
                 listing: {
+                    CID: listing.CID,
                     id: listing.id,
-                    photo: listing.photos[0]?.urlMin,
+                    photo: listing?.manualListingData ? listing?.manualListingData?.photos[0]?.urlMin : listing?.aleanListingData?.HotelImageList[0]?.Url,
                     city: listing.city.name,
                     address: listing.address,
                     title: listing.title,

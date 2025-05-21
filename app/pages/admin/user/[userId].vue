@@ -165,14 +165,16 @@ watch(userEditFromData, () => {
 			</v-card>
 		</div>
 		
-		<div v-if="listings && listings.length > 0 && authUser && authUser.role === 'ADMIN'">
+		<div v-if="listings && listings.count > 0 && authUser && authUser.role === 'ADMIN'">
 			<h2 class="title mt-6 mb-4">Объекты</h2>
-			<ListingItemCatalog
-				v-for="listing of listings"
-				:listing="listing"
-				:key="listing.id"
-				target="lk"
-			/>
+			<div class="grid grid cols-1 md:grid-cols-2 gap-4">
+				<ListingItemCatalog
+					v-for="listing of listings.listings"
+					:listing="listing"
+					:key="listing.id"
+					target="lk"
+				/>
+			</div>
 		</div>
 		<div v-if="bookings && bookings.length > 0">
 			<h2 class="title mt-6 mb-4">Бронирования</h2>

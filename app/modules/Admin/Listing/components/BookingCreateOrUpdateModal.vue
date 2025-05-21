@@ -61,9 +61,9 @@
 					
 					<!-- Даты заезда и выезда -->
 					<v-select
-						v-if="listing.isHotelType"
+						v-if="mainListingData.isHotelType"
 						v-model="chosenRoomId"
-						:items="listing.rooms"
+						:items="listingSourceType === 'MANUAL' ? listing.rooms : aleanListing.RoomCategoryList.map(i => ({name: i.RoomCategoryName, id: i.id}))"
 						item-title="name"
 						item-value="id"
 						label="Выберите номер"
@@ -98,7 +98,7 @@
 							<span class="price" v-else>{{calculatedPrices.prepay.toLocaleString()}} руб.</span>
 						</div>
 						<div class="price-block">
-							<span class="days">За {{formatDays(calculatedPrices.daysCount)}}</span>
+							<span class="days">За {{formatDays(calculatedPrices.nightsCount)}}</span>
 							<div class="price" v-if="calculatedPrices && chosenUser && chosenUser.bonusPoints > 0 && bonusApplied">
 								<span>{{calculatedPrices.totalPriceWithBonus.toLocaleString()}} руб.</span>
 								<strike>{{calculatedPrices.totalPrice.toLocaleString()}} руб.</strike>
@@ -181,9 +181,9 @@ import type {BookingCreateDTO} from "~/modules/Listing/types/dto.types";
 import {ListingBookingApi} from "~/modules/Admin/Listing/api/listingBookingApi";
 import type {H3Error} from "h3";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+import {PriceUtils} from "#shared/utils/price.utils";
 
-
-const {listing, initListingData} = useListing();
+const {mainListingData, listingSourceType, listing, aleanListing, getAleanAvailability} = useListing();
 const {isMobile} = useDevice()
 const authUser = useAuthUser();
 const isLandlordCreated = computed(() => authUser.value && ['LANDLORD', 'TOURIST'].includes(authUser.value.role))
@@ -199,7 +199,6 @@ function openUserSearchDialog() {
 const props = defineProps<{
 	bookingToUpdate: any | null;
 }>();
-
 
 const isOpen = defineModel<boolean>('isOpen');
 const emit = defineEmits<{
@@ -218,55 +217,103 @@ const chosenUser = ref<ListingBookingUserResponse | null>(null);
 const bonusApplied = ref(false);
 
 const chosenRoom = computed(() => {
-	return chosenRoomId.value
-		? listing.value.rooms.find((room) => room.id === chosenRoomId.value)
-		: null;
+	if (!chosenRoomId.value) return null;
+	
+	if (listingSourceType.value === 'MANUAL') {
+		return listing.value.rooms.find((room) => room.id === chosenRoomId.value);
+	} else {
+		return aleanListing.value.RoomCategoryList?.find((room) => room.id === chosenRoomId.value) || null;
+	}
 });
 
 const bookingToUpdate = ref(props.bookingToUpdate);
 
 const calculatedPrices = computed(() => {
+	const priceUtils = new PriceUtils();
 	if (!dateRange.value.start || !dateRange.value.end) {
 		return null;
 	}
-	const pricePeriods = chosenRoom.value
-		? chosenRoom.value.pricePeriods
-		: listing.value.pricePeriods;
 	
-	const minPrice = chosenRoom.value
-		? chosenRoom.value.minPrice
-		: listing.value.minPrice;
+	// Получаем данные в зависимости от типа источника
+	let pricePeriods, minPrice;
+	
+	if (listingSourceType.value === 'MANUAL') {
+		pricePeriods = chosenRoom.value
+			? chosenRoom.value.pricePeriods
+			: listing.value.pricePeriods;
+		
+		minPrice = chosenRoom.value
+			? chosenRoom.value.minPrice
+			: listing.value.minPrice;
+	}
+	
 	// Проверяем, редактируем ли бронь
 	const isEditing = props.bookingToUpdate?.bonusApplied;
 	
 	if (isEditing) {
-		const { daysCount} = calculatePrices(
-			pricePeriods,
-			minPrice,
-			dateRange.value.start,
-			dateRange.value.end
-		);
+		// Используем соответствующий метод расчета в зависимости от типа источника
+		let nightsCount;
+		if (listingSourceType.value === 'MANUAL') {
+			const result = priceUtils.calculateManualPrices(
+				pricePeriods,
+				minPrice,
+				dateRange.value.start,
+				dateRange.value.end
+			);
+			nightsCount = result?.nightsCount || 0;
+		}
+		
 		return {
 			totalPrice: props.bookingToUpdate.totalPrice,
 			prepay: props.bookingToUpdate.prepay,
 			bonusApplied: props.bookingToUpdate.bonusApplied,
 			bonusAppliedCount: props.bookingToUpdate.bonusAppliedCount,
 			totalPriceWithBonus: props.bookingToUpdate.totalPriceWithBonus,
-			daysCount,
+			nightsCount,
 			prepayWithBonus: props.bookingToUpdate.prepayWithBonus
 		};
 	}
+	
 	// Если создаём новую бронь, рассчитываем данные
 	const withBonus = bonusApplied.value && chosenUser.value && chosenUser.value?.bonusPoints > 0;
 	
+	// Используем соответствующий метод расчета в зависимости от типа источника
+	let totalPrice, nightsCount, dailyPrice;
 	
-	
-	const { totalPrice, daysCount, dailyPrice } = calculatePrices(
-		pricePeriods,
-		minPrice,
-		dateRange.value.start,
-		dateRange.value.end
-	);
+	if (listingSourceType.value === 'MANUAL') {
+		const result = priceUtils.calculateManualPrices(
+			pricePeriods,
+			minPrice,
+			dateRange.value.start,
+			dateRange.value.end
+		);
+		
+		if (result) {
+			totalPrice = result.totalPrice;
+			nightsCount = result.nightsCount;
+			dailyPrice = result.dailyPrice;
+		} else {
+			return null;
+		}
+	} else {
+		const result = priceUtils.calculateAleanPrices(
+			pricePeriods,
+			minPrice,
+			dateRange.value.start,
+			dateRange.value.end
+		);
+		
+
+		const roomCategoryId = chosenRoom.value?.id || null;
+		
+		if (result) {
+			totalPrice = result.totalPrice;
+			nightsCount = result.nightsCount;
+			dailyPrice = result.dailyPrice;
+		} else {
+			return null;
+		}
+	}
 	
 	const prepay = parseInt((totalPrice * PREPAY_PERCENT).toFixed(0));
 	
@@ -283,7 +330,7 @@ const calculatedPrices = computed(() => {
 		bonusAppliedCount,
 		totalPriceWithBonus,
 		prepayWithBonus,
-		daysCount,
+		nightsCount,
 		dailyPrice
 	};
 });
@@ -378,7 +425,15 @@ function initializeForm() {
 		bonusApplied.value = props.bookingToUpdate.bonusApplied;
 		dateRange.value.start = new Date(bookingToUpdate.value.checkIn) || null;
 		dateRange.value.end = new Date(bookingToUpdate.value.checkOut) || null;
-		chosenRoomId.value = bookingToUpdate.value.room ? bookingToUpdate.value.room.id : null;
+		
+		// Устанавливаем ID номера в зависимости от типа источника данных
+		if (listingSourceType.value === 'MANUAL') {
+			chosenRoomId.value = bookingToUpdate.value.room ? bookingToUpdate.value.room.id : null;
+		} else {
+			// Для Alean используем RoomCategory
+			chosenRoomId.value = bookingToUpdate.value.roomCategory ? bookingToUpdate.value.roomCategory.id : null;
+		}
+		
 		chosenUserId.value = bookingToUpdate.value.user ? bookingToUpdate.value.user.id : null
 		chosenUser.value = bookingToUpdate.value.user;
 	} else {
@@ -400,6 +455,7 @@ function initializeForm() {
 		dateRange.value.end = null;
 		chosenRoomId.value = null;
 		chosenUserId.value = null;
+		chosenUser.value = null;
 	}
 }
 
@@ -440,17 +496,25 @@ async function onSubmit() {
 			checkIn: formatDateToYMD(dateRange.value.start),
 			checkOut: formatDateToYMD(dateRange.value.end),
 			userId: chosenUserId.value || null,
-			roomId: chosenRoomId.value || null,
 			bonusApplied: bonusApplied.value,
 			bonusAppliedCount: (bonusApplied && chosenUser.value) ? chosenUser.value.bonusPoints : 0,
-			daysCount: calculatedPrices.value?.daysCount,
-			listingId: listing.value.id,
+			nightsCount: calculatedPrices.value?.nightsCount,
 			prepay: calculatedPrices.value?.prepay,
 			prepayWithBonus: calculatedPrices.value?.prepayWithBonus,
 			totalPrice: calculatedPrices.value?.totalPrice,
 			totalPriceWithBonus: calculatedPrices.value?.totalPriceWithBonus,
 			status: formData.value.status,
 		}
+		
+		// Устанавливаем ID объекта и номера в зависимости от типа источника данных
+		if (listingSourceType.value === 'MANUAL') {
+			dto.listingId = listing.value.id;
+			dto.roomId = chosenRoomId.value || null;
+		} else {
+			dto.listingId = aleanListing.value.id;
+			dto.roomId = chosenRoomId.value || null;
+		}
+		
 		if (userEmail.value && userEmail.value.trim() !== '') {
 			dto.userEmail = userEmail.value;
 		}

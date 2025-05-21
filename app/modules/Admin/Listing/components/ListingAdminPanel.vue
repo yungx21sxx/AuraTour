@@ -9,18 +9,20 @@
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	
 	const authUser = useAuthUser();
+	const { mainListingData, listingSourceType} = useListing();
+	
 	
 	const access = computed(() => {
 		const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
 		let isListingOwner: boolean = false;
 		let isListingManager: boolean = false;
 		
-		if (listing.value.owner) {
-			isListingOwner = authUser.value && authUser.value.id === listing.value.owner.id;
+		if (mainListingData.value.owner) {
+			isListingOwner = authUser.value && authUser.value.id === mainListingData.value.owner.id;
 		}
 		
-		if (listing.value.manager) {
-			isListingManager = authUser.value && authUser.value.id === listing.value.manager.id;
+		if (mainListingData.value.manager) {
+			isListingManager = authUser.value && authUser.value.id === mainListingData.value.manager.id;
 		}
 		
 		return {
@@ -30,7 +32,7 @@
 		}
 	})
 	
-	const {listing} = useListing()
+
 	const tabsList = [
 		{
 			value: 1,
@@ -54,14 +56,14 @@
 	
 	
 	const currentTab = ref(1);
-	const {data, refresh, error} = await useAsyncData('listing-bookings', () => ListingBookingApi.fetchBookings(listing.value.id));
+	const {data, refresh, error} = await useAsyncData('listing-bookings', () => ListingBookingApi.fetchBookings(mainListingData.value.id));
 	
-	const {data: listingNote} = await useFetch(`/api/listing-note/${listing.value.id}`)
+	const {data: listingNote} = await useFetch(`/api/listing-note/${mainListingData.value.id}`)
 	
 	const noteText = ref(listingNote.value.note || '');
 	
 	const createNote = async () => {
-		await useFetch(`/api/listing-note/${listing.value.id}`, {
+		await useFetch(`/api/listing-note/${mainListingData.value.id}`, {
 			method: 'POST',
 			body: {
 				note: noteText.value
@@ -70,7 +72,7 @@
 	}
 	
 	async function deleteListing() {
-		await $fetch(`/api/listing/admin/${listing.value.id}`, {
+		await $fetch(`/api/listing/admin/${mainListingData.value.id}`, {
 			method: 'DELETE'
 		})
 		alert('Объект удален');
@@ -91,7 +93,7 @@
 			return;
 		}
 		try {
-			await $fetch(`/api/listing/set-manager/${listing.value.id}`, {
+			await $fetch(`/api/listing/set-manager/${mainListingData.value.id}`, {
 				method: 'POST',
 				body: {
 					managerId: selectedManagerId.value
@@ -107,7 +109,7 @@
 	
 	const validateListingChanges = async () => {
 		try {
-			await $fetch(`/api/listing/confirm-changes/${listing.value.id}`);
+			await $fetch(`/api/listing/confirm-changes/${mainListingData.value.id}`);
 			alert('Изменения подтверждены. Объект будет давален в каталог');
 			errorMassage.value = null;
 			window.location.reload();
@@ -117,7 +119,7 @@
 	}
 	
 	const validateListing = async () => {
-		if (!listing.value.manager) {
+		if (!mainListingData.value.manager) {
 			await setManager()
 		} else {
 			await validateListingChanges();
@@ -127,12 +129,24 @@
 </script>
 
 <template>
-	<div class="listing-block">
+	<div class="mb-8">
 		
-		<div class="mb-6" v-if="authUser?.role === 'ADMIN' && !listing.validated">
+		<div class="mb-6" v-if="authUser?.role === 'ADMIN' && listingSourceType === 'ALEAN'">
+			<h3 class="mb-4">Назначить менеджера</h3>
+			<v-select
+				:items="managers"
+				v-model="mainListingData.manager.id"
+				max-width="400px"
+				item-value="id"
+				item-title="fullName"
+				label="Выберите менеджера"
+			/>
+			<BtnPrimary @click="validateListing">Назначить</BtnPrimary>
+		</div>
+		<div class="mb-6" v-if="authUser?.role === 'ADMIN' && !mainListingData.validated  && listingSourceType === 'MANUAL'">
 			<h3 class="mb-4">Модерация объекта</h3>
 			<v-select
-				v-if="!listing.manager"
+				v-if="!mainListingData.manager"
 				:items="managers"
 				v-model="selectedManagerId"
 				max-width="400px"
@@ -143,14 +157,14 @@
 			<v-alert v-else type="info" class="mb-4" text="Был запрос на редактирование объекта, опубликовать его?"></v-alert>
 			<BtnPrimary @click="validateListing">Опубликовать объект</BtnPrimary>
 		</div>
-		<v-alert v-else-if="!listing.validated" type="warning" class="mb-4">Объект был снят с публикации, ожидайте подтверждения</v-alert><v-alert v-else type="success" class="mb-4">Объект опубликован</v-alert>
+		<v-alert v-else-if="!mainListingData.validated" type="warning" class="mb-4">Объект был снят с публикации, ожидайте подтверждения</v-alert><v-alert v-else type="success" class="mb-4">Объект опубликован</v-alert>
 		<div class="mb-6 menu" v-if="access.fullAccess">
-			<v-btn color="green" :href="`/admin/edit-listing/${listing.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>
+			<v-btn color="green" v-if="listingSourceType === 'MANUAL'" :href="`/admin/edit-listing/${mainListingData.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>
 			<v-btn color="blue" href="/admin/create-listing" :prepend-icon="mdiPlus" v-if="access.fullAccess">Создать объект</v-btn>
 			<v-btn color="red" @click="listingDeleteSnackBar = true"  :prepend-icon="mdiDeleteForeverOutline" v-if="authUser && authUser.role !== 'MANAGER'">Удалить объект</v-btn>
 		</div>
 		<div class="mb-6 menu" v-else>
-			<v-btn color="green" :href="`/lk/edit-listing/${listing.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>
+			<v-btn color="green" v-if="mainListingData.sourceType === 'MANUAL'" :href="`/lk/edit-listing/${mainListingData.id}`" :prepend-icon="mdiPencil">Редактировать объект</v-btn>
 			<v-btn color="red" @click="listingDeleteSnackBar = true"  :prepend-icon="mdiDeleteForeverOutline">Удалить объект</v-btn>
 		</div>
 		<v-tabs

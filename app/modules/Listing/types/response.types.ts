@@ -34,7 +34,7 @@ export interface IHotelRoom {
     photos: IPhoto[],
     places: number
     area: number
-    badCount: number
+    roomCount: number
 }
 
 export interface BookingResponse {
@@ -73,7 +73,7 @@ export interface IListingPreviewResponse {
     reviewCount: number,
     averageRating: number,
     minPrice: number,
-    badCount: number,
+    roomCount: number,
     amenities: string[],
     isHotelType: boolean
 }
@@ -127,7 +127,7 @@ export interface IRoomResponse {
     places: number,
     extraPlaces: number
     area: number,
-    badCount: number,
+    roomCount: number,
     minPrice: number
     pricePeriods: IListingPricePeriod[],
     amenities: string[]
@@ -136,7 +136,7 @@ export interface IRoomResponse {
     calculatedPrices: {
         totalPrice: number,
         dailyPrice: number,
-        daysCount: number
+        nightsCount: number
     } | null;
 }
 
@@ -171,7 +171,7 @@ export interface IListingResponse {
     }
     seaDistance: number,
 
-    badCount: string,
+    roomCount: string,
     flatProperties: {
         floor: number,
         maxFloor: number,
@@ -194,7 +194,7 @@ export interface IListingResponse {
     calculatedPrices: {
         totalPrice: number,
         dailyPrice: number,
-        daysCount: number
+        nightsCount: number
     } | null;
 
     rooms: IRoomResponse[] | [];

@@ -59,7 +59,7 @@ function findPriceForDate(date: Date, pricePeriods: IListingPricePeriod[]): numb
 }
 
 
-export function calculatePrices(pricePeriods: IListingPricePeriod[], minPrice: number, checkIn: Date | null, checkOut: Date | null): {dailyPrice: number, totalPrice: number, daysCount: number} | null {
+export function calculatePrices(pricePeriods: IListingPricePeriod[], minPrice: number, checkIn: Date | null, checkOut: Date | null): CatalogCalculatedPrices | null {
 
     if (!checkOut || !checkIn) {
         return null;
@@ -86,7 +86,7 @@ export function calculatePrices(pricePeriods: IListingPricePeriod[], minPrice: n
 
     return {
         totalPrice,
-        daysCount: calculateNights(checkIn, checkOut),
+        nightsCount: calculateNights(checkIn, checkOut),
         dailyPrice: Math.trunc(totalPrice / calculateNights(checkIn, checkOut))
     };
 }

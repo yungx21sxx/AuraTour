@@ -44,7 +44,7 @@ export interface IListingPreviewResponse {
 	reviewCount: number,
 	averageRating: number,
 	minPrice: number,
-	badCount: number,
+	roomCount: number,
 	amenities: string[],
 	isHotelType: boolean
 }
@@ -75,11 +75,11 @@ export interface IListingResponse {
 	title: string,
 	type: string,
 	seaDistance: number,
-	badCount: number,
+	roomCount: number,
 	floor: number,
 	maxFloor: number,
 	elevator: boolean,
-	daysCount: number,
+	nightsCount: number,
 	rooms: IGuestHouseRoom[],
 	minDaysOrder: number,
 	coords: [number, number],
@@ -112,7 +112,7 @@ export interface IGuestHouseRoom {
 	photos: IPhoto[],
 	places: number
 	area: number
-	badCount: number
+	roomCount: number
 }
 
 

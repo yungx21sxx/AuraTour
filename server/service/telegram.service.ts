@@ -1,6 +1,7 @@
 import { Bot, Context } from "grammy"
 import {BookingCreateDTO} from "~~/types/dto.types";
 import {parsePhoneNumber} from "libphonenumber-js";
+import {Listing} from "@prisma/client";
 
 
 export class TelegramService {
@@ -36,19 +37,21 @@ export class TelegramService {
             .replace(/>/g, "&gt;")
     }
 
-    public async formatBookingMessage(booking: BookingCreateDTO, managerName: string): Promise<string> {
+    public async formatBookingMessage(booking: BookingCreateDTO, managerName: string, listing: Listing): Promise<string> {
         const parsedPhone = this.parsePhone(booking.userPhone)
 
-        const listingUrl = `https://aura-tour-abkhazia.ru/listing/${booking.listingId}` // подставь свою ссылку
+        const listingLink = booking.sourceType === 'MANUAL' ? `https://aura-tour-abkhazia.ru/listing/${booking.listingId}` : `https://aura-tour-abkhazia.ru/hotel/${listing.CID}`
 
         const messageParts = [
             `<b>Новое бронирование!</b>`,
-            `${listingUrl}`, // OG-превью
+            `${listingLink}`, // OG-превью
             ``,
-            `<b>Объект:</b> <a href="${listingUrl}">Смотреть на сайте</a>`,
+            `<b>Тип объекта:</b> ${booking.sourceType === 'MANUAL' ? 'Наш' : 'Alean'}`,
+            `<b>Объект:</b> <a href="${listingLink}">Смотреть на сайте</a>`,
             `<b>Менеджер:</b> ${managerName}`,
             `<b>Дата заезда:</b> ${this.beautifyDate(booking.checkIn)}`,
             `<b>Дата выезда:</b> ${this.beautifyDate(booking.checkOut)}`,
+            (booking.roomId || booking.aleanRoomId) ? `<b>Номер:</b> ${booking.room ? booking.room.name : booking.aleanRoom.RoomCategoryName}` : '',
             `<b>Взрослые:</b> ${booking.adults}`,
             `<b>Дети:</b> ${booking.childrens}`,
             `<b>Имя:</b> ${booking.userName}`,
@@ -65,7 +68,6 @@ export class TelegramService {
                     booking.status === 'CANCELLED' ? '❌ Отменено' :
                         '🏁 Завершено'}`
         ]
-
         return messageParts.filter(Boolean).join('\n')
     }
 
@@ -108,12 +110,12 @@ export class TelegramService {
         }
     }
 
-    public async notifyBookingToManager(managerTelegramId: number | null, managerName: string, adminsIDs: number[], booking: BookingCreateDTO) {
-        const message = await this.formatBookingMessage(booking, managerName)
+    public async notifyBookingToManager(managerTelegramId: number | null, managerName: string, adminsIDs: number[], booking: BookingCreateDTO, listing: Listing) {
+        const message = await this.formatBookingMessage(booking, managerName, listing)
 
         const recipients = new Set<number>()
 
-        if (managerTelegramId !== null && this.authorizedUsers.has(managerTelegramId)) {
+        if (managerTelegramId !== null) {
             recipients.add(managerTelegramId)
         }
 
@@ -121,6 +123,7 @@ export class TelegramService {
             recipients.add(adminId)
         }
 
+        const listingLink = booking.sourceType === 'MANUAL' ? `https://aura-tour-abkhazia.ru/listing/${booking.listingId}` : `https://aura-tour-abkhazia.ru/hotel/${listing.CID}`
         for (const recipientId of recipients) {
             try {
                 await this.bot.api.sendMessage(recipientId, message, {
@@ -128,7 +131,7 @@ export class TelegramService {
                     reply_markup: {
                         inline_keyboard: [
                             [
-                                { text: "🔍 Смотреть объект", url: `https://aura-tour-abkhazia.ru/listing/${booking.listingId}` }
+                                { text: "🔍 Смотреть объект", url: listingLink }
                             ],
                             booking.userId ? [
                                 { text: "👤 Профиль пользователя", url: `https://aura-tour-abkhazia.ru/admin/user/${booking.userId}` }

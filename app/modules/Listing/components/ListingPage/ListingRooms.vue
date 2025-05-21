@@ -6,7 +6,7 @@
 </script>
 
 <template>
-	<div class="rooms listing-block" v-if="listing.rooms.length > 0">
+	<div class="rooms mt-4" v-if="listing.rooms.length > 0">
 		<h2 class="rooms__title">Номера и цены</h2>
 		<div
 			class="rooms__wrapper"

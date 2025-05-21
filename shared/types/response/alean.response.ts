@@ -1,5 +1,6 @@
+import type {MainListingData} from "#shared/types/response/listing.response";
 
-export interface AleanHotelDescription {
+export interface AleanHotelDescription extends MainListingData{
     id: number;
     /** Идентификатор в бд Алеана */
     CID: string;
@@ -82,7 +83,7 @@ export interface AleanHotelDescription {
     WorkPeriodDescription: string;
     WorkPeriodDescriptionUrl: string
     /** Номерной фонд объекта размещения */
-    RoomCategoryList?: RoomCategory[];
+    RoomCategoryList: RoomCategory[];
     /** Питание */
     MealList?: Meal[];
     /** Объекты инфраструктуры */
@@ -119,7 +120,7 @@ type ImageListType = Array<{
     /** URL изображения */
     Url: UrlType;
     /** Порядковый номер */
-    Index: string;
+    Index: number;
     /** Описание картинки */
     Description?: string;
 }>;
@@ -139,10 +140,7 @@ interface ContentType {
 /**
  * Иерархическая структура контента
  */
-interface ContentTreeType extends ContentType {
-    /** Вложенный список контента */
-    ContentList?: ContentTreeType[];
-}
+
 
 /**
  * Расстояние до объекта
@@ -156,8 +154,24 @@ export interface Distance {
 
 /**
  * Описание категории номера
+ * 
+ * 
+ * 
  */
+
+export interface ContentTreeType extends ContentType {
+    /** Вложенный список контента */
+    ContentList?: ContentTreeType[];
+}
 export interface RoomCategory {
+    id: number;
+    calculatedPrices?: {
+        amount: number,
+        totalPrice: number,
+        nightsCount: number,
+        dailyPrice: number
+    } | null;
+    minPrice: number | null;
     /** Название категории номера */
     RoomCategoryShortName: ShortNameType;
     /** Название категории номера */
@@ -196,7 +210,7 @@ export interface RoomCategory {
     /** Изображения номеров */
     RoomImageList?: ImageListType;
 
-    pricePeriod: AleanPricePeriod[];
+    pricePeriods: AleanPricePeriod[];
 }
 
 export interface AleanPricePeriod {
@@ -204,7 +218,7 @@ export interface AleanPricePeriod {
     startDate: Date;
     endDate: Date;
     price: number;
-    roomCatagoryCID: string;
+    roomCategoryCID: string;
 }
 
 

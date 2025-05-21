@@ -2,6 +2,7 @@
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import ListingItemCatalog from "~/modules/Listing/components/shared/ListingItemCatalog.vue";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
+import type {IListingCatalogResponse} from "#shared/types/response/listing.response";
 
 definePageMeta({
 	layout: 'lk',
@@ -9,7 +10,7 @@ definePageMeta({
 })
 const authUser = useAuthUser();
 
-const {data: listings, refresh} = await useAsyncData('user-listings', () => $fetch(`/api/users/${authUser.value?.id}/listings`));
+const {data: listingsList, refresh} = await useAsyncData('user-listings', () => $fetch<IListingCatalogResponse>(`/api/users/${authUser.value?.id}/listings`));
 
 </script>
 
@@ -17,13 +18,16 @@ const {data: listings, refresh} = await useAsyncData('user-listings', () => $fet
 	<h2 class="title mb-4">
 		Мои объекты
 	</h2>
-	<v-alert v-if="listings.length === 0" class="mb-4" type="info" title="У вас пока нет объектов"></v-alert>
+	<v-alert v-if="listingsList && !listingsList.count === 0" class="mb-4" type="info" title="У вас пока нет объектов"></v-alert>
 	<BtnPrimary class="mb-4" href="/lk/create-listing">Загрузить объект</BtnPrimary>
-	<ListingItemCatalog
-		target="lk"
-		v-for="listing of listings"
-		:listing="listing"
-	/>
+	<div class="grid md:grid-cols-2 grid-cols-1 gap-4">
+		<ListingItemCatalog
+			target="lk"
+			v-for="listing of listingsList.listings"
+			:listing="listing"
+		/>
+	</div>
+
 </template>
 
 <style scoped lang="scss">

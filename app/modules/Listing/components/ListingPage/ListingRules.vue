@@ -52,6 +52,9 @@
 		}
 		gap: 16px;
 	}
+	&__text {
+		@apply text-md3-onSurfaceVariant;
+	}
 	
 	&__rule {
 		display: flex;

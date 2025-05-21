@@ -26,7 +26,7 @@ export default () => {
 		minPrice: null,
 		places: null,
 		//это на самом деле количесвто комнат
-		badCount: null,
+		roomCount: null,
 		area: null,
 		//;;;;
 
@@ -56,7 +56,8 @@ export default () => {
 	}));
 	
 	const initialData = useState<InitialDataResponse>('initial-data');
-	const listingToUpdateId = useState()
+	const listingToUpdateId = useState();
+	const manualListingId = useState();
 	
 	async function fetchInitialData() {
 		const [listingProperties, managers] = await Promise.all([
@@ -114,7 +115,7 @@ export default () => {
 		if (!isHotelType) {
 			if (!data.minPrice) errors.push("Поле 'Минимальная цена' не заполнено");
 			if (!data.places) errors.push("Поле 'Количество мест' не заполнено");
-			if (!data.badCount) errors.push("Поле 'Количество комнат' не заполнено");
+			if (!data.roomCount) errors.push("Поле 'Количество комнат' не заполнено");
 			if (!data.area) errors.push("Поле 'Площадь' не заполнено");
 		}
 
@@ -182,13 +183,14 @@ export default () => {
 
 	async function fetchListingUpdateData(listingId: number) {
 		const initialData = await $fetch(`/api/listing/admin/update-data/${listingId}`);
-
+		console.log(initialData)
 		if (!initialData) return;
 		//@ts-ignore
 		const {rooms: roomsData, note, id, owner, ...listingData} = initialData
 		//@ts-ignore
 		listingFormData.value = listingData;
 		listingToUpdateId.value = id;
+		manualListingId.value = initialData.manualListingId
 		ownerData.value = owner;
 		//@ts-ignore
 		listingFormData.value.photos.sort((a, b) => a.position - b.position);
@@ -221,7 +223,8 @@ export default () => {
 				method: 'PUT',
 				body: {
 					listing: listingFormData.value,
-					id: listingToUpdateId.value
+					id: listingToUpdateId.value,
+					manualListingId: manualListingId.value
 				}
 			})
 

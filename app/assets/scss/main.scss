@@ -11,6 +11,7 @@ h1, h2, h3, h4 {
 	@apply text-md3-onSurfaceVariant;
 }
 
+.rounded-lg {border-radius: 16px !important}
 
 h1 {
 	font-size: 2em;
@@ -24,12 +25,12 @@ h2 {
 }
 h3 {
 	font-size: 1.17em;
-	font-weight: 600;
+	font-weight: 500;
 	//margin-bottom: 0.83em;
 }
 h4 {
 	font-size: 1em;
-	font-weight: 600;
+	font-weight: 500;
 	//margin-bottom: 1em;
 }
 h5 {
@@ -41,6 +42,11 @@ h6 {
 	font-size: 0.67em;
 	font-weight: 600;
 	//margin-bottom: 1.67em;
+}
+
+
+.room-content .v-expansion-panel-text__wrapper {
+	padding: 0 !important;
 }
 
 .bg-gray {
@@ -126,7 +132,8 @@ a {
 .listing-block {
 
 
-	background: white;
+	@apply bg-md3-surface border;
+
 	border-radius: 16px;
 
 	@media screen and (max-width: 640px) {

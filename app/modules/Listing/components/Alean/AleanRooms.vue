@@ -1,0 +1,140 @@
+<script setup lang="ts">
+	import useListing from "~/modules/Listing/composables/useListing";
+	import AleanRoomItem from "~/modules/Listing/components/Alean/AleanRoomItem.vue";
+	import useListingBooking from "~/modules/Listing/composables/useListingBooking";
+	
+	const {aleanListing, availabilityLoading, availableRoomsWithPrices, availabilityLoadError} = useListing();
+	const {listingBookingInfo} = useListingBooking();
+	
+	const hasBookingDates = computed(() => {
+		return listingBookingInfo.value.checkIn && listingBookingInfo.value.checkOut
+	})
+	
+	
+</script>
+
+<template>
+	<div class="rooms" v-if="aleanListing.RoomCategoryList && aleanListing.RoomCategoryList.length > 0">
+		<h2 class="rooms__title">Номера и цены</h2>
+		<v-alert v-if="!hasBookingDates" type="info" color="primary" text="Выберите даты"></v-alert>
+		<v-alert  color="primary" v-else-if="availabilityLoading">
+			<template #text>
+				<h3 class="mb-4 text-white">Загрузка цен</h3>
+				<v-progress-linear indeterminate color="white"/>
+			</template>
+		</v-alert>
+		<v-alert v-else-if="availabilityLoadError" color="tertiary" type="error" class="mb-4" text="Нет доступных номеров"></v-alert>
+		<div
+			class="rooms__wrapper"
+		>
+            <v-expansion-panels multiple class="room-panels">
+                <AleanRoomItem
+                    v-for="room of aleanListing.RoomCategoryList"
+                    :room="room"
+                    :key="room.id"
+                />
+            </v-expansion-panels>
+		</div>
+		
+	</div>
+	
+</template>
+
+<style scoped lang="scss">
+
+
+@media screen and (max-width: 640px) {
+	.room {
+		&__main {
+			grid-template-columns: 1fr !important;
+		}
+	}
+}
+
+.rooms {
+    h2 {
+        //padding: 16px;
+    }
+  
+	padding:  0 !important;
+ 
+    
+}
+
+
+.chip {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	border-radius: 999px;
+	color: #626262;
+	background: #F1F3F9;
+	padding: 3px 12px;
+}
+
+.rooms__title {
+	margin-bottom: 8px;
+}
+
+.room {
+	&.no-photos &__main {
+		display: block !important;
+	}
+	
+	&__included {
+		margin-top: 8px;
+		color: #6a6d81 !important;
+		font-size: 14px;
+	}
+	&__main {
+		display: grid;
+		grid-template-columns: 250px 1fr;
+		gap: 16px;
+	}
+	&__title {
+		margin-bottom: 8px;
+	}
+	
+	&__carousel {
+		height: 200px;
+		border-radius: 12px;
+	}
+	&__amenities {
+		display: flex;
+		flex-wrap: wrap;
+		margin-bottom: 16px;
+	}
+	&__amenity {
+		color: #6a6d81;
+		//margin-right: 8px;
+		display: flex;
+		align-items: center;
+		font-size: 14px;
+		&:not(&_last)::after {
+			align-items: center;
+			content: "·";
+			display: flex;
+			height: 14px;
+			font-size: 20px;
+			justify-content: center;
+			left: -14px;
+			width: 14px;
+		}
+	}
+}
+
+.order {
+	display: flex;
+	margin-top: 16px;
+	justify-content: space-between;
+	align-items: center;
+	.price {
+		font-weight: bold;
+		font-size: 20px;
+	}
+}
+
+
+
+</style>

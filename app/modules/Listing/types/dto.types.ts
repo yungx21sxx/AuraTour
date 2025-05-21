@@ -16,7 +16,7 @@ export interface BookingCreateDTO {
     userId: number | null;
     totalPrice: number,
     prepay: number
-    daysCount: number,
+    nightsCount: number,
     bonusApplied?: boolean,
     bonusAppliedCount?: number,
     status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',

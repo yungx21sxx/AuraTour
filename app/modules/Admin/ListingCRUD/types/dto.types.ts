@@ -9,7 +9,7 @@ export interface RoomCreateDTO {
     name: string
     places: number
     area: number
-    badCount: number
+    roomCount: number
     minPrice: number
     pricePeriods: PricePeriodCreateDTO[]
     amenities: string[]
@@ -37,7 +37,7 @@ export interface ListingCreateDTO {
 
     address: string;
     places: number;
-    badCount: number;
+    roomCount: number;
     minDaysOrder: number;
 
     //только если

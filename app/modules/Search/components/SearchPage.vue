@@ -67,7 +67,6 @@ const query = { ...route.query };
 // Парсим query параметры, связанные с бронированием
 const bookingParameters: IQueryBooking = parseBookingRouteQuery(query);
 
-
 // Загружаем данные для поиска города
 await loadSearchData();
 
@@ -158,6 +157,7 @@ if (!seoPage.value) {
 	grid-template-columns: 1fr 3fr;
 	gap: 16px;
 	margin-top: 32px;
+
 	
 	&__sidebar {
 		padding: 20px;

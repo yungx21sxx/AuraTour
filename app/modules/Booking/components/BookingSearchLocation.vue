@@ -65,7 +65,8 @@
 	}
 	
 	function onHotelSelect(hotel: IHotelSearchItem) {
-		navigateToUrl(`/listing/${hotel.id}`);
+		const url = hotel.sourceType === 'MANUAL' ? `/listing/${hotel.id}` : `/hotel/${hotel.CID}`
+		navigateToUrl(url);
 		closeModal();
 	}
 	
@@ -178,9 +179,6 @@
 											<v-icon :icon="mdiBed" color="#7059FF"></v-icon>
 											<div class="search-res__block">
 												<p class="search-res__city">{{ hotel.name }}</p>
-												<v-chip class="search-res__count" color="#7059FF" variant="tonal">
-													от {{ hotel.minPrice }} ₽
-												</v-chip>
 											</div>
 										</div>
 									</v-card>

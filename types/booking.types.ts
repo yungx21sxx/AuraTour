@@ -5,7 +5,7 @@ export interface ListingBookingMainArgs {
     status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',
     checkIn: Date,
     checkOut: Date,
-    daysCount: number,
+    nightsCount: number,
     createdAt: Date,
     userName: string,
     userSurname: string,

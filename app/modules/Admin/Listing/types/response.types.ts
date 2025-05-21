@@ -4,7 +4,7 @@ export interface ListingBookingItemAdminResponse {
     isLandlordCreated: boolean,
     checkIn: Date,
     checkOut: Date,
-    daysCount: number,
+    nightsCount: number,
     createdAt: Date,
     userName: string,
     userSurname: string,
