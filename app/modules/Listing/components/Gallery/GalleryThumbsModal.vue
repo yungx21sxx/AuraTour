@@ -4,7 +4,21 @@
 	import {mdiChevronLeft, mdiHeartOutline, mdiShareVariant} from "@mdi/js"
 	import GalleryToolbar from "~/modules/Listing/components/Gallery/GalleryToolbar.vue";
 	const {currentPhoto, galleyThumbsModalIsOpen} = useGallery();
-	const {listing} = useListing();
+	const {listing, aleanListing, listingSourceType} = useListing();
+	
+	const photos = computed(() => {
+		if (listingSourceType.value === 'MANUAL') {
+			return listing.value.photos.map(photo => ({
+				url: photo.urlFull,
+				alt: listing.value.title
+			}))
+		} else {
+			return aleanListing.value.HotelImageList?.map(photo => ({
+				url: photo.Url,
+				alt: aleanListing.value.HotelName
+			}));
+		}
+	})
 	
 	function openGalleryModal(index: number) {
 		currentPhoto.value.index = index
@@ -22,13 +36,13 @@
 		
 			<div class="wrapper gallery-thumbs">
 				<v-img
-					v-for="photo of listing.photos"
-					:key="photo.id"
-					:src="photo.urlMin"
+					v-for="(photo, index) of photos"
+					:key="index"
+					:src="photo.url"
 					cover
-					aspect-ratio="1/1"
+					aspect-ratio="1"
 					class="gallery__img"
-					@click="openGalleryModal(photo.id)"
+					@click="openGalleryModal(index)"
 				/>
 			</div>
 		</v-card>

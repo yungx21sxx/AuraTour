@@ -111,6 +111,7 @@ export default defineEventHandler(async (event) => {
         videos: manualListingData?.videos.map((video) => ({
             videoId: video.id,
             title: video.title,
+            duration: video.duration,
             url: video.url,
             formatedDuration: video.formatedDuration
         })) ?? [],

@@ -76,7 +76,7 @@ const managerPhone = await parsePhone(mainListingData.value?.manager?.phone)
 			</div>
 		</div>
 		<div class="booking  bg-md3-tertiaryContainer p-4 rounded-2xl contacts" v-if="mainListingData.manager">
-			<v-avatar v-if="mainListingData.manager.avatar" size="60" color="#452e4a">
+			<v-avatar v-if="mainListingData.manager.avatar" size="60" color="onTertiary">
 				<v-img :src="mainListingData.manager.avatar"/>
 			</v-avatar>
 			<v-avatar v-else color="onTertiary" size="60">{{mainListingData.manager.name[0]}}</v-avatar>

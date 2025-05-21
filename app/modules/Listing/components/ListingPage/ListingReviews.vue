@@ -22,7 +22,7 @@
 	const {openAuthModal} = useAuthModal()
 	
 	const {data: reviews, refresh} = await useAsyncData('reviews', () => ReviewsApi.fetchReviews(listing.value.id));
-	console.log(reviews)
+
 	const reviewsParams = computed(() => reviews.value ? {
 		averageRating:  reviews.value.reduce((acc, review) => acc + review.rating, 0) / reviews.value.length,
 		reviewsCount: reviews.value.length
@@ -120,7 +120,7 @@
 				</div>
 				<span class="count" v-else>Нет отзывов</span>
 			</div>
-			<div class="header mt-4 mb-6">
+			<div class="header mt-4 mb-2">
 				<p v-if="authUser">Отдыхали здесь? Поделитесь впечатлениями!</p>
 				<p v-else>Войдите или зарегестрируйтесь, чтобы оставить отзыв.</p>
 				<BtnPrimary @click="createReview" v-if="authUser">

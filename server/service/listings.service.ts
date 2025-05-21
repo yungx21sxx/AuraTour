@@ -269,9 +269,13 @@ class ListingsService {
 			// Расчет рейтинга
 			const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
 
+
+			const manualPhotos = manualData?.photos
+				.sort((a, b) => a.position - b.position)
+				.map(p => p.urlMin) || [];
 			// Обработка медиа
 			const photos = isManual
-				? manualData?.photos.map(p => p.urlMin) || []
+				? manualPhotos
 				: aleanData?.HotelImageList.map(img => img.Url) || [];
 
 			// Обработка цен
@@ -468,14 +472,14 @@ class ListingsService {
 		));
 
 
-		if (videos?.length) {
-			await prisma.video.createMany({
-				data: videos.map(video => ({
-					...video,
-					listingId: manualData.id
-				}))
-			});
-		}
+		// if (videos?.length) {
+		// 	await prisma.video.createMany({
+		// 		data: videos.map(video => ({
+		// 			...video,
+		// 			listingId: manualData.id
+		// 		}))
+		// 	});
+		// }
 
 
 		// Периоды цен
@@ -764,7 +768,7 @@ class ListingsService {
 			checkIn: new Date(),
 			checkOut: new Date(Date.now() + 86400000), // +1 день
 			citySlug: null,
-			guests: 2
+			peoples: 2
 		};
 
 		// Обрабатываем данные объявлений аналогично методу searchFilteredListings

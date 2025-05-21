@@ -115,7 +115,7 @@ export class TelegramService {
 
         const recipients = new Set<number>()
 
-        if (managerTelegramId !== null && this.authorizedUsers.has(managerTelegramId)) {
+        if (managerTelegramId !== null) {
             recipients.add(managerTelegramId)
         }
 

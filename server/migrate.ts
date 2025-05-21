@@ -113,3 +113,11 @@ async function migrateDates() {
 
 // migrateDates()
 
+
+const managers = await prisma.user.findMany({
+    where: {
+        role: 'MANAGER'
+    }
+})
+
+console.log(managers);
