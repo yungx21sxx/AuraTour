@@ -5,6 +5,8 @@ import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
 
 const isLoading = ref(true)
 
+
+
 useHead({
     title: 'Бронирование отелей и гостиниц в Абхазии | Аура Тур',
     meta: [
@@ -29,21 +31,23 @@ useHead({
     ]
 })
 
-onBeforeMount(() => {
-    // Добавляем скрипт Stells
-    const script = document.createElement('script')
-    script.src = 'https://stells.info/assets/js/partner.fire.js'
-    script.type = 'text/javascript'
-    script.charset = 'utf-8'
-    script.defer = true;
-    script.async = true;
-    
-    document.head.appendChild(script)
-    
-    script.onload = () => {
-        isLoading.value = false
-    }
-})
+await navigateTo('/search/type/hotels', {redirectCode: 301})
+//
+// onBeforeMount(() => {
+//     // Добавляем скрипт Stells
+//     const script = document.createElement('script')
+//     script.src = 'https://stells.info/assets/js/partner.fire.js'
+//     script.type = 'text/javascript'
+//     script.charset = 'utf-8'
+//     script.defer = true;
+//     script.async = true;
+//
+//     document.head.appendChild(script)
+//
+//     script.onload = () => {
+//         isLoading.value = false
+//     }
+// })
 
 </script>
 

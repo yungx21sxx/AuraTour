@@ -100,200 +100,144 @@ model ListingInfrastructure {
 }
 
 model Listing {
-  id           Int      @id @default(autoincrement())
-  validated    Boolean  @default(true)
-  title        String
-  description  String
-  minPrice     Int
-  address      String   @default("Не указан")
-  places       Int      @default(2)
-  badCount     Int      @default(1)
-  minDaysOrder Int      @default(3)
-  seaDistance  Int
-  area         Int?
-  ownerId      Int?
-  managerId    Int?
-  createdAt    DateTime @default(now())
-  note         String?
-  typeId       Int
+  // === Базовые идентификаторы ===
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now()) // Дата создания записи
+  CID        String?  @unique
+  // === Статусы и источники ===
+  validated  Boolean  @default(true) // Прошел ли модерацию
+  sourceType String   @default("MANUAL") // Источник данных: MANUAL/ALEAN
 
-  score                  Float?    @default(0)
-  freshnessOverrideStart DateTime?
+  // === География ===
+  city        City        @relation(fields: [cityId], references: [id]) // Город размещения
+  cityId      Int
+  type        ListingType @relation(fields: [typeId], references: [id]) // Тип объекта (отель, апартаменты и т.д.)
+  typeId      Int
+  seaDistance Int? // Расстояние до моря (м)
+  address     String      @default("Не указан") // Физический адре
 
-  foodDescription String?
+  // === Для катрочек ===
+  title      String // Заголовок
+  minPrice   Int? // Минимальная цена за ночь
+  hotelLevel Int? // Уровень отеля
 
-  bookings    Booking[]
-  closedDates ClosedDates[]
-
-  coords         Coords?
-  flatProperties FlatProperties?
-  city           City                    @relation(fields: [cityId], references: [id])
-  cityId         Int
-  type           ListingType             @relation(fields: [typeId], references: [id])
-  manager        User?                   @relation("ManagerRelation", fields: [managerId], references: [id])
-  owner          User?                   @relation("OwnerRelation", fields: [ownerId], references: [id])
-  amenities      ListingAmenity[]
-  food           ListingFood[]
-  infrastructure ListingInfrastructure[]
-  statistics     ListingStatistic[]
-  photos         Photo[]
-  pricePeriods   PricePeriod[]
-  reviews        Review[]
-  rooms          Room[]
-  videos         Video[]
-}
-
-model ClosedDates {
-  id        Int      @id @default(autoincrement())
-  listingId Int
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  checkIn   DateTime
-  checkOut  DateTime
-  closedBy  String // ADMIN, LANDLORD
-  comment   String?
-  room      Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  roomId    Int?
-}
-
-model Video {
-  id               Int      @id @default(autoincrement())
-  url              String
-  title            String
-  duration         Int
-  formatedDuration String
-  listing          Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  listingId        Int?
-}
-
-model FlatProperties {
-  floor    Int
-  maxFloor Int
-  elevator Boolean
-  flatId   Int     @unique
-  flat     Listing @relation(fields: [flatId], references: [id], onDelete: Cascade)
-}
-
-model ListingStatistic {
-  id        Int      @id @default(autoincrement())
-  listingId Int
-  date      DateTime @default(dbgenerated("CURRENT_DATE"))
-  views     Int      @default(0)
-  likes     Int      @default(0)
-  favorites Int      @default(0)
-  bookings  Int      @default(0)
-  submits   Int      @default(0)
-  revenue   Float    @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
-
-  @@unique([listingId, date], name: "listingId_date")
-}
-
-model Coords {
-  id        Int     @id @default(autoincrement())
+  // === Пространственные данные ===
   longitude Float
-  width     Float
+  latitude  Float
+
+  // === Владельцы и менеджеры ===
+  manager   User? @relation("ManagerRelation", fields: [managerId], references: [id]) // Ответственный менеджер
+  managerId Int?
+  owner     User? @relation("OwnerRelation", fields: [ownerId], references: [id]) // Владелец объекта
+  ownerId   Int?
+
+  // === Бизнес-логика ===
+  score                  Float     @default(0) // Рейтинг объекта
+  freshnessOverrideStart DateTime? // Кастомная дата для расчета "свежести" предложения
+  note                   String? // Внутренние заметки по объекту
+
+  // === Временные данные ===
+  bookings    Booking[] // Бронирования
+  closedDates ClosedDates[] // Даты, когда объект недоступен
+
+  // === Связанные сущности ===
+  amenities      ListingAmenity[] // Удобства
+  food           ListingFood[] // Питание
+  infrastructure ListingInfrastructure[] // Инфраструктура
+  statistics     ListingStatistic[] // Статистика
+
+  // === Данные из разных источников ===
+  manualListingData ManualListingData? // Ручное заполнение
+  aleanListingData  AleanListingData? // Автоматическая синхронизация
+  reviews           Review[] // Отзывы гостей
+}
+
+// Детализация для ручного ввода данных
+model ManualListingData {
+  id        Int     @id @default(autoincrement())
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId Int     @unique // 1:1 связь с Listing
+
+  // === Основная информация ===
+  description String // Детальное описание
+
+  minDaysOrder Int @default(3) // Мин. дней бронирования
+
+  flatProperties FlatProperties? // Характеристики квартиры
+
+  // === только квартиры и коттеджи ===
+  places    Int? @default(2) // Вместимость (гостей)
+  roomCount Int? @default(1) // Количество комнат
+  area      Int? // Общая площадь (м²)
+
+  // === Медиа-контент ===
+  photos Photo[] // Фотогалерея
+  videos Video[] // Видео объекта
+
+  // === Ценообразование ===
+  pricePeriods PricePeriod[] // Динамическое ценообразование
+
+  // === Дополнительные описания ===
+  foodDescription String? // Описание вариантов питания
+  rooms           Room[] // Описание комнат/номеров
+}
+
+// Основная сущность — отель
+model AleanListingData {
+  id                   Int     @id @default(autoincrement())
+  CatalogID            Int     @unique
+  CID                  String  @unique
+  HotelTypeCID         String
+  HotelTypeName        String
+  HotelTypeShortName   String
+  HotelCategoryCID     String?
+  HotelCategoryName    String?
+  HotelName            String
+  HotelShortName       String
+  TownShortName        String
+  TownName             String
+  AreaName             String?
+  RegionName           String?
+  CountryName          String
+  Address              String?
+  Level                String?
+  DescriptionHTML      String?
+  Announcement         String?
+  AdvantagesHTML       String?
+  QuantitySeats        String?
+  CheckInTime          String?
+  CheckOutTime         String?
+  FirstLastService     String?
+  BuiltYear            String?
+  ReconstructionYear   String?
+  PriceIncludesHTML    String?
+  ExtraChargedHTML     String?
+  SpecialRequirements  String?
+  RequiredDocuments    String?
+  AnimalsAllowed       String?
+  ChildrenCampCategory String?
+  Territory            String?
+  WaterSupply          String?
+  HowToReachHTML       String?
+  VideoIFrame          String?
+  MapUrl               String?
+
+  CoordinatesLatitude  Float?
+  CoordinatesLongitude Float?
+  CoordinatesMaxZoom   Int?
+
+  WorkPeriodName           String?
+  WorkPeriodDescription    String?
+  WorkPeriodDescriptionUrl String?
+
+  MealList                 Meal[]
+  InfrastructureObjectList Json
+  RoomCategoryList         RoomCategory[]
+  HotelImageList           HotelImage[]
+  DistanceList             Distance[]
+
   listingId Int     @unique
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-}
-
-model Photo {
-  id        Int      @id @default(autoincrement())
-  urlMin    String
-  urlFull   String
-  rotation  Int      @default(0)
-  listingId Int?
-  roomId    Int?
-  position  Int?     @default(2)
-  user      User?
-  listing   Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  room      Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
-}
-
-model Room {
-  id        Int    @id @default(autoincrement())
-  listingId Int
-  name      String
-
-  places      Int
-  extraPlaces Int? @default(0)
-
-  area Int
-
-  includedDescription String?
-  badCount            Int           @default(1)
-  minPrice            Int
-  Booking             Booking[]
-  photos              Photo[]
-  pricePeriods        PricePeriod[]
-  listing             Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  amenities           RoomAmenity[]
-  closedDates         ClosedDates[]
-}
-
-model RoomAmenity {
-  id     Int    @id @default(autoincrement())
-  name   String
-  roomId Int
-  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
-}
-
-model PricePeriod {
-  id         Int      @id @default(autoincrement())
-  price      Int
-  startDay   Int
-  startMonth Int
-  endDay     Int
-  endMonth   Int
-  listingId  Int?
-  roomId     Int?
-  room       Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
-}
-
-model Booking {
-  id     Int    @id @default(autoincrement())
-  status String
-
-  userName    String
-  userSurname String
-  userPhone   String
-  userEmail   String?
-
-  isUserCreated Boolean @default(false)
-
-  uuid String @unique
-
-  bonusApplied      Boolean?
-  bonusAppliedCount Int?
-
-  isLandlordCreated Boolean @default(false)
-
-  totalPriceWithBonus Int?
-  prepayWithBonus     Int?
-
-  checkIn          DateTime
-  checkOut         DateTime
-  adults           Int
-  childrens        Int
-  comment          String?
-  transfer         Boolean
-  transferComment  String?
-  daysCount        Int
-  totalPrice       Int
-  prepay           Int
-  createdAt        DateTime          @default(now())
-  isAdminCreated   Boolean           @default(false)
-  roomId           Int?
-  listingId        Int
-  BonusTransaction BonusTransaction?
-  listing          Listing           @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  room             Room?             @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  user             User?             @relation("UserBookings", fields: [userId], references: [id], onDelete: Cascade)
-  userId           Int?
-  managedBy        User?             @relation("ManagedBookings", fields: [managerId], references: [id], onDelete: Cascade)
-  managerId        Int?
 }
 
 model User {
@@ -322,9 +266,164 @@ model User {
   EmailVerificationCode EmailVerificationCode[]
   managerListings       Listing[]               @relation("ManagerRelation")
   ownerListings         Listing[]               @relation("OwnerRelation")
-  avatar                Photo?                  @relation(fields: [avatarId], references: [id], onDelete: Cascade)
+  avatar                String?
   avatarId              Int?                    @unique
   reviews               Review[]
+}
+
+model AleanSession {
+  id        Int      @id @default(autoincrement())
+  sessionId String
+  createdAt DateTime @default(now())
+}
+
+model ClosedDates {
+  id        Int      @id @default(autoincrement())
+  listingId Int
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  checkIn   DateTime
+  checkOut  DateTime
+  closedBy  String // ADMIN, LANDLORD
+  comment   String?
+  room      Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId    Int?
+}
+
+model Video {
+  id               Int                @id @default(autoincrement())
+  url              String
+  title            String
+  duration         Int
+  formatedDuration String
+  listing          ManualListingData? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId        Int?
+}
+
+model FlatProperties {
+  floor    Int
+  maxFloor Int
+  elevator Boolean
+  flatId   Int               @unique
+  flat     ManualListingData @relation(fields: [flatId], references: [id], onDelete: Cascade)
+}
+
+model ListingStatistic {
+  id        Int      @id @default(autoincrement())
+  listingId Int
+  date      DateTime @default(dbgenerated("CURRENT_DATE"))
+  views     Int      @default(0)
+  likes     Int      @default(0)
+  favorites Int      @default(0)
+  bookings  Int      @default(0)
+  submits   Int      @default(0)
+  revenue   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, date], name: "listingId_date")
+}
+
+model Photo {
+  id        Int                @id @default(autoincrement())
+  urlMin    String
+  urlFull   String
+  rotation  Int                @default(0)
+  listingId Int?
+  roomId    Int?
+  position  Int?               @default(2)
+  listing   ManualListingData? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  room      Room?              @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model Room {
+  id        Int    @id @default(autoincrement())
+  listingId Int
+  name      String
+
+  places      Int
+  extraPlaces Int? @default(0)
+
+  area Int
+
+  includedDescription String?
+  roomCount           Int               @default(1)
+  minPrice            Int
+  Booking             Booking[]
+  photos              Photo[]
+  pricePeriods        PricePeriod[]
+  listing             ManualListingData @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  amenities           RoomAmenity[]
+  closedDates         ClosedDates[]
+}
+
+model RoomAmenity {
+  id     Int    @id @default(autoincrement())
+  name   String
+  roomId Int
+  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model PricePeriod {
+  id         Int                @id @default(autoincrement())
+  price      Int
+  startDay   Int
+  startMonth Int
+  endDay     Int
+  endMonth   Int
+  listingId  Int?
+  roomId     Int?
+  room       Room?              @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  listing    ManualListingData? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Booking {
+  id     Int    @id @default(autoincrement())
+  status String
+
+  userName    String
+  userSurname String
+  userPhone   String
+  userEmail   String?
+
+  isUserCreated Boolean @default(false)
+
+  uuid String @unique
+
+  bonusApplied      Boolean?
+  bonusAppliedCount Int?
+
+  isLandlordCreated Boolean @default(false)
+
+  sourceType String @default("MANUAL")
+
+  totalPriceWithBonus Int?
+  prepayWithBonus     Int?
+
+  checkIn          DateTime
+  checkOut         DateTime
+  adults           Int
+  childrens        Int
+  childrenAges     Json?
+  comment          String?
+  transfer         Boolean
+  transferComment  String?
+  nightsCount      Int
+  totalPrice       Int
+  prepay           Int
+  createdAt        DateTime          @default(now())
+  isAdminCreated   Boolean           @default(false)
+  roomId           Int?
+  aleanRoomId      Int?
+  listingId        Int
+  BonusTransaction BonusTransaction?
+  listing          Listing           @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  room             Room?             @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  aleanRoom        RoomCategory?     @relation(fields: [aleanRoomId], references: [id], onDelete: Cascade)
+  user             User?             @relation("UserBookings", fields: [userId], references: [id], onDelete: Cascade)
+  userId           Int?
+  managedBy        User?             @relation("ManagedBookings", fields: [managerId], references: [id], onDelete: Cascade)
+  managerId        Int?
 }
 
 model EmailVerificationCode {
@@ -363,4 +462,85 @@ model Review {
   listingId       Int
   listing         Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
   user            User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Meal {
+  id          Int     @id @default(autoincrement())
+  Period      String?
+  System      String?
+  Kind        String?
+  Description String?
+
+  hotelCID String
+  hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
+}
+
+model AleanPricePeriod {
+  id        Int      @id @default(autoincrement())
+  startDate DateTime
+  endDate   DateTime
+  price     Int
+
+  roomCategoryCID String
+  roomCategory    RoomCategory @relation(fields: [roomCategoryCID], references: [RoomCategoryCID], onDelete: Cascade)
+}
+
+model RoomCategory {
+  id                      Int      @id @default(autoincrement())
+  RoomCategoryShortName   String
+  RoomCategoryName        String?
+  RoomCategoryDescription String?
+  RoomTypeCID             String?
+  RoomTypeShortName       String
+  RoomTypeName            String?
+  RoomCategoryCID         String?  @unique
+  Quantity                String?
+  Building                String?
+  RoomArea                String?
+  BaseSeatQuantity        Int?
+  ExtSeatQuantity         Int?
+  ExtSeatKind             String?
+  View                    String?
+  Announcement            String?
+  Inactive                Boolean?
+
+  InteriorList Json
+
+  RoomImageList RoomImage[]
+
+  hotelCID String
+  hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
+  bookings Booking[]
+
+  pricePeriods AleanPricePeriod[]
+  minPrice     Int?
+}
+
+model HotelImage {
+  id          Int     @id @default(autoincrement())
+  Url         String
+  Index       Int?
+  Description String?
+
+  hotelCID String
+  hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
+}
+
+model RoomImage {
+  id          Int     @id @default(autoincrement())
+  Url         String
+  Index       Int?
+  Description String?
+
+  roomCategoryId Int
+  roomCategory   RoomCategory @relation(fields: [roomCategoryId], references: [id], onDelete: Cascade)
+}
+
+model Distance {
+  id       Int    @id @default(autoincrement())
+  Name     String
+  Distance String
+
+  hotelCID String
+  hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
 }

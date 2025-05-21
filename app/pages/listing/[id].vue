@@ -47,6 +47,7 @@
 	
 	const {data, error} = await useFetch(`/api/listing/${parseInt(id as string)}`);
 	
+	
 	if (error.value) {
 		throw new Error('Объект не найден')
 	}
@@ -66,7 +67,8 @@
 		await navigateTo({
 			path: `/listing/${listing.value.id}`,
 			query: {
-			
+				checkIn: checkIn?.toISOString(),
+				checkOut: checkOut?.toISOString()
 			}
 		})
 	})
@@ -114,7 +116,7 @@
 				"name": listing.value.title,
 				"description": generateSeoDescription(listing.value),
 				"url": `https://aura-tour-abkhazia.ru/listing/${listing.value.id}`,
-				"image": 'https://aura-tour-abkhazia.ru' + listing.value.photos[0].urlFull,
+				"image": 'https://aura-tour-abkhazia.ru' + listing.value.photos[0]?.urlFull,
 				"address": {
 					"@type": "PostalAddress",
 					"streetAddress": listing.value?.address,
@@ -124,8 +126,8 @@
 				},
 				"geo": {
 					"@type": "GeoCoordinates",
-					"latitude": listing.value.coords.width,
-					"longitude": listing.value.coords.longitude
+					"latitude": listing.value.latitude,
+					"longitude": listing.value.longitude
 				},
 				"priceSpecification": {
 					"@type": "PriceSpecification",
@@ -226,8 +228,8 @@
 
 <template>
 	<AncorsMenuFixed/>
-	<div  id="scroll-container" class="bg-md3-surface mb--12">
-		<div class="menu-main">
+	<div  id="scroll-container" class="">
+		<div class="bg-md3-surface md:py-1 mb-6">
 			<MenuMain/>
 		</div>
 		<div class="wrapper">
@@ -235,8 +237,8 @@
 				<ListingAdminPanel v-if="shouldLoadAdminPanel"/>
 			</client-only>
 			<ListingHeader/>
-			<GalleryDesktopPreviews v-if="!isMobileOrTablet" id="gallery"/>
-			<GalleryMainSlider v-else id="gallery" />
+			<GalleryDesktopPreviews v-if="!isMobileOrTablet && listing.photos.length > 0" id="gallery"/>
+			<GalleryMainSlider v-else-if="isMobileOrTablet && listing.photos.length > 0" id="gallery" />
 		</div>
 		
 		<main class="listing wrapper">

@@ -3,6 +3,7 @@ import type {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
 import type {FiltersDTO} from "~/modules/Search/types/dto.types";
 import {useDebounce} from "~/modules/Search/composables/useDebounce";
 import useCatalog from "~/modules/Search/composables/useCatalog";
+import type {IListingMapResponse} from "#shared/types/response/listing.response";
 
 
 export default () => {
@@ -17,7 +18,7 @@ export default () => {
     const {bookingDTO, filtersDTO} = useCatalog()
 
     async function fetchMapListingsList() {
-        return $fetch('/api/listings/map', {
+        return $fetch<IListingMapResponse>('/api/listings/map', {
             method: 'POST',
             body: {
                 booking: bookingDTO.value,

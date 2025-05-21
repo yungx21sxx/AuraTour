@@ -12,18 +12,17 @@
 	import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 	import {mdiChevronLeft, mdiClose} from "@mdi/js";
 	import type {ListingMapItemResponse} from "~/modules/Search/types/response.types";
-	import type {IListingPreviewResponse} from "~/types/response.types";
+	import type {IListingCatalogResponse, ListingMapPoint} from "#shared/types/response/listing.response";
 	import useCatalog from "~/modules/Search/composables/useCatalog";
 	import ListingItemCatalog from "~/modules/Listing/components/shared/ListingItemCatalog.vue";
+	import type {IListingPreviewResponse} from "~~/types/response.types";
 	
 	const {bookingDTO} = useCatalog()
 	
-	export interface ListingMapPoint {
+	export interface ListingMapPointFormated {
 		id: number[],
-		coords: {
-			longitude: number
-			width: number
-		},
+		longitude: number
+		latitude: number
 		address: string,
 		priceStr: string
 	}
@@ -39,9 +38,8 @@
 	} = useMapCatalog();
 	
 	const { data: mapListingsList, error: initialError } = await useAsyncData('map-listings-list', () => fetchMapListingsList());
-	
-	function groupListingsByAddress(items: ListingMapItemResponse[]): ListingMapPoint[] {
-		const map = new Map<string, ListingMapPoint>();
+	function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormated[] {
+		const map = new Map<string, ListingMapPointFormated>();
 		
 		items.forEach(item => {
 			const existingEntry = map.get(item.address);
@@ -54,7 +52,7 @@
 				const currentMinPrice = Math.min(
 					...existingEntry.id.map(id => {
 						const listing = items.find(i => i.id === id);
-						return listing?.totalPrice !== null ? listing.totalPrice : listing?.minPrice;
+						return listing?.calculatedPrices !== null ? listing.calculatedPrices.totalPrice : listing?.minPrice;
 					})
 				);
 				
@@ -64,11 +62,12 @@
 				// Если это первый объект с данным адресом, добавляем его в Map
 				map.set(item.address, {
 					id: [item.id],
-					coords: item.coords,
+					longitude: item.longitude,
+					latitude: item.latitude,
 					address: item.address,
-					priceStr: item.totalPrice !== null
-						? `${item.totalPrice.toLocaleString()} ₽`
-						: `от ${item.minPrice.toLocaleString()} ₽`
+					priceStr: item.calculatedPrices !== null
+						? `${item.calculatedPrices.totalPrice.toLocaleString()} ₽`
+						: `от ${item.minPrice?.toLocaleString() ?? 0} ₽`
 				});
 			}
 		});
@@ -76,11 +75,11 @@
 		return Array.from(map.values());
 	}
 	
-	const groupedListings = ref<ListingMapPoint[]>(groupListingsByAddress(mapListingsList.value.listings));
+	const groupedListings = ref<ListingMapPoint[]>(groupListingsByAddress(mapListingsList.value.points));
 	
 	
 	watch(mapListingsList, () => {
-		groupedListings.value = groupListingsByAddress(mapListingsList.value.listings)
+		groupedListings.value = groupListingsByAddress(mapListingsList.value.points);
 	}, {deep: true});
 	
 	const listingModal = ref(false);
@@ -133,7 +132,7 @@
 			mapLoading.value = false
 		}
 	});
-	const coords =  [mapListingsList.value.listings[0].coords.longitude, mapListingsList.value.listings[0].coords.width];
+	const coords =  [mapListingsList.value.points[0].longitude, mapListingsList.value.points[0].latitude];
 </script>
 
 <template>
@@ -144,7 +143,7 @@
 			}]"
 		>
 			<div class="header">
-				<h3 id="listings">Найдено {{ mapListingsList.count }} вариантов жилья</h3>
+				<h3 id="listings" class="font-bold text-md3-secondary">Найдено {{ mapListingsList.count }} вариантов жилья</h3>
 				<BtnSecondary class="btn" :prepend-icon="mdiChevronLeft" @click="mapCatalogIsOpen = false">Назад к каталогу</BtnSecondary>
 			</div>
 			<div
@@ -178,7 +177,7 @@
 						@click="openListingModal(listing.id)"
 						position="top left-center"
 						:settings="{
-                    coordinates: [listing.coords.longitude, listing.coords.width],
+                    coordinates: [listing.longitude, listing.latitude],
                 }"
 					>
 						<div class="marker">
@@ -205,11 +204,15 @@
 						<v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
 					</v-toolbar>
 					<v-card-item>
-						<ListingItemCatalog
-							v-for="listing of currentListings"
-							:listing="listing"
+						<div
 							v-if="!listingsLoading"
-						/>
+							class="grid grid-cols-1 md:grid-cols-2 gap-4"
+						>
+							<ListingItemCatalog
+								v-for="listing of currentListings"
+								:listing="listing"
+							/>
+						</div>
 						<div v-else style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px;">
 							<v-progress-circular
 								color="primary"
@@ -226,11 +229,14 @@
 						<v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
 					</v-toolbar>
 					<v-card-text style="padding: 0">
+						
 						<ListingItemCatalog
 							v-for="listing of currentListings"
 							:listing="listing"
 							v-if="!listingsLoading"
 						/>
+						
+			
 						<div v-else style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px;">
 							<v-progress-circular
 								color="primary"

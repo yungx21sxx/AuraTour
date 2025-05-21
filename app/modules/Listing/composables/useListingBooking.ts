@@ -36,7 +36,7 @@ export default () => {
 		return `${adultsStr}${childrenStr}`;
 	}
 
-	const peopleCount = useState<IPeopleCount>(() => ({
+	const peopleCount = useState<IPeopleCount>('people-count',() => ({
 		...peopleCountDefault
 	}));
 
@@ -71,7 +71,7 @@ export default () => {
 		checkIn: Date | null,
 		checkOut: Date | null,
 		adults: number,
-		children: number
+		childrens: number
 	}>(() => ({
 		checkIn: dateModal.value.checkIn,
 		checkOut: dateModal.value.checkOut,

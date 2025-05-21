@@ -3,7 +3,7 @@
 </script>
 
 <template>
-	<v-btn :elevation="0" variant="tonal"><slot/></v-btn>
+	<v-btn :elevation="0" variant="outlined" color="tertiary"><slot/></v-btn>
 </template>
 
 <style lang="scss">

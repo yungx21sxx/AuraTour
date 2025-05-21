@@ -12,6 +12,7 @@
 	import BedIcon from "~/modules/Listing/icons/BedIcon.vue";
 	import useBonus from "~/modules/Listing/composables/useBonus";
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+	import type {ManualRoomDataResponse} from "#shared/types/response/listing.response";
 	
 	const {listing} = useListing();
 	const {openSetDateModal, chosenRoomId, listingBookingConfirmModal} = useListingBooking()
@@ -31,7 +32,7 @@
 	const authUser = useAuthUser()
 	
 	const props = defineProps<{
-		room: IRoomResponse
+		room: ManualRoomDataResponse
 	}>();
 	
 	const showPrices = ref(false);
@@ -126,7 +127,7 @@
 					<div class="chip">
 						<RoomsIcon/>
 						<span>
-									{{getRoomString(room.badCount)}}
+									{{getRoomString(room.roomCount)}}
 								</span>
 					</div>
 				</div>
@@ -137,11 +138,11 @@
 								<span>{{(room.calculatedPrices.totalPrice - authUser.bonusPoints).toLocaleString('ru-RU')}} ₽</span>
 								<strike style="color: #6a6d81; margin-left: 8px;">{{room.calculatedPrices.totalPrice.toLocaleString('ru-RU')}} ₽</strike>
 							</div>
-							<span class="order__price_info">Цена за {{formatDays(room.calculatedPrices.daysCount)}}</span>
+							<span class="order__price_info">Цена за {{formatDays(room.calculatedPrices.nightsCount)}}</span>
 						</div>
 						<div class="order__price" v-if="room.calculatedPrices && !applyBonus">
 							<div class="price">{{room.calculatedPrices.totalPrice?.toLocaleString('ru-RU')}} ₽</div>
-							<span class="order__price_info">Цена за {{formatDays(room.calculatedPrices.daysCount)}}</span>
+							<span class="order__price_info">Цена за {{formatDays(room.calculatedPrices.nightsCount)}}</span>
 						</div>
 						
 						<div class="order__price" v-if="!room.calculatedPrices">

@@ -160,10 +160,13 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 		<v-btn variant="tonal" @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</v-btn>
 		
 		<div v-if="isFiltering">
-			<ListingItemSceleton v-for="n in 5" :key="n"/>
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+				<ListingItemSceleton v-for="n in 5" :key="n"/>
+			</div>
+		
 		</div>
 		
-		<div v-else>
+		<div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
 			<ListingItemCatalog
 				itemtype="https://schema.org/LodgingBusiness"
 				v-for="listing in listingsList.listings"
@@ -182,7 +185,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 		<!-- Элемент-наблюдатель для Intersection Observer -->
 	
 		<!-- Сообщение об окончании списка -->
-		<div v-else-if="!hasMore && !isFiltering">
+		<div v-else-if="!hasMore && !isFiltering" class="mt-8">
 			<v-alert
 				title="Объекты закончились"
 				type="success"

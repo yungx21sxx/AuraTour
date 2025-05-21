@@ -50,7 +50,6 @@ export default defineEventHandler(async (event) => {
             name: t.name,
             slug: t.slug,
             listingsCount: t.listingsCount,
-            minPrice: t.minPrice,
             seoPage: t.seoPage
         } as IListingTypeSearchItem
     })
@@ -64,8 +63,9 @@ export default defineEventHandler(async (event) => {
         const l = result.item
         return {
             id: l.id,
+            CID: l.CID,
             name: l.title,
-            minPrice: l.minPrice
+            sourceType: l.sourceType,
         } as IHotelSearchItem
     })
 

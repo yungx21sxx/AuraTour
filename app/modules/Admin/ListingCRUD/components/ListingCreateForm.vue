@@ -94,7 +94,7 @@ const submitCreateListing = async () => {
 								variant="outlined"
 							/>
 							<v-text-field
-								v-model.number="listingFormData.badCount"
+								v-model.number="listingFormData.roomCount"
 								label="Количество комнат"
 								type="number"
 								variant="outlined"

@@ -10,7 +10,7 @@ export interface BookingItemWithListingAdminResponse {
 
     checkIn: Date,
     checkOut: Date,
-    daysCount: number,
+    nightsCount: number,
 
     userName: string,
     userSurname: string,

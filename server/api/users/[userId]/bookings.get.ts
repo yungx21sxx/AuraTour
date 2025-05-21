@@ -12,9 +12,14 @@ export default defineEventHandler(async (event: H3Event) => {
             listing: {
                 include: {
                     city: true,
-                    photos: {
-                        select: {
-                            urlMin: true
+                    manualListingData: {
+                        include: {
+                            photos: true
+                        }
+                    },
+                    aleanListingData: {
+                        include: {
+                            HotelImageList: true,
                         }
                     }
                 },
@@ -41,6 +46,11 @@ export default defineEventHandler(async (event: H3Event) => {
                     name: true
                 }
             },
+            aleanRoom: {
+                select: {
+                    RoomCategoryName: true
+                }
+            }
         },
     })
     return bookings.map(booking => {
@@ -48,8 +58,10 @@ export default defineEventHandler(async (event: H3Event) => {
         return {
             ...bookingData,
             listing: {
+                isHotelType: !!booking.roomId || !!booking.aleanRoomId,
+                CID: listing.CID,
                 id: listing.id,
-                photo: listing.photos[0]?.urlMin,
+                photo: listing?.manualListingData ? listing.manualListingData.photos[0]?.urlMin : listing?.aleanListingData?.HotelImageList[0]?.Url,
                 city: listing.city.name,
                 address: listing.address,
                 title: listing.title,

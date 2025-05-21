@@ -14,7 +14,7 @@ import {PREPAY_PERCENT, BONUS_CACHE_BACK_PERCENT} from "../../constans";
 
 const {listingBookingConfirmModal, dateModal, listingBookingInfo, openSetDateModal, peopleCount, describeGroup, chosenRoomId} = useListingBooking();
 const {beautifyDate, describedGroup} = useBooking()
-const {listing} = useListing();
+const {listing, aleanListing, listingSourceType, mainListingData} = useListing();
 const {sendBookingInfo} = useTelegram()
 const {isMobileOrTablet} = useDevice();
 const route = useRoute();
@@ -49,68 +49,56 @@ const formRules = {
 const serverErrors = ref([]);
 const formRef = ref();
 const step = ref(1);
-const chosenRoom = computed<IRoomResponse | null>(() => {
-	const room = listing.value.rooms.find(room => room.id === chosenRoomId.value);
-	if (!room) return null;
-	return room;
-})
+const chosenRoom = computed(() => {
+  if (!chosenRoomId.value) return null;
 
+  if (listingSourceType.value === 'MANUAL') {
+    return listing.value.rooms.find((room) => room.id === chosenRoomId.value);
+  } else {
+    return aleanListing.value.RoomCategoryList?.find((room) => room.id === chosenRoomId.value) || null;
+  }
+});
 
-interface IPrices {
-	daysCount: number
-	totalPrice: number,
-	prepay: number,
-	atCheckIn: number,
-	totalPriceWithBonus: number | null,
-	prepayWithBonus: number | null,
-	atCheckInWithBonus: number | null
-}
+const prices = computed(() => {
+  const withBonus = applyBonus.value && authUser.value && authUser.value.bonusPoints > 0;
 
-const prices = computed<IPrices | null>(() => {
-	const withBonus = applyBonus.value && authUser.value && authUser.value.bonusPoints > 0;
-	
-	let daysCount: number;
-	let totalPrice: number;
-	let prepay: number;
-	let atCheckIn: number;
-	let totalPriceWithBonus: number | null = null;
-	let prepayWithBonus: number | null = null;
-	let atCheckInWithBonus: number | null = null;
-	
-	if (chosenRoom && chosenRoom.value?.calculatedPrices) {
-		daysCount = chosenRoom.value.calculatedPrices.daysCount;
-		totalPrice = chosenRoom.value.calculatedPrices.totalPrice;
-	} else if (listing.value.calculatedPrices) {
-		daysCount = listing.value.calculatedPrices.daysCount;
-		totalPrice = listing.value.calculatedPrices.totalPrice;
-	} else {
-		return null;
-	}
-	
-	// Расчет предоплаты и оплаты при заселении
-	prepay = parseInt((totalPrice * PREPAY_PERCENT).toFixed(0));
-	atCheckIn = parseInt((totalPrice - prepay).toFixed(0));
-	
-	if (withBonus && authUser.value) {
-		// Учитываем бонусы
-		totalPriceWithBonus = totalPrice - authUser.value.bonusPoints;
-		
-		// Проверяем, чтобы итоговая цена не была отрицательной
-		totalPriceWithBonus = Math.max(totalPriceWithBonus, 0);
-		
-		prepayWithBonus = parseInt((totalPriceWithBonus * PREPAY_PERCENT).toFixed(0));
-		atCheckInWithBonus = parseInt((totalPriceWithBonus - prepayWithBonus).toFixed(0));
-	}
-	
-	return {
-		daysCount,
-		totalPrice,
-		prepay,
-		atCheckIn,
-		totalPriceWithBonus,
-		prepayWithBonus,
-		atCheckInWithBonus,
-	};
+  let nightsCount;
+  let totalPrice;
+  let prepay;
+  let atCheckIn;
+  let totalPriceWithBonus = null;
+  let prepayWithBonus = null;
+  let atCheckInWithBonus = null;
+
+  if (chosenRoom && chosenRoom.value?.calculatedPrices) {
+    nightsCount = chosenRoom.value.calculatedPrices.nightsCount;
+    totalPrice = chosenRoom.value.calculatedPrices.totalPrice;
+  } else if (listing.value.calculatedPrices && !chosenRoomId.value) {
+    nightsCount = listing.value.calculatedPrices.nightsCount;
+    totalPrice = listing.value.calculatedPrices.totalPrice;
+  } else {
+    return null;
+  }
+
+  prepay = parseInt((totalPrice * PREPAY_PERCENT).toFixed(0));
+  atCheckIn = parseInt((totalPrice - prepay).toFixed(0));
+
+  if (withBonus && authUser.value) {
+    totalPriceWithBonus = totalPrice - authUser.value.bonusPoints;
+    totalPriceWithBonus = Math.max(totalPriceWithBonus, 0);
+    prepayWithBonus = parseInt((totalPriceWithBonus * PREPAY_PERCENT).toFixed(0));
+    atCheckInWithBonus = parseInt((totalPriceWithBonus - prepayWithBonus).toFixed(0));
+  }
+
+  return {
+    nightsCount,
+    totalPrice,
+    prepay,
+    atCheckIn,
+    totalPriceWithBonus,
+    prepayWithBonus,
+    atCheckInWithBonus,
+  };
 });
 
 function formatDateToYMD(date) {
@@ -119,6 +107,8 @@ function formatDateToYMD(date) {
 	const day = `${date.getDate()}`.padStart(2, '0');
 	return `${year}-${month}-${day}`;
 }
+
+const submitError = ref(false);
 
 async function submit() {
 	if (formRef.value) {
@@ -131,27 +121,27 @@ async function submit() {
 		return;
 	}
 	
-	
+	submitError.value = false;
 	pending.value = true;
 	serverErrors.value = [];
 	
 	const applyBonusToBooking: boolean = !!(authUser.value && applyBonus.value && authUser.value.bonusPoints > 0);
 	if (!prices.value) return;
-	const {checkIn, checkOut, children, adults} = listingBookingInfo.value
+	const {checkIn, checkOut, childrens, adults} = listingBookingInfo.value
 	const dto: BookingCreateDTO = {
-		childrens: 0,
 		status: 'PENDING',
 		isUserCreated: true,
 		checkIn: formatDateToYMD(checkIn),
 		checkOut: formatDateToYMD(checkOut),
 		adults,
-		children,
+		childrens,
 		...bookingFormData.value,
 		totalPrice: prices.value?.totalPrice,
 		prepay: prices.value?.prepay,
-		daysCount: prices.value?.daysCount,
-		listingId: listing.value.id,
-		roomId: chosenRoomId.value,
+		nightsCount: prices.value?.nightsCount,
+		listingId: mainListingData.value.id,
+		roomId: mainListingData.value.sourceType === 'MANUAL' ? chosenRoomId.value : null,
+		aleanRoomId: mainListingData.value.sourceType === 'ALEAN' ? chosenRoomId.value : null,
 		userId: authUser.value?.id || null,
 		bonusApplied: applyBonusToBooking,
 		bonusAppliedCount: applyBonusToBooking ? authUser.value?.bonusPoints : 0,
@@ -170,9 +160,6 @@ async function submit() {
 		// 		chosenRoom.value?.name || null,
 		// 	listing.value?.manager?.name
 		// );
-		if (!authUser.value) {
-			localStorage.setItem('bookingUUID', uuid);
-		}
 		step.value = 2;
 		const defaultArgs = {
 			userName: authUser.value?.name || '',
@@ -185,6 +172,7 @@ async function submit() {
 		}
 		bookingFormData.value = JSON.parse(JSON.stringify(defaultArgs))
 	} catch (error: H3Error) {
+		submitError.value = true
 		if (error && error.data) {
 			serverErrors.value = [error.data.message];
 		} else {
@@ -279,15 +267,26 @@ const goBack = () => {
 							</v-card>
 							</v-menu>
 						</div>
-						<div class="room mb-4" v-if="chosenRoom">
+						<div class="room mb-4" v-if="chosenRoom && listingSourceType === 'MANUAL'">
 							<img :src="chosenRoom.photos[0].urlMin" v-if="chosenRoom.photos.length > 0" class="room__img"/>
 							<div class="room__info">
 								<div class="room__name">{{chosenRoom.name}}</div>
 								<div class="room__places">{{getWordWithProperEnding(chosenRoom.places, 'место')}}</div>
 								<div class="room__params mt-2">
-									<span>{{getRoomString(chosenRoom.badCount)}}</span>
+									<span>{{getRoomString(chosenRoom.roomCount)}}</span>
 									<v-icon :icon="mdiCircleSmall"></v-icon>
 									<span>{{chosenRoom.area}} м <sup>2</sup></span>
+								</div>
+							</div>
+						</div>
+						<div class="room mb-4" v-if="chosenRoom && listingSourceType === 'ALEAN'">
+							<img :src="chosenRoom.RoomImageList[0].Url" v-if="chosenRoom.RoomImageList.length > 0" class="room__img"/>
+							<div class="room__info">
+								<div class="room__name">{{chosenRoom.RoomCategoryName}}</div>
+								<div class="room__params mt-2">
+									<span v-if="chosenRoom.BaseSeatQuantity">{{getWordWithProperEnding(parseInt(chosenRoom.BaseSeatQuantity), 'место')}}</span>
+									<v-icon :icon="mdiCircleSmall"></v-icon>
+									<span>{{chosenRoom.RoomArea}} м <sup>2</sup></span>
 								</div>
 							</div>
 						</div>
@@ -303,7 +302,7 @@ const goBack = () => {
 <!--								/>-->
 <!--							</div>-->
 							<div class="price-block mt-4">
-								<span class="days">За {{formatDays(prices.daysCount)}}</span>
+								<span class="days">За {{formatDays(prices.nightsCount)}}</span>
 								<div class="price" style="color: #2a2536;" v-if="authUser && authUser.bonusPoints > 0 && applyBonus">
 									<span>{{(prices.totalPriceWithBonus).toLocaleString()}} ₽</span>
 									<strike style="color: #6a6d81; margin-left: 8px;">{{prices.totalPrice.toLocaleString()}} ₽</strike>
@@ -355,13 +354,7 @@ const goBack = () => {
 							<div class="booking__btn">
 								<v-btn  max-width="500px" width="100%" color="#7059FF" type="submit" :loading="pending">Отправить заявку</v-btn>
 							</div>
-							<div v-if="serverErrors.length" style="color: red; margin-top: 16px;">
-								<ul>
-									<li v-for="(error, index) in serverErrors" :key="index">
-										{{ error }}
-									</li>
-								</ul>
-							</div>
+							<v-alert v-if="submitError" type="error" class="mb-4 mt-4" text="Заявка не отправлена, возникла ошибка"></v-alert>
 							<p class="policy text-gray text-center mt-6">Отправляя заявку на бронирование, вы соглашаетесь c <NuxtLink to="/obrabotka-personalnyh-dannyh">обработкой персональных данных</NuxtLink> и <NuxtLink to="/polzovatelskoe-soglashenie">условиями пользовательских соглашений</NuxtLink></p>
 						</v-form>
 					</div>
@@ -488,6 +481,26 @@ const goBack = () => {
 		display: flex;
 		justify-content: center;
 	}
+}
+
+.amount {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 16px;
+	// background: #FFFFFF;
+	&__info  {
+		& > * {
+			display: block;
+		}
+	}
+	
+	&__range {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+	
 }
 
 </style>

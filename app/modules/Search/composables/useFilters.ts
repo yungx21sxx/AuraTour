@@ -30,8 +30,8 @@ export default () => {
 
 	function parseQueryParams(query: LocationQuery): FiltersDTO {
 		return {
-			priceFrom: query.priceFrom ? parseInt(query.priceFrom as string) : null,
-			priceTo: query.priceTo ? parseInt(query.priceTo as string) : null,
+			priceFrom: query?.priceFrom ? parseInt(query.priceFrom as string) : null,
+			priceTo: query?.priceTo ? parseInt(query.priceTo as string) : null,
 			amenitiesId: query.amenitiesId ? (Array.isArray(query.amenitiesId) ? query.amenitiesId.map(Number) : [parseInt(query.amenitiesId)]) : [],
 			foodsId: query.foodsId ? (Array.isArray(query.foodsId) ? query.foodsId.map(Number) : [parseInt(query.foodsId)]) : [],
 			housingTypesId: query.housingTypesId ? (Array.isArray(query.housingTypesId) ? query.housingTypesId.map(Number) : [parseInt(query.housingTypesId)]) : [],
@@ -61,7 +61,7 @@ export default () => {
 	function setFiltersFromQuery(filtersFromQuery: FiltersDTO) {
 		const {priceFrom, priceTo, minRoomCount,  ...queryParams} = filtersFromQuery;
 		chosenFilters.value = {
-			priceRange: [priceFrom || filtersInitData.value.priceFrom, priceTo || filtersInitData.value.priceTo],
+			priceRange: [priceFrom ?? filtersInitData.value?.priceFrom, priceTo ?? filtersInitData.value?.priceTo],
 			...queryParams,
 			minRoomCount: minRoomCount || 1,
 		}

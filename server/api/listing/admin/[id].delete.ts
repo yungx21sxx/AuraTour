@@ -14,7 +14,11 @@ export default defineEventHandler(async (event) => {
 		const listing = await prisma.listing.findUnique({
 			where: {id: parseInt(<string>id)},
 			include: {
-				photos: true
+				manualListingData: {
+					include: {
+						photos: true
+					}
+				}
 			}
 		})
 
@@ -27,21 +31,25 @@ export default defineEventHandler(async (event) => {
 
 		if (!listing) return null;
 
-		for (const photo of listing.photos) {
-			const filePathFull = uploadDir + '/' + photo.urlFull.split('/')[2];
-			const filePathMin = uploadDir + '/' + photo.urlMin.split('/')[2];
-			if (!fs.existsSync(filePathFull) || !fs.existsSync(filePathMin)) {
-				continue;
-			}
-			fs.rmSync(filePathFull)
-			fs.rmSync(filePathMin)
-		}
 
 		const deletedListing = await prisma.listing.delete({
 			where: {
 				id: parseInt(id as string)
 			}
 		})
+
+		if (listing.manualListingData) {
+			for (const photo of listing.manualListingData.photos) {
+				const filePathFull = uploadDir + '/' + photo.urlFull.split('/')[2];
+				const filePathMin = uploadDir + '/' + photo.urlMin.split('/')[2];
+				if (!fs.existsSync(filePathFull) || !fs.existsSync(filePathMin)) {
+					continue;
+				}
+				fs.rmSync(filePathFull)
+				fs.rmSync(filePathMin)
+			}
+		}
+		
 		await CacheUtils.updateCache();
 		return deletedListing;
 	} catch (error) {

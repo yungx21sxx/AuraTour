@@ -53,8 +53,8 @@
 
 <template>
 	<MenuMain/>
-	<div class="favorites">
-		<v-breadcrumbs class="mb-2" :items="breadcrumbs"></v-breadcrumbs>
+	<div class="wrapper">
+		<v-breadcrumbs class="mb-2 mt-8" :items="breadcrumbs"></v-breadcrumbs>
 		<h1 class="mb-4">Избранное жилье</h1>
 		<div class="favorites__body" v-if="clientLoaded">
 			<v-alert
@@ -71,10 +71,13 @@
 					</div>
 				</template>
 			</v-alert>
-			<ListingItemCatalog
-				v-for="listing of listings"
-				:listing="listing"
-			/>
+			<div class="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-4">
+				<ListingItemCatalog
+					v-for="listing of listings"
+					:listing="listing"
+				/>
+			</div>
+		
 		</div>
 		
 		

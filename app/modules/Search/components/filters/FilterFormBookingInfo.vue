@@ -160,7 +160,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 			</div>
 		
 		</div>
-		<div class="booking__desktop">
+		<div class="booking__desktop bg-md3-surface">
 			<v-card aria-label="Выберите dates" class="booking__input booking__input_first booking__location"   @click="openLocationModal">
 				<v-icon :icon="mdiMagnify"></v-icon>
 				<span v-if="!chosenCity">Выберите курорт</span>
@@ -364,10 +364,9 @@ const scrollBottom = () => window.scrollBy(0, 140);
 	color: #111016FF;
 	display: grid;
 	grid-template-columns: 270px 1fr .7fr 170px;
+	border: 1px solid rgb(106, 109, 117);
 	align-items: center;
-	@apply border-md3-outlineVariant border;
 	//margin-top: 32px;
-	background: white;
 	border-radius: 16px;
 	padding-right: 16px;
 	

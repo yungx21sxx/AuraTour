@@ -41,9 +41,7 @@
 					gradient="to bottom, rgba(0,0,0,0), rgba(0,0,0,.5)"
 					height="200px"
 				>
-					<v-chip color="#7059FF" variant="flat" class="city__count">
-						<span itemprop="price">от {{ city.minPrice }} ₽</span>
-					</v-chip>
+					
 					<div class="text-white city__content">
 						<div class="city__info">
 							<div class="city__title">{{ city.cityName }}</div>

@@ -1,156 +1,131 @@
-import {prisma} from "#server/service/prisma.service";
-import type {Photo, Room} from "@prisma/client";
+import { prisma } from "#server/service/prisma.service";
+import {
+	ManualListingDataResponse,
+	PhotoResponse,
+	PricePeriodResponse
+} from "#shared/types/response/listing.response";
 
 export default defineEventHandler(async (event) => {
 	const id = getRouterParam(event, 'id');
 	const listing = await prisma.listing.findUnique({
-		where: {
-			id: parseInt(<string>id)
-		},
+		where: { id: parseInt(id as string) },
 		include: {
-			flatProperties: true,
-			city: {
-				select: {
-					name: true,
-					slug: true,
-				}
-			},
-			reviews: {
+			manualListingData: {
 				include: {
-					user: {
-						select: {
-							name: true
-						}
-					}
-				}
-			},
-			videos: true,
-			type: {
-				select: {
-					name: true,
-					value: true
-				}
-			},
-			manager: {
-				select: {
-					name: true,
-					surname: true,
-					phone: true,
-					email: true,
-					telegram: true,
-					avatar: true,
-				}
-			},
-			owner: {
-				select: {
-					id: true,
-					name: true,
-					phone: true,
-					avatar: true
-				}
-			},
-			photos: {
-				select: {
-					id: true,
-					urlMin: true,
-					urlFull: true,
-					position: true
-				}
-			},
-			coords: {
-				select: {
-					longitude: true,
-					width: true
-				}
-			},
-			pricePeriods: true,
-			rooms: {
-				include: {
+					flatProperties: true,
+					videos: true,
+					photos: { select: { id: true, urlMin: true, urlFull: true, position: true } },
 					pricePeriods: true,
-					amenities: {
-						select: {
-							name: true
-						}
-					},
-					photos: {
-						select: {
-							id: true,
-							position: true,
-							urlMin: true,
-							urlFull: true
-						}
-					}
-				},
-			},
-			amenities: {
-				include: {
-					amenity: {
-						select: {
-							name: true
+					rooms: {
+						include: {
+							pricePeriods: true,
+							amenities: { select: { name: true } },
+							photos: { select: { id: true, position: true, urlMin: true, urlFull: true } }
 						}
 					}
 				}
 			},
-			infrastructure: {
-				include: {
-					infrastructure: {
-						select: {
-							name: true
-						}
-					}
-				}
-			},
-			food: {
-				include: {
-					food: {
-						select: {
-							name: true
-						}
-					}
-				}
-			},
+			city: { select: { id: true, name: true, slug: true, region: { select: { id: true, name: true } } } },
+			type: { select: { id: true, name: true, value: true } },
+			manager: { select: { name: true, surname: true, phone: true, avatar: true } },
+			owner: { select: {id: true, name: true, surname: true, phone: true } },
+			amenities: { include: { amenity: { select: { name: true } } } },
+			infrastructure: { include: { infrastructure: { select: { name: true } } } },
+			food: { include: { food: { select: { name: true } } } },
+			// Другие необходимые поля
 		}
 	});
-	if (listing && listing.rooms.length === 0) {
-		setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
-	}
-	//@ts-ignore
-	const {amenities, food, rooms, photos, reviews, infrastructure, ...listingData} = listing;
-	return {
-		...listingData,
-		food: food.map(i => i.food.name),
-		calculatedPrices: null,
-		//@ts-ignore
-		photos: photos.sort((a, b) => (a.position - b.position))
-						.map((photo, index) => ({
-							id: index,
-							urlMin: photo.urlMin,
-							urlFull: photo.urlFull,
-							position: photo.position
-						})),
-		amenities: amenities.map(i => i.amenity.name),
-		infrastructure: infrastructure.map(i => i.infrastructure.name),
-		averageRating: reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length,
-		reviewCount: reviews.length,
-		isHotelType: rooms.length > 0,
-		rooms: rooms.map((room: Room) => {
-			//@ts-ignore
-			const {amenities, photos, ...roomData} = room
-			return {
-				photos: photos.sort((a, b) => (a.position - b.position))
-					.map((photo, index) => ({
-						id: index,
-						urlMin: photo.urlMin,
-						urlFull: photo.urlFull,
-						position: photo.position
-					})),
-				calculatedPrices: null,
-				//@ts-ignore
-				amenities: amenities.map(i => i.name),
-				...roomData
-			}
-		})
+
+	if (!listing || !listing.manualListingData) throw createError({ statusCode: 404, message: 'Listing not found' });
+
+	if (listing.manualListingData?.rooms.length === 0) {
+		setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow');
 	}
 
+	const mapPhoto = (photo: { id: number; position: number; urlMin: string; urlFull: string }): PhotoResponse => ({
+		id: photo.id,
+		index: photo.position,
+		urlMin: photo.urlMin,
+		urlFull: photo.urlFull
+	});
 
-})
+	const mapPricePeriod = (pp: any): PricePeriodResponse => ({
+		startDay: pp.startDay,
+		endDay: pp.endDay,
+		startMonth: pp.startMonth,
+		endMonth: pp.endMonth,
+		price: pp.price
+	});
+
+	const response: ManualListingDataResponse = {
+		id: listing.id,
+		createdAt: listing.createdAt.toISOString(),
+		CID: listing.CID ?? undefined,
+		isHotelType: listing.manualListingData.rooms.length > 0,
+		validated: listing.validated,
+		sourceType: listing.sourceType as "ALEAN" | "MANUAL",
+		city: {
+			id: listing.city.id,
+			name: listing.city.name,
+			slug: listing.city.slug,
+			region: { id: listing.city.region.id, name: listing.city.region.name }
+		},
+		type: { id: listing.type.id, name: listing.type.name, value: listing.type.value },
+		seaDistance: listing.seaDistance ?? null,
+		address: listing.address,
+		title: listing.title,
+		minPrice: listing.minPrice,
+		longitude: listing.longitude,
+		latitude: listing.latitude,
+		manager: listing.manager ? {
+			avatar: listing.manager.avatar,
+			name: listing.manager.name,
+			phone: listing.manager.phone
+		} : undefined,
+		owner: listing.owner ? {
+			id: listing.owner.id,
+			name: listing.owner.name,
+			phone: listing.owner.phone
+		} : undefined,
+		amenities: listing.amenities.map(a => a.amenity.name),
+		food: listing.food.map(f => f.food.name),
+		infrastructure: listing.infrastructure.map(i => i.infrastructure.name),
+
+		description: listing.manualListingData.description,
+		minDaysOrder: listing.manualListingData.minDaysOrder,
+		flatProperties: listing.manualListingData.flatProperties ? {
+			maxFloor: listing.manualListingData.flatProperties.maxFloor,
+			elevator: listing.manualListingData.flatProperties.elevator,
+			floor: listing.manualListingData.flatProperties.floor
+		} : null,
+		places: listing.manualListingData.places ?? null,
+		roomCount: listing.manualListingData.roomCount ?? null,
+		area: listing.manualListingData.area ?? null,
+		photos: listing.manualListingData.photos.sort((a, b) => a.position - b.position).map(mapPhoto),
+		videos: listing.manualListingData.videos.map(v => ({
+			id: v.id,
+			url: v.url,
+			title: v.title,
+			duration: v.duration,
+			formatedDuration: v.formatedDuration
+		})),
+		pricePeriods: listing.manualListingData.pricePeriods.map(mapPricePeriod),
+		foodDescription: listing.manualListingData.foodDescription ?? null,
+		rooms: listing.manualListingData.rooms.map(room => ({
+			id: room.id,
+			name: room.name,
+			places: room.places,
+			extraPlaces: room.extraPlaces ?? null,
+			area: room.area,
+			roomCount: room.roomCount,
+			minPrice: room.minPrice,
+			calculatedPrices: null,
+			pricePeriods: room.pricePeriods.map(mapPricePeriod),
+			amenities: room.amenities.map(a => a.name),
+			photos: room.photos.sort((a, b) => a.position - b.position).map(mapPhoto),
+			includedDescription: room.includedDescription
+		}))
+	};
+
+	return response;
+});

@@ -8,7 +8,6 @@ export default defineEventHandler(async event => {
             id: userId
         },
         include: {
-            avatar: true,
             BonusTransaction: {
                 orderBy: {
                     createdAt: 'desc',
@@ -23,11 +22,15 @@ export default defineEventHandler(async event => {
                     listing: {
                         include: {
                             city: true,
-                            photos: {
-                                select: {
-                                    urlMin: true
+                            manualListingData: {
+                                include: {
+                                    photos: {
+                                        select: {
+                                            urlMin: true
+                                        }
+                                    }
                                 }
-                            }
+                            },
                         },
                     },
                     managedBy: {

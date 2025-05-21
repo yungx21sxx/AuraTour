@@ -4,11 +4,11 @@ import {ListingCreateDTO} from "~/modules/Admin/ListingCRUD/types/dto.types";
 import {CacheUtils} from "#server/utils/cache.utils";
 
 export default defineEventHandler(async event => {
-	const {listing, id} = await readBody<{listing: ListingCreateDTO, id: number}>(event, {strict: true});
+	const {listing, id, manualListingId} = await readBody<{listing: ListingCreateDTO, id: number, manualListingId: number}>(event, {strict: true});
 
-	const updatedListing = await listingsService.updateListing(listing,  id, listing.rooms.length > 0, event.context.user.role);
+	const updatedListing = await listingsService.updateListing(listing,  id, manualListingId, listing.rooms.length > 0, event.context.user.role);
 	//@ts-ignore
-	const updatedRooms = await listingsService.updateRooms(listing.rooms, id)
+	const updatedRooms = await listingsService.updateRooms(listing.rooms, manualListingId)
 	CacheUtils.updateCache().then(() => console.log('Listing and cache updated: ' + new Date() ))
 	return updatedListing
 })

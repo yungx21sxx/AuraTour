@@ -19,7 +19,7 @@ import useListing from "~/modules/Listing/composables/useListing";
 import useFavorites from "~/components/pages/Favorites/useFavorites";
 
 
-const {listing} = useListing();
+const {listing, listingSourceType, aleanListing} = useListing();
 
 
 
@@ -38,7 +38,7 @@ const links: Link[] = [
 	{
 		name: 'Номера',
 		id: 'rooms',
-		enable: listing.value.isHotelType,
+		enable: listingSourceType.value === 'MANUAL' ? listing.value.isHotelType : true
 	},
 	{
 		name: 'Описание',

@@ -18,17 +18,17 @@
 		class="swiper-multiply"
 	>
 		<swiper-slide
-			v-for="(photo, index) in listing.photos"
-			:key="photo.id"
+			v-for="(photo, index) in photos"
+			:key="index"
 			class="swiper-multiply__slide"
-			@click="openGalleryModal(photo.id)"
+			@click="openGalleryModal(index)"
 			:virtualIndex="index"
 		>
 			<img
 				class="swiper-multiply__img swiper-multiply__img--fixed"
-				:src="photo.urlFull"
+				:src="photo.url"
 				loading="lazy"
-				:alt="listing.title + '| Аура Тур'"
+				:alt="photo.alt"
 			>
 		</swiper-slide>
 	
@@ -76,7 +76,20 @@ function openGalleryModal(index: number) {
 	currentPhoto.value.modal = true;
 }
 
-const {listing} = useListing();
+const {listing, listingSourceType, aleanListing} = useListing();
+
+const photos = computed(() => {
+	const isManual = listingSourceType.value === 'MANUAL';
+	return isManual ?
+		listing.value.photos.map(photo => ({
+			url: photo.urlFull,
+			alt: listing.value.title
+		}))
+		: aleanListing.value.HotelImageList?.map(photo => ({
+			url: photo.Url,
+			alt: aleanListing.value.HotelName
+		}));
+});
 
 
 const swiperController = ref();

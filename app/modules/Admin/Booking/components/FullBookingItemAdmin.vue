@@ -96,8 +96,8 @@ const onSaveHandler = async () => {
 					<div class="details__item" v-if="booking?.userEmail">
 						<strong>Почта:</strong> {{ booking?.userEmail }}
 					</div>
-					<div class="details__item" v-if="booking.room">
-						<strong>Номер:</strong> {{ booking.room ? booking.room.name : 'Не указано' }}
+					<div class="details__item" v-if="booking.room || booking.aleanRoom">
+						<strong>Номер:</strong> {{ booking.room ? booking.room.name : booking.aleanRoom.RoomCategoryName  }}
 					</div>
 					<div class="details__item">
 						<strong>Взрослые:</strong> {{ booking.adults }}
@@ -115,7 +115,7 @@ const onSaveHandler = async () => {
 						</div>
 					</div>
 					<div class="details__item">
-						<strong>Количество ночей:</strong> {{ booking.daysCount }}
+						<strong>Количество ночей:</strong> {{ booking.nightsCount }}
 					</div>
 					<div class="details__item details__item_bonus" v-if="booking.bonusApplied">
 						<strong>Общая цена:</strong> <span>{{booking.totalPriceWithBonus}} руб.</span><strike>{{ booking.totalPrice }} руб.</strike>
@@ -154,7 +154,7 @@ const onSaveHandler = async () => {
 						<v-btn class="mt-4 mb-4" :href="`/admin/user/${booking.user.id}`">Профиль пользователя</v-btn>
 						
 					</div>
-					<BtnSecondary class="mt-4 mb-4" :href="`/listing/${booking.listing.id}`">Страница объекта</BtnSecondary>
+					<BtnSecondary class="mt-4 mb-4" :href="booking.sourceType === 'MANUAL' ? `/listing/${booking.listing.id}` : `/hotel/${booking.listing.CID}`">Страница объекта</BtnSecondary>
 					<v-divider></v-divider>
 					<BtnSecondary class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
 					<v-btn variant="elevated" color="red" class="mt-4" :prepend-icon="mdiPencil" @click="deleteConfirmSnackBar = true">Удалить</v-btn>

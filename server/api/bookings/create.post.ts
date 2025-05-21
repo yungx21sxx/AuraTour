@@ -26,9 +26,10 @@ export default defineEventHandler(async (event) => {
             totalPrice,
             prepay,
             listingId,
+            aleanRoomId,
             roomId = null,
             userId = null,
-            daysCount,
+            nightsCount,
             bonusApplied,
             bonusAppliedCount = 0,
             status = 'PENDING',
@@ -53,7 +54,16 @@ export default defineEventHandler(async (event) => {
             where: { id: listingId },
             include: {
                 manager: true,
-                rooms: true
+                manualListingData: {
+                    select: {
+                        rooms: true
+                    }
+                },
+                aleanListingData: {
+                    select: {
+                        RoomCategoryList: true
+                    }
+                }
             }
         });
 
@@ -97,6 +107,7 @@ export default defineEventHandler(async (event) => {
                 newUserId = createdUser.id
             }
         }
+
         // console.log(parseDateAsMsk(checkIn),parseDateAsMsk(checkOut) )
         const newBooking = await prisma.booking.create({
             data: {
@@ -116,11 +127,13 @@ export default defineEventHandler(async (event) => {
                 prepay,
                 listingId,
                 isLandlordCreated,
+                sourceType: listing.sourceType,
                 roomId,
+                aleanRoomId,
                 userId: userId ? userId : newUserId,
                 managerId: managerId || null,
                 uuid: bookingUUID,
-                daysCount,
+                nightsCount,
                 bonusApplied,
                 bonusAppliedCount: 0,
                 isAdminCreated,
@@ -128,9 +141,20 @@ export default defineEventHandler(async (event) => {
                 prepayWithBonus,
                 totalPriceWithBonus,
             },
+            include: {
+                room: true,
+                aleanRoom: true
+            }
         });
 
-
+        const getRoomName = () => {
+            if (roomId && listing.manualListingData) {
+                return listing.manualListingData.rooms.find((room) => room.id === roomId)?.name
+            } else if (aleanRoomId && listing.aleanListingData) {
+                return listing.aleanListingData.RoomCategoryList.find((room) => room.id === aleanRoomId)?.RoomCategoryName
+            }
+            return null;
+        }
         if (newBooking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
             await sendBookingVoucherEmail(userEmail, {
                 id: newBooking.id,
@@ -145,12 +169,12 @@ export default defineEventHandler(async (event) => {
                 totalPrice,
                 prepay,
                 listingName: listing.title,
-                roomName: roomId ? listing.rooms.find((room) => room.id === roomId)?.name : null,
+                roomName: getRoomName(),
                 managerName: listing.manager?.name,
                 managerPhone: listing.manager?.phone,
-                daysCount,
+                nightsCount,
                 adults,
-                childrens,
+                childrens: newBooking.childrens,
             })
             
         }
@@ -198,7 +222,8 @@ export default defineEventHandler(async (event) => {
                 manager.telegramId,
                 manager.name,
                 admins.map((admin) => admin.telegramId).filter(i => i !== null),
-                newBooking
+                newBooking,
+                listing
             );
         }
 

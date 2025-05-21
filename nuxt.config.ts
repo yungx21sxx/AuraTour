@@ -8,7 +8,7 @@ export default defineNuxtConfig({
   devtools: {
     enabled: true,
     timeline: {
-      enabled: true
+      enabled: false
     }
   },
   build: {
@@ -25,8 +25,8 @@ export default defineNuxtConfig({
   },
   css: ['./app/assets/css/globals.scss', './app/assets/scss/main.scss', './app/assets/scss/icons.scss'],
   sourcemap: {
-    server: process.env.NODE_ENV !== "production",
-    client: process.env.NODE_ENV !== "production",
+    // server: process.env.NODE_ENV !== "production",
+    // client: process.env.NODE_ENV !== "production",
   },
 
   runtimeConfig: {
@@ -98,7 +98,6 @@ export default defineNuxtConfig({
         }
       },
       sourcemap: false,
-      minify: "terser",
     },
     css: {
       preprocessorOptions: {
@@ -130,6 +129,7 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/api/**': {cors: true},
+    '/hotels': {redirect: '/search/type/hotels'},
     '/': {
       sitemap: {
         priority: 1,

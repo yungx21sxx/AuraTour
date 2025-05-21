@@ -2,16 +2,17 @@
 
 import type {IListingPreviewResponse} from "~~/types/response.types";
 import {mdiMapMarker, mdiCircleSmall}  from "@mdi/js";
+import type {IListingCatalogResponse, IListingItemResponse} from "#shared/types/response/listing.response";
 
 const {listing} = defineProps<{
-	listing: IListingPreviewResponse,
+	listing: IListingItemResponse,
 }>();
 
-
+const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listing.id}` : `/hotel/${listing.CID}`)
 </script>
 
 <template>
-	<NuxtLink class="listing" elevation="0" :href="`/listing/${listing.id}`"
+	<NuxtLink class="listing" elevation="0" :href="href"
 	          itemscope itemtype="https://schema.org/RealEstateListing">
 		
 		<!-- Фото -->
@@ -30,7 +31,7 @@ const {listing} = defineProps<{
 				itemprop="address"
 				itemscope itemtype="https://schema.org/PostalAddress">
 				<span itemprop="addressLocality">{{ listing.city }}</span>,
-				<span>{{ listing.seaDistance }} м до моря</span>
+				<span>{{ listing.seaDistance }}</span>
 			</v-chip>
 			
 			<!-- Цена -->

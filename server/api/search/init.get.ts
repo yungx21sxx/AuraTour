@@ -14,15 +14,6 @@ export default defineEventHandler(async event => {
 				select: { listings: true },
 			},
 			region: true,
-			listings: {
-				orderBy: {
-					minPrice: 'asc'
-				},
-				take: 1,
-				select: {
-					minPrice: true
-				}
-			},
 			seoPages: true
 		},
 	});
@@ -31,15 +22,6 @@ export default defineEventHandler(async event => {
 		include: {
 			_count: {
 				select: {listings: true},
-			},
-			listings: {
-				orderBy: {
-					minPrice: 'asc'
-				},
-				take: 1,
-				select: {
-					minPrice: true
-				}
 			},
 			seoPages: true
 		},
@@ -52,7 +34,6 @@ export default defineEventHandler(async event => {
 		regionName: city.region.name,
 		slug: city.slug,
 		listingsCount: city._count.listings,
-		minPrice: city.listings[0].minPrice,
 		seoPage: city.seoPages.length > 0
 	})).sort((a, b) => b.listingsCount - a.listingsCount);
 
@@ -61,7 +42,6 @@ export default defineEventHandler(async event => {
 		name: type.name,
 		slug: type.value,
 		listingsCount: type._count.listings,
-		// minPrice: type.listings[0].minPrice,
 		seoPage: type.seoPages.length > 0
 	})).sort((a, b) => b.listingsCount - a.listingsCount);
 	return {

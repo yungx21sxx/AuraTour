@@ -9,154 +9,104 @@ import {type ListingCreateDTO} from "~/modules/Admin/ListingCRUD/types/dto.types
 import {prisma} from "#server/service/prisma.service";
 import type {Listing, PricePeriod, Prisma, Room} from "@prisma/client";
 import {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
-import {CacheUtils} from "#server/utils/cache.utils";
+import {CacheUtils, ListingWithAllRelations} from "#server/utils/cache.utils";
+import type {
+	IListingCatalogResponse,
+	IListingItemResponse,
+	IListingMapResponse, ListingSourceType
+} from "#shared/types/response/listing.response";
+import {CatalogCalculatedPrices, PriceUtils} from "#shared/utils/price.utils";
+
+
+type ListingResponse<T extends 'map' | 'list'> =
+	T extends 'map' ? IListingMapResponse : IListingCatalogResponse;
 
 class ListingsService {
-	private toUTCStartOfDay(dateString: Date): Date {
-		const date = new Date(dateString);
-		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-	}
-	transformResponse(listing: any, transformType: 'catalog' | 'listing') {
-		const {food, city, amenities, photos, type, cityId, typeId,  pricePeriods, rooms, coords, ...mainListingData} = listing;
-		console.log(listing)
-		const catalogResponse = {
-			//@ts-ignore
-			city: city.name,
-			coords,
-			//@ts-ignore
-			amenities: amenities.map(i => i.amenity.name),
-			//@ts-ignore
-			photos: transformType === 'catalog' ? photos.sort((a, b) => a.position - b.position).map(i => i.urlMin) : photos,
-			typeId,
+	private priceUtils: PriceUtils;
 
-			isHotelType: listing?._count?.rooms > 0,
-			...mainListingData,
-		}
-
-		const listingPageResponse = transformType === 'listing' ? {
-			//@ts-ignore
-			food: food.map(i => i.food.name),
-			city: city.name,
-			cityId,
-			photos,
-			typeId,
-			regionId: city.regionId,
-			region: city.region.name,
-
-			//@ts-ignore
-			amenities: amenities.map(i => i.amenity.name),
-			//@ts-ignore
-			isHotelType: !rooms ? false : rooms.length > 0,
-			type: type.value,
-			coords: [listing.coords.longitude, listing.coords.width],
-			rooms,
-			...mainListingData,
-		} : {}
-		return transformType === 'catalog' ? catalogResponse : listingPageResponse
-	}
-	private calculateDaysBetweenDates(start: Date, end: Date): number {
-		const startOfDayStart = this.toUTCStartOfDay(start);
-		const startOfDayEnd = this.toUTCStartOfDay(end);
-		//@ts-ignore
-		const duration = Math.ceil((startOfDayEnd - startOfDayStart) / (1000 * 60 * 60 * 24));
-
-		// Возвращаем минимум 1 день, даже если даты совпадают
-		return Math.max(duration, 1);
-
+	constructor() {
+		this.priceUtils = new PriceUtils();
 	}
 
-	calculatePrices(pricePeriods: PricePeriod[], minPrice: number, checkIn: Date | null, checkOut: Date | null): {dailyPrice: number, totalPrice: number | null} {
-
-		if (!checkOut || !checkIn) {
-			return {
-				totalPrice: null,
-				dailyPrice: minPrice
+	private getSeaDistanceString(
+		manualSeaDistane: null | number,
+		distanceList:  {
+			Distance: string,
+			Name: string
+		}[] | null
+	) {
+		if (manualSeaDistane) {
+			return `${manualSeaDistane} м до моря`;
+		}
+		if (distanceList) {
+			const seaItem = distanceList.find(i => i.Name.toLowerCase().includes('мор'));
+			if (seaItem) {
+				return `${seaItem.Distance} м до моря`;
 			}
 		}
+		return '';
+	}
 
-		checkIn = new Date(checkIn);
-		checkOut = new Date(checkOut);
+	transformResponse(listing: ListingWithAllRelations, transformType: 'catalog' | 'listing') {
+		const isAlean = !!listing.aleanListingData;
+		const isHotel = listing.sourceType === 'ALEAN' || listing?.manualListingData?.rooms?.length > 0;
+		// Обрабатываем фото для разных источников
+		const photos = isAlean
+			? (listing.aleanListingData?.HotelImageList || [])
+				.sort((a, b) => (a.Index ?? 0) - (b.Index ?? 0))
+				.map(img => img.Url)
+			: (listing.manualListingData?.photos || [])
+				.map(photo => photo.urlMin);
 
-		//@ts-ignore
-		const dayInMilliseconds = 24 * 60 * 60 * 1000;
+		// Обрабатываем расстояния для Alean
+		const distanceList = isAlean
+			? (listing.aleanListingData?.DistanceList || []).map(d => ({
+				Name: d.Name,
+				Distance: d.Distance
+			}))
+			: [];
 
-		function calculateNights(checkIn: Date, checkOut: Date): number {
-			// Убедимся, что даты валидные
-			if (checkIn >= checkOut) {
-				return 1;
-			}
-
-			// Округляем даты до полуночи, чтобы избежать учета времени
-			const checkInDate = new Date(checkIn);
-			checkInDate.setHours(0, 0, 0, 0);
-
-			const checkOutDate = new Date(checkOut);
-			checkOutDate.setHours(0, 0, 0, 0);
-
-			// Разница в миллисекундах между датами
-			const timeDifference = checkOutDate.getTime() - checkInDate.getTime();
-
-			// Переводим миллисекунды в дни (1000 мс * 60 секунд * 60 минут * 24 часа)
-			const nights = timeDifference / (1000 * 60 * 60 * 24);
-
-			return nights;
-		}
-
-		// Helper function to check if a specific date is within a price period
-		function isDateInPeriod(date: Date, period: PricePeriod): boolean {
-			const day = date.getDate();
-			const month = date.getMonth() + 1; // JS months are 0-based
-
-			const startDate = new Date(2000, period.startMonth - 1, period.startDay); // Year is arbitrary
-			const endDate = new Date(2000, period.endMonth - 1, period.endDay);
-
-			// If the period spans across the year boundary (e.g., Dec to Jan)
-			if (endDate < startDate) {
-				return (
-					(month > period.startMonth || (month === period.startMonth && day >= period.startDay)) ||
-					(month < period.endMonth || (month === period.endMonth && day <= period.endDay))
-				);
-			}
-
-			// Regular case (within the same year)
-			return (
-				(month > period.startMonth || (month === period.startMonth && day >= period.startDay)) &&
-				(month < period.endMonth || (month === period.endMonth && day <= period.endDay))
-			);
-		}
-
-		// Helper function to find the price for a specific date
-		function findPriceForDate(date: Date): number | null {
-			for (const period of pricePeriods) {
-				if (isDateInPeriod(date, period)) {
-					return period.price;
-				}
-			}
-			return null;
-		}
-
-		let totalPrice = 0;
-		let currentDate = new Date(checkIn.getTime());
-
-		while (currentDate < checkOut) {
-			const price = findPriceForDate(currentDate) ?? minPrice;
-			totalPrice += price;
-
-			// Move to the next day
-			currentDate = new Date(currentDate.getTime() + dayInMilliseconds);
-		}
+		const reviewCount = listing.reviews?.length || 0;
+		const averageRating = listing.reviews?.length
+			? listing.reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / listing.reviews.length
+			: 0;
 
 		return {
-			totalPrice,
-			dailyPrice: Math.trunc(totalPrice / calculateNights(checkIn, checkOut))
+			CID: listing.aleanListingData?.CID ?? null,
+			id: listing.id,
+			address: listing.address,
+			city: listing.city.name, // Предполагаем, что city имеет поле name
+			photos,
+			reviewCount,
+			averageRating,
+			isHotel,
+			places: listing.manualListingData?.places ?? null,
+			area: listing.manualListingData?.flatProperties?.area ?? null,
+			title: listing.title,
+			sourceType: isAlean ? "ALEAN" : "MANUAL",
+			seaDistance: this.getSeaDistanceString(listing.seaDistance, distanceList),
+			minPrice: listing.minPrice || 0,
+			calculatedPrices: null, // Здесь должна быть логика расчета
+			roomCount: listing.manualListingData?.roomCount ?? null,
 		};
-
 	}
 
 	async getSimilarListings(typeId: number, listingId: number) {
 		const listings = await prisma.listing.findMany({
 			where: { typeId, validated: true },
 			include: {
+				aleanListingData: {
+					include: {
+						HotelImageList: true,
+						DistanceList: true
+					}
+				},
+				manualListingData: {
+					include: {
+						photos: true,
+						rooms: true,
+					}
+				},
 				city: true,
 				amenities: {
 					include: {
@@ -188,7 +138,18 @@ class ListingsService {
 						}
 					],
 					include: {
-						photos: true,
+						manualListingData: {
+							select: {
+								photos: true,
+								rooms: true,
+							}
+						},
+						aleanListingData: {
+							select: {
+								HotelImageList: true,
+								DistanceList: true
+							}
+						},
 						amenities: {
 							include: {
 								amenity: true
@@ -205,9 +166,8 @@ class ListingsService {
 								region: true
 							}
 						},
-						coords: true,
+
 						reviews: true,
-						rooms: true,
 					},
 					take: 10
 				},
@@ -226,128 +186,38 @@ class ListingsService {
 				const dailyPrice = listing.minPrice;
 				return {
 					...this.transformResponse(listing, 'catalog'),
-					averageRating,
-					dailyPrice,
-					totalPrice: null,
-					reviewCount
 				}
 			})
 		}
 		return categories;
 	}
 
-	async getListing(listingId: number, bookingInfoDTO: BookingInfoDTO) {
-		const listing = await prisma.listing.findUnique({
-			where: {id: listingId},
-			include: {
-				pricePeriods: true,
-				photos: true,
-				amenities: {
-					include: {
-						amenity: true
-					}
-				},
-				food: {
-					include: {
-						food: true
-					}
-				},
-				type: true,
 
-				city: {
-					include: {
-						region: true
-					}
-				},
-				coords: true,
-				reviews: true
-			},
-		})
-
-		if (!listing) {
-			throw new Error('Объект не найден') as Error;
-		}
-
-
-		let prices: {dailyPrice: number, totalPrice: number | null};
-
-		let rooms: (Room & {totalPrice: number | null, dailyPrice: number, amenities: string[]})[] = [];
-		const roomsData = await prisma.room.findMany({
-			where: {
-				listingId: listing.id
-			},
-			include: {
-				pricePeriods: true,
-				photos: true,
-				amenities: true,
-			}
-		})
-		if (roomsData && roomsData.length > 0) {
-			let calculatedPriceList: {totalPrice: number | null, dailyPrice: number}[] = []
-
-
-			roomsData.forEach(room => {
-				const {totalPrice, dailyPrice} = this.calculatePrices(room?.pricePeriods, room.minPrice, bookingInfoDTO.checkIn, bookingInfoDTO.checkOut);
-				const {pricePeriods, amenities, ...data} = room;
-				rooms.push({
-					...data,
-					amenities: amenities.map(i => i.name),
-					totalPrice,
-					dailyPrice
-				})
-				calculatedPriceList.push({
-					totalPrice,
-					dailyPrice
-				})
-			})
-			prices = calculatedPriceList.toSorted((a, b) => a.dailyPrice - b.dailyPrice)[0]
-		} else {
-			prices = this.calculatePrices(listing?.pricePeriods, listing.minPrice, bookingInfoDTO.checkIn, bookingInfoDTO.checkOut);
-		}
-		const reviewCount = listing.reviews.length;
-		const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewCount || 0;
-		const {reviews, ...listingData} = listing
-		return {
-			...this.transformResponse(listingData, 'listing'),
-			...prices,
-			rooms,
-			reviewCount,
-			averageRating,
-			daysCount: this.calculateDaysBetweenDates(new Date(bookingInfoDTO.checkIn), new Date( bookingInfoDTO.checkOut))
-		}
-	}
-	// interface BookingInfoDTO {
-	// 	citySlug: string | null;
-	// 	checkIn: Date,
-	// 	checkOut: Date,
-	// 	peoples: number
-	// }
-
-	// interface FiltersDTO {
-	// 	priceFrom: number,
-	// 	priceTo: number,
-	// 	amenitiesId: number[],
-	// 	foodsId: number[],
-	// 	housingTypesId: number[],
-	// 	minRoomCount: number;
-	// 	infrastructureId: number[]
-	// }
-	//
-
-
-	async searchFilteredListings(bookingInfo: BookingInfoDTO, sortFilters: FiltersDTO, sortBy: GetAvailableListingsDTO['sortBy'] = "popularity", target: 'map' | 'list', page: number, managerId: number | null) {
+	async searchFilteredListings<T extends IListingMapResponse | IListingCatalogResponse>(
+		bookingInfo: BookingInfoDTO,
+		sortFilters: FiltersDTO,
+		sortBy: GetAvailableListingsDTO['sortBy'] = "popularity",
+		target: 'map' | 'list',
+		page: number,
+		managerId: number | null
+	): Promise<T>
+	{
 		const pageSize: number = 10;
 
-		// Создаем базовые условия запроса
-		const baseConditions = {
+		// Базовые условия запроса с учетом обоих типов объектов
+		const baseConditions: Prisma.ListingWhereInput = {
 			...(bookingInfo.citySlug && { city: { slug: bookingInfo.citySlug } }),
 			AND: [] as any[],
 			validated: true,
+			OR: [ // Включаем оба типа объектов
+				{ manualListingData: { isNot: null } },
+				{ aleanListingData: { isNot: null } }
+			],
 			...(managerId && { managerId })
 		};
 
 		// Добавляем фильтры
-		if (sortFilters) {
+		if (sortFilters && Array.isArray(baseConditions.AND)) {
 			if (sortFilters.amenitiesId.length > 0) {
 				baseConditions.AND.push({ amenities: { some: { amenityId: { in: sortFilters.amenitiesId } } } });
 			}
@@ -360,288 +230,303 @@ class ListingsService {
 			if (sortFilters.infrastructureId.length > 0) {
 				baseConditions.AND.push({ infrastructure: { some: { infrastructureId: { in: sortFilters.infrastructureId } } } });
 			}
-			if (sortFilters.minRoomCount && !(sortFilters.housingTypesId.includes(2) || sortFilters.housingTypesId.includes(6) || sortFilters.housingTypesId.includes(8))) {
-				baseConditions.roomCount = { gte: 0 };
-
-			}
 		}
 
+		const listings = await CacheUtils.searchFilteredListingsFromCache(bookingInfo, sortFilters, managerId);
 
-		// Основной запрос с включением всех необходимых данных
-		const listings = await prisma.listing.findMany({
-			where: baseConditions,
-			orderBy: [{ createdAt: sortBy === 'early' ? 'asc' : 'desc' }],
-			include: {
-				pricePeriods: true,
-				photos: true,
-				coords: { select: { longitude: true, width: true } },
-				amenities: { include: { amenity: true } },
-				food: { include: { food: true } },
-				city: { include: { region: true } },
-				_count: { select: { rooms: true } },
-				reviews: { select: { rating: true } }, // Включаем отзывы сразу
-				rooms: { include: { pricePeriods: true } }, // Включаем комнаты сразу
-			},
-		});
+		if (!listings) {
+			return target === 'map'
+				? { count: 0, points: [] }
+				: { listings: [], count: 0 };
+		}
 
-		// const listings = await CacheUtils.searchFilteredListingsFromCache(bookingInfo, sortFilters, managerId);
-
-		// Предварительно вычисляем данные для фильтрации
 		const calculatedListings = listings.map(listing => {
-			const reviewCount = listing.reviews.length;
-			const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewCount || 0;
+			// Определяем тип объекта
+			const isManual = !!listing.manualListingData;
+			const aleanData = listing.aleanListingData;
+			const manualData = listing.manualListingData;
+			const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0);
+			let calculatedMinPrice: null | number = null;
 
-			// Используем предзагруженные комнаты
-			const pricePeriodsToUse = listing.rooms.length > 0
-				? listing.rooms[0].pricePeriods
-				: listing.pricePeriods;
-
-			const prices = this.calculatePrices(
-				pricePeriodsToUse,
-				listing.minPrice,
-				bookingInfo.checkIn,
-				bookingInfo.checkOut
-			);
-
-			return {
-				...this.transformResponse(listing, 'catalog'),
-				...prices,
-				averageRating: parseFloat(averageRating.toFixed(2)),
-				reviewCount,
-				_count: listing._count,
-				rooms: listing.rooms,
+			// Общие поля
+			const baseData = {
+				CID: aleanData ? aleanData.CID : null,
+				id: listing.id,
+				city: listing.city.name,
+				score: listing.score,
+				address: listing.address,
+				area: manualData ? manualData.area : null,
+				places: manualData ? manualData.area : null,
+				averageRating: 0,
+				reviewCount: listing.reviews.length,
+				longitude: listing.longitude,
+				latitude: listing.latitude,
+				type: isManual ? 'manual' : 'partner',
+				createdAt: listing.createdAt,
+				validated: listing.validated,
 			};
-		});
 
-		// Фильтрация по цене
-		let filteredListings = calculatedListings;
-		if (sortFilters?.priceFrom && sortFilters?.priceTo) {
-			filteredListings = calculatedListings.filter(
-				listing => listing.dailyPrice >= sortFilters.priceFrom && listing.dailyPrice <= sortFilters.priceTo
-			);
-		}
+			// Расчет рейтинга
+			const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
 
-		// Фильтрация по количеству мест
-		const peopleFiltered = filteredListings.filter(listing => {
-			const isHotel = listing._count.rooms > 0;
-			return isHotel || listing.places >= bookingInfo.peoples;
+			// Обработка медиа
+			const photos = isManual
+				? manualData?.photos.map(p => p.urlMin) || []
+				: aleanData?.HotelImageList.map(img => img.Url) || [];
+
+			// Обработка цен
+			let priceData: CatalogCalculatedPrices | null = null;
+			if (isManual) {
+				const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? [];
+				const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice;
+				priceData = this.priceUtils.calculateManualPrices(
+					pricePeriods,
+					listingMinPrice,
+					bookingInfo.checkIn,
+					bookingInfo.checkOut
+				);
+				calculatedMinPrice = listingMinPrice;
+			} else {
+				const firstCategory = aleanData?.RoomCategoryList?.[0];
+				priceData = this.priceUtils.calculateAleanPrices(
+					firstCategory?.pricePeriods ?? [],
+					firstCategory?.minPrice ?? null,
+					bookingInfo.checkIn,
+					bookingInfo.checkOut
+				);
+				calculatedMinPrice = firstCategory?.minPrice ?? null;
+			}
+
+			// Формирование объекта
+			return {
+				...baseData,
+				minPrice: calculatedMinPrice,
+				calculatedPrices: priceData,
+				photos,
+				title: isManual ? listing.title : aleanData?.HotelName || '',
+				places: isManual ? manualData?.places : null,
+				roomCount: isManual ? manualData?.roomCount : null,
+				seaDistance: isManual ? listing.seaDistance : null,
+				distanceList: !isManual ? aleanData?.DistanceList.map(d => ({
+					Distance: d.Distance,
+					Name: d.Name
+				})) : [],
+				isHotelType,
+				sourceType: isManual ? 'MANUAL' : 'ALEAN',
+				averageRating: parseFloat(averageRating.toFixed(2)),
+			};
 		});
 
 		// Сортировка
-		const sortedListings = peopleFiltered.sort((a, b) => {
+		const sortedListings = calculatedListings.sort((a, b) => {
 			switch (sortBy) {
-				case 'increase': return a.dailyPrice - b.dailyPrice;
-				case 'decrease': return b.dailyPrice - a.dailyPrice;
+				case 'increase':
+					// Получаем цены для сравнения, учитывая возможные null-значения
+					const priceA = a.calculatedPrices?.dailyPrice ?? a.minPrice ?? 0;
+					const priceB = b.calculatedPrices?.dailyPrice ?? b.minPrice ?? 0;
+					return priceA - priceB;
+				case 'decrease':
+					// Получаем цены для сравнения, учитывая возможные null-значения
+					const priceDescA = a.calculatedPrices?.dailyPrice ?? a.minPrice ?? 0;
+					const priceDescB = b.calculatedPrices?.dailyPrice ?? b.minPrice ?? 0;
+					return priceDescB - priceDescA;
 				case "early": return new Date(a.createdAt) < new Date(b.createdAt) ? -1 : 1;
 				case 'last': return new Date(a.createdAt) > new Date(b.createdAt) ? -1 : 1;
 				case 'popularity': return b.score - a.score;
-				case 'sea-distance': return a.seaDistance - b.seaDistance;
-				default: return 0;
+
+				default:
+					return 0;
 			}
 		});
 
-		// Пагинация и формирование ответа
-		const result = target === 'list'
-			? {
-				count: sortedListings.length,
-				listings: sortedListings
-					.slice((page - 1) * pageSize, page * pageSize)
-					.map(({ typeId, validated, description, ownerId, managerId, coords, note, _count, photos, ...listing }) => ({
-						...listing,
-						photos: photos.slice(0, 6)
-					}))
-			}
-			: {
-				count: sortedListings.length,
-				listings: sortedListings.map(({ address, coords, id, minPrice, totalPrice }) => ({
-					address, coords, id, minPrice, totalPrice
-				}))
-			};
+		const paginatedListings = sortedListings.slice((page - 1) * pageSize, page * pageSize);
 
-		return result;
+		if (target === 'list') {
+			return  {
+				count: sortedListings.length,
+				listings: paginatedListings.map(listing => ({
+					CID: listing.CID,
+					address: listing.address,
+					city: listing.city,
+					id: listing.id,
+					photos: listing.photos.slice(0,6),
+					places: listing.places ?? null,
+					score: listing.score,
+					createdAt: listing.createdAt,
+					roomCount: listing.roomCount ?? null,
+					area: listing.area,
+					title: listing.title,
+					seaDistance: listing.seaDistance,
+					reviewCount: listing.reviewCount,
+					averageRating: listing.averageRating,
+					minPrice: listing.minPrice ?? 0,
+					calculatedPrices: listing.calculatedPrices,
+					isHotelType: listing.isHotelType,
+					sourceType: listing.sourceType as ListingSourceType,
+					distanceList: listing.distanceList ?? null,
+					validated: listing.validated
+				}))
+			} as IListingCatalogResponse;
+		}
+
+		if (target === 'map') {
+			return {
+				count: sortedListings.length,
+				points: sortedListings.map(listing => ({
+					address: listing.address,
+					id: listing.id,
+					latitude: listing.latitude,
+					longitude: listing.longitude,
+					calculatedPrices: listing.calculatedPrices,
+					minPrice: listing.minPrice
+				}))
+			} as IListingMapResponse
+		}
 	}
 
 
-	async updateListing(listingDto: ListingCreateDTO, id: number, isHotelType: boolean, userRole: 'ADMIN' | 'MANAGER' | 'LANDLORD' | 'TOURIST') {
-		const { amenities, managerId, foodOptions, ownerId, flatProperties, photos, places, rooms, pricePeriods, coords, cityId, typeId,videos, infrastructure, ...rest } = listingDto;
+	async updateListing(listingDto: ListingCreateDTO, id: number, manualListingId: number, isHotelType: boolean, userRole: 'ADMIN' | 'MANAGER' | 'LANDLORD' | 'TOURIST') {
+		const {
+			amenities,
+			managerId,
+			foodOptions,
+			ownerId,
+			flatProperties,
+			photos,
+			places,
+			rooms,
+			pricePeriods,
+			coords,
+			cityId,
+			typeId,
+			videos,
+			infrastructure,
+			description,
+			...rest
+		} = listingDto;
 
-		let photosWithPosition = []
+		const photosWithPosition = photos.map((photo, i) => ({
+			...photo,
+			position: i
+		}));
 
-		for (let i = 0; i < photos.length; i++) {
-			const currentPhoto = {
-				...photos[i],
-				position: i
-			}
-			photosWithPosition.push(currentPhoto)
-		}
+		if (!id) throw new Error("Listing ID is required for update operation.");
 
+		// Присваиваем роль владельцу, если нужно
 		if (ownerId) {
-			try {
-				const owner = await prisma.user.findUnique({
-					where: {
-						id: ownerId
-					}
-				})
-				if (owner && !['ADMIN', 'MANAGER'].includes(owner.role)) {
-					await prisma.user.update({
-						where: {
-							id: ownerId
-						},
-						data: {
-							role: 'LANDLORD'
-						}
-					})
-				}
-			} catch (error) {
-				console.log(error)
-			}
-		}
-
-		if (!id) {
-			throw new Error("Listing ID is required for update operation.");
-		}
-
-		// Обновление объекта жилья
-		const updatedListing = await prisma.listing.update({
-			where: { id },
-			//@ts-ignore
-			data: {
-				flatProperties: {
-					...(flatProperties && {
-						update: {...flatProperties}
-					})
-				},
-				...rest,
-				places: isHotelType ? 100 : places,
-				city: {
-					connect: {
-						//@ts-ignore
-						id: cityId
-					}
-				},
-				type: {
-					connect: {
-						//@ts-ignore
-						id: typeId
-					}
-				},
-				videos: videos?.length > 0
-					? {
-						connect: videos.map(video => ({ id: video.videoId }))
-					}
-					: undefined,
-				photos: {
-					connect: photosWithPosition.map(photo => ({id: photo.photoId})),
-				},
-				owner: ownerId
-					? { connect: { id: ownerId } } // Если ownerId не null, подключаем
-					: { disconnect: true },
-				manager: {
-					...(managerId && {
-						connect: {id: managerId}
-					})
-				},
-			},
-		});
-
-
-
-		for (const listingPhoto of photosWithPosition) {
-			await prisma.photo.update({
-				where: {id: listingPhoto.photoId},
-				data: {
-					position: listingPhoto.position
-				}
-			})
-		}
-
-		// Отдельная логика для обновления координат, если они есть
-		if (coords) {
-			const { longitude, width } = coords;
-			const coordsUpdate = await prisma.coords.upsert({
-				where: { listingId: id },
-				//@ts-ignore
-				update: { longitude, width },
-				//@ts-ignore
-				create: { longitude, width, listingId: id },
-			});
-		}
-
-		if (pricePeriods.length > 0) {
-			await prisma.pricePeriod.deleteMany({
-				where: {
-					listingId: id
-				}
-			})
-			for (const period of pricePeriods) {
-				await prisma.pricePeriod.create({
-					data: {
-						listingId: id,
-						...period
-					},
+			const owner = await prisma.user.findUnique({ where: { id: ownerId } });
+			if (owner && !['ADMIN', 'MANAGER'].includes(owner.role)) {
+				await prisma.user.update({
+					where: { id: ownerId },
+					data: { role: 'LANDLORD' }
 				});
 			}
 		}
 
-		await prisma.listingAmenity.deleteMany({
-			where: {
-				listingId: id
-			}
-		})
-
-		await prisma.listingFood.deleteMany({
-			where: {
-				listingId: id
-			}
-		})
-
-		await prisma.listingInfrastructure.deleteMany({
-			where: {
-				listingId: id
-			}
-		})
-
-
-		await Promise.all(amenities.map(amenityId => {
-			return prisma.listingAmenity.create({
-				data: {
-					listingId: id,
-					amenityId
-				}
-			})
-		}))
-
-		await Promise.all(foodOptions.map(foodId => {
-			return prisma.listingFood.create({
-				data: {
-					listingId: id,
-					foodId
-				}
-			})
-		}))
-
-		await Promise.all(infrastructure.map(infrastructureId => {
-			return prisma.listingInfrastructure.create({
-				data: {
-					listingId: id,
-					infrastructureId
-				}
-			})
-		}))
-
-		await prisma.listing.update({
-			where: {
-				id: updatedListing.id
+		// Обновляем базовую запись Listing
+		const updatedListing = await prisma.listing.update({
+			where: { id },
+			data: {
+				title: listingDto.title,
+				minPrice: listingDto.minPrice,
+				seaDistance: listingDto.seaDistance,
+				city: { connect: { id: cityId } },
+				type: { connect: { id: typeId } },
+				manager: managerId ? { connect: { id: managerId } } : undefined,
+				owner: ownerId ? { connect: { id: ownerId } } : { disconnect: true },
+				longitude: coords?.longitude,
+				latitude: coords?.width
 			},
+			include: {
+				manualListingData: true
+			}
+		});
+
+		// Обновляем ManualListingData
+		const manualData = await prisma.manualListingData.update({
+			where: { id: manualListingId },
+			data: {
+				description: listingDto.description,
+				minDaysOrder: listingDto.minDaysOrder,
+				places: isHotelType ? 100 : places,
+				roomCount: listingDto.roomCount,
+				area: listingDto.area,
+				foodDescription: listingDto.foodDescription,
+				flatProperties: flatProperties ? { update: flatProperties } : undefined,
+			},
+		});
+
+		// Фото
+		await Promise.all(photosWithPosition.map((photo) =>
+			prisma.photo.update({
+				where: { id: photo.photoId },
+				data: {
+					position: photo.position,
+					listingId: manualData.id
+				}
+			})
+		));
+
+
+		if (videos?.length) {
+			await prisma.video.createMany({
+				data: videos.map(video => ({
+					...video,
+					listingId: manualData.id
+				}))
+			});
+		}
+
+
+		// Периоды цен
+		await prisma.pricePeriod.deleteMany({
+			where: { listingId: manualData.id }
+		});
+		await Promise.all(pricePeriods.map(period =>
+			prisma.pricePeriod.create({
+				data: {
+					...period,
+					listingId: manualData.id
+				}
+			})
+		));
+
+		// Удобства, питание, инфраструктура
+		await prisma.listingAmenity.deleteMany({ where: { listingId: id } });
+		await prisma.listingFood.deleteMany({ where: { listingId: id } });
+		await prisma.listingInfrastructure.deleteMany({ where: { listingId: id } });
+
+		await Promise.all(amenities.map(amenityId =>
+			prisma.listingAmenity.create({
+				data: { listingId: id, amenityId }
+			})
+		));
+
+		await Promise.all(foodOptions.map(foodId =>
+			prisma.listingFood.create({
+				data: { listingId: id, foodId }
+			})
+		));
+
+		await Promise.all(infrastructure.map(infrastructureId =>
+			prisma.listingInfrastructure.create({
+				data: { listingId: id, infrastructureId }
+			})
+		));
+
+		// Валидация
+		await prisma.listing.update({
+			where: { id },
 			data: {
 				validated: ['ADMIN'].includes(userRole),
 			}
-		})
+		});
 
 		return updatedListing;
 	}
 
 	async updateRooms(roomsDto: RoomCreateDTO[], listingId: number) {
+
 		const existingRooms = await prisma.room.findMany({
 			where: { listingId },
 		});
@@ -758,15 +643,31 @@ class ListingsService {
 			},
 			include: {
 				city: true,
-				photos: true,
+				manualListingData: {
+					include: {
+						photos: true,
+						pricePeriods: true,
+						rooms: {
+							include: {
+								pricePeriods: true
+							}
+						},
+					},
+				},
+				aleanListingData: {
+					include: {
+						HotelImageList: true,
+						RoomCategoryList: {
+							include: {
+								pricePeriods: true
+							}
+						},
+						DistanceList: true
+					}
+				},
 				amenities: {
 					include: {
 						amenity: true
-					}
-				},
-				_count: {
-					select: {
-						rooms: true
 					}
 				},
 			},
@@ -790,15 +691,21 @@ class ListingsService {
 			},
 			include: {
 				city: true,
-				photos: true,
+				manualListingData: {
+					include: {
+						photos: true,
+						flatProperties: true,
+					}
+				},
+				aleanListingData: {
+					include: {
+						HotelImageList: true,
+						DistanceList: true
+					},
+				},
 				amenities: {
 					include: {
 						amenity: true
-					}
-				},
-				_count: {
-					select: {
-						rooms: true
 					}
 				},
 			},
@@ -813,149 +720,288 @@ class ListingsService {
 	}
 
 	async getUserListings(id: number) {
+		// Получаем объявления пользователя с полными данными
 		const listings = await prisma.listing.findMany({
 			where: {
 				ownerId: id
 			},
 			include: {
+				manualListingData: {
+					include: {
+						photos: true,
+						pricePeriods: true,
+						rooms: {
+							include: {
+								pricePeriods: true
+							}
+						},
+						flatProperties: true
+					}
+				},
+				aleanListingData: {
+					include: {
+						HotelImageList: true,
+						RoomCategoryList: {
+							include: {
+								pricePeriods: true
+							}
+						},
+						DistanceList: true
+					}
+				},
 				amenities: {
 					include: {
 						amenity: true
 					}
 				},
-				photos: true,
-				city: {
-					include: {
-						region: true
-					}
-				},
-				_count: {
-					select: {
-						rooms: true
-					}
-				},
+				city: true,
+				reviews: true,
 			}
-		})
-		const reviews = await prisma.review.findMany({
-			where: {
-				listingId: {
-					in: listings.map(listing => listing.id),
-				},
-			},
-			select: {
-				listingId: true,
-				rating: true,
-			},
 		});
-		let calculatedListings = [];
-		for (const listing of listings) {
-			const listingReviews = reviews.filter(review => review.listingId === listing.id);
-			const reviewCount = listingReviews.length;
-			const averageRating = listingReviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewCount || 0;
-			let prices: { dailyPrice: number; totalPrice: number | null };
-			const rooms = await prisma.room.findMany({
-				where: {
-					listingId: listing.id
-				},
-				include: {
-					pricePeriods: true
-				}
-			})
-			prices = {
-				dailyPrice: rooms.length > 0 ? rooms[0].minPrice : listing.minPrice,
-				totalPrice: null
-			}
-			calculatedListings.push({
-				...this.transformResponse(listing, 'catalog'),
-				...prices,
-				averageRating: parseFloat(averageRating.toFixed(2)),
-				reviewCount,
-			})
-		}
-		return calculatedListings.map(listing => {
-			const {typeId, validated, description, ownerId, managerId, coords, note, _count, photos, ...listingData} = listing;
-			return {
-				...listingData,
-				validated,
-				photos: photos.slice(0, 6)
+
+		// Создаем фиктивные данные для bookingInfo, так как они нужны для расчета цен
+		const defaultBookingInfo: BookingInfoDTO = {
+			checkIn: new Date(),
+			checkOut: new Date(Date.now() + 86400000), // +1 день
+			citySlug: null,
+			guests: 2
+		};
+
+		// Обрабатываем данные объявлений аналогично методу searchFilteredListings
+		const calculatedListings = listings.map(listing => {
+			// Определяем тип объекта
+			const isManual = !!listing.manualListingData;
+			const aleanData = listing.aleanListingData;
+			const manualData = listing.manualListingData;
+			const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0);
+			let calculatedMinPrice: null | number = null;
+
+			// Общие поля
+			const baseData = {
+				CID: aleanData ? aleanData.CID : null,
+				id: listing.id,
+				city: listing.city.name,
+				score: listing.score,
+				address: listing.address,
+				area: manualData ? manualData.area : null,
+				places: manualData ? manualData.places : null,
+				averageRating: 0,
+				reviewCount: listing.reviews.length,
+				longitude: listing.longitude,
+				latitude: listing.latitude,
+				type: isManual ? 'manual' : 'partner',
+				createdAt: listing.createdAt,
+				validated: listing.validated,
 			};
-		})
+
+			// Расчет рейтинга
+			const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
+
+			// Обработка медиа
+			const photos = isManual
+				? manualData?.photos.map(p => p.urlMin) || []
+				: aleanData?.HotelImageList.map(img => img.Url) || [];
+
+			// Обработка цен
+			let priceData: CatalogCalculatedPrices | null = null;
+			if (isManual) {
+				const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? [];
+				const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice;
+				priceData = this.priceUtils.calculateManualPrices(
+					pricePeriods,
+					listingMinPrice,
+					defaultBookingInfo.checkIn,
+					defaultBookingInfo.checkOut
+				);
+				calculatedMinPrice = listingMinPrice;
+			} else {
+				const firstCategory = aleanData?.RoomCategoryList?.[0];
+				priceData = this.priceUtils.calculateAleanPrices(
+					firstCategory?.pricePeriods ?? [],
+					firstCategory?.minPrice ?? null,
+					defaultBookingInfo.checkIn,
+					defaultBookingInfo.checkOut
+				);
+				calculatedMinPrice = firstCategory?.minPrice ?? null;
+			}
+
+			// Получаем расстояние до моря
+			const distanceList = !isManual ? aleanData?.DistanceList.map(d => ({
+				Distance: d.Distance,
+				Name: d.Name
+			})) : [];
+			const seaDistance = this.getSeaDistanceString(listing.seaDistance, distanceList);
+
+			// Формирование объекта
+			return {
+				...baseData,
+				minPrice: calculatedMinPrice ?? listing.minPrice ?? 0,
+				calculatedPrices: priceData,
+				photos,
+				title: isManual ? listing.title : aleanData?.HotelName || '',
+				places: isManual ? manualData?.places : null,
+				roomCount: isManual ? manualData?.roomCount : null,
+				seaDistance,
+				distanceList: distanceList || null,
+				isHotelType,
+				sourceType: isManual ? 'MANUAL' : 'ALEAN' as ListingSourceType,
+				averageRating: parseFloat(averageRating.toFixed(2)),
+			};
+		});
+
+		// Возвращаем результат в формате, аналогичном searchFilteredListings
+		return {
+			count: calculatedListings.length,
+			listings: calculatedListings.map(listing => ({
+				CID: listing.CID,
+				address: listing.address,
+				city: listing.city,
+				id: listing.id,
+				photos: listing.photos.slice(0, 6),
+				places: listing.places ?? null,
+				score: listing.score,
+				createdAt: listing.createdAt,
+				roomCount: listing.roomCount ?? null,
+				area: listing.area,
+				title: listing.title,
+				seaDistance: listing.seaDistance,
+				reviewCount: listing.reviewCount,
+				averageRating: listing.averageRating,
+				minPrice: listing.minPrice ?? 0,
+				calculatedPrices: listing.calculatedPrices,
+				isHotelType: listing.isHotelType,
+				sourceType: listing.sourceType,
+				distanceList: listing.distanceList ?? null,
+				validated: listing.validated
+			}))
+		} as IListingCatalogResponse;
 	}
 
-	async getListingsByIDs(IDs: number[], bookingInfo?: BookingInfoDTO) {
+	async getListingsByIDs(IDs: number[], bookingInfo?: BookingInfoDTO): Promise<IListingItemResponse[]> {
+		// Используем дефолтные значения для bookingInfo, если они не предоставлены
+		const effectiveBookingInfo: BookingInfoDTO = bookingInfo || {
+			checkIn: new Date(),
+			checkOut: new Date(Date.now() + 86400000), // +1 день
+			citySlug: null,
+			guests: 2
+		};
+
+		// Получаем объявления с полными данными, включая оба типа источников
 		const listings = await prisma.listing.findMany({
 			where: {
-				id: {
-					in: IDs
-				},
+				id: { in: IDs },
 				validated: true
 			},
 			include: {
+				manualListingData: {
+					include: {
+						photos: true,
+						pricePeriods: true,
+						rooms: {
+							include: {
+								pricePeriods: true
+							}
+						}
+					}
+				},
+				aleanListingData: {
+					include: {
+						HotelImageList: true,
+						RoomCategoryList: {
+							include: {
+								pricePeriods: true
+							}
+						},
+						DistanceList: true
+					}
+				},
 				amenities: {
 					include: {
 						amenity: true
 					}
 				},
-				pricePeriods: true,
-				photos: true,
-				city: {
-					include: {
-						region: true
-					}
-				},
-				_count: {
-					select: {
-						rooms: true
-					}
-				},
+				city: true,
+				reviews: true,
 			}
-		})
-		const reviews = await prisma.review.findMany({
-			where: {
-				listingId: {
-					in: listings.map(listing => listing.id),
-				},
-			},
-			select: {
-				listingId: true,
-				rating: true,
-			},
 		});
-		let calculatedListings = [];
-		for (const listing of listings) {
-			const listingReviews = reviews.filter(review => review.listingId === listing.id);
-			const reviewCount = listingReviews.length;
-			const averageRating = listingReviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewCount || 0;
-			let prices: { dailyPrice: number; totalPrice: number | null };
-			const rooms = await prisma.room.findMany({
-				where: {
-					listingId: listing.id
-				},
-				include: {
-					pricePeriods: true
-				}
-			})
 
-			if (rooms.length > 0) {
-				prices = this.calculatePrices(rooms[0].pricePeriods, listing.minPrice, bookingInfo ? bookingInfo.checkIn : null, bookingInfo ? bookingInfo.checkOut : null)
+		// Обрабатываем данные объявлений аналогично методу searchFilteredListings
+		const calculatedListings = listings.map(listing => {
+			// Определяем тип объекта
+			const isManual = !!listing.manualListingData;
+			const aleanData = listing.aleanListingData;
+			const manualData = listing.manualListingData;
+			const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0);
+			let calculatedMinPrice: null | number = null;
+
+			// Общие поля
+			const baseData = {
+				CID: aleanData ? aleanData.CID : null,
+				id: listing.id,
+				city: listing.city.name,
+				address: listing.address,
+				area: manualData ? manualData.flatProperties?.area : null,
+				places: manualData ? manualData.places : null,
+				averageRating: 0,
+				reviewCount: listing.reviews.length,
+				createdAt: listing.createdAt,
+				validated: listing.validated,
+			};
+
+			// Расчет рейтинга
+			const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
+
+			// Обработка медиа
+			const photos = isManual
+				? manualData?.photos.map(p => p.urlMin) || []
+				: aleanData?.HotelImageList.map(img => img.Url) || [];
+
+			// Обработка цен
+			let priceData: CatalogCalculatedPrices | null = null;
+			if (isManual) {
+				const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? [];
+				const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice;
+				priceData = this.priceUtils.calculateManualPrices(
+					pricePeriods,
+					listingMinPrice,
+					effectiveBookingInfo.checkIn,
+					effectiveBookingInfo.checkOut
+				);
+				calculatedMinPrice = listingMinPrice;
 			} else {
-				prices = this.calculatePrices(listing.pricePeriods, listing.minPrice,bookingInfo ? bookingInfo.checkIn : null, bookingInfo ? bookingInfo.checkOut : null)
+				const firstCategory = aleanData?.RoomCategoryList?.[0];
+				priceData = this.priceUtils.calculateAleanPrices(
+					firstCategory?.pricePeriods ?? [],
+					firstCategory?.minPrice ?? null,
+					effectiveBookingInfo.checkIn,
+					effectiveBookingInfo.checkOut
+				);
+				calculatedMinPrice = firstCategory?.minPrice ?? null;
 			}
 
-			calculatedListings.push({
-				...this.transformResponse(listing, 'catalog'),
-				...prices,
-				averageRating: parseFloat(averageRating.toFixed(2)),
-				reviewCount,
-			})
-		}
-		return calculatedListings.map(listing => {
-			const {typeId, validated, description, ownerId, managerId, createdAt, coords, note, _count, photos, ...listingData} = listing;
+			// Формирование объекта
 			return {
-				...listingData,
-				photos: photos.slice(0, 6)
+				...baseData,
+				minPrice: calculatedMinPrice ?? listing.minPrice ?? 0,
+				calculatedPrices: priceData,
+				photos: photos.slice(0, 6), // Ограничиваем количество фото
+				title: isManual ? listing.title : aleanData?.HotelName || '',
+				roomCount: isManual ? manualData?.roomCount : null,
+				seaDistance: this.getSeaDistanceString(listing.seaDistance, isManual ? null : aleanData?.DistanceList.map(d => ({
+					Distance: d.Distance,
+					Name: d.Name
+				}))),
+				distanceList: !isManual ? aleanData?.DistanceList.map(d => ({
+					Distance: d.Distance,
+					Name: d.Name
+				})) : null,
+				isHotelType,
+				sourceType: isManual ? 'MANUAL' : 'ALEAN' as ListingSourceType,
+				averageRating: parseFloat(averageRating.toFixed(2)),
 			};
-		})
+		});
+
+		return calculatedListings;
 	}
 }
 

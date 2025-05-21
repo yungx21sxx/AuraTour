@@ -316,7 +316,7 @@
 						</div>
 					</div>
 					<div class="details__item">
-						<strong>Количество ночей:</strong> {{ booking.daysCount }}
+						<strong>Количество ночей:</strong> {{ booking.nightsCount }}
 					</div>
 					<div class="details__item details__item_bonus" v-if="booking.bonusApplied">
 						<strong>Общая цена:</strong> <span>{{booking.totalPriceWithBonus}} руб.</span><strike>{{ booking.totalPrice }} руб.</strike>

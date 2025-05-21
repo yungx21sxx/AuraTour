@@ -84,7 +84,7 @@ export interface BookingCreateDTO {
 	userId: any;
 	managerId: any;
 	uuid: string;
-	daysCount: number;
+	nightsCount: number;
 	bonusApplied: boolean;
 	bonusAppliedCount: number;
 	isAdminCreated: any;
@@ -111,7 +111,7 @@ export interface ListingCreateDTO {
 
 	address: string;
 	places: number;
-	badCount: number;
+	roomCount: number;
 	minDaysOrder: number;
 
 	//только если
@@ -138,7 +138,7 @@ export interface RoomCreateDTO {
 	name: string
 	places: number
 	area: number
-	badCount: number
+	roomCount: number
 	minPrice: number
 	pricePeriods: PricePeriodCreateDTO[]
 	amenities: string[]
