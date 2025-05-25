@@ -1,5 +1,26 @@
 import {z} from "zod";
 
+const guestSchema = z.object({
+    name: z.string().min(2, 'Имя обязательно для заполнения'),
+    surname: z.string(),
+});
+
+// amount: number
+// totalPrice: number
+// nightsCount: number
+// dailyPrice: number
+// placingName: string
+// packetName: string
+
+const aleanBookingPacketSchema = z.object({
+    totalPrice: z.number(),
+    nightsCount: z.number(),
+    dailyPrice: z.number(),
+    placingName: z.string(),
+    packetName: z.string(),
+});
+
+
 export const bookingSchema = z.object({
     userName: z.string().min(2, 'Имя обязательно для заполнения'),
     status: z
@@ -14,6 +35,7 @@ export const bookingSchema = z.object({
     checkOut: z.string().refine((date) => !isNaN(Date.parse(date)), {
         message: 'Некорректная дата выезда',
     }),
+    childrenAges: z.array(z.number()).nullable().optional(),
     aleanRoomId: z.number().int().nullable().optional(),
     adults: z.number().int().min(1, 'Количество взрослых должно быть не менее 1'),
     childrens: z.number().int().nonnegative().optional(),
@@ -31,7 +53,12 @@ export const bookingSchema = z.object({
     bonusAppliedCount: z.number().optional(),
     totalPriceWithBonus: z.number().nonnegative().optional(),
     prepayWithBonus: z.number().nonnegative().optional(),
+    guests: z.array(guestSchema).optional().nullable(),
+    aleanBookingPacket: aleanBookingPacketSchema.optional().nullable()
 });
+
+
+
 
 export const bookingUpdateSchema = z.object({
     userName: z.string().min(2, 'Имя обязательно для заполнения'),

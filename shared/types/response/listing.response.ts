@@ -26,7 +26,8 @@ export interface IListingItemResponse {
     minPrice: number,
     calculatedPrices: CatalogCalculatedPrices;
     roomCount: number | null,
-    isHotelType: boolean
+    isHotelType: boolean,
+    infrastructure: string[] | null,
 }
 
 export interface IListingCatalogResponse {
@@ -52,6 +53,9 @@ export interface IListingMapResponse {
 
 
 export interface ManualListingDataResponse extends MainListingData{
+    extraPlacesCount: number | null;
+    extraPlacePrice: number | null;
+    extraPlaceFreeAge: number | null;
     isHotelType: boolean;
     description: string;
     minDaysOrder: number;

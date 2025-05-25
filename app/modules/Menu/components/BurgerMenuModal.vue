@@ -25,6 +25,7 @@
 	const {searchData} = useSearch();
 	const menu = ref(true)
 	const authUser = useAuthUser();
+   const {isMobile} = useDevice();
 	
 	const {logout} = useAuth()
 	const {burgerMenuIsOpen, open, close} = useBurgerMenu();
@@ -36,7 +37,7 @@
 </script>
 
 <template>
-	<v-dialog fullscreen v-model="burgerMenuIsOpen">
+	<v-dialog :fullscreen="isMobile" max-width="600px" v-model="burgerMenuIsOpen">
 		<v-card class="nav">
 			<div class="toolbar">
 				<NuxtLink to="/" external style="display: flex; align-items: center">

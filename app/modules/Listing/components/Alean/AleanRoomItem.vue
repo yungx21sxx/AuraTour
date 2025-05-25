@@ -12,6 +12,7 @@
 	import BedIcon from "~/modules/Listing/icons/BedIcon.vue";
 	import useBonus from "~/modules/Listing/composables/useBonus";
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+   import RoomPhotoSlider from "~/modules/Listing/components/Gallery/RoomPhotoSlider.vue";
 	
 	const {aleanListing, availableRoomsWithPrices} = useListing();
 	const {openSetDateModal, openBookingModal, chosenRoomId, listingBookingConfirmModal} = useListingBooking()
@@ -29,6 +30,17 @@
 	const props = defineProps<{
 		room: RoomCategory
 	}>();
+
+   function formatAccommodationString(input: string): string {
+      return input
+          // Добавляем пробел между цифрой и словом (если его нет)
+          .replace(/(\d)([а-яА-Я])/g, '$1 $2')
+          // Добавляем пробел до "на дополнительное место", если его нет
+          .replace(/\s*\+\s*/g, ' + ')
+          // Убираем лишние пробелы по краям
+          .replace(/\s+/g, ' ')
+          .trim();
+   }
 	
 	const showPrices = ref(false);
 	const priceContainer = ref(null);
@@ -132,8 +144,8 @@
 					<div class="flex mt-4 gap-4 justify-between md:items-center max-md:flex-col" v-if="room.calculatedPrices">
 						<div class="order__info">
 							<div class="order__price">
-								<div class="price font-bold text-xl">{{room.calculatedPrices.totalPrice?.toLocaleString('ru-RU')}} ₽</div>
-								<span class="order__price_info">Цена за {{formatDays(room.calculatedPrices.nightsCount)}}</span>
+								<div class="price font-bold text-xl">от {{room.calculatedPrices[0]?.totalPrice?.toLocaleString('ru-RU')}} ₽</div>
+								<span class="order__price_info">Цена за {{formatDays(room.calculatedPrices[0]?.nightsCount)}}</span>
 							</div>
 						</div>
 						<div class="flex gap-4 max-md:flex-col-reverse max-md:gap-2">
@@ -141,14 +153,8 @@
 								variant="tonal"
 								class="order__btn"
 							>
-								Описание номера
+								Подробнее
 							</v-btn>
-							<BtnPrimary
-								class="order__btn z-[100]"
-								@click.stop="openBookingModal(room.id)"
-							>
-								Оставить заявку
-							</BtnPrimary>
 						</div>
 						
 					</div>
@@ -158,20 +164,51 @@
 
 			<v-expansion-panel-text class="room-content">
 				<div class="room__main">
-					<v-carousel
-						class="room__carousel rounded-lg ml--4 mr--4"
-						hide-delimiters
-						show-arrows="hover"
-						v-if="room.RoomImageList && room.RoomImageList.length > 0"
-					>
-						<v-carousel-item
-							v-for="(photo, index) of room.RoomImageList"
-							:key="index"
-							:src="photo.Url"
-							@click="openGalleryModal(room.id, index)"
-							cover
-						></v-carousel-item>
-					</v-carousel>
+               <div v-if="room.calculatedPrices" class="pb-4 px-2">
+                  <div
+                      v-for="prices of room.calculatedPrices"
+
+                      class="flex flex-col md:flex-row justify-between gap-4 mt-4 md:items-center border rounded-2xl p-4 shadow-sm"
+                  >
+                     <!-- Информация о цене и размещении -->
+                     <div class="flex flex-col gap-2">
+                        <div class="text-xl font-bold text-gray-900">
+                           {{ prices.totalPrice.toLocaleString('ru-RU') }} ₽
+                        </div>
+                        <span class="text-sm text-gray-500">
+                           Цена за {{ formatDays(prices.nightsCount) }}
+                         </span>
+                        <p class="text-base text-gray-700">
+                           {{ prices.packetName }}
+                        </p>
+                        <p class="text-base text-gray-700">
+                           <strong class="mr-1">Вариант размещения:</strong>
+                           {{ formatAccommodationString(prices.placingName) }}
+                        </p>
+                     </div>
+
+                     <!-- Кнопка действия -->
+                     <div class="flex-shrink-0">
+                        <BtnPrimary
+                            class="order__btn z-[100] w-full md:w-auto"
+                            @click.stop="openBookingModal(room.id, prices)"
+                            aria-label="Оставить заявку на бронирование"
+                        >
+                           Оставить заявку
+                        </BtnPrimary>
+                     </div>
+                  </div>
+
+               </div>
+               <div class="w-[800px] max-[1100px]:w-full">
+                  <RoomPhotoSlider
+                      v-if="room.RoomImageList && room.RoomImageList.length > 0"
+                      :alean-photos="room.RoomImageList"
+                      source-type="ALEAN"
+                      :room-id="room.id"
+                  />
+               </div>
+
 					<div class="p-4">
 						<v-btn
 							variant="tonal"

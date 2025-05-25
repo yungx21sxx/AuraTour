@@ -22,45 +22,30 @@
 </script>
 
 <template>
-	<div class="popular wrapper" itemscope itemtype="https://schema.org/ItemList">
+	<div class="popular wrapper">
 		<h2 class="popular__title" itemprop="name">Популярные направления</h2>
 		
 		<div class="popular__cities_desktop">
-			<v-card
-				v-for="city of popularCitiesWithPhoto"
-				class="city"
-				:href="`/search/city/${city.slug}`"
-				itemscope
-				itemtype="https://schema.org/City"
-			>
-				<meta itemprop="name" :content="city.cityName" />
-				<meta itemprop="url" :content="`/search/city/${city.slug}`" />
-				<v-img
-					:src="city.photo"
-					cover
-					gradient="to bottom, rgba(0,0,0,0), rgba(0,0,0,.5)"
-					height="200px"
-				>
-					
-					<div class="text-white city__content">
-						<div class="city__info">
-							<div class="city__title">{{ city.cityName }}</div>
-							<v-chip variant="tonal" color="#FAAC37" :append-icon="mdiArrowRight">
-								Смотреть
-							</v-chip>
-						</div>
-					</div>
-				</v-img>
-			</v-card>
+         <div v-for="city of popularCitiesWithPhoto" class="city">
+            <v-card :href="`/search/city/${city.slug}`" class="city-mobile-image">
+               <v-img aspect-ratio="1" class="city__img" height="200px" cover :src="city.photo">
+                  <!--						<v-chip color="#7059FF" variant="flat" class="city__count">-->
+                  <!--							<span itemprop="price">от {{ city.minPrice }} ₽</span>-->
+                  <!--						</v-chip>-->
+               </v-img>
+            </v-card>
+
+            <h4 class="city__title mt-2 ">{{ city.cityName }}</h4>
+         </div>
 		</div>
 		
 		<div class="popular__cities_mobile">
 			<div v-for="city of popularCitiesWithPhoto" class="city">
 				<v-card :href="`/search/city/${city.slug}`" class="city-mobile-image">
 					<v-img aspect-ratio="1" class="city__img" cover :src="city.photo">
-						<v-chip color="#7059FF" variant="flat" class="city__count">
-							<span itemprop="price">от {{ city.minPrice }} ₽</span>
-						</v-chip>
+<!--						<v-chip color="#7059FF" variant="flat" class="city__count">-->
+<!--							<span itemprop="price">от {{ city.minPrice }} ₽</span>-->
+<!--						</v-chip>-->
 					</v-img>
 				</v-card>
 				
@@ -76,7 +61,7 @@
 		margin-top: 42px;
 		
 		&__title {
-			text-align: center;
+			//text-align: center;
 			font-size: 32px;
 		}
 		.city {
@@ -88,7 +73,7 @@
 			margin-top: 24px;
 			display: grid;
 			grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-			gap: 16px;
+			gap: 24px;
 		}
 		
 		&__cities_mobile {
@@ -111,6 +96,7 @@
 			
 			&__title {
 				font-size: 24px;
+            @apply text-md3-primary;
 			}
 		}
 		
@@ -122,8 +108,10 @@
 			border-radius: 16px;
 		}
 		h4 {
-			margin-top: 7px;
+			margin-top: 6px;
 			text-align: center;
+
+         @apply text-md3-tertiaryFixedDim;
 		}
 		&__count {
 			position: absolute;
@@ -156,7 +144,9 @@
 			padding: 16px;
 		}
 		&__title {
-			font-size: 24px;
+			font-size: 20px;
+         font-weight: 500;
+         @apply text-md3-tertiaryFixedDim;
 		}
 		&__count {
 			position: absolute;

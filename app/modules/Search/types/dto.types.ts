@@ -7,7 +7,8 @@ export interface FiltersDTO {
     foodsId: number[],
     housingTypesId: number[],
     minRoomCount: number | null,
-    infrastructureId: number[]
+    infrastructureId: number[],
+    listingTypes: ('ALEAN' | 'MANUAL')[]
 }
 
 export interface IFiltersInput extends Omit<FiltersDTO, 'priceFrom' | 'priceTo'>{

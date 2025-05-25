@@ -8,7 +8,11 @@
 	        draggable: true,
 	        dragSize: isMobile ? 40 : 'auto'
 	    }"
-		:mousewheel="{ forceToAxis: true }"
+      :mousewheel="{
+         forceToAxis: true,
+         releaseOnEdges: true,
+         sensitivity: 1,
+       }"
 		:free-mode="{
 			enabled: !isMobile
 		}"
@@ -33,7 +37,7 @@
 		</swiper-slide>
 	
 	</swiper>
-	<div class="swiper-multiply__footer">
+	<div class="swiper-multiply__footer mb-4">
 		<div class="btns">
 			<v-btn  aria-label="Left" @click="swiperController.slidePrev()" :icon="mdiArrowLeft" variant="tonal"></v-btn>
 			<v-btn  aria-label="Right" @click="swiperController.slideNext()" :icon="mdiArrowRight" variant="tonal"></v-btn>
@@ -49,7 +53,7 @@
 <script setup lang="ts">
 // Import Swiper Vue.js components
 import { Swiper, SwiperSlide  } from 'swiper/vue';
-import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Virtual} from 'swiper/modules';
+import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Virtual, Mousewheel} from 'swiper/modules';
 
 import {mdiArrowLeft, mdiArrowRight, mdiFullscreen, mdiImage, mdiViewGallery} from "@mdi/js";
 
@@ -59,6 +63,8 @@ import 'swiper/css/free-mode';
 import 'swiper/css/navigation';
 import 'swiper/css/free-mode';
 import 'swiper/css/scrollbar';
+
+import 'swiper/css/mousewheel';
 import useGallery from "~/modules/Listing/composables/useGallery";
 import useListing from "~/modules/Listing/composables/useListing";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
@@ -68,7 +74,7 @@ import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 const {isMobile} = useDevice();
 
 const {currentPhoto, galleyThumbsModalIsOpen} = useGallery()
-const modules = [Pagination, Navigation, Scrollbar, FreeMode, Scrollbar]
+const modules = [Pagination, Navigation, Scrollbar, FreeMode, Scrollbar, Mousewheel]
 
 function openGalleryModal(index: number) {
 	currentPhoto.value.index = index;
@@ -110,7 +116,7 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 
 <style lang="scss">
 .swiper-scrollbar-drag {
-	@apply bg-md3-primary;
+   background: #aac7ff !important;
 }
 .action {
 	margin-left: auto;
@@ -130,10 +136,11 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 	height: 10px !important;
 }
 
-.swiper-button-next:after, .swiper-button-prev:after,  {
+.swiper-button-next:after, .swiper-button-prev:after  {
 	color: white !important;
 	padding: 16px;
 }
+
 .swiper-multiply {
 	height: 450px;
 	border-radius: 12px;

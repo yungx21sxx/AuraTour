@@ -172,6 +172,8 @@ import {ListingBookingApi} from "~/modules/Admin/Listing/api/listingBookingApi";
 import type {H3Error} from "h3";
 import type {BookingItemWithListingAdminResponse} from "~/modules/Admin/Booking/types/response.types";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+import GuestForm from "~/modules/Listing/components/ListingBooking/GuestForm.vue";
+import SetGuestSelector from "~/modules/Common/Booking/SetGuestSelector.vue";
 
 const {isMobile} = useDevice()
 

@@ -6,6 +6,10 @@ import { decode } from 'html-entities';
 import type { ReservationAbodeTable, ReservationParams } from "~~/shared/types/server/alean.soap";
 
 
+
+
+
+
 export class AleanService {
     private readonly authEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/IewsServer';
     private readonly apiEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/';
@@ -19,6 +23,31 @@ export class AleanService {
      */
     constructor(sessionId: string) {
         this.xmlUtils = new XmlUtils();
+    }
+
+
+    async pingSession(sessionId: string): Promise<string> {
+        const xmlBody = `
+            <SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+                <SOAP-ENV:Body>
+                    <m:Ping xmlns:m="urn:webservice-electrasoft-ru:types-ewsServerIntf-IewsServer" SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+                        <SessionID xsi:type="xsd:string">${sessionId}</SessionID>
+                    </m:Ping>
+                </SOAP-ENV:Body>
+            </SOAP-ENV:Envelope>
+        `;
+        try {
+            const response = await $fetch(this.apiEndpoint + this.ReservationMethod, {
+                method: 'POST',
+                body: xmlBody,
+                headers: {
+                    'Content-Type': 'text/xml; charset=utf-8',
+                }
+            });
+            return response;
+        } catch (error) {
+            throw new Error(`Error: ${error.data}`);
+        }
     }
     async login(): Promise<string> {
         const xmlBody = `
@@ -44,7 +73,7 @@ export class AleanService {
                     SOAPAction: "urn:webservice-electrasoft-ru:types-ewsServerIntf-IewsServer"
                 }
             });
-            console.log(response);
+
             // Парсинг SessionID из ответа
             const parser = new XMLParser({
                 ignoreAttributes: false,
@@ -52,9 +81,9 @@ export class AleanService {
                 parseNodeValue: true,
                 parseAttributeValue: true,
                 trimValues: true
-              });
+            });
             const doc = parser.parse(response);
-        
+
             // Проверяем наличие ошибок в ответе
             const errorElement = doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['Error'];
             if (errorElement) {
@@ -78,36 +107,42 @@ export class AleanService {
     }
     async getAvailability(params: ReservationParams, sessionId: string): Promise<ReservationAbodeTable> {
         const duration = Math.ceil(
-            (params.checkOutDate.getTime() - params.checkInDate.getTime()) / (1000 * 3600 * 24)
+            (new Date(params.checkOutDate).getTime() - new Date(params.checkInDate).getTime()) / (1000 * 3600 * 24)
         );
         const xmlBody = `
-    <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
-      <soap:Body>
-        <GetAbodeReservationTable xmlns="http://tempuri.org/">
-          <SessionID>${sessionId}</SessionID>
-          <TourCIDArray/>
-          <HotelTypeCIDArray/>
-          <HotelGroupCIDArray/>
-          <HotelCIDArray>
-            ${params.hotelCIDs.map(id => `<string>${id}</string>`).join('')}
-          </HotelCIDArray>
-          <RoomTypeCIDArray/>
-          <BaseSeatQuantity>${params.adults}</BaseSeatQuantity>
-          <ExtSeatQuantity>-1</ExtSeatQuantity>
-          <TouristAgeArray>
-            ${(params.childrenAges?.length ? params.childrenAges : Array(params.adults).fill(30)).map(age => `<int>${age}</int>`).join('')}
-          </TouristAgeArray>
-          <MinPrice>-1</MinPrice>
-          <MaxPrice>-1</MaxPrice>
-          <BeginDateFrom>${params.checkInDate.toISOString().split('T')[0]}</BeginDateFrom>
-          <BeginDateTill>${params.checkOutDate.toISOString().split('T')[0]}</BeginDateTill>
-          <DurationFrom>${duration}</DurationFrom>
-          <DurationTill>${duration}</DurationTill>
-          <MaxVisitCount>0</MaxVisitCount>
-        </GetAbodeReservationTable>
-      </soap:Body>
-    </soap:Envelope>`;
-        try {
+            <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+              <soap:Body>
+                <GetAbodeReservationTable xmlns="http://tempuri.org/">
+                  <SessionID>${sessionId}</SessionID>
+                  <TourCIDArray/>
+                  <HotelTypeCIDArray/>
+                  <HotelGroupCIDArray/>
+                  <HotelCIDArray>
+                    ${params.hotelCIDs.map(id => `<string>${id}</string>`).join('')}
+                  </HotelCIDArray>
+                  <RoomTypeCIDArray/>
+                  <BaseSeatQuantity>-1</BaseSeatQuantity>
+                  <ExtSeatQuantity>-1</ExtSeatQuantity>
+                  <TouristAgeArray>
+                      ${[
+                        ...(params.childrenAges ?? []),
+                        ...Array(params.adults).fill(-1),
+                        ]
+                        .map(age => `<int>${age}</int>`)
+                        .join('')}
+                  </TouristAgeArray>
+                  <MinPrice>-1</MinPrice>
+                  <MaxPrice>-1</MaxPrice>
+                  <BeginDateFrom>${params.checkInDate}</BeginDateFrom>
+                  <BeginDateTill>${params.checkOutDate}</BeginDateTill>
+                  <DurationFrom>${duration}</DurationFrom>
+                  <DurationTill>${duration}</DurationTill>
+                  <MaxVisitCount>0</MaxVisitCount>
+                </GetAbodeReservationTable>
+              </soap:Body>
+            </soap:Envelope>
+        `;
+
             const responseText = await $fetch(this.apiEndpoint + this.ReservationMethod, {
                 method: 'POST',
                 body: xmlBody,
@@ -116,10 +151,9 @@ export class AleanService {
                     'Content-Type': 'text/xml; charset=utf-8',
                 }
             });
+
             // Парсим XML в объект
             return XmlUtils.parseXmlToObject(responseText)?.ReservationAbodeTable
-        } catch (error) {
-            console.error(error);
-        }
+
     }
 }

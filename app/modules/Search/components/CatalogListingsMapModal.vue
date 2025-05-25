@@ -14,8 +14,8 @@ const {mapModalIsOpen} = useMapCatalog()
 	<v-dialog fullscreen v-model="mapModalIsOpen">
 		<v-card>
 			<div class="header">
-				<BtnPrimary class="btn-filter"  color="#7059FF"  :prepend-icon="mdiTuneVariant" @click="filtersModalIsOpen = true">Фильтры жилья</BtnPrimary>
-				<BtnSecondary :prepend-icon="mdiClose" color="#fff" @click="mapModalIsOpen = false">Закрыть</BtnSecondary>
+				<BtnPrimary class="btn-filter"   :prepend-icon="mdiTuneVariant" @click="filtersModalIsOpen = true">Фильтры жилья</BtnPrimary>
+				<v-btn color="tertiaryContainer" :prepend-icon="mdiClose" @click="mapModalIsOpen = false">Закрыть</v-btn>
 			</div>
 			<CatalogListingsMap :key="2" target="modal"/>
 		</v-card>

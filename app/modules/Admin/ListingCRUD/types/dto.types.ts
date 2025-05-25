@@ -29,6 +29,10 @@ export interface ListingCreateDTO {
     description: string;
     minPrice: number;
 
+    extraPlacePrice: number | null;
+    extraPlaceFreeAge: number | null;
+    extraPlacesCount: number | null;
+
     cityId: number | null;
     typeId: number | null;
 

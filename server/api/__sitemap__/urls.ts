@@ -8,9 +8,26 @@ export default defineSitemapEventHandler(async () => {
         prisma.seoPage.findMany(),
         prisma.listing.findMany({
             where: {
-                rooms: {
-                    some: {}
-                }
+                OR: [
+                    {
+                        manualListingData: {
+                            rooms: {
+                                some: {
+                                    id: { gt: 0 }
+                                }
+                            }
+                        },
+                        aleanListingData: {
+                            is: null
+                        }
+                    },
+                    {
+                        manualListingData: null,
+                        aleanListingData: {
+                            is: {}
+                        }
+                    }
+                ]
             }
         }),
         prisma.city.findMany({
@@ -33,7 +50,7 @@ export default defineSitemapEventHandler(async () => {
             changefreq:  page.changefreq,
         } satisfies SitemapUrl)),
         ...listings.map(listing => ({
-            loc: `/listing/${listing.id}`,
+            loc: listing.sourceType === 'ALEAN' ? `/hotel/${listing?.CID}` : `/listing/${listing.id}`,
             priority: 0.5,
             lastmod: listing.createdAt,
             changefreq:  'monthly',

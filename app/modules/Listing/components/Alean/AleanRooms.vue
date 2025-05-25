@@ -3,7 +3,7 @@
 	import AleanRoomItem from "~/modules/Listing/components/Alean/AleanRoomItem.vue";
 	import useListingBooking from "~/modules/Listing/composables/useListingBooking";
 	
-	const {aleanListing, availabilityLoading, availableRoomsWithPrices, availabilityLoadError} = useListing();
+	const {aleanListing, availabilityLoading, availableRoomsWithPrices, availabilityLoadError, hotelOptions} = useListing();
 	const {listingBookingInfo} = useListingBooking();
 	
 	const hasBookingDates = computed(() => {
@@ -16,14 +16,19 @@
 <template>
 	<div class="rooms" v-if="aleanListing.RoomCategoryList && aleanListing.RoomCategoryList.length > 0">
 		<h2 class="rooms__title">Номера и цены</h2>
-		<v-alert v-if="!hasBookingDates" type="info" color="primary" text="Выберите даты"></v-alert>
-		<v-alert  color="primary" v-else-if="availabilityLoading">
+		<v-alert class="mb-4" v-if="!hasBookingDates" type="info" color="primary" text="Выберите даты"></v-alert>
+		<v-alert class="mb-4" color="primary" v-else-if="availabilityLoading">
 			<template #text>
 				<h3 class="mb-4 text-white">Загрузка цен</h3>
 				<v-progress-linear indeterminate color="white"/>
 			</template>
 		</v-alert>
-		<v-alert v-else-if="availabilityLoadError" color="tertiary" type="error" class="mb-4" text="Нет доступных номеров"></v-alert>
+		<v-alert v-else-if="availabilityLoadError || availableRoomsWithPrices.length === 0" color="tertiary" type="error" class="mb-4" text="Нет доступных номеров"></v-alert>
+      <div
+          v-if="aleanListing.SpecialRequirements"
+          v-html="aleanListing.SpecialRequirements"
+          class="mb-6"
+      />
 		<div
 			class="rooms__wrapper"
 		>
@@ -93,7 +98,7 @@
 		gap: 16px;
 	}
 	&__title {
-		margin-bottom: 8px;
+		margin-bottom: 16px;
 	}
 	
 	&__carousel {

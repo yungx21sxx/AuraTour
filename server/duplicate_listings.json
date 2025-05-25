@@ -1,0 +1,142 @@
+[
+  {
+    "alean": {
+      "id": 658,
+      "title": "Апарт-отель Амца",
+      "CID": "apart-otel'_amca",
+      "url": "https://aura-tour-abkhazia.ru/hotel/apart-otel'_amca"
+    },
+    "manualDuplicates": [
+      {
+        "id": 224,
+        "title": "Апарт-отель \"Сказка\"",
+        "score": 0.30620473303837925,
+        "url": "https://aura-tour-abkhazia.ru/listing/224"
+      },
+      {
+        "id": 297,
+        "title": "ПАРК-ОТЕЛЬ ",
+        "score": 0.375,
+        "url": "https://aura-tour-abkhazia.ru/listing/297"
+      }
+    ]
+  },
+  {
+    "alean": {
+      "id": 692,
+      "title": "Парк-отель Лето",
+      "CID": "park-otel'_leto",
+      "url": "https://aura-tour-abkhazia.ru/hotel/park-otel'_leto"
+    },
+    "manualDuplicates": [
+      {
+        "id": 297,
+        "title": "ПАРК-ОТЕЛЬ ",
+        "score": 0.26666666666666666,
+        "url": "https://aura-tour-abkhazia.ru/listing/297"
+      }
+    ]
+  },
+  {
+    "alean": {
+      "id": 729,
+      "title": "Вилла Блюз",
+      "CID": "villa_blyuz",
+      "url": "https://aura-tour-abkhazia.ru/hotel/villa_blyuz"
+    },
+    "manualDuplicates": [
+      {
+        "id": 223,
+        "title": "Апарт-Вилла Блюз🎶",
+        "score": 0.007568328950209746,
+        "url": "https://aura-tour-abkhazia.ru/listing/223"
+      }
+    ]
+  },
+  {
+    "alean": {
+      "id": 737,
+      "title": "Отель Алаку",
+      "CID": "alaku",
+      "url": "https://aura-tour-abkhazia.ru/hotel/alaku"
+    },
+    "manualDuplicates": [
+      {
+        "id": 191,
+        "title": "Отель «АКУЛА»",
+        "score": 0.29961501816389924,
+        "url": "https://aura-tour-abkhazia.ru/listing/191"
+      }
+    ]
+  },
+  {
+    "alean": {
+      "id": 785,
+      "title": "Гранд отель Абхазия",
+      "CID": "grand_otel'__abhaziya_",
+      "url": "https://aura-tour-abkhazia.ru/hotel/grand_otel'__abhaziya_"
+    },
+    "manualDuplicates": [
+      {
+        "id": 511,
+        "title": "«Гранд Отель Абхазия» отель",
+        "score": 0.03162277660168379,
+        "url": "https://aura-tour-abkhazia.ru/listing/511"
+      }
+    ]
+  },
+  {
+    "alean": {
+      "id": 859,
+      "title": "Интер-Сухум",
+      "CID": "inter-suhum",
+      "url": "https://aura-tour-abkhazia.ru/hotel/inter-suhum"
+    },
+    "manualDuplicates": [
+      {
+        "id": 514,
+        "title": "«Интер-Сухум» гостиница",
+        "score": 0.007568328950209746,
+        "url": "https://aura-tour-abkhazia.ru/listing/514"
+      }
+    ]
+  },
+  {
+    "alean": {
+      "id": 896,
+      "title": "NAPRA SPA HOTEL",
+      "CID": "napra_spa_hotel",
+      "url": "https://aura-tour-abkhazia.ru/hotel/napra_spa_hotel"
+    },
+    "manualDuplicates": [
+      {
+        "id": 512,
+        "title": "«Napra SPA hotel» / «Напра» СПА-отель",
+        "score": 0.0597035286583837,
+        "url": "https://aura-tour-abkhazia.ru/listing/512"
+      }
+    ]
+  },
+  {
+    "alean": {
+      "id": 926,
+      "title": "Коттеджный комплекс Оазис",
+      "CID": "kk_oazis_(candripsh)",
+      "url": "https://aura-tour-abkhazia.ru/hotel/kk_oazis_(candripsh)"
+    },
+    "manualDuplicates": [
+      {
+        "id": 517,
+        "title": "Коттеджный комплекс \"Бзыбь\"",
+        "score": 0.347357939560163,
+        "url": "https://aura-tour-abkhazia.ru/listing/517"
+      },
+      {
+        "id": 418,
+        "title": " Коттеджный комплекс «DiAlex»",
+        "score": 0.39508842614580647,
+        "url": "https://aura-tour-abkhazia.ru/listing/418"
+      }
+    ]
+  }
+]

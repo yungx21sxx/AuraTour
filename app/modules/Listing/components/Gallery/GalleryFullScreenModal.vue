@@ -72,7 +72,6 @@ import useListing from "~/modules/Listing/composables/useListing";
 import { Swiper, SwiperSlide  } from 'swiper/vue';
 import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Zoom, Virtual} from 'swiper/modules';
 
-
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
@@ -160,7 +159,6 @@ watch(currentPhoto, () => {
 <style lang="scss">
 
 
-
 .img-preview {
 	height: calc(100dvh - 62px - 100px);
 	width: 100%;
@@ -206,18 +204,18 @@ watch(currentPhoto, () => {
 
 
 .swiper-pagination-fraction {
-	color: #FFFFFF;
+   color: orange !important;
 }
 
 .img-preview__thumbs__slide {
-	width: 90px;
-	height: 65px;
+	width: 90px !important;
+	height: 65px !important;
 }
 .thumbs__img {
 	border-radius: 12px;
 	border: 2px solid rgba(0,0,0,0);
-	width: 90px;
-	height: 62px;
+	width: 90px !important;
+	height: 62px !important;
 	object-fit: cover;
 }
 

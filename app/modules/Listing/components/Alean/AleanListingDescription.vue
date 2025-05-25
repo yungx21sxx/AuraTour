@@ -76,7 +76,7 @@
 								<strong>Питание:</strong> {{ item.System }}
 							</div>
 							<div v-if="item.Kind && item.Kind !== '-'" class="price-kind-field">
-								<strong>Тип цены:</strong> {{ item.Kind }}
+								<strong>Тип питания:</strong> {{ item.Kind }}
 							</div>
 							<div v-if="item.Description" class="price-kind-field">
 								<strong>Описание:</strong>

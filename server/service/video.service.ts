@@ -73,6 +73,17 @@ class VideoService {
             fs.mkdirSync(uploadDir, '0777');
         }
 
+        const listing = await prisma.listing.findUnique({
+            where: { id: listingId },
+            include: {
+                manualListingData: true
+            }
+        });
+
+        if (!listing?.manualListingData) {
+            throw new Error(`Listing с ID ${listingId} не найден`);
+        }
+
         try {
             // console.time("01: Write original video file");
 
@@ -122,15 +133,16 @@ class VideoService {
 
             // console.time("04: Delete original file");
 
-            unlink(filePathOriginal);
+            await unlink(filePathOriginal);
 
             // console.timeEnd("04: Delete original file");
 
             // console.time("05: Save video metadata to database");
 
+
             const createdVideo = await prisma.video.create({
                 data: {
-                    listingId,
+                    listingId: listing.manualListingData.id,
                     title,
                     url: fileUrl,
                     duration: Math.round(videoDuration),

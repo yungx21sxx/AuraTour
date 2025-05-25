@@ -1,4 +1,6 @@
-export function getWordWithProperEnding(count: number, word: 'место' | 'отзыв' | 'гость'): string {
+export type WordBase = 'место' | 'отзыв' | 'гость' | 'дополнительное место' | 'год' | 'день';
+
+export function getWordWithProperEnding(count: number, word: WordBase): string {
     let ending = '';
 
     if (word === 'место') {
@@ -24,6 +26,30 @@ export function getWordWithProperEnding(count: number, word: 'место' | 'о�
             ending = 'гостя';
         } else {
             ending = 'гостей';
+        }
+    } else if (word === 'дополнительное место') {
+        if (count % 10 === 1 && count % 100 !== 11) {
+            ending = 'дополнительное место';
+        } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+            ending = 'дополнительных места';
+        } else {
+            ending = 'дополнительных мест';
+        }
+    } else if (word === 'год') {
+        if (count % 10 === 1 && count % 100 !== 11) {
+            ending = 'год';
+        } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+            ending = 'года';
+        } else {
+            ending = 'лет';
+        }
+    } else if (word === 'день') {
+        if (count % 10 === 1 && count % 100 !== 11) {
+            ending = 'день';
+        } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+            ending = 'дня';
+        } else {
+            ending = 'дней';
         }
     }
 

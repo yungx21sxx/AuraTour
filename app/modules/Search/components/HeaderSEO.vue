@@ -14,13 +14,18 @@
 				disabled: false,
 				href: '/',
 			},
+         {
+            title: 'Поиск',
+            disabled: false,
+            href: '/search',
+         }
 		];
 		
 		// Если есть город, добавляем крошку для города
 		if (seoPage.value?.city) {
 			crumbs.push({
 				title: seoPage.value.city.name,
-				disabled: false,
+				disabled: true,
 				href: `/search/city/${seoPage.value.city.slug}`,
 			});
 		}
@@ -106,15 +111,12 @@
 	<header
 		v-if="seoPage"
 		class="header"
-		:style="{
-			backgroundImage: `linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.4)), url(${seoPage.photoUrl})`,
-	    }"
 	>
-		<MenuMain variant="light" class="header__menu"/>
+		<MenuMain class="header__menu mt-2"/>
 		<div class="wrapper">
-			<v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs mb-4"/>
+			<v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs"/>
 			<h1 class="header__title">{{seoPage.smallTitle}}</h1>
-			<FilterFormBookingInfo class="header__form" light/>
+			<FilterFormBookingInfo class="header__form"/>
 			<div class="header__types">
 				<v-chip-group
 					show-arrow
@@ -122,9 +124,9 @@
 					v-model="chosenFilters.housingTypesId"
 				>
 					<v-chip
-						v-for="type of filtersInitData.housingTypes.filter(type => type.count > 0)"
+                   variant="outlined"
+                   v-for="type of filtersInitData.housingTypes.filter(type => type.count > 0).sort((a, b) => b.count - a.count)"
 						:value="type.id"
-						class="!bg-slate-50 rounded-lg !text-md3-primary border-md3-outlineVariant border-1 p-4"
 						:key="type.id"
 						:text="type.name"
 						filter
@@ -143,54 +145,44 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		height: 600px;
-		background-position: center center;
-		background-repeat: no-repeat;
-		background-size: cover;
-		
+		//height: 500px;
 		
 		&__types {
-			color: white;
-			margin-top: 32px;
+			margin-top: 16px;
 		}
-		
-		&__menu {
-			position: absolute;
-			top: 0;
-			width: 100%;
-		}
+
 		
 		&__breadcrumbs {
-			color: #fff;
-			margin-bottom: 24px !important;
+			margin-bottom: 16px !important;
+         margin-top: 32px;
 		}
 		
 		&__title {
-			font-size: 42px;
-			color: #fff;
-			margin-bottom: 32px;
+         @apply text-md3-primary;
+			font-size: 32px;
+         //font-weight: 500;
+			margin-bottom: 24px;
 		}
 		
 		@media screen and (max-width: 950px) {
-			height: 600px;
-			
-			&__breadcrumbs {
-				color: #fff;
-			}
+
 			
 			&__title {
-				font-size: 32px;
-				margin-bottom: 24px;
+				font-size: 24px;
 			}
+
+         &__breadcrumbs {
+            margin-bottom: 16px !important;
+            margin-top: 32px;
+         }
+
 			&__types {
-				color: white;
-				margin-top: 20px;
+				margin-top: 16px;
 			}
 		}
 		
 		@media screen and (max-width: 440px) {
 			height: fit-content;
-			padding: 100px 0;
 			&__title {
 				font-size: 28px;
 			}

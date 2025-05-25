@@ -109,6 +109,9 @@ export default defineEventHandler(async (event) => {
 			duration: v.duration,
 			formatedDuration: v.formatedDuration
 		})),
+		extraPlacePrice: listing.manualListingData.extraPlacePrice ?? null,
+		extraPlaceFreeAge: listing.manualListingData.extraPlaceFreeAge ?? null,
+		extraPlacesCount: listing.manualListingData.extraPlacesCount ?? null,
 		pricePeriods: listing.manualListingData.pricePeriods.map(mapPricePeriod),
 		foodDescription: listing.manualListingData.foodDescription ?? null,
 		rooms: listing.manualListingData.rooms.map(room => ({

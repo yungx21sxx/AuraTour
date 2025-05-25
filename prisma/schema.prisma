@@ -99,14 +99,19 @@ model ListingInfrastructure {
   @@id([listingId, infrastructureId])
 }
 
+enum ListingSourceType {
+  MANUAL
+  ALEAN
+}
+
 model Listing {
   // === Базовые идентификаторы ===
-  id         Int      @id @default(autoincrement())
-  createdAt  DateTime @default(now()) // Дата создания записи
-  CID        String?  @unique
+  id         Int               @id @default(autoincrement())
+  createdAt  DateTime          @default(now()) // Дата создания записи
+  CID        String?           @unique
   // === Статусы и источники ===
-  validated  Boolean  @default(true) // Прошел ли модерацию
-  sourceType String   @default("MANUAL") // Источник данных: MANUAL/ALEAN
+  validated  Boolean           @default(true) // Прошел ли модерацию
+  sourceType ListingSourceType @default(MANUAL) // Источник данных: MANUAL/ALEAN
 
   // === География ===
   city        City        @relation(fields: [cityId], references: [id]) // Город размещения
@@ -154,12 +159,14 @@ model Listing {
 
 // Детализация для ручного ввода данных
 model ManualListingData {
-  id        Int     @id @default(autoincrement())
-  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  listingId Int     @unique // 1:1 связь с Listing
-
+  id                Int     @id @default(autoincrement())
+  listing           Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId         Int     @unique // 1:1 связь с Listing
+  extraPlacesCount  Int?
+  extraPlaceFreeAge Int?
+  extraPlacePrice   Int?
   // === Основная информация ===
-  description String // Детальное описание
+  description       String // Детальное описание
 
   minDaysOrder Int @default(3) // Мин. дней бронирования
 
@@ -240,10 +247,17 @@ model AleanListingData {
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
+enum UserRole {
+  ADMIN
+  MANAGER
+  TOURIST
+  LANDLORD
+}
+
 model User {
   id                Int                @id @default(autoincrement())
   // Все роли: 'ADMIN', 'MANAGER', 'TOURIST', 'LANDLORD'
-  role              String             @default("TOURIST")
+  role              UserRole           @default(TOURIST)
   isTemporary       Boolean            @default(true)
   name              String
   surname           String?
@@ -377,14 +391,68 @@ model PricePeriod {
   listing    ManualListingData? @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
+model Guest {
+  id        Int     @id @default(autoincrement())
+  name      String
+  surname   String
+  bookingId Int
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model AleanBookingPacket {
+  id          Int     @id @default(autoincrement())
+  totalPrice  Int
+  nightsCount Int
+  dailyPrice  Int
+  placingName String
+  packetName  String
+  bookingId   Int     @unique
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model AleanPaymentInfo {
+  id                Int                @id @default(autoincrement())
+  bookingId         Int                @unique
+  booking           Booking            @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  prepayDate        DateTime
+  mainPaymentDate   DateTime
+  mainPaymentAmount Int
+  createdAt         DateTime           @default(now())
+  paymentStatus     AleanPaymentStatus
+}
+
+enum AleanPaymentStatus {
+  WAITING_PREPAYMENT
+  PREPAID_OR_WAITING_MAIN
+  PAID_FULL
+  CANCELLED
+}
+
+enum BookingSourceType {
+  MANUAL
+  ALEAN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
 model Booking {
-  id     Int    @id @default(autoincrement())
-  status String
+  id     Int           @id @default(autoincrement())
+  status BookingStatus @default(PENDING)
 
   userName    String
   userSurname String
   userPhone   String
   userEmail   String?
+
+  aleanPaymentInfo AleanPaymentInfo?
+
+  guests             Guest[]
+  aleanBookingPacket AleanBookingPacket?
 
   isUserCreated Boolean @default(false)
 
@@ -395,7 +463,7 @@ model Booking {
 
   isLandlordCreated Boolean @default(false)
 
-  sourceType String @default("MANUAL")
+  sourceType BookingSourceType @default(MANUAL)
 
   totalPriceWithBonus Int?
   prepayWithBonus     Int?

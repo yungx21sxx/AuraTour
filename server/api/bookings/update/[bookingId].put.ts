@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {bookingUpdateSchema} from "#server/schemas/bookings.schemas";
 import {upsertListingStatistic} from "#server/service/statistics.service";
 import {prisma} from "#server/service/prisma.service";
-
+import { BookingCreateDTO } from "#shared/types/dto/booking.dto";
 
 export default defineEventHandler(async (event) => {
     try {
@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
             return  createError({ statusCode: 400, statusMessage: 'Некорректный ID бронирования' });
         }
 
-        const body = await readBody(event);
+        const body = await readBody<BookingCreateDTO>(event);
 
 
         const {
@@ -39,7 +39,8 @@ export default defineEventHandler(async (event) => {
             prepayWithBonus,
             totalPriceWithBonus,
             nightsCount,
-        } = bookingUpdateSchema.parse(body);
+            childrenAges
+        } = body;
 
 
         // Получаем текущее бронирование
@@ -67,6 +68,24 @@ export default defineEventHandler(async (event) => {
             return  createError({ statusCode: 404, statusMessage: 'Бронирование не найдено' });
         }
 
+        if (userEmail && userEmail.length > 1) {
+            const userFromDB = await prisma.user.findUnique({
+                where: {
+                    email: userEmail
+                }
+            })
+            if (!userFromDB) {
+                await prisma.user.create({
+                    data: {
+                        email: userEmail,
+                        name: userName,
+                        surname: userSurname,
+                        phone: userPhone,
+                    }
+                })
+            }
+        }
+
 
         const booking = await prisma.booking.update({
             where: { id: bookingId },
@@ -84,6 +103,7 @@ export default defineEventHandler(async (event) => {
                 comment,
                 transfer,
                 transferComment,
+                childrenAges,
                 totalPrice,
                 prepay,
                 bonusApplied,
@@ -91,8 +111,17 @@ export default defineEventHandler(async (event) => {
                 prepayWithBonus,
                 totalPriceWithBonus,
                 nightsCount,
-                userId
+                userId: userId
             },
+            include: {
+                managedBy: true,
+                aleanBookingPacket: true,
+                user: true,
+                room: true,
+                aleanRoom: true,
+                listing: true,
+                guests: true
+            }
         });
 
         // if (currentBooking.status === 'PENDING' && status === 'CONFIRMED' && bonusApplied && booking.userId && bonusAppliedCount && userId) {
@@ -113,45 +142,10 @@ export default defineEventHandler(async (event) => {
         //         },
         //     });
         // }
-        if (userEmail && userEmail.length > 1) {
-            const userFromDB = await prisma.user.findUnique({
-                where: {
-                    email: userEmail
-                }
-            })
-            if (!userFromDB) {
-                await prisma.user.create({
-                    data: {
-                        email: userEmail,
-                        name: userName,
-                        surname: userSurname,
-                        phone: userPhone,
-                    }
-                })
-            }
-        }
+
 
         if (booking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
-            await sendBookingVoucherEmail(userEmail, {
-                id: booking.id,
-                userName,
-                status,
-                userSurname,
-                userPhone,
-                userEmail,
-                checkIn: checkIn,
-                checkOut: checkOut,
-                createdAt: new Date(),
-                totalPrice,
-                prepay,
-                listingName: listing.title,
-                roomName: roomId ? listing.manualListingData.rooms.find((room) => room.id === roomId)?.name : null,
-                managerName: listing.manager?.name,
-                managerPhone: listing.manager?.phone,
-                nightsCount,
-                adults,
-                childrens,
-            })
+            await sendBookingVoucherEmail(booking)
             
         }
         // Если статус изменился на 'COMPLETED', начисляем бонусы

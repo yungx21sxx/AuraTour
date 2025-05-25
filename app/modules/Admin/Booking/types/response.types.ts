@@ -1,5 +1,19 @@
 import type {ListingBookingUserResponse} from "~/modules/Admin/Listing/types/response.types";
 
+
+type AleanPaymentStatus =
+    | 'WAITING_PREPAYMENT'
+    | 'PREPAID_OR_WAITING_MAIN'
+    | 'PAID_FULL'
+    | 'CANCELLED';
+
+interface AleanPaymentInfo {
+    prepayDate: Date | null;
+    mainPaymentDate: Date | null;
+    paymentStatus: AleanPaymentStatus;
+    mainPaymentAmount: number;
+}
+
 export interface BookingItemWithListingAdminResponse {
     id: number;
     status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',
@@ -50,5 +64,6 @@ export interface BookingItemWithListingAdminResponse {
         name: string,
         id: number
     } | null,
+    aleanPaymentInfo: AleanPaymentInfo | null
 
 }

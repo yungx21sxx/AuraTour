@@ -9,6 +9,7 @@
 	import useSearch from "~/modules/Booking/composables/useSearch";
 	import {mdiChevronDown, mdiChevronUp} from "@mdi/js";
 	import {useDebounce} from "~/modules/Search/composables/useDebounce";
+   import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	
 	
 	const {isFiltering} = useCatalog()
@@ -17,6 +18,10 @@
 		filtersInitData,
 		performNavigation
 	} = useFilters();
+
+   const authUser = useAuthUser();
+
+   const isAdmin = computed(() => authUser.value && authUser.value.role === 'ADMIN')
 	
 	const debouncedPerformNavigation = useDebounce(performNavigation, 500);
 	watch(chosenFilters, async () => {
@@ -32,13 +37,28 @@
 	const roomFiltersDisable = computed(() =>
 		chosenFilters.value.housingTypesId.some(id => disabledHousingTypes.includes(id))
 	);
+
+   const listingTypes = [
+      {
+         id: 'ALEAN',
+         value: 'ALEAN',
+         name: 'Алеан',
+         count: 1,
+      },
+      {
+         id: 'MANUAL',
+         value: 'MANUAL',
+         name: 'Наши',
+         count: 1,
+      },
+   ]
 	
 </script>
 
 <template>
 	<form class="filters" aria-label="Фильтры" >
 		<div class="filters__price filter">
-			<span class="filter__title">Цена за ночь, руб</span>
+			<span class="filter__title text-md3-primary">Цена за ночь, руб</span>
 			<div class="filter__range">
 				<v-text-field
 					v-model="chosenFilters.priceRange[0]"
@@ -72,12 +92,24 @@
 			>
 			</v-range-slider>
 		</div>
+      <FilterCheckBoxes
+          title="Источник"
+          v-if="filtersInitData && isAdmin"
+          :variants="listingTypes"
+          v-model="chosenFilters.listingTypes"
+      />
 		<FilterCheckBoxes
 			title="Типы жилья"
 			v-if="filtersInitData"
 			:variants="filtersInitData.housingTypes"
 			v-model="chosenFilters.housingTypesId"
 		/>
+      <FilterCheckBoxes
+          title="Питание"
+          v-if="filtersInitData"
+          :variants="filtersInitData.foods"
+          v-model="chosenFilters.foodsId"
+      />
 		<FilterCheckBoxes
 			title="Инфраструктура"
 			v-if="filtersInitData"
@@ -89,12 +121,6 @@
 			v-if="filtersInitData"
 			:variants="filtersInitData.amenities"
 			v-model="chosenFilters.amenitiesId"
-		/>
-		<FilterCheckBoxes
-			title="Питание"
-			v-if="filtersInitData"
-			:variants="filtersInitData.foods"
-			v-model="chosenFilters.foodsId"
 		/>
 		<div class="filters__title">
 			<span>Количество комнат</span>

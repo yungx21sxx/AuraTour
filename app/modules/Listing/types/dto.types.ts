@@ -22,6 +22,8 @@ export interface BookingCreateDTO {
     status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',
     totalPriceWithBonus?: number,
     prepayWithBonus?: number,
+
+
 }
 
 

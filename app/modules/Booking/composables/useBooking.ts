@@ -1,5 +1,6 @@
 import type {LocationQuery} from "vue-router";
 import type {IQueryBooking} from "~/modules/Booking/types/query.types";
+import {format} from "date-fns";
 
 interface IBookingModals {
 	location: {
@@ -18,7 +19,8 @@ interface IBookingModals {
 
 interface IPeopleCount {
 	adults: number,
-	children: number
+	children: number,
+	childrenAges: number[]
 }
 
 
@@ -26,7 +28,8 @@ export default () => {
 
 	const peopleCountDefault = {
 		adults: 2,
-		children: 0
+		children: 0,
+		childrenAges: []
 	}
 	const peopleCount = useState<IPeopleCount>(() => ({
 		...peopleCountDefault
@@ -73,10 +76,11 @@ export default () => {
 	const getBookingQueryLinkParameters = computed(() => {
 		const { from: checkIn, to: checkOut } = bookingModals.value.date
 		return {
-			checkIn: checkIn?.toISOString(),
-			checkOut: checkOut?.toISOString(),
+			checkIn: checkIn ? format(new Date(checkIn), 'yyyy-MM-dd') : null,
+			checkOut: checkOut ? format(new Date(checkOut), 'yyyy-MM-dd') : null,
 			adults: peopleCount.value.adults,
-			children: peopleCount.value.children
+			children: peopleCount.value.children,
+			childrenAges: peopleCount.value.childrenAges,
 		}
 	})
 
@@ -88,10 +92,11 @@ export default () => {
 		await navigateTo({
 			path: getPath({firstLoad: true}),
 			query: {
-				checkIn: checkIn?.toDateString(),
-				checkOut: checkOut?.toDateString(),
+				checkIn: checkIn ? format(new Date(checkIn), 'yyyy-MM-dd') : null,
+				checkOut: checkOut ? format(new Date(checkOut), 'yyyy-MM-dd') : null,
 				adults: peopleCount.value.adults,
 				children: peopleCount.value.children,
+				childrenAges: peopleCount.value.childrenAges,
 			},
 		}, {
 			external: true,
@@ -165,11 +170,23 @@ export default () => {
 
 		const {today, dayAfterTomorrow} = getDefaultDates()
 
+		const childrenAges = [];
+		if (typeof routeQuery.childrenAges === 'string') {
+			childrenAges.push(parseInt(routeQuery.childrenAges, 10));
+		} else if (Array.isArray(routeQuery.childrenAges)) {
+			routeQuery.childrenAges.forEach((age) => {
+				if (typeof age === 'string') {
+					childrenAges.push(parseInt(age, 10));
+				}
+			});
+		}
+
 		return <IQueryBooking>{
 			adults: routeQuery.adults ? getNumber(routeQuery.adults) : 2,
 			checkIn: parseDate(routeQuery.checkIn as string) ?? null,
 			checkOut: parseDate(routeQuery.checkOut as string) ?? null,
 			children: getNumber(routeQuery.children),
+			childrenAges: childrenAges,
 			// city: routeQuery.city ?? null,
 			// cityId: parseInt(<string>routeQuery.cityId) ?? null,
 			// region: typeof routeQuery.region === 'string' ? routeQuery.region : '' ?? null,
@@ -179,21 +196,13 @@ export default () => {
 
 	function setBookingQuery(query: LocationQuery) {
 		const parsedQuery: IQueryBooking = parseBookingRouteQuery(query);
-		if (parsedQuery.region && parsedQuery.city && parsedQuery.regionId && parsedQuery.cityId) {
-			bookingModals.value.location.location = {
-				regionName: parsedQuery.region,
-				cityName: parsedQuery.city,
-				regionId: parsedQuery.regionId,
-				cityId: parsedQuery.cityId
-			};
-		} else {
-			bookingModals.value.location.location = null
-		}
+		
 		bookingModals.value.date.from = parsedQuery.checkIn
 		bookingModals.value.date.to = parsedQuery.checkOut
 		peopleCount.value = {
 			adults: parsedQuery.adults,
-			children: parsedQuery.children
+			children: parsedQuery.children,
+			childrenAges: parsedQuery.childrenAges
 		}
 	}
 
@@ -219,6 +228,7 @@ export default () => {
 	return {
 		peopleCount,
 		bookingModals,
+		
 		goToCatalog,
 		describedGroup,
 		openLocationModal,

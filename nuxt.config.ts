@@ -25,8 +25,8 @@ export default defineNuxtConfig({
   },
   css: ['./app/assets/css/globals.scss', './app/assets/scss/main.scss', './app/assets/scss/icons.scss'],
   sourcemap: {
-    // server: process.env.NODE_ENV !== "production",
-    // client: process.env.NODE_ENV !== "production",
+    server: process.env.NODE_ENV !== "production",
+    client: process.env.NODE_ENV !== "production",
   },
 
   runtimeConfig: {
@@ -138,7 +138,7 @@ export default defineNuxtConfig({
       },
       prerender: true
     },
-    '/hotels': {sitemap: false, robots: false, prerender: true},
+    '/hotels': {sitemap: false, robots: false},
     '/admin/**': {sitemap: false, robots: false},
     '/search': {
       sitemap: {

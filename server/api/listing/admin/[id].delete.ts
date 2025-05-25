@@ -16,9 +16,15 @@ export default defineEventHandler(async (event) => {
 			include: {
 				manualListingData: {
 					include: {
-						photos: true
+						photos: true,
+						rooms: {
+							include: {
+								photos: true
+							}
+						}
 					}
-				}
+				},
+			
 			}
 		})
 
@@ -48,7 +54,24 @@ export default defineEventHandler(async (event) => {
 				fs.rmSync(filePathFull)
 				fs.rmSync(filePathMin)
 			}
+			if (listing.manualListingData.rooms && listing.manualListingData.rooms.length > 0) {
+				for (const room of listing.manualListingData.rooms) {
+					for (photo of room.photos) {
+						const filePathFull = uploadDir + '/' + photo.urlFull.split('/')[2];
+						const filePathMin = uploadDir + '/' + photo.urlMin.split('/')[2];
+						if (!fs.existsSync(filePathFull) || !fs.existsSync(filePathMin)) {
+							continue;
+						}
+						fs.rmSync(filePathFull)
+						fs.rmSync(filePathMin)
+					}
+				}
+			}
 		}
+
+		
+
+		
 		
 		await CacheUtils.updateCache();
 		return deletedListing;

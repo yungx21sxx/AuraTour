@@ -6,6 +6,7 @@
 	import AncorsMenu from "~/modules/Listing/components/ListingPage/Menu/AncorsMenu.vue";
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	import auth from "~/plugins/auth";
+   import {format} from "date-fns";
 	
 	const {listing,  aleanListing, listingSourceType, mainListingData} = useListing();
 	const {dateModal} = useListingBooking();
@@ -18,7 +19,7 @@
 	
 	const {isMobile} = useDevice();
 	const breadcrumbs = computed(() => {
-		const datesQuery = dateModal.value.checkIn && dateModal.value.checkOut ? `&checkIn=${dateModal.value.checkIn.toDateString()}&checkOut=${dateModal.value.checkOut.toDateString()}` : '';
+		const datesQuery = dateModal.value.checkIn && dateModal.value.checkOut ? `&checkIn=${format(new Date(dateModal.value.checkIn), 'yyyy-MM-dd')}&checkOut=${format(new Date(dateModal.value.checkOut), 'yyyy-MM-dd')}` : '';
 		const citySlug = listingSourceType.value === 'ALEAN' ? aleanListing.value.city.slug : listing.value.city.slug;
 		const cityName = listingSourceType.value === 'ALEAN' ? aleanListing.value.city.name : listing.value.city.name;
 		return [
@@ -82,7 +83,7 @@
 			<span v-show="!isMobile">Объект №{{headerData.id}}</span>
 		</div>
 		
-		<h1 class="header__title mb-4">
+		<h1 class="header__title mb-4 text-md3-primary">
 			{{headerData.title}}
 		</h1>
 		<v-chip
@@ -167,7 +168,7 @@
 		padding-bottom: 24px !important;
 		&__title {
 			margin-top: 16px;
-			font-size: 20px;
+			font-size: 24px;
 		}
 		
 		&__location {

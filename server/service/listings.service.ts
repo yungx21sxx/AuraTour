@@ -47,7 +47,7 @@ class ListingsService {
 		return '';
 	}
 
-	transformResponse(listing: ListingWithAllRelations, transformType: 'catalog' | 'listing') {
+	transformResponse(listing: ListingWithAllRelations, transformType: 'catalog' | 'listing', photoLimit: number = 1) {
 		const isAlean = !!listing.aleanListingData;
 		const isHotel = listing.sourceType === 'ALEAN' || listing?.manualListingData?.rooms?.length > 0;
 		// Обрабатываем фото для разных источников
@@ -55,9 +55,11 @@ class ListingsService {
 			? (listing.aleanListingData?.HotelImageList || [])
 				.sort((a, b) => (a.Index ?? 0) - (b.Index ?? 0))
 				.map(img => img.Url)
+				.slice(0, photoLimit)
 			: (listing.manualListingData?.photos || [])
-				.map(photo => photo.urlMin);
-
+				.sort((a, b) => a.position - b.position)
+				.map(photo => photo.urlMin)
+				.slice(0, photoLimit);
 		// Обрабатываем расстояния для Alean
 		const distanceList = isAlean
 			? (listing.aleanListingData?.DistanceList || []).map(d => ({
@@ -70,9 +72,8 @@ class ListingsService {
 		const averageRating = listing.reviews?.length
 			? listing.reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / listing.reviews.length
 			: 0;
-
 		return {
-			CID: listing.aleanListingData?.CID ?? null,
+			CID: listing.CID ?? null,
 			id: listing.id,
 			address: listing.address,
 			city: listing.city.name, // Предполагаем, что city имеет поле name
@@ -134,7 +135,7 @@ class ListingsService {
 				listings: {
 					orderBy: [
 						{
-							createdAt: 'desc'
+							score: 'desc'
 						}
 					],
 					include: {
@@ -169,7 +170,7 @@ class ListingsService {
 
 						reviews: true,
 					},
-					take: 10
+					take: 17
 				},
 				_count: true
 			},
@@ -180,14 +181,16 @@ class ListingsService {
 			categories[i].totalCount = categories[i]._count.listings
 
 			//@ts-ignore
-			categories[i].listings = categories[i].listings.map(listing => {
-				const reviewCount = listing.reviews.length;
-				const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewCount || 0;
-				const dailyPrice = listing.minPrice;
-				return {
-					...this.transformResponse(listing, 'catalog'),
-				}
-			})
+			categories[i].listings = categories[i].listings
+				.sort((a, b) => b.score - a.score)
+				.map(listing => {
+					const reviewCount = listing.reviews.length;
+					const averageRating = listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewCount || 0;
+					const dailyPrice = listing.minPrice;
+					return {
+						...this.transformResponse(listing, 'catalog'),
+					}
+				})
 		}
 		return categories;
 	}
@@ -245,8 +248,11 @@ class ListingsService {
 			const isManual = !!listing.manualListingData;
 			const aleanData = listing.aleanListingData;
 			const manualData = listing.manualListingData;
-			const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0);
+			const isHotelType = !!((manualData?.rooms && manualData?.rooms?.length > 0) || aleanData);
 			let calculatedMinPrice: null | number = null;
+			const infrastructure = (aleanData && aleanData.InfrastructureObjectList) ?
+				aleanData.InfrastructureObjectList.map(i => i.Name)
+				: null;
 
 			// Общие поля
 			const baseData = {
@@ -258,6 +264,7 @@ class ListingsService {
 				area: manualData ? manualData.area : null,
 				places: manualData ? manualData.area : null,
 				averageRating: 0,
+				infrastructure: infrastructure,
 				reviewCount: listing.reviews.length,
 				longitude: listing.longitude,
 				latitude: listing.latitude,
@@ -278,34 +285,11 @@ class ListingsService {
 				? manualPhotos
 				: aleanData?.HotelImageList.map(img => img.Url) || [];
 
-			// Обработка цен
-			let priceData: CatalogCalculatedPrices | null = null;
-			if (isManual) {
-				const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? [];
-				const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice;
-				priceData = this.priceUtils.calculateManualPrices(
-					pricePeriods,
-					listingMinPrice,
-					bookingInfo.checkIn,
-					bookingInfo.checkOut
-				);
-				calculatedMinPrice = listingMinPrice;
-			} else {
-				const firstCategory = aleanData?.RoomCategoryList?.[0];
-				priceData = this.priceUtils.calculateAleanPrices(
-					firstCategory?.pricePeriods ?? [],
-					firstCategory?.minPrice ?? null,
-					bookingInfo.checkIn,
-					bookingInfo.checkOut
-				);
-				calculatedMinPrice = firstCategory?.minPrice ?? null;
-			}
-
 			// Формирование объекта
 			return {
 				...baseData,
-				minPrice: calculatedMinPrice,
-				calculatedPrices: priceData,
+				minPrice: listing.minPrice,
+				calculatedPrices: listing.calculatedPrices,
 				photos,
 				title: isManual ? listing.title : aleanData?.HotelName || '',
 				places: isManual ? manualData?.places : null,
@@ -363,12 +347,13 @@ class ListingsService {
 					seaDistance: listing.seaDistance,
 					reviewCount: listing.reviewCount,
 					averageRating: listing.averageRating,
-					minPrice: listing.minPrice ?? 0,
+					minPrice: listing.minPrice,
 					calculatedPrices: listing.calculatedPrices,
 					isHotelType: listing.isHotelType,
 					sourceType: listing.sourceType as ListingSourceType,
 					distanceList: listing.distanceList ?? null,
-					validated: listing.validated
+					validated: listing.validated,
+					infrastructure: listing.infrastructure,
 				}))
 			} as IListingCatalogResponse;
 		}
@@ -446,11 +431,17 @@ class ListingsService {
 			}
 		});
 
+		const normalizeField = (value: any) =>
+			value === '' || value === undefined || value === null || value === 0 ? null : value;
+
 		// Обновляем ManualListingData
 		const manualData = await prisma.manualListingData.update({
 			where: { id: manualListingId },
 			data: {
 				description: listingDto.description,
+				extraPlacesCount: normalizeField(listingDto.extraPlacesCount),
+				extraPlaceFreeAge: normalizeField(listingDto.extraPlaceFreeAge),
+				extraPlacePrice: normalizeField(listingDto.extraPlacePrice),
 				minDaysOrder: listingDto.minDaysOrder,
 				places: isHotelType ? 100 : places,
 				roomCount: listingDto.roomCount,

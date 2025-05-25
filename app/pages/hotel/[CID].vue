@@ -1,5 +1,5 @@
 <script setup lang="ts">
-
+   import { format } from 'date-fns'
 	import MenuMain from "~/modules/Menu/components/MenuMain.vue";
 	import AncorsMenuFixed from "~/modules/Listing/components/ListingPage/Menu/AncorsMenuFixed.vue";
 	import ListingHeader from "~/modules/Listing/components/ListingPage/ListingHeader.vue";
@@ -20,6 +20,8 @@
 	import AleanListingDescription from "~/modules/Listing/components/Alean/AleanListingDescription.vue";
 	import ListingRules from "~/modules/Listing/components/ListingPage/ListingRules.vue";
 	import ListingReviews from "~/modules/Listing/components/ListingPage/ListingReviews.vue";
+   import type {AleanHotelDescription} from "#shared/types/response/alean.response";
+   import SimilarListings from "~/modules/Listing/components/ListingPage/SimilarListings.vue";
 	const {initListingData, aleanListing, mainListingData, updateListingPrices, getAleanAvailability} = useListing();
 	const {galleyThumbsModalIsOpen} = useGallery()
 	const {parseBookingRouteQuery} = useBooking();
@@ -56,7 +58,7 @@
 				statusMessage: 'Отель не найден',
 			})
 		}
-		await initListingData(hotel, bookingQuery, 'ALEAN');
+		initListingData(hotel, bookingQuery, 'ALEAN');
 		setListingBookingInfo(bookingQuery);
 	})
 	const dates = computed(() => {
@@ -65,29 +67,33 @@
 	});
 	
 	onMounted(async () => {
-		const {checkIn, checkOut, adults} = listingBookingInfo.value;
+		const {checkIn, checkOut, adults, childrenAges} = listingBookingInfo.value;
 		if (checkIn && checkOut) {
 			await getAleanAvailability({
 				hotelCIDs: [aleanListing.value.CID],
-				checkInDate: new Date(checkIn),
-				checkOutDate: new Date(checkOut),
-				adults
+				checkInDate: format(new Date(checkIn), 'yyyy-MM-dd'),
+				checkOutDate: format(new Date(checkOut), 'yyyy-MM-dd'),
+				adults,
+            childrenAges
 			})
 		}
 	})
-	watch(listingBookingInfo, async ({checkIn, checkOut, adults}) => {
+	watch(listingBookingInfo, async ({checkIn, checkOut, adults, childrenAges}) => {
+      if (!checkIn || !checkOut) return;
 		await getAleanAvailability({
 			hotelCIDs: [aleanListing.value.CID],
-			checkInDate: new Date(checkIn),
-			checkOutDate: new Date(checkOut),
-			adults
+			checkInDate: format(new Date(checkIn), 'yyyy-MM-dd'),
+			checkOutDate: format(new Date(checkOut), 'yyyy-MM-dd'),
+			adults,
+         childrenAges
 		})
 		await navigateTo({
 			path: `/hotel/${aleanListing.value.CID}`,
 			query: {
-				checkIn: checkIn?.toISOString(),
-				checkOut: checkOut?.toISOString(),
-				adults: adults
+				checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
+				checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
+				adults: adults,
+            childrenAges
 			}
 		})
 	})
@@ -133,7 +139,9 @@
 				</div>
 			</div>
 		</main>
-		
+      <div class="wrapper">
+         <SimilarListings/>
+      </div>
 	</div>
 	<GalleryFullScreenModal/>
 	<GalleryThumbsModal/>

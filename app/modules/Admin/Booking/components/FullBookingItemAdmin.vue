@@ -9,10 +9,26 @@ import BookingCreateOrUpdateModal from "~/modules/Admin/Listing/components/Booki
 import type {ListingBookingItemAdminResponse} from "~/modules/Admin/Listing/types/response.types";
 import BookingEditModal from "~/modules/Admin/Booking/components/BookingEditModal.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+import AleanBookingEditModal from "~/modules/Admin/Booking/components/AleanBookingEditModal.vue";
 
 const {booking} = defineProps<{
 	booking: BookingItemWithListingAdminResponse
 }>();
+
+function getAleanPaymentStatusText(status: string) {
+   switch (status) {
+      case "WAITING_PREPAYMENT":
+         return "Ожидает предоплату";
+      case "PREPAID_OR_WAITING_MAIN":
+         return "Внесена предоплата";
+      case "PAID_FULL":
+         return "Полностью оплачено";
+      case "CANCELLED":
+         return "Отменено";
+      default:
+         return "";
+   }
+}
 
 const emit = defineEmits<{
 	(e: 'onUpdate'): void;
@@ -31,7 +47,8 @@ const deleteBooking = async (bookingId: number) => {
 
 
 const bookingCreateOrUpdateModalOpen = ref(false);
-const bookingToUpdate = ref<BookingItemWithListingAdminResponse>(booking)
+const bookingToUpdate = ref<BookingItemWithListingAdminResponse>(booking);
+const aleanBookingEditModalOpen = ref(false);
 
 const updateBooking = (booking: BookingItemWithListingAdminResponse) => {
 	bookingToUpdate.value = booking;
@@ -51,6 +68,11 @@ const onSaveHandler = async () => {
 			:booking-to-update="bookingToUpdate"
 			@onSave="onSaveHandler"
 		/>
+      <AleanBookingEditModal
+          v-model:is-open="aleanBookingEditModalOpen"
+          :booking="booking"
+          @onSave="onSaveHandler"
+      />
 		<v-expansion-panel
 			:key="booking.id"
 		>
@@ -61,6 +83,9 @@ const onSaveHandler = async () => {
 						<div class="header__title">
 							{{booking.listing.title}}
 						</div>
+                  <div class="mt-2 text-gray-700">
+                     Тип объекта: {{booking.sourceType === 'MANUAL' ? 'Наш' : 'Алеaн'}}
+                  </div>
 						<div class="header__dates">
 							<v-icon small class="mr-1" :icon="mdiMapMarker"></v-icon>
 							{{ booking.listing.city }}, {{ booking.listing.address }}
@@ -70,7 +95,7 @@ const onSaveHandler = async () => {
 							{{ beautifyDates(booking.checkIn) }} - {{ beautifyDates(booking.checkOut) }}
 						</div>
 						<p class="header__dates">Cоздано: {{beautifyDates(booking.createdAt)}}</p>
-						<div class="header__status">
+						<div class="header__status" v-if="!booking.aleanPaymentInfo">
 							<v-chip
 								:prepend-icon="getStatusIcon('CONFIRMED')"
 								:color="getStatusColor('CONFIRMED')"
@@ -82,6 +107,10 @@ const onSaveHandler = async () => {
 								v-else
 							>{{ getStatusText(booking.status) }}</v-chip>
 						</div>
+                  <div class="header__status" v-else>
+                     <v-chip
+                     >{{ getAleanPaymentStatusText(booking.aleanPaymentInfo?.paymentStatus) }}</v-chip>
+                  </div>
 					</div>
 				</div>
 			</template>
@@ -156,7 +185,8 @@ const onSaveHandler = async () => {
 					</div>
 					<BtnSecondary class="mt-4 mb-4" :href="booking.sourceType === 'MANUAL' ? `/listing/${booking.listing.id}` : `/hotel/${booking.listing.CID}`">Страница объекта</BtnSecondary>
 					<v-divider></v-divider>
-					<BtnSecondary class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
+					<BtnSecondary class="mt-4" v-if="booking.sourceType === 'MANUAL'" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
+               <BtnSecondary class="mt-4" v-else :prepend-icon="mdiPencil" @click="aleanBookingEditModalOpen = true">Редактировать</BtnSecondary>
 					<v-btn variant="elevated" color="red" class="mt-4" :prepend-icon="mdiPencil" @click="deleteConfirmSnackBar = true">Удалить</v-btn>
 					
 					<v-snackbar

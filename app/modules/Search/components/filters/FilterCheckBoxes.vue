@@ -35,6 +35,7 @@
 				<v-checkbox
 					hide-details
 					v-for="{count, id, name} of variants"
+               color="primary"
 					:value="id"
 					v-model="modelValue"
 					:disabled="count === 0"

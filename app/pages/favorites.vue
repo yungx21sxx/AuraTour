@@ -67,7 +67,7 @@
 					<div class="alert">
 						<h3 class="alert__title mb-2">У вас пока нет избранного жилья</h3>
 						<p class="mb-4">Здесь будет храниться ваш список избранного жилья</p>
-						<v-btn href="/search" color="#7059FF">Найти жилье</v-btn>
+						<v-btn href="/search">Найти жилье</v-btn>
 					</div>
 				</template>
 			</v-alert>

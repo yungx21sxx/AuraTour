@@ -60,19 +60,19 @@ const phone = ref('')
 				<v-form @submit.prevent="sendRequest" class="form__body" ref="form">
 					<p class="mb-6">Мы берем на себя все вопросы по организации вашего отдыха. Оставьте заявку и мы расскажем о всех доступных предложених и подберем самое лучшее для Вас.</p>
 					<v-text-field variant="outlined" required :rules="[(v: string) => !!v || 'Введите имя']" label="Как вас зовут?" v-model="formDataRequest.name"/>
-					<PhoneInput class="mt-2" variant="outlined"  required :rules="[(v: string) => !!v || 'Введите номер']" v-model="phone"/>
-					<BtnPrimary class="mt-4 mb-4" type="submit" block :loading="pending">{{btnText}}</BtnPrimary>
+					<PhoneInput  variant="outlined"  required :rules="[(v: string) => !!v || 'Введите номер']" v-model="phone"/>
+					<BtnPrimary  type="submit" block :loading="pending">{{btnText}}</BtnPrimary>
 				</v-form>
-				<h3 class="mb-4">Контакты</h3>
+				<h2 class="mb-4 mt-8">Контакты</h2>
 				<NuxtLink class="contact" to="tel:/+79409976702">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiPhoneOutline"></v-icon>
+					<v-icon class="contact__icon" color="#415F91" :icon="mdiPhoneOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Служба поддержки</div>
 						<div class="contact__text">+7 (940) 997-67-02</div>
 					</div>
 				</NuxtLink>
 				<NuxtLink class="contact">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiMapMarkerOutline"></v-icon>
+					<v-icon class="contact__icon" color="#415F91" :icon="mdiMapMarkerOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Адрес</div>
 						<div class="contact__text">г. Гудаута, Очамчирская 90</div>

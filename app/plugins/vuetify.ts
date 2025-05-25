@@ -23,6 +23,13 @@ export default defineNuxtPlugin(nuxtApp => {
             md3DeepPurpleTheme: {
               dark: false,
               colors: {
+                "white": "#FFFFFF",
+                "success": "#3d8c3d",
+                "red": "#CF2C27",
+                "green": "#3d8c3d",
+                "blue": "#415F91",
+                "info": "#AAC7FF",
+                "warning": "#FFA500",
                 "primary": "#415F91",
                 "surfaceTint": "#415F91",
                 "onPrimary": "#FFFFFF",

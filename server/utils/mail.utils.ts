@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import {prisma} from "#server/service/prisma.service";
-import type {ListingBookingMainArgs} from "~/types/booking.types";
+import type {Booking, Listing} from "@prisma/client";
+import {BookingWithAllRelations} from "#shared/types/server/bookingWithIncludes.type";
 
 
 const logoSVG = '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" />';
@@ -14,7 +15,19 @@ function beautifyDate(dateInput: Date): string {
   });
   return dateFormatter.format(date).replace('.', '');
 }
-export async function sendBookingVoucherEmail(email: string, booking: ListingBookingMainArgs) {
+
+function formatChildAge(age: number): string {
+    // Правильное склонение для возраста
+    if (age % 10 === 1 && age % 100 !== 11) {
+        return `${age} год`;
+    } else if ([2, 3, 4].includes(age % 10) && ![12, 13, 14].includes(age % 100)) {
+        return `${age} года`;
+    } else {
+        return `${age} лет`;
+    }
+}
+
+export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) {
     const transporter = nodemailer.createTransport({
         service: "gmail",
         host: "smtp.gmail.com",
@@ -29,6 +42,76 @@ export async function sendBookingVoucherEmail(email: string, booking: ListingBoo
     const dateOptions = { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'Europe/Moscow' };
     const formattedCheckIn = new Date(booking.checkIn).toLocaleDateString('ru-RU', dateOptions);
     const formattedCheckOut = new Date(booking.checkOut).toLocaleDateString('ru-RU', dateOptions);
+    
+    const isAlean = booking.sourceType === 'ALEAN';
+    const listingLink = isAlean ? `https://aura-tour-abkhazia.ru/hotel/${booking.listing.CID}` : `https://aura-tour-abkhazia.ru/listing/${booking.listingId}`;
+    
+    // Создаем массив деталей бронирования
+    const bookingDetails = [
+        `<p style="color: #555555; margin: 5px 0;"><strong>Объект:</strong> <a href="${listingLink}">Смотреть на сайте</a></p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Дата заезда:</strong> ${formattedCheckIn}</p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Дата выезда:</strong> ${formattedCheckOut}</p>`,
+        (booking.roomId || booking.aleanRoomId) ? `<p style="color: #555555; margin: 5px 0;"><strong>Номер:</strong> ${booking.room ? booking.room.name : booking.aleanRoom?.RoomCategoryName}</p>` : '',
+        `<p style="color: #555555; margin: 5px 0;"><strong>Взрослые:</strong> ${booking.adults}</p>`,
+    ];
+    
+    // Добавляем информацию о детях с возрастами
+    if (booking.childrens > 0 && booking.childrenAges) {
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0;"><strong>Дети:</strong> ${booking.childrens}</p>`);
+
+        const childrenAges = JSON.parse(booking.childrenAges as string) as number[];
+    
+        // Если есть информация о возрастах детей
+        if (childrenAges.length > 0) {
+            const formattedAges = childrenAges
+                .map(age => formatChildAge(age))
+                .join(', ');
+            bookingDetails.push(`<p style="color: #555555; margin: 5px 0;"><strong>Возраст детей:</strong> ${formattedAges}</p>`);
+        }
+    }
+    
+    // Добавляем информацию о контактах
+    bookingDetails.push(
+        `<p style="color: #555555; margin: 5px 0;"><strong>Имя:</strong> ${booking.userName}</p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Фамилия:</strong> ${booking.userSurname}</p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Телефон:</strong> ${booking.userPhone}</p>`,
+        booking.userEmail ? `<p style="color: #555555; margin: 5px 0;"><strong>Email:</strong> ${booking.userEmail}</p>` : '',
+    );
+    
+    // Добавляем информацию о дополнительных гостях только для Alean
+    if (isAlean && booking.guests && booking.guests.length > 0) {
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0;"><strong>Дополнительные гости:</strong></p>`);
+        booking.guests.forEach((guest) => {
+            bookingDetails.push(`<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• ${guest.name} ${guest.surname}</p>`);
+        });
+    }
+    
+    // Добавляем информацию о комментарии и трансфере
+    bookingDetails.push(
+        `<p style="color: #555555; margin: 5px 0;"><strong>Комментарий:</strong> ${booking.comment || '—'}</p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Трансфер:</strong> ${booking.transfer ? 'Да' : 'Нет'}</p>`,
+        booking.transferComment ? `<p style="color: #555555; margin: 5px 0;"><strong>Комментарий к трансферу:</strong> ${booking.transferComment}</p>` : ''
+    );
+    
+    // Добавляем информацию о пакете услуг только для Alean
+    if (isAlean && booking.aleanBookingPacket) {
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0;"><strong>Пакет услуг:</strong></p>`);
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Название:</strong> ${booking.aleanBookingPacket.packetName}</p>`);
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Размещение:</strong> ${booking.aleanBookingPacket.placingName}</p>`);
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Цена за ночь:</strong> ${booking.aleanBookingPacket.dailyPrice}₽</p>`);
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Количество ночей:</strong> ${booking.aleanBookingPacket.nightsCount}</p>`);
+        bookingDetails.push(`<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Общая стоимость:</strong> ${booking.aleanBookingPacket.totalPrice}₽</p>`);
+    }
+    
+    // Добавляем информацию о ценах и статусе
+    bookingDetails.push(
+        `<p style="color: #555555; margin: 5px 0;"><strong>Цена:</strong> ${booking.totalPrice}₽</p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Предоплата:</strong> ${booking.prepay}₽</p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Статус:</strong> ${booking.status === 'PENDING' ? '🕓 Ожидает подтверждения' :
+            booking.status === 'CONFIRMED' ? '✅ Подтверждено' :
+                booking.status === 'CANCELLED' ? '❌ Отменено' :
+                    '🏁 Завершено'}</p>`
+    );
 
     const htmlContent = `
     <div style="font-family: Arial, sans-serif;">
@@ -43,22 +126,14 @@ export async function sendBookingVoucherEmail(email: string, booking: ListingBoo
         <p style="color: #555555;">
           Благодарим за бронирование! Вот детали вашей поездки:
         </p>
-        <ul style="color: #555555; line-height: 1.6; margin-left: -16px;">
-          <li><strong>Объект размещения:</strong> ${booking.listingName}</li>
-          ${booking.roomName ? `<li><strong>Номер:</strong> ${booking.roomName}</li>` : ''}
-          <li><strong>Даты:</strong> с ${formattedCheckIn} по ${formattedCheckOut} (${booking.nightsCount} ночей)</li>
-          <li><strong>Взрослые:</strong> ${booking.adults}</li>
-          <li><strong>Контактный телефон:</strong> ${booking.userPhone}</li>
-          <li><strong>Дети:</strong> ${booking.childrens}</li>
-          <li><strong>Комментарий к брони:</strong> ${booking.comment || '—'}</li>
-          <li><strong>Трансфер:</strong> ${booking.transfer ? 'Да' : 'Нет'}${booking.transferComment ? ` — ${booking.transferComment}` : ''}</li>
-          <li><strong>Статус:</strong> ${translateStatus(booking.status)}</li>
-          <li><strong>Итоговая сумма:</strong> ${booking.totalPrice} ₽</li>
-          <li><strong>Предоплата:</strong> ${booking.prepay} ₽</li>
-        </ul>
+        <div style="color: #555555; line-height: 1.6;">
+          ${bookingDetails.filter(Boolean).join('')}
+        </div>
         <p style="color: #555555;">
-          По вопросам бронирования вы можете связаться с менеджером: <strong>${booking.managerName}</strong>, ${booking.managerPhone}
+          По вопросам бронирования вы можете связаться с менеджером: <strong>${booking.managedBy?.name}</strong>
         </p>
+        <a style="" href="tel:${booking.managedBy?.phone}">${booking.managedBy?.phone}</a>
+        
         <p style="color: #555555;">
           Вы можете отслеживать статус бронирования в личном кабинете.
         </p>
@@ -75,7 +150,7 @@ export async function sendBookingVoucherEmail(email: string, booking: ListingBoo
 
     const mailOptions = {
         from: 'aura.tour.abkhazia@gmail.com',
-        to: email,
+        to: booking.userEmail,
         subject: 'Ваш ваучер бронирования',
         html: htmlContent,
     };

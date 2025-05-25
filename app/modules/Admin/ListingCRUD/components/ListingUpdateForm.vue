@@ -96,7 +96,7 @@ const submitUpdateListing = async () => {
 						/>
 					</div>
 					
-					<div class="form__flex">
+					<div class="form__flex mt-4">
 						<v-text-field v-model.number="listingFormData.minDaysOrder"
 						              label="Минимальное количество дней проживания"
 						              type="number"
@@ -110,6 +110,28 @@ const submitUpdateListing = async () => {
 						              variant="outlined"
 						/>
 					</div>
+               <h3 class="mb-4">Доп. места</h3>
+               <div class="form__flex">
+                  <v-text-field
+                      v-if="!isHotelType"
+                      v-model.number="listingFormData.extraPlacesCount"
+                      label="Количество дополнительных мест"
+                      type="number"
+                      variant="outlined"
+                  />
+                  <v-text-field
+                      v-model.number="listingFormData.extraPlaceFreeAge"
+                      label="Максимальный возраст бесплатного места"
+                      type="number"
+                      variant="outlined"
+                  />
+                  <v-text-field
+                      v-model.number="listingFormData.extraPlacePrice"
+                      label="Цена дополнительного места"
+                      type="number"
+                      variant="outlined"
+                  />
+               </div>
 					<v-select chips :items="initialData.amenities" v-model="listingFormData.amenities" item-title="name" item-value="id"
 					          label="Удобства" multiple required variant="outlined"></v-select>
 					<v-label class="mb-4">Нужно указывать для корректной фильтрации жилья в каталоге</v-label>

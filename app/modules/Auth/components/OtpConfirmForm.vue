@@ -18,7 +18,7 @@
 		>
 			Подтвердить
 		</BtnPrimary>
-		<div class="text-caption action">
+		<div class="text-caption action text-sm mb-4">
 			Не получили код? <a href="#" @click.prevent="sendNewCode">{{!isResendDisabled ? 'Отправить новый' : `Повторно отправить через ${remainingTime}с`}}</a>
 		</div>
 		<div class="text-caption">

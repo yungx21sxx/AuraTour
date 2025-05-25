@@ -25,6 +25,8 @@
 	import useStatistics from "~/modules/Common/useStatistics";
 	import {generateSeoDescription} from "~/modules/Listing/utils/description";
 	import TestBookingCalendar from "~/modules/Admin/Listing/components/TestBookingCalendar.vue";
+   import {format} from "date-fns";
+
 
 	const VideoUploader = defineAsyncComponent(() => import('~/modules/Admin/Listing/components/VideoUploader.vue'));
 	const ListingVideoPlayer = defineAsyncComponent(() => import('~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue'));
@@ -34,7 +36,7 @@
 	const {galleyThumbsModalIsOpen} = useGallery()
 	
 	const {parseBookingRouteQuery} = useBooking();
-	const {setListingBookingInfo, dateModal} = useListingBooking();
+	const {setListingBookingInfo, dateModal, peopleCount} = useListingBooking();
 	const {initListingData, updateListingPrices, queryForGoBack, listing} = useListing();
 	
 	const route = useRoute();
@@ -44,7 +46,7 @@
 	queryForGoBack.value = query;
 	
 	const bookingQuery: IQueryBooking = parseBookingRouteQuery(query)
-	
+
 	const {data, error} = await useFetch(`/api/listing/${parseInt(id as string)}`);
 	
 	
@@ -62,16 +64,19 @@
 	
 	
 	
-	watch(dates, async ({checkIn, checkOut}) => {
-		updateListingPrices(checkIn, checkOut);
+	watch([dates, peopleCount], async ([{checkIn, checkOut}, peapleCount]) => {
+		updateListingPrices(checkIn, checkOut, peapleCount);
 		await navigateTo({
 			path: `/listing/${listing.value.id}`,
 			query: {
-				checkIn: checkIn?.toISOString(),
-				checkOut: checkOut?.toISOString()
+            checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
+            checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
+				adults: peapleCount.adults,
+				children: peapleCount.children,
+				childrenAges: peapleCount.childrenAges,
 			}
 		})
-	})
+	}, {deep: true})
 	
 	const access = computed(() => {
 		const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
@@ -252,18 +257,19 @@
 				<ListingDescription id="about"/>
 				<ListingRules id="rules"/>
 				<ListingYMap id="map"/>
-			
+
 				<ListingReviews id="reviews"/>
 			</div>
 			<div class="listing__sidebar booking" v-if="!isMobileOrTablet">
 				<div class="sidebar-sticky">
 					<ListingBookingForm target="sidebar"/>
 				</div>
-				
 			</div>
 		</main>
 		<div class="wrapper">
-			<SimilarListings class="pb-8"/>
+
+         <SimilarListings class="pb-8"/>
+
 		</div>
 		<GalleryFullScreenModal/>
 		<GalleryThumbsModal/>

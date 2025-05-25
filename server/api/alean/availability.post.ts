@@ -1,24 +1,28 @@
-import type { ReservationParams } from "~~/shared/types/server/alean.soap"
+import type {ReservationAbodeTable, ReservationParams} from "~~/shared/types/server/alean.soap"
 import { prisma } from "~~/server/service/prisma.service"
 import { AleanService } from "~~/server/service/alean.service"
 
+
 export default defineEventHandler(async (event) => {
     const dto = await readBody<ReservationParams>(event);
-    
+
+
     // 1. Проверка последней сессии
     const lastSession = await prisma.aleanSession.findFirst({
         orderBy: { createdAt: 'desc' }
     });
 
     // 2. Проверка срока действия сессии
+    const FOUR_HOURS = 4 * 60 * 60 * 1000;
+
     let sessionId = lastSession?.sessionId;
-    const needsNewSession = !lastSession || 
-        new Date().getTime() - lastSession.createdAt.getTime() > 12 * 3600 * 1000;
+    const needsNewSession = !lastSession || (Date.now() - lastSession.createdAt.getTime()) > FOUR_HOURS;
+
 
     if (needsNewSession) {
         const aleanService = new AleanService('');
         const newSessionId = await aleanService.login();
-        
+
         // 3. Сохранение новой сессии
         await prisma.aleanSession.create({
             data: { sessionId: newSessionId }
@@ -30,11 +34,20 @@ export default defineEventHandler(async (event) => {
 
     // 4. Получение данных о доступности
     const aleanService = new AleanService(sessionId);
-    return aleanService.getAvailability({
+    const availableRooms = await aleanService.getAvailability({
         hotelCIDs: dto.hotelCIDs,
-        checkInDate: new Date(dto.checkInDate),
-        checkOutDate: new Date(dto.checkOutDate),
+        checkInDate: dto.checkInDate.split('T')[0],
+        checkOutDate: dto.checkOutDate.split('T')[0],
         adults: dto.adults,
         childrenAges: dto.childrenAges ?? []
     }, sessionId);
+
+    // try {
+    //     console.log(optimizeRoomAvailability(availableRooms));
+    // } catch (e) {
+    //     console.log(e)
+    // }
+
+    return availableRooms;
+
 });

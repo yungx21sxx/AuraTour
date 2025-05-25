@@ -1,5 +1,9 @@
 <script setup lang="ts">
 
+   import useListing from "~/modules/Listing/composables/useListing";
+
+   const {listingSourceType} = useListing();
+
 </script>
 
 <template>
@@ -29,7 +33,8 @@
 				<h3 class="rules__subtitle">Правила бронирования</h3>
 				<div class="rules__rule">
 					<NuxtIcon class="rules__icon" name="prepay" filled/>
-					<div class="rules__text">Предоплата: 20% от стоимости бронирования</div>
+					<div class="rules__text" v-if="listingSourceType === 'MANUAL'">Предоплата: 20% от стоимости бронирования</div>
+               <div class="rules__text" v-else>Предоплата по согласованию</div>
 				</div>
 				<div class="rules__rule">
 					<NuxtIcon class="rules__icon" name="cancel-rules" filled/>
