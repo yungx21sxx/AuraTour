@@ -26,7 +26,8 @@ export interface IListingItemResponse {
     minPrice: number,
     calculatedPrices: CatalogCalculatedPrices;
     roomCount: number | null,
-    isHotelType: boolean
+    isHotelType: boolean,
+    infrastructure: string[] | null,
 }
 
 export interface IListingCatalogResponse {

@@ -3,4 +3,5 @@ export interface IQueryBooking {
     checkIn: Date,
     checkOut: Date,
     children: number,
+    childrenAges: number[]
 }

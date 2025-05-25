@@ -26,6 +26,7 @@
 	import {generateSeoDescription} from "~/modules/Listing/utils/description";
 	import TestBookingCalendar from "~/modules/Admin/Listing/components/TestBookingCalendar.vue";
 
+
 	const VideoUploader = defineAsyncComponent(() => import('~/modules/Admin/Listing/components/VideoUploader.vue'));
 	const ListingVideoPlayer = defineAsyncComponent(() => import('~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue'));
 	const {isMobileOrTablet} = useDevice();
@@ -34,7 +35,7 @@
 	const {galleyThumbsModalIsOpen} = useGallery()
 	
 	const {parseBookingRouteQuery} = useBooking();
-	const {setListingBookingInfo, dateModal} = useListingBooking();
+	const {setListingBookingInfo, dateModal, peopleCount} = useListingBooking();
 	const {initListingData, updateListingPrices, queryForGoBack, listing} = useListing();
 	
 	const route = useRoute();
@@ -44,7 +45,7 @@
 	queryForGoBack.value = query;
 	
 	const bookingQuery: IQueryBooking = parseBookingRouteQuery(query)
-	
+
 	const {data, error} = await useFetch(`/api/listing/${parseInt(id as string)}`);
 	
 	
@@ -62,13 +63,16 @@
 	
 	
 	
-	watch(dates, async ({checkIn, checkOut}) => {
+	watch([dates, peopleCount], async ([{checkIn, checkOut}, peapleCount]) => {
 		updateListingPrices(checkIn, checkOut);
 		await navigateTo({
 			path: `/listing/${listing.value.id}`,
 			query: {
 				checkIn: checkIn?.toISOString(),
-				checkOut: checkOut?.toISOString()
+				checkOut: checkOut?.toISOString(),
+				adults: peapleCount.adults,
+				children: peapleCount.children,
+				childrenAges: peapleCount.childrenAges,
 			}
 		})
 	})

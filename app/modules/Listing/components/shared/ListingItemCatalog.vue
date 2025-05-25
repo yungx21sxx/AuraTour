@@ -9,15 +9,16 @@ import RoomsIcon from "~/modules/Listing/icons/RoomsIcon.vue";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import type {IListingItemResponse} from "#shared/types/response/listing.response";
+
 const {listing, target = 'catalog'} = defineProps<{
-	listing: IListingItemResponse,
-	mobile?: boolean,
-	target?: 'lk' | 'catalog'
+   listing: IListingItemResponse,
+   mobile?: boolean,
+   target?: 'lk' | 'catalog'
 }>();
 
 const route = useRoute();
 
-defineOptions({ inheritAttrs: false })
+defineOptions({inheritAttrs: false})
 
 
 const authUser = useAuthUser()
@@ -26,269 +27,294 @@ const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const {bookingModals, peopleCount} = useBooking()
 
 const inFavorite = computed(() => {
-	return favoriteListingIDs.value.includes(listing.id)
+   return favoriteListingIDs.value.includes(listing.id)
 })
+
 interface QueryParams {
-	checkIn: string | null;
-	checkOut: string | null;
-	children: number;
-	adults: number;
+   checkIn: string | null;
+   checkOut: string | null;
+   children: number;
+   adults: number;
+   childrenAges: (number | null)[];
 }
 
 function createQueryParams(params: QueryParams): string {
-	const query = new URLSearchParams();
-	
-	if (params.checkIn) {
-		query.append('checkIn', params.checkIn);
-	}
-	
-	if (params.checkOut) {
-		query.append('checkOut', params.checkOut);
-	}
-	
-	const isDefaultGuests = params.adults === 2 && params.children === 0;
-	if (!isDefaultGuests) {
-		query.append('adults', params.adults.toString());
-		if (params.children > 0 || params.adults !== 2) {
-			query.append('children', params.children.toString());
-		}
-	}
-	
-	return query.toString();
+   const query = new URLSearchParams();
+
+   if (params.checkIn) {
+      query.append('checkIn', params.checkIn);
+   }
+
+   if (params.checkOut) {
+      query.append('checkOut', params.checkOut);
+   }
+
+   const isDefaultGuests = params.adults === 2 && params.children === 0;
+   if (!isDefaultGuests) {
+      query.append('adults', params.adults.toString());
+      if (params.children > 0 || params.adults !== 2) {
+         query.append('children', params.children.toString());
+         // Add children's ages to the query
+         params.childrenAges.forEach((age, index) => {
+            if (age !== null) {
+               query.append(`childrenAges`, age.toString());
+            }
+         });
+      }
+   }
+   console.log(params)
+   return query.toString();
 }
 
 const listingLink = computed(() => {
-	const { from: checkIn, to: checkOut } = bookingModals.value.date;
-	const queryString = createQueryParams({
-		checkIn: checkIn ? checkIn.toISOString() : null,
-		checkOut: checkOut ? checkOut.toISOString() : null,
-		adults: peopleCount.value.adults,
-		children: peopleCount.value.children,
-	});
-	if (listing.sourceType === 'ALEAN') {
-		return `/hotel/${listing.CID}${queryString ? `?${queryString}` : ''}`
-	}
-	
-	// Убираем слеш перед параметрами и добавляем "?" только если есть параметры
-	return `/listing/${listing.id}${queryString ? `?${queryString}` : ''}`;
+   const {from: checkIn, to: checkOut} = bookingModals.value.date;
+   const queryString = createQueryParams({
+      checkIn: checkIn ? checkIn.toISOString() : null,
+      checkOut: checkOut ? checkOut.toISOString() : null,
+      adults: peopleCount.value.adults,
+      children: peopleCount.value.children,
+      childrenAges: peopleCount.value.childrenAges,
+   });
+   if (listing.sourceType === 'ALEAN') {
+      return `/hotel/${listing.CID}${queryString ? `?${queryString}` : ''}`
+   }
+
+   // Убираем слеш перед параметрами и добавляем "?" только если есть параметры
+   return `/listing/${listing.id}${queryString ? `?${queryString}` : ''}`;
 });
 
 const seaDistance = computed(() => {
-	if (listing.seaDistance) {
-		return `${listing.seaDistance} м до моря`;
-	}
-	if (listing.distanceList) {
-		const seaItem = listing.distanceList.find(i => i.Name.toLowerCase().includes('мор'));
-		if (seaItem) {
-			return `${seaItem.Distance} м до моря`;
-		}
-	}
-	return '';
+   if (listing.seaDistance) {
+      return `${listing.seaDistance} м до моря`;
+   }
+   if (listing.distanceList) {
+      const seaItem = listing.distanceList.find(i => i.Name.toLowerCase().includes('мор'));
+      if (seaItem) {
+         return `${seaItem.Distance} м до моря`;
+      }
+   }
+   return '';
 });
 </script>
 
 <template>
-	<v-card class="w-full rounded-lg overflow-hidden shadow-md" v-bind="$attrs" itemscope border>
-		<v-carousel
-			hide-delimiter-background
-			hide-delimiters
-			show-arrows="hover"
-			color="transparent"
-			class="listing__carousel"
-			height="190px"
-		>
-			<v-chip
-				variant="flat"
-				:prepend-icon="mdiComment"
-				class="carousel__reviews"
-				v-if="listing.reviewCount !== 0"
-			>
-				{{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}
-			</v-chip>
-			
-			<v-btn
-				:icon="inFavorite ? mdiHeart : mdiHeartOutline"
-				aria-label="like"
-				density="comfortable"
-				color="rgba(255,255,255,.8)"
-				class="carousel__btn"
-				@click="inFavorite ? removeFromFavorites(listing.id) : addToFavorites(listing.id)"
-			></v-btn>
-			
-			<v-carousel-item v-for="photo in listing.photos" :key="photo">
-				<NuxtLink
-					:to="listingLink"
-					@click.stop
-					target="_blank"
-					class="block h-full"
-					:rel="!listing.isHotelType ? 'nofollow' : null"
-				>
-					<img
-						:src="photo"
-						style="object-fit: cover"
-						:alt="listing.title"
-						class="carousel__img"
-						loading="lazy"
-						itemprop="image"
-					/>
-				</NuxtLink>
-			</v-carousel-item>
-		</v-carousel>
-		
-		<div class="px-4 py-3">
-			<div v-if="target === 'lk'" class="mb-2">
-				<v-chip
-					variant="flat"
-					color="yellow"
-					class="text-black text-sm"
-					v-if="!listing.validated"
-				>
-					Ожидает проверки
-				</v-chip>
-				<v-chip
-					variant="flat"
-					color="blue"
-					class="text-white text-sm"
-					v-else
-				>
-					Объект размещен
-				</v-chip>
-			</div>
-			
-			<NuxtLink
-				:to="listingLink"
-				target="_blank"
-				:rel="!listing.isHotelType ? 'nofollow' : null"
-			>
-				<h3 class="text-base font-medium text-gray-900 mb-2" itemprop="name">
-					{{ listing.title }}
-				</h3>
-			</NuxtLink>
-			<v-chip
-				variant="outlined"
-				:prepend-icon="mdiMapMarker"
-				color="primary"
-				class="mt-2 mb-1"
-			>
-				<div><span class="font-semibold">{{ listing.city }}</span>, {{ seaDistance }}</div>
-				
-			</v-chip>
-			
-			<v-chip-group
-				column
-				v-if="!listing.isHotelType && listing.sourceType !== 'ALEAN'"
-				class="flex flex-wrap gap-2"
-			>
-				<v-chip variant="outlined" class="text-sm text-gray-700">
-					<BedIcon class="mr-1" />
-					<span>{{ getWordWithProperEnding(listing.places, 'место') }}</span>
-				</v-chip>
-				
-				<v-chip variant="outlined" class="text-sm text-gray-700">
-					<FitIcon class="mr-1" />
-					<span itemprop="floorSize">
+   <v-card class="w-full rounded-lg overflow-hidden shadow-md" v-bind="$attrs" itemscope border>
+      <v-carousel
+          hide-delimiter-background
+          hide-delimiters
+          show-arrows="hover"
+          color="transparent"
+          class="listing__carousel"
+          height="190px"
+      >
+         <v-chip
+             variant="flat"
+             :prepend-icon="mdiComment"
+             class="carousel__reviews"
+             v-if="listing.reviewCount !== 0"
+         >
+            {{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}
+         </v-chip>
+
+         <v-btn
+             :icon="inFavorite ? mdiHeart : mdiHeartOutline"
+             aria-label="like"
+             density="comfortable"
+             color="rgba(255,255,255,.8)"
+             class="carousel__btn"
+             @click="inFavorite ? removeFromFavorites(listing.id) : addToFavorites(listing.id)"
+         ></v-btn>
+
+         <v-carousel-item v-for="photo in listing.photos" :key="photo">
+            <NuxtLink
+                :to="listingLink"
+                @click.stop
+                target="_blank"
+                class="block h-full"
+                :rel="!listing.isHotelType ? 'nofollow' : null"
+            >
+               <img
+                   :src="photo"
+                   style="object-fit: cover"
+                   :alt="listing.title"
+                   class="carousel__img"
+                   loading="lazy"
+                   itemprop="image"
+               />
+            </NuxtLink>
+         </v-carousel-item>
+      </v-carousel>
+
+      <div class="px-4 py-3 flex flex-col">
+         <div v-if="target === 'lk'" class="mb-2">
+            <v-chip
+                variant="flat"
+                color="yellow"
+                class="text-black text-sm"
+                v-if="!listing.validated"
+            >
+               Ожидает проверки
+            </v-chip>
+            <v-chip
+                variant="flat"
+                color="blue"
+                class="text-white text-sm"
+                v-else
+            >
+               Объект размещен
+            </v-chip>
+         </div>
+
+         <NuxtLink
+             :to="listingLink"
+             target="_blank"
+             :rel="!listing.isHotelType ? 'nofollow' : null"
+         >
+            <h3 class="text-base font-medium text-gray-900 mb-2" itemprop="name">
+               {{ listing.title }}
+            </h3>
+         </NuxtLink>
+         <div>
+            <v-chip
+                variant="outlined"
+                :prepend-icon="mdiMapMarker"
+                color="primary"
+                class="mt-2 mb-1"
+            >
+               <div><span class="font-semibold">{{ listing.city }}</span>, {{ seaDistance }}</div>
+
+            </v-chip>
+
+            <v-chip-group
+                column
+                v-if="!listing.isHotelType && listing.sourceType !== 'ALEAN'"
+                class="flex flex-wrap gap-2"
+            >
+               <v-chip variant="outlined" class="text-sm text-gray-700">
+                  <BedIcon class="mr-1"/>
+                  <span>{{ getWordWithProperEnding(listing.places, 'место') }}</span>
+               </v-chip>
+
+               <v-chip variant="outlined" class="text-sm text-gray-700">
+                  <FitIcon class="mr-1"/>
+                  <span itemprop="floorSize">
             {{ listing.area }} м<sup>2</sup>
           </span>
-				</v-chip>
-				
-				<v-chip variant="outlined" class="text-sm text-gray-700">
-					<RoomsIcon class="mr-1" />
-					<span>{{ getRoomString(listing.roomCount) }}</span>
-				</v-chip>
-			</v-chip-group>
-			
-			<v-chip-group
-				v-if="authUser && authUser.role === 'ADMIN'"
-			>
+               </v-chip>
+
+               <v-chip variant="outlined" class="text-sm text-gray-700">
+                  <RoomsIcon class="mr-1"/>
+                  <span>{{ getRoomString(listing.roomCount) }}</span>
+               </v-chip>
+            </v-chip-group>
+         </div>
+
+
+         <v-chip-group
+             v-if="authUser && authUser.role === 'ADMIN'"
+         >
+            <v-chip
+                :color="listing.sourceType === 'ALEAN' ? 'red' : 'green'"
+                class="text-sm"
+            >
+               {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
+            </v-chip>
+            <v-chip :prepend-icon="mdiScoreboard" class="text-sm text-gray-700">
+               {{ listing.score }}
+            </v-chip>
+            <v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
+               {{
+                  new Date(listing.createdAt).toLocaleDateString('ru-RU', {
+                     day: '2-digit',
+                     month: 'short',
+                     year: 'numeric',
+                  })
+               }}
+            </v-chip>
+         </v-chip-group>
+         <v-chip-group mobile show-arrows="false" class="mb-3 mt-3" v-if="listing.infrastructure">
 				<v-chip
-					:color="listing.sourceType === 'ALEAN' ? 'red' : 'green'"
-					class="text-sm"
-				>
-					{{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
-				</v-chip>
-				<v-chip :prepend-icon="mdiScoreboard" class="text-sm text-gray-700">
-					{{ listing.score }}
-				</v-chip>
-				<v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
-					{{
-						new Date(listing.createdAt).toLocaleDateString('ru-RU', {
-							day: '2-digit',
-							month: 'short',
-							year: 'numeric',
-						})
-					}}
-				</v-chip>
-			</v-chip-group>
-			
-			
-		</div>
-		
-		<div class="flex justify-between items-center px-4 pb-4">
-			<div>
-				<div v-if="listing.calculatedPrices">
-					<div class="text-lg font-semibold text-gray-900">
+                variant="outlined"
+                v-for="(infrastructure, index) of listing.infrastructure"
+                :class="['listing__amenity', {
+						'listing__amenity_last': index === listing.infrastructure.length - 1
+					}]"
+            >{{infrastructure}}</v-chip>
+         </v-chip-group>
+
+         <div class="flex justify-between items-center pb-2 mt-auto">
+            <div>
+               <div v-if="listing.calculatedPrices">
+                  <div class="text-lg font-semibold text-gray-900">
             <span itemprop="price">
-              {{ listing.calculatedPrices.dailyPrice?.toLocaleString('ru-RU') }} ₽
+              {{ listing.isHotelType ? 'от ' : '' }} {{ listing.calculatedPrices.dailyPrice?.toLocaleString('ru-RU') }} ₽
             </span>
-						<span class="text-sm text-gray-600">за сутки</span>
-					</div>
-					<p class="text-sm text-gray-600">
-						Всего
-						<span itemprop="priceRange">
-              {{ listing.calculatedPrices.totalPrice?.toLocaleString('ru-RU') }} ₽
-            </span>
-					</p>
-				</div>
-				<div v-else>
-					<div class="text-lg font-semibold text-gray-900">
-						от {{ listing.minPrice?.toLocaleString('ru-RU') }} ₽
-					</div>
-					<div class="text-sm text-gray-600">за сутки</div>
-				</div>
-			</div>
-			<BtnPrimary
-				:rel="!listing.isHotelType ? 'nofollow' : null"
-				:href="listingLink"
-				target="_blank"
-				class="ml-4"
-			>
-				Выбрать
-			</BtnPrimary>
-		</div>
-	</v-card>
+                     <span class="text-sm text-gray-600">за сутки</span>
+                  </div>
+                  <p class="text-sm text-gray-600">
+                     <span class="text-sm text-gray-600">{{ formatDays(listing.calculatedPrices.nightsCount) }}: </span>
+                     <span itemprop="priceRange">
+                             {{ listing.isHotelType ? 'от ' : '' }} {{
+                           listing.calculatedPrices.totalPrice?.toLocaleString('ru-RU')
+                        }} ₽
+                        </span>
+
+                  </p>
+               </div>
+               <div v-else>
+                  <div class="text-lg font-semibold text-gray-900">
+                     от {{ listing.minPrice?.toLocaleString('ru-RU') }} ₽
+                  </div>
+                  <div class="text-sm text-gray-600">за сутки</div>
+               </div>
+            </div>
+            <BtnPrimary
+                :rel="!listing.isHotelType ? 'nofollow' : null"
+                :href="listingLink"
+                target="_blank"
+                class="ml-4"
+            >
+               Выбрать
+            </BtnPrimary>
+         </div>
+
+      </div>
+
+
+   </v-card>
 </template>
 
 <style scoped lang="scss">
 
 .carousel__btn {
-	position: absolute;
-	z-index: 2;
-	right: 8px;
-	top: 8px;
+   position: absolute;
+   z-index: 2;
+   right: 8px;
+   top: 8px;
 }
 
 .carousel__reviews {
-	position: absolute;
-	z-index: 2;
-	left: 8px;
-	top: 8px;
+   position: absolute;
+   z-index: 2;
+   left: 8px;
+   top: 8px;
 }
 
 .carousel__link {
-	display: block;
-	height: 100%;
+   display: block;
+   height: 100%;
 }
 
 
 .carousel__img {
-	height: 100%;
-	width: 100%;
-	object-fit: cover;
-	object-position: center;
+   height: 100%;
+   width: 100%;
+   object-fit: cover;
+   object-position: center;
 }
 
 .listing__carousel {
-	height: 190px !important;
-	border-radius: 16px 16px 0 0;
+   height: 190px !important;
+   border-radius: 16px 16px 0 0;
 }
 </style>

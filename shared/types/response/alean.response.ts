@@ -163,14 +163,20 @@ export interface ContentTreeType extends ContentType {
     /** Вложенный список контента */
     ContentList?: ContentTreeType[];
 }
+
+
+export interface AleanCalculatedPrice {
+    amount: number,
+    totalPrice: number,
+    nightsCount: number,
+    dailyPrice: number,
+    placingName: string,
+    packetName: string,
+}
+
 export interface RoomCategory {
     id: number;
-    calculatedPrices?: {
-        amount: number,
-        totalPrice: number,
-        nightsCount: number,
-        dailyPrice: number
-    } | null;
+    calculatedPrices?: AleanCalculatedPrice[] | null;
     minPrice: number | null;
     /** Название категории номера */
     RoomCategoryShortName: ShortNameType;

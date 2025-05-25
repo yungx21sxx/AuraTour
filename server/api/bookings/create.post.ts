@@ -6,10 +6,12 @@ import {upsertListingStatistic} from "#server/service/statistics.service";
 import {v1} from "uuid"
 import {sendBookingVoucherEmail} from "#server/utils/mail.utils";
 import {telegramService} from "#server/service/telegram.service";
+import { BookingCreateDTO } from "#/shared/types/dto/booking.dto";
 
 export default defineEventHandler(async (event) => {
     try {
-        const body = await readBody(event);
+        const body = await readBody<BookingCreateDTO>(event);
+        console.log(body)
         const {
             userName,
             userSurname,
@@ -30,12 +32,15 @@ export default defineEventHandler(async (event) => {
             roomId = null,
             userId = null,
             nightsCount,
+            childrenAges,
             bonusApplied,
             bonusAppliedCount = 0,
             status = 'PENDING',
             totalPriceWithBonus = totalPrice,
             prepayWithBonus = prepay,
-        } = bookingSchema.parse(body);
+            guests,
+            aleanBookingPacket,
+        } = body;
 
         // function parseDateAsMsk(dateStr: String): Date {
         //     // '2025-05-15' → '2025-05-15T00:00:00+03:00'
@@ -108,44 +113,105 @@ export default defineEventHandler(async (event) => {
             }
         }
 
+        const bookingCreateInput: Prisma.BookingCreateInput = {
+            checkIn: new Date(checkIn),
+            checkOut: new Date(checkOut),
+            userName,
+            userSurname,
+            userPhone,
+            userEmail,
+            adults,
+            childrens,
+            childrenAges: JSON.stringify(childrenAges),
+            isUserCreated: isUserCreated ? true : false,
+            comment,
+            transfer,
+            transferComment,
+            totalPrice,
+            prepay,
+            listing: {
+                connect: {
+                    id: listingId,
+                }
+            },
+            isLandlordCreated,
+            sourceType: listing.sourceType,
+            uuid: bookingUUID,
+            nightsCount,
+            bonusApplied,
+            bonusAppliedCount: 0,
+            isAdminCreated,
+            status: isLandlordCreated ? 'CONFIRMED' : status,
+            prepayWithBonus,
+            totalPriceWithBonus,
+        }
+
+        if (guests && Array.isArray(guests) && guests.length > 0) {
+            bookingCreateInput.guests = {
+                create: guests.map(g => ({
+                    name: g.name,
+                    surname: g.surname,
+                })),
+            };
+        }
+
+        if (userId || newUserId) {
+            bookingCreateInput.user = {
+                connect: {
+                    id: userId ? userId : newUserId,
+                },
+            };
+        }
+
+        if (managerId) {
+            bookingCreateInput.managedBy = {
+                connect: {
+                    id: managerId,
+                },
+            }
+        }
+
+// Добавляем пакет Алеан, если есть
+        if (aleanBookingPacket) {
+            bookingCreateInput.aleanBookingPacket = {
+                create: {
+                    amount: aleanBookingPacket.amount,
+                    totalPrice: aleanBookingPacket.totalPrice,
+                    nightsCount: aleanBookingPacket.nightsCount,
+                    dailyPrice: aleanBookingPacket.dailyPrice,
+                    placingName: aleanBookingPacket.placingName,
+                    packetName: aleanBookingPacket.packetName,
+                },
+            };
+        }
+
+        if (roomId) {
+            bookingCreateInput.room = {
+                connect: {
+                    id: roomId,
+                },
+            };
+        }
+
+        if (aleanRoomId) {
+            bookingCreateInput.aleanRoom = {
+                connect: {
+                    id: aleanRoomId,
+                },
+            };
+        }
         // console.log(parseDateAsMsk(checkIn),parseDateAsMsk(checkOut) )
         const newBooking = await prisma.booking.create({
-            data: {
-                checkIn: new Date(checkIn),
-                checkOut: new Date(checkOut),
-                userName,
-                userSurname,
-                userPhone,
-                userEmail,
-                adults,
-                childrens,
-                isUserCreated: isUserCreated ? true : false,
-                comment,
-                transfer,
-                transferComment,
-                totalPrice,
-                prepay,
-                listingId,
-                isLandlordCreated,
-                sourceType: listing.sourceType,
-                roomId,
-                aleanRoomId,
-                userId: userId ? userId : newUserId,
-                managerId: managerId || null,
-                uuid: bookingUUID,
-                nightsCount,
-                bonusApplied,
-                bonusAppliedCount: 0,
-                isAdminCreated,
-                status: isLandlordCreated ? 'CONFIRMED' : status,
-                prepayWithBonus,
-                totalPriceWithBonus,
-            },
+            data: bookingCreateInput,
             include: {
                 room: true,
-                aleanRoom: true
+                aleanRoom: true,
+                guests: true,
+                aleanBookingPacket: true,
             }
         });
+
+        console.log(newBooking)
 
         const getRoomName = () => {
             if (roomId && listing.manualListingData) {

@@ -1,5 +1,6 @@
 @use 'vuetify' with (
   $utilities: false,
+  $color-pack: false,
 );
 
 .rounded-pill {border-radius: 9999px !important;}

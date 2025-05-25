@@ -114,10 +114,63 @@ async function migrateDates() {
 // migrateDates()
 
 
-const managers = await prisma.user.findMany({
-    where: {
-        role: 'MANAGER'
+const listings = await prisma.listing.findMany({
+    include: {
+        aleanListingData: {
+            include: {
+                RoomCategoryList: {
+                    include: {
+                        pricePeriods: true
+                    }
+                }
+            },
+        },
+        manualListingData: {
+            include: {
+                rooms: {
+                    include: {
+                        pricePeriods: true
+                    }
+                }
+            }
+        }
     }
-})
+});
+const infrastructure = new Set<string>();
+for (const listing of listings) {
 
-console.log(managers);
+
+    if (listing?.aleanListingData?.InfrastructureObjectList) {
+        listing.aleanListingData.InfrastructureObjectList.map(i => {
+            infrastructure.add(i.Name);
+        });
+    }
+
+    if (listing.aleanListingData && listing.aleanListingData.RoomCategoryList.length > 0) {
+        const allMinPrices = listing.aleanListingData.RoomCategoryList.map(i => i.minPrice);
+        const minPrice = Math.min(...allMinPrices.filter(i => i !== null));
+        await prisma.listing.update({
+            where: {
+                id: listing.id
+            },
+            data: {
+                minPrice
+            }
+        })
+    }
+    if (listing.manualListingData && listing.manualListingData.rooms.length > 0) {
+        const allMinPrices = listing.manualListingData.rooms.map(i => i.minPrice);
+        const minPrice = Math.min(...allMinPrices.filter(i => i !== null));
+        await prisma.listing.update({
+            where: {
+                id: listing.id
+            },
+            data: {
+                minPrice
+            }
+        })
+    }
+}
+
+
+console.log(infrastructure)

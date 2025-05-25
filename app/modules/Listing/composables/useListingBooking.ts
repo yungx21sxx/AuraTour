@@ -1,8 +1,11 @@
+
 import type {IQueryBooking} from "~/modules/Booking/types/query.types";
+import type {AleanCalculatedPrice} from "#shared/types/response/alean.response";
 
 interface IPeopleCount {
 	adults: number,
-	children: number
+	children: number,
+	childrenAges: number[]
 }
 
 interface IDateModal {
@@ -14,10 +17,12 @@ interface IDateModal {
 export default () => {
 	const peopleCountDefault = {
 		adults: 2,
-		children: 0
+		children: 0,
+		childrenAges: []
 	}
 
 	const chosenRoomId = useState<number | null>(() => null);
+	const aleanBookingPacket = useState<AleanCalculatedPrice | null>(() => null)
 
 	const describeGroup = (adults: number, childrens: number) => {
 		function pluralize(n: number, forms: [string, string, string]): string {
@@ -54,16 +59,19 @@ export default () => {
 			checkIn: checkIn?.toDateString(),
 			checkOut: checkOut?.toDateString(),
 			adults: peopleCount.value.adults,
-			children: peopleCount.value.children
+			children: peopleCount.value.children,
+			childrenAges: peopleCount.value.childrenAges
 		}
 	})
 
 	function setListingBookingInfo(parsedQuery: IQueryBooking) {
+		console.log(parsedQuery)
 		dateModal.value.checkIn = parsedQuery.checkIn ?? null
 		dateModal.value.checkOut = parsedQuery.checkOut ?? null
 		peopleCount.value = {
 			adults: parsedQuery.adults === 0 ? 2 : parsedQuery.adults,
-			children: parsedQuery.children
+			children: parsedQuery?.childrenAges?.length > 0 ? parsedQuery.childrenAges.length : parsedQuery.children,
+			childrenAges: parsedQuery.childrenAges
 		}
 	}
 
@@ -71,12 +79,14 @@ export default () => {
 		checkIn: Date | null,
 		checkOut: Date | null,
 		adults: number,
-		childrens: number
+		childrens: number,
+		childrenAges: number[]
 	}>(() => ({
 		checkIn: dateModal.value.checkIn,
 		checkOut: dateModal.value.checkOut,
 		adults: peopleCount.value.adults,
-		childrens: peopleCount.value.children
+		childrens: peopleCount.value.children,
+		childrenAges: peopleCount.value.childrenAges
 	}))
 
 
@@ -84,8 +94,9 @@ export default () => {
 		dateModal.value.isOpen = true
 	}
 
-	const openBookingModal = (roomId?: number) => {
+	const openBookingModal = (roomId?: number, currentBookingPacket?: AleanCalculatedPrice) => {
 		if (roomId) chosenRoomId.value = roomId
+		if (currentBookingPacket) aleanBookingPacket.value = currentBookingPacket;
 		listingBookingConfirmModal.value = true
 	}
 
@@ -112,6 +123,7 @@ export default () => {
 		openBookingModal,
 		listingBookingInfo,
 		chosenRoomId,
+		aleanBookingPacket,
 	}
 
 }

@@ -245,8 +245,11 @@ class ListingsService {
 			const isManual = !!listing.manualListingData;
 			const aleanData = listing.aleanListingData;
 			const manualData = listing.manualListingData;
-			const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0);
+			const isHotelType = !!((manualData?.rooms && manualData?.rooms?.length > 0) || aleanData);
 			let calculatedMinPrice: null | number = null;
+			const infrastructure = (aleanData && aleanData.InfrastructureObjectList) ?
+				aleanData.InfrastructureObjectList.map(i => i.Name)
+				: null;
 
 			// Общие поля
 			const baseData = {
@@ -258,6 +261,7 @@ class ListingsService {
 				area: manualData ? manualData.area : null,
 				places: manualData ? manualData.area : null,
 				averageRating: 0,
+				infrastructure: infrastructure,
 				reviewCount: listing.reviews.length,
 				longitude: listing.longitude,
 				latitude: listing.latitude,
@@ -278,34 +282,11 @@ class ListingsService {
 				? manualPhotos
 				: aleanData?.HotelImageList.map(img => img.Url) || [];
 
-			// Обработка цен
-			let priceData: CatalogCalculatedPrices | null = null;
-			if (isManual) {
-				const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? [];
-				const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice;
-				priceData = this.priceUtils.calculateManualPrices(
-					pricePeriods,
-					listingMinPrice,
-					bookingInfo.checkIn,
-					bookingInfo.checkOut
-				);
-				calculatedMinPrice = listingMinPrice;
-			} else {
-				const firstCategory = aleanData?.RoomCategoryList?.[0];
-				priceData = this.priceUtils.calculateAleanPrices(
-					firstCategory?.pricePeriods ?? [],
-					firstCategory?.minPrice ?? null,
-					bookingInfo.checkIn,
-					bookingInfo.checkOut
-				);
-				calculatedMinPrice = firstCategory?.minPrice ?? null;
-			}
-
 			// Формирование объекта
 			return {
 				...baseData,
-				minPrice: calculatedMinPrice,
-				calculatedPrices: priceData,
+				minPrice: listing.minPrice,
+				calculatedPrices: listing.calculatedPrices,
 				photos,
 				title: isManual ? listing.title : aleanData?.HotelName || '',
 				places: isManual ? manualData?.places : null,
@@ -363,12 +344,13 @@ class ListingsService {
 					seaDistance: listing.seaDistance,
 					reviewCount: listing.reviewCount,
 					averageRating: listing.averageRating,
-					minPrice: listing.minPrice ?? 0,
+					minPrice: listing.minPrice,
 					calculatedPrices: listing.calculatedPrices,
 					isHotelType: listing.isHotelType,
 					sourceType: listing.sourceType as ListingSourceType,
 					distanceList: listing.distanceList ?? null,
-					validated: listing.validated
+					validated: listing.validated,
+					infrastructure: listing.infrastructure,
 				}))
 			} as IListingCatalogResponse;
 		}

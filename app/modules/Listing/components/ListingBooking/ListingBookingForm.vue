@@ -4,6 +4,7 @@ import useBooking from "~/modules/Booking/composables/useBooking";
 import useListingBooking from "~/modules/Listing/composables/useListingBooking";
 import ListingBookingSetDate from "~/modules/Listing/components/ListingBooking/ListingBookingSetDate.vue";
 import useListing from "~/modules/Listing/composables/useListing";
+import SetGuestSelector from "~/modules/Common/Booking/SetGuestSelector.vue";
 import { formatDays } from "~/utils/utils";
 import {
 	mdiCalendarMonthOutline,
@@ -120,57 +121,10 @@ const managerPhone = await parsePhone(mainListingData.value?.manager?.phone)
 				
 				
 				</div>
-				<v-menu :close-on-content-click="false" v-model="guestSetMenuIsOpen">
-					<template v-slot:activator="{ props }">
-						<v-card color="surfaceVariant" v-bind="props" class="booking__input" :ripple="{ class: 'ripple-color' }">
-							<span class="label">Кол-во гостей</span>
-							<div class="booking__input-body">
-								<v-icon :icon="mdiAccountOutline" color="#333D46"></v-icon>
-								<span>{{ describeGroup(peopleCount.adults, peopleCount.children) }}</span>
-							</div>
-						</v-card>
-					</template>
-					<v-card color="surface">
-						<v-card-item>
-							<div class="amount">
-								<div class="amount__info">
-									<strong class="amount__title">
-										Взрослые
-									</strong>
-									<span class="amount__subtitle">
-								от 18 лет
-							</span>
-								</div>
-								<div class="amount__range">
-									<v-btn :icon="mdiMinus" density="comfortable" variant="tonal" color="#7059FF"
-									       @click="peopleCount.adults -= 1" :disabled="peopleCount.adults === 1"/>
-									<strong class="amount__output">{{ peopleCount.adults }}</strong>
-									<v-btn :icon="mdiPlus" density="comfortable" variant="tonal" color="#7059FF"
-									       @click="peopleCount.adults += 1"/>
-								</div>
-							</div>
-							<div class="amount">
-								<div class="amount__info">
-									<strong class="amount__title">
-										Дети
-									</strong>
-									<span class="amount__subtitle">
-								от 0 до 17 лет
-							</span>
-								</div>
-								<div class="amount__range">
-									<v-btn :icon="mdiMinus" density="comfortable" variant="tonal" color="#7059FF"
-									       @click="peopleCount.children -= 1" :disabled="peopleCount.children === 0"/>
-									<strong class="amount__output">{{ peopleCount.children }}</strong>
-									<v-btn :icon="mdiPlus" density="comfortable" variant="tonal" color="#7059FF"
-									       @click="peopleCount.children += 1"/>
-								</div>
-							
-							</div>
-							<v-btn color="#7059FF" width="100%" @click="guestSetMenuIsOpen = false">Готово</v-btn>
-						</v-card-item>
-					</v-card>
-				</v-menu>
+				<SetGuestSelector
+					v-model:peaple-count="peopleCount"
+					variant="listing"
+				/>
 			</div>
 			<p class="dates-alert mb-4" v-if="!dates.checkIn && !dates.checkOut">Выберите даты поездки</p>
 			<BtnPrimary block @click="openSetDateModal" v-if="!dates.checkIn && !dates.checkOut">Выбрать даты</BtnPrimary>

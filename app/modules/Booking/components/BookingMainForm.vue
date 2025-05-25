@@ -10,6 +10,7 @@ import { mdiArrowRightCircleOutline } from '@mdi/js';
 import BookingSearchLocation from "~/modules/Booking/components/BookingSearchLocation.vue";
 import BookingSetDate from "~/modules/Booking/components/BookingSetDate.vue";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
+import SetGuestSelector from "~/modules/Common/Booking/SetGuestSelector.vue";
 
 const {
 	peopleCount,
@@ -70,49 +71,12 @@ async function onSubmit() {
 				<span v-else>{{beautifyDate(dates.to)}}</span>
 			</v-card>
 		</div>
-		<v-menu :close-on-content-click="false" v-model="guestSetMenuIsOpen">
-			<template v-slot:activator="{ props }">
-				<v-card class="booking__input booking__input_people"  v-bind="props" :ripple="{ class: 'ripple-color' }">
-					<v-icon :icon="mdiAccountOutline"/>
-					<span>{{ describedGroup }}</span>
-				</v-card>
-			</template>
-			<v-card >
-				<v-card-item>
-					<div class="amount">
-						<div class="amount__info">
-							<strong class="amount__title">
-								Взрослые
-							</strong>
-							<span class="amount__subtitle">
-							от 18 лет
-						</span>
-						</div>
-						<div class="amount__range">
-							<v-btn :icon="mdiMinus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.adults -= 1" :disabled="peopleCount.adults === 1"/>
-							<strong class="amount__output">{{ peopleCount.adults }}</strong>
-							<v-btn :icon="mdiPlus" density="comfortable" variant="tonal" color="#7059FF" @click="peopleCount.adults += 1"/>
-						</div>
-					</div>
-					<div class="amount">
-						<div class="amount__info">
-							<strong class="amount__title">
-								Дети
-							</strong>
-							<span class="amount__subtitle">
-							от 0 до 17 лет
-						</span>
-						</div>
-						<div class="amount__range">
-							<v-btn :icon="mdiMinus" density="comfortable" variant="tonal"  @click="peopleCount.children -= 1" :disabled="peopleCount.children === 0"/>
-							<strong class="amount__output">{{ peopleCount.children }}</strong>
-							<v-btn :icon="mdiPlus" density="comfortable" variant="tonal"  @click="peopleCount.children += 1"/>
-						</div>
-					</div>
-					<BtnPrimary width="100%" @click="guestSetMenuIsOpen = false">Готово</BtnPrimary>
-				</v-card-item>
-			</v-card>
-		</v-menu>
+
+		<SetGuestSelector
+			v-model:peaple-count="peopleCount"
+		>
+		</SetGuestSelector>
+
 		<div class="booking__submit">
 			<v-btn :append-icon="mdiArrowRightCircleOutline" width="100%" class="booking__submit_btn"    @click="onSubmit">Найти жилье</v-btn>
 		</div>

@@ -29,7 +29,6 @@ const bonusProgramInfo = ref(false);
 					Жилье в Абхазии <br />
 					посуточно
 				</h1>
-				
 				<div class="flex gap-2 md:mb-12 mb-8">
 					<v-btn density="compact" variant="outlined" color="white" target="_blank" external href="https://vk.com/aura_tourr" class="">
 						<VkIcon class="vk-icon mr-2"/>

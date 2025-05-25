@@ -1,7 +1,7 @@
 import { Bot, Context } from "grammy"
 import {BookingCreateDTO} from "~~/types/dto.types";
 import {parsePhoneNumber} from "libphonenumber-js";
-import {Listing} from "@prisma/client";
+import {Booking, Listing} from "@prisma/client";
 
 
 export class TelegramService {
@@ -37,38 +37,92 @@ export class TelegramService {
             .replace(/>/g, "&gt;")
     }
 
-    public async formatBookingMessage(booking: BookingCreateDTO, managerName: string, listing: Listing): Promise<string> {
-        const parsedPhone = this.parsePhone(booking.userPhone)
+    private formatChildAge(age: number): string {
+        // Правильное склонение для возраста
+        if (age % 10 === 1 && age % 100 !== 11) {
+            return `${age} год`;
+        } else if ([2, 3, 4].includes(age % 10) && ![12, 13, 14].includes(age % 100)) {
+            return `${age} года`;
+        } else {
+            return `${age} лет`;
+        }
+    }
 
-        const listingLink = booking.sourceType === 'MANUAL' ? `https://aura-tour-abkhazia.ru/listing/${booking.listingId}` : `https://aura-tour-abkhazia.ru/hotel/${listing.CID}`
+    public async formatBookingMessage(booking: Booking, managerName: string, listing: Listing): Promise<string> {
+        const parsedPhone = this.parsePhone(booking.userPhone)
+        const isAlean = booking.sourceType === 'ALEAN';
+        const listingLink = isAlean ? `https://aura-tour-abkhazia.ru/hotel/${listing.CID}` : `https://aura-tour-abkhazia.ru/listing/${booking.listingId}`
 
         const messageParts = [
             `<b>Новое бронирование!</b>`,
             `${listingLink}`, // OG-превью
             ``,
-            `<b>Тип объекта:</b> ${booking.sourceType === 'MANUAL' ? 'Наш' : 'Alean'}`,
+            `<b>Тип объекта:</b> ${isAlean ? 'Alean' : 'Наш'}`,
             `<b>Объект:</b> <a href="${listingLink}">Смотреть на сайте</a>`,
             `<b>Менеджер:</b> ${managerName}`,
             `<b>Дата заезда:</b> ${this.beautifyDate(booking.checkIn)}`,
             `<b>Дата выезда:</b> ${this.beautifyDate(booking.checkOut)}`,
-            (booking.roomId || booking.aleanRoomId) ? `<b>Номер:</b> ${booking.room ? booking.room.name : booking.aleanRoom.RoomCategoryName}` : '',
+            (booking.roomId || booking.aleanRoomId) ? `<b>Номер:</b> ${booking.room ? booking.room.name : booking.aleanRoom?.RoomCategoryName}` : '',
             `<b>Взрослые:</b> ${booking.adults}`,
-            `<b>Дети:</b> ${booking.childrens}`,
+        ]
+        
+        // Добавляем информацию о детях с возрастами
+        if (booking.childrens > 0 && booking.childrenAges) {
+            messageParts.push(`<b>Дети:</b> ${booking.childrens}`);
+
+            const childrenAges = JSON.parse(booking.childrenAges as string) as number[];
+        
+            // Если есть информация о возрастах детей
+            if (childrenAges.length > 0) {
+                const formattedAges = childrenAges
+                    .map(age => this.formatChildAge(age))
+                    .join(', ');
+                messageParts.push(`<b>Возраст детей:</b> ${formattedAges}`);
+            }
+        }
+        
+        // Добавляем информацию о контактах
+        messageParts.push(
             `<b>Имя:</b> ${booking.userName}`,
             `<b>Фамилия:</b> ${booking.userSurname}`,
             `<b>Телефон:</b> ${parsedPhone}`,
             booking.userEmail ? `<b>Email:</b> ${booking.userEmail}` : '',
+        );
+        
+        // Добавляем информацию о дополнительных гостях только для Alean
+        if (isAlean && booking.guests && booking.guests.length > 0) {
+            messageParts.push(`<b>Дополнительные гости:</b>`);
+            booking.guests.forEach((guest, index) => {
+                messageParts.push(`  • ${guest.name} ${guest.surname}`);
+            });
+        }
+        
+        // Добавляем информацию о комментарии и трансфере
+        messageParts.push(
             `<b>Комментарий:</b> ${booking.comment || '—'}`,
             `<b>Трансфер:</b> ${booking.transfer ? 'Да' : 'Нет'}`,
-            booking.transferComment ? `<b>Комментарий к трансферу:</b> ${booking.transferComment}` : '',
+            booking.transferComment ? `<b>Комментарий к трансферу:</b> ${booking.transferComment}` : ''
+        );
+        
+        // Добавляем информацию о пакете услуг только для Alean
+        if (isAlean && booking.aleanBookingPacket) {
+            messageParts.push(`<b>Пакет услуг:</b>`);
+            messageParts.push(`  • <b>Название:</b> ${booking.aleanBookingPacket.packetName}`);
+            messageParts.push(`  • <b>Размещение:</b> ${booking.aleanBookingPacket.placingName}`);
+            messageParts.push(`  • <b>Цена за ночь:</b> ${booking.aleanBookingPacket.dailyPrice}₽`);
+        }
+        
+        // Добавляем информацию о ценах и статусе
+        messageParts.push(
             `<b>Цена:</b> ${booking.totalPrice}₽`,
             `<b>Предоплата:</b> ${booking.prepay}₽`,
             `<b>Статус:</b> ${booking.status === 'PENDING' ? '🕓 Ожидает подтверждения' :
                 booking.status === 'CONFIRMED' ? '✅ Подтверждено' :
                     booking.status === 'CANCELLED' ? '❌ Отменено' :
                         '🏁 Завершено'}`
-        ]
-        return messageParts.filter(Boolean).join('\n')
+        );
+        
+        return messageParts.filter(Boolean).join('\n');
     }
 
     private registerCommands() {

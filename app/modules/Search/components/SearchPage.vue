@@ -52,7 +52,7 @@ const {
 
 const {searchData} = useSearch();
 
-const { fetchBookingFilters, parseQueryParams, setFiltersFromQuery, refreshFilters } = useFilters();
+const { fetchBookingFilters, parseQueryParams, setFiltersFromQuery } = useFilters();
 const { loadSearchData, setChosenCityBySlug, chosenCity, getChosenTypeBySlug } = useSearch();
 
 

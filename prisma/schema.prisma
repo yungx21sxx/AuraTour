@@ -377,6 +377,25 @@ model PricePeriod {
   listing    ManualListingData? @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
+model Guest {
+  id        Int     @id @default(autoincrement())
+  name      String
+  surname   String
+  bookingId Int
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model AleanBookingPacket {
+  id          Int     @id @default(autoincrement())
+  totalPrice  Int
+  nightsCount Int
+  dailyPrice  Int
+  placingName String
+  packetName  String
+  bookingId   Int     @unique
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
 model Booking {
   id     Int    @id @default(autoincrement())
   status String
@@ -385,6 +404,9 @@ model Booking {
   userSurname String
   userPhone   String
   userEmail   String?
+
+  guests             Guest[]
+  aleanBookingPacket AleanBookingPacket?
 
   isUserCreated Boolean @default(false)
 
