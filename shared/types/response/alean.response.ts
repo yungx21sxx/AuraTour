@@ -116,7 +116,7 @@ type UrlType = string;
 /**
  * Список изображений
  */
-type ImageListType = Array<{
+export type ImageListType = Array<{
     /** URL изображения */
     Url: UrlType;
     /** Порядковый номер */
@@ -128,14 +128,7 @@ type ImageListType = Array<{
 /**
  * Базовый тип контента
  */
-interface ContentType {
-    /** Наименование контента */
-    Name: string;
-    /** Описание контента */
-    Description?: HTMLText;
-    /** Ссылка на описание */
-    DescriptionUrl?: UrlType;
-}
+
 
 /**
  * Иерархическая структура контента
@@ -158,7 +151,14 @@ export interface Distance {
  * 
  * 
  */
-
+interface ContentType {
+    /** Наименование контента */
+    Name: string;
+    /** Описание контента */
+    Description?: HTMLText;
+    /** Ссылка на описание */
+    DescriptionUrl?: UrlType;
+}
 export interface ContentTreeType extends ContentType {
     /** Вложенный список контента */
     ContentList?: ContentTreeType[];

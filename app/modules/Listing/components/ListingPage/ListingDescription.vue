@@ -47,6 +47,51 @@
 		}
 	});
 
+   const showFull = ref(false)
+   const isTruncatable = ref(false)
+
+   const toggle = () => {
+      showFull.value = !showFull.value
+   }
+
+   onMounted(() => {
+      checkHeight()
+   })
+
+   watch(() => listing.value.description, () => {
+      showFull.value = false
+      nextTick(checkHeight)
+   })
+
+   function checkHeight() {
+      const el = document.querySelector('#descriptionRef')
+      if (el) {
+         // Условие: больше 6 строк текста (примерно 6 * line-height)
+         isTruncatable.value = el.scrollHeight > 200
+      }
+   }
+
+	// Вычисляемое свойство для отображения информации о дополнительных местах
+	const extraPlacesInfo = computed(() => {
+		const { extraPlacesCount, extraPlacePrice, extraPlaceFreeAge } = listing.value;
+		
+		// Если хотя бы одно из полей отсутствует, не отображаем информацию
+		if (extraPlacesCount === null || extraPlacePrice === null || extraPlaceFreeAge === null) {
+			return null;
+		}
+		
+		let result = `${getWordWithProperEnding(extraPlacesCount, 'дополнительное место')}`;
+		
+		if (extraPlacePrice > 0) {
+			result += ` за ${extraPlacePrice.toLocaleString('ru-RU')} ₽`;
+		}
+		
+		if (extraPlaceFreeAge > 0) {
+			result += `, дети до ${getWordWithProperEnding(extraPlaceFreeAge, 'год')} бесплатно`;
+		}
+		
+		return result;
+	});
 </script>
 
 <template>
@@ -59,6 +104,8 @@
 					{{getWordWithProperEnding( listing.places, 'место')}}
 				</span>
 			</div>
+			<!-- Добавляем информацию о дополнительных местах -->
+		
 			<div class="chip" v-if="listing.area">
 				<FitIcon/>
 				<span>
@@ -84,7 +131,22 @@
 				</div>
 			</template>
 		</div>
-		<p class="info__text text-md3-onSurfaceVariant mb-6 mt-4" style="white-space: pre-wrap;">{{listing.description}}</p>
+		
+		<p
+          class="info__text text-md3-onSurfaceVariant mb-6 mt-4"
+          style="white-space: pre-wrap;"
+          id="descriptionRef"
+          :class="{ 'info__text--collapsed': !showFull && isTruncatable }"
+      >{{listing.description}}</p>
+		<v-alert v-if="extraPlacesInfo" type="info" color="primary" :text="extraPlacesInfo"></v-alert>
+      <button
+          v-if="isTruncatable"
+          @click="toggle"
+          class="read-more-button text-md3-primary mb-4"
+      >
+         {{ showFull ? 'Скрыть' : 'Показать ещё' }}
+      </button>
+
 		<div class="info__amenities mt-4">
 			<h3 class="info__subtitle">Какие удобства вас ждут</h3>
 			<v-chip-group column>
@@ -103,7 +165,7 @@
 				>{{infrastructure}}</v-chip>
 			</v-chip-group>
 		</div>
-		<div class="info__food mt-4">
+		<div class="info__food mt-4" v-if="listing.food.length > 0">
 			<h3 class="info__subtitle">Питание</h3>
 			<v-chip-group column>
 				<v-chip
@@ -114,6 +176,8 @@
 			<div class="info__text" v-if="listing.foodDescription">
 				<v-alert
 					type="info"
+               class="mt-4"
+               color="primary"
 					variant="tonal"
 				>
 					<template #text>
@@ -173,6 +237,22 @@
 	@apply flex items-center gap-2 px-3 py-1.5 rounded-full text-md3-onSurface text-sm border
 	border-md3-outline bg-transparent;
 	border: 1px solid #4f525a;
+}
+
+.info__text--collapsed {
+   max-height: 200px;
+   overflow: hidden;
+   position: relative;
+   mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+}
+
+.read-more-button {
+   background: none;
+   border: none;
+   color: var(--md-sys-color-primary, #1a73e8);
+   cursor: pointer;
+   font-weight: 500;
+   padding: 0;
 }
 
 

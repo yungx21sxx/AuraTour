@@ -95,7 +95,7 @@ const props = defineProps({
     default: false
   },
   peopleCount: {
-    type: Object as () => { adults: number, children: number },
+    type: Object as () => { adults: number, children: number, childrenAges: number[] },
     default: () => ({ adults: 1, children: 0, childrenAges: [] })
   }
 });

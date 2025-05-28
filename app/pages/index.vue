@@ -9,27 +9,13 @@ import HousingTypesLoader from "~/modules/Pages/MainPage/HousingTypesLoader.vue"
 import {hydrateOnVisible, defineAsyncComponent} from "vue";
 import CallBackForm from "~/modules/Common/CallBackForm.vue";
 import TourBanner from "~/modules/Pages/MainPage/TourBanner.vue";
+import HousingTypes from "~/modules/Pages/MainPage/HousingTypes.vue";
 
 const { isMobile } = useDevice();
 const { loadSearchData } = useSearch();
 const loaded = ref(false);
 
-const HousingTypes = defineAsyncComponent({
-	loader: () => import('@/modules/Pages/MainPage/HousingTypes.vue'),
-	loadingComponent: HousingTypesLoader,
-	delay: 200,
-	timeout: 10000,
-	hydrate: hydrateOnVisible()
-});
 
-let housingTypes = ref(null);
-
-onMounted(async () => {
-	housingTypes.value = await $fetch('/api/listings/all-types', {
-		transform: housingTypes => housingTypes.filter(type => type.totalCount > 0)
-	});
-	loaded.value = true;
-})
 
 useSeoMeta({
 	title: 'Жилье в Абхазии посуточно 2025: бронирование с трансфером и экскурсиями',
@@ -155,16 +141,15 @@ useHead({
 
 <template>
     <BookingBanner />
+      <div class="wrapper">
+         <HousingTypes/>
+      </div>
 	<PromoBanner/>
     <PopularCities />
 	<div class="wrapper">
 		<TourBanner/>
 	</div>
-	<div class="wrapper">
-		<h2 class="types__title">Лучшие предложения</h2>
-		<HousingTypes :housing-types="housingTypes" v-if="loaded"/>
-		<HousingTypesLoader v-else/>
-	</div>
+
 	<div class="bg-md3-surface">
 		<CallBackForm/>
 	</div>

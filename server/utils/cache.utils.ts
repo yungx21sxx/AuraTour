@@ -1,6 +1,6 @@
 import {prisma} from "#server/service/prisma.service";
 import {Prisma} from "@prisma/client";
-import {FiltersDTO} from "~/types/dto.types";
+import {FiltersDTO} from "#shared/types/dto/filters.dto";
 import {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
 import {CatalogCalculatedPrices, PriceUtils} from "#shared/utils/price.utils";
 
@@ -98,6 +98,10 @@ export class CacheUtils {
         if (!listings) return [];
     
         const filtered = listings.filter(listing => {
+
+            if (sortFilters.listingTypes && sortFilters.listingTypes.length > 0 && !sortFilters.listingTypes.includes(listing.sourceType)) {
+                return false;
+            }
             // Город
             if (bookingInfo.citySlug && listing.city.slug !== bookingInfo.citySlug) return false;
     

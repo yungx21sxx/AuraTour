@@ -5,7 +5,7 @@ import TelegramIcon from "~/modules/Listing/icons/TelegramIcon.vue";
 </script>
 
 <template>
-	<div class="pass" itemscope itemtype="https://schema.org/Service">
+	<div class="pass mb-8" itemscope itemtype="https://schema.org/Service">
 		<div class="pass-content">
 			<h2 itemprop="name" class="text-white">Авторские туры по Абхазии</h2>
 			<p itemprop="description">

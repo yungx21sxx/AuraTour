@@ -64,7 +64,7 @@
 	
 	
 	watch([dates, peopleCount], async ([{checkIn, checkOut}, peapleCount]) => {
-		updateListingPrices(checkIn, checkOut);
+		updateListingPrices(checkIn, checkOut, peapleCount);
 		await navigateTo({
 			path: `/listing/${listing.value.id}`,
 			query: {
@@ -75,7 +75,7 @@
 				childrenAges: peapleCount.childrenAges,
 			}
 		})
-	})
+	}, {deep: true})
 	
 	const access = computed(() => {
 		const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
@@ -263,7 +263,6 @@
 				<div class="sidebar-sticky">
 					<ListingBookingForm target="sidebar"/>
 				</div>
-				
 			</div>
 		</main>
 		<div class="wrapper">

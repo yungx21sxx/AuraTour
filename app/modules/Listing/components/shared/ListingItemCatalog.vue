@@ -62,7 +62,6 @@ function createQueryParams(params: QueryParams): string {
          });
       }
    }
-   console.log(params)
    return query.toString();
 }
 
@@ -179,7 +178,7 @@ const seaDistance = computed(() => {
                 variant="outlined"
                 :prepend-icon="mdiMapMarker"
                 color="primary"
-                class="mt-2 mb-1"
+                class="mt-2 mb-4"
             >
                <div><span class="font-semibold">{{ listing.city }}</span>, {{ seaDistance }}</div>
 

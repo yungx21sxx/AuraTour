@@ -65,7 +65,6 @@ export default () => {
 	})
 
 	function setListingBookingInfo(parsedQuery: IQueryBooking) {
-		console.log(parsedQuery)
 		dateModal.value.checkIn = parsedQuery.checkIn ?? null
 		dateModal.value.checkOut = parsedQuery.checkOut ?? null
 		peopleCount.value = {

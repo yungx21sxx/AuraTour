@@ -1,7 +1,9 @@
 import { Bot, Context } from "grammy"
 import {BookingCreateDTO} from "~~/types/dto.types";
 import {parsePhoneNumber} from "libphonenumber-js";
-import {Booking, Listing} from "@prisma/client";
+import {Booking, Listing, ManualListingData} from "@prisma/client";
+import {BookingWithAllRelations} from "#shared/types/server/bookingWithIncludes.type";
+import {getWordWithProperEnding} from "~/modules/Listing/utils/stringTransformers";
 
 
 export class TelegramService {
@@ -13,6 +15,26 @@ export class TelegramService {
         this.bot = new Bot(token)
 
         this.registerCommands()
+    }
+
+    extraPlacesInfo(extraPlacesCount: number, extraPlacePrice: number, extraPlaceFreeAge: number) {
+
+        // Если хотя бы одно из полей отсутствует, не отображаем информацию
+        if (extraPlacesCount === null || extraPlacePrice === null || extraPlaceFreeAge === null) {
+            return null;
+        }
+
+        let result = `${getWordWithProperEnding(extraPlacesCount, 'дополнительное место')}`;
+
+        if (extraPlacePrice > 0) {
+            result += ` за ${extraPlacePrice.toLocaleString('ru-RU')} ₽`;
+        }
+
+        if (extraPlaceFreeAge > 0) {
+            result += `, дети до ${getWordWithProperEnding(extraPlaceFreeAge, 'год')} бесплатно`;
+        }
+
+        return result;
     }
 
     private parsePhone(phone: string): string {
@@ -48,10 +70,10 @@ export class TelegramService {
         }
     }
 
-    public async formatBookingMessage(booking: Booking, managerName: string, listing: Listing): Promise<string> {
+    public async formatBookingMessage(booking: BookingWithAllRelations): Promise<string> {
         const parsedPhone = this.parsePhone(booking.userPhone)
         const isAlean = booking.sourceType === 'ALEAN';
-        const listingLink = isAlean ? `https://aura-tour-abkhazia.ru/hotel/${listing.CID}` : `https://aura-tour-abkhazia.ru/listing/${booking.listingId}`
+        const listingLink = isAlean ? `https://aura-tour-abkhazia.ru/hotel/${booking.listing.CID}` : `https://aura-tour-abkhazia.ru/listing/${booking.listingId}`
 
         const messageParts = [
             `<b>Новое бронирование!</b>`,
@@ -59,7 +81,7 @@ export class TelegramService {
             ``,
             `<b>Тип объекта:</b> ${isAlean ? 'Alean' : 'Наш'}`,
             `<b>Объект:</b> <a href="${listingLink}">Смотреть на сайте</a>`,
-            `<b>Менеджер:</b> ${managerName}`,
+            `<b>Менеджер:</b> ${booking?.managedBy.name}`,
             `<b>Дата заезда:</b> ${this.beautifyDate(booking.checkIn)}`,
             `<b>Дата выезда:</b> ${this.beautifyDate(booking.checkOut)}`,
             (booking.roomId || booking.aleanRoomId) ? `<b>Номер:</b> ${booking.room ? booking.room.name : booking.aleanRoom?.RoomCategoryName}` : '',
@@ -164,8 +186,8 @@ export class TelegramService {
         }
     }
 
-    public async notifyBookingToManager(managerTelegramId: number | null, managerName: string, adminsIDs: number[], booking: BookingCreateDTO, listing: Listing) {
-        const message = await this.formatBookingMessage(booking, managerName, listing)
+    public async notifyBookingToManager(managerTelegramId: number | null, managerName: string, adminsIDs: number[], booking: BookingWithAllRelations) {
+        const message = await this.formatBookingMessage(booking)
 
         const recipients = new Set<number>()
 
@@ -177,13 +199,16 @@ export class TelegramService {
             recipients.add(adminId)
         }
 
-        const listingLink = booking.sourceType === 'MANUAL' ? `https://aura-tour-abkhazia.ru/listing/${booking.listingId}` : `https://aura-tour-abkhazia.ru/hotel/${listing.CID}`
+        const listingLink = booking.sourceType === 'MANUAL' ? `https://aura-tour-abkhazia.ru/listing/${booking.listingId}` : `https://aura-tour-abkhazia.ru/hotel/${booking.listing.CID}`
         for (const recipientId of recipients) {
             try {
                 await this.bot.api.sendMessage(recipientId, message, {
                     parse_mode: "HTML",
                     reply_markup: {
                         inline_keyboard: [
+                            [
+                                {text: "Написать whats up", url: `https://wa.me/${booking.userPhone}`}
+                            ],
                             [
                                 { text: "🔍 Смотреть объект", url: listingLink }
                             ],

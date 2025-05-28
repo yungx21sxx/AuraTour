@@ -78,7 +78,10 @@ async function onSubmit() {
 		</SetGuestSelector>
 
 		<div class="booking__submit">
-			<v-btn :append-icon="mdiArrowRightCircleOutline" width="100%" class="booking__submit_btn"    @click="onSubmit">Найти жилье</v-btn>
+			<v-btn :append-icon="mdiArrowRightCircleOutline" width="100%" class="booking__submit_btn"   @click="onSubmit">
+
+            Найти жилье
+         </v-btn>
 		</div>
 		
 	</div>
@@ -88,30 +91,31 @@ async function onSubmit() {
 </template>
 
 <style scoped lang="scss">
-.amount {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: 16px;
-	background: #FFFFFF;
-	&__info  {
-		& > * {
-			display: block;
-		}
-	}
-	
-	&__range {
-		display: flex;
-		gap: 8px;
-		align-items: center;
-	}
-	
-}
+   .amount {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      background: #FFFFFF;
+      &__info  {
+         & > * {
+            display: block;
+         }
+      }
+
+      &__range {
+         display: flex;
+         gap: 8px;
+         align-items: center;
+      }
+
+   }
+
 
 	.booking {
 		position: relative;
 		//box-shadow: 5px 5px 12px rgba(0,0,0,.07);
-		border: 1px solid #D9D9D9;
+		//border: 1px solid #D9D9D9;
 		@media screen and (max-width: 890px) {
 			grid-template-columns: .7fr 1fr 1fr 140px;
 			
@@ -162,7 +166,7 @@ async function onSubmit() {
 		grid-template-columns: 270px 1fr .7fr 170px;
 		align-items: center;
 		//margin-top: 32px;
-		background: rgba(255, 255, 255, 1);
+		@apply bg-md3-surface;
 		border-radius: 16px;
 		padding-right: 16px;
 		

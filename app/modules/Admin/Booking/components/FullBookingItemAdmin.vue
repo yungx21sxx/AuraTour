@@ -9,6 +9,7 @@ import BookingCreateOrUpdateModal from "~/modules/Admin/Listing/components/Booki
 import type {ListingBookingItemAdminResponse} from "~/modules/Admin/Listing/types/response.types";
 import BookingEditModal from "~/modules/Admin/Booking/components/BookingEditModal.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+import AleanBookingEditModal from "~/modules/Admin/Booking/components/AleanBookingEditModal.vue";
 
 const {booking} = defineProps<{
 	booking: BookingItemWithListingAdminResponse
@@ -31,7 +32,8 @@ const deleteBooking = async (bookingId: number) => {
 
 
 const bookingCreateOrUpdateModalOpen = ref(false);
-const bookingToUpdate = ref<BookingItemWithListingAdminResponse>(booking)
+const bookingToUpdate = ref<BookingItemWithListingAdminResponse>(booking);
+const aleanBookingEditModalOpen = ref(false);
 
 const updateBooking = (booking: BookingItemWithListingAdminResponse) => {
 	bookingToUpdate.value = booking;
@@ -51,6 +53,11 @@ const onSaveHandler = async () => {
 			:booking-to-update="bookingToUpdate"
 			@onSave="onSaveHandler"
 		/>
+      <AleanBookingEditModal
+          v-model:is-open="aleanBookingEditModalOpen"
+          :booking="booking"
+          @onSave="onSaveHandler"
+      />
 		<v-expansion-panel
 			:key="booking.id"
 		>
@@ -61,6 +68,9 @@ const onSaveHandler = async () => {
 						<div class="header__title">
 							{{booking.listing.title}}
 						</div>
+                  <div class="mt-2 text-gray-700">
+                     Тип объекта: {{booking.sourceType === 'MANUAL' ? 'Наш' : 'Алеaн'}}
+                  </div>
 						<div class="header__dates">
 							<v-icon small class="mr-1" :icon="mdiMapMarker"></v-icon>
 							{{ booking.listing.city }}, {{ booking.listing.address }}
@@ -156,7 +166,8 @@ const onSaveHandler = async () => {
 					</div>
 					<BtnSecondary class="mt-4 mb-4" :href="booking.sourceType === 'MANUAL' ? `/listing/${booking.listing.id}` : `/hotel/${booking.listing.CID}`">Страница объекта</BtnSecondary>
 					<v-divider></v-divider>
-					<BtnSecondary class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
+					<BtnSecondary class="mt-4" v-if="booking.sourceType === 'MANUAL'" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
+               <BtnSecondary class="mt-4" v-else :prepend-icon="mdiPencil" @click="aleanBookingEditModalOpen = true">Редактировать</BtnSecondary>
 					<v-btn variant="elevated" color="red" class="mt-4" :prepend-icon="mdiPencil" @click="deleteConfirmSnackBar = true">Удалить</v-btn>
 					
 					<v-snackbar

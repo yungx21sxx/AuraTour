@@ -21,6 +21,8 @@ export default defineEventHandler(async (event) => {
 		...photo,
 		position: index,
 	}));
+	const normalizeField = (value: any) =>
+		value === '' || value === undefined || value === null || value === 0 ? null : value;
 
 	const manualListingData: Prisma.ManualListingDataCreateInput = {
 		description: listing.description,
@@ -29,6 +31,9 @@ export default defineEventHandler(async (event) => {
 		area: listing.area || undefined,
 		roomCount: listing.roomCount || undefined,
 		places: listing.places || undefined,
+		extraPlacesCount: normalizeField(listing.extraPlacesCount),
+		extraPlaceFreeAge: normalizeField(listing.extraPlaceFreeAge),
+		extraPlacePrice: normalizeField(listing.extraPlacePrice),
 		pricePeriods: {
 			create: listing.pricePeriods || [],
 		},

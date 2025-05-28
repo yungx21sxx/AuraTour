@@ -203,7 +203,6 @@ export default () => {
 			children: parsedQuery.children,
 			childrenAges: parsedQuery.childrenAges
 		}
-		console.log(parsedQuery)
 	}
 
 

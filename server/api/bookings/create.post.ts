@@ -11,7 +11,7 @@ import { BookingCreateDTO } from "#/shared/types/dto/booking.dto";
 export default defineEventHandler(async (event) => {
     try {
         const body = await readBody<BookingCreateDTO>(event);
-        console.log(body)
+
         const {
             userName,
             userSurname,
@@ -204,14 +204,15 @@ export default defineEventHandler(async (event) => {
         const newBooking = await prisma.booking.create({
             data: bookingCreateInput,
             include: {
+                managedBy: true,
+                aleanBookingPacket: true,
+                user: true,
                 room: true,
                 aleanRoom: true,
-                guests: true,
-                aleanBookingPacket: true,
+                listing: true,
+                guests: true
             }
         });
-
-        console.log(newBooking)
 
         const getRoomName = () => {
             if (roomId && listing.manualListingData) {
@@ -222,27 +223,7 @@ export default defineEventHandler(async (event) => {
             return null;
         }
         if (newBooking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
-            await sendBookingVoucherEmail(userEmail, {
-                id: newBooking.id,
-                userName,
-                status,
-                userSurname,
-                userPhone,
-                userEmail,
-                checkIn: new Date(checkIn),
-                checkOut: new Date(checkOut),
-                createdAt: new Date(),
-                totalPrice,
-                prepay,
-                listingName: listing.title,
-                roomName: getRoomName(),
-                managerName: listing.manager?.name,
-                managerPhone: listing.manager?.phone,
-                nightsCount,
-                adults,
-                childrens: newBooking.childrens,
-            })
-            
+            await sendBookingVoucherEmail(newBooking)
         }
 
         // if (userId && status === 'CONFIRMED' && bonusApplied) {

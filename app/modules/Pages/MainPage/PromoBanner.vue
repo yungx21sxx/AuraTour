@@ -50,6 +50,7 @@ const consultModal = ref(false)
 
 	.promo {
 		background: linear-gradient(to bottom, #7059FF, #7E04A9);
+      //@apply bg-gradient-to-b from-md3-inversePrimary to-md3-tertiaryContainer;
 		border-radius: 16px;
 		padding: 20px;
 		color: #fff;

@@ -154,9 +154,10 @@ const managerPhone = await parsePhone(mainListingData.value?.manager?.phone)
 				
 				<v-alert
 					type="info"
+               color="primary"
 					variant="tonal"
 					text="Жилье недоступно для выбранного количества гостей"
-					v-if="!mainListingData.isHotelType && mainListingData.places < peopleCount.adults + peopleCount.children"
+					v-if="!mainListingData.isHotelType && (mainListingData.places + (mainListingData.extraPlacesCount ?? 0)) < peopleCount.adults + peopleCount.childrenAges.length"
 					class="min-days-alert"
 				></v-alert>
 				<BtnSecondary v-if="mainListingData.minDaysOrder > mainListingData.calculatedPrices?.nightsCount" block class="mt-6" @click="openSetDateModal">Изменить даты</BtnSecondary>

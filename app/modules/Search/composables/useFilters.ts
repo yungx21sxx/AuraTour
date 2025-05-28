@@ -1,10 +1,10 @@
 import type {IQueryBooking} from "~/modules/Booking/types/query.types";
 import type {
-	FiltersDTO,
 	FiltersRefreshBookingInfoDTO,
 	GetRefreshedFiltersDTO,
 	IFiltersInput
 } from "~/modules/Search/types/dto.types";
+import type {FiltersDTO} from "#shared/types/dto/filters.dto";
 import type {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
 import type {IFiltersResponse} from "~/modules/Search/types/response.types";
 import type {LocationQuery} from "vue-router";
@@ -64,6 +64,7 @@ export default () => {
 			priceRange: [priceFrom ?? filtersInitData.value?.priceFrom, priceTo ?? filtersInitData.value?.priceTo],
 			...queryParams,
 			minRoomCount: minRoomCount || 1,
+			listingTypes: []
 		}
 	}
 	async function performNavigation() {
@@ -91,7 +92,8 @@ export default () => {
 			amenitiesId: chosenFilters.value.amenitiesId,
 			foodsId: chosenFilters.value.foodsId,
 			minRoomCount: chosenFilters.value.minRoomCount,
-			infrastructureId: chosenFilters.value.infrastructureId
+			infrastructureId: chosenFilters.value.infrastructureId,
+			listingTypes: chosenFilters.value.listingTypes
 		})
 		// Опции для навигации
 		const navigateOptions = {};
@@ -141,7 +143,8 @@ export default () => {
 		chosenFilters.value = {
 			amenitiesId: [], foodsId: [], housingTypesId: [], infrastructureId: [],
 			priceRange: [priceFrom, priceTo],
-			minRoomCount: 1
+			minRoomCount: 1,
+			listingTypes: [],
 		}
 	}
 	return {

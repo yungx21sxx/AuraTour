@@ -112,7 +112,7 @@
 	>
 		<MenuMain variant="light" class="header__menu"/>
 		<div class="wrapper">
-			<v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs mb-4"/>
+			<v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs"/>
 			<h1 class="header__title">{{seoPage.smallTitle}}</h1>
 			<FilterFormBookingInfo class="header__form" light/>
 			<div class="header__types">
@@ -143,7 +143,7 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		height: 600px;
+		height: 500px;
 		background-position: center center;
 		background-repeat: no-repeat;
 		background-size: cover;
@@ -162,7 +162,7 @@
 		
 		&__breadcrumbs {
 			color: #fff;
-			margin-bottom: 24px !important;
+			margin-bottom: 12px !important;
 		}
 		
 		&__title {

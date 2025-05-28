@@ -13,6 +13,10 @@ export default () => {
 		cityId: null,
 		typeId: null,
 
+		extraPlaceFreeAge: null,
+		extraPlacePrice: null,
+		extraPlacesCount: null,
+
 		//принимает значения только если typeId = 1
 		flatProperties: {
 			elevator: false,

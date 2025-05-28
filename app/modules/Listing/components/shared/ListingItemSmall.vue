@@ -12,15 +12,14 @@ const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listin
 </script>
 
 <template>
-	<NuxtLink class="listing" elevation="0" :href="href"
-	          itemscope itemtype="https://schema.org/RealEstateListing">
+	<NuxtLink class="listing" elevation="0" :href="href">
 		
 		<!-- Фото -->
-		<v-img class="listing__photo" cover v-if="listing.photos.length" :src="listing.photos[0]" itemprop="image"/>
+		<img class="listing__photo object-cover w-full" loading="lazy" :alt="listing.title" v-if="listing.photos.length" :src="listing.photos[0]"/>
 		
 		<div class="listing__info">
 			<!-- Название объекта -->
-			<div class="listing__title" itemprop="name">{{ listing.title }}</div>
+			<div class="listing__title">{{ listing.title }}</div>
 			
 			<!-- Город и расстояние до моря -->
 			<v-chip
@@ -28,18 +27,15 @@ const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listin
 				:prepend-icon="mdiMapMarker"
 				class="listing__city"
 				color="#818487"
-				itemprop="address"
-				itemscope itemtype="https://schema.org/PostalAddress">
-				<span itemprop="addressLocality">{{ listing.city }}</span>,
-				<span>{{ listing.seaDistance }}</span>
+         >
+				{{ listing.city }} {{ listing.seaDistance }}
 			</v-chip>
 			
 			<!-- Цена -->
 			<div class="listing__price price">
-            <span class="price__value" itemprop="price">
+            <span class="price__value">
                 от {{ listing.minPrice.toLocaleString('ru-RU') }} ₽
             </span>
-				<meta itemprop="priceCurrency" content="RUB"/>
 				<v-icon :icon="mdiCircleSmall" color="#818487"/>
 				<span class="price__desc">в сутки</span>
 			</div>
@@ -83,7 +79,7 @@ const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listin
 			margin-top: 12px;
 		}
 		&__title {
-			font-size: 18px;
+			font-size: 16px;
 			margin-bottom: 4px;
 			overflow:hidden;
 			white-space:nowrap;
@@ -97,7 +93,7 @@ const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listin
 		&__price {
 			display: flex;
 			margin-bottom: 8px;
-			gap: 4px;
+			gap: 2px;
 		}
 	}
 	

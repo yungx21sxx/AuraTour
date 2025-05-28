@@ -32,6 +32,21 @@
 	const roomFiltersDisable = computed(() =>
 		chosenFilters.value.housingTypesId.some(id => disabledHousingTypes.includes(id))
 	);
+
+   const listingTypes = [
+      {
+         id: 'ALEAN',
+         value: 'ALEAN',
+         name: 'Алеан',
+         count: 1,
+      },
+      {
+         id: 'MANUAL',
+         value: 'MANUAL',
+         name: 'Наши',
+         count: 1,
+      },
+   ]
 	
 </script>
 
@@ -72,6 +87,12 @@
 			>
 			</v-range-slider>
 		</div>
+      <FilterCheckBoxes
+          title="Источник"
+          v-if="filtersInitData"
+          :variants="listingTypes"
+          v-model="chosenFilters.listingTypes"
+      />
 		<FilterCheckBoxes
 			title="Типы жилья"
 			v-if="filtersInitData"

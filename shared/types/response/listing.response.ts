@@ -53,6 +53,9 @@ export interface IListingMapResponse {
 
 
 export interface ManualListingDataResponse extends MainListingData{
+    extraPlacesCount: number | null;
+    extraPlacePrice: number | null;
+    extraPlaceFreeAge: number | null;
     isHotelType: boolean;
     description: string;
     minDaysOrder: number;

@@ -11,6 +11,12 @@ type RoomCIDWithOffers = {
 }
 
 
+interface IPeapleCount {
+	adults: number,
+	children: number,
+	childrenAges: number[]
+}
+
 type HotelServiceList = Array<{
     ServiceID: string
     ServiceTypeCID: string
@@ -57,25 +63,12 @@ export default () => {
             const hasDates = !!(bookingQuery?.checkIn && bookingQuery?.checkOut)
 
             if (sourceType === 'MANUAL') {
-                const manual = listingResponse as ManualListingDataResponse;
+                listing.value = listingResponse;
 
-                if (hasDates) {
-                    const {checkIn, checkOut} = bookingQuery!;
-                    manual.calculatedPrices = priceUtils.calculateManualPrices(
-                        manual.pricePeriods, manual.minPrice, checkIn, checkOut
-                    )
-
-                    if (manual.rooms.length > 0) {
-                        manual.rooms.forEach(room => {
-                            room.calculatedPrices = priceUtils.calculateManualPrices(
-                                room.pricePeriods, room.minPrice, checkIn, checkOut
-                            )
-                        })
-                    }
+                if (bookingQuery) {
+                    const {checkIn, checkOut, ...peapleCount} = bookingQuery;
+                    updateListingPrices(checkIn, checkOut, peapleCount)
                 }
-
-                listing.value = manual;
-
             } else {
                 const alean = listingResponse as AleanHotelDescription;
                 aleanListing.value = alean;
@@ -198,20 +191,110 @@ export default () => {
 
     }
 
-    async function updateListingPrices(checkIn: Date, checkOut: Date) {
-        const hasDates = !!(checkIn && checkOut);
-        if (listingSourceType.value === 'MANUAL') {
-            const {pricePeriods, minPrice} = listing.value;
-            if (hasDates) {
-                listing.value.calculatedPrices = priceUtils.calculateManualPrices(
-                    pricePeriods, minPrice, checkIn, checkOut
-                );
-                if (listing.value.rooms.length > 0) {
-                    listing.value.rooms.forEach(room => {
-                        room.calculatedPrices = priceUtils.calculateManualPrices(
-                            room.pricePeriods, room.minPrice, checkIn, checkOut
-                        );
-                    });
+    interface IPeapleCount {
+        adults: number;
+        childrenAges: number[];
+      }
+
+    function updateListingPrices(checkIn: Date, checkOut: Date, peapleCount: IPeapleCount) {
+        if (!checkIn || !checkOut) return;
+
+        const listingData = listing.value;
+        const {
+            pricePeriods,
+            minPrice,
+            extraPlacesCount,
+            extraPlacePrice,
+            extraPlaceFreeAge,
+            places,
+            rooms,
+        } = listingData;
+
+        const isHotel = rooms.length > 0;
+
+        // Определяем количество детей, не учитываемых в общем количестве гостей
+        let freeChildrenCount = 0;
+        if (extraPlaceFreeAge !== null) {
+            const eligibleChildren = peapleCount.childrenAges.filter(age => age <= extraPlaceFreeAge);
+            if (eligibleChildren.length > 0) {
+                freeChildrenCount = 1; // Только один ребёнок размещается бесплатно без учёта
+            }
+        }
+
+        const totalGuests = peapleCount.adults + peapleCount.childrenAges.length - freeChildrenCount;
+
+        // Хелпер для расчёта доп. мест
+        const calculateExtraPlaceCost = (basePlaces: number, extraPlaces: number | null) => {
+            const maxCapacity = basePlaces + (extraPlaces || 0);
+            if (totalGuests > maxCapacity) {
+                return null; // Превышена максимальная вместимость
+            }
+
+            const overLimit = Math.max(totalGuests - basePlaces, 0);
+
+            if (extraPlacePrice === null) {
+                return overLimit > 0 ? null : 0; // Дополнительные места не предоставляются
+            }
+
+            const payingChildren = peapleCount.childrenAges.filter(age => {
+                return extraPlaceFreeAge === null || age > extraPlaceFreeAge;
+            }).length;
+
+            const paidExtraCount = Math.max(overLimit - (peapleCount.childrenAges.length - payingChildren - freeChildrenCount), 0);
+
+            return paidExtraCount * extraPlacePrice;
+        };
+
+        if (isHotel) {
+            rooms.forEach(room => {
+                const basePlaces = room.places ?? 0;
+                const extraPlaces = room.extraPlaces ?? 0;
+
+                const extraCost = calculateExtraPlaceCost(basePlaces, extraPlaces);
+
+                if (extraCost === null) {
+                    room.calculatedPrices = null;
+                } else {
+                    const basePrice = priceUtils.calculateManualPrices(room.pricePeriods, room.minPrice, checkIn, checkOut);
+                    if (basePrice) {
+                        room.calculatedPrices = {
+                            ...basePrice,
+                            totalPrice: basePrice.totalPrice + extraCost,
+                        };
+                    } else {
+                        room.calculatedPrices = null;
+                    }
+                }
+            });
+
+            rooms.sort((a, b) => {
+                if (a.calculatedPrices && b.calculatedPrices)
+                    return a.calculatedPrices.totalPrice - b.calculatedPrices.totalPrice;
+                else if (a.calculatedPrices && !b.calculatedPrices)
+                    return -1;
+                else if (!a.calculatedPrices && b.calculatedPrices)
+                    return 1;
+                else
+                    return 0;
+            });
+
+            listingData.calculatedPrices = null;
+        } else {
+            const basePlaces = places ?? 0;
+
+            const extraCost = calculateExtraPlaceCost(basePlaces, extraPlacesCount);
+
+            if (extraCost === null) {
+                listingData.calculatedPrices = null;
+            } else {
+                const basePrice = priceUtils.calculateManualPrices(pricePeriods, minPrice, checkIn, checkOut);
+                if (basePrice) {
+                    listingData.calculatedPrices = {
+                        ...basePrice,
+                        totalPrice: basePrice.totalPrice + extraCost,
+                    };
+                } else {
+                    listingData.calculatedPrices = null;
                 }
             }
         }

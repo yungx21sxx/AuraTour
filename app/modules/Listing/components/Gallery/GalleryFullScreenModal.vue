@@ -72,7 +72,6 @@ import useListing from "~/modules/Listing/composables/useListing";
 import { Swiper, SwiperSlide  } from 'swiper/vue';
 import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Zoom, Virtual} from 'swiper/modules';
 
-
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';

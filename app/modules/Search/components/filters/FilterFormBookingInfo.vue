@@ -56,10 +56,12 @@ const guestSetMenuMobileIsOpen = ref(false);
 
 
 watch(citySlug, async () => {
+   const filtersQueryParameters: FiltersDTO = parseQueryParams(route.query);
    await navigateTo({
       path: getRedirectPath(citySlug.value),
       query: {
          ...getBookingQueryLinkParameters.value,
+         ...filtersQueryParameters
       }
    }, {
       external: true
@@ -99,7 +101,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
 
 <template>
    <form aria-label="Основной поиск жилья" :class="['booking', {
-		'light': light,
+		'light': light
 	}]">
       <div class="booking__mobile">
          <div class="search__bar">

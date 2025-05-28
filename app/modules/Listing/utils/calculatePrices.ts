@@ -49,9 +49,7 @@ function isDateInPeriod(date: Date, period: IListingPricePeriod): boolean {
 // Helper function to find the price for a specific date
 function findPriceForDate(date: Date, pricePeriods: IListingPricePeriod[]): number | null {
     for (const period of pricePeriods) {
-        console.log(isDateInPeriod(date, period))
         if (isDateInPeriod(date, period)) {
-            console.log(period.price)
             return period.price;
         }
     }

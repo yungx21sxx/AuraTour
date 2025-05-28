@@ -58,9 +58,9 @@
 			<div v-for="city of popularCitiesWithPhoto" class="city">
 				<v-card :href="`/search/city/${city.slug}`" class="city-mobile-image">
 					<v-img aspect-ratio="1" class="city__img" cover :src="city.photo">
-						<v-chip color="#7059FF" variant="flat" class="city__count">
-							<span itemprop="price">от {{ city.minPrice }} ₽</span>
-						</v-chip>
+<!--						<v-chip color="#7059FF" variant="flat" class="city__count">-->
+<!--							<span itemprop="price">от {{ city.minPrice }} ₽</span>-->
+<!--						</v-chip>-->
 					</v-img>
 				</v-card>
 				
@@ -76,7 +76,7 @@
 		margin-top: 42px;
 		
 		&__title {
-			text-align: center;
+			//text-align: center;
 			font-size: 32px;
 		}
 		.city {

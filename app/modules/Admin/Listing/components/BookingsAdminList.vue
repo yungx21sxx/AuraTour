@@ -17,8 +17,9 @@
 	import BookingCreateOrUpdateModal from "~/modules/Admin/Listing/components/BookingCreateOrUpdateModal.vue";
 	import type {ListingBookingItemAdminResponse} from "~/modules/Admin/Listing/types/response.types";
 	import BookingCalendarModal from "~/modules/Admin/Listing/components/BookingCalendarModal.vue";
+   import AleanBookingEditModal from "~/modules/Admin/Booking/components/AleanBookingEditModal.vue";
 	
-	const {mainListingData, listing, aleanListing} = useListing();
+	const {mainListingData, listing, aleanListing, listingSourceType} = useListing();
 	
 	defineProps<{
 		bookings: ListingBookingItemAdminResponse[]
@@ -103,13 +104,18 @@
 	
 	const updateBooking = (booking: ListingBookingItemAdminResponse) => {
 		bookingToUpdate.value = booking;
-		bookingCreateOrUpdateModalOpen.value = true
+		bookingCreateOrUpdateModalOpen.value = true;
 	}
 	
 	const onSaveHandler = async () => {
 		bookingCreateOrUpdateModalOpen.value = false;
+      aleanBookingEditModalOpen.value = false;
 		await refreshNuxtData('listing-bookings');
+      aleanBookingEditModalOpen.value = false;
 	}
+
+   const aleanBookingToEdit = ref<ListingBookingItemAdminResponse | null>(null);
+   const aleanBookingEditModalOpen = ref(false);
 	
 	const deleteConfirmSnackBar = ref(false);
 	
@@ -146,6 +152,11 @@
 			return aleanListing.value?.RoomCategoryList?.find(room => room.id === roomId)?.RoomCategoryName;
 		}
 	}
+
+   const openAleanBookingEditModal = (booking: ListingBookingItemAdminResponse) => {
+      aleanBookingEditModalOpen.value = true;
+      aleanBookingToEdit.value = booking;
+   }
 	
 	
 	
@@ -157,12 +168,18 @@
 		:booking-to-update="bookingToUpdate"
 		@onSave="onSaveHandler"
 	/>
+   <AleanBookingEditModal
+       v-if="aleanBookingToEdit"
+       v-model:is-open="aleanBookingEditModalOpen"
+       :booking="aleanBookingToEdit"
+       @onSave="onSaveHandler"
+   />
 	<BookingCalendarModal :closed-dates="closedDates || []" :bookings="bookings" v-model:is-open="bookingCalendar"/>
 	<CreateCloseDatesModel v-model="bookingCloseDatesModal"/>
 	<div class="mt-8">
 		<div class="md:flex gap-4">
 			<v-btn :prepend-icon="mdiClose" color="tertiary" :block="isMobile" class="mb-4 text-center" @click="bookingCloseDatesModal = true">Закрыть даты</v-btn>
-			<v-btn :prepend-icon="mdiPlus" :block="isMobile" class="mb-4 text-center" @click="createBooking">Создать бронирование</v-btn>
+			<v-btn :prepend-icon="mdiPlus" v-if="listingSourceType === 'MANUAL'" :block="isMobile" class="mb-4 text-center" @click="createBooking">Создать бронирование</v-btn>
 			<BtnSecondary :block="isMobile" class="mb-4 text-center" :prepend-icon="mdiCalendarMonthOutline" @click="bookingCalendar = true">Открыть календарь</BtnSecondary>
 		</div>
 		<h2 v-if="bookings.length === 0" class="text-center">
@@ -264,7 +281,8 @@
 							<BtnPrimary v-if="access.fullAccess" :href="`/admin/user/${booking.user.id}`" class="mt-4 mb-4">Профиль пользователя</BtnPrimary>
 						</div>
 						<v-divider></v-divider>
-						<BtnSecondary class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
+						<BtnSecondary v-if="booking.sourceType === 'MANUAL'" class="mt-4" :prepend-icon="mdiPencil" @click="updateBooking(booking)">Редактировать</BtnSecondary>
+                  <BtnSecondary v-else class="mt-4" :prepend-icon="mdiPencil" @click="openAleanBookingEditModal(booking)">Редактировать</BtnSecondary>
 						<v-btn variant="elevated" color="red" class="mt-4" :prepend-icon="mdiPencil" @click="deleteConfirmSnackBar = true">Удалить</v-btn>
 						
 						<v-snackbar

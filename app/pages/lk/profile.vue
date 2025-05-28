@@ -18,7 +18,7 @@ const {setAuthUser, fetchProfile} = useAuth()
 const editDetected = ref(false)
 
 const {data: user, refresh} = await useAsyncData('user-full-info', () => $fetch(`/api/users/${authUser.value?.id}/main-info`));
-console.log(user)
+
 const userEditFromData = ref({
 	name: user.value.name,
 	surname: user.value.surname,

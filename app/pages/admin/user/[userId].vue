@@ -24,7 +24,7 @@ const route = useRoute()
 const {data: user, error, refresh: refreshUserInfo} = await useAsyncData('user-full-info', () => $fetch(`/api/users/${route.params.userId}/main-info`));
 const {data: listings, error: errorListings} = await useAsyncData('user-listings', () => $fetch(`/api/users/${route.params.userId}/listings`));
 const {data: bookings, refresh: refreshBookings} = await useAsyncData('user-bookings', () => $fetch(`/api/users/${route.params.userId}/bookings`));
-console.log(bookings.value)
+
 const userEditFromData = ref({
 	role: user.value.role,
 	name: user.value.name,

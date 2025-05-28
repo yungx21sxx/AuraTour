@@ -157,9 +157,11 @@ model ManualListingData {
   id        Int     @id @default(autoincrement())
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
   listingId Int     @unique // 1:1 связь с Listing
-
+  extraPlacesCount Int?
+  extraPlaceFreeAge Int?
+  extraPlacePrice   Int?
   // === Основная информация ===
-  description String // Детальное описание
+  description       String // Детальное описание
 
   minDaysOrder Int @default(3) // Мин. дней бронирования
 

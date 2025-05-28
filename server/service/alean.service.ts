@@ -73,7 +73,7 @@ export class AleanService {
                     SOAPAction: "urn:webservice-electrasoft-ru:types-ewsServerIntf-IewsServer"
                 }
             });
-            console.log(response);
+
             // Парсинг SessionID из ответа
             const parser = new XMLParser({
                 ignoreAttributes: false,
@@ -142,8 +142,7 @@ export class AleanService {
               </soap:Body>
             </soap:Envelope>
         `;
-        console.log(xmlBody)
-        try {
+
             const responseText = await $fetch(this.apiEndpoint + this.ReservationMethod, {
                 method: 'POST',
                 body: xmlBody,
@@ -154,8 +153,6 @@ export class AleanService {
             });
             // Парсим XML в объект
             return XmlUtils.parseXmlToObject(responseText)?.ReservationAbodeTable
-        } catch (error) {
-            console.error(error);
-        }
+
     }
 }

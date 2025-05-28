@@ -1,6 +1,9 @@
 import { PrismaClient } from '@prisma/client'
 import { subDays, differenceInDays } from 'date-fns'
 import fs from "fs";
+import {writeFile} from "fs/promises";
+import Fuse from "fuse.js";
+
 const prisma = new PrismaClient()
 
 
@@ -113,64 +116,179 @@ async function migrateDates() {
 
 // migrateDates()
 
-
-const listings = await prisma.listing.findMany({
-    include: {
+async function loadAllInfrastructure() {
+    const listings = await prisma.listing.findMany({
+      include: {
         aleanListingData: {
-            include: {
-                RoomCategoryList: {
-                    include: {
-                        pricePeriods: true
-                    }
-                }
+          include: {
+            MealList: true,
+            RoomCategoryList: {
+              include: { pricePeriods: true },
             },
+          },
         },
         manualListingData: {
-            include: {
-                rooms: {
-                    include: {
-                        pricePeriods: true
-                    }
+          include: {
+            rooms: {
+              include: { pricePeriods: true },
+            },
+          },
+        },
+      },
+    });
+  
+    const infrastructureMap: Record<string, number[]> = {};
+    const mealKindMap: Record<string, number[]> = {};
+    const mealSystemMap: Record<string, number[]> = {};
+  
+    for (const listing of listings) {
+      const infraList = listing?.aleanListingData?.InfrastructureObjectList;
+      if (infraList) {
+        for (const infra of infraList) {
+            if (infra)
+          if (!infrastructureMap[infra.Name]) {
+            infrastructureMap[infra.Name] = [];
+          }
+          infrastructureMap[infra.Name].push(listing.id);
+        }
+      }
+  
+      const mealList = listing?.aleanListingData?.MealList;
+      if (mealList) {
+        for (const meal of mealList) {
+          const kind = meal.Kind ?? 'UNKNOWN';
+          const system = meal.System ?? 'UNKNOWN';
+  
+          if (!mealKindMap[kind]) {
+            mealKindMap[kind] = [];
+          }
+          mealKindMap[kind].push(listing.id);
+  
+          if (!mealSystemMap[system]) {
+            mealSystemMap[system] = [];
+          }
+          mealSystemMap[system].push(listing.id);
+        }
+      }
+    }
+  
+    await writeFile('infrastructure_map.json', JSON.stringify(infrastructureMap, null, 2), 'utf-8');
+    console.log('Инфраструктура успешно сохранена в infrastructure_map.json');
+  
+    await writeFile('meal_kind_map.json', JSON.stringify(mealKindMap, null, 2), 'utf-8');
+    console.log('Список блюд по типу (Kind) успешно сохранён в meal_kind_map.json');
+  
+    await writeFile('meal_system_map.json', JSON.stringify(mealSystemMap, null, 2), 'utf-8');
+    console.log('Список блюд по системе (System) успешно сохранён в meal_system_map.json');
+  }
+
+
+
+// Функция для поиска дубликатов объектов по названию с помощью Fuse.js
+// async function findDuplicateListings() {
+//   // Получаем все объекты из базы данных с необходимыми полями
+//   const listings = await prisma.listing.findMany({
+//     select: {
+//       id: true,
+//       title: true,
+//       sourceType: true,
+//       aleanListingData: {
+//         select: {
+//           CID: true
+//         }
+//       }
+//     }
+//   });
+//
+//   // Разделяем объекты на Alean и Manual
+//   const aleanListings = listings.filter(listing => listing.sourceType === 'ALEAN');
+//   const manualListings = listings.filter(listing => listing.sourceType === 'MANUAL');
+//
+//   // Настраиваем параметры для нечеткого поиска
+//   const options = {
+//     keys: ['title'],
+//     threshold: 0.3,
+//     includeScore: true,
+//     isCaseSensitive: false,
+//     ignoreLocation: true,
+//     minMatchCharLength: 2
+//   };
+//
+//   // Создаем экземпляр Fuse для поиска по Manual объектам
+//   const fuse = new Fuse(manualListings, options);
+//
+//   // Массив для хранения найденных дубликатов
+//   const duplicates = [];
+//
+//   // Для каждого Alean объекта ищем похожие Manual объекты
+//   for (const aleanListing of aleanListings) {
+//     // Ищем похожие названия среди Manual объектов
+//     const results = fuse.search(aleanListing.title);
+//
+//     // Берем только до трех наиболее похожих объектов
+//     const similarManualListings = results
+//       .filter(result => result.score < 0.4) // Фильтрация по score
+//       .slice(0, 3) // Берем только первые 3 результата
+//       .map(result => ({
+//         id: result.item.id,
+//         title: result.item.title,
+//         score: result.score,
+//         url: `https://aura-tour-abkhazia.ru/listing/${result.item.id}`
+//       }));
+//
+//     // Если найдены похожие объекты, добавляем их в список дубликатов
+//     if (similarManualListings.length > 0) {
+//       duplicates.push({
+//         alean: {
+//           id: aleanListing.id,
+//           title: aleanListing.title,
+//           CID: aleanListing.aleanListingData?.CID,
+//           url: `https://aura-tour-abkhazia.ru/hotel/${aleanListing.aleanListingData?.CID}`
+//         },
+//         manualDuplicates: similarManualListings
+//       });
+//     }
+//   }
+//
+//   // Выводим результаты
+//   console.log('Найдено возможных дубликатов:', duplicates.length);
+//
+//   // Записываем результаты в JSON файл
+//   await writeFile('duplicate_listings.json', JSON.stringify(duplicates, null, 2), 'utf-8');
+//   console.log('Результаты сохранены в файл duplicate_listings.json');
+//
+//   // Выводим информацию в консоль для наглядности
+//   duplicates.forEach(dup => {
+//     console.log('Alean объект:', dup.alean.title);
+//     console.log(`URL: ${dup.alean.url}`);
+//     console.log('Похожие Manual объекты:');
+//     dup.manualDuplicates.forEach(d => {
+//       console.log(`- ${d.title} (score: ${d.score.toFixed(3)})`);
+//       console.log(`  URL: ${d.url}`);
+//     });
+//   });
+//
+//   return duplicates;
+// }
+
+// Запуск функции поиска дубликатов
+// loadAllInfrastructure().catch(console.error);
+
+const listingWithPool = await prisma.listing.findMany({
+    where: {
+       infrastructure: {
+            some: {
+                infrastructure: {
+                    id: 7
                 }
             }
-        }
+       }
     }
-});
-const infrastructure = new Set<string>();
-for (const listing of listings) {
+})
+
+await writeFile('listing_with_beach.json', JSON.stringify(
+    listingWithPool.map(l => l.id), 
+    null, 2), 'utf-8');
 
 
-    if (listing?.aleanListingData?.InfrastructureObjectList) {
-        listing.aleanListingData.InfrastructureObjectList.map(i => {
-            infrastructure.add(i.Name);
-        });
-    }
 
-    if (listing.aleanListingData && listing.aleanListingData.RoomCategoryList.length > 0) {
-        const allMinPrices = listing.aleanListingData.RoomCategoryList.map(i => i.minPrice);
-        const minPrice = Math.min(...allMinPrices.filter(i => i !== null));
-        await prisma.listing.update({
-            where: {
-                id: listing.id
-            },
-            data: {
-                minPrice
-            }
-        })
-    }
-    if (listing.manualListingData && listing.manualListingData.rooms.length > 0) {
-        const allMinPrices = listing.manualListingData.rooms.map(i => i.minPrice);
-        const minPrice = Math.min(...allMinPrices.filter(i => i !== null));
-        await prisma.listing.update({
-            where: {
-                id: listing.id
-            },
-            data: {
-                minPrice
-            }
-        })
-    }
-}
-
-
-console.log(infrastructure)

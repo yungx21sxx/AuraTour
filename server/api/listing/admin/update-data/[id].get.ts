@@ -90,6 +90,9 @@ export default defineEventHandler(async (event) => {
     return {
         ...baseListing,
         manualListingId: manualListingData?.id,
+        extraPlacesCount: manualListingData?.extraPlacesCount,
+        extraPlacePrice: manualListingData?.extraPlacePrice,
+        extraPlaceFreeAge: manualListingData?.extraPlaceFreeAge,
         // Данные из manualListingData
         description: manualListingData?.description ?? '',
         minDaysOrder: manualListingData?.minDaysOrder ?? 3,

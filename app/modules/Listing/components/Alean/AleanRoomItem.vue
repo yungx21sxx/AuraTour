@@ -12,6 +12,7 @@
 	import BedIcon from "~/modules/Listing/icons/BedIcon.vue";
 	import useBonus from "~/modules/Listing/composables/useBonus";
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+   import RoomPhotoSlider from "~/modules/Listing/components/Gallery/RoomPhotoSlider.vue";
 	
 	const {aleanListing, availableRoomsWithPrices} = useListing();
 	const {openSetDateModal, openBookingModal, chosenRoomId, listingBookingConfirmModal} = useListingBooking()
@@ -205,21 +206,14 @@
                   </div>
 
                </div>
+               <div class="w-[800px] max-[1100px]:w-full">
+                  <RoomPhotoSlider
+                      :alean-photos="room.RoomImageList"
+                      source-type="ALEAN"
+                      :room-id="room.id"
+                  />
+               </div>
 
-					<v-carousel
-						class="room__carousel rounded-lg ml--4 mr--4"
-						hide-delimiters
-						show-arrows="hover"
-						v-if="room.RoomImageList && room.RoomImageList.length > 0"
-					>
-						<v-carousel-item
-							v-for="(photo, index) of room.RoomImageList"
-							:key="index"
-							:src="photo.Url"
-							@click="openGalleryModal(room.id, index)"
-							cover
-						></v-carousel-item>
-					</v-carousel>
 					<div class="p-4">
 						<v-btn
 							variant="tonal"

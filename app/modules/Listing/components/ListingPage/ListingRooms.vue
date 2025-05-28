@@ -1,39 +1,51 @@
 <script setup lang="ts">
 	import useListing from "~/modules/Listing/composables/useListing";
 	import ListingRoomItem from "~/modules/Listing/components/ListingPage/ListingRoomItem.vue";
+   import {getWordWithProperEnding} from "~/modules/Listing/utils/stringTransformers";
 	
 	const {listing} = useListing();
+
+   const extraPlacesInfo = computed(() => {
+      const { extraPlacesCount, extraPlacePrice, extraPlaceFreeAge } = listing.value;
+
+      // Если хотя бы одно из полей отсутствует, не отображаем информацию
+      if (extraPlacePrice === null) {
+         return null;
+      }
+
+      let result = 'Дополнительное место';
+
+      if (extraPlacePrice > 0) {
+         result += ` за ${extraPlacePrice.toLocaleString('ru-RU')} ₽`;
+      }
+
+      if (extraPlaceFreeAge && extraPlaceFreeAge > 0) {
+         result += `, дети до ${getWordWithProperEnding(extraPlaceFreeAge, 'год')} бесплатно`;
+      }
+
+      return result;
+   });
 </script>
 
 <template>
 	<div class="rooms mt-4" v-if="listing.rooms.length > 0">
 		<h2 class="rooms__title">Номера и цены</h2>
-		<div
-			class="rooms__wrapper"
-		>
-			<ListingRoomItem
-				v-for="room of listing.rooms"
-				:room="room"
-				:key="room.id"
-			/>
-		</div>
-		
+         <v-alert class="mb-6" v-if="extraPlacesInfo" type="info" color="primary" :text="extraPlacesInfo"></v-alert>
+         <v-expansion-panels
+             multiple
+         >
+            <ListingRoomItem
+                v-for="room of listing.rooms"
+                :room="room"
+                :key="room.id"
+            />
+         </v-expansion-panels>
+
 	</div>
 	
 </template>
 
 <style scoped lang="scss">
-
-
-@media screen and (max-width: 640px) {
-	.room {
-		&__main {
-			grid-template-columns: 1fr !important;
-		}
-	}
-}
-
-
 
 .chip {
 	display: flex;
@@ -47,7 +59,7 @@
 }
 
 .rooms__title {
-	margin-bottom: 8px;
+	margin-bottom: 16px;
 }
 
 .room {

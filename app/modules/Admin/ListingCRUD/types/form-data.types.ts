@@ -27,6 +27,9 @@ export interface ListingCreateFormData {
     title: string | null;
     description: string | null;
     minPrice: number | null;
+    extraPlacesCount: number | null;
+    extraPlacePrice: number | null;
+    extraPlaceFreeAge: number | null;
 
     cityId: number | null;
     typeId: number | null;
