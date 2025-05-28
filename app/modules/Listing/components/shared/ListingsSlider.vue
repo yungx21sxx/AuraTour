@@ -13,7 +13,7 @@
          releaseOnEdges: true,
          sensitivity: 1,
        }"
-       :free-mode="true"
+       :free-mode="!isMobile"
        :modules="modules"
        @swiper="getSwiperInstance"
        class="listings-swiper"

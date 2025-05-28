@@ -15,7 +15,7 @@
          sensitivity: 1,
        }"
           :free-mode="{
-			enabled: true
+			enabled: !isMobile
 		}"
           :lazy="true"
           :modules="modules"
@@ -197,11 +197,12 @@ onMounted(() => {
    }
 
    @media screen and (max-width: 500px) {
-      height: 320px;
-      width: calc(100vw - 32px);
+      width: calc(100vw - 42px);
+      height: 250px;
       &__img {
          //height: 300px !important;
-         width: calc(100vw - 32px);
+
+         width: calc(100vw - 42px);
          object-fit: cover !important;
       }
    }

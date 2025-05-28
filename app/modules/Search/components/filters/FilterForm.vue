@@ -9,6 +9,7 @@
 	import useSearch from "~/modules/Booking/composables/useSearch";
 	import {mdiChevronDown, mdiChevronUp} from "@mdi/js";
 	import {useDebounce} from "~/modules/Search/composables/useDebounce";
+   import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	
 	
 	const {isFiltering} = useCatalog()
@@ -17,6 +18,10 @@
 		filtersInitData,
 		performNavigation
 	} = useFilters();
+
+   const authUser = useAuthUser();
+
+   const isAdmin = computed(() => authUser.value && authUser.value.role === 'ADMIN')
 	
 	const debouncedPerformNavigation = useDebounce(performNavigation, 500);
 	watch(chosenFilters, async () => {
@@ -89,7 +94,7 @@
 		</div>
       <FilterCheckBoxes
           title="Источник"
-          v-if="filtersInitData"
+          v-if="filtersInitData && isAdmin"
           :variants="listingTypes"
           v-model="chosenFilters.listingTypes"
       />

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {bookingUpdateSchema} from "#server/schemas/bookings.schemas";
 import {upsertListingStatistic} from "#server/service/statistics.service";
 import {prisma} from "#server/service/prisma.service";
-
+import { BookingCreateDTO } from "#shared/types/dto/booking.dto";
 
 export default defineEventHandler(async (event) => {
     try {
@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
             return  createError({ statusCode: 400, statusMessage: 'Некорректный ID бронирования' });
         }
 
-        const body = await readBody(event);
+        const body = await readBody<BookingCreateDTO>(event);
 
 
         const {
@@ -39,7 +39,8 @@ export default defineEventHandler(async (event) => {
             prepayWithBonus,
             totalPriceWithBonus,
             nightsCount,
-        } = bookingUpdateSchema.parse(body);
+            childrenAges
+        } = body;
 
 
         // Получаем текущее бронирование
@@ -102,6 +103,7 @@ export default defineEventHandler(async (event) => {
                 comment,
                 transfer,
                 transferComment,
+                childrenAges,
                 totalPrice,
                 prepay,
                 bonusApplied,

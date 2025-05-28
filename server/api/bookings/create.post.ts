@@ -6,7 +6,7 @@ import {upsertListingStatistic} from "#server/service/statistics.service";
 import {v1} from "uuid"
 import {sendBookingVoucherEmail} from "#server/utils/mail.utils";
 import {telegramService} from "#server/service/telegram.service";
-import { BookingCreateDTO } from "#/shared/types/dto/booking.dto";
+import { BookingCreateDTO } from "#shared/types/dto/booking.dto";
 
 export default defineEventHandler(async (event) => {
     try {
