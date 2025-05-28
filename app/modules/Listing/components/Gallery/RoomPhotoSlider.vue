@@ -122,7 +122,7 @@ onMounted(() => {
 
 <style lang="scss">
 .swiper-scrollbar-drag {
-   @apply bg-md3-primary;
+   @apply bg-md3-inversePrimary;
 }
 .action {
    margin-left: auto;

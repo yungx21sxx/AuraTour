@@ -39,8 +39,8 @@ const {
 
 const {peopleCount, openSetDateModal, dateModal, listingBookingConfirmModal, describeGroup} = useListingBooking();
 const whatsLink = computed(() => {
-	if (mainListingData.value.manager) return  ''
-	return `whatsapp://send?phone=${mainListingData.value.manager.phone}&text=Здравствуйте! Расскажите подробнее про: ${mainListingData.value.title}. https://aura-tour-abkhazia.ru/listing/${route.params.id}`
+	if (!mainListingData.value.manager) return  ''
+   return `whatsapp://send?phone=${mainListingData.value.manager.phone}&text=Здравствуйте! Расскажите подробнее про: ${mainListingData.value.title}. https://aura-tour-abkhazia.ru/listing/${route.params.id}`
 })
 
 const route = useRoute();

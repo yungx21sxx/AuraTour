@@ -17,6 +17,8 @@
     "@videojs-player/vue": "^1.0.0",
     "apexcharts": "^4.7.0",
     "bcryptjs": "^3.0.2",
+    "embla-carousel-vue": "^8.6.0",
+    "embla-carousel-wheel-gestures": "^8.0.2",
     "fast-xml-parser": "^5.2.3",
     "ffmpeg-static": "^5.2.0",
     "fluent-ffmpeg": "^2.1.3",

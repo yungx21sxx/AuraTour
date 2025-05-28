@@ -256,7 +256,7 @@
 				<ListingDescription id="about"/>
 				<ListingRules id="rules"/>
 				<ListingYMap id="map"/>
-			
+
 				<ListingReviews id="reviews"/>
 			</div>
 			<div class="listing__sidebar booking" v-if="!isMobileOrTablet">
@@ -266,7 +266,7 @@
 			</div>
 		</main>
 		<div class="wrapper">
-			<SimilarListings class="pb-8"/>
+         <SimilarListings class="pb-8"/>
 		</div>
 		<GalleryFullScreenModal/>
 		<GalleryThumbsModal/>

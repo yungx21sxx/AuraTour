@@ -1,27 +1,12 @@
 <script setup lang="tsx">
 	import useListing from "~/modules/Listing/composables/useListing";
 	import type {IListingPreviewResponse} from "~/modules/Listing/types/response.types";
-	import {hydrateOnVisible} from "vue";
-	
-	const ListingsSlider = defineAsyncComponent({
-		loader: () => import("~/modules/Listing/components/shared/ListingsSlider.vue"),
-		loadingComponent: {
-			setup() {
-				return () => (
-					<div class="map-loading">
-						<VProgressCircular
-							indeterminate
-							size="64"
-							color="primary"
-						/>
-					</div>
-				)
-			}
-		},
-		delay: 200,
-		timeout: 10000,
-		hydrate: hydrateOnVisible()
-	})
+   import createEmblaCarouselVue from 'embla-carousel-vue'
+   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
+   import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
+   import ListingItemSmall from '~/modules/Listing/components/shared/ListingItemSmall.vue'
+   import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types'
+
 	
 	const {listing} = useListing()
 	const {data, pending} = useLazyAsyncData<{listings: IListingPreviewResponse[], totalCount: number}>('similar-listings', () => $fetch('/api/listings/similar', {
@@ -41,29 +26,66 @@
 		})
 	}
 
+   // ВНИМАНИЕ: вызываем createEmblaCarouselVue СРАЗУ, не в onMounted
+   const [emblaRef, emblaApi] = createEmblaCarouselVue(
+       {
+          align: 'start',
+          containScroll: 'trimSnaps',
+          dragFree: true,
+       },
+       [WheelGesturesPlugin()]
+   )
+
+   const scrollPrev = () => emblaApi.value?.scrollPrev()
+   const scrollNext = () => emblaApi.value?.scrollNext()
+
 </script>
 
 <template>
 	<div class="similar" v-if="!pending && data">
 		<h2 class="similar__title">Похожие объекты</h2>
-		<Suspense>
-			<template #default>
-				<ListingsSlider :listings="data.listings">
-					<template #action>
-						<v-btn @click="goToCategory" class="types__btn"  elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
-					</template>
-				</ListingsSlider>
-			</template>
-			<template #fallback>
-				<div class="map-loading">
-					<v-progress-circular
-						indeterminate
-						size="64"
-						color="primary"
-					/>
-				</div>
-			</template>
-		</Suspense>
+      <div class="embla" >
+         <div class="embla__viewport" ref="emblaRef" >
+            <div class="embla__container">
+               <div
+                   v-if="pending"
+                   v-for="n in 5"
+                   :key="`skeleton-${n}`"
+                   class="embla__slide"
+               >
+                  <v-skeleton-loader
+                      class="listings-swiper__skeleton mr-4"
+                      type="card, list-item-two-line"
+                      width="280"
+                      height="250"
+                  />
+               </div>
+
+               <div
+                   v-else
+                   v-for="(listing, index) in data.listings"
+                   :key="listing.id"
+                   class="embla__slide"
+               >
+                  <ListingItemSmall
+                      class="listings-swiper__listing"
+                      :listing="listing"
+                      mobile
+                  />
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <div class="listings-swiper__footer">
+         <div class="btns">
+            <v-btn @click="scrollPrev" :icon="mdiArrowLeft" variant="tonal" aria-label="Влево" />
+            <v-btn @click="scrollNext" :icon="mdiArrowRight" variant="tonal" aria-label="Вправо" />
+         </div>
+         <div class="footer__action">
+            <v-btn @click="goToCategory" class="types__btn"  elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
+         </div>
+      </div>
 	</div>
 
 </template>
@@ -85,6 +107,44 @@
 	@media screen and (max-width: 600px) {
 		height: 350px;
 	}
+}
+
+.embla {
+   overflow: hidden;
+   position: relative;
+}
+
+.embla__viewport {
+   overflow: hidden;
+   width: 100%;
+}
+
+.embla__container {
+   display: flex;
+   gap: 16px;
+}
+
+.embla__slide {
+   flex: 0 0 auto;
+   width: fit-content;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   padding-bottom: 32px;
+}
+
+.listings-swiper__footer {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 16px;
+   margin-top: 16px;
+}
+
+.btns {
+   display: flex;
+   align-items: center;
+   gap: 16px;
 }
 
 </style>

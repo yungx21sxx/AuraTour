@@ -1,177 +1,125 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import createEmblaCarouselVue from 'embla-carousel-vue'
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
+import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
+import ListingItemSmall from '~/modules/Listing/components/shared/ListingItemSmall.vue'
+import type { IListingPreviewResponse } from '~~/types/response.types'
+import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types'
+
+const props = defineProps<{
+   allTypesWithListings: {
+      id: number
+      name: number
+      value: number
+      listings: IListingPreviewResponse[]
+   }[] | null
+   type: IListingTypeSearchItem
+   typeId: number
+   isLoaded: boolean
+}>()
+
+const listings = computed(() => {
+   if (!props.allTypesWithListings) return []
+   const type = props.allTypesWithListings.find((t) => t.id === props.typeId)
+   return type?.listings || []
+})
+
+// ВНИМАНИЕ: вызываем createEmblaCarouselVue СРАЗУ, не в onMounted
+const [emblaRef, emblaApi] = createEmblaCarouselVue(
+    {
+       align: 'start',
+       containScroll: 'trimSnaps',
+       dragFree: true,
+    },
+    [WheelGesturesPlugin()]
+)
+
+const scrollPrev = () => emblaApi.value?.scrollPrev()
+const scrollNext = () => emblaApi.value?.scrollNext()
+</script>
+
 <template>
-   <swiper
-       :spaceBetween="16"
-       :slidesPerView="'auto'"
-       :scrollbar="{
-	        enabled: true,
-	        // dragClass: 'swiper-multiply__scrollbar',
-	        draggable: true,
-	        dragSize: isMobile ? 40 : 'auto'
-	    }"
-       :mousewheel="{
-         forceToAxis: true,
-         releaseOnEdges: true,
-         sensitivity: 1,
-       }"
-       :free-mode="!isMobile"
-       :modules="modules"
-       @swiper="getSwiperInstance"
-       class="listings-swiper"
-   >
-      <!-- Skeleton loader во время загрузки -->
-      <template v-if="!isLoaded">
-         <swiper-slide
-             v-for="n in 5"
-             :key="`skeleton-${n}`"
-             class="listings-swiper__slide"
-             :style="{
-				paddingBottom: '32px'
-			}"
-         >
-            <v-skeleton-loader
-                class="listings-swiper__skeleton mr-4"
-                type="card, list-item-two-line"
-                width="280"
-                height="250"
-            ></v-skeleton-loader>
-         </swiper-slide>
-      </template>
-      
-      <!-- Реальные объекты после загрузки -->
-      <template v-else>
-         <swiper-slide
-             v-for="(listing, index) of listings"
-             :key="listing.id"
-             class="listings-swiper__slide"
-             :style="{
-				paddingBottom: '32px'
-			}"
-         >
-            <ListingItemSmall class="listings-swiper__listing" :listing="listing" mobile/>
-         </swiper-slide>
-      </template>
-   </swiper>
+   <div class="embla" >
+      <div class="embla__viewport" ref="emblaRef" >
+         <div class="embla__container">
+            <div
+                v-if="!props.isLoaded"
+                v-for="n in 5"
+                :key="`skeleton-${n}`"
+                class="embla__slide"
+            >
+               <v-skeleton-loader
+                   class="listings-swiper__skeleton mr-4"
+                   type="card, list-item-two-line"
+                   width="280"
+                   height="250"
+               />
+            </div>
+
+            <div
+                v-else
+                v-for="(listing, index) in listings"
+                :key="listing.id"
+                class="embla__slide"
+            >
+               <ListingItemSmall
+                   class="listings-swiper__listing"
+                   :listing="listing"
+                   mobile
+               />
+            </div>
+         </div>
+      </div>
+   </div>
+
    <div class="listings-swiper__footer">
-      <div class="btns" >
-         <v-btn @click="swiperController.slidePrev()" :icon="mdiArrowLeft" variant="tonal" aria-label="Влево"></v-btn>
-         <v-btn @click="swiperController.slideNext()" :icon="mdiArrowRight" variant="tonal" aria-label="Вправо"></v-btn>
+      <div class="btns">
+         <v-btn @click="scrollPrev" :icon="mdiArrowLeft" variant="tonal" aria-label="Влево" />
+         <v-btn @click="scrollNext" :icon="mdiArrowRight" variant="tonal" aria-label="Вправо" />
       </div>
       <div class="footer__action">
-         <slot name="action"/>
+         <slot name="action" />
       </div>
    </div>
 </template>
-<script setup lang="ts">
-// Import Swiper Vue.js components
-import {Swiper, SwiperSlide} from "swiper/vue";
-// Import Swiper styles
-import 'swiper/css';
 
-import 'swiper/css/pagination';
-import 'swiper/css/navigation';
-import 'swiper/css/free-mode';
-import 'swiper/css/scrollbar';
-import 'swiper/css/mousewheel';
-
-// import required modules
-import {mdiArrowLeft, mdiArrowRight} from "@mdi/js"
-import type {IListingPreviewResponse} from "~~/types/response.types";
-import ListingItemSmall from "~/modules/Listing/components/shared/ListingItemSmall.vue";
-import {FreeMode, Mousewheel, Navigation, Pagination, Scrollbar, Virtual} from "swiper/modules";
-import type {IListingTypeSearchItem} from "~/modules/Booking/types/response.types";
-const {isMobile} = useDevice()
-
-const swiperController = ref();
-
-
-interface AllTypesWithListings {
-   id: number,
-   name: number,
-   value: number,
-   listings: IListingPreviewResponse[]
+<style scoped lang="scss">
+.embla {
+   overflow: hidden;
+   position: relative;
 }
 
-//@ts-ignore
-const getSwiperInstance = (swiper) => {
-   swiperController.value = swiper;
+.embla__viewport {
+   overflow: hidden;
+   width: 100%;
 }
 
-const {allTypesWithListings, typeId, isLoaded} = defineProps<{
-   allTypesWithListings: AllTypesWithListings[] | null,
-   type: IListingTypeSearchItem
-   typeId: number,
-   isLoaded: boolean,
-}>()
-
-const modules = [Pagination, Navigation, FreeMode, Scrollbar, Mousewheel];
-
-const listings = computed(() => {
-   if (!allTypesWithListings) return []
-      const type = allTypesWithListings.find(type => type.id === typeId)
-   if (!type) return []
-      return type.listings
-})
-
-</script>
-
-
-<style lang="scss">
-
-.swiper-button-next:after, .swiper-button-prev:after  {
-   color: #7059FF;
-   padding: 16px;
+.embla__container {
+   display: flex;
+   gap: 16px;
 }
 
+.embla__slide {
+   flex: 0 0 auto;
+   width: fit-content;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   padding-bottom: 32px;
+}
 
-
-.listings-swiper {
-
-   .swiper-scrollbar-drag {
-      //background: rgba(white, .9) !important;
-      height: 10px !important;
-      background: #415f91 !important;
-   }
-
-   .swiper-horizontal > .swiper-scrollbar, .swiper-scrollbar.swiper-scrollbar-horizontal {
-      height: 10px !important;
-   }
-
-
-
-   &__slide {
-      width: fit-content !important;
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-   }
-
-   &__img {
-      display: block;
-      height: 400px;
-   }
-
-   &__footer {
-
-      margin-top: 16px;
-   }
-
-   &__footer {
-
-
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-      margin-top: 16px;
-   }
-
+.listings-swiper__footer {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 16px;
+   margin-top: 16px;
 }
 
 .btns {
-
    display: flex;
    align-items: center;
    gap: 16px;
-
 }
 </style>

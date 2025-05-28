@@ -135,7 +135,7 @@ if (!seoPage.value) {
 	<HeaderSEO v-if="seoPage"/>
 	<HeaderDesktop v-else />
 	<main class="catalog wrapper">
-		<aside class="catalog__sidebar  border ">
+		<aside class="catalog__sidebar shadow-sm">
 			<!-- Сайдбар с фильтрами -->
 			<FilterForm />
 		</aside>
@@ -155,7 +155,7 @@ if (!seoPage.value) {
 .catalog {
 	display: grid;
 	grid-template-columns: 1fr 3fr;
-	gap: 16px;
+	gap: 24px;
 	margin-top: 32px;
 
 	
