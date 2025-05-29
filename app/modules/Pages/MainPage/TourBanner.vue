@@ -7,7 +7,7 @@ import TelegramIcon from "~/modules/Listing/icons/TelegramIcon.vue";
 <template>
 	<div class="pass mb-8" itemscope itemtype="https://schema.org/Service">
 		<div class="pass-content">
-			<h2 itemprop="name" class="text-white">Авторские туры по Абхазии</h2>
+			<h2 itemprop="name" class="text-white mb-3">Авторские туры по Абхазии</h2>
 			<p itemprop="description">
 				Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий.
 				Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.
@@ -48,8 +48,8 @@ import TelegramIcon from "~/modules/Listing/icons/TelegramIcon.vue";
 	@media screen and (max-width: 560px) {
 		
 		height: auto;
-		background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), url("/main-page/tour-bg-mobile.webp");
-		padding: 32px 18px;
+		background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.4)), url("/main-page/tour-bg-mobile.webp");
+		padding: 44px 22px;
 		
 		p {
 			font-size: 14px;

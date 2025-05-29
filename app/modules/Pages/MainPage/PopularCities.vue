@@ -23,7 +23,7 @@
 
 <template>
 	<div class="popular wrapper">
-		<h2 class="popular__title " itemprop="name">Популярные направления</h2>
+		<h2 class="popular__title" itemprop="name">Популярные направления</h2>
 		
 		<div class="popular__cities_desktop">
          <div v-for="city of popularCitiesWithPhoto" class="city">
@@ -96,7 +96,7 @@
 			
 			&__title {
 				font-size: 24px;
-            @apply text-md3-tertiary;
+            @apply text-md3-primary;
 			}
 		}
 		

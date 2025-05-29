@@ -89,7 +89,7 @@ const bonusProgramInfo = ref(false);
 
 
 .banner__wrapper {
-   padding: 0 24px;
+   padding: 0 20px;
 }
 
 
@@ -135,7 +135,7 @@ const bonusProgramInfo = ref(false);
 	}
 	
 	&__title {
-		font-size: clamp(30px, 8vw, 42px);
+		font-size: clamp(26px, 8vw, 42px);
 		color: #ffffff;
 		/* line-height: 56px; */
 		font-weight: 600;
@@ -178,7 +178,7 @@ const bonusProgramInfo = ref(false);
 	@media screen and (max-width: 750px) {
       height: fit-content;
       border-radius: 16px;
-      margin: 8px 16px 0px 16px;
+      margin: 16px 16px 0px 16px;
 
 
       background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.3)),

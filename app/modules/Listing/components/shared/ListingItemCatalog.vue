@@ -187,7 +187,7 @@ const seaDistance = computed(() => {
                 variant="outlined"
                 :prepend-icon="mdiMapMarker"
                 color="primary"
-                class="mt-2 mb-4"
+                class="mt-2"
             >
                <div><span class="font-semibold">{{ listing.city }}</span>, {{ seaDistance }}</div>
 
@@ -196,7 +196,7 @@ const seaDistance = computed(() => {
             <v-chip-group
                 column
                 v-if="!listing.isHotelType && listing.sourceType !== 'ALEAN'"
-                class="flex flex-wrap gap-2"
+                class="flex flex-wrap gap-2 mt-2"
             >
                <v-chip variant="outlined" class="text-sm text-gray-700">
                   <BedIcon class="mr-1"/>
@@ -220,6 +220,7 @@ const seaDistance = computed(() => {
 
          <v-chip-group
              v-if="authUser && authUser.role === 'ADMIN'"
+             class="mt-2"
          >
             <v-chip
                 :color="listing.sourceType === 'ALEAN' ? 'red' : 'green'"
@@ -240,7 +241,7 @@ const seaDistance = computed(() => {
                }}
             </v-chip>
          </v-chip-group>
-         <v-chip-group mobile show-arrows="false" class="mb-3 mt-3" v-if="listing.infrastructure">
+         <v-chip-group mobile show-arrows="false" class="mt-2" v-if="listing.infrastructure">
 				<v-chip
                 variant="outlined"
                 v-for="(infrastructure, index) of listing.infrastructure"
@@ -250,7 +251,7 @@ const seaDistance = computed(() => {
             >{{infrastructure}}</v-chip>
          </v-chip-group>
 
-         <div class="flex justify-between items-center pb-2 mt-auto">
+         <div class="flex justify-between items-center pb-2 mt-4">
             <div>
                <div v-if="listing.calculatedPrices">
                   <div class="text-lg font-semibold text-md3-primary">
