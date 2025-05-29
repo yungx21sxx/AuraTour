@@ -266,7 +266,9 @@
 			</div>
 		</main>
 		<div class="wrapper">
+
          <SimilarListings class="pb-8"/>
+
 		</div>
 		<GalleryFullScreenModal/>
 		<GalleryThumbsModal/>

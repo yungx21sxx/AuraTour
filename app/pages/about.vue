@@ -39,7 +39,7 @@ useSeoMeta({
 		<div class="wrapper header__wrapper">
 			<v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs"/>
 			<h1 class="header__title">Аура Тур — ваш гид по незабываемому отдыху в Абхазии</h1>
-			<p class="header__text">Более 400 вариантов жилья, персональный подход и полный спектр услуг
+			<p class="header__text">Более 800 вариантов жилья, персональный подход и полный спектр услуг
 				для вашего идеального отпуска.</p>
 			<div class="header__types">
 				<div class="header__types">

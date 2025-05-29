@@ -5,17 +5,26 @@
 		        <MainLogo class="nav__logo" :variant="variant" />
 	        </NuxtLink>
             <div class="nav__links">
-                <v-menu open-on-hover transition="scale-transition" class="nav__cities">
+                <v-menu open-on-click transition="scale-transition" class="nav__cities">
                     <template v-slot:activator="{ props }">
                         <v-btn
-                            class="nav__search search"
-                            variant="text"
+                            class="nav__search"
+                            variant="tonal"
+                            :color="variant !== 'light' ? 'primary' : 'white'"
                             :append-icon="mdiChevronDown"
                             v-bind="props"
-                            :color="color"
                         >
                             Направления
                         </v-btn>
+<!--                       <v-btn-->
+<!--                           class="nav__search search search__mobile"-->
+<!--                           variant="tonal"-->
+<!--                           :color="variant !== 'light' ? 'primary' : 'white'"-->
+<!--                           :append-icon="mdiChevronDown"-->
+<!--                           v-bind="props"-->
+<!--                           :icon="mdiMagnify"-->
+<!--                       >-->
+<!--                       </v-btn>-->
                     </template>
                     <v-card max-width="350" elevation="1">
                         <v-card-item>
@@ -45,12 +54,14 @@
                 <v-btn
                     class="nav__link"
                     :color="color"
+                    :prepend-icon="mdiHomeVariantOutline"
                     variant="text"
                     aria-label="О нас"
                     to="/about"
-                    >О нас</v-btn
+                >О нас</v-btn
                 >
                 <v-btn
+                    :prepend-icon="mdiInformationOutline"
                     class="nav__link"
                     :color="color"
                     variant="text"
@@ -149,16 +160,17 @@
 	            <VBtn icon variant="text" aria-label="Telegram" external class="telega" target="_blank" href="https://t.me/laura_tour">
 		            <TelegaMenuIcon :variant="variant"/>
 	            </VBtn>
-                <BtnPrimary class="nav__btn" @click="landLordInfoModalIsOpen = true">Сдать жилье</BtnPrimary>
+                <v-btn variant="outlined" :prepend-icon="mdiHomeVariantOutline"  :color="variant !== 'light' ? 'primary' : 'white'"  class="nav__btn" @click="landLordInfoModalIsOpen = true">Сдать жилье</v-btn>
             </div>
             <v-btn
-                icon
+                :icon="mdiMenu"
                 density="comfortable"
-                variant="text"
+                variant="tonal"
+                :color="variant !== 'light' ? 'primary' : 'white'"
                 class="nav__burger"
                 @click="open"
             >
-                <BurgerIcon :variant="variant"/>
+
             </v-btn>
         </div>
 	    <BurgerMenuModal/>
@@ -239,15 +251,22 @@ h4 {
     }
 	@media screen and (max-width: 500px) {
 		&__search {
-			display: none;
-		}
+         font-size: 14px !important;
+      }
+      &__links {
+         margin-left: auto;
+      }
+
+      &__burger {
+         margin-left: 8px;
+      }
 	}
 	
 }
 </style>
 
 <script setup lang="ts">
-import { mdiMapMarkerOutline } from '@mdi/js';
+import {mdiInformationOutline, mdiInformationSlabBox, mdiMagnify, mdiMapMarkerOutline, mdiMenu} from '@mdi/js';
 import { mdiLogout } from '@mdi/js';
 import { mdiHomeVariantOutline } from '@mdi/js';
 import BurgerIcon from "../icons/BurgerIcon.vue";

@@ -58,7 +58,7 @@
 <template>
 	<form class="filters" aria-label="Фильтры" >
 		<div class="filters__price filter">
-			<span class="filter__title">Цена за ночь, руб</span>
+			<span class="filter__title text-md3-primary">Цена за ночь, руб</span>
 			<div class="filter__range">
 				<v-text-field
 					v-model="chosenFilters.priceRange[0]"
@@ -104,6 +104,12 @@
 			:variants="filtersInitData.housingTypes"
 			v-model="chosenFilters.housingTypesId"
 		/>
+      <FilterCheckBoxes
+          title="Питание"
+          v-if="filtersInitData"
+          :variants="filtersInitData.foods"
+          v-model="chosenFilters.foodsId"
+      />
 		<FilterCheckBoxes
 			title="Инфраструктура"
 			v-if="filtersInitData"
@@ -115,12 +121,6 @@
 			v-if="filtersInitData"
 			:variants="filtersInitData.amenities"
 			v-model="chosenFilters.amenitiesId"
-		/>
-		<FilterCheckBoxes
-			title="Питание"
-			v-if="filtersInitData"
-			:variants="filtersInitData.foods"
-			v-model="chosenFilters.foodsId"
 		/>
 		<div class="filters__title">
 			<span>Количество комнат</span>

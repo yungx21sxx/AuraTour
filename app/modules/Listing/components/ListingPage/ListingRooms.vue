@@ -28,7 +28,7 @@
 </script>
 
 <template>
-	<div class="rooms mt-4" v-if="listing.rooms.length > 0">
+	<div class="rooms mt-8" v-if="listing.rooms.length > 0">
 		<h2 class="rooms__title">Номера и цены</h2>
          <v-alert class="mb-6" v-if="extraPlacesInfo" type="info" color="primary" :text="extraPlacesInfo"></v-alert>
          <v-expansion-panels

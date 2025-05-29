@@ -46,9 +46,9 @@
                    :is-loaded="loaded"
                >
 						<template #action>
-							<BtnSecondary @click="goToCategory(housingType.id)" class="types__btn">
+							<v-btn color="primary" variant="outlined" @click="goToCategory(housingType.id)" class="types__btn">
 								Смотреть {{numberToVariantsString(housingType.listingsCount)}}
-							</BtnSecondary>
+							</v-btn>
 						</template>
 					</ListingsSlider>
 				</div>
@@ -66,7 +66,7 @@
 		}
 
 		&__section {
-			margin-bottom: 32px; // Отступ между секциями
+			margin-bottom: 42px; // Отступ между секциями
 		}
 		
 		&__heading {
@@ -90,7 +90,7 @@
 			}
 			
 			&__section {
-				margin-bottom: 30px;
+				margin-bottom: 38px;
 			}
 		}
 	}

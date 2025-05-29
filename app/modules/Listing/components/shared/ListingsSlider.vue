@@ -106,7 +106,7 @@ const scrollNext = () => emblaApi.value?.scrollNext()
    display: flex;
    justify-content: center;
    align-items: center;
-   padding-bottom: 32px;
+   //padding-bottom: 16px;
 }
 
 .listings-swiper__footer {

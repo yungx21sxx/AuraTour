@@ -168,7 +168,7 @@ if (!seoPage.value) {
 	}
 	
 	@media screen and (max-width: 950px) {
-		margin-top: 16px !important;
+		margin-top: 24px !important;
 		display: block;
 		&__sidebar {
 			display: none;

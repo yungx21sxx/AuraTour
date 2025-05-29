@@ -12,7 +12,7 @@ import TelegramIcon from "~/modules/Listing/icons/TelegramIcon.vue";
 				Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий.
 				Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.
 			</p>
-			<v-btn elevation="0" href="https://t.me/laura_tour" target="_blank" external itemprop="url">
+			<v-btn color="white" elevation="0" href="https://t.me/laura_tour" target="_blank" external itemprop="url">
 				<template #prepend>
 					<TelegramIcon/>
 				</template>

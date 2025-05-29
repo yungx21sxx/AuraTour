@@ -18,22 +18,22 @@ const consultModal = ref(false)
 		
 		<section class="promo" itemscope itemtype="https://schema.org/Offer">
 			<ConsultingIcon/>
-			<h3 itemprop="name" class="text-white">Персональный подбор жилья</h3>
+			<h3 itemprop="name" class="text-white font-bold mb-3">Персональный подбор жилья</h3>
 			<p itemprop="description">Расскажем о всех доступных предложениях и подберем самое лучшее.</p>
-			<button @click="consultModal = true">
+			<v-btn @click="consultModal = true">
 				<span>Оставить заявку</span>
 				<v-icon :icon="mdiChevronRight"/>
-			</button>
+			</v-btn>
 		</section>
 		
 		<section class="promo" itemscope itemtype="https://schema.org/Offer">
 			<TransferIcon/>
-			<h3 itemprop="name"  class="text-white">Бесплатная экскурсия</h3>
+			<h3 itemprop="name"  class="text-white font-bold mb-3">Бесплатная экскурсия</h3>
 			<p itemprop="description">При бронировании жилья на срок от 10 дней, экскурсия в подарок.</p>
-			<NuxtLink itemprop="url" style="color: white" to="/search" external>
+			<v-btn itemprop="url" style="color: white" to="/search" external>
 				<span>Смотреть жилье</span>
 				<v-icon :icon="mdiChevronRight"/>
-			</NuxtLink>
+			</v-btn>
 		</section>
 	</div>
 	<ConsultSubmitModal v-model="consultModal"/>
@@ -49,8 +49,8 @@ const consultModal = ref(false)
 	}
 
 	.promo {
-		background: linear-gradient(to bottom, #7059FF, #7E04A9);
-      //@apply bg-gradient-to-b from-md3-inversePrimary to-md3-tertiaryContainer;
+		//background: linear-gradient(to bottom, #7059FF, #7E04A9);
+      @apply bg-md3-primaryFixed;
 		border-radius: 16px;
 		padding: 20px;
 		color: #fff;

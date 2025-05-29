@@ -157,7 +157,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 			</div>
 
 		</div>
-		<v-btn variant="tonal" @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</v-btn>
+		<v-btn color="tertiaryContainer" @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</v-btn>
 		
 		<div v-if="isFiltering">
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -250,7 +250,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 	&__title {
 		font-size: 18px;
 		font-weight: 600;
-		color: #6a6d81;
+		@apply text-md3-secondaryContainer;
 	}
 	
 	&__select {
@@ -282,7 +282,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 	}
 	@media screen and (max-width: 450px){
 		&__filters {
-			margin-top: 24px;
+			margin-top: 32px;
 		}
 	}
 }

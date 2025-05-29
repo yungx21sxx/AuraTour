@@ -37,7 +37,7 @@ const gotToLK = async () => {
 				<NuxtLink to="/" class="footer__logo" aria-label="Главная страница">
 					<MainLogo variant="light"/>
 				</NuxtLink>
-				<div class="share mt-12 ">
+				<div class="share mt-6">
 					<h3 class="share__title text-white">Подписывайтесь на наши соц. сети!</h3>
 					<div class="share__links">
 						<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://vk.com/aura_tourr" class="share__link">
@@ -53,7 +53,7 @@ const gotToLK = async () => {
 					<v-chip
 						href="https://wa.me/79288514084"
 						external
-						color="orange"
+						color="white"
 						variant="tonal"
 						class="mt-1 mb-4"
 						:prepend-icon="mdiWrenchCogOutline"
@@ -78,21 +78,21 @@ const gotToLK = async () => {
 			</div>
 			<div class="footer__contacts">
 				<NuxtLink class="contact" external to="tel:/+79409976702">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiPhoneOutline"></v-icon>
+					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiPhoneOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Служба поддержки</div>
 						<div class="contact__text">+7 (940) 997-67-02</div>
 					</div>
 				</NuxtLink>
 				<div class="contact">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiMapMarkerOutline"></v-icon>
+					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiMapMarkerOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Адрес</div>
 						<div class="contact__text">г. Гудаута, Очамчирская 90</div>
 					</div>
 				</div>
 				<NuxtLink class="contact" external to="mailto:lana.2015lana@mail.ru">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiEmailOutline"></v-icon>
+					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiEmailOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Почта</div>
 						<div class="contact__text">lana.2015lana@mail.ru</div>
@@ -149,21 +149,21 @@ const gotToLK = async () => {
 			
 			<div class="footer__contacts">
 				<NuxtLink class="contact" to="tel:/+79409976702">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiPhoneOutline"></v-icon>
+					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiPhoneOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Служба поддержки</div>
 						<div class="contact__text">+7 (940) 997-67-02</div>
 					</div>
 				</NuxtLink>
 				<div class="contact">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiMapMarkerOutline"></v-icon>
+					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiMapMarkerOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Адрес</div>
 						<div class="contact__text">г. Гудаута, Очамчирская 90</div>
 					</div>
 				</div>
 				<NuxtLink class="contact" to="mailto:lana.2015lana@mail.ru">
-					<v-icon class="contact__icon" color="#7059FF" :icon="mdiEmailOutline"></v-icon>
+					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiEmailOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Почта</div>
 						<div class="contact__text">lana.2015lana@mail.ru</div>
@@ -251,8 +251,8 @@ const gotToLK = async () => {
 	//Общие стили
 	.footer {
 		color: white;
-		
-		@apply bg-slate-800;
+
+      @apply bg-md3-secondary;
 		
 		padding: 32px 0;
 		margin-top: 48px;

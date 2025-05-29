@@ -116,14 +116,14 @@ const scrollBottom = () => window.scrollBy(0, 140);
          </div>
          <div class="search__chips">
             <div class="search__chips-wrapper">
-               <v-chip aria-label="Выберите dates" :variant="'outlined'" :color="light ? '#fff' : ''" size="large"
+               <v-btn aria-label="Выберите dates" :variant="'outlined'"  size="large"
                        :prepend-icon="mdiCalendarMonthOutline" @click="openSetDateModal" v-if="dates.from && dates.to">
                   {{ beautifyDate(dates.from) }} - {{ beautifyDate(dates.to) }}
-               </v-chip>
-               <v-chip aria-label="Выберите dates" :variant="'outlined'" :color="light ? '#fff' : ''" size="large"
+               </v-btn>
+               <v-btn aria-label="Выберите dates" :variant="'outlined'"  size="large"
                        :prepend-icon="mdiCalendarMonthOutline" @click="openSetDateModal" v-else>
                   Выбрать даты
-               </v-chip>
+               </v-btn>
                <SetGuestSelector variant="chip" v-model:peaple-count="peopleCount" :chip-light="light"/>
                <v-chip aria-label="filters" color="primary" size="large" variant="flat" :prepend-icon="mdiTuneVariant"
                        class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры
@@ -230,7 +230,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
    flex-wrap: wrap;
    gap: 12px;
    margin-top: 24px;
-   margin-bottom: 40px;
+   margin-bottom: 32px;
 }
 
 @media screen and (max-width: 950px) {

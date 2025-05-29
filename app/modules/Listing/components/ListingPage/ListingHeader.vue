@@ -82,7 +82,7 @@
 			<span v-show="!isMobile">Объект №{{headerData.id}}</span>
 		</div>
 		
-		<h1 class="header__title mb-4">
+		<h1 class="header__title mb-4 text-md3-primary">
 			{{headerData.title}}
 		</h1>
 		<v-chip
@@ -167,7 +167,7 @@
 		padding-bottom: 24px !important;
 		&__title {
 			margin-top: 16px;
-			font-size: 20px;
+			font-size: 24px;
 		}
 		
 		&__location {

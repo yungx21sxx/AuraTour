@@ -14,7 +14,7 @@ const landLordModal = useLandLordModal()
 			<p itemprop="description">
 				Мы возьмем на себя полное обслуживание, поиск гостей и гарантируем высокую заполняемость.
 			</p>
-			<v-btn @click="landLordModal = true" itemprop="provider">
+			<v-btn color="white" @click="landLordModal = true" itemprop="provider">
 				Подробнее
 			</v-btn>
 		</div>

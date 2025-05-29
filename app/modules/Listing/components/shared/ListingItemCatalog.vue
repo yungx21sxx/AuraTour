@@ -2,7 +2,16 @@
 import useBooking from "~/modules/Booking/composables/useBooking";
 import {getWordWithProperEnding} from "~/utils/utils";
 import useFavorites from "~/components/pages/Favorites/useFavorites";
-import {mdiHeartOutline, mdiHeart, mdiMapMarker, mdiBed, mdiScoreboard, mdiCalendar, mdiComment} from '@mdi/js'
+import {
+   mdiHeartOutline,
+   mdiHeart,
+   mdiMapMarker,
+   mdiBed,
+   mdiScoreboard,
+   mdiCalendar,
+   mdiComment,
+   mdiArrowRight
+} from '@mdi/js'
 import BedIcon from "~/modules/Listing/icons/BedIcon.vue";
 import FitIcon from "~/modules/Listing/icons/FitIcon.vue";
 import RoomsIcon from "~/modules/Listing/icons/RoomsIcon.vue";
@@ -97,7 +106,7 @@ const seaDistance = computed(() => {
 </script>
 
 <template>
-   <v-card class="w-full rounded-lg overflow-hidden shadow-md" v-bind="$attrs" itemscope border>
+   <v-card color="surface" class="w-full rounded-lg overflow-hidden shadow-md" v-bind="$attrs" itemscope border>
       <v-carousel
           hide-delimiter-background
           hide-delimiters
@@ -169,7 +178,7 @@ const seaDistance = computed(() => {
              target="_blank"
              :rel="!listing.isHotelType ? 'nofollow' : null"
          >
-            <h3 class="text-base font-medium text-gray-900 mb-2" itemprop="name">
+            <h3 class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
                {{ listing.title }}
             </h3>
          </NuxtLink>
@@ -244,7 +253,7 @@ const seaDistance = computed(() => {
          <div class="flex justify-between items-center pb-2 mt-auto">
             <div>
                <div v-if="listing.calculatedPrices">
-                  <div class="text-lg font-semibold text-gray-900">
+                  <div class="text-lg font-semibold text-md3-primary">
             <span itemprop="price">
               {{ listing.isHotelType ? 'от ' : '' }} {{ listing.calculatedPrices.dailyPrice?.toLocaleString('ru-RU') }} ₽
             </span>
@@ -256,25 +265,28 @@ const seaDistance = computed(() => {
                              {{ listing.isHotelType ? 'от ' : '' }} {{
                            listing.calculatedPrices.totalPrice?.toLocaleString('ru-RU')
                         }} ₽
-                        </span>
+                     </span>
 
                   </p>
                </div>
                <div v-else>
-                  <div class="text-lg font-semibold text-gray-900">
+                  <div class="text-lg font-semibold text-md3-primary">
                      от {{ listing.minPrice?.toLocaleString('ru-RU') }} ₽
                   </div>
                   <div class="text-sm text-gray-600">за сутки</div>
                </div>
             </div>
-            <BtnPrimary
+            <v-btn
+
+                color="inversePrimary"
+                :append-icon="mdiArrowRight"
                 :rel="!listing.isHotelType ? 'nofollow' : null"
                 :href="listingLink"
                 target="_blank"
                 class="ml-4"
             >
                Выбрать
-            </BtnPrimary>
+            </v-btn>
          </div>
 
       </div>

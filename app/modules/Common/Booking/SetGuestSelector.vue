@@ -138,17 +138,16 @@ watch(menuIsOpen, (newValue) => {
          <v-icon :icon="mdiAccountOutline"/>
          <span>{{ describedGroup }}</span>
 		</v-card>
-      <v-chip 
+      <v-btn
          v-else-if="variant === 'chip'"
          aria-label="Выберите количесвто гостей" 
-         :variant="'outlined'" 
-         :color="chipLight ? '#fff' : ''"
+         :variant="'outlined'"
          size="large" 
          :prepend-icon="mdiAccountOutline" 
          v-bind="props"
          >
             {{ describedGroup }}
-      </v-chip>
+      </v-btn>
       <v-card v-else color="surfaceVariant" v-bind="props" class="booking-input" :ripple="{ class: 'ripple-color' }">
          <span class="label">Кол-во гостей</span>
          <div class="booking-input-body">
@@ -157,7 +156,7 @@ watch(menuIsOpen, (newValue) => {
          </div>
 	   </v-card>
     </template>
-    <v-card min-width="300">
+    <v-card min-width="300" elevation="2">
       <v-card-item>
         <div class="amount">
           <div class="amount__info">
@@ -168,8 +167,7 @@ watch(menuIsOpen, (newValue) => {
             <v-btn 
               :icon="mdiMinus" 
               density="comfortable" 
-              variant="tonal" 
-              color="#7059FF" 
+              variant="tonal"
               @click="removeAdult()" 
               :disabled="localPeopleCount.adults === 1"
             />
@@ -177,8 +175,7 @@ watch(menuIsOpen, (newValue) => {
             <v-btn 
               :icon="mdiPlus" 
               density="comfortable" 
-              variant="tonal" 
-              color="#7059FF" 
+              variant="tonal"
               @click="addAdult()"
             />
           </div>
@@ -209,8 +206,7 @@ watch(menuIsOpen, (newValue) => {
                 <v-btn 
                   :icon="mdiMinus" 
                   density="comfortable" 
-                  variant="tonal" 
-                  color="#7059FF" 
+                  variant="tonal"
                   size="small"
                   @click="removeChild(index)" 
                 />
@@ -221,8 +217,7 @@ watch(menuIsOpen, (newValue) => {
           <!-- Кнопка добавления ребенка -->
           <v-btn 
             prepend-icon="mdiPlus" 
-            variant="outlined" 
-            color="#7059FF" 
+            variant="outlined"
             class="mt-2 mb-4" 
             block 
             @click="addChild()"
@@ -236,8 +231,7 @@ watch(menuIsOpen, (newValue) => {
           </div>
         </div>
         
-        <v-btn 
-          color="#7059FF" 
+        <v-btn
           width="100%" 
           @click="closeMenu()" 
           :disabled="!isValid"

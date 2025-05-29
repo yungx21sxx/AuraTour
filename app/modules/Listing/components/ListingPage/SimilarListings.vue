@@ -1,48 +1,68 @@
 <script setup lang="tsx">
-	import useListing from "~/modules/Listing/composables/useListing";
-	import type {IListingPreviewResponse} from "~/modules/Listing/types/response.types";
-   import createEmblaCarouselVue from 'embla-carousel-vue'
-   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
-   import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
-   import ListingItemSmall from '~/modules/Listing/components/shared/ListingItemSmall.vue'
-   import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types'
+import useListing from "~/modules/Listing/composables/useListing"
+import type { IListingPreviewResponse } from "~/modules/Listing/types/response.types"
+import createEmblaCarouselVue from 'embla-carousel-vue'
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
+import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
+import ListingItemSmall from '~/modules/Listing/components/shared/ListingItemSmall.vue'
+import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types'
 
-	
-	const {listing, mainListingData} = useListing()
-	const {data, pending} = useLazyAsyncData<{listings: IListingPreviewResponse[], totalCount: number}>('similar-listings', () => $fetch('/api/listings/similar', {
-		method: 'POST',
-		body: {
-			typeId: mainListingData.value.type.id,
-			listingId: mainListingData.value.id
-		}
-	}))
-	
-	async function goToCategory() {
-		await navigateTo({
-			path: '/search',
-			query: {
-				housingTypesId: [listing.value.typeId]
-			}
-		})
-	}
+const { listing, mainListingData } = useListing()
 
-   // ВНИМАНИЕ: вызываем createEmblaCarouselVue СРАЗУ, не в onMounted
-   const [emblaRef, emblaApi] = createEmblaCarouselVue(
-       {
-          align: 'start',
-          containScroll: 'trimSnaps',
-          dragFree: true,
-       },
-       [WheelGesturesPlugin()]
-   )
+const loaded = ref(false)
+const targetRef = ref<HTMLElement | null>(null)
 
-   const scrollPrev = () => emblaApi.value?.scrollPrev()
-   const scrollNext = () => emblaApi.value?.scrollNext()
+onMounted(() => {
+   const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+         loaded.value = true
+         observer.disconnect()
+      }
+   }, { threshold: 0.1 })
+   if (targetRef.value) observer.observe(targetRef.value)
+})
 
+const { data, pending } = useLazyAsyncData<{ listings: IListingPreviewResponse[]; totalCount: number }>(
+    'similar-listings',
+    () =>
+        $fetch('/api/listings/similar', {
+           method: 'POST',
+           body: {
+              typeId: mainListingData.value.type.id,
+              listingId: mainListingData.value.id
+           }
+        }),
+    {
+       // 🔥 Данные не загружаются сразу
+       immediate: false,
+       watch: [loaded]
+    }
+)
+
+async function goToCategory() {
+   await navigateTo({
+      path: '/search',
+      query: {
+         housingTypesId: [mainListingData.value.type.id]
+      }
+   })
+}
+
+const [emblaRef, emblaApi] = createEmblaCarouselVue(
+    {
+       align: 'start',
+       containScroll: 'trimSnaps',
+       dragFree: true
+    },
+    [WheelGesturesPlugin()]
+)
+
+const scrollPrev = () => emblaApi.value?.scrollPrev()
+const scrollNext = () => emblaApi.value?.scrollNext()
 </script>
 
 <template>
-	<div class="similar" v-if="!pending && data">
+	<div class="similar" ref="targetRef">
 		<h2 class="similar__title">Похожие объекты</h2>
       <div class="embla" >
          <div class="embla__viewport" ref="emblaRef" >
@@ -83,7 +103,7 @@
             <v-btn @click="scrollNext" :icon="mdiArrowRight" variant="tonal" aria-label="Вправо" />
          </div>
          <div class="footer__action">
-            <v-btn @click="goToCategory" class="types__btn"  elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
+            <v-btn v-if="!pending" @click="goToCategory" class="types__btn"  elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
          </div>
       </div>
 	</div>
