@@ -13,9 +13,11 @@ export default defineEventHandler(async (event) => {
     });
 
     // 2. Проверка срока действия сессии
+    const FOUR_HOURS = 4 * 60 * 60 * 1000;
+
     let sessionId = lastSession?.sessionId;
-    const needsNewSession = !lastSession ||
-        new Date().getTime() - lastSession.createdAt.getTime() > 12 * 3600 * 1000;
+    const needsNewSession = !lastSession || (Date.now() - lastSession.createdAt.getTime()) > FOUR_HOURS;
+
 
     if (needsNewSession) {
         const aleanService = new AleanService('');

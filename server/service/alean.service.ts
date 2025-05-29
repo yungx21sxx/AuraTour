@@ -142,7 +142,6 @@ export class AleanService {
               </soap:Body>
             </soap:Envelope>
         `;
-
             const responseText = await $fetch(this.apiEndpoint + this.ReservationMethod, {
                 method: 'POST',
                 body: xmlBody,
@@ -151,6 +150,7 @@ export class AleanService {
                     'Content-Type': 'text/xml; charset=utf-8',
                 }
             });
+
             // Парсим XML в объект
             return XmlUtils.parseXmlToObject(responseText)?.ReservationAbodeTable
 

@@ -21,6 +21,7 @@
 	import ListingRules from "~/modules/Listing/components/ListingPage/ListingRules.vue";
 	import ListingReviews from "~/modules/Listing/components/ListingPage/ListingReviews.vue";
    import type {AleanHotelDescription} from "#shared/types/response/alean.response";
+   import SimilarListings from "~/modules/Listing/components/ListingPage/SimilarListings.vue";
 	const {initListingData, aleanListing, mainListingData, updateListingPrices, getAleanAvailability} = useListing();
 	const {galleyThumbsModalIsOpen} = useGallery()
 	const {parseBookingRouteQuery} = useBooking();
@@ -137,7 +138,9 @@
 				</div>
 			</div>
 		</main>
-		
+      <div class="wrapper">
+         <SimilarListings/>
+      </div>
 	</div>
 	<GalleryFullScreenModal/>
 	<GalleryThumbsModal/>

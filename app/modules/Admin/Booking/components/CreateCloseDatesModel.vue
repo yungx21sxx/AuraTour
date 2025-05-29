@@ -7,7 +7,7 @@
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	
 	
-	const {listing} = useListing();
+	const {listing, mainListingData} = useListing();
 	const authUser = useAuthUser()
 	const {isMobile} = useDevice();
 	const chosenRoomId = ref<number | null>(null);

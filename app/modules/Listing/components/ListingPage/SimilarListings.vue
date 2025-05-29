@@ -8,12 +8,12 @@
    import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types'
 
 	
-	const {listing} = useListing()
+	const {listing, mainListingData} = useListing()
 	const {data, pending} = useLazyAsyncData<{listings: IListingPreviewResponse[], totalCount: number}>('similar-listings', () => $fetch('/api/listings/similar', {
 		method: 'POST',
 		body: {
-			typeId: listing.value.typeId,
-			listingId: listing.value.id
+			typeId: mainListingData.value.type.id,
+			listingId: mainListingData.value.id
 		}
 	}))
 	

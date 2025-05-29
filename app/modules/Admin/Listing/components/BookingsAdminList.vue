@@ -178,7 +178,7 @@
 	<CreateCloseDatesModel v-model="bookingCloseDatesModal"/>
 	<div class="mt-8">
 		<div class="md:flex gap-4">
-			<v-btn :prepend-icon="mdiClose" color="tertiary" :block="isMobile" class="mb-4 text-center" @click="bookingCloseDatesModal = true">Закрыть даты</v-btn>
+			<v-btn :prepend-icon="mdiClose" v-if="listingSourceType === 'MANUAL'" color="tertiary" :block="isMobile" class="mb-4 text-center" @click="bookingCloseDatesModal = true">Закрыть даты</v-btn>
 			<v-btn :prepend-icon="mdiPlus" v-if="listingSourceType === 'MANUAL'" :block="isMobile" class="mb-4 text-center" @click="createBooking">Создать бронирование</v-btn>
 			<BtnSecondary :block="isMobile" class="mb-4 text-center" :prepend-icon="mdiCalendarMonthOutline" @click="bookingCalendar = true">Открыть календарь</BtnSecondary>
 		</div>

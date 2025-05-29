@@ -185,110 +185,114 @@ async function loadAllInfrastructure() {
 
 
 // Функция для поиска дубликатов объектов по названию с помощью Fuse.js
-// async function findDuplicateListings() {
-//   // Получаем все объекты из базы данных с необходимыми полями
-//   const listings = await prisma.listing.findMany({
-//     select: {
-//       id: true,
-//       title: true,
-//       sourceType: true,
-//       aleanListingData: {
-//         select: {
-//           CID: true
-//         }
-//       }
-//     }
-//   });
-//
-//   // Разделяем объекты на Alean и Manual
-//   const aleanListings = listings.filter(listing => listing.sourceType === 'ALEAN');
-//   const manualListings = listings.filter(listing => listing.sourceType === 'MANUAL');
-//
-//   // Настраиваем параметры для нечеткого поиска
-//   const options = {
-//     keys: ['title'],
-//     threshold: 0.3,
-//     includeScore: true,
-//     isCaseSensitive: false,
-//     ignoreLocation: true,
-//     minMatchCharLength: 2
-//   };
-//
-//   // Создаем экземпляр Fuse для поиска по Manual объектам
-//   const fuse = new Fuse(manualListings, options);
-//
-//   // Массив для хранения найденных дубликатов
-//   const duplicates = [];
-//
-//   // Для каждого Alean объекта ищем похожие Manual объекты
-//   for (const aleanListing of aleanListings) {
-//     // Ищем похожие названия среди Manual объектов
-//     const results = fuse.search(aleanListing.title);
-//
-//     // Берем только до трех наиболее похожих объектов
-//     const similarManualListings = results
-//       .filter(result => result.score < 0.4) // Фильтрация по score
-//       .slice(0, 3) // Берем только первые 3 результата
-//       .map(result => ({
-//         id: result.item.id,
-//         title: result.item.title,
-//         score: result.score,
-//         url: `https://aura-tour-abkhazia.ru/listing/${result.item.id}`
-//       }));
-//
-//     // Если найдены похожие объекты, добавляем их в список дубликатов
-//     if (similarManualListings.length > 0) {
-//       duplicates.push({
-//         alean: {
-//           id: aleanListing.id,
-//           title: aleanListing.title,
-//           CID: aleanListing.aleanListingData?.CID,
-//           url: `https://aura-tour-abkhazia.ru/hotel/${aleanListing.aleanListingData?.CID}`
-//         },
-//         manualDuplicates: similarManualListings
-//       });
-//     }
-//   }
-//
-//   // Выводим результаты
-//   console.log('Найдено возможных дубликатов:', duplicates.length);
-//
-//   // Записываем результаты в JSON файл
-//   await writeFile('duplicate_listings.json', JSON.stringify(duplicates, null, 2), 'utf-8');
-//   console.log('Результаты сохранены в файл duplicate_listings.json');
-//
-//   // Выводим информацию в консоль для наглядности
-//   duplicates.forEach(dup => {
-//     console.log('Alean объект:', dup.alean.title);
-//     console.log(`URL: ${dup.alean.url}`);
-//     console.log('Похожие Manual объекты:');
-//     dup.manualDuplicates.forEach(d => {
-//       console.log(`- ${d.title} (score: ${d.score.toFixed(3)})`);
-//       console.log(`  URL: ${d.url}`);
-//     });
-//   });
-//
-//   return duplicates;
-// }
+async function findDuplicateListings() {
+  // Получаем все объекты из базы данных с необходимыми полями
+  const listings = await prisma.listing.findMany({
+    select: {
+      id: true,
+      title: true,
+      sourceType: true,
+      aleanListingData: {
+        select: {
+          CID: true
+        }
+      }
+    }
+  });
+
+  // Разделяем объекты на Alean и Manual
+  const aleanListings = listings.filter(listing => listing.sourceType === 'ALEAN');
+  const manualListings = listings.filter(listing => listing.sourceType === 'MANUAL');
+
+  // Настраиваем параметры для нечеткого поиска
+  const options = {
+    keys: ['title'],
+    threshold: 0.5,
+    includeScore: true,
+    isCaseSensitive: false,
+    ignoreLocation: true,
+    minMatchCharLength: 5
+  };
+
+  // Создаем экземпляр Fuse для поиска по Manual объектам
+  const fuse = new Fuse(manualListings, options);
+
+  // Массив для хранения найденных дубликатов
+  const duplicates = [];
+
+  // Для каждого Alean объекта ищем похожие Manual объекты
+  for (const aleanListing of aleanListings) {
+    // Ищем похожие названия среди Manual объектов
+    const results = fuse.search(aleanListing.title);
+
+    // Берем только до трех наиболее похожих объектов
+    const similarManualListings = results
+      .filter(result => result.score < 0.4) // Фильтрация по score
+      .slice(0, 3) // Берем только первые 3 результата
+      .map(result => ({
+        id: result.item.id,
+        title: result.item.title,
+        score: result.score,
+        url: `https://aura-tour-abkhazia.ru/listing/${result.item.id}`
+      }));
+
+    // Если найдены похожие объекты, добавляем их в список дубликатов
+    if (similarManualListings.length > 0) {
+      duplicates.push({
+        alean: {
+          id: aleanListing.id,
+          title: aleanListing.title,
+          CID: aleanListing.aleanListingData?.CID,
+          url: `https://aura-tour-abkhazia.ru/hotel/${aleanListing.aleanListingData?.CID}`
+        },
+        manualDuplicates: similarManualListings
+      });
+    }
+  }
+
+  // Выводим результаты
+  console.log('Найдено возможных дубликатов:', duplicates.length);
+
+  // Записываем результаты в JSON файл
+  await writeFile('duplicate_listings.json', JSON.stringify(duplicates, null, 2), 'utf-8');
+  console.log('Результаты сохранены в файл duplicate_listings.json');
+
+  // Выводим информацию в консоль для наглядности
+  duplicates.forEach(dup => {
+    console.log('Alean объект:', dup.alean.title);
+    console.log(`URL: ${dup.alean.url}`);
+    console.log('Похожие Manual объекты:');
+    dup.manualDuplicates.forEach(d => {
+      console.log(`- ${d.title} (score: ${d.score.toFixed(3)})`);
+      console.log(`  URL: ${d.url}`);
+    });
+  });
+
+  return duplicates;
+}
+
+
+
+await findDuplicateListings();
 
 // Запуск функции поиска дубликатов
 // loadAllInfrastructure().catch(console.error);
 
-const listingWithPool = await prisma.listing.findMany({
-    where: {
-       infrastructure: {
-            some: {
-                infrastructure: {
-                    id: 7
-                }
-            }
-       }
-    }
-})
-
-await writeFile('listing_with_beach.json', JSON.stringify(
-    listingWithPool.map(l => l.id), 
-    null, 2), 'utf-8');
-
+// const listingWithPool = await prisma.listing.findMany({
+//     where: {
+//        infrastructure: {
+//             some: {
+//                 infrastructure: {
+//                     id: 7
+//                 }
+//             }
+//        }
+//     }
+// })
+//
+// await writeFile('listing_with_beach.json', JSON.stringify(
+//     listingWithPool.map(l => l.id),
+//     null, 2), 'utf-8');
+//
 
 
