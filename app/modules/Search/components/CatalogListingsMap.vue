@@ -143,7 +143,7 @@
 			}]"
 		>
 			<div class="header">
-				<h3 id="listings" class="font-bold text-md3-secondary">Найдено {{ mapListingsList.count }} вариантов жилья</h3>
+				<h3 id="listings" class="font-bold text-md3-secondaryContainer mb-4 text-[18px]" v-if="target === 'catalog'">Всего {{ mapListingsList.count }} вариантов жилья</h3>
 				<BtnSecondary class="btn" :prepend-icon="mdiChevronLeft" @click="mapCatalogIsOpen = false">Назад к каталогу</BtnSecondary>
 			</div>
 			<div

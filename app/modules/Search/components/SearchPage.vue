@@ -20,6 +20,7 @@ import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 import CatalogListingsMap from "~/modules/Search/components/CatalogListingsMap.vue";
 
 import CatalogListingsMapModal from "~/modules/Search/components/CatalogListingsMapModal.vue";
+import {mdiMapOutline} from "@mdi/js";
 
 
 
@@ -135,7 +136,13 @@ if (!seoPage.value) {
 	<HeaderSEO v-if="seoPage"/>
 	<HeaderDesktop v-else />
 	<main class="catalog wrapper">
-		<aside class="catalog__sidebar shadow-sm">
+		<aside class="catalog__sidebar">
+         <div
+            style="background-size: cover; background: url('/map.png') center no-repeat; border-radius: 16px; padding: 32px; margin-bottom: 24px"
+         >
+            <v-btn :prepend-icon="mdiMapOutline" color="tertiaryContainer"  block  @click="mapCatalogIsOpen = true">Показать на карте</v-btn>
+         </div>
+
 			<!-- Сайдбар с фильтрами -->
 			<FilterForm />
 		</aside>
@@ -155,17 +162,10 @@ if (!seoPage.value) {
 .catalog {
 	display: grid;
 	grid-template-columns: 1fr 3fr;
-	gap: 24px;
+	gap: 42px;
 	margin-top: 32px;
 
-	
-	&__sidebar {
-		padding: 20px;
-		border-radius: 16px;
-		height: fit-content;
-		@apply bg-md3-surfaceContainerLow bg-opacity-80 shadow-sm;
-		//@apply border-md3-outlineVariant border;
-	}
+
 	
 	@media screen and (max-width: 950px) {
 		margin-top: 24px !important;

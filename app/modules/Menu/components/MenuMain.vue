@@ -16,15 +16,6 @@
                         >
                             Направления
                         </v-btn>
-<!--                       <v-btn-->
-<!--                           class="nav__search search search__mobile"-->
-<!--                           variant="tonal"-->
-<!--                           :color="variant !== 'light' ? 'primary' : 'white'"-->
-<!--                           :append-icon="mdiChevronDown"-->
-<!--                           v-bind="props"-->
-<!--                           :icon="mdiMagnify"-->
-<!--                       >-->
-<!--                       </v-btn>-->
                     </template>
                     <v-card max-width="350" elevation="1">
                         <v-card-item>
@@ -220,7 +211,7 @@ h4 {
         margin-left: 10px;
     }
 
-    @media screen and (max-width: 900px) {
+    @media screen and (max-width: 1060px) {
         &__link {
             display: none;
         }
@@ -230,7 +221,6 @@ h4 {
 	    &__burger {
 		    display: block;
 		    margin-left: auto;
-		    margin-right: -8px;
 		    
 		    svg {
 			    height: 30px;

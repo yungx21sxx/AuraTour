@@ -145,19 +145,13 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 			item-value="id"
 			label="Администратор"
 		/>
-		
-		<div class="map p-4 bg-md3-tertiaryContainer">
-			<img src="/map.png" alt="map">
-			<div class="map__info">
-				<h3 class="mb-4 text-xl text-md3-onTertiaryContainer">
-					Найди лучшее жилье на карте!
-				</h3>
-				<p class="mb-4 text-md3-inverseOnSurface">Смотрите на карте цены на соседние объекты, близость к пляжам и выбирайте лучшее предложение</p>
-				<v-btn :prepend-icon="mdiMapOutline" variant="outlined" color="white" class="btn-desktop" @click="mapCatalogIsOpen = true">Показать на карте</v-btn>
-			</div>
 
-		</div>
-		<v-btn color="tertiaryContainer" @click="mapModalIsOpen = true" block :prepend-icon="mdiMapOutline" class="map__btn-mobile mb-8">Показать на карте</v-btn>
+      <div
+          class="map__btn-mobile"
+          style="background-size: cover; background: url('/map.png') center no-repeat; border-radius: 16px; padding: 45px 32px; margin-bottom: 24px"
+      >
+         <v-btn :prepend-icon="mdiMapOutline" color="tertiaryContainer"  block  @click="mapCatalogIsOpen = true">Показать на карте</v-btn>
+      </div>
 		
 		<div v-if="isFiltering">
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">

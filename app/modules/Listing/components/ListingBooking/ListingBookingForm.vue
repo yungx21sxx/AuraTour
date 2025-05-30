@@ -31,16 +31,27 @@ const {target} = defineProps<{
 
 
 const {calculateDaysBetweenDates} = useBooking()
-const {mainListingData} = useListing()
+const {mainListingData, listingSourceType} = useListing()
 const {
 	beautifyDate,
 } = useBooking();
 
 
 const {peopleCount, openSetDateModal, dateModal, listingBookingConfirmModal, describeGroup} = useListingBooking();
+
 const whatsLink = computed(() => {
-	if (!mainListingData.value.manager) return  ''
-   return `whatsapp://send?phone=${mainListingData.value.manager.phone}&text=Здравствуйте! Расскажите подробнее про: ${mainListingData.value.title}. https://aura-tour-abkhazia.ru/listing/${route.params.id}`
+   if (!mainListingData.value.manager) return ''
+
+   const phone = mainListingData.value.manager.phone?.replace('+', '')
+   const title = mainListingData.value.title
+   const url =
+       listingSourceType.value === 'MANUAL'
+           ? `https://aura-tour-abkhazia.ru/listing/${route.params.id}`
+           : `https://aura-tour-abkhazia.ru/hotel/${route.params.CID}`
+
+   const message = `Здравствуйте! Расскажите подробнее про: ${title}. ${url}`
+
+   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
 })
 
 const route = useRoute();
@@ -70,7 +81,7 @@ const managerPhone = await parsePhone(mainListingData.value?.manager?.phone)
 			<div class="name">{{mainListingData.owner.name}}</div>
 			<div class="phone">{{ownerPhone}}</div>
 			<div class="contacts__messengers">
-				<v-btn class="contacts__btn" color="onTertiary" block variant="outlined"  :href="`whatsapp://send?phone=${mainListingData.owner.phone}`" :prepend-icon="mdiWhatsapp">
+				<v-btn class="contacts__btn" color="onTertiary" block variant="outlined"  :href="`https://wa.me/${mainListingData.owner.phone?.replace('+', '')}`" :prepend-icon="mdiWhatsapp">
 					WhatsApp
 				</v-btn>
 				<v-btn color="onTertiary" :to="`/admin/user/${mainListingData.owner.id}`" block class="contacts__btn">Профиль</v-btn>

@@ -278,8 +278,6 @@ const seaDistance = computed(() => {
                </div>
             </div>
             <v-btn
-
-                color="inversePrimary"
                 :append-icon="mdiArrowRight"
                 :rel="!listing.isHotelType ? 'nofollow' : null"
                 :href="listingLink"

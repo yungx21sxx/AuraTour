@@ -135,13 +135,14 @@
 			<h3 class="mb-4">Назначить менеджера</h3>
 			<v-select
 				:items="managers"
-				v-model="mainListingData.manager.id"
+				v-model="selectedManagerId"
 				max-width="400px"
 				item-value="id"
 				item-title="fullName"
+            
 				label="Выберите менеджера"
 			/>
-			<BtnPrimary @click="validateListing">Назначить</BtnPrimary>
+			<BtnPrimary @click="setManager">Назначить</BtnPrimary>
 		</div>
 		<div class="mb-6" v-if="authUser?.role === 'ADMIN' && !mainListingData.validated  && listingSourceType === 'MANUAL'">
 			<h3 class="mb-4">Модерация объекта</h3>

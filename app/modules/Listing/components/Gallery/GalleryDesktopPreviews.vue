@@ -116,7 +116,7 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 
 <style lang="scss">
 .swiper-scrollbar-drag {
-	@apply bg-md3-inversePrimary;
+   background: #aac7ff !important;
 }
 .action {
 	margin-left: auto;

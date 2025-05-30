@@ -125,9 +125,9 @@ const scrollBottom = () => window.scrollBy(0, 140);
                   Выбрать даты
                </v-btn>
                <SetGuestSelector variant="chip" v-model:peaple-count="peopleCount" :chip-light="light"/>
-               <v-chip aria-label="filters" color="primary" size="large" variant="flat" :prepend-icon="mdiTuneVariant"
+               <v-btn aria-label="filters" color="primary" size="large" variant="flat" :prepend-icon="mdiTuneVariant"
                        class="search__filter-chip" @click="filtersModalIsOpen = true">Фильтры
-               </v-chip>
+               </v-btn>
             </div>
             <BtnPrimary :prepend-icon="mdiTuneVariant" class="search__filter-btn" @click="filtersModalIsOpen = true">
                Фильтры
