@@ -25,6 +25,7 @@
 	import useStatistics from "~/modules/Common/useStatistics";
 	import {generateSeoDescription} from "~/modules/Listing/utils/description";
 	import TestBookingCalendar from "~/modules/Admin/Listing/components/TestBookingCalendar.vue";
+   import {format} from "date-fns";
 
 
 	const VideoUploader = defineAsyncComponent(() => import('~/modules/Admin/Listing/components/VideoUploader.vue'));
@@ -68,8 +69,8 @@
 		await navigateTo({
 			path: `/listing/${listing.value.id}`,
 			query: {
-				checkIn: checkIn?.toISOString(),
-				checkOut: checkOut?.toISOString(),
+            checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
+            checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
 				adults: peapleCount.adults,
 				children: peapleCount.children,
 				childrenAges: peapleCount.childrenAges,

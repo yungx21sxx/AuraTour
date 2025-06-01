@@ -154,10 +154,10 @@ model Listing {
 
 // Детализация для ручного ввода данных
 model ManualListingData {
-  id        Int     @id @default(autoincrement())
-  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  listingId Int     @unique // 1:1 связь с Listing
-  extraPlacesCount Int?
+  id                Int     @id @default(autoincrement())
+  listing           Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId         Int     @unique // 1:1 связь с Listing
+  extraPlacesCount  Int?
   extraPlaceFreeAge Int?
   extraPlacePrice   Int?
   // === Основная информация ===
@@ -398,6 +398,20 @@ model AleanBookingPacket {
   booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
+model AleanPaymentTicket {
+  id        Int     @id @default(autoincrement())
+  bookingId Int
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  prepayDate   DateTime
+  prepayAmount Int
+
+  mainPaymentDate   DateTime?
+  mainPaymentAmount Int?
+
+  createdAt DateTime @default(now())
+}
+
 model Booking {
   id     Int    @id @default(autoincrement())
   status String
@@ -406,6 +420,8 @@ model Booking {
   userSurname String
   userPhone   String
   userEmail   String?
+
+  aleanPaymentTickets AleanPaymentTicket[]
 
   guests             Guest[]
   aleanBookingPacket AleanBookingPacket?

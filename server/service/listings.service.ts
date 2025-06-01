@@ -74,7 +74,7 @@ class ListingsService {
 			: 0;
 
 		return {
-			CID: listing.aleanListingData?.CID ?? null,
+			CID: listing.CID ?? null,
 			id: listing.id,
 			address: listing.address,
 			city: listing.city.name, // Предполагаем, что city имеет поле name

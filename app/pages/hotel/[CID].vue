@@ -1,5 +1,5 @@
 <script setup lang="ts">
-
+   import { format } from 'date-fns'
 	import MenuMain from "~/modules/Menu/components/MenuMain.vue";
 	import AncorsMenuFixed from "~/modules/Listing/components/ListingPage/Menu/AncorsMenuFixed.vue";
 	import ListingHeader from "~/modules/Listing/components/ListingPage/ListingHeader.vue";
@@ -81,16 +81,16 @@
 	watch(listingBookingInfo, async ({checkIn, checkOut, adults, childrenAges}) => {
 		await getAleanAvailability({
 			hotelCIDs: [aleanListing.value.CID],
-			checkInDate: new Date(checkIn),
-			checkOutDate: new Date(checkOut),
+			checkInDate: format(new Date(checkIn), 'yyyy-MM-dd'),
+			checkOutDate: format(new Date(checkOut), 'yyyy-MM-dd'),
 			adults,
          childrenAges
 		})
 		await navigateTo({
 			path: `/hotel/${aleanListing.value.CID}`,
 			query: {
-				checkIn: checkIn?.toISOString(),
-				checkOut: checkOut?.toISOString(),
+				checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
+				checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
 				adults: adults,
             childrenAges
 			}

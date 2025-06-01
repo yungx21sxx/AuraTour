@@ -18,6 +18,7 @@ import RoomsIcon from "~/modules/Listing/icons/RoomsIcon.vue";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import type {IListingItemResponse} from "#shared/types/response/listing.response";
+import {format} from "date-fns";
 
 const {listing, target = 'catalog'} = defineProps<{
    listing: IListingItemResponse,
@@ -77,8 +78,8 @@ function createQueryParams(params: QueryParams): string {
 const listingLink = computed(() => {
    const {from: checkIn, to: checkOut} = bookingModals.value.date;
    const queryString = createQueryParams({
-      checkIn: checkIn ? checkIn.toISOString() : null,
-      checkOut: checkOut ? checkOut.toISOString() : null,
+      checkIn: checkIn ? format(new Date(checkIn), 'yyyy-MM-dd') : null,
+      checkOut: checkOut ? format(new Date(checkOut), 'yyyy-MM-dd') : null,
       adults: peopleCount.value.adults,
       children: peopleCount.value.children,
       childrenAges: peopleCount.value.childrenAges,

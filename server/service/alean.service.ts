@@ -107,7 +107,7 @@ export class AleanService {
     }
     async getAvailability(params: ReservationParams, sessionId: string): Promise<ReservationAbodeTable> {
         const duration = Math.ceil(
-            (params.checkOutDate.getTime() - params.checkInDate.getTime()) / (1000 * 3600 * 24)
+            (new Date(params.checkOutDate).getTime() - new Date(params.checkInDate).getTime()) / (1000 * 3600 * 24)
         );
         const xmlBody = `
             <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
@@ -133,8 +133,8 @@ export class AleanService {
                   </TouristAgeArray>
                   <MinPrice>-1</MinPrice>
                   <MaxPrice>-1</MaxPrice>
-                  <BeginDateFrom>${params.checkInDate.toISOString().split('T')[0]}</BeginDateFrom>
-                  <BeginDateTill>${params.checkOutDate.toISOString().split('T')[0]}</BeginDateTill>
+                  <BeginDateFrom>${params.checkInDate}</BeginDateFrom>
+                  <BeginDateTill>${params.checkOutDate}</BeginDateTill>
                   <DurationFrom>${duration}</DurationFrom>
                   <DurationTill>${duration}</DurationTill>
                   <MaxVisitCount>0</MaxVisitCount>

@@ -57,6 +57,7 @@
     "@nuxtjs/seo": "^3.0.3",
     "@nuxtjs/tailwindcss": "npm:@nuxtjs/tailwindcss@nightly",
     "@types/fluent-ffmpeg": "^2.1.27",
+    "@types/nodemailer": "^6.4.17",
     "@types/otp-generator": "^4.0.2",
     "@types/uuid": "^10.0.0",
     "jsonic": "^2.16.0",

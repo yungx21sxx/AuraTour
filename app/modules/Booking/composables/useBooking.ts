@@ -1,5 +1,6 @@
 import type {LocationQuery} from "vue-router";
 import type {IQueryBooking} from "~/modules/Booking/types/query.types";
+import {format} from "date-fns";
 
 interface IBookingModals {
 	location: {
@@ -75,8 +76,8 @@ export default () => {
 	const getBookingQueryLinkParameters = computed(() => {
 		const { from: checkIn, to: checkOut } = bookingModals.value.date
 		return {
-			checkIn: checkIn?.toISOString(),
-			checkOut: checkOut?.toISOString(),
+			checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
+			checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
 			adults: peopleCount.value.adults,
 			children: peopleCount.value.children,
 			childrenAges: peopleCount.value.childrenAges,
@@ -91,8 +92,8 @@ export default () => {
 		await navigateTo({
 			path: getPath({firstLoad: true}),
 			query: {
-				checkIn: checkIn?.toDateString(),
-				checkOut: checkOut?.toDateString(),
+				checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
+				checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
 				adults: peopleCount.value.adults,
 				children: peopleCount.value.children,
 				childrenAges: peopleCount.value.childrenAges,

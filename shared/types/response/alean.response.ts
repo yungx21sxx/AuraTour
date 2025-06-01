@@ -241,3 +241,111 @@ interface Meal {
     /** Описание */
     Description?: string;
 }
+
+/**
+ * Данные для создания квитанции платежа Alean
+ */
+export interface AleanPaymentTicketRequest {
+    /** ID бронирования */
+    bookingId: number;
+    /** Дата предоплаты */
+    prepayDate: string;
+    /** Сумма предоплаты */
+    prepayAmount: number;
+    /** Дата основного платежа (опционально) */
+    mainPaymentDate?: string;
+    /** Сумма основного платежа (опционально) */
+    mainPaymentAmount?: number;
+}
+
+/**
+ * Ответ API при создании квитанции платежа
+ */
+export interface AleanPaymentTicketResponse {
+    /** Статус успешности операции */
+    success: boolean;
+    /** Созданная квитанция платежа */
+    paymentTicket: AleanPaymentTicketWithBooking;
+    /** Сообщение об результате операции */
+    message: string;
+}
+
+/**
+ * Квитанция платежа с данными бронирования
+ */
+export interface AleanPaymentTicketWithBooking {
+    /** ID квитанции */
+    id: number;
+    /** ID бронирования */
+    bookingId: number;
+    /** Дата предоплаты */
+    prepayDate: string;
+    /** Сумма предоплаты */
+    prepayAmount: number;
+    /** Дата основного платежа */
+    mainPaymentDate?: string;
+    /** Сумма основного платежа */
+    mainPaymentAmount?: number;
+    /** Дата создания квитанции */
+    createdAt: string;
+    /** Данные бронирования */
+    booking: AleanBookingData;
+}
+
+/**
+ * Данные бронирования для квитанции
+ */
+export interface AleanBookingData {
+    /** ID бронирования */
+    id: number;
+    /** Статус бронирования */
+    status: string;
+    /** Имя пользователя */
+    userName: string;
+    /** Фамилия пользователя */
+    userSurname: string;
+    /** Телефон пользователя */
+    userPhone: string;
+    /** Email пользователя */
+    userEmail?: string;
+    /** Дата заезда */
+    checkIn: string;
+    /** Дата выезда */
+    checkOut: string;
+    /** Количество взрослых */
+    adults: number;
+    /** Количество детей */
+    childrens: number;
+    /** Количество ночей */
+    nightsCount: number;
+    /** Общая стоимость */
+    totalPrice: number;
+    /** Сумма предоплаты */
+    prepay: number;
+    /** Комментарий */
+    comment?: string;
+    /** Трансфер */
+    transfer: boolean;
+    /** Комментарий к трансферу */
+    transferComment?: string;
+    /** Данные объекта размещения */
+    listing?: {
+        id: number;
+        name: string;
+        address?: string;
+    };
+    /** Гости */
+    guests?: Array<{
+        id: number;
+        name: string;
+        surname: string;
+        age?: number;
+    }>;
+    /** Пакет бронирования Alean */
+    aleanBookingPacket?: {
+        id: number;
+        roomCategoryCID: string;
+        placingCID: string;
+        packetCID: string;
+    };
+}

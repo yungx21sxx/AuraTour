@@ -8,8 +8,8 @@ export type LoginParams = {
   // Параметры для запроса доступности и цен
   export type ReservationParams = {
     hotelCIDs: string[]
-    checkInDate: Date
-    checkOutDate: Date
+    checkInDate: string
+    checkOutDate: string
     adults: number
     childrenAges?: number[]
   }
