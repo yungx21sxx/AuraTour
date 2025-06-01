@@ -71,14 +71,15 @@
 		if (checkIn && checkOut) {
 			await getAleanAvailability({
 				hotelCIDs: [aleanListing.value.CID],
-				checkInDate: new Date(checkIn),
-				checkOutDate: new Date(checkOut),
+				checkInDate: format(new Date(checkIn), 'yyyy-MM-dd'),
+				checkOutDate: format(new Date(checkOut), 'yyyy-MM-dd'),
 				adults,
             childrenAges
 			})
 		}
 	})
 	watch(listingBookingInfo, async ({checkIn, checkOut, adults, childrenAges}) => {
+      if (!checkIn || !checkOut) return;
 		await getAleanAvailability({
 			hotelCIDs: [aleanListing.value.CID],
 			checkInDate: format(new Date(checkIn), 'yyyy-MM-dd'),

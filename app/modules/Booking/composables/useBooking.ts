@@ -76,8 +76,8 @@ export default () => {
 	const getBookingQueryLinkParameters = computed(() => {
 		const { from: checkIn, to: checkOut } = bookingModals.value.date
 		return {
-			checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
-			checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
+			checkIn: checkIn ? format(new Date(checkIn), 'yyyy-MM-dd') : null,
+			checkOut: checkOut ? format(new Date(checkOut), 'yyyy-MM-dd') : null,
 			adults: peopleCount.value.adults,
 			children: peopleCount.value.children,
 			childrenAges: peopleCount.value.childrenAges,
@@ -92,8 +92,8 @@ export default () => {
 		await navigateTo({
 			path: getPath({firstLoad: true}),
 			query: {
-				checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
-				checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
+				checkIn: checkIn ? format(new Date(checkIn), 'yyyy-MM-dd') : null,
+				checkOut: checkOut ? format(new Date(checkOut), 'yyyy-MM-dd') : null,
 				adults: peopleCount.value.adults,
 				children: peopleCount.value.children,
 				childrenAges: peopleCount.value.childrenAges,

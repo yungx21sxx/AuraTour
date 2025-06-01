@@ -36,8 +36,8 @@ export default defineEventHandler(async (event) => {
     const aleanService = new AleanService(sessionId);
     const availableRooms = await aleanService.getAvailability({
         hotelCIDs: dto.hotelCIDs,
-        checkInDate: dto.checkInDate,
-        checkOutDate: dto.checkOutDate,
+        checkInDate: dto.checkInDate.split('T')[0],
+        checkOutDate: dto.checkOutDate.split('T')[0],
         adults: dto.adults,
         childrenAges: dto.childrenAges ?? []
     }, sessionId);
