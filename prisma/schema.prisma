@@ -99,14 +99,19 @@ model ListingInfrastructure {
   @@id([listingId, infrastructureId])
 }
 
+enum ListingSourceType {
+  MANUAL
+  ALEAN
+}
+
 model Listing {
   // === Базовые идентификаторы ===
-  id         Int      @id @default(autoincrement())
-  createdAt  DateTime @default(now()) // Дата создания записи
-  CID        String?  @unique
+  id         Int               @id @default(autoincrement())
+  createdAt  DateTime          @default(now()) // Дата создания записи
+  CID        String?           @unique
   // === Статусы и источники ===
-  validated  Boolean  @default(true) // Прошел ли модерацию
-  sourceType String   @default("MANUAL") // Источник данных: MANUAL/ALEAN
+  validated  Boolean           @default(true) // Прошел ли модерацию
+  sourceType ListingSourceType @default(MANUAL) // Источник данных: MANUAL/ALEAN
 
   // === География ===
   city        City        @relation(fields: [cityId], references: [id]) // Город размещения
@@ -242,10 +247,17 @@ model AleanListingData {
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
+enum UserRole {
+  ADMIN
+  MANAGER
+  TOURIST
+  LANDLORD
+}
+
 model User {
   id                Int                @id @default(autoincrement())
   // Все роли: 'ADMIN', 'MANAGER', 'TOURIST', 'LANDLORD'
-  role              String             @default("TOURIST")
+  role              UserRole           @default(TOURIST)
   isTemporary       Boolean            @default(true)
   name              String
   surname           String?
@@ -398,30 +410,46 @@ model AleanBookingPacket {
   booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
-model AleanPaymentTicket {
-  id        Int     @id @default(autoincrement())
-  bookingId Int
-  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+model AleanPaymentInfo {
+  id                Int                @id @default(autoincrement())
+  bookingId         Int                @unique
+  booking           Booking            @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  prepayDate        DateTime
+  mainPaymentDate   DateTime
+  mainPaymentAmount Int
+  createdAt         DateTime           @default(now())
+  paymentStatus     AleanPaymentStatus
+}
 
-  prepayDate   DateTime
-  prepayAmount Int
+enum AleanPaymentStatus {
+  WAITING_PREPAYMENT
+  PREPAID_OR_WAITING_MAIN
+  PAID_FULL
+  CANCELLED
+}
 
-  mainPaymentDate   DateTime?
-  mainPaymentAmount Int?
+enum BookingSourceType {
+  MANUAL
+  ALEAN
+}
 
-  createdAt DateTime @default(now())
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
 }
 
 model Booking {
-  id     Int    @id @default(autoincrement())
-  status String
+  id     Int           @id @default(autoincrement())
+  status BookingStatus @default(PENDING)
 
   userName    String
   userSurname String
   userPhone   String
   userEmail   String?
 
-  aleanPaymentTickets AleanPaymentTicket[]
+  aleanPaymentInfo AleanPaymentInfo?
 
   guests             Guest[]
   aleanBookingPacket AleanBookingPacket?
@@ -435,7 +463,7 @@ model Booking {
 
   isLandlordCreated Boolean @default(false)
 
-  sourceType String @default("MANUAL")
+  sourceType BookingSourceType @default(MANUAL)
 
   totalPriceWithBonus Int?
   prepayWithBonus     Int?

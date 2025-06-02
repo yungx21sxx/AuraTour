@@ -29,7 +29,7 @@ export interface ListingBookingItemAdminResponse {
         name: string,
         id: number
     } | null,
-
+    aleanPaymentInfo: AleanPaymentInfo | null
 }
 
 export interface ListingBookingUserResponse {
@@ -39,4 +39,18 @@ export interface ListingBookingUserResponse {
     email: string,
     phone: string,
     bonusPoints: true
+}
+
+
+type AleanPaymentStatus =
+    | 'WAITING_PREPAYMENT'
+    | 'PREPAID_OR_WAITING_MAIN'
+    | 'PAID_FULL'
+    | 'CANCELLED';
+
+interface AleanPaymentInfo {
+    prepayDate: Date | null;
+    mainPaymentDate: Date | null;
+    paymentStatus: AleanPaymentStatus;
+    mainPaymentAmount: number;
 }

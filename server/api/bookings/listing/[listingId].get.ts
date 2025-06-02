@@ -16,6 +16,8 @@ export default defineEventHandler(async (event: H3Event) => {
             createdAt: 'desc'
         },
         include: {
+            aleanPaymentInfo: true,
+            aleanRoom: true,
             user: {
                 select: {
                     id: true,

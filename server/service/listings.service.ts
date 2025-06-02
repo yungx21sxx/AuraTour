@@ -72,7 +72,6 @@ class ListingsService {
 		const averageRating = listing.reviews?.length
 			? listing.reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / listing.reviews.length
 			: 0;
-
 		return {
 			CID: listing.CID ?? null,
 			id: listing.id,

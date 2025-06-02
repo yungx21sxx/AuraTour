@@ -7,6 +7,7 @@ const bookingsWithIncludes = Prisma.validator<Prisma.BookingDefaultArgs>()({
         user: true,
         room: true,
         aleanRoom: true,
+        aleanPaymentInfo: true,
         listing: {
             include: {
                 manualListingData: true

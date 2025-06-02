@@ -151,7 +151,7 @@ export class AleanService {
                     'Content-Type': 'text/xml; charset=utf-8',
                 }
             });
-        console.log(responseText)
+
             // Парсим XML в объект
             return XmlUtils.parseXmlToObject(responseText)?.ReservationAbodeTable
 

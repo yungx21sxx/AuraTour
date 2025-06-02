@@ -54,6 +54,7 @@ export default defineEventHandler(async (event) => {
             },
 
             include: {
+                aleanPaymentInfo: true,
                 listing: {
                     include: {
                         city: true,

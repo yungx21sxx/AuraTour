@@ -15,6 +15,21 @@ const {booking} = defineProps<{
 	booking: BookingItemWithListingAdminResponse
 }>();
 
+function getAleanPaymentStatusText(status: string) {
+   switch (status) {
+      case "WAITING_PREPAYMENT":
+         return "Ожидает предоплату";
+      case "PREPAID_OR_WAITING_MAIN":
+         return "Внесена предоплата";
+      case "PAID_FULL":
+         return "Полностью оплачено";
+      case "CANCELLED":
+         return "Отменено";
+      default:
+         return "";
+   }
+}
+
 const emit = defineEmits<{
 	(e: 'onUpdate'): void;
 }>();
@@ -80,7 +95,7 @@ const onSaveHandler = async () => {
 							{{ beautifyDates(booking.checkIn) }} - {{ beautifyDates(booking.checkOut) }}
 						</div>
 						<p class="header__dates">Cоздано: {{beautifyDates(booking.createdAt)}}</p>
-						<div class="header__status">
+						<div class="header__status" v-if="!booking.aleanPaymentInfo">
 							<v-chip
 								:prepend-icon="getStatusIcon('CONFIRMED')"
 								:color="getStatusColor('CONFIRMED')"
@@ -92,6 +107,10 @@ const onSaveHandler = async () => {
 								v-else
 							>{{ getStatusText(booking.status) }}</v-chip>
 						</div>
+                  <div class="header__status" v-else>
+                     <v-chip
+                     >{{ getAleanPaymentStatusText(booking.aleanPaymentInfo?.paymentStatus) }}</v-chip>
+                  </div>
 					</div>
 				</div>
 			</template>

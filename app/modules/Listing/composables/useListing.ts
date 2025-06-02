@@ -117,7 +117,7 @@ export default () => {
                         v => v.Begin.startsWith(reservationParams.checkInDate)
                     );
 
-                    if (!prices) return;
+                    if (!prices) return  null;
 
                     const RoomPlacingID = roomOffer.RoomPlacingID;
                     const PacketID = roomOffer.PacketID;
@@ -142,17 +142,21 @@ export default () => {
                     RoomCategoryCID: RoomCategory.RoomCategoryCID,
                     RoomOffers: AllRoomOffers
                 })
+
             }
+
             hotelAvailableServices.value = availableRooms.ServiceList ? availableRooms.ServiceList.Service : [];
-            availableRoomsWithPrices.value = RoomCIDsWithPrices;
+            availableRoomsWithPrices.value = RoomCIDsWithPrices.filter(i => (i.RoomOffers && i.RoomOffers[0] !== null));
+            console.log(availableRoomsWithPrices.value)
             aleanListing.value.RoomCategoryList = aleanListing.value.RoomCategoryList
                 .map((room) => {
+
                     const roomCategory = availableRoomsWithPrices.value.find(
                         (price) =>
                             price.RoomCategoryCID === room.RoomCategoryCID
                     );
+                    if (!roomCategory || (roomCategory.RoomOffers.length >= 1 && roomCategory.RoomOffers[0] === null)) {
 
-                    if (!roomCategory) {
                         return {
                             ...room,
                             calculatedPrices: null
@@ -182,7 +186,6 @@ export default () => {
                 })
 
         } catch (e) {
-            console.log(e);
             availabilityLoadError.value = true;
             availableRoomsWithPrices.value = [];
             aleanListing.value.RoomCategoryList?.forEach(i => i.calculatedPrices = null);

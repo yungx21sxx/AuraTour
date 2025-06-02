@@ -40,6 +40,22 @@
 			isListingOwner
 		}
 	})
+
+
+	function getAleanPaymentStatusText(status: string) {
+		switch (status) {
+			case "WAITING_PREPAYMENT":
+				return "Ожидает предоплату";
+			case "PREPAID_OR_WAITING_MAIN":
+				return "Внесена предоплата";
+			case "PAID_FULL":
+				return "Полностью оплачено";
+			case "CANCELLED":
+				return "Отменено";
+			default:
+				return "";
+		}
+	}
 	
 	const {isMobile} = useDevice()
 	
@@ -203,7 +219,7 @@
 								<v-icon small class="mr-1" :icon="mdiCalendarMonthOutline"></v-icon>
 								{{ beautifyDate(booking.checkIn) }} - {{ beautifyDate(booking.checkOut) }}
 							</div>
-							<div class="header__status">
+							<div class="header__status" v-if="!booking.aleanPaymentInfo">
 								<v-chip
 									:prepend-icon="getStatusIcon('CONFIRMED')"
 									:color="getStatusColor('CONFIRMED')"
@@ -214,6 +230,10 @@
 									v-else
 								>{{ getStatusText(booking.status) }}</v-chip>
 							</div>
+                     <div class="header__status" v-else>
+                        <v-chip
+                        >{{ getAleanPaymentStatusText(booking.aleanPaymentInfo?.paymentStatus) }}</v-chip>
+                     </div>
 						</div>
 					</div>
 				</template>
