@@ -155,12 +155,6 @@
 							>
 								Подробнее
 							</v-btn>
-<!--							<BtnPrimary-->
-<!--								class="order__btn z-[100]"-->
-<!--								@click.stop="openBookingModal(room.id)"-->
-<!--							>-->
-<!--								Оставить заявку-->
-<!--							</BtnPrimary>-->
 						</div>
 						
 					</div>
@@ -208,6 +202,7 @@
                </div>
                <div class="w-[800px] max-[1100px]:w-full">
                   <RoomPhotoSlider
+                      v-if="room.RoomImageList && room.RoomImageList.length > 0"
                       :alean-photos="room.RoomImageList"
                       source-type="ALEAN"
                       :room-id="room.id"

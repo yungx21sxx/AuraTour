@@ -89,6 +89,7 @@ export default () => {
                 method: 'POST',
                 body: reservationParams
             })
+
             if (!availableRooms) {
                 availabilityLoadError.value = true;
                 availabilityLoading.value = false;
@@ -108,12 +109,13 @@ export default () => {
                     continue;
                 }
 
-                // const RoomOffersWithRoomData = availableRooms.OfferList.Offer.find(offer => offer.RoomCategoryID === RoomCategoryFromReservationAdobeTable.RoomCategoryID);
 
                 const RoomOffers = availableRooms.OfferList.Offer.filter(offer => offer.RoomCategoryID === RoomCategoryFromReservationAdobeTable.RoomCategoryID);
 
                 const AllRoomOffers = RoomOffers.map(roomOffer => {
-                    const prices = roomOffer.VisitList.Visit[0];
+                    const prices = roomOffer.VisitList.Visit.find(
+                        v => v.Begin.startsWith(reservationParams.checkInDate)
+                    );
 
                     if (!prices) return;
 
@@ -136,7 +138,6 @@ export default () => {
                     } as AleanCalculatedPrice
                 })
 
-                // const RoomOffer = RoomOffersWithRoomData?.VisitList?.Visit[0];
                 RoomCIDsWithPrices.push({
                     RoomCategoryCID: RoomCategory.RoomCategoryCID,
                     RoomOffers: AllRoomOffers
