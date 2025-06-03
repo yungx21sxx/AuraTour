@@ -19,6 +19,7 @@ import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import type {IListingItemResponse} from "#shared/types/response/listing.response";
 import {format} from "date-fns";
+import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
 
 const {listing, target = 'catalog'} = defineProps<{
    listing: IListingItemResponse,
@@ -104,9 +105,25 @@ const seaDistance = computed(() => {
    }
    return '';
 });
+
+const isModalOpen = ref(false);
+
+const closeModal = () => {
+   isModalOpen.value = false;
+};
+
+const {isMobile} = useDevice();
+
 </script>
 
 <template>
+   <ListingModal
+       :listing-id="listing.id"
+       v-model:is-open="isModalOpen"
+       :listingCID="listing.CID"
+       :source="listing.sourceType"
+       @close="closeModal"
+   />
    <v-card color="surface" class="w-full rounded-lg overflow-hidden shadow-md" v-bind="$attrs" itemscope border>
       <v-carousel
           hide-delimiter-background
@@ -283,7 +300,16 @@ const seaDistance = computed(() => {
                 :rel="!listing.isHotelType ? 'nofollow' : null"
                 :href="listingLink"
                 target="_blank"
+                v-if="!isMobile"
                 class="ml-4"
+            >
+               Выбрать
+            </v-btn>
+            <v-btn
+                :append-icon="mdiArrowRight"
+                @click="isModalOpen = true"
+                class="ml-4"
+                v-else
             >
                Выбрать
             </v-btn>

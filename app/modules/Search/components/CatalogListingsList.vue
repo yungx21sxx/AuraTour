@@ -150,7 +150,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
           class="map__btn-mobile"
           style="background-size: cover; background: url('/map.png') center no-repeat; border-radius: 16px; padding: 45px 32px; margin-bottom: 24px"
       >
-         <v-btn :prepend-icon="mdiMapOutline" color="tertiaryContainer"  block  @click="mapCatalogIsOpen = true">Показать на карте</v-btn>
+         <v-btn :prepend-icon="mdiMapOutline" color="tertiaryContainer"  block  @click="mapModalIsOpen = true">Показать на карте</v-btn>
       </div>
 		
 		<div v-if="isFiltering">

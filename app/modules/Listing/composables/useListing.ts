@@ -147,7 +147,6 @@ export default () => {
 
             hotelAvailableServices.value = availableRooms.ServiceList ? availableRooms.ServiceList.Service : [];
             availableRoomsWithPrices.value = RoomCIDsWithPrices.filter(i => (i.RoomOffers && i.RoomOffers[0] !== null));
-            console.log(availableRoomsWithPrices.value)
             aleanListing.value.RoomCategoryList = aleanListing.value.RoomCategoryList
                 .map((room) => {
 

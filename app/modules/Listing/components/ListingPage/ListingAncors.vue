@@ -73,13 +73,22 @@ const checkIsMobile = () => {
 
 const scrollToSection = (id: string) => {
 	const element: HTMLElement | null = document.getElementById(id)
-
+   const scrollContainer: HTMLElement | null = document.querySelector('.modal-content')
 	if (element) {
-		const elementPosition = element.getBoundingClientRect().top + window.pageYOffset
-		window.scrollTo({
-			top: elementPosition,
-			behavior: 'smooth',
-		})
+		const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+      console.log(elementPosition)
+      if (scrollContainer) {
+         scrollContainer.scrollTo({
+            top: elementPosition,
+            behavior: 'smooth',
+         })
+      } else {
+         window.scrollTo({
+            top: elementPosition,
+            behavior: 'smooth',
+         })
+      }
+
 	}
 }
 const onScroll = () => {
