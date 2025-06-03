@@ -138,15 +138,16 @@ export default () => {
                     } as AleanCalculatedPrice
                 })
 
+
                 RoomCIDsWithPrices.push({
                     RoomCategoryCID: RoomCategory.RoomCategoryCID,
-                    RoomOffers: AllRoomOffers
+                    RoomOffers: AllRoomOffers.filter(i => i !== null)
                 })
 
             }
 
             hotelAvailableServices.value = availableRooms.ServiceList ? availableRooms.ServiceList.Service : [];
-            availableRoomsWithPrices.value = RoomCIDsWithPrices.filter(i => (i.RoomOffers && i.RoomOffers[0] !== null));
+            availableRoomsWithPrices.value = RoomCIDsWithPrices.filter(i => (i.RoomOffers && i.RoomOffers[0] !== null && i.RoomOffers.length !== 0));
             aleanListing.value.RoomCategoryList = aleanListing.value.RoomCategoryList
                 .map((room) => {
 
@@ -154,8 +155,7 @@ export default () => {
                         (price) =>
                             price.RoomCategoryCID === room.RoomCategoryCID
                     );
-                    if (!roomCategory || (roomCategory.RoomOffers.length >= 1 && roomCategory.RoomOffers[0] === null)) {
-
+                    if (!roomCategory) {
                         return {
                             ...room,
                             calculatedPrices: null
@@ -171,8 +171,9 @@ export default () => {
                 })
                 .sort((a, b) => {
                     // Если у обоих есть рассчитанные цены, сортируем по цене
-                    if (a.calculatedPrices && b.calculatedPrices)
+                    if (a.calculatedPrices && b.calculatedPrices && a.calculatedPrices.length >= 1 && b.calculatedPrices.length >= 1) {
                         return a.calculatedPrices[0].totalPrice - b.calculatedPrices[0].totalPrice;
+                    }
                     // Если только у a есть рассчитанные цены, a должен быть первым
                     else if (a.calculatedPrices && !b.calculatedPrices)
                         return -1;
@@ -183,8 +184,8 @@ export default () => {
                     else
                         return 0;
                 })
-
         } catch (e) {
+            console.log(e)
             availabilityLoadError.value = true;
             availableRoomsWithPrices.value = [];
             aleanListing.value.RoomCategoryList?.forEach(i => i.calculatedPrices = null);

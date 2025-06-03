@@ -6,13 +6,13 @@ const {isMobile} = useDevice()
 const emits = defineEmits(['onClose'])
 const {listing, aleanListing, listingSourceType} = useListing();
 
-const listingId = defineProps<{
+const {listingId} = defineProps<{
    listingId: number;
 }>();
 
 const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const inFavorite = computed(() => {
-   return favoriteListingIDs.value.includes(listingId.value)
+   return favoriteListingIDs.value.includes(listingId)
 })
 
 async function copyToClipboard() {
@@ -26,15 +26,15 @@ async function copyToClipboard() {
 </script>
 
 <template>
-   <v-toolbar color="#fff" density="comfortable">
+   <v-toolbar color="#fff" >
       <template #prepend>
          <v-btn :prepend-icon="mdiChevronLeft" @click="emits('onClose')">Назад</v-btn>
       </template>
       <template #append>
          <v-btn v-if="isMobile && !inFavorite" :icon="mdiHeartOutline" @click="addToFavorites(listingId)"/>
          <v-btn v-if="isMobile && inFavorite" :icon="mdiHeart" @click="removeFromFavorites(listingId)"/>
-         <v-btn variant="text" v-if="!isMobile && !inFavorite" :prepend-icon="mdiHeartOutline">Сохранить</v-btn>
-         <v-btn variant="text" v-if="!isMobile && inFavorite" :prepend-icon="mdiHeart">Сохранено</v-btn>
+         <v-btn variant="text" v-if="!isMobile && !inFavorite" :prepend-icon="mdiHeartOutline" @click="addToFavorites(listingId)" >Сохранить</v-btn>
+         <v-btn variant="text" v-if="!isMobile && inFavorite" :prepend-icon="mdiHeart" @click="removeFromFavorites(listingId)" >Сохранено</v-btn>
          <v-menu>
             <template v-slot:activator="{ props }">
                <v-btn v-if="isMobile" v-bind="props" :icon="mdiShareVariant"/>

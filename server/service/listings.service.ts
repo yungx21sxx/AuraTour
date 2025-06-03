@@ -690,6 +690,7 @@ class ListingsService {
 					include: {
 						photos: true,
 						flatProperties: true,
+						rooms: true
 					}
 				},
 				aleanListingData: {

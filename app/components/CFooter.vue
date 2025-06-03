@@ -38,7 +38,7 @@ const gotToLK = async () => {
 					<MainLogo variant="light"/>
 				</NuxtLink>
 				<div class="share mt-6">
-					<h3 class="share__title text-white">Подписывайтесь на наши соц. сети!</h3>
+					<h3 class="share__title ">Подписывайтесь на наши соц. сети!</h3>
 					<div class="share__links">
 						<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://vk.com/aura_tourr" class="share__link">
 							<VkIcon class="vk-icon"/>
@@ -53,8 +53,8 @@ const gotToLK = async () => {
 					<v-chip
 						href="https://wa.me/79288514084"
 						external
-						color="white"
-						variant="tonal"
+						color="inversePrimary"
+						variant="flat"
 						class="mt-1 mb-4"
 						:prepend-icon="mdiWrenchCogOutline"
 						rel="nofollow"
@@ -65,7 +65,7 @@ const gotToLK = async () => {
 				
 			</div>
 			<div class="footer__breadcrumbs">
-				<h4 class="footer__title text-white">Карта сайта</h4>
+				<h3 class=" mb-4   text-md3-inversePrimary">Карта сайта</h3>
 				<div class="footer__links">
 					<NuxtLink to="/" class="footer__link">Главная</NuxtLink>
 					<NuxtLink to="/search" class="footer__link">Поиск</NuxtLink>
@@ -78,21 +78,21 @@ const gotToLK = async () => {
 			</div>
 			<div class="footer__contacts">
 				<NuxtLink class="contact" external to="tel:/+79409976702">
-					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiPhoneOutline"></v-icon>
+					<v-icon class="contact__icon" color="#aac7ff" :icon="mdiPhoneOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Служба поддержки</div>
 						<div class="contact__text">+7 (940) 997-67-02</div>
 					</div>
 				</NuxtLink>
 				<div class="contact">
-					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiMapMarkerOutline"></v-icon>
+					<v-icon class="contact__icon" color="#aac7ff" :icon="mdiMapMarkerOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Адрес</div>
 						<div class="contact__text">г. Гудаута, Очамчирская 90</div>
 					</div>
 				</div>
 				<NuxtLink class="contact" external to="mailto:lana.2015lana@mail.ru">
-					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiEmailOutline"></v-icon>
+					<v-icon class="contact__icon" color="#aac7ff" :icon="mdiEmailOutline"></v-icon>
 					<div class="contact__body">
 						<div class="contact__desc">Почта</div>
 						<div class="contact__text">lana.2015lana@mail.ru</div>
@@ -119,10 +119,10 @@ const gotToLK = async () => {
 		<div class="wrapper footer__body">
 			
 			<NuxtLink to="/" class="footer__logo" aria-label="Главная страница">
-				<NuxtIcon name="nav/text-logo-blue" class="footer__logo-text" filled/>
+				<MainLogo variant="light"/>
 			</NuxtLink>
 			<div class="share mt-4">
-				<h3 class="share__title">Новости и лучшие предложения</h3>
+				<h3 class="share__title text-md3-inversePrimary">Новости и лучшие предложения</h3>
 				<div class="share__links">
 					<NuxtLink target="_blank" rel="noopener noreferrer" external to="https://vk.com/aura_tourr" class="share__link">
 						<VkIcon class="vk-icon"/>
@@ -137,9 +137,9 @@ const gotToLK = async () => {
 				<v-chip
 					href="https://wa.me/79288514084"
 					external
-					color="orange"
-					variant="tonal"
-					class="mt-1 mb-4"
+               color="inversePrimary"
+               variant="flat"
+					class="mt-1 mb-8"
 					:prepend-icon="mdiWrenchCogOutline"
 					rel="nofollow"
 				>
@@ -147,7 +147,7 @@ const gotToLK = async () => {
 				</v-chip>
 			</div>
 			
-			<div class="footer__contacts">
+			<div class="footer__contacts mb-8">
 				<NuxtLink class="contact" to="tel:/+79409976702">
 					<v-icon class="contact__icon" color="#FFFFFFF" :icon="mdiPhoneOutline"></v-icon>
 					<div class="contact__body">
@@ -172,7 +172,7 @@ const gotToLK = async () => {
 			</div>
 			
 			<div class="footer__breadcrumbs">
-				<h4 class="footer__title text-white">Карта сайта</h4>
+				<h3 class="text-md3-inversePrimary mb-6">Карта сайта</h3>
 				<div class="footer__links">
 					<NuxtLink to="/" class="footer__link">Главная</NuxtLink>
 					<NuxtLink to="/search" class="footer__link">Поиск</NuxtLink>
@@ -252,7 +252,7 @@ const gotToLK = async () => {
 	.footer {
 		color: white;
 
-      @apply bg-md3-secondary;
+      @apply bg-slate-800;
 		
 		padding: 32px 0;
 		margin-top: 48px;
