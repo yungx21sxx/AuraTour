@@ -157,6 +157,7 @@ const {isMobile} = useDevice();
                 @click.stop
                 target="_blank"
                 class="block h-full"
+                v-if="!isMobile"
                 :rel="!listing.isHotelType ? 'nofollow' : null"
             >
                <img
@@ -168,6 +169,21 @@ const {isMobile} = useDevice();
                    itemprop="image"
                />
             </NuxtLink>
+            <div
+                @click.stop="isModalOpen = true"
+                class="block h-full"
+                v-else
+                :rel="!listing.isHotelType ? 'nofollow' : null"
+            >
+               <img
+                   :src="photo"
+                   style="object-fit: cover"
+                   :alt="listing.title"
+                   class="carousel__img"
+                   loading="lazy"
+                   itemprop="image"
+               />
+            </div>
          </v-carousel-item>
       </v-carousel>
 
@@ -195,11 +211,15 @@ const {isMobile} = useDevice();
              :to="listingLink"
              target="_blank"
              :rel="!listing.isHotelType ? 'nofollow' : null"
+             v-if="!isMobile"
          >
             <h3 class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
                {{ listing.title }}
             </h3>
          </NuxtLink>
+         <h3   @click="isModalOpen = true" v-else class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
+            {{ listing.title }}
+         </h3>
          <div>
             <v-chip
                 variant="outlined"
