@@ -1,19 +1,44 @@
 <script setup lang="ts">
-
 import type {IListingPreviewResponse} from "~~/types/response.types";
 import {mdiMapMarker, mdiCircleSmall}  from "@mdi/js";
 import type {IListingCatalogResponse, IListingItemResponse} from "#shared/types/response/listing.response";
+import useListingModal from "~/modules/Search/composables/useListingModal";
 
-const {listing} = defineProps<{
+const props = defineProps<{
 	listing: IListingItemResponse,
+   modal?: boolean
 }>();
 
-const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listing.id}` : `/hotel/${listing.CID}`)
+const emit = defineEmits(['open-modal']);
+const {isMobile} = useDevice();
+
+const {
+   isOpen: listingModalIsOpen,
+   currentListingId,
+   currentListingCID,
+   currentSource,
+   openModal: openListingModal,
+   closeModal: closeListingModal
+} = useListingModal();
+
+
+const goToListing = async () => {
+   if (props.modal) {
+      openListingModal({
+         listingId: props.listing.id,
+         source: props.listing.sourceType,
+         listingCID: props.listing.CID
+      });
+   } else {
+      const link = props.listing.sourceType === 'MANUAL' ? `/listing/${props.listing.id}` : `/hotel/${props.listing.CID}`
+      await navigateTo(link);
+   }
+}
+
 </script>
 
 <template>
-	<NuxtLink class="listing" elevation="0" :href="href">
-		
+	<div class="listing" elevation="0" @click="goToListing">
 		<!-- Фото -->
 		<img class="listing__photo object-cover w-full" loading="lazy" :alt="listing.title" v-if="listing.photos.length" :src="listing.photos[0]"/>
 		
@@ -40,8 +65,7 @@ const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listin
 				<span class="price__desc">в сутки</span>
 			</div>
 		</div>
-	
-	</NuxtLink>
+	</div>
 </template>
 
 <style scoped lang="scss">

@@ -9,10 +9,10 @@ import {ReviewsApi} from "~/modules/Listing/api/reviews.api";
 import type {ReviewCreateDTO} from "~/modules/Listing/types/dto.types";
 import useAuthModal from "~/modules/Auth/composables/useAuthModal";
 
-const {listing} = useListing();
+const {listing, mainListingData} = useListing();
 const authUser = useAuthUser();
 const {openAuthModal} = useAuthModal()
-const {data: reviews, refresh} = await useAsyncData('reviews', () => ReviewsApi.fetchReviews(listing.value.id));
+const {data: reviews, refresh} = await useAsyncData('reviews', () => ReviewsApi.fetchReviews(mainListingData.value.id));
 
 const isAdmin = computed(() => {
    if (authUser.value) {
@@ -111,7 +111,7 @@ async function deleteReview() {
 			<div class="rating mb-6">
 				<h2>Отзывы гостей</h2>
 				<div class="reviews-info" v-if="reviews && reviews.length > 0">
-					<span class="average bg-primary">{{reviewsParams.averageRating}}</span>
+<!--					<span class="average bg-primary">{{reviewsParams.averageRating}}</span>-->
 					<span class="count">{{getWordWithProperEnding(reviewsParams.reviewsCount, 'отзыв')}}</span>
 				</div>
 				<span class="count" v-else>Нет отзывов</span>
@@ -173,9 +173,9 @@ async function deleteReview() {
 							</span>
 							</div>
 						</div>
-						<div class="review__rating">
-							<span class="average" style="width: fit-content">{{review.rating.toFixed(1)}}</span>
-						</div>
+<!--						<div class="review__rating">-->
+<!--							<span class="average" style="width: fit-content">{{review.rating.toFixed(1)}}</span>-->
+<!--						</div>-->
 					</div>
 					<p class="review__text mt-4 text-sm text-gray-700">
 						{{review.text}}
@@ -184,7 +184,7 @@ async function deleteReview() {
 
 
 			</div>
-         <v-btn variant="tonal" @click="showAllReviews = true" class="mb-8">Показать все отзывы</v-btn>
+         <v-btn variant="tonal" v-if="reviews && reviews.length > 3" @click="showAllReviews = true" class="mb-8">Показать все отзывы</v-btn>
 		</div>
 		<v-snackbar
 			v-model="deleteReviewSnackBar"

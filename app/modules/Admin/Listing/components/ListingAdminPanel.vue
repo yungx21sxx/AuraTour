@@ -7,6 +7,7 @@
 	import {mdiPencil, mdiDeleteForeverOutline, mdiPlus} from "@mdi/js"
 	import ListingStatistic from "~/modules/Admin/Listing/components/ListingStatistic.vue";
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+   import UpdateScoreForm from "~/modules/Admin/Listing/components/UpdateScoreForm.vue";
 	
 	const authUser = useAuthUser();
 	const { mainListingData, listingSourceType} = useListing();

@@ -18,6 +18,11 @@ defineProps<{
 	listing: ManualListingDataResponse | AleanHotelDescription 
 }>();
 
+
+onMounted(() => {
+   console.log('map mounted')
+})
+
 const map = shallowRef<YMap | null>(null);
 </script>
 

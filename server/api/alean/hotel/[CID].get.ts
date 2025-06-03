@@ -75,10 +75,26 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
             Url: photo.Url,
             Description: photo.Description
         });
+
+        const lowestRatedListing = await prisma.listing.findFirst({
+            orderBy: {
+                score: 'asc',
+            },
+        });
+
+        const highestRatedListing = await prisma.listing.findFirst({
+            orderBy: {
+                score: 'desc',
+            },
+        });
         
         // Формируем объект ответа
         const response: AleanHotelDescription = {
             // Базовые идентификаторы из MainListingData
+            score: aleanListing.score,
+            highestScore: highestRatedListing.score,
+            lowestScore: lowestRatedListing.score,
+
             id: aleanListing.id,
             createdAt: aleanListing.createdAt.toISOString(),
             CID: aleanListing.CID || '',

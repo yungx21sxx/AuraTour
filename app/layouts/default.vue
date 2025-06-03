@@ -3,6 +3,12 @@
 		<MenuFixed/>
 		<div class="main">
 			<slot/>
+         <ListingModal
+             v-model:is-open="listingModalIsOpen"
+             :listing-id="currentListingId"
+             :listing-c-i-d="currentListingCID"
+             :source="currentSource"
+         />
 		</div>
 		<CFooter/>
 	</v-app>
@@ -16,7 +22,18 @@
 </style>
 <script setup lang="ts">
 	import MenuFixed from "~/modules/Menu/components/MenuFixed.vue";
+   import useListingModal from "~/modules/Search/composables/useListingModal";
+   import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
 	
 	const { isMobileOrTablet } = useDevice()
+
+   const {
+      isOpen: listingModalIsOpen,
+      currentListingId,
+      currentListingCID,
+      currentSource,
+      openModal: openListingModal,
+      closeModal: closeListingModal
+   } = useListingModal()
 	
 </script>

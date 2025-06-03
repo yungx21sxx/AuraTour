@@ -5,7 +5,7 @@ interface Booking {
     checkOut: Date;
 }
 
-type MetricValue = 'views' | 'likes' | 'favorites' | 'bookings' | 'revenue' | "submits"
+type MetricValue = 'views' | 'likes' | 'favorites' | 'bookings' | 'revenue' | "submits" | "whatsup"
 
 export function calculateOccupancyCoefficientOptimized(
     bookings: Booking[],

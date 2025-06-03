@@ -34,8 +34,8 @@ async function copyToClipboard() {
 		<template #append>
 			<v-btn v-if="isMobile && !inFavorite" :icon="mdiHeartOutline" @click="addToFavorites(listingId)"/>
 			<v-btn v-if="isMobile && inFavorite" :icon="mdiHeart" @click="removeFromFavorites(listingId)"/>
-			<v-btn variant="text" v-if="!isMobile && !inFavorite" :prepend-icon="mdiHeartOutline">Сохранить</v-btn>
-			<v-btn variant="text" v-if="!isMobile && inFavorite" :prepend-icon="mdiHeart">Сохранено</v-btn>
+         <v-btn variant="text" v-if="!isMobile && !inFavorite" :prepend-icon="mdiHeartOutline" @click="addToFavorites(listingId)" >Сохранить</v-btn>
+         <v-btn variant="text" v-if="!isMobile && inFavorite" :prepend-icon="mdiHeart" @click="removeFromFavorites(listingId)" >Сохранено</v-btn>
 			<v-menu>
 				<template v-slot:activator="{ props }">
 					<v-btn v-if="isMobile" v-bind="props" :icon="mdiShareVariant"/>

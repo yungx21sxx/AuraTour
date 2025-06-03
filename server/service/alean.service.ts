@@ -37,7 +37,7 @@ export class AleanService {
             </SOAP-ENV:Envelope>
         `;
         try {
-            const response = await $fetch(this.apiEndpoint + this.ReservationMethod, {
+            const response = await $fetch(this.authEndpoint, {
                 method: 'POST',
                 body: xmlBody,
                 headers: {
@@ -46,7 +46,7 @@ export class AleanService {
             });
             return response;
         } catch (error) {
-            throw new Error(`Error: ${error.data}`);
+            console.log(error)
         }
     }
     async login(): Promise<string> {

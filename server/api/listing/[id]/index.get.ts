@@ -57,9 +57,24 @@ export default defineEventHandler(async (event) => {
 		price: pp.price
 	});
 
+	const lowestRatedListing = await prisma.listing.findFirst({
+		orderBy: {
+			score: 'asc',
+		},
+	});
+
+	const highestRatedListing = await prisma.listing.findFirst({
+		orderBy: {
+			score: 'desc',
+		},
+	});
+
 	const response: ManualListingDataResponse = {
 		id: listing.id,
+		score: listing.score,
 		createdAt: listing.createdAt.toISOString(),
+		highestScore: highestRatedListing.score,
+		lowestScore: lowestRatedListing.score,
 		CID: listing.CID ?? undefined,
 		isHotelType: listing.manualListingData.rooms.length > 0,
 		validated: listing.validated,

@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { subDays, differenceInDays } from 'date-fns'
 import fs from "fs";
-import {writeFile} from "fs/promises";
+import {readFile, writeFile} from "fs/promises";
 import Fuse from "fuse.js";
 
 const prisma = new PrismaClient()
@@ -20,11 +20,34 @@ async function migrate() {
     });
 }
 
-function calculateFreshnessBonus(createdAt: Date): number {
-    const now = new Date('2025-04-03T00:00:00.000Z')
-    const daysOld = differenceInDays(now, createdAt)
-    if (daysOld > 14) return 0
-    return Math.round(1000 * Math.pow(0.95, daysOld))
+function calculateFreshnessBonus(
+    createdAt: Date,
+    minPrice: number,
+    type: 'ALEAN' | 'MANUAL'
+): number {
+    const now = new Date('2025-05-15T00:00:00.000Z')
+    const daysOld = Math.abs(differenceInDays(now, createdAt))
+
+    if (daysOld > 60) return 0
+
+    if (type !== 'ALEAN') {
+        return Math.round(1500 * Math.pow(0.95, daysOld))
+    }
+
+    // Приведение minPrice к диапазону 800–1300
+    // minPrice от 2000 до 10000
+    if (minPrice < 2300) return 700
+
+    const min = 2300
+    const max = 20000
+
+    // нормализация от 0 до 1: дешёвые ближе к 0, дорогие ближе к 1
+    const t = Math.min(1, Math.max(0, (minPrice - min) / (max - min)))
+
+    // обратное масштабирование рейтинга
+    const rating = 1200 - t * (1200 - 700)
+
+    return Math.round(rating)
 }
 
 async function updateListingScores() {
@@ -41,7 +64,8 @@ async function updateListingScores() {
     })
 
     for (const listing of listings) {
-        const freshnessBonus = calculateFreshnessBonus(listing.freshnessOverrideStart ?? listing.createdAt)
+
+        const freshnessBonus = calculateFreshnessBonus(listing.createdAt, listing.minPrice || 0, listing.sourceType)
 
         let totalViews = 0
         let totalBookings = 0
@@ -51,7 +75,7 @@ async function updateListingScores() {
             totalBookings += stat.submits
         }
 
-        const score = freshnessBonus + (listing._count.bookings * 100) + (listing._count.reviews * 60) + (totalViews * 0.5);
+        const score = freshnessBonus + (listing._count.bookings * 200) + (totalViews);
 
         await prisma.listing.update({
             where: { id: listing.id },
@@ -62,7 +86,7 @@ async function updateListingScores() {
     console.log('Все рейтинги успешно обновлены!')
 }
 
-// updateListingScores()
+updateListingScores()
 
 // migrate()
 
@@ -273,7 +297,7 @@ async function findDuplicateListings() {
 
 
 
-await findDuplicateListings();
+// await findDuplicateListings();
 
 // Запуск функции поиска дубликатов
 // loadAllInfrastructure().catch(console.error);
@@ -296,3 +320,116 @@ await findDuplicateListings();
 //
 
 
+//
+// //
+// const aleanListings = await prisma.listing.findMany({
+//     where: {
+//         sourceType: 'ALEAN',
+//         minPrice: {
+//             equals: 0,
+//         }
+//     },
+//     include: {
+//         aleanListingData: {
+//             include: {
+//                 DistanceList : true
+//             }
+//         },
+//     }
+// });
+//
+// await writeFile('alean_listings.json', JSON.stringify(
+//     aleanListings.map(l => {
+//             return {
+//                 id: l.id,
+//                 title: l.title,
+//                 minPrice: l.minPrice,
+//             }
+//         })
+//     , null, 2), 'utf-8');
+//
+//
+
+
+// const listingsWithoutPricesJSON = await readFile('alean_listings.json', 'utf-8');
+//
+// const listingsWithoutPrices = JSON.parse(listingsWithoutPricesJSON);
+//
+// for (const listing of listingsWithoutPrices) {
+//     console.log(listing)
+//     await prisma.listing.update({
+//         where: {
+//             id: listing.id
+//         },
+//         data: {
+//             minPrice: listing.minPrice
+//         }
+//     });
+// }
+
+//
+// import fs from 'fs/promises';
+// import path from 'path';
+// import sharp from 'sharp';
+// import { fileURLToPath } from 'url';
+// import { ofetch } from 'ofetch';
+//
+// // Для получения __dirname в ES-модулях
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
+//
+//
+//
+//
+// const listing = await prisma.listing.findUnique({
+//     where: {
+//         id: 60
+//     },
+//     include: {
+//         manualListingData: {
+//             include: {
+//                 photos: true,
+//             }
+//         }
+//     }
+// });
+// // Список URL изображений
+// const imageUrls = listing.manualListingData.photos.map(photo => `https://aura-tour-abkhazia.ru${photo.urlFull}`);
+//
+//
+// // Папка назначения
+// const outputDir = path.resolve(__dirname, 'output');
+//
+// async function downloadImage(url, index) {
+//     try {
+//         const arrayBuffer = await ofetch(url, { responseType: 'arrayBuffer' });
+//         return { buffer: Buffer.from(arrayBuffer), index };
+//     } catch (err) {
+//         throw new Error(`Ошибка при загрузке ${url}: ${err.message}`);
+//     }
+// }
+//
+// async function convertAndSave(buffer, index) {
+//     const outputPath = path.join(outputDir, `image-${index + 1}.jpeg`);
+//     await sharp(buffer)
+//         .jpeg({ quality: 85 })
+//         .toFile(outputPath);
+//     console.log(`✔️ Сохранено: ${outputPath}`);
+// }
+//
+// async function main() {
+//     await fs.mkdir(outputDir, { recursive: true });
+//
+//     for (let i = 0; i < imageUrls.length; i++) {
+//         try {
+//             const { buffer, index } = await downloadImage(imageUrls[i], i);
+//             await convertAndSave(buffer, index);
+//         } catch (error) {
+//             console.log(error);
+//             console.error(`❌ Ошибка с изображением ${i + 1}:`, error.message);
+//         }
+//     }
+// }
+//
+// // main();
+//

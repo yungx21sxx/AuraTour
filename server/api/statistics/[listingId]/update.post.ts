@@ -2,7 +2,7 @@ import { prisma } from "#server/service/prisma.service";
 import {upsertListingStatistic} from "#server/service/statistics.service";
 
 interface UpdateStatisticsBody {
-    metric: 'views' | 'likes' | 'favorites' | 'bookings' | 'revenue' | 'submits';
+    metric: 'views' | 'likes' | 'favorites' | 'bookings' | 'revenue' | 'submits' | 'whatsup';
     value: number;
 }
 
@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
 
     if (
         !metric ||
-        !['views', 'likes', 'favorites', 'bookings', 'revenue', 'submits'].includes(metric) ||
+        !['views', 'likes', 'favorites', 'bookings', 'revenue', 'submits', 'whatsup'].includes(metric) ||
         typeof value !== 'number'
     ) {
         return sendError(event, createError({ statusCode: 400, statusMessage: 'Invalid metric or value' }));

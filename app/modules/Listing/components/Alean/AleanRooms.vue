@@ -23,7 +23,7 @@
 				<v-progress-linear indeterminate color="white"/>
 			</template>
 		</v-alert>
-		<v-alert v-else-if="availabilityLoadError || availableRoomsWithPrices.length === 0" color="tertiary" type="error" class="mb-4" text="Нет доступных номеров"></v-alert>
+		<v-alert v-else-if="availabilityLoadError" color="tertiary" type="error" class="mb-4" text="Нет доступных номеров"></v-alert>
       <div
           v-if="aleanListing.SpecialRequirements"
           v-html="aleanListing.SpecialRequirements"

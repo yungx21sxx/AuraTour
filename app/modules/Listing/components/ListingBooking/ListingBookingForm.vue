@@ -21,6 +21,7 @@ import useBonus from "~/modules/Listing/composables/useBonus";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import TelegramIcon from "~/modules/Listing/icons/TelegramIcon.vue";
 import {BONUS_CACHE_BACK_PERCENT} from "../../constans";
+import useStatistics from "~/modules/Common/useStatistics";
 
 const authUser = useAuthUser()
 const {applyBonus} = useBonus()
@@ -46,8 +47,8 @@ const whatsLink = computed(() => {
    const title = mainListingData.value.title
    const url =
        listingSourceType.value === 'MANUAL'
-           ? `https://aura-tour-abkhazia.ru/listing/${route.params.id}`
-           : `https://aura-tour-abkhazia.ru/hotel/${route.params.CID}`
+           ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}`
+           : `https://aura-tour-abkhazia.ru/hotel/${mainListingData.value.CID}`
 
    const message = `Здравствуйте! Расскажите подробнее про: ${title}. ${url}`
 
@@ -72,6 +73,14 @@ const ownerPhone = mainListingData.value?.owner?.phone ? await parsePhone(mainLi
 const managerPhone = await parsePhone(mainListingData.value?.manager?.phone)
 
 
+const whatsStatUpdate = () => {
+   const {incrementStatistic} = useStatistics()
+   incrementStatistic('whatsup', mainListingData.value?.id).then(() => console.log('whatsup'))
+}
+
+
+
+
 </script>
 
 <template>
@@ -89,14 +98,14 @@ const managerPhone = await parsePhone(mainListingData.value?.manager?.phone)
 		</div>
 		<div class="booking  bg-md3-tertiaryContainer p-4 rounded-2xl contacts" v-if="mainListingData.manager">
 			<v-avatar v-if="mainListingData.manager.avatar" size="60" color="onTertiary">
-				<v-img :src="mainListingData.manager.avatar"/>
+				<v-img :alt="mainListingData.manager.name" :src="mainListingData.manager.avatar"/>
 			</v-avatar>
 			<v-avatar v-else color="onTertiary" size="60">{{mainListingData.manager.name[0]}}</v-avatar>
 			<div class="name">{{mainListingData.manager.name}}</div>
 			<div class="phone">{{managerPhone}}</div>
 			<div class="id">Номер объявления: №{{mainListingData.id}}</div>
 			<div class="contacts__messengers">
-				<v-btn class="contacts__btn" variant="outlined"  :href="whatsLink" :prepend-icon="mdiWhatsapp" color="onTertiary">
+				<v-btn class="contacts__btn" variant="outlined" rel="noopener" target="_blank" @click="whatsStatUpdate"  :href="whatsLink" :prepend-icon="mdiWhatsapp" color="onTertiary">
 					WhatsApp
 				</v-btn>
 				<v-btn class="contacts__btn" variant="tonal" v-if="mainListingData.manager.telegram" :href="`https://t.me/${mainListingData.manager.telegram}`" color="#24A1DE">

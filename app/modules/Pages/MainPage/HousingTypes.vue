@@ -1,32 +1,61 @@
 <script setup>
-	import ListingsSlider from "~/modules/Listing/components/shared/ListingsSlider.vue";
-	import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-   import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
-   import useSearch from "~/modules/Booking/composables/useSearch.js";
+import ListingsSlider from "~/modules/Listing/components/shared/ListingsSlider.vue";
+import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
+import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
+import useSearch from "~/modules/Booking/composables/useSearch.js";
+import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
 
-   const housingTypes = ref(null);
-   const loaded = ref(false);
+const housingTypes = ref(null);
+const loaded = ref(false);
 
-   const {searchData} = useSearch();
+// Состояние для модального окна
+const isModalOpen = ref(false);
+const currentListing = ref({
+   id: null,
+   source: null,
+   cid: null
+});
 
+const {searchData} = useSearch();
 
+onMounted(async () => {
+   housingTypes.value = await $fetch('/api/listings/all-types', {
+      transform: housingTypes => housingTypes.filter(type => type.totalCount > 0)
+   });
+   loaded.value = true;
+})
 
-   onMounted(async () => {
-      housingTypes.value = await $fetch('/api/listings/all-types', {
-         transform: housingTypes => housingTypes.filter(type => type.totalCount > 0)
-      });
-      loaded.value = true;
-   })
+async function goToCategory(typeId) {
+   await navigateTo({
+      path: '/search',
+      query: {
+         housingTypesId: [typeId]
+      },
+   }, {external: true})
+}
 
+// Обработчик открытия модального окна
+function handleOpenModal(listingData) {
+   currentListing.value = {
+      id: listingData.id,
+      source: listingData.source,
+      cid: listingData.cid
+   };
+   isModalOpen.value = true;
+}
 
-   async function goToCategory(typeId) {
-		await navigateTo({
-			path: '/search',
-			query: {
-				housingTypesId: [typeId]
-			},
-		}, {external: true})
-	}
+// Обработчик закрытия модального окна
+function handleCloseModal() {
+   isModalOpen.value = false;
+   // Очищаем данные текущего объекта после закрытия модального окна
+   setTimeout(() => {
+      currentListing.value = {
+         id: null,
+         source: null,
+         cid: null
+      };
+   }, 300); // Небольшая задержка для завершения анимации закрытия
+}
 </script>
 
 <template>

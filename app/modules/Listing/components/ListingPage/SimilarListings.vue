@@ -12,6 +12,9 @@ const { listing, mainListingData } = useListing()
 const loaded = ref(false)
 const targetRef = ref<HTMLElement | null>(null)
 
+
+
+
 onMounted(() => {
    const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
@@ -91,6 +94,7 @@ const scrollNext = () => emblaApi.value?.scrollNext()
                       class="listings-swiper__listing"
                       :listing="listing"
                       mobile
+                      :modal="false"
                   />
                </div>
             </div>

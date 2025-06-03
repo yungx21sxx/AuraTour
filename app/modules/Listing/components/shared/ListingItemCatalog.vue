@@ -19,12 +19,22 @@ import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import type {IListingItemResponse} from "#shared/types/response/listing.response";
 import {format} from "date-fns";
-
-const {listing, target = 'catalog'} = defineProps<{
+import useListingModal from "~/modules/Search/composables/useListingModal";
+const {listing, target = 'catalog', modal = false} = defineProps<{
    listing: IListingItemResponse,
-   mobile?: boolean,
-   target?: 'lk' | 'catalog'
+   modal?: boolean,
+   target?: 'lk' | 'catalog',
 }>();
+
+
+const {
+   isOpen: listingModalIsOpen,
+   currentListingId,
+   currentListingCID,
+   currentSource,
+   openModal: openListingModal,
+   closeModal: closeListingModal
+} = useListingModal()
 
 const route = useRoute();
 
@@ -37,7 +47,7 @@ const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const {bookingModals, peopleCount} = useBooking()
 
 const inFavorite = computed(() => {
-   return favoriteListingIDs.value.includes(listing.id)
+   return listing.id ? favoriteListingIDs.value.includes(listing.id) : false
 })
 
 interface QueryParams {
@@ -104,6 +114,17 @@ const seaDistance = computed(() => {
    }
    return '';
 });
+
+const {isMobile} = useDevice();
+
+const openModal = () => {
+   openListingModal({
+      listingId: listing.id,
+      listingCID: listing.CID,
+      source: listing.sourceType
+   });
+};
+
 </script>
 
 <template>
@@ -131,7 +152,7 @@ const seaDistance = computed(() => {
              density="comfortable"
              color="rgba(255,255,255,.8)"
              class="carousel__btn"
-             @click="inFavorite ? removeFromFavorites(listing.id) : addToFavorites(listing.id)"
+             @click="listing.id ? (inFavorite ? removeFromFavorites(listing.id) : addToFavorites(listing.id)) : undefined"
          ></v-btn>
 
          <v-carousel-item v-for="photo in listing.photos" :key="photo">
@@ -140,6 +161,7 @@ const seaDistance = computed(() => {
                 @click.stop
                 target="_blank"
                 class="block h-full"
+                v-if="!isMobile"
                 :rel="!listing.isHotelType ? 'nofollow' : null"
             >
                <img
@@ -151,6 +173,21 @@ const seaDistance = computed(() => {
                    itemprop="image"
                />
             </NuxtLink>
+            <div
+                @click.stop="openModal"
+                class="block h-full"
+                v-else
+                :rel="!listing.isHotelType ? 'nofollow' : null"
+            >
+               <img
+                   :src="photo"
+                   style="object-fit: cover"
+                   :alt="listing.title"
+                   class="carousel__img"
+                   loading="lazy"
+                   itemprop="image"
+               />
+            </div>
          </v-carousel-item>
       </v-carousel>
 
@@ -178,11 +215,15 @@ const seaDistance = computed(() => {
              :to="listingLink"
              target="_blank"
              :rel="!listing.isHotelType ? 'nofollow' : null"
+             v-if="!isMobile"
          >
             <h3 class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
                {{ listing.title }}
             </h3>
          </NuxtLink>
+         <h3   @click="openModal" v-else class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
+            {{ listing.title }}
+         </h3>
          <div>
             <v-chip
                 variant="outlined"
@@ -229,8 +270,8 @@ const seaDistance = computed(() => {
             >
                {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
             </v-chip>
-            <v-chip :prepend-icon="mdiScoreboard" class="text-sm text-gray-700">
-               {{ listing.score }}
+            <v-chip :prepend-icon="mdiScoreboard" class="text-sm text-gray-700" v-if="'score' in listing">
+               {{ (listing as any).score }}
             </v-chip>
             <v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
                {{
@@ -242,7 +283,7 @@ const seaDistance = computed(() => {
                }}
             </v-chip>
          </v-chip-group>
-         <v-chip-group mobile show-arrows="false" class="mt-2" v-if="listing.infrastructure">
+         <v-chip-group mobile :show-arrows="false" class="mt-2" v-if="listing.infrastructure">
 				<v-chip
                 variant="outlined"
                 v-for="(infrastructure, index) of listing.infrastructure"
@@ -283,7 +324,16 @@ const seaDistance = computed(() => {
                 :rel="!listing.isHotelType ? 'nofollow' : null"
                 :href="listingLink"
                 target="_blank"
+                v-if="!isMobile"
                 class="ml-4"
+            >
+               Выбрать
+            </v-btn>
+            <v-btn
+                :append-icon="mdiArrowRight"
+                @click="openModal"
+                class="ml-4"
+                v-else
             >
                Выбрать
             </v-btn>

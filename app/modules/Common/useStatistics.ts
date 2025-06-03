@@ -4,7 +4,7 @@ interface UpdateStatisticsBody {
 }
 
 export default () => {
-    async function incrementStatistic(metric: 'views' | 'likes' | 'favorites' | 'bookings' | 'revenue' | 'submits', listingId: number) {
+    async function incrementStatistic(metric: 'views' | 'likes' | 'favorites' | 'bookings' | 'revenue' | 'submits' | 'whatsup', listingId: number) {
         return $fetch(`/api/statistics/${listingId}/update`, {
             method: 'POST',
             body: {

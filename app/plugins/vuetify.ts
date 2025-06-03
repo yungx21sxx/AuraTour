@@ -2,6 +2,7 @@ import { createVuetify } from 'vuetify';
 import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
 import {VDateInput} from "vuetify/labs/components";
+import {VPullToRefresh} from "vuetify/labs/components";
 import '@mdi/font/css/materialdesignicons.css';
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 
@@ -13,7 +14,8 @@ export default defineNuxtPlugin(nuxtApp => {
     const vuetify = createVuetify({
         components : {
           ...components,
-          VDateInput
+          VDateInput,
+          VPullToRefresh
         },
         directives,
         ssr: true,

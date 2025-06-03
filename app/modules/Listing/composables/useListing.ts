@@ -63,7 +63,7 @@ export default () => {
             const hasDates = !!(bookingQuery?.checkIn && bookingQuery?.checkOut)
 
             if (sourceType === 'MANUAL') {
-                listing.value = listingResponse;
+                listing.value = listingResponse as ManualListingDataResponse;
 
                 if (bookingQuery) {
                     const {checkIn, checkOut, ...peapleCount} = bookingQuery;
@@ -102,7 +102,7 @@ export default () => {
 
                 if (!RoomCategory) return;
 
-                const RoomCategoryFromReservationAdobeTable = availableRooms.RoomCategoryList.RoomCategory.find(
+                const RoomCategoryFromReservationAdobeTable = availableRooms.RoomCategoryList?.RoomCategory?.find(
                     room => room.CID === RoomCategory.RoomCategoryCID
                 )
                 if (!RoomCategoryFromReservationAdobeTable) {
@@ -110,7 +110,7 @@ export default () => {
                 }
 
 
-                const RoomOffers = availableRooms.OfferList.Offer.filter(offer => offer.RoomCategoryID === RoomCategoryFromReservationAdobeTable.RoomCategoryID);
+                const RoomOffers = availableRooms.OfferList?.Offer?.filter(offer => offer.RoomCategoryID === RoomCategoryFromReservationAdobeTable?.RoomCategoryID) || [];
 
                 const AllRoomOffers = RoomOffers.map(roomOffer => {
                     const prices = roomOffer.VisitList.Visit.find(
@@ -121,8 +121,8 @@ export default () => {
 
                     const RoomPlacingID = roomOffer.RoomPlacingID;
                     const PacketID = roomOffer.PacketID;
-                    const PacketName = availableRooms.PacketList.Packet.find(packet => packet.PacketID === PacketID)?.Name;
-                    const RoomPlacingName = availableRooms.RoomPlacingList.RoomPlacing.find(placing => placing.RoomPlacingID === RoomPlacingID)?.RoomPlacingName;
+                    const PacketName = availableRooms.PacketList?.Packet?.find(packet => packet.PacketID === PacketID)?.Name || '';
+                    const RoomPlacingName = availableRooms.RoomPlacingList?.RoomPlacing?.find(placing => placing.RoomPlacingID === RoomPlacingID)?.RoomPlacingName || '';
 
                     const nightsCount = calculateNights(
                         reservationParams.checkInDate,
@@ -138,25 +138,25 @@ export default () => {
                     } as AleanCalculatedPrice
                 })
 
+
                 RoomCIDsWithPrices.push({
                     RoomCategoryCID: RoomCategory.RoomCategoryCID,
-                    RoomOffers: AllRoomOffers
+                    RoomOffers: AllRoomOffers.filter(i => i !== null)
                 })
 
             }
 
-            hotelAvailableServices.value = availableRooms.ServiceList ? availableRooms.ServiceList.Service : [];
-            availableRoomsWithPrices.value = RoomCIDsWithPrices.filter(i => (i.RoomOffers && i.RoomOffers[0] !== null));
-            console.log(availableRoomsWithPrices.value)
-            aleanListing.value.RoomCategoryList = aleanListing.value.RoomCategoryList
+            hotelAvailableServices.value = availableRooms.ServiceList?.Service || [];
+            availableRoomsWithPrices.value = RoomCIDsWithPrices.filter(i => (i.RoomOffers && i.RoomOffers[0] !== null && i.RoomOffers.length !== 0));
+            if (aleanListing.value?.RoomCategoryList) {
+                aleanListing.value.RoomCategoryList = aleanListing.value.RoomCategoryList
                 .map((room) => {
 
                     const roomCategory = availableRoomsWithPrices.value.find(
                         (price) =>
                             price.RoomCategoryCID === room.RoomCategoryCID
                     );
-                    if (!roomCategory || (roomCategory.RoomOffers.length >= 1 && roomCategory.RoomOffers[0] === null)) {
-
+                    if (!roomCategory) {
                         return {
                             ...room,
                             calculatedPrices: null
@@ -172,8 +172,9 @@ export default () => {
                 })
                 .sort((a, b) => {
                     // Если у обоих есть рассчитанные цены, сортируем по цене
-                    if (a.calculatedPrices && b.calculatedPrices)
+                    if (a.calculatedPrices && b.calculatedPrices && a.calculatedPrices.length >= 1 && b.calculatedPrices.length >= 1) {
                         return a.calculatedPrices[0].totalPrice - b.calculatedPrices[0].totalPrice;
+                    }
                     // Если только у a есть рассчитанные цены, a должен быть первым
                     else if (a.calculatedPrices && !b.calculatedPrices)
                         return -1;
@@ -184,11 +185,14 @@ export default () => {
                     else
                         return 0;
                 })
-
+            }
         } catch (e) {
+            console.log(e)
             availabilityLoadError.value = true;
             availableRoomsWithPrices.value = [];
-            aleanListing.value.RoomCategoryList?.forEach(i => i.calculatedPrices = null);
+            if (aleanListing.value?.RoomCategoryList) {
+                aleanListing.value.RoomCategoryList.forEach(i => i.calculatedPrices = null);
+            }
         } finally {
             availabilityLoading.value = false;
         }
@@ -304,6 +308,18 @@ export default () => {
         }
     }
 
+    function clearListingData() {
+        // Очищаем все состояния для освобождения памяти
+        listing.value = {} as ManualListingDataResponse;
+        aleanListing.value = {} as AleanHotelDescription;
+        availableRoomsWithPrices.value = [];
+        hotelAvailableServices.value = [];
+        hotelOptions.value = null;
+        availabilityLoadError.value = false;
+        availabilityLoading.value = false;
+        queryForGoBack.value = null;
+    }
+
     return {
         listing,
         aleanListing,
@@ -318,5 +334,6 @@ export default () => {
         queryForGoBack,
         getAleanAvailability,
         availabilityLoading,
+        clearListingData,
     }
 }

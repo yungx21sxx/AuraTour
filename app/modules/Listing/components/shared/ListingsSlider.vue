@@ -14,10 +14,11 @@ const props = defineProps<{
       value: number
       listings: IListingPreviewResponse[]
    }[] | null
-   type: IListingTypeSearchItem
    typeId: number
    isLoaded: boolean
 }>()
+
+const emit = defineEmits(['open-modal'])
 
 const listings = computed(() => {
    if (!props.allTypesWithListings) return []
@@ -37,6 +38,10 @@ const [emblaRef, emblaApi] = createEmblaCarouselVue(
 
 const scrollPrev = () => emblaApi.value?.scrollPrev()
 const scrollNext = () => emblaApi.value?.scrollNext()
+
+const handleOpenModal = (listingData) => {
+   emit('open-modal', listingData)
+}
 </script>
 
 <template>
@@ -67,6 +72,7 @@ const scrollNext = () => emblaApi.value?.scrollNext()
                    class="listings-swiper__listing"
                    :listing="listing"
                    mobile
+                   :modal="true"
                />
             </div>
          </div>
