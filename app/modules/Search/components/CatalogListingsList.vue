@@ -177,7 +177,7 @@ const {
 				v-for="listing in listingsList.listings"
 				:listing="listing"
 				:key="listing.id"
-				@open-modal="openListingModal"
+            :modal="true"
 			/>
 		</div>
 		<div v-if="hasMore && !isFiltering" class="loading-indicator">

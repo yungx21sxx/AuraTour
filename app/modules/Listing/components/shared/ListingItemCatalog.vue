@@ -19,19 +19,22 @@ import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import type {IListingItemResponse} from "#shared/types/response/listing.response";
 import {format} from "date-fns";
-const {listing, target = 'catalog'} = defineProps<{
+import useListingModal from "~/modules/Search/composables/useListingModal";
+const {listing, target = 'catalog', modal = false} = defineProps<{
    listing: IListingItemResponse,
-   mobile?: boolean,
-   target?: 'lk' | 'catalog'
+   modal?: boolean,
+   target?: 'lk' | 'catalog',
 }>();
 
-const emit = defineEmits<{
-   openModal: [params: {
-      listingId: number;
-      listingCID?: string;
-      source: 'MANUAL' | 'ALEAN';
-   }];
-}>();
+
+const {
+   isOpen: listingModalIsOpen,
+   currentListingId,
+   currentListingCID,
+   currentSource,
+   openModal: openListingModal,
+   closeModal: closeListingModal
+} = useListingModal()
 
 const route = useRoute();
 
@@ -115,7 +118,7 @@ const seaDistance = computed(() => {
 const {isMobile} = useDevice();
 
 const openModal = () => {
-   emit('openModal', {
+   openListingModal({
       listingId: listing.id,
       listingCID: listing.CID,
       source: listing.sourceType
