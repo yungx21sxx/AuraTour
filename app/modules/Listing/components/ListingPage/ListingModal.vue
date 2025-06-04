@@ -34,26 +34,21 @@ async function load ({ done }) {
                 />
             </div>
             <div class="modal-content">
-               <v-pull-to-refresh
-                   :pull-down-threshold="pullDownThreshold"
-                   @load="load"
-               >
-                  <ListingPageContent
-                      :listing-id="listingId"
-                      target="modal"
-                      :key="`manual-${listingId}`"
-                      v-if="isOpen && source === 'MANUAL'"
-                      @hook:unmounted="
-                        () => console.log('Unmounted listing', listingId)
-                    "
-                  />
-                  <AleanPageContent
-                      target="modal"
-                      :listingCID="listingCID"
-                      :key="`alean-${listingCID || listingId}`"
-                      v-else-if="isOpen && listingCID && source === 'ALEAN'"
-                  />
-               </v-pull-to-refresh>
+               <ListingPageContent
+                   :listing-id="listingId"
+                   target="modal"
+                   :key="`manual-${listingId}`"
+                   v-if="isOpen && source === 'MANUAL'"
+                   @hook:unmounted="
+                     () => console.log('Unmounted listing', listingId)
+                 "
+               />
+               <AleanPageContent
+                   target="modal"
+                   :listingCID="listingCID"
+                   :key="`alean-${listingCID || listingId}`"
+                   v-else-if="isOpen && listingCID && source === 'ALEAN'"
+               />
             </div>
         </v-card>
     </v-dialog>
@@ -113,7 +108,7 @@ async function load ({ done }) {
 
 .modal-content {
     //flex: 1;
-    overflow-y: auto;
+   overflow-y: auto;
    height: fit-content;
    padding: 0;
    margin: 0;
