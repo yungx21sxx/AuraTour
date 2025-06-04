@@ -2,27 +2,43 @@
 import type {IListingPreviewResponse} from "~~/types/response.types";
 import {mdiMapMarker, mdiCircleSmall}  from "@mdi/js";
 import type {IListingCatalogResponse, IListingItemResponse} from "#shared/types/response/listing.response";
+import useListingModal from "~/modules/Search/composables/useListingModal";
 
 const props = defineProps<{
 	listing: IListingItemResponse,
+   modal?: boolean
 }>();
 
 const emit = defineEmits(['open-modal']);
 const {isMobile} = useDevice();
 
-const href = computed(() => props.listing.sourceType === 'MANUAL' ? `/listing/${props.listing.id}` : `/hotel/${props.listing.CID}`)
+const {
+   isOpen: listingModalIsOpen,
+   currentListingId,
+   currentListingCID,
+   currentSource,
+   openModal: openListingModal,
+   closeModal: closeListingModal
+} = useListingModal();
 
-const openModal = () => {
-   emit('open-modal', {
-      id: props.listing.id,
-      source: props.listing.sourceType,
-      cid: props.listing.CID
-   });
-};
+
+const goToListing = async () => {
+   if (props.modal) {
+      openListingModal({
+         listingId: props.listing.id,
+         source: props.listing.sourceType,
+         listingCID: props.listing.CID
+      });
+   } else {
+      const link = props.listing.sourceType === 'MANUAL' ? `/listing/${props.listing.id}` : `/hotel/${props.listing.CID}`
+      await navigateTo(link);
+   }
+}
+
 </script>
 
 <template>
-	<div class="listing" elevation="0" @click="openModal">
+	<div class="listing" elevation="0" @click="goToListing">
 		<!-- Фото -->
 		<img class="listing__photo object-cover w-full" loading="lazy" :alt="listing.title" v-if="listing.photos.length" :src="listing.photos[0]"/>
 		

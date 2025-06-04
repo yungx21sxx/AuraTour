@@ -73,7 +73,6 @@ function handleCloseModal() {
                    :key="housingType.id"
                    :type-id="housingType.id"
                    :is-loaded="loaded"
-                   @open-modal="handleOpenModal"
                >
 						<template #action>
 							<v-btn color="primary" variant="outlined" @click="goToCategory(housingType.id)" class="types__btn">
@@ -84,16 +83,6 @@ function handleCloseModal() {
 				</div>
 			</div>
 		</div>
-		
-		<!-- Единое модальное окно для всех объектов -->
-		<ListingModal
-			v-if="currentListing.id"
-			:listing-id="currentListing.id"
-			:source="currentListing.source"
-			:listing-c-i-d="currentListing.cid"
-			v-model:is-open="isModalOpen"
-			@close="handleCloseModal"
-		/>
 	</div>
 </template>
 

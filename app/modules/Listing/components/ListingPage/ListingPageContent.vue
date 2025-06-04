@@ -59,6 +59,7 @@
 	
 	// For page mode - server-side rendering
 	let data, serverError;
+   const loadMap = ref(false);
 	if (props.target === 'page') {
 		const route = useRoute();
 		const query = { ...route.query };
@@ -78,9 +79,11 @@
 
          initListingData(listing as any, bookingQuery);
          setListingBookingInfo(bookingQuery);
+         loadMap.value = true
       })
 	}
-	
+
+
 	// For modal mode - client-side loading
 	onMounted(async () => {
 		if (props.target === 'modal') {
@@ -95,6 +98,8 @@
 					children: bookingPeopleCount.value.children,
 					childrenAges: bookingPeopleCount.value.childrenAges
 				};
+
+            await new Promise((r) => setTimeout(r, 400));
 				
 				// Fetch listing data
 				const listingData = await $fetch(`/api/listing/${props.listingId}`);
@@ -112,6 +117,8 @@
 				error.value = err as Error;
 			} finally {
 				isLoading.value = false;
+            await new Promise((r) => setTimeout(r, 2000));
+            loadMap.value = true
 			}
 		}
 	});
@@ -358,18 +365,18 @@
 		<p>Ошибка загрузки объекта</p>
 	</div>
 	
-	<div v-else-if="listing && listing.id">
+	<div v-else-if="listing && listing.id" :style="{
+      marginTop: props.target === 'page' ? '0' : '-16px',
+	}">
 		<AncorsMenuFixed v-if="props.target === 'page'"/>
-		<div id="scroll-container" class="">
+		<div id="scroll-container" >
 			<div v-if="props.target === 'page'" class="bg-md3-surface md:py-1 mb-6">
 				<MenuMain/>
 			</div>
 			<div class="wrapper">
 				<client-only>
                <div class="mb-8">
-                  <v-scale-transition>
-                     <ListingAdminPanel v-if="shouldLoadAdminPanel"/>
-                  </v-scale-transition>
+                  <ListingAdminPanel v-if="shouldLoadAdminPanel"/>
                </div>
 				</client-only>
 				<ListingHeader/>
@@ -387,7 +394,7 @@
 					<ListingRooms id="rooms" />
 					<ListingDescription id="about"/>
 					<ListingRules id="rules"/>
-					<ListingYMap id="map"/>
+               <ListingYMap v-if="loadMap" id="map"/>
 					<ListingReviews id="reviews"/>
 				</div>
 				<div class="listing__sidebar booking" v-if="!isMobileOrTablet">
@@ -396,7 +403,7 @@
 					</div>
 				</div>
 			</main>
-			<div class="wrapper">
+			<div class="wrapper" v-if="target === 'page'">
 				<SimilarListings class="pb-8"/>
 			</div>
 			<GalleryFullScreenModal/>

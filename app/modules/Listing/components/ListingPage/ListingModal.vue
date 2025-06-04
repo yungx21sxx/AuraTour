@@ -3,6 +3,7 @@ import ListingPageContent from "./ListingPageContent.vue";
 import { mdiArrowLeft } from "@mdi/js";
 import ListingModalToolbar from "~/modules/Listing/components/ListingPage/ListingModalToolbar.vue";
 import AleanPageContent from "~/modules/Listing/components/ListingPage/AleanPageContent.vue";
+import useListingModal from "~/modules/Search/composables/useListingModal";
 
 interface Props {
     listingId: number;
@@ -12,6 +13,15 @@ interface Props {
 
 const props = defineProps<Props>();
 const isOpen = defineModel<boolean>("isOpen");
+
+const {closeModal} = useListingModal();
+const pullDownThreshold = ref(150)
+
+async function load ({ done }) {
+   closeModal();
+   done('ok')
+}
+
 </script>
 
 <template>
@@ -19,26 +29,31 @@ const isOpen = defineModel<boolean>("isOpen");
         <v-card class="modal-container" color="white">
             <div class="modal-header">
                 <ListingModalToolbar
-                    @on-close="isOpen = false"
+                    @on-close="closeModal"
                     :listing-id="listingId"
                 />
             </div>
             <div class="modal-content">
-                <ListingPageContent
-                    :listing-id="listingId"
-                    target="modal"
-                    :key="`manual-${listingId}`"
-                    v-if="source === 'MANUAL'"
-                    @hook:unmounted="
+               <v-pull-to-refresh
+                   :pull-down-threshold="pullDownThreshold"
+                   @load="load"
+               >
+                  <ListingPageContent
+                      :listing-id="listingId"
+                      target="modal"
+                      :key="`manual-${listingId}`"
+                      v-if="isOpen && source === 'MANUAL'"
+                      @hook:unmounted="
                         () => console.log('Unmounted listing', listingId)
                     "
-                />
-                <AleanPageContent
-                    target="modal"
-                    :listingCID="listingCID"
-                    :key="`alean-${listingCID || listingId}`"
-                    v-else-if="listingCID && source === 'ALEAN'"
-                />
+                  />
+                  <AleanPageContent
+                      target="modal"
+                      :listingCID="listingCID"
+                      :key="`alean-${listingCID || listingId}`"
+                      v-else-if="isOpen && listingCID && source === 'ALEAN'"
+                  />
+               </v-pull-to-refresh>
             </div>
         </v-card>
     </v-dialog>
@@ -97,8 +112,11 @@ const isOpen = defineModel<boolean>("isOpen");
 }
 
 .modal-content {
-    flex: 1;
+    //flex: 1;
     overflow-y: auto;
+   height: fit-content;
+   padding: 0;
+   margin: 0;
 }
 
 @media screen and (max-width: 768px) {

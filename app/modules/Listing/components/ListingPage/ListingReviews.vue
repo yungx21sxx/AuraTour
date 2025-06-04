@@ -9,10 +9,10 @@ import {ReviewsApi} from "~/modules/Listing/api/reviews.api";
 import type {ReviewCreateDTO} from "~/modules/Listing/types/dto.types";
 import useAuthModal from "~/modules/Auth/composables/useAuthModal";
 
-const {listing} = useListing();
+const {listing, mainListingData} = useListing();
 const authUser = useAuthUser();
 const {openAuthModal} = useAuthModal()
-const {data: reviews, refresh} = await useAsyncData('reviews', () => ReviewsApi.fetchReviews(listing.value.id));
+const {data: reviews, refresh} = await useAsyncData('reviews', () => ReviewsApi.fetchReviews(mainListingData.value.id));
 
 const isAdmin = computed(() => {
    if (authUser.value) {

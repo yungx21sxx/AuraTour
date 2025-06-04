@@ -56,6 +56,7 @@ const ListingAdminPanel = defineAsyncComponent(() => import('@/modules/Admin/Lis
 
 const shouldLoadAdminPanel = computed(() => access.value.isListingOwner || access.value.fullAccess);
 
+const mapLoaded = ref(false);
 // For page mode - server-side rendering
 if (props.target === 'page') {
    await callOnce(async () => {
@@ -72,6 +73,7 @@ if (props.target === 'page') {
       }
       initListingData(hotel, bookingQuery, 'ALEAN');
       setListingBookingInfo(bookingQuery);
+      mapLoaded.value = true
    })
 }
 const dates = computed(() => {
@@ -80,6 +82,8 @@ const dates = computed(() => {
 });
 
 // For modal mode - client-side loading
+
+
 onMounted(async () => {
    if (props.target === 'modal') {
       try {
@@ -94,7 +98,7 @@ onMounted(async () => {
             children: bookingPeopleCount.value.children,
             childrenAges: bookingPeopleCount.value.childrenAges
          };
-         
+         await new Promise((r) => setTimeout(r, 400));
          // Fetch hotel data
          const hotel = await $fetch<AleanHotelDescription>(`/api/alean/hotel/${props.listingCID}`);
          
@@ -111,6 +115,8 @@ onMounted(async () => {
          error.value = err as Error;
       } finally {
          isLoading.value = false;
+         await new Promise((r) => setTimeout(r, 2000));
+         mapLoaded.value = true;
       }
    }
    
@@ -186,7 +192,9 @@ if (props.target === 'page') {
       <p>Ошибка загрузки отеля</p>
    </div>
    
-   <div v-else-if="aleanListing && aleanListing.CID">
+   <div v-else-if="aleanListing && aleanListing.CID" :style="{
+      marginTop: props.target === 'page' ? '0' : '-16px',
+	}">
       <AncorsMenuFixed v-if="props.target === 'page'"/>
       <div id="scroll-container" class="mb--12">
          <div v-if="props.target === 'page'" class="bg-md3-surface py-1 mb-8">
@@ -195,9 +203,7 @@ if (props.target === 'page') {
          <div class="wrapper">
             <client-only>
                <div class="mb-8">
-                  <v-scale-transition>
-                     <ListingAdminPanel v-if="shouldLoadAdminPanel"/>
-                  </v-scale-transition>
+                  <ListingAdminPanel v-if="shouldLoadAdminPanel"/>
                </div>
             </client-only>
             <ListingHeader/>
@@ -210,7 +216,7 @@ if (props.target === 'page') {
                <AleanRooms id="rooms"/>
                <AleanListingDescription id="about"/>
                <ListingRules id="rules"/>
-               <ListingYMap id="map"/>
+               <ListingYMap v-if="mapLoaded" id="map"/>
                <ListingReviews/>
             </div>
             <div class="listing__sidebar booking" v-if="!isMobileOrTablet">
@@ -219,8 +225,8 @@ if (props.target === 'page') {
                </div>
             </div>
          </main>
-         <div class="wrapper">
-            <SimilarListings/>
+         <div class="wrapper" v-if="target === 'page'">
+            <SimilarListings class="pb-8"/>
          </div>
       </div>
       <GalleryFullScreenModal/>

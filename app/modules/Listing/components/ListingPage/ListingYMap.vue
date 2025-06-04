@@ -1,10 +1,11 @@
 <script setup lang="tsx">
 import useListing from "~/modules/Listing/composables/useListing";
 import {hydrateOnVisible} from "vue";
+import {VProgressCircular} from "vuetify/components";
 
 const { mainListingData, listingSourceType } = useListing();
 
-const AsyncMap = defineAsyncComponent({
+const LazyAsyncMap = defineAsyncComponent({
 	loader: () => import('./AsyncMap.vue'),
 	loadingComponent: {
 		setup() {
@@ -19,9 +20,11 @@ const AsyncMap = defineAsyncComponent({
 		)
 		}
 	},
-	delay: 200,
+	delay: 500,
 	timeout: 10000,
-	hydrate: hydrateOnVisible()
+	hydrate: hydrateOnVisible({
+      threshold: 0.5,
+   })
 });
 </script>
 
@@ -30,20 +33,9 @@ const AsyncMap = defineAsyncComponent({
 		<h2 class="mb-2">Жилье на карте</h2>
 		<p class="mb-6" v-if="listingSourceType === 'MANUAL'">{{ mainListingData.city.name }}, {{ mainListingData.address }}</p>
 		<p v-else class="mb-6">{{ mainListingData.address }}</p>
-		<Suspense>
-			<template #default>
-				<AsyncMap :listing="mainListingData" />
-			</template>
-			<template #fallback>
-				<div class="map-loading">
-					<v-progress-circular
-						indeterminate
-						size="64"
-						color="primary"
-					/>
-				</div>
-			</template>
-		</Suspense>
+
+      <LazyAsyncMap :listing="mainListingData" hydrate-on-visible :hydrate-after="2000"/>
+
 	</div>
 </template>
 

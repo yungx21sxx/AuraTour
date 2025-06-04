@@ -197,15 +197,6 @@ const {
 				type="success"
 			></v-alert>
 		</div>
-		
-		<!-- Единая модалка для всех объектов -->
-		<ListingModal
-			v-if="currentListingId"
-			v-model:is-open="listingModalIsOpen"
-			:listing-id="currentListingId"
-			:listing-c-i-d="currentListingCID"
-			:source="currentSource"
-		/>
 	
 	</div>
 </template>
