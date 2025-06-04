@@ -35,17 +35,18 @@
 			},
 		]
 	});
-	
-	
-	
-	async function copyToClipboard() {
-		try {
-			await navigator.clipboard.writeText(window.location.href);
-			alert('Ссылка скопирована в буфер обмена');
-		} catch (err) {
-			console.error('Ошибка при копировании: ', err);
-		}
-	}
+
+
+
+   async function copyToClipboard() {
+      const listingLink = listingSourceType.value === 'MANUAL' ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}` : `https://aura-tour-abkhazia.ru/hotel/${mainListingData.value.CID}`;
+      try {
+         await navigator.clipboard.writeText(listingLink);
+         alert('Ссылка скопирована в буфер обмена');
+      } catch (err) {
+         console.error('Ошибка при копировании: ', err);
+      }
+   }
 	
 	const headerData = computed(() => {
 		const isManual = listingSourceType.value === 'MANUAL';

@@ -9,6 +9,8 @@ import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 import CatalogListingsMapModal from "~/modules/Search/components/CatalogListingsMapModal.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import useAdmin from "~/modules/Auth/composables/useAdmin";
+import useListingModal from "~/modules/Search/composables/useListingModal";
+import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
 
 const {listingsList, sortBy, selectedManagerId, isLoading, isFiltering, debouncedRefreshListingList, hasMore, loadListings, fetchCatalog, currentPage} = useCatalog();
 
@@ -120,6 +122,15 @@ onBeforeUnmount(() => {
 
 const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 
+const {
+	isOpen: listingModalIsOpen,
+	currentListingId,
+	currentListingCID,
+	currentSource,
+	openModal: openListingModal,
+	closeModal: closeListingModal
+} = useListingModal()
+
 </script>
 
 <template>
@@ -166,6 +177,7 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 				v-for="listing in listingsList.listings"
 				:listing="listing"
 				:key="listing.id"
+				@open-modal="openListingModal"
 			/>
 		</div>
 		<div v-if="hasMore && !isFiltering" class="loading-indicator">
@@ -185,6 +197,15 @@ const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
 				type="success"
 			></v-alert>
 		</div>
+		
+		<!-- Единая модалка для всех объектов -->
+		<ListingModal
+			v-if="currentListingId"
+			v-model:is-open="listingModalIsOpen"
+			:listing-id="currentListingId"
+			:listing-c-i-d="currentListingCID"
+			:source="currentSource"
+		/>
 	
 	</div>
 </template>

@@ -19,12 +19,18 @@ import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import type {IListingItemResponse} from "#shared/types/response/listing.response";
 import {format} from "date-fns";
-import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
-
 const {listing, target = 'catalog'} = defineProps<{
    listing: IListingItemResponse,
    mobile?: boolean,
    target?: 'lk' | 'catalog'
+}>();
+
+const emit = defineEmits<{
+   openModal: [params: {
+      listingId: number;
+      listingCID?: string;
+      source: 'MANUAL' | 'ALEAN';
+   }];
 }>();
 
 const route = useRoute();
@@ -38,7 +44,7 @@ const {addToFavorites, removeFromFavorites, favoriteListingIDs} = useFavorites()
 const {bookingModals, peopleCount} = useBooking()
 
 const inFavorite = computed(() => {
-   return favoriteListingIDs.value.includes(listing.id)
+   return listing.id ? favoriteListingIDs.value.includes(listing.id) : false
 })
 
 interface QueryParams {
@@ -106,24 +112,19 @@ const seaDistance = computed(() => {
    return '';
 });
 
-const isModalOpen = ref(false);
-
-const closeModal = () => {
-   isModalOpen.value = false;
-};
-
 const {isMobile} = useDevice();
+
+const openModal = () => {
+   emit('openModal', {
+      listingId: listing.id,
+      listingCID: listing.CID,
+      source: listing.sourceType
+   });
+};
 
 </script>
 
 <template>
-   <ListingModal
-       :listing-id="listing.id"
-       v-model:is-open="isModalOpen"
-       :listingCID="listing.CID"
-       :source="listing.sourceType"
-       @close="closeModal"
-   />
    <v-card color="surface" class="w-full rounded-lg overflow-hidden shadow-md" v-bind="$attrs" itemscope border>
       <v-carousel
           hide-delimiter-background
@@ -148,7 +149,7 @@ const {isMobile} = useDevice();
              density="comfortable"
              color="rgba(255,255,255,.8)"
              class="carousel__btn"
-             @click="inFavorite ? removeFromFavorites(listing.id) : addToFavorites(listing.id)"
+             @click="listing.id ? (inFavorite ? removeFromFavorites(listing.id) : addToFavorites(listing.id)) : undefined"
          ></v-btn>
 
          <v-carousel-item v-for="photo in listing.photos" :key="photo">
@@ -170,7 +171,7 @@ const {isMobile} = useDevice();
                />
             </NuxtLink>
             <div
-                @click.stop="isModalOpen = true"
+                @click.stop="openModal"
                 class="block h-full"
                 v-else
                 :rel="!listing.isHotelType ? 'nofollow' : null"
@@ -217,7 +218,7 @@ const {isMobile} = useDevice();
                {{ listing.title }}
             </h3>
          </NuxtLink>
-         <h3   @click="isModalOpen = true" v-else class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
+         <h3   @click="openModal" v-else class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
             {{ listing.title }}
          </h3>
          <div>
@@ -266,8 +267,8 @@ const {isMobile} = useDevice();
             >
                {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
             </v-chip>
-            <v-chip :prepend-icon="mdiScoreboard" class="text-sm text-gray-700">
-               {{ listing.score }}
+            <v-chip :prepend-icon="mdiScoreboard" class="text-sm text-gray-700" v-if="'score' in listing">
+               {{ (listing as any).score }}
             </v-chip>
             <v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
                {{
@@ -327,7 +328,7 @@ const {isMobile} = useDevice();
             </v-btn>
             <v-btn
                 :append-icon="mdiArrowRight"
-                @click="isModalOpen = true"
+                @click="openModal"
                 class="ml-4"
                 v-else
             >

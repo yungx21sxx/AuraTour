@@ -1,6 +1,7 @@
 <script setup lang="ts">
 	import type {IQueryBooking} from "~/modules/Booking/types/query.types";
 	import useBooking from "~/modules/Booking/composables/useBooking";
+	import { onBeforeUnmount } from "vue";
 	import ListingHeader from "~/modules/Listing/components/ListingPage/ListingHeader.vue";
 	import GalleryMainSlider from "~/modules/Listing/components/Gallery/GalleryMainSlider.vue"
 	import GalleryFullScreenModal from "~/modules/Listing/components/Gallery/GalleryFullScreenModal.vue";
@@ -52,6 +53,9 @@
 	
 	const isLoading = ref(false);
 	const error = ref<Error | null>(null);
+	
+	// Переменные для очистки watchers и ресурсов
+	const stopWatchers: (() => void)[] = [];
 	
 	// For page mode - server-side rendering
 	let data, serverError;
@@ -136,7 +140,7 @@
    }
 	
 	// Only watch for page mode
-		watch([dates, peopleCount], async ([{checkIn, checkOut}, peapleCount]) => {
+	const datesWatcherStop = watch([dates, peopleCount], async ([{checkIn, checkOut}, peapleCount]) => {
          const route = useRoute();
 			if (checkIn && checkOut) {
 				updateListingPrices(checkIn, checkOut, peapleCount);
@@ -146,9 +150,9 @@
                   query: {
                      checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
                      checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
-                     adults: peapleCount.adults,
-                     children: peapleCount.children,
-                     childrenAges: peapleCount.childrenAges,
+                     adults: peapleCount.adults.toString(),
+                     children: peapleCount.children.toString(),
+                     childrenAges: peapleCount.childrenAges.map(age => age?.toString() || ''),
                   }
                })
             } else if (props.target === 'modal' && route.fullPath === '/') {
@@ -158,6 +162,8 @@
             }
 			}
 		}, {deep: true})
+	
+	stopWatchers.push(datesWatcherStop);
 
 	
 	const access = computed(() => {
@@ -181,6 +187,27 @@
 			incrementStatistic('views', listing.value?.id)
 		}
 	})
+	
+	// Очистка ресурсов при уничтожении компонента
+	onBeforeUnmount(() => {
+		// Останавливаем все watchers
+		stopWatchers.forEach(stop => {
+			if (typeof stop === 'function') {
+				stop();
+			}
+		});
+		stopWatchers.length = 0;
+		
+		// Дополнительная очистка для модального режима
+		if (props.target === 'modal') {
+			// Очищаем данные листинга для освобождения памяти
+			try {
+				// Здесь можно добавить дополнительную очистку если необходимо
+			} catch (e) {
+				console.warn('Ошибка при очистке ресурсов:', e);
+			}
+		}
+	});
 	
 	// SEO meta only for page mode
 	if (props.target === 'page') {

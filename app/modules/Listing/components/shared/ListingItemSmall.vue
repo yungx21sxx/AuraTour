@@ -1,26 +1,28 @@
 <script setup lang="ts">
-
 import type {IListingPreviewResponse} from "~~/types/response.types";
 import {mdiMapMarker, mdiCircleSmall}  from "@mdi/js";
 import type {IListingCatalogResponse, IListingItemResponse} from "#shared/types/response/listing.response";
-import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
 
-const {listing} = defineProps<{
+const props = defineProps<{
 	listing: IListingItemResponse,
 }>();
 
-const isModalOpen = ref(false);
+const emit = defineEmits(['open-modal']);
 const {isMobile} = useDevice();
 
-const href = computed(() => listing.sourceType === 'MANUAL' ? `/listing/${listing.id}` : `/hotel/${listing.CID}`)
-const closeModal = () => {
-   isModalOpen.value = false;
+const href = computed(() => props.listing.sourceType === 'MANUAL' ? `/listing/${props.listing.id}` : `/hotel/${props.listing.CID}`)
+
+const openModal = () => {
+   emit('open-modal', {
+      id: props.listing.id,
+      source: props.listing.sourceType,
+      cid: props.listing.CID
+   });
 };
 </script>
 
 <template>
-	<div class="listing" elevation="0" @click="isModalOpen = true">
-		
+	<div class="listing" elevation="0" @click="openModal">
 		<!-- Фото -->
 		<img class="listing__photo object-cover w-full" loading="lazy" :alt="listing.title" v-if="listing.photos.length" :src="listing.photos[0]"/>
 		
@@ -48,13 +50,6 @@ const closeModal = () => {
 			</div>
 		</div>
 	</div>
-   <ListingModal
-       :listing-id="listing.id"
-       :source="listing.sourceType"
-       :listing-c-i-d="listing.CID"
-       v-model:is-open="isModalOpen"
-       @close="closeModal"
-   />
 </template>
 
 <style scoped lang="scss">

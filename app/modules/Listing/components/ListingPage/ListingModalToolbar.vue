@@ -4,7 +4,7 @@ import useListing from "~/modules/Listing/composables/useListing";
 import useFavorites from "~/components/pages/Favorites/useFavorites";
 const {isMobile} = useDevice()
 const emits = defineEmits(['onClose'])
-const {listing, aleanListing, listingSourceType} = useListing();
+const {listing, aleanListing, listingSourceType, mainListingData} = useListing();
 
 const {listingId} = defineProps<{
    listingId: number;
@@ -16,8 +16,9 @@ const inFavorite = computed(() => {
 })
 
 async function copyToClipboard() {
+   const listingLink = listingSourceType.value === 'MANUAL' ? `https://aura-tour-abkhazia.ru/listing/${listingId}` : `https://aura-tour-abkhazia.ru/hotel/${mainListingData.value.CID}`;
    try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(listingLink);
       alert('Ссылка скопирована в буфер обмена');
    } catch (err) {
       console.error('Ошибка при копировании: ', err);
@@ -26,7 +27,7 @@ async function copyToClipboard() {
 </script>
 
 <template>
-   <v-toolbar color="#fff" >
+   <v-toolbar color="#fff">
       <template #prepend>
          <v-btn :prepend-icon="mdiChevronLeft" @click="emits('onClose')">Назад</v-btn>
       </template>
