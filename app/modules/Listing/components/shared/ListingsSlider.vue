@@ -14,7 +14,6 @@ const props = defineProps<{
       value: number
       listings: IListingPreviewResponse[]
    }[] | null
-   type: IListingTypeSearchItem
    typeId: number
    isLoaded: boolean
 }>()

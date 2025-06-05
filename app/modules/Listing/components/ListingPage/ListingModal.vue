@@ -6,7 +6,7 @@ import AleanPageContent from "~/modules/Listing/components/ListingPage/AleanPage
 import useListingModal from "~/modules/Search/composables/useListingModal";
 
 interface Props {
-    listingId: number;
+    listingId: number | null;
     source: "MANUAL" | "ALEAN";
     listingCID?: string | undefined;
 }
@@ -15,18 +15,12 @@ const props = defineProps<Props>();
 const isOpen = defineModel<boolean>("isOpen");
 
 const {closeModal} = useListingModal();
-const pullDownThreshold = ref(150)
-
-async function load ({ done }) {
-   closeModal();
-   done('ok')
-}
 
 </script>
 
 <template>
     <v-dialog v-model="isOpen" fullscreen transition="scroll-y-transition">
-        <v-card class="modal-container" color="white">
+        <v-card class="modal-container" color="white" v-if="listingId">
             <div class="modal-header">
                 <ListingModalToolbar
                     @on-close="closeModal"

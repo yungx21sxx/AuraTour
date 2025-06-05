@@ -283,7 +283,7 @@ const openModal = () => {
                }}
             </v-chip>
          </v-chip-group>
-         <v-chip-group mobile show-arrows="false" class="mt-2" v-if="listing.infrastructure">
+         <v-chip-group mobile :show-arrows="false" class="mt-2" v-if="listing.infrastructure">
 				<v-chip
                 variant="outlined"
                 v-for="(infrastructure, index) of listing.infrastructure"

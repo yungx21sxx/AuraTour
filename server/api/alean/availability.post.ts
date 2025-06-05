@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     });
 
     // 2. Проверка срока действия сессии
-    const FOUR_HOURS = 2 * 60 * 60 * 1000;
+    const FOUR_HOURS = 4 * 60 * 60 * 1000;
 
     let sessionId = lastSession?.sessionId;
     const needsNewSession = !lastSession || (Date.now() - lastSession.createdAt.getTime()) > FOUR_HOURS;
@@ -32,22 +32,52 @@ export default defineEventHandler(async (event) => {
 
     if (!sessionId) throw createError({ statusCode: 500, message: 'Session error' });
 
-    // 4. Получение данных о доступности
+    // 4. Получение данных о доступности с механизмом повторной попытки
     const aleanService = new AleanService(sessionId);
-    const availableRooms = await aleanService.getAvailability({
-        hotelCIDs: dto.hotelCIDs,
-        checkInDate: dto.checkInDate.split('T')[0],
-        checkOutDate: dto.checkOutDate.split('T')[0],
-        adults: dto.adults,
-        childrenAges: dto.childrenAges ?? []
-    }, sessionId);
 
-    // try {
-    //     console.log(optimizeRoomAvailability(availableRooms));
-    // } catch (e) {
-    //     console.log(e)
-    // }
+    await aleanService.pingSession(sessionId);
+    
+    try {
+        // Первая попытка получения данных
+        const availableRooms = await aleanService.getAvailability({
+            hotelCIDs: dto.hotelCIDs,
+            checkInDate: dto.checkInDate.split('T')[0],
+            checkOutDate: dto.checkOutDate.split('T')[0],
+            adults: dto.adults,
+            childrenAges: dto.childrenAges ?? []
+        }, sessionId);
 
-    return availableRooms;
-
+        return availableRooms;
+    } catch (error) {
+        console.error('Ошибка при получении данных о доступности:', error);
+        
+        try {
+            // Получаем новую сессию в случае ошибки
+            const newAleanService = new AleanService('');
+            const newSessionId = await newAleanService.login();
+            
+            // Сохраняем новую сессию
+            await prisma.aleanSession.create({
+                data: { sessionId: newSessionId }
+            });
+            
+            // Вторая попытка с новой сессией
+            const retryAleanService = new AleanService(newSessionId);
+            const availableRooms = await retryAleanService.getAvailability({
+                hotelCIDs: dto.hotelCIDs,
+                checkInDate: dto.checkInDate.split('T')[0],
+                checkOutDate: dto.checkOutDate.split('T')[0],
+                adults: dto.adults,
+                childrenAges: dto.childrenAges ?? []
+            }, newSessionId);
+            
+            return availableRooms;
+        } catch (retryError) {
+            console.error('Повторная попытка также завершилась ошибкой:', retryError);
+            throw createError({ 
+                statusCode: 500, 
+                message: 'Ошибка при получении данных о доступности после повторной попытки' 
+            });
+        }
+    }
 });

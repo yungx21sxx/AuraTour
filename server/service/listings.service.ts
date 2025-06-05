@@ -263,6 +263,7 @@ class ListingsService {
 				address: listing.address,
 				area: manualData ? manualData.area : null,
 				places: manualData ? manualData.area : null,
+				seaDistance: listing.seaDistance,
 				averageRating: 0,
 				infrastructure: infrastructure,
 				reviewCount: listing.reviews.length,
@@ -294,7 +295,6 @@ class ListingsService {
 				title: isManual ? listing.title : aleanData?.HotelName || '',
 				places: isManual ? manualData?.places : null,
 				roomCount: isManual ? manualData?.roomCount : null,
-				seaDistance: isManual ? listing.seaDistance : null,
 				distanceList: !isManual ? aleanData?.DistanceList.map(d => ({
 					Distance: d.Distance,
 					Name: d.Name
@@ -307,6 +307,7 @@ class ListingsService {
 
 		// Сортировка
 		const sortedListings = calculatedListings.sort((a, b) => {
+
 			switch (sortBy) {
 				case 'increase':
 					// Получаем цены для сравнения, учитывая возможные null-значения
@@ -321,6 +322,10 @@ class ListingsService {
 				case "early": return new Date(a.createdAt) < new Date(b.createdAt) ? -1 : 1;
 				case 'last': return new Date(a.createdAt) > new Date(b.createdAt) ? -1 : 1;
 				case 'popularity': return b.score - a.score;
+				case "sea-distance":
+					const seaDistanceA = a.seaDistance || 0;
+					const seaDistanceB = b.seaDistance || 0;
+					return seaDistanceA - seaDistanceB;
 
 				default:
 					return 0;

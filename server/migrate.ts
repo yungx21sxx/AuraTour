@@ -273,7 +273,7 @@ async function findDuplicateListings() {
 
 
 
-await findDuplicateListings();
+// await findDuplicateListings();
 
 // Запуск функции поиска дубликатов
 // loadAllInfrastructure().catch(console.error);
@@ -295,4 +295,63 @@ await findDuplicateListings();
 //     null, 2), 'utf-8');
 //
 
+
+const aleanListings = await prisma.listing.findMany({
+    where: {
+        sourceType: 'ALEAN'
+    },
+    include: {
+        aleanListingData: {
+            include: {
+                DistanceList : true
+            }
+        },
+    }
+});
+
+for (const listing of aleanListings) {
+    if (!listing.aleanListingData && !listing.aleanListingData?.DistanceList) {
+        console.log(`Listing ${listing.id} has no DistanceList`);
+        continue;
+    }
+    await prisma.listingAmenity.createMany({
+        data: [
+            {
+                listingId: listing.id,
+                amenityId: 1
+            },
+            {
+                listingId: listing.id,
+                amenityId: 2
+            },
+            {
+                listingId: listing.id,
+                amenityId: 3
+            },
+            {
+                listingId: listing.id,
+                amenityId: 4
+            },
+            {
+                listingId: listing.id,
+                amenityId: 5
+            },
+        ]
+    })
+    const seaItem = listing.aleanListingData.DistanceList.find(i => i.Name.toLowerCase().includes('мор'));
+    if (!seaItem) {
+        console.log(`Listing ${listing.id} has no sea item`);
+        continue;
+    }
+    await prisma.listing.update({
+        where: {
+            id: listing.id
+        },
+        data: {
+            seaDistance: parseInt(seaItem.Distance)
+        }
+    });
+
+
+}
 
