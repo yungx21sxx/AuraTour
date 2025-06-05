@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { subDays, differenceInDays } from 'date-fns'
 import fs from "fs";
-import {writeFile} from "fs/promises";
+import {readFile, writeFile} from "fs/promises";
 import Fuse from "fuse.js";
 
 const prisma = new PrismaClient()
@@ -296,9 +296,14 @@ async function findDuplicateListings() {
 //
 
 
+
+//
 const aleanListings = await prisma.listing.findMany({
     where: {
-        sourceType: 'ALEAN'
+        sourceType: 'ALEAN',
+        minPrice: {
+            equals: 0,
+        }
     },
     include: {
         aleanListingData: {
@@ -309,49 +314,35 @@ const aleanListings = await prisma.listing.findMany({
     }
 });
 
-for (const listing of aleanListings) {
-    if (!listing.aleanListingData && !listing.aleanListingData?.DistanceList) {
-        console.log(`Listing ${listing.id} has no DistanceList`);
-        continue;
-    }
-    await prisma.listingAmenity.createMany({
-        data: [
-            {
-                listingId: listing.id,
-                amenityId: 1
-            },
-            {
-                listingId: listing.id,
-                amenityId: 2
-            },
-            {
-                listingId: listing.id,
-                amenityId: 3
-            },
-            {
-                listingId: listing.id,
-                amenityId: 4
-            },
-            {
-                listingId: listing.id,
-                amenityId: 5
-            },
-        ]
-    })
-    const seaItem = listing.aleanListingData.DistanceList.find(i => i.Name.toLowerCase().includes('мор'));
-    if (!seaItem) {
-        console.log(`Listing ${listing.id} has no sea item`);
-        continue;
-    }
-    await prisma.listing.update({
-        where: {
-            id: listing.id
-        },
-        data: {
-            seaDistance: parseInt(seaItem.Distance)
-        }
-    });
+await writeFile('alean_listings.json', JSON.stringify(
+    aleanListings.map(l => {
+            return {
+                id: l.id,
+                title: l.title,
+                minPrice: l.minPrice,
+            }
+        })
+    , null, 2), 'utf-8');
 
 
-}
+
+
+// const listingsWithoutPricesJSON = await readFile('alean_listings.json', 'utf-8');
+//
+// const listingsWithoutPrices = JSON.parse(listingsWithoutPricesJSON);
+//
+// for (const listing of listingsWithoutPrices) {
+//     console.log(listing)
+//     await prisma.listing.update({
+//         where: {
+//             id: listing.id
+//         },
+//         data: {
+//             minPrice: listing.minPrice
+//         }
+//     });
+// }
+
+
+
 
