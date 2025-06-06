@@ -76,7 +76,12 @@ if (props.target === 'page') {
 
       if (!access.value.isListingOwner && !access.value.fullAccess) {
          const {incrementStatistic} = useStatistics()
-         await incrementStatistic('views', aleanListing.value?.id)
+         try {
+            await incrementStatistic('views', hotel?.id)
+         } catch (e) {
+            console.log(e)
+         }
+
       }
       initListingData(hotel, bookingQuery, 'ALEAN');
       setListingBookingInfo(bookingQuery);
@@ -170,7 +175,7 @@ const datesWatcher = watch(listingBookingInfo, async ({checkIn, checkOut, adults
             childrenAges
          }
       })
-   } else if (props.target === 'modal' && route.fullPath === '/') {
+   } else if (props.target === 'modal') {
       setBookingQuery({
          checkIn, checkOut, adults, childrenAges
       })
