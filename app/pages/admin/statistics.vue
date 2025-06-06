@@ -42,11 +42,13 @@
 			key: 'id',
 		},
 		{ title: 'Название', sortable: false, key: 'title', align: 'end' },
-		{ title: 'Прибыль', key: 'revenue', align: 'end' },
-		{ title: 'Просмотры', key: 'views', align: 'end' },
-		{ title: 'Заявки', key: 'submits', align: 'end' },
+      { title: 'Просмотры', key: 'views', align: 'end' },
+      {title: 'Whats Up', key: 'whatsup', align: 'end'},
+      { title: 'Заявки', key: 'submits', align: 'end' },
 		{ title: 'Брони', key: 'bookings', align: 'end' },
+      { title: 'Прибыль', key: 'revenue', align: 'end' },
 		{ title: 'В избранных', key: 'favorites', align: 'end' },
+
 	])
 	const search = ref('')
 	const serverItems = ref([])

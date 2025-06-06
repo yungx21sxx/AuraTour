@@ -31,6 +31,7 @@
    import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
    import useFilters from "~/modules/Search/composables/useFilters";
    import useCatalog from "~/modules/Search/composables/useCatalog";
+   import UpdateScoreForm from "~/modules/Admin/Listing/components/UpdateScoreForm.vue";
 
 	interface Props {
 		target: 'page' | 'modal';
@@ -189,7 +190,7 @@
 	const shouldLoadAdminPanel = computed(() => !!(access.value.isListingOwner || access.value.fullAccess));
 	
 	onMounted(() => {
-		if (props.target === 'page' && !access.value.isListingOwner && !access.value.fullAccess) {
+		if (!access.value.isListingOwner && !access.value.fullAccess) {
 			const {incrementStatistic} = useStatistics()
 			incrementStatistic('views', listing.value?.id)
 		}
@@ -390,6 +391,7 @@
 						<VideoUploader v-if="access.fullAccess || access.isListingOwner"/>
 						<ListingVideoPlayer v-else-if="listing.videos && listing.videos.length > 0"/>
 					</client-only>
+               <UpdateScoreForm class="mb-6" v-if="authUser?.role === 'ADMIN'"/>
 					<ListingBookingForm target="sidebar" class="form-mobile"/>
 					<ListingRooms id="rooms" />
 					<ListingDescription id="about"/>

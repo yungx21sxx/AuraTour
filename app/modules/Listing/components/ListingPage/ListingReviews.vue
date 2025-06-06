@@ -184,7 +184,7 @@ async function deleteReview() {
 
 
 			</div>
-         <v-btn variant="tonal" @click="showAllReviews = true" class="mb-8">Показать все отзывы</v-btn>
+         <v-btn variant="tonal" v-if="reviews && reviews.length > 3" @click="showAllReviews = true" class="mb-8">Показать все отзывы</v-btn>
 		</div>
 		<v-snackbar
 			v-model="deleteReviewSnackBar"

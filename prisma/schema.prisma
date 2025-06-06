@@ -330,6 +330,7 @@ model ListingStatistic {
   favorites Int      @default(0)
   bookings  Int      @default(0)
   submits   Int      @default(0)
+  whatsup   Int      @default(0)
   revenue   Float    @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

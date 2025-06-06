@@ -46,12 +46,10 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue';
-import type { ApexOptions } from 'apexcharts';
 import useListing from "~/modules/Listing/composables/useListing";
 import {mdiCalendarMonthOutline} from "@mdi/js";
 import DateRangePickModal from "~/modules/Common/UI/DateRangePickModal.vue";
 
-const ApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'));
 const loaded = ref(false);
 
 onMounted(() => {
@@ -68,6 +66,7 @@ interface StatisticItem {
 	bookings: number;
 	submits: number;
 	revenue: number;
+   whatsup: number
 }
 
 const datePickerModal = ref(false)
@@ -156,6 +155,7 @@ const processChartData = (data: StatisticItem[]): void => {
 	const submits: number[] = [];
 	const revenue: number[] = [];
 	const labels: string[] = [];
+   const whatsup: number[] = [];
 	
 	for (const group of grouped) {
 		views.push(group.reduce((sum, item) => sum + item.views, 0));
@@ -164,6 +164,7 @@ const processChartData = (data: StatisticItem[]): void => {
 		bookings.push(group.reduce((sum, item) => sum + item.bookings, 0));
 		submits.push(group.reduce((sum, item) => sum + item.submits, 0));
 		revenue.push(group.reduce((sum, item) => sum + item.revenue, 0));
+      whatsup.push(group.reduce((sum, item) => sum + item.whatsup, 0))
 		
 		// Метка — дата первого элемента группы (можно заменить на среднюю дату)
 		const firstDate = new Date(group[0].date);
@@ -179,6 +180,7 @@ const processChartData = (data: StatisticItem[]): void => {
 		{ name: 'Избранное', data: favorites, count: sum('favorites'), labels },
 		{ name: 'Бронирования', data: bookings, count: sum('bookings'), labels },
 		{ name: 'Заявки', data: submits, count: sum('submits'), labels },
+      { name: 'WhatsUp', data: submits, count: sum('whatsup'), labels },
 		// { name: 'Доход', data: revenue, count: sum('revenue'), labels },
 	];
 };

@@ -112,7 +112,9 @@ export interface MainListingData {
     createdAt: string;
     CID?: string;
     isHotelType: boolean;
-
+    score: number;
+    highestScore: number;
+    lowestScore: number;
     // Статусы и источники
     validated: boolean;
     sourceType: "ALEAN" | "MANUAL";

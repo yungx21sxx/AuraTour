@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
     }
 
     // Список допустимых полей для сортировки
-    const allowedSortFields = ['id', 'views', 'favorites', 'submits', 'bookings', 'revenue'];
+    const allowedSortFields = ['id', 'views', 'favorites', 'submits', 'bookings', 'revenue', 'whatsup'];
 
     // Проверка валидности поля сортировки
     if (!allowedSortFields.includes(sortBy)) {
@@ -83,6 +83,7 @@ export default defineEventHandler(async (event) => {
             let totalFavorites = 0;
             let totalBookings = 0;
             let totalRevenue = 0;
+            let totalWhatsup = 0
 
             listing.statistics.forEach((stat) => {
                 totalViews += stat.views;
@@ -90,6 +91,7 @@ export default defineEventHandler(async (event) => {
                 totalFavorites += stat.favorites;
                 totalBookings += stat.bookings;
                 totalRevenue += stat.revenue;
+                totalWhatsup += stat.whatsup;
             });
 
             return {
@@ -101,6 +103,7 @@ export default defineEventHandler(async (event) => {
                 submits: totalSubmits,
                 bookings: totalBookings,
                 revenue: totalRevenue,
+                whatsup: totalWhatsup
             };
         });
 

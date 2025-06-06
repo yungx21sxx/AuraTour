@@ -22,6 +22,8 @@ import ListingRules from "~/modules/Listing/components/ListingPage/ListingRules.
 import ListingReviews from "~/modules/Listing/components/ListingPage/ListingReviews.vue";
 import type {AleanHotelDescription} from "#shared/types/response/alean.response";
 import SimilarListings from "~/modules/Listing/components/ListingPage/SimilarListings.vue";
+import UpdateScoreForm from "~/modules/Admin/Listing/components/UpdateScoreForm.vue";
+import useStatistics from "~/modules/Common/useStatistics";
 const {initListingData, aleanListing, mainListingData, updateListingPrices, getAleanAvailability} = useListing();
 const {galleyThumbsModalIsOpen} = useGallery()
 const {parseBookingRouteQuery, setBookingQuery} = useBooking();
@@ -45,7 +47,7 @@ const access = computed(() => {
    const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
    let isListingOwner: boolean = false;
 
-   if (mainListingData.value.owner) {
+   if (mainListingData.value?.owner) {
       isListingOwner = !!(authUser.value && authUser.value.id === mainListingData.value.owner.id);
    }
 
@@ -70,6 +72,11 @@ if (props.target === 'page') {
             statusCode: 404,
             statusMessage: 'Отель не найден',
          })
+      }
+
+      if (!access.value.isListingOwner && !access.value.fullAccess) {
+         const {incrementStatistic} = useStatistics()
+         await incrementStatistic('views', aleanListing.value?.id)
       }
       initListingData(hotel, bookingQuery, 'ALEAN');
       setListingBookingInfo(bookingQuery);
@@ -106,10 +113,17 @@ onMounted(async () => {
             error.value = new Error('Отель не найден');
             return;
          }
+
          
          // Initialize listing data
          initListingData(hotel, bookingInfo, 'ALEAN');
          setListingBookingInfo(bookingInfo);
+
+
+         if (!access.value.isListingOwner && !access.value.fullAccess) {
+            const {incrementStatistic} = useStatistics()
+            incrementStatistic('views', aleanListing.value?.id)
+         }
          
       } catch (err) {
          error.value = err as Error;
@@ -136,7 +150,7 @@ onMounted(async () => {
 })
 // Only watch for page mode
 
-watch(listingBookingInfo, async ({checkIn, checkOut, adults, childrenAges}) => {
+const datesWatcher = watch(listingBookingInfo, async ({checkIn, checkOut, adults, childrenAges}) => {
    if (!checkIn || !checkOut) return;
    const route = useRoute();
    await getAleanAvailability({
@@ -161,6 +175,10 @@ watch(listingBookingInfo, async ({checkIn, checkOut, adults, childrenAges}) => {
          checkIn, checkOut, adults, childrenAges
       })
    }
+})
+
+onBeforeUnmount(() => {
+   datesWatcher.stop();
 })
 
 
@@ -213,6 +231,7 @@ if (props.target === 'page') {
          </div>
          <main class="listing wrapper">
             <div class="listing__content">
+               <UpdateScoreForm class="mb-6" v-if="authUser?.role === 'ADMIN'"/>
                <AleanRooms id="rooms"/>
                <AleanListingDescription id="about"/>
                <ListingRules id="rules"/>
