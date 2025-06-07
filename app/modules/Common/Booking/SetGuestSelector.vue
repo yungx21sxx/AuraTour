@@ -253,12 +253,13 @@ watch(menuIsOpen, (newValue) => {
       align-items: center;
       height: 65px;
       color: #111016FF;
+      border-radius: 0;
+      box-shadow: none;
       
       @media screen and (max-width: 600px){
          height: 55px;
       }
-      border-radius: 0;
-      box-shadow: none;
+
       
       &.error span {
          color: #ff7878;

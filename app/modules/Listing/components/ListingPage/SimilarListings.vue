@@ -31,7 +31,7 @@ const { data, pending } = useLazyAsyncData<{ listings: IListingPreviewResponse[]
         $fetch('/api/listings/similar', {
            method: 'POST',
            body: {
-              typeId: mainListingData.value.type.id,
+              typeId: mainListingData.value.typeId,
               listingId: mainListingData.value.id
            }
         }),
@@ -83,7 +83,6 @@ const scrollNext = () => emblaApi.value?.scrollNext()
                       height="250"
                   />
                </div>
-
                <div
                    v-else
                    v-for="(listing, index) in data.listings"

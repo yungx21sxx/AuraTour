@@ -137,15 +137,12 @@ a {
 	@apply bg-md3-surface border;
 
 	border-radius: 16px;
+	padding: 20px;
+	margin-bottom: 20px;
 
 	@media screen and (max-width: 640px) {
 		padding: 16px !important;
 	}
-
-
-
-	padding: 20px;
-	margin-bottom: 20px;
 
 
 	@media screen and (max-width: 600px){

@@ -174,15 +174,14 @@ watch(() => currentPhoto.value.index, (newIndex) => {
 	}
 	
 	&__footer {
-		
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
 		@media screen and (max-width: 370px){
 			flex-direction: column;
 			align-items: flex-start;
 		}
-		display: flex;
-		align-items: center;
-		gap: 16px;
-		margin-top: 16px;
 	}
 	
 	@media screen and (max-width: 500px) {

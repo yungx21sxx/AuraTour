@@ -196,6 +196,135 @@ if (props.target === 'page') {
       ogDescription: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
       ogImage: aleanListing.value?.HotelImageList?.[0]?.Url
    })
+   
+   // Добавляем Schema.org разметку
+   const hasRooms = aleanListing.value.RoomCategoryList && aleanListing.value.RoomCategoryList.length > 0;
+   
+   // Определяем минимальную цену
+   let minPrice = 0;
+   let maxPrice = 0;
+   
+   if (hasRooms && aleanListing.value.RoomCategoryList && aleanListing.value.RoomCategoryList.length > 0) {
+      const prices = aleanListing.value.RoomCategoryList.map(room => room.minPrice || 0);
+      minPrice = Math.min(...prices);
+      maxPrice = Math.max(...prices);
+   }
+   
+   const schemaOrg = computed(() => {
+      return {
+         "@context": "https://schema.org",
+         "@type": "Hotel",
+         "name": aleanListing.value.HotelName,
+         "description": `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+         "url": `https://aura-tour-abkhazia.ru/hotel/${aleanListing.value.CID}`,
+         "image": aleanListing.value?.HotelImageList?.[0]?.Url,
+         "address": {
+            "@type": "PostalAddress",
+            "streetAddress": aleanListing.value.Address,
+            "addressLocality": aleanListing.value.city?.name,
+            "addressCountry": "Абхазия",
+            "addressRegion": "Абхазия",
+         },
+         "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": aleanListing.value.latitude,
+            "longitude": aleanListing.value.longitude
+         },
+         "priceSpecification": {
+            "@type": "PriceSpecification",
+            "price": minPrice,
+            "priceCurrency": "RUB",
+            "priceValidUntil": "2025-12-31"
+         },
+         "makesOffer": {
+            "@type": "Offer",
+            "price": minPrice,
+            "priceCurrency": "RUB",
+            "availability": "https://schema.org/InStock",
+            "validFrom": new Date().toISOString(),
+            "url": `https://aura-tour-abkhazia.ru/hotel/${aleanListing.value.CID}`
+         },
+         "offers": hasRooms ? {
+            "@type": "AggregateOffer",
+            "lowPrice": minPrice,
+            "highPrice": maxPrice,
+            "priceCurrency": "RUB",
+           // ... existing code ...
+         "offers": hasRooms ? {
+            "@type": "AggregateOffer",
+            "lowPrice": minPrice,
+            "highPrice": maxPrice,
+            "priceCurrency": "RUB",
+            "offers": aleanListing.value.RoomCategoryList?.map(room => ({
+               "@type": "Offer",
+               "name": room.RoomCategoryName || room.RoomCategoryShortName,
+               "price": room.minPrice,
+               "priceCurrency": "RUB",
+               "itemOffered": {
+                  "@type": "HotelRoom",
+                  "name": room.RoomCategoryName || room.RoomCategoryShortName,
+                  "description": room.RoomCategoryDescription || room.Announcement,
+                  "numberOfRooms": parseInt(room.Quantity || "1"),
+                  "occupancy": {
+                     "@type": "QuantitativeValue",
+                     "minValue": parseInt(room.BaseSeatQuantity || "1"),
+                     "maxValue": parseInt(room.BaseSeatQuantity || "1") + parseInt(room.ExtSeatQuantity || "0") || 2
+                  },
+                  "floorSize": room.RoomArea ? {
+                     "@type": "QuantitativeValue",
+                     "value": parseFloat(room.RoomArea),
+                     "unitCode": "MTK"
+                  } : undefined,
+                  "amenityFeature": room.InteriorList?.map(amenity => ({
+                     "@type": "LocationFeatureSpecification",
+                     "name": amenity.Name,
+                     "value": true
+                  })) || [],
+                  "image": room.RoomImageList?.map(img => img.Url) || []
+               }
+            })) || []
+         } : {},
+// ... existing code ...
+         } : {},
+         "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+               {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Главная",
+                  "item": "https://aura-tour-abkhazia.ru"
+               },
+               {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": aleanListing.value.city?.name,
+                  "item": `https://aura-tour-abkhazia.ru/${aleanListing.value.city.slug}`
+               },
+               {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": aleanListing.value.HotelName,
+                  "item": `https://aura-tour-abkhazia.ru/hotel/${aleanListing.value.CID}`
+               }
+            ]
+         },
+         "openingHours": "Mo-Su 00:00-24:00",
+      }
+   });
+   
+   useHead({
+      script: [
+         {
+            type: 'application/ld+json',
+            innerHTML: JSON.stringify(schemaOrg.value)
+         }
+      ]
+   })
+   
+   defineRouteRules({
+      robots: true,
+   })
 }
 </script>
 
