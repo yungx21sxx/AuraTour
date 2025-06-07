@@ -116,6 +116,13 @@ async function onSubmit() {
 		position: relative;
 		//box-shadow: 5px 5px 12px rgba(0,0,0,.07);
 		//border: 1px solid #D9D9D9;
+      display: grid;
+      grid-template-columns: 270px 1fr .7fr 170px;
+      align-items: center;
+      //margin-top: 32px;
+      @apply bg-md3-surface;
+      border-radius: 16px;
+      padding-right: 16px;
 		@media screen and (max-width: 890px) {
 			grid-template-columns: .7fr 1fr 1fr 140px;
 			
@@ -162,13 +169,7 @@ async function onSubmit() {
 			
 		}
 		
-		display: grid;
-		grid-template-columns: 270px 1fr .7fr 170px;
-		align-items: center;
-		//margin-top: 32px;
-		@apply bg-md3-surface;
-		border-radius: 16px;
-		padding-right: 16px;
+
 		
 		&__date {
 			display: flex;
@@ -191,13 +192,13 @@ async function onSubmit() {
 			align-items: center;
 			height: 65px;
 			color: #111016FF;
+         border-radius: 0;
+         box-shadow: none;
 			
 			@media screen and (max-width: 600px){
 				height: 55px;
 			}
-			border-radius: 0;
-			box-shadow: none;
-			
+
 			&.error span {
 				color: #ff7878;
 			}

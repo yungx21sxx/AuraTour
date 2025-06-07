@@ -384,14 +384,14 @@ function formatAccommodationString(input: string): string {
 }
 
 .booking {
-
+   padding: 24px;
    @media screen and (max-width: 670px) {
       &__main-info {
          display: block !important;
       }
    }
 
-   padding: 24px;
+
 
    &__date {
       display: flex;

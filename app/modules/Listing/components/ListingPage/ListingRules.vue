@@ -52,10 +52,11 @@
 		display: grid;
 		margin-top: 16px;
 		grid-template-columns: 1fr 1fr;
+      gap: 16px;
 		@media screen and (max-width: 750px) {
 			grid-template-columns: 1fr !important;
 		}
-		gap: 16px;
+
 	}
 	&__text {
 		@apply text-md3-onSurfaceVariant;

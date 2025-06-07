@@ -48,7 +48,6 @@ export default defineNuxtConfig({
     'nuxt-icons',
     '@nuxt/devtools',
     'vue-yandex-maps/nuxt',
-
     '@nuxtjs/google-fonts',
     '@nuxt/image',
     '@nuxtjs/seo',
@@ -56,7 +55,7 @@ export default defineNuxtConfig({
   ],
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',
-    editorSupport: true
+    editorSupport: true,
   },
   googleFonts: {
     families: {
@@ -87,7 +86,6 @@ export default defineNuxtConfig({
             if (id.includes('node_modules')) {
               if (id.includes('vuetify')) return 'vuetify'
               if (id.includes('@videojs-player/vue') || id.includes('video.js')) return 'video'
-              if (id.includes('apexcharts') || id.includes('vue3-apexcharts')) return 'charts'
               if (id.includes('v-calendar') || id.includes('@popperjs/core')) return 'calendar'
               if (id.includes('libphonenumber-js')) return 'phone-utils'
               if (id.includes('vue-draggable-next')) return 'vue-draggable-next'
@@ -95,9 +93,15 @@ export default defineNuxtConfig({
               if (id.includes('@vue')) return 'vue'
             }
           }
-        }
+        },
       },
       sourcemap: false,
+
+    },
+    server: {
+      watch: {
+        ignored: ['**/node_modules/**', '**/.git/**']
+      }
     },
     css: {
       preprocessorOptions: {
@@ -129,7 +133,7 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/api/**': {cors: true},
-    '/hotels': {redirect: '/search/type/hotels'},
+    '/hotels': {redirect: '/search/type/hotels', sitemap: false, robots: false},
     '/': {
       sitemap: {
         priority: 1,
@@ -138,7 +142,6 @@ export default defineNuxtConfig({
       },
       prerender: true
     },
-    '/hotels': {sitemap: false, robots: false},
     '/admin/**': {sitemap: false, robots: false},
     '/search': {
       sitemap: {
@@ -193,6 +196,7 @@ export default defineNuxtConfig({
 
   experimental: {
     inlineRouteRules: true,
+    treeshakeClientOnly: true
   },
   nitro: {
     minify: true,
@@ -204,14 +208,12 @@ export default defineNuxtConfig({
       websocket: true
     }
   },
-
   features: {
     inlineStyles: false,
   },
   schemaOrg: {
     defaults: false
   },
-
   app: {
     head: {
       htmlAttrs: {

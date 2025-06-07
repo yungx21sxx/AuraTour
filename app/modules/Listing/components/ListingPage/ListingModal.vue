@@ -20,7 +20,7 @@ const {closeModal} = useListingModal();
 
 <template>
     <v-dialog v-model="isOpen" fullscreen transition="scroll-y-transition">
-        <v-card class="modal-container" color="white" v-if="listingId">
+        <v-card class="modal-container" color="white" v-if="listingId" style="will-change: transform">
             <div class="modal-header">
                 <ListingModalToolbar
                     @on-close="closeModal"
