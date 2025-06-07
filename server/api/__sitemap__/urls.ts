@@ -3,33 +3,9 @@ import type { SitemapUrl } from '#sitemap/types'
 import {prisma} from "#server/service/prisma.service";
 
 export default defineSitemapEventHandler(async () => {
-
     const [pages, listings, cities] = await Promise.all([
         prisma.seoPage.findMany(),
-        prisma.listing.findMany({
-            where: {
-                OR: [
-                    {
-                        manualListingData: {
-                            rooms: {
-                                some: {
-                                    id: { gt: 0 }
-                                }
-                            }
-                        },
-                        aleanListingData: {
-                            is: null
-                        }
-                    },
-                    {
-                        manualListingData: null,
-                        aleanListingData: {
-                            is: {}
-                        }
-                    }
-                ]
-            }
-        }),
+        CacheUtils.getCachedSearchData(),
         prisma.city.findMany({
            where: {
                seoPages: {
