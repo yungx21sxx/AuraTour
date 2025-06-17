@@ -155,6 +155,7 @@ export interface IListingResponse {
     validated: boolean,
 
     photos: IPhoto[],
+    typeId: number;
 
     minPrice: number,
     pricePeriods: IListingPricePeriod[]

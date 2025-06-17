@@ -85,8 +85,8 @@ if (props.target === 'page') {
       }
       initListingData(hotel, bookingQuery, 'ALEAN');
       setListingBookingInfo(bookingQuery);
-      mapLoaded.value = true
    })
+	mapLoaded.value = true;
 }
 const dates = computed(() => {
    const {checkIn, checkOut} = dateModal.value;
@@ -349,16 +349,14 @@ if (props.target === 'page') {
 	}">
       <AncorsMenuFixed v-if="props.target === 'page'"/>
       <div id="scroll-container" class="mb--12">
-         <div v-if="props.target === 'page'" class="bg-md3-surface py-1 mb-8">
+         <div v-if="props.target === 'page'" class="bg-md3-surface py-1 md:mb-8 mb-6">
             <MenuMain/>
          </div>
          <div class="wrapper">
             <client-only>
-               <div class="mb-8">
                   <ListingAdminPanel v-if="shouldLoadAdminPanel"/>
-               </div>
             </client-only>
-            <ListingHeader/>
+	         <ListingHeader :target="props.target"/>
             <GalleryDesktopPreviews v-if="!isMobileOrTablet && aleanListing.HotelImageList && aleanListing.HotelImageList.length > 0" id="gallery"/>
             <GalleryMainSlider v-else-if="isMobileOrTablet && aleanListing.HotelImageList && aleanListing.HotelImageList.length > 0" id="gallery" />
             <ListingBookingForm target="sidebar" class="form-mobile"/>

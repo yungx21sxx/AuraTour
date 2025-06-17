@@ -43,7 +43,7 @@ const bonusProgramInfo = ref(false);
                <BookingMainForm />
             </div>
             <div class="booking__form_mobile">
-              <v-btn color="surface" block :prepend-icon="mdiMagnify" to="/search">Поиск жилья</v-btn>
+              <v-btn color="surface" :height="45" block :prepend-icon="mdiMagnify" to="/search">Поиск жилья</v-btn>
             </div>
 
 
@@ -81,7 +81,7 @@ const bonusProgramInfo = ref(false);
 
 .banner__menu_mobile {
    display: none;
-
+	margin-top: 12px;
    @media screen and (max-width: 750px) {
       display: block;
    }

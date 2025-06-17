@@ -49,6 +49,7 @@ async function copyToClipboard() {
 	display: flex;
 	justify-content: space-between;
 	gap: 16px;
+	
 	&__actions {
 		display: flex;
 		align-items: center;

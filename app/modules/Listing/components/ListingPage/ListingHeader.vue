@@ -7,6 +7,7 @@
 	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 	import auth from "~/plugins/auth";
    import {format} from "date-fns";
+	import GoBackButton from "~/modules/Common/UI/GoBackButton.vue";
 	
 	const {listing,  aleanListing, listingSourceType, mainListingData} = useListing();
 	const {dateModal} = useListingBooking();
@@ -14,6 +15,11 @@
 	const inFavorite = computed(() => {
 		return favoriteListingIDs.value.includes(mainListingData.value.id)
 	})
+	
+	const {target = 'page'} = defineProps<{
+		target?: 'page' | 'modal'
+	}>();
+	
 	const authUser = useAuthUser();
 	
 	
@@ -78,13 +84,17 @@
 </script>
 
 <template>
-	<header class="header md:mb-8 mb-6">
+	<header class="header md:mb-8 md:mt-8 mt-2">
 		<div class="header__top mb-2">
-			<v-breadcrumbs :items="breadcrumbs"  style="margin-left: -2px;"></v-breadcrumbs>
+			<div class="flex flex-wrap  gap-4 max-md:gap-6 items-center mb-4">
+				<GoBackButton v-if="target === 'page'"/>
+				<v-breadcrumbs :items="breadcrumbs"  style="margin-left: -2px;"></v-breadcrumbs>
+			</div>
+	
 			<span v-show="!isMobile">Объект №{{headerData.id}}</span>
 		</div>
 		
-		<h1 class="header__title mb-4 text-md3-primary">
+		<h1 class="header__title text-md3-primary">
 			{{headerData.title}}
 		</h1>
 		<v-chip
@@ -107,7 +117,7 @@
 				<v-icon :icon="mdiWaves" size="20px"/>
 				<span>{{seaDistance}}</span>
 			</div>
-			<div style="display: flex; margin-left: -12px; margin-top: 8px;" v-if="isMobile">
+			<div style="display: flex; margin-left: -12px; margin-top: 16px;" v-if="isMobile">
 				<v-btn color="#6A6D81" variant="text" v-if="!inFavorite" :prepend-icon="mdiHeartOutline" @click="addToFavorites(headerData.id)">Сохранить</v-btn>
 				<v-btn color="#6A6D81" variant="text" v-else :prepend-icon="mdiHeart" @click="removeFromFavorites(headerData.id)">Сохранено</v-btn>
 				<v-menu>
@@ -123,7 +133,7 @@
 			</div>
 			
 		</div>
-		<AncorsMenu class="header__nav mt-2"/>
+		<AncorsMenu class="header__nav mt-4 max-md:mt-2"/>
 	</header>
 
 </template>
@@ -134,6 +144,7 @@
 	color: #111016FF;
 	&__title {
 		font-size: 32px;
+		margin-bottom: 16px;
 	}
 	
 	&__nav {
@@ -169,6 +180,7 @@
 		padding-bottom: 24px !important;
 		&__title {
 			margin-top: 16px;
+			margin-bottom: 24px;
 			font-size: 24px;
 		}
 		

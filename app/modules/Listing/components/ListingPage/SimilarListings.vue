@@ -31,7 +31,7 @@ const { data, pending } = useLazyAsyncData<{ listings: IListingPreviewResponse[]
         $fetch('/api/listings/similar', {
            method: 'POST',
            body: {
-              typeId: mainListingData.value.typeId,
+              typeId: mainListingData.value.type.id,
               listingId: mainListingData.value.id
            }
         }),
@@ -84,7 +84,7 @@ const scrollNext = () => emblaApi.value?.scrollNext()
                   />
                </div>
                <div
-                   v-else
+                   v-else-if="!pending && data"
                    v-for="(listing, index) in data.listings"
                    :key="listing.id"
                    class="embla__slide"
@@ -106,7 +106,7 @@ const scrollNext = () => emblaApi.value?.scrollNext()
             <v-btn @click="scrollNext" :icon="mdiArrowRight" variant="tonal" aria-label="Вправо" />
          </div>
          <div class="footer__action">
-            <v-btn v-if="!pending" @click="goToCategory" class="types__btn"  elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
+            <v-btn v-if="!pending && data" @click="goToCategory" class="types__btn"  elevation="0">Смотреть {{numberToVariantsString(data.totalCount)}}</v-btn>
          </div>
       </div>
 	</div>
