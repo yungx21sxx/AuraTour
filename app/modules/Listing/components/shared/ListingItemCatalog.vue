@@ -159,9 +159,7 @@ const openModal = () => {
             <NuxtLink
                 :to="listingLink"
                 @click.stop
-                target="_blank"
                 class="block h-full"
-                v-if="!isMobile"
                 :rel="!listing.isHotelType ? 'nofollow' : null"
             >
                <img
@@ -173,21 +171,6 @@ const openModal = () => {
                    itemprop="image"
                />
             </NuxtLink>
-            <div
-                @click.stop="openModal"
-                class="block h-full"
-                v-else
-                :rel="!listing.isHotelType ? 'nofollow' : null"
-            >
-               <img
-                   :src="photo"
-                   style="object-fit: cover"
-                   :alt="listing.title"
-                   class="carousel__img"
-                   loading="lazy"
-                   itemprop="image"
-               />
-            </div>
          </v-carousel-item>
       </v-carousel>
 
@@ -213,17 +196,12 @@ const openModal = () => {
 
          <NuxtLink
              :to="listingLink"
-             target="_blank"
              :rel="!listing.isHotelType ? 'nofollow' : null"
-             v-if="!isMobile"
          >
             <h3 class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
                {{ listing.title }}
             </h3>
          </NuxtLink>
-         <h3   @click="openModal" v-else class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
-            {{ listing.title }}
-         </h3>
          <div>
             <v-chip
                 variant="outlined"
@@ -323,25 +301,12 @@ const openModal = () => {
                 :append-icon="mdiArrowRight"
                 :rel="!listing.isHotelType ? 'nofollow' : null"
                 :href="listingLink"
-                target="_blank"
-                v-if="!isMobile"
                 class="ml-4"
-            >
-               Выбрать
-            </v-btn>
-            <v-btn
-                :append-icon="mdiArrowRight"
-                @click="openModal"
-                class="ml-4"
-                v-else
             >
                Выбрать
             </v-btn>
          </div>
-
       </div>
-
-
    </v-card>
 </template>
 

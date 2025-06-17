@@ -6,6 +6,7 @@
          <ListingModal
              v-model:is-open="listingModalIsOpen"
              :listing-id="currentListingId"
+             :key="currentListingId"
              :listing-c-i-d="currentListingCID"
              :source="currentSource"
          />

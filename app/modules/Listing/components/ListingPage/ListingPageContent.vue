@@ -371,16 +371,14 @@
 	}">
 		<AncorsMenuFixed v-if="props.target === 'page'"/>
 		<div id="scroll-container" >
-			<div v-if="props.target === 'page'" class="bg-md3-surface md:py-1 mb-6">
+			<div v-if="props.target === 'page'" class="bg-md3-surface py-1 md:mb-8 mb-6">
 				<MenuMain/>
 			</div>
 			<div class="wrapper">
 				<client-only>
-               <div class="mb-8">
-                  <ListingAdminPanel v-if="shouldLoadAdminPanel"/>
-               </div>
+					<ListingAdminPanel v-if="shouldLoadAdminPanel"/>
 				</client-only>
-				<ListingHeader/>
+				<ListingHeader :target="props.target"/>
 				<GalleryDesktopPreviews v-if="!isMobileOrTablet && listing.photos && listing.photos.length > 0" id="gallery"/>
 				<GalleryMainSlider v-else-if="isMobileOrTablet && listing.photos && listing.photos.length > 0" id="gallery" />
 			</div>
