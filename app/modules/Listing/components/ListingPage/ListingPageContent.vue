@@ -1,39 +1,33 @@
 <script setup lang="ts">
-	import type {IQueryBooking} from "~/modules/Booking/types/query.types";
-	import useBooking from "~/modules/Booking/composables/useBooking";
-	import { onBeforeUnmount } from "vue";
-	import ListingHeader from "~/modules/Listing/components/ListingPage/ListingHeader.vue";
-	import GalleryMainSlider from "~/modules/Listing/components/Gallery/GalleryMainSlider.vue"
-	import GalleryFullScreenModal from "~/modules/Listing/components/Gallery/GalleryFullScreenModal.vue";
-	import ListingDescription from "~/modules/Listing/components/ListingPage/ListingDescription.vue";
-	import ListingRules from "~/modules/Listing/components/ListingPage/ListingRules.vue";
-	import ListingRooms from "~/modules/Listing/components/ListingPage/ListingRooms.vue";
-	import ListingYMap from "~/modules/Listing/components/ListingPage/ListingYMap.vue";
-	import ListingBookingForm from "~/modules/Listing/components/ListingBooking/ListingBookingForm.vue";
-	import SimilarListings from "~/modules/Listing/components/ListingPage/SimilarListings.vue";
-	import useListing from "~/modules/Listing/composables/useListing";
-	import useListingBooking from "~/modules/Listing/composables/useListingBooking";
-	import ListingBookingConfirmModal from "~/modules/Listing/components/ListingBooking/ListingBookingConfirmModal.vue";
-	import MenuMain from "~/modules/Menu/components/MenuMain.vue";
-	import AncorsMenuFixed from "~/modules/Listing/components/ListingPage/Menu/AncorsMenuFixed.vue";
-	import GalleryDesktopPreviews from "~/modules/Listing/components/Gallery/GalleryDesktopPreviews.vue";
-	import GalleryThumbsModal from "~/modules/Listing/components/Gallery/GalleryThumbsModal.vue";
-	import ListingReviews from "~/modules/Listing/components/ListingPage/ListingReviews.vue";
-	import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
-	import {mdiImage} from "@mdi/js";
-	import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-	import useGallery from "~/modules/Listing/composables/useGallery";
-	import useStatistics from "~/modules/Common/useStatistics";
-	import {generateSeoDescription} from "~/modules/Listing/utils/description";
-	import TestBookingCalendar from "~/modules/Admin/Listing/components/TestBookingCalendar.vue";
-	import {format} from "date-fns";
-   import type {FiltersDTO} from "~/modules/Search/types/dto.types";
-   import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
-   import useFilters from "~/modules/Search/composables/useFilters";
-   import useCatalog from "~/modules/Search/composables/useCatalog";
-   import UpdateScoreForm from "~/modules/Admin/Listing/components/UpdateScoreForm.vue";
+import type {IQueryBooking} from "~/modules/Booking/types/query.types";
+import useBooking from "~/modules/Booking/composables/useBooking";
+import {onBeforeUnmount} from "vue";
+import ListingHeader from "~/modules/Listing/components/ListingPage/ListingHeader.vue";
+import GalleryMainSlider from "~/modules/Listing/components/Gallery/GalleryMainSlider.vue"
+import GalleryFullScreenModal from "~/modules/Listing/components/Gallery/GalleryFullScreenModal.vue";
+import ListingDescription from "~/modules/Listing/components/ListingPage/ListingDescription.vue";
+import ListingRules from "~/modules/Listing/components/ListingPage/ListingRules.vue";
+import ListingRooms from "~/modules/Listing/components/ListingPage/ListingRooms.vue";
+import ListingYMap from "~/modules/Listing/components/ListingPage/ListingYMap.vue";
+import ListingBookingForm from "~/modules/Listing/components/ListingBooking/ListingBookingForm.vue";
+import SimilarListings from "~/modules/Listing/components/ListingPage/SimilarListings.vue";
+import useListing from "~/modules/Listing/composables/useListing";
+import useListingBooking from "~/modules/Listing/composables/useListingBooking";
+import ListingBookingConfirmModal from "~/modules/Listing/components/ListingBooking/ListingBookingConfirmModal.vue";
+import MenuMain from "~/modules/Menu/components/MenuMain.vue";
+import AncorsMenuFixed from "~/modules/Listing/components/ListingPage/Menu/AncorsMenuFixed.vue";
+import GalleryDesktopPreviews from "~/modules/Listing/components/Gallery/GalleryDesktopPreviews.vue";
+import GalleryThumbsModal from "~/modules/Listing/components/Gallery/GalleryThumbsModal.vue";
+import ListingReviews from "~/modules/Listing/components/ListingPage/ListingReviews.vue";
+import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+import useStatistics from "~/modules/Common/useStatistics";
+import {generateSeoDescription} from "~/modules/Listing/utils/description";
+import {format} from "date-fns";
+import useFilters from "~/modules/Search/composables/useFilters";
+import useCatalog from "~/modules/Search/composables/useCatalog";
+import UpdateScoreForm from "~/modules/Admin/Listing/components/UpdateScoreForm.vue";
 
-	interface Props {
+interface Props {
 		target: 'page' | 'modal';
 		listingId: number;
 	}
@@ -60,7 +54,7 @@
 	
 	// For page mode - server-side rendering
 	let data, serverError;
-   const loadMap = ref(false);
+    const loadMap = ref(false);
 	if (props.target === 'page') {
 		const route = useRoute();
 		const query = { ...route.query };
@@ -68,20 +62,21 @@
 		
 		const bookingQuery: IQueryBooking = parseBookingRouteQuery(query);
 
-      await callOnce(async () => {
-         const listing = await $fetch(`/api/listing/${props.listingId}`);
-
-         if (!listing) {
-            throw createError({
-               statusCode: 404,
-               statusMessage: 'Отель не найден',
-            })
-         }
-
-         initListingData(listing as any, bookingQuery);
-         setListingBookingInfo(bookingQuery);
-         loadMap.value = true
-      })
+	      await callOnce(async () => {
+	         const listing = await $fetch(`/api/listing/${props.listingId}`);
+	
+	         if (!listing) {
+	            throw createError({
+	               statusCode: 404,
+	               statusMessage: 'Отель не найден',
+	            })
+	         }
+	
+	         initListingData(listing as any, bookingQuery);
+	         setListingBookingInfo(bookingQuery);
+		      
+	      })
+		loadMap.value = true
 	}
 
 
@@ -394,7 +389,7 @@
 					<ListingRooms id="rooms" />
 					<ListingDescription id="about"/>
 					<ListingRules id="rules"/>
-               <ListingYMap v-if="loadMap" id="map"/>
+					<ListingYMap v-if="loadMap" id="map"/>
 					<ListingReviews id="reviews"/>
 				</div>
 				<div class="listing__sidebar booking" v-if="!isMobileOrTablet">

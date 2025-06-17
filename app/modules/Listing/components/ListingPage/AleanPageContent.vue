@@ -85,8 +85,8 @@ if (props.target === 'page') {
       }
       initListingData(hotel, bookingQuery, 'ALEAN');
       setListingBookingInfo(bookingQuery);
-      mapLoaded.value = true
    })
+	mapLoaded.value = true;
 }
 const dates = computed(() => {
    const {checkIn, checkOut} = dateModal.value;

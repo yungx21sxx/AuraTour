@@ -1,49 +1,49 @@
 <template>
-<!--	<nav id="nav" class="relative z-10 w-full">-->
-<!--		&lt;!&ndash; Обёртка для скролла на мобилках &ndash;&gt;-->
-<!--		<div-->
-<!--			class="w-full overflow-x-auto sm:overflow-visible px-2"-->
-<!--		>-->
-<!--			&lt;!&ndash; Контейнер для центрирования и подложки &ndash;&gt;-->
-<!--			<div class="relative inline-flex sm:justify-center sm:w-auto min-w-max">-->
-<!--				&lt;!&ndash; Подложка, теперь двигается вместе с контентом &ndash;&gt;-->
-<!--				<div-->
-<!--					class="absolute inset-0 bg-md3-surfaceContainerHighest/80 rounded-full backdrop-blur-md pointer-events-none"-->
-<!--				></div>-->
-<!--				-->
-<!--				<ul-->
-<!--					:class="{ mobile: isMobile }"-->
-<!--					class="relative z-10 flex gap-1 px-2 py-2 rounded-full bg-md3-surface"-->
-<!--				>-->
-<!--					<li-->
-<!--						v-for="(link, index) in computedLinks"-->
-<!--						:key="index"-->
-<!--						class="relative list-none shrink-0"-->
-<!--					>-->
-<!--						<button-->
-<!--							@click.prevent="scrollToSection(link.id)"-->
-<!--							class="relative px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ease-out-->
-<!--							md3-onSurfaceVariant hover:bg-md3-secondaryContainer/30"-->
-<!--							:class="{-->
-<!--							'bg-md3-secondaryContainer text-md3-onSecondaryContainer shadow-md scale-105':-->
-<!--								activeSectionId === link.id-->
-<!--						}"-->
-<!--						>-->
-<!--							<span class="relative z-10">{{ link.name }}</span>-->
-<!--							-->
-<!--							&lt;!&ndash; Анимация активного кружка &ndash;&gt;-->
-<!--							<transition name="scale-fade">-->
-<!--								<div-->
-<!--									v-if="activeSectionId === link.id"-->
-<!--									class="absolute inset-0 rounded-full bg-md3-secondary-container animate-ping z-0"-->
-<!--								></div>-->
-<!--							</transition>-->
-<!--						</button>-->
-<!--					</li>-->
-<!--				</ul>-->
-<!--			</div>-->
-<!--		</div>-->
-<!--	</nav>-->
+	<!--	<nav id="nav" class="relative z-10 w-full">-->
+	<!--		&lt;!&ndash; Обёртка для скролла на мобилках &ndash;&gt;-->
+	<!--		<div-->
+	<!--			class="w-full overflow-x-auto sm:overflow-visible px-2"-->
+	<!--		>-->
+	<!--			&lt;!&ndash; Контейнер для центрирования и подложки &ndash;&gt;-->
+	<!--			<div class="relative inline-flex sm:justify-center sm:w-auto min-w-max">-->
+	<!--				&lt;!&ndash; Подложка, теперь двигается вместе с контентом &ndash;&gt;-->
+	<!--				<div-->
+	<!--					class="absolute inset-0 bg-md3-surfaceContainerHighest/80 rounded-full backdrop-blur-md pointer-events-none"-->
+	<!--				></div>-->
+	<!--				-->
+	<!--				<ul-->
+	<!--					:class="{ mobile: isMobile }"-->
+	<!--					class="relative z-10 flex gap-1 px-2 py-2 rounded-full bg-md3-surface"-->
+	<!--				>-->
+	<!--					<li-->
+	<!--						v-for="(link, index) in computedLinks"-->
+	<!--						:key="index"-->
+	<!--						class="relative list-none shrink-0"-->
+	<!--					>-->
+	<!--						<button-->
+	<!--							@click.prevent="scrollToSection(link.id)"-->
+	<!--							class="relative px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300 ease-out-->
+	<!--							md3-onSurfaceVariant hover:bg-md3-secondaryContainer/30"-->
+	<!--							:class="{-->
+	<!--							'bg-md3-secondaryContainer text-md3-onSecondaryContainer shadow-md scale-105':-->
+	<!--								activeSectionId === link.id-->
+	<!--						}"-->
+	<!--						>-->
+	<!--							<span class="relative z-10">{{ link.name }}</span>-->
+	<!--							-->
+	<!--							&lt;!&ndash; Анимация активного кружка &ndash;&gt;-->
+	<!--							<transition name="scale-fade">-->
+	<!--								<div-->
+	<!--									v-if="activeSectionId === link.id"-->
+	<!--									class="absolute inset-0 rounded-full bg-md3-secondary-container animate-ping z-0"-->
+	<!--								></div>-->
+	<!--							</transition>-->
+	<!--						</button>-->
+	<!--					</li>-->
+	<!--				</ul>-->
+	<!--			</div>-->
+	<!--		</div>-->
+	<!--	</nav>-->
 	
 	<nav id="nav" class="navigation">
 		<ul :class="{ 'navigation-list': true, mobile: isMobile }">
@@ -121,22 +121,22 @@ const checkIsMobile = () => {
 
 const scrollToSection = (id: string) => {
 	const element: HTMLElement | null = document.getElementById(id)
-   const scrollContainer: HTMLElement | null = document.querySelector('.modal-content')
+	const scrollContainer: HTMLElement | null = document.querySelector('.modal-content')
 	if (element) {
 		const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-      console.log(elementPosition)
-      if (scrollContainer) {
-         scrollContainer.scrollTo({
-            top: elementPosition,
-            behavior: 'smooth',
-         })
-      } else {
-         window.scrollTo({
-            top: elementPosition,
-            behavior: 'smooth',
-         })
-      }
-
+		console.log(elementPosition)
+		if (scrollContainer) {
+			scrollContainer.scrollTo({
+				top: elementPosition,
+				behavior: 'smooth',
+			})
+		} else {
+			window.scrollTo({
+				top: elementPosition,
+				behavior: 'smooth',
+			})
+		}
+		
 	}
 }
 const onScroll = () => {
