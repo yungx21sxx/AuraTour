@@ -56,7 +56,7 @@ import ConsultIcon from "~/modules/Pages/About/icons/ConsultIcon.vue";
 	
 	
 	.service {
-		@apply flex justify-center flex-col items-center bg-md3-surface;
+		@apply flex justify-center flex-col items-center bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100;
 		border-radius: 12px;
 		padding: 24px 16px;
 		&__icon {
@@ -68,6 +68,7 @@ import ConsultIcon from "~/modules/Pages/About/icons/ConsultIcon.vue";
 		
 		&__title {
 			font-size: 18px;
+         font-weight: 600;
 			margin-bottom: 8px;
 			margin-top: 16px;
 			color: #111016FF;

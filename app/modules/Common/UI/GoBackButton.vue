@@ -22,6 +22,7 @@ const goBack = () => {
 	<v-btn
 		:disabled="!canGoBack"
 		variant="outlined"
+      height="35px"
 		:prepend-icon="mdiArrowLeft"
 		@click="goBack"
 	>

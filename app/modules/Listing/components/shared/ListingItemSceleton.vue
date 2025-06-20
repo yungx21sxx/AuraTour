@@ -8,6 +8,7 @@
 		class="listing"
 		:elevation="0"
 		width="100%"
+      color="#fff"
 	>
 		<v-skeleton-loader
 			class="listing__carousel"
@@ -18,15 +19,6 @@
 				type="article"
 			/>
 		</div>
-		<!-- <div class="listing__order order">
-			<v-skeleton-loader
-				type="list-item"
-			/>
-			<v-skeleton-loader
-				class="order__btn"
-				type="button"
-			/>
-		</div> -->
 		
 	</v-card>
 
@@ -38,9 +30,9 @@
 	margin-bottom: 16px;
 }
 
-.info {
-	margin-left: 20px;
-}
+//.info {
+//	margin-left: 20px;
+//}
 
 .order {
 	display: flex;

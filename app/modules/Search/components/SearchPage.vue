@@ -20,7 +20,7 @@ import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 import CatalogListingsMap from "~/modules/Search/components/CatalogListingsMap.vue";
 
 import CatalogListingsMapModal from "~/modules/Search/components/CatalogListingsMapModal.vue";
-import {mdiMapOutline} from "@mdi/js";
+import {mdiArrowUpCircleOutline, mdiMapOutline} from "@mdi/js";
 
 
 
@@ -136,7 +136,7 @@ if (!seoPage.value) {
 	<HeaderSEO v-if="seoPage"/>
 	<HeaderDesktop v-else />
 	<main class="catalog wrapper">
-		<aside class="catalog__sidebar">
+		<aside class="catalog__sidebar relative self-start">
          <div
             style="background-size: cover; background: url('/map.png') center no-repeat; border-radius: 16px; padding: 32px; margin-bottom: 24px"
          >

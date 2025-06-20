@@ -32,6 +32,14 @@ export interface BookingCreateDTO {
     }
 }
 
+interface BookingFiltersDTO {
+    citySlug: string | null
+    checkIn: Date
+    checkOut: Date
+    adults: number;
+    childrenAges: number[]
+}
+
 
 type AleanPaymentStatus =
     | 'WAITING_PREPAYMENT'

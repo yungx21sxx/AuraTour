@@ -128,7 +128,7 @@ const openModal = () => {
 </script>
 
 <template>
-   <v-card color="surface" class="w-full rounded-lg overflow-hidden shadow-md" v-bind="$attrs" itemscope border>
+   <div class="w-full rounded-lg overflow-hidden" v-bind="$attrs" itemscope color="#fff">
       <v-carousel
           hide-delimiter-background
           hide-delimiters
@@ -174,7 +174,7 @@ const openModal = () => {
          </v-carousel-item>
       </v-carousel>
 
-      <div class="px-4 py-3 flex flex-col">
+      <div class="mt-4 flex flex-col">
          <div v-if="target === 'lk'" class="mb-2">
             <v-chip
                 variant="flat"
@@ -198,43 +198,17 @@ const openModal = () => {
              :to="listingLink"
              :rel="!listing.isHotelType ? 'nofollow' : null"
          >
-            <h3 class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2" itemprop="name">
+            <h3 class="text-[18px] font-medium text-md3-onSurfaceVariant mb-2 truncate">
                {{ listing.title }}
             </h3>
          </NuxtLink>
          <div>
-            <v-chip
-                variant="outlined"
-                :prepend-icon="mdiMapMarker"
-                color="primary"
-                class="mt-2"
+            <div
+                class="flex mt-1 items-center gap-1 text-sm text-gray-600 -ml-1"
             >
-               <div><span class="font-semibold">{{ listing.city }}</span>, {{ seaDistance }}</div>
-
-            </v-chip>
-
-            <v-chip-group
-                column
-                v-if="!listing.isHotelType && listing.sourceType !== 'ALEAN'"
-                class="flex flex-wrap gap-2 mt-2"
-            >
-               <v-chip variant="outlined" class="text-sm text-gray-700">
-                  <BedIcon class="mr-1"/>
-                  <span>{{ getWordWithProperEnding(listing.places, 'место') }}</span>
-               </v-chip>
-
-               <v-chip variant="outlined" class="text-sm text-gray-700">
-                  <FitIcon class="mr-1"/>
-                  <span itemprop="floorSize">
-            {{ listing.area }} м<sup>2</sup>
-          </span>
-               </v-chip>
-
-               <v-chip variant="outlined" class="text-sm text-gray-700">
-                  <RoomsIcon class="mr-1"/>
-                  <span>{{ getRoomString(listing.roomCount) }}</span>
-               </v-chip>
-            </v-chip-group>
+               <v-icon color="primary" :icon="mdiMapMarker"></v-icon>
+               <div>{{ listing.city }}, {{ seaDistance }}</div>
+            </div>
          </div>
 
 
@@ -261,37 +235,26 @@ const openModal = () => {
                }}
             </v-chip>
          </v-chip-group>
-         <v-chip-group mobile :show-arrows="false" class="mt-2" v-if="listing.infrastructure">
-				<v-chip
-                variant="outlined"
-                v-for="(infrastructure, index) of listing.infrastructure"
-                :class="['listing__amenity', {
-						'listing__amenity_last': index === listing.infrastructure.length - 1
-					}]"
-            >{{infrastructure}}</v-chip>
-         </v-chip-group>
-
          <div class="flex justify-between items-center pb-2 mt-4">
             <div>
                <div v-if="listing.calculatedPrices">
-                  <div class="text-lg font-semibold text-md3-primary">
-            <span itemprop="price">
-              {{ listing.isHotelType ? 'от ' : '' }} {{ listing.calculatedPrices.dailyPrice?.toLocaleString('ru-RU') }} ₽
-            </span>
+                  <div class="md:text-lg text-base text-md3-primary">
+                     <span itemprop="price" class="font-semibold">
+                       {{ listing.isHotelType ? 'от ' : '' }} {{ listing.calculatedPrices.dailyPrice?.toLocaleString('ru-RU') }} ₽
+                     </span>
                      <span class="text-sm text-gray-600">за сутки</span>
                   </div>
-                  <p class="text-sm text-gray-600">
+                  <p class="text-sm text-gray-600 mt-1">
                      <span class="text-sm text-gray-600">{{ formatDays(listing.calculatedPrices.nightsCount) }}: </span>
                      <span itemprop="priceRange">
                              {{ listing.isHotelType ? 'от ' : '' }} {{
                            listing.calculatedPrices.totalPrice?.toLocaleString('ru-RU')
                         }} ₽
                      </span>
-
                   </p>
                </div>
                <div v-else>
-                  <div class="text-lg font-semibold text-md3-primary">
+                  <div class="text-lg  text-md3-primary font-semibold">
                      от {{ listing.minPrice?.toLocaleString('ru-RU') }} ₽
                   </div>
                   <div class="text-sm text-gray-600">за сутки</div>
@@ -302,12 +265,13 @@ const openModal = () => {
                 :rel="!listing.isHotelType ? 'nofollow' : null"
                 :href="listingLink"
                 class="ml-4"
+                variant="tonal"
             >
-               Выбрать
+               Подробнее
             </v-btn>
          </div>
       </div>
-   </v-card>
+   </div>
 </template>
 
 <style scoped lang="scss">
@@ -341,6 +305,6 @@ const openModal = () => {
 
 .listing__carousel {
    height: 190px !important;
-   border-radius: 16px 16px 0 0;
+   border-radius: 16px;
 }
 </style>

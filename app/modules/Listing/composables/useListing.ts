@@ -53,6 +53,7 @@ export default () => {
     function initListingData(listingResponse: ManualListingDataResponse, bookingQuery?: IQueryBooking, sourceType?: 'MANUAL'): void;
     function initListingData(listingResponse: AleanHotelDescription, bookingQuery?: IQueryBooking, sourceType?: 'ALEAN'): void;
 
+// Функция
     async function initListingData(
         listingResponse: ManualListingDataResponse | AleanHotelDescription,
         bookingQuery?: IQueryBooking,

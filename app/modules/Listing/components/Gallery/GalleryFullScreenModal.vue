@@ -70,6 +70,7 @@ import {mdiChevronLeft, mdiHeartOutline, mdiShareVariant} from "@mdi/js";
 import GalleryToolbar from "~/modules/Listing/components/Gallery/GalleryToolbar.vue";
 import useListing from "~/modules/Listing/composables/useListing";
 import { Swiper, SwiperSlide  } from 'swiper/vue';
+import type {SwiperRef} from "swiper/react";
 import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Zoom, Virtual} from 'swiper/modules';
 
 import 'swiper/css';
@@ -86,15 +87,15 @@ const {listing, aleanListing, listingSourceType} = useListing();
 
 
 
-const swiperController = ref<Swiper>();
-const thumbsSwiper = ref<Swiper>();
+const swiperController = ref<SwiperRef>();
+const thumbsSwiper = ref<SwiperRef>();
 
-const getSwiperInstance = (swiper: Swiper) => {
+const getSwiperInstance = (swiper: SwiperRef) => {
 	swiperController.value = swiper;
 }
 
 
-const setThumbsSwiper = (swiper: Swiper) => {
+const setThumbsSwiper = (swiper: SwiperRef) => {
 	thumbsSwiper.value = swiper;
 };
 

@@ -92,6 +92,7 @@ export class CacheUtils {
         sortFilters: FiltersDTO,
         managerId: number | null
     ):  Promise<ListingWithAllRelations[]> {
+        console.log(bookingInfo)
         const listings = await this.getCachedCatalog(); // Загружаем кеш
         const priceUtils = new PriceUtils();
     
@@ -101,6 +102,9 @@ export class CacheUtils {
 
             if (sortFilters.listingTypes && sortFilters.listingTypes.length > 0 && !sortFilters.listingTypes.includes(listing.sourceType)) {
                 return false;
+            }
+            if (bookingInfo.peoples && bookingInfo.peoples > 0 && listing.sourceType !== 'ALEAN' && listing.manualListingData && listing.manualListingData.rooms.length === 0) {
+                if (listing.manualListingData.places && listing.manualListingData.places < bookingInfo.peoples) return false;
             }
             // Город
             if (bookingInfo.citySlug && listing.city.slug !== bookingInfo.citySlug) return false;

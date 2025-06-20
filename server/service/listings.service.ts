@@ -207,34 +207,6 @@ class ListingsService {
 	{
 		const pageSize: number = 10;
 
-		// Базовые условия запроса с учетом обоих типов объектов
-		const baseConditions: Prisma.ListingWhereInput = {
-			...(bookingInfo.citySlug && { city: { slug: bookingInfo.citySlug } }),
-			AND: [] as any[],
-			validated: true,
-			OR: [ // Включаем оба типа объектов
-				{ manualListingData: { isNot: null } },
-				{ aleanListingData: { isNot: null } }
-			],
-			...(managerId && { managerId })
-		};
-
-		// Добавляем фильтры
-		if (sortFilters && Array.isArray(baseConditions.AND)) {
-			if (sortFilters.amenitiesId.length > 0) {
-				baseConditions.AND.push({ amenities: { some: { amenityId: { in: sortFilters.amenitiesId } } } });
-			}
-			if (sortFilters.foodsId.length > 0) {
-				baseConditions.AND.push({ food: { some: { foodId: { in: sortFilters.foodsId } } } });
-			}
-			if (sortFilters.housingTypesId.length > 0) {
-				baseConditions.AND.push({ typeId: { in: sortFilters.housingTypesId } });
-			}
-			if (sortFilters.infrastructureId.length > 0) {
-				baseConditions.AND.push({ infrastructure: { some: { infrastructureId: { in: sortFilters.infrastructureId } } } });
-			}
-		}
-
 		const listings = await CacheUtils.searchFilteredListingsFromCache(bookingInfo, sortFilters, managerId);
 
 		if (!listings) {
