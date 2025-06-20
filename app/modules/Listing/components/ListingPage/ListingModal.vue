@@ -28,6 +28,7 @@ const {closeModal} = useListingModal();
                 />
             </div>
             <div class="modal-content">
+               <div class="mt-8"></div>
                <ListingPageContent
                    :listing-id="listingId"
                    target="modal"
