@@ -24,7 +24,7 @@ import type {AleanHotelDescription} from "#shared/types/response/alean.response"
 import SimilarListings from "~/modules/Listing/components/ListingPage/SimilarListings.vue";
 import UpdateScoreForm from "~/modules/Admin/Listing/components/UpdateScoreForm.vue";
 import useStatistics from "~/modules/Common/useStatistics";
-const {initListingData, aleanListing, mainListingData, updateListingPrices, getAleanAvailability} = useListing();
+const {initListingData, aleanListing, mainListingData, updateListingPrices, getAleanAvailability, clearListingData} = useListing();
 const {galleyThumbsModalIsOpen} = useGallery()
 const {parseBookingRouteQuery, setBookingQuery} = useBooking();
 const {setListingBookingInfo, dateModal, listingBookingInfo} = useListingBooking();
@@ -61,31 +61,29 @@ const shouldLoadAdminPanel = computed(() => access.value.isListingOwner || acces
 const mapLoaded = ref(false);
 // For page mode - server-side rendering
 if (props.target === 'page') {
-   await callOnce(async () => {
-      const route = useRoute();
-      const query = { ...route.query };
+   const route = useRoute();
+   const query = { ...route.query };
 
-      const bookingQuery: IQueryBooking = parseBookingRouteQuery(query)
-      const hotel = await $fetch<AleanHotelDescription>(`/api/alean/hotel/${props.listingCID}`);
-      if (!hotel) {
-         throw createError({
-            statusCode: 404,
-            statusMessage: 'Отель не найден',
-         })
+   const bookingQuery: IQueryBooking = parseBookingRouteQuery(query)
+   const hotel = await $fetch<AleanHotelDescription>(`/api/alean/hotel/${props.listingCID}`);
+   if (!hotel) {
+      throw createError({
+         statusCode: 404,
+         statusMessage: 'Отель не найден',
+      })
+   }
+
+   if (!access.value.isListingOwner && !access.value.fullAccess) {
+      const {incrementStatistic} = useStatistics()
+      try {
+         await incrementStatistic('views', hotel?.id)
+      } catch (e) {
+         console.log(e)
       }
 
-      if (!access.value.isListingOwner && !access.value.fullAccess) {
-         const {incrementStatistic} = useStatistics()
-         try {
-            await incrementStatistic('views', hotel?.id)
-         } catch (e) {
-            console.log(e)
-         }
-
-      }
-      initListingData(hotel, bookingQuery, 'ALEAN');
-      setListingBookingInfo(bookingQuery);
-   })
+   }
+   initListingData(hotel, bookingQuery, 'ALEAN');
+   setListingBookingInfo(bookingQuery);
 	mapLoaded.value = true;
 }
 const dates = computed(() => {
@@ -166,12 +164,14 @@ const datesWatcher = watch(listingBookingInfo, async ({checkIn, checkOut, adults
       childrenAges
    })
    if (props.target === 'page') {
-      await navigateTo({
+      const router = useRouter()
+
+      await router.replace({
          path: `/hotel/${aleanListing.value.CID}`,
          query: {
             checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
             checkOut: format(new Date(checkOut), 'yyyy-MM-dd'),
-            adults: adults,
+            adults,
             childrenAges
          }
       })
@@ -184,6 +184,7 @@ const datesWatcher = watch(listingBookingInfo, async ({checkIn, checkOut, adults
 
 onBeforeUnmount(() => {
    datesWatcher.stop();
+   clearListingData();
 })
 
 

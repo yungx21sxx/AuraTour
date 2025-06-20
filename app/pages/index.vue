@@ -140,19 +140,39 @@ useHead({
 </script>
 
 <template>
-    <BookingBanner />
-      <div class="wrapper">
-         <HousingTypes/>
-      </div>
+   <BookingBanner />
+   <div class="wrapper">
+      <HousingTypes/>
+   </div>
 	<PromoBanner/>
-    <PopularCities />
+   <PopularCities />
 	<div class="wrapper">
 		<TourBanner/>
 	</div>
-
+   <section class="wrapper">
+      <h2 class="text-2xl md:text-3xl font-bold text-center mb-10">Почему выбирают нас</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+         <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+            <div class="text-primary text-4xl mb-4">800+</div>
+            <h3 class="font-semibold text-lg mb-2">Вариантов жилья</h3>
+            <p class="text-gray-600">Тщательно отобранные квартиры, гостевые дома и отели с гарантией качества</p>
+         </div>
+         <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+            <div class="text-primary text-4xl mb-4">24/7</div>
+            <h3 class="font-semibold text-lg mb-2">Поддержка</h3>
+            <p class="text-gray-600">Решаем любые вопросы в течение всего вашего отдыха</p>
+         </div>
+         <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+            <div class="text-primary text-4xl mb-4">9 лет</div>
+            <h3 class="font-semibold text-lg mb-2">Опыта работы</h3>
+            <p class="text-gray-600">Знаем все лучшие места и организуем идеальный отдых</p>
+         </div>
+      </div>
+   </section>
 	<div class="bg-md3-surface">
 		<CallBackForm/>
 	</div>
+
 
 	<div class="wrapper">
 		<PassListingBanner/>

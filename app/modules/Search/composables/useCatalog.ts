@@ -83,11 +83,12 @@ export default () => {
 	const sortBy = useState<'increase' | 'decrease' | 'popularity' | 'sea-distance'>('sort-by', () => 'popularity');
 
 	function createBookingDTO(query: IQueryBooking, citySlug: string | null): BookingInfoDTO {
+		const childrenWithExtraPlaces = query.childrenAges ? query.childrenAges.reduce((acc, val) => val > 7 ? acc += 1 : 0, 0) : 0
 		bookingDTO.value = {
 			citySlug: citySlug,
 			checkIn: query.checkIn,
 			checkOut: query.checkOut,
-			peoples: query.adults
+			peoples: query.adults + childrenWithExtraPlaces
 		}
 		return bookingDTO.value
 	}

@@ -4,7 +4,6 @@
 		v-model="currentPhoto.modal"
 		@close="closeModal"
 	>
-		
 		<v-card  border="0" style="height: 80svh;" >
 			<GalleryToolbar @on-close="closeModal"/>
 			<div class="img-preview__wrapper">
@@ -45,20 +44,20 @@
 							</div>
 						</swiper-slide>
 					</swiper>
+               <swiper
+                   @swiper="setThumbsSwiper"
+                   :spaceBetween="10"
+                   :slides-per-view="'auto'"
+                   :modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, FreeMode]"
+                   :freeMode="true"
+                   :watchSlidesProgress="true"
+                   class="img-preview__thumbs"
+               >
+                  <swiper-slide class="img-preview__thumbs__slide" v-for="photo of photos">
+                     <v-img cover  class="thumbs__img" :src="photo.urlMin" />
+                  </swiper-slide>
+               </swiper>
 				</client-only>
-				<swiper
-					@swiper="setThumbsSwiper"
-					:spaceBetween="10"
-					:slides-per-view="'auto'"
-					:modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, FreeMode]"
-					:freeMode="true"
-					:watchSlidesProgress="true"
-					class="img-preview__thumbs"
-				>
-					<swiper-slide class="img-preview__thumbs__slide" v-for="photo of photos">
-						<v-img cover  class="thumbs__img" :src="photo.urlMin" />
-					</swiper-slide>
-				</swiper>
 			</div>
 		</v-card>
 	</v-dialog>
@@ -70,6 +69,7 @@ import {mdiChevronLeft, mdiHeartOutline, mdiShareVariant} from "@mdi/js";
 import GalleryToolbar from "~/modules/Listing/components/Gallery/GalleryToolbar.vue";
 import useListing from "~/modules/Listing/composables/useListing";
 import { Swiper, SwiperSlide  } from 'swiper/vue';
+import type {SwiperRef} from "swiper/react";
 import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Zoom, Virtual} from 'swiper/modules';
 
 import 'swiper/css';
@@ -86,15 +86,15 @@ const {listing, aleanListing, listingSourceType} = useListing();
 
 
 
-const swiperController = ref<Swiper>();
-const thumbsSwiper = ref<Swiper>();
+const swiperController = ref<SwiperRef>();
+const thumbsSwiper = ref<SwiperRef>();
 
-const getSwiperInstance = (swiper: Swiper) => {
+const getSwiperInstance = (swiper: SwiperRef) => {
 	swiperController.value = swiper;
 }
 
 
-const setThumbsSwiper = (swiper: Swiper) => {
+const setThumbsSwiper = (swiper: SwiperRef) => {
 	thumbsSwiper.value = swiper;
 };
 
@@ -144,6 +144,9 @@ watch(currentPhoto, () => {
 		if (swiperController.value) {
 			const currentPhotoIndex = currentPhoto.value.room ? currentPhoto.value.room.photoIndex : currentPhoto.value.index;
 			swiperController.value.slideTo(currentPhotoIndex, 0)
+         if (thumbsSwiper.value) {
+            thumbsSwiper.value.update();
+         }
 		}
 	},0)
 }, {

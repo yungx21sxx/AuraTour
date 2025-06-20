@@ -27,11 +27,8 @@
 		
 		<div class="popular__cities_desktop">
          <div v-for="city of popularCitiesWithPhoto" class="city">
-            <v-card :href="`/search/city/${city.slug}`" class="city-mobile-image">
+            <v-card :to="`/search/city/${city.slug}`" class="city-mobile-image">
                <v-img aspect-ratio="1" class="city__img" height="200px" cover :src="city.photo">
-                  <!--						<v-chip color="#7059FF" variant="flat" class="city__count">-->
-                  <!--							<span itemprop="price">от {{ city.minPrice }} ₽</span>-->
-                  <!--						</v-chip>-->
                </v-img>
             </v-card>
 
@@ -41,7 +38,7 @@
 		
 		<div class="popular__cities_mobile">
 			<div v-for="city of popularCitiesWithPhoto" class="city">
-				<v-card :href="`/search/city/${city.slug}`" class="city-mobile-image">
+				<v-card :to="`/search/city/${city.slug}`" class="city-mobile-image">
 					<v-img aspect-ratio="1" class="city__img" cover :src="city.photo">
 <!--						<v-chip color="#7059FF" variant="flat" class="city__count">-->
 <!--							<span itemprop="price">от {{ city.minPrice }} ₽</span>-->

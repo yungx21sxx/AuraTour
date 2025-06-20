@@ -144,7 +144,7 @@
 		>
 			<div class="header">
 				<h3 id="listings" class="font-bold text-md3-secondaryContainer mb-4 text-[18px]" v-if="target === 'catalog'">Всего {{ mapListingsList.count }} вариантов жилья</h3>
-				<BtnSecondary class="btn" :prepend-icon="mdiChevronLeft" @click="mapCatalogIsOpen = false">Назад к каталогу</BtnSecondary>
+				<v-btn class="btn" color="inversePrimary" :prepend-icon="mdiChevronLeft" @click="mapCatalogIsOpen = false">Назад к каталогу</v-btn>
 			</div>
 			<div
 				id="map"
@@ -278,7 +278,7 @@
 	right: 100%;
 	border-radius: 12px;
 	padding: 4px 8px;
-	background: #7059FF;
+	@apply bg-md3-primary;
 	border: 1px solid #fff;
 	box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
 	display: flex;

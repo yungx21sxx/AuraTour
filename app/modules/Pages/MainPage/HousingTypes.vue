@@ -31,7 +31,7 @@ async function goToCategory(typeId) {
       query: {
          housingTypesId: [typeId]
       },
-   }, {external: true})
+   } )
 }
 
 // Обработчик открытия модального окна

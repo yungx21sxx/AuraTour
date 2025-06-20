@@ -44,7 +44,7 @@ interface Props {
 	
 	const {parseBookingRouteQuery, bookingModals, peopleCount: bookingPeopleCount, setBookingQuery} = useBooking();
 	const {setListingBookingInfo, dateModal, peopleCount} = useListingBooking();
-	const {initListingData, updateListingPrices, queryForGoBack, listing} = useListing();
+	const {initListingData, updateListingPrices, queryForGoBack, listing, clearListingData} = useListing();
 	
 	const isLoading = ref(false);
 	const error = ref<Error | null>(null);
@@ -62,21 +62,21 @@ interface Props {
 		
 		const bookingQuery: IQueryBooking = parseBookingRouteQuery(query);
 
-	      await callOnce(async () => {
-	         const listing = await $fetch(`/api/listing/${props.listingId}`);
-	
-	         if (!listing) {
-	            throw createError({
-	               statusCode: 404,
-	               statusMessage: 'Отель не найден',
-	            })
-	         }
-	
-	         initListingData(listing as any, bookingQuery);
-	         setListingBookingInfo(bookingQuery);
+
+      const listing = await $fetch(`/api/listing/${props.listingId}`);
+
+      if (!listing) {
+         throw createError({
+            statusCode: 404,
+            statusMessage: 'Отель не найден',
+         })
+      }
+
+      initListingData(listing as any, bookingQuery);
+      setListingBookingInfo(bookingQuery);
 		      
-	      })
-		loadMap.value = true
+
+		loadMap.value = true;
 	}
 
 
@@ -148,7 +148,9 @@ interface Props {
 			if (checkIn && checkOut) {
 				updateListingPrices(checkIn, checkOut, peapleCount);
             if (props.target === "page") {
-               await navigateTo({
+               const router = useRouter()
+
+               await router.replace({
                   path: `/listing/${listing.value.id}`,
                   query: {
                      checkIn: format(new Date(checkIn), 'yyyy-MM-dd'),
@@ -168,7 +170,7 @@ interface Props {
 	
 	stopWatchers.push(datesWatcherStop);
 
-	
+
 	const access = computed(() => {
 		const fullAccess = authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role);
 		let isListingOwner: boolean = false;
@@ -210,6 +212,7 @@ interface Props {
 				console.warn('Ошибка при очистке ресурсов:', e);
 			}
 		}
+      clearListingData();
 	});
 	
 	// SEO meta only for page mode

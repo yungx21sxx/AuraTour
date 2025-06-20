@@ -13,7 +13,7 @@
 		<BtnPrimary
 			type="submit"
 			:loading="isLoading"
-			class="btn"
+			class="btn mb-8"
 			width="200px"
 		>
 			Подтвердить
@@ -21,7 +21,7 @@
 		<div class="text-caption action text-sm mb-4">
 			Не получили код? <a href="#" @click.prevent="sendNewCode">{{!isResendDisabled ? 'Отправить новый' : `Повторно отправить через ${remainingTime}с`}}</a>
 		</div>
-		<div class="text-caption">
+		<div class="text-caption text-sm mb-4">
 			Изменить почту? <a href="#" @click.prevent="stepBack">Вернуться назад</a>
 		</div>
 		
@@ -44,12 +44,9 @@
 	}
 	.btn {
 		margin-top: 16px;
-		margin-bottom: 16px;
+		margin-bottom: 32px;
 	}
-	
-	.action {
-		margin-bottom: 8px;
-	}
+
 
 </style>
 

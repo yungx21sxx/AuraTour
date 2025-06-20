@@ -40,6 +40,7 @@ const breadcrumbs = [
              class="mt-4"
              show-arrow
              multiple
+             base-color="primary"
              v-model="chosenFilters.housingTypesId"
          >
             <v-chip

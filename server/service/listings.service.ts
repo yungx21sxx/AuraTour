@@ -207,34 +207,6 @@ class ListingsService {
 	{
 		const pageSize: number = 10;
 
-		// Базовые условия запроса с учетом обоих типов объектов
-		const baseConditions: Prisma.ListingWhereInput = {
-			...(bookingInfo.citySlug && { city: { slug: bookingInfo.citySlug } }),
-			AND: [] as any[],
-			validated: true,
-			OR: [ // Включаем оба типа объектов
-				{ manualListingData: { isNot: null } },
-				{ aleanListingData: { isNot: null } }
-			],
-			...(managerId && { managerId })
-		};
-
-		// Добавляем фильтры
-		if (sortFilters && Array.isArray(baseConditions.AND)) {
-			if (sortFilters.amenitiesId.length > 0) {
-				baseConditions.AND.push({ amenities: { some: { amenityId: { in: sortFilters.amenitiesId } } } });
-			}
-			if (sortFilters.foodsId.length > 0) {
-				baseConditions.AND.push({ food: { some: { foodId: { in: sortFilters.foodsId } } } });
-			}
-			if (sortFilters.housingTypesId.length > 0) {
-				baseConditions.AND.push({ typeId: { in: sortFilters.housingTypesId } });
-			}
-			if (sortFilters.infrastructureId.length > 0) {
-				baseConditions.AND.push({ infrastructure: { some: { infrastructureId: { in: sortFilters.infrastructureId } } } });
-			}
-		}
-
 		const listings = await CacheUtils.searchFilteredListingsFromCache(bookingInfo, sortFilters, managerId);
 
 		if (!listings) {
@@ -272,6 +244,7 @@ class ListingsService {
 				type: isManual ? 'manual' : 'partner',
 				createdAt: listing.createdAt,
 				validated: listing.validated,
+				fixScore: listing.fixScore
 			};
 
 			// Расчет рейтинга
@@ -321,12 +294,12 @@ class ListingsService {
 					return priceDescB - priceDescA;
 				case "early": return new Date(a.createdAt) < new Date(b.createdAt) ? -1 : 1;
 				case 'last': return new Date(a.createdAt) > new Date(b.createdAt) ? -1 : 1;
-				case 'popularity': return b.score - a.score;
+				case 'popularity':
+					return b.score - a.score;
 				case "sea-distance":
 					const seaDistanceA = a.seaDistance || 0;
 					const seaDistanceB = b.seaDistance || 0;
 					return seaDistanceA - seaDistanceB;
-
 				default:
 					return 0;
 			}
@@ -424,6 +397,7 @@ class ListingsService {
 				title: listingDto.title,
 				minPrice: listingDto.minPrice,
 				seaDistance: listingDto.seaDistance,
+				address: listingDto.address,
 				city: { connect: { id: cityId } },
 				type: { connect: { id: typeId } },
 				manager: managerId ? { connect: { id: managerId } } : undefined,

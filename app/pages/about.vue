@@ -10,6 +10,7 @@ import {mdiInstagram, mdiMapMarkerOutline, mdiPhoneOutline} from "@mdi/js";
 import CallBackForm from "~/modules/Common/CallBackForm.vue";
 import TourBanner from "~/modules/Pages/MainPage/TourBanner.vue";
 import PassListingBanner from "~/modules/Pages/MainPage/PassListingBanner.vue";
+import Advantages from "~/modules/Pages/MainPage/Advantages.vue";
 
 const breadcrumbs = [
    {
@@ -28,7 +29,7 @@ const {searchData} = useSearch()
 
 useSeoMeta({
    title: 'Аура Тур — ваш гид по незабываемому отдыху в Абхазии',
-   description: 'Более 400 вариантов жилья, персональный подход и полный спектр услуг для вашего идеального отпуска.'
+   description: 'Более 800 вариантов жилья, персональный подход и полный спектр услуг для вашего идеального отпуска.'
 })
 </script>
 
@@ -38,9 +39,10 @@ useSeoMeta({
       <MenuMain variant="light" class="header__menu"/>
       <div class="wrapper header__wrapper">
          <v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs"/>
-         <h1 class="header__title">Аура Тур — ваш гид по незабываемому отдыху в Абхазии</h1>
-         <p class="header__text">Более 800 вариантов жилья, персональный подход и полный спектр услуг
-            для вашего идеального отпуска.</p>
+         <div class="bg-md3-surface/80 p-4 rounded-xl mb-6 max-w-[600px]">
+            <h1 class="header__title"><span class="text-md3-primary font-semibold">Аура Тур</span> — ваш гид по незабываемому отдыху в Абхазии</h1>
+         </div>
+         <p class="header__text">Бронирование жилья в Абхазии с полным сопровождением. Квартиры посуточно, гостевые дома, отели и коттежи у моря.</p>
          <div class="header__types">
             <div class="header__types">
                Смотреть жилье
@@ -56,53 +58,93 @@ useSeoMeta({
          </div>
       </div>
    </header>
-   <div class="wrapper">
-      <h2 class="title">Наши услуги</h2>
-      <div class="services">
-         <div class="service">
-            <AccessIcon/>
-            <h4 class="service__title">Персональный подбор жилья</h4>
-            <p class="service__text">Поможем вам найти идеальное место для отдыха,.</p>
+   <main class="mt-8">
+      <section class="wrapper">
+         <h2 class="text-2xl md:text-3xl font-bold text-center mb-10">Почему выбирают нас</h2>
+         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+               <div class="text-primary text-4xl mb-4">800+</div>
+               <h3 class="font-semibold text-lg mb-2">Вариантов жилья</h3>
+               <p class="text-gray-600">Тщательно отобранные квартиры, гостевые дома и отели с гарантией качества</p>
+            </div>
+            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+               <div class="text-primary text-4xl mb-4">24/7</div>
+               <h3 class="font-semibold text-lg mb-2">Поддержка</h3>
+               <p class="text-gray-600">Решаем любые вопросы в течение всего вашего отдыха</p>
+            </div>
+            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+               <div class="text-primary text-4xl mb-4">9 лет</div>
+               <h3 class="font-semibold text-lg mb-2">Опыта работы</h3>
+               <p class="text-gray-600">Знаем все лучшие места и организуем идеальный отдых</p>
+            </div>
          </div>
-         <div class="service">
-            <TransferIcon/>
-            <h4 class="service__title">Трансферы и экскурсии</h4>
-            <p class="service__text">Организуем трансферы и экскурсии через наших надежных партнеров.</p>
-         </div>
-         <div class="service">
-            <ConsultIcon/>
-            <h4 class="service__title">Бесплатные консультации</h4>
-            <p class="service__text">Бесплатные советы по всем вопросам: куда сходить, что посмотреть.</p>
-         </div>
-      </div>
+      </section>
       <div class="wrapper">
          <TourBanner/>
       </div>
-      <div style="display: flex; justify-content: center; margin-top: 16px; flex-direction: column; align-items: center">
-         <div class="about-text">
-            <h2>Добро пожаловать в <span>Аура Тур!</span>  </h2>
-            <p style="margin-bottom: 45px">
-               Мы — ваш надежный партнер в организации незабываемого отдыха в Абхазии. Предлагая более 400 проверенных объектов, мы помогаем путешественникам найти идеальное жилье для отдыха. Возьмем на себя все организационные вопросы и связывая вас с лучшими предложениями региона.
+      <section class="text-center max-w-3xl mx-auto mb-4 px-4">
+         <h2 class="text-[28px] md:text-[32px] font-bold tracking-tight text-md3-onSurface mb-6">
+            Добро пожаловать в <br> <span class="text-md3-primary">Аура Тур!</span>
+         </h2>
+
+         <div class="space-y-5 text-md3-onSurfaceVariant text-base leading-relaxed">
+            <p>
+               Мы специализируемся на организации комфортного отдыха в Абхазии с 2015 года. Наша миссия —
+               сделать ваш отпуск максимально удобным и запоминающимся.
+            </p>
+
+            <h3 class="font-semibold mt-8">Предлагаем полный спектр услуг:</h3>
+
+            <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-left max-w-3xl mx-auto mt-4">
+               <li class="flex items-start gap-2 bg-md3-surface p-4 rounded-xl">
+                  <span class="text-md3-primary mt-0.5">✔</span>
+                  <span>Бронирование жилья (от 1000₽/сутки)</span>
+               </li>
+               <li class="flex items-start gap-2 bg-md3-surface p-4 rounded-xl">
+                  <span class="text-md3-primary mt-0.5">✔</span>
+                  <span>Трансферы из Адлера/Сочи</span>
+               </li>
+               <li class="flex items-start gap-2 bg-md3-surface p-4 rounded-xl">
+                  <span class="text-md3-primary mt-0.5">✔</span>
+                  <span>Персональные экскурсии</span>
+               </li>
+               <li class="flex items-start gap-2 bg-md3-surface p-4 rounded-xl">
+                  <span class="text-md3-primary mt-0.5">✔</span>
+                  <span>Авторские туры</span>
+               </li>
+            </ul>
+
+            <p class="pt-4 font-medium text-[20px]">
+               <span class="font-bold text-md3-primary">Наша гарантия</span> — круглосуточная поддержка и лучшее соотношение цены и качества!
             </p>
          </div>
-         <CallBackForm/>
+      </section>
+
+      <!-- Форма обратной связи -->
+      <div class="bg-md3-surface">
+         <CallBackForm class="mb-16"/>
       </div>
-      <PassListingBanner/>
+
+      <div class="wrapper">
+         <PassListingBanner/>
+         <Advantages/>
+      </div>
 
 
-   </div>
+
+   </main>
 
 </template>
 
 <style scoped lang="scss">
 
 .header {
-   background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1)), url("/seo/listing-type.jpg");
+   background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2)), url("/main-page/banner.webp");
    display: flex;
    flex-direction: column;
    justify-content: center;
-   padding-top: 100px;
-   padding-bottom: 100px;
+   padding-top: 150px;
+   padding-bottom: 120px;
    background-position: center center;
    background-repeat: no-repeat;
    background-size: cover;
@@ -127,14 +169,12 @@ useSeoMeta({
 
    &__breadcrumbs {
       color: #fff;
-      margin-bottom: 24px;
+      margin-bottom: 32px;
    }
 
    &__title {
       font-size: 32px;
-      color: #fff;
-      margin-bottom: 16px;
-      max-width: 800px;
+      @apply text-md3-onSurfaceVariant font-medium;
    }
 
    @media screen and (max-width: 950px) {
@@ -209,11 +249,8 @@ useSeoMeta({
 }
 
 h2 {
-   margin-bottom: 16px;
-   margin-top: 24px;
-   span {
-      color: #7059FF;
-   }
+   margin-bottom: 24px;
+   margin-top: 32px;
 }
 .contacts-page {
 

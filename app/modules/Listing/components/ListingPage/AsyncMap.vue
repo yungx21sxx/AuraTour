@@ -63,7 +63,7 @@ const map = shallowRef<YMap | null>(null);
 	right: 100%;
 	width: 50px;
 	height: 50px;
-	background: #7059FF;
+	@apply bg-md3-primary;
 	border-radius: 50%;
 	border: 2px solid #fff;
 	box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
