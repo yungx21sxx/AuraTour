@@ -13,7 +13,7 @@ onMounted(() => {
 
 const goBack = () => {
 	if (canGoBack.value) {
-		window.history.back()
+      window.history.back()
 	}
 }
 </script>

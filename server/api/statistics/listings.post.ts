@@ -69,6 +69,7 @@ export default defineEventHandler(async (event) => {
             select: {
                 id: true,
                 title: true,
+                CID: true,
                 // Добавьте другие поля при необходимости
                 statistics: {
                     where: dateFilter,
@@ -95,7 +96,7 @@ export default defineEventHandler(async (event) => {
             });
 
             return {
-                id: listing.id,
+                id: listing.CID ? listing.CID : listing.id,
                 title: listing.title,
                 // Добавьте другие поля объекта Listing при необходимости
                 views: totalViews,

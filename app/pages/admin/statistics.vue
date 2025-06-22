@@ -64,8 +64,10 @@
 	}
 	const selectedListings = ref([]);
 	
-	const onSelect = async (id: number) => {
-		await navigateTo(`/listing/${id}`, {
+	const onSelect = async (IDs: number[] | string[]) => {
+      const id = IDs[0];
+      const link = typeof id === "string" ? `/hotel/${id}` : `/listing/${id}`;
+		await navigateTo(link, {
 			open: {
 				target: '_blank'
 			}

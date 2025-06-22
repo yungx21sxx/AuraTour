@@ -4,7 +4,6 @@
 		v-model="currentPhoto.modal"
 		@close="closeModal"
 	>
-		
 		<v-card  border="0" style="height: 80svh;" >
 			<GalleryToolbar @on-close="closeModal"/>
 			<div class="img-preview__wrapper">
@@ -45,20 +44,20 @@
 							</div>
 						</swiper-slide>
 					</swiper>
+               <swiper
+                   @swiper="setThumbsSwiper"
+                   :spaceBetween="10"
+                   :slides-per-view="'auto'"
+                   :modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, FreeMode]"
+                   :freeMode="true"
+                   :watchSlidesProgress="true"
+                   class="img-preview__thumbs"
+               >
+                  <swiper-slide class="img-preview__thumbs__slide" v-for="photo of photos">
+                     <v-img cover  class="thumbs__img" :src="photo.urlMin" />
+                  </swiper-slide>
+               </swiper>
 				</client-only>
-				<swiper
-					@swiper="setThumbsSwiper"
-					:spaceBetween="10"
-					:slides-per-view="'auto'"
-					:modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, FreeMode]"
-					:freeMode="true"
-					:watchSlidesProgress="true"
-					class="img-preview__thumbs"
-				>
-					<swiper-slide class="img-preview__thumbs__slide" v-for="photo of photos">
-						<v-img cover  class="thumbs__img" :src="photo.urlMin" />
-					</swiper-slide>
-				</swiper>
 			</div>
 		</v-card>
 	</v-dialog>
@@ -145,6 +144,9 @@ watch(currentPhoto, () => {
 		if (swiperController.value) {
 			const currentPhotoIndex = currentPhoto.value.room ? currentPhoto.value.room.photoIndex : currentPhoto.value.index;
 			swiperController.value.slideTo(currentPhotoIndex, 0)
+         if (thumbsSwiper.value) {
+            thumbsSwiper.value.update();
+         }
 		}
 	},0)
 }, {
