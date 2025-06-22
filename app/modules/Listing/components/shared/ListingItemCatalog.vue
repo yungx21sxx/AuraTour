@@ -263,7 +263,7 @@ const openModal = () => {
             <v-btn
                 :append-icon="mdiArrowRight"
                 :rel="!listing.isHotelType ? 'nofollow' : null"
-                :href="listingLink"
+                :to="listingLink"
                 class="ml-4"
                 variant="tonal"
             >

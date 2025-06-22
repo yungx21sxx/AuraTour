@@ -138,6 +138,7 @@ model Listing {
 
   // === Бизнес-логика ===
   score                  Float     @default(0) // Рейтинг объекта
+  fixScore               Boolean   @default(false)
   freshnessOverrideStart DateTime? // Кастомная дата для расчета "свежести" предложения
   note                   String? // Внутренние заметки по объекту
 

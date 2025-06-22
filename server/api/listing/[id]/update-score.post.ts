@@ -5,7 +5,8 @@ export default defineEventHandler(async (event) => {
     const { score} = await readBody<{score: number}>(event, {strict: true})
     return prisma.listing.update({
         where: {
-            id: parseInt(<string>listingID)
+            id: parseInt(<string>listingID),
+            fixScore: true
         },
         data: {
             score

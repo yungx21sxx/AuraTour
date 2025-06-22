@@ -244,6 +244,7 @@ class ListingsService {
 				type: isManual ? 'manual' : 'partner',
 				createdAt: listing.createdAt,
 				validated: listing.validated,
+				fixScore: listing.fixScore
 			};
 
 			// Расчет рейтинга
@@ -293,12 +294,12 @@ class ListingsService {
 					return priceDescB - priceDescA;
 				case "early": return new Date(a.createdAt) < new Date(b.createdAt) ? -1 : 1;
 				case 'last': return new Date(a.createdAt) > new Date(b.createdAt) ? -1 : 1;
-				case 'popularity': return b.score - a.score;
+				case 'popularity':
+					return b.score - a.score;
 				case "sea-distance":
 					const seaDistanceA = a.seaDistance || 0;
 					const seaDistanceB = b.seaDistance || 0;
 					return seaDistanceA - seaDistanceB;
-
 				default:
 					return 0;
 			}
@@ -396,6 +397,7 @@ class ListingsService {
 				title: listingDto.title,
 				minPrice: listingDto.minPrice,
 				seaDistance: listingDto.seaDistance,
+				address: listingDto.address,
 				city: { connect: { id: cityId } },
 				type: { connect: { id: typeId } },
 				manager: managerId ? { connect: { id: managerId } } : undefined,
