@@ -6,10 +6,6 @@ import {VPullToRefresh} from "vuetify/labs/components";
 import '@mdi/font/css/materialdesignicons.css';
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 
-// import '@/assets/css/globals.scss';
-
-
-
 export default defineNuxtPlugin(nuxtApp => {
     const vuetify = createVuetify({
         components : {
