@@ -177,7 +177,7 @@ async function deleteReview() {
 <!--							<span class="average" style="width: fit-content">{{review.rating.toFixed(1)}}</span>-->
 <!--						</div>-->
 					</div>
-					<p class="review__text mt-4 text-sm text-gray-700">
+					<p class="review__text mt-4 text-base text-gray-900">
 						{{review.text}}
 					</p>
 				</div>

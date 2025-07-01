@@ -55,7 +55,7 @@ const {searchData} = useSearch();
 
 const { fetchBookingFilters, parseQueryParams, setFiltersFromQuery } = useFilters();
 const { loadSearchData, setChosenCityBySlug, chosenCity, getChosenTypeBySlug } = useSearch();
-
+const {mapModalIsOpen} = useMapCatalog()
 
 
 // Получаем параметры маршрута
@@ -140,7 +140,7 @@ if (!seoPage.value) {
          <div
             style="background-size: cover; background: url('/map.png') center no-repeat; border-radius: 16px; padding: 32px; margin-bottom: 24px"
          >
-            <v-btn :prepend-icon="mdiMapOutline" color="tertiaryContainer"  block  @click="mapCatalogIsOpen = true">Показать на карте</v-btn>
+            <v-btn :prepend-icon="mdiMapOutline" color="tertiaryContainer"  block   @click="mapModalIsOpen = true">Показать на карте</v-btn>
          </div>
 
 			<!-- Сайдбар с фильтрами -->

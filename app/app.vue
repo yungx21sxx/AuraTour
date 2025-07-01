@@ -1,5 +1,5 @@
 <template>
-	<NuxtLoadingIndicator color="#7059FF"/>
+	<NuxtLoadingIndicator color="#415F91"/>
 	<NuxtLayout>
 		<NuxtPage/>
 		<AuthModal/>

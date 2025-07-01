@@ -6,7 +6,7 @@
   </template>
 
 <script setup lang="ts">
-defineProps<{ label: string; value: string | undefined }>();
+    defineProps<{ label: string; value: string | undefined }>();
 </script>
 
 <style scoped>

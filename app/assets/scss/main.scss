@@ -95,6 +95,15 @@ a {
 
 }
 
+.mobile-booking-btn {
+	font-size: 18px !important;
+	font-weight: 500 !important;
+
+	.v-btn__append {
+		margin-left: 12px;
+	}
+}
+
 .nav__link .v-btn__content {
 	text-transform: none !important;
 	//font-weight: bold;

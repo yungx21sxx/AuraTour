@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import BookingMainForm from "~/modules/Booking/components/BookingMainForm.vue";
-import {mdiArrowRight, mdiMagnify} from "@mdi/js";
+import {mdiArrowRight, mdiArrowRightBoldBoxOutline, mdiArrowRightCircleOutline, mdiMagnify} from "@mdi/js";
 import MenuMain from "~/modules/Menu/components/MenuMain.vue";
 import useSearch from "~/modules/Booking/composables/useSearch";
 import BonusProgramModal from "~/modules/Common/BonusProgramModal.vue";
@@ -11,20 +11,17 @@ import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
 const {searchData} = useSearch();
 
 const bonusProgramInfo = ref(false);
+
+prerenderRoutes(["/search"]);
 </script>
 
 <template>
-   <MenuMain class="banner__menu_mobile"/>
 	<header
 		class="banner"
 	>
-
 		<div class="banner__body">
-			<MenuMain variant="light" class="banner__menu_desktop mt-1" />
+			<MenuMain variant="light" class="banner__menu mt-1" />
 			<div class="banner__wrapper wrapper ">
-<!--				<svg width="84" height="18" viewBox="0 0 84 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">-->
-<!--					<path d="M3 16.6711L8.96668 4.73778C9.7367 3.19773 11.9344 3.19773 12.7045 4.73778L16.8022 12.9334C17.5723 14.4734 19.77 14.4734 20.54 12.9334L24.6378 4.73778C25.4078 3.19773 27.6056 3.19773 28.3756 4.73778L32.4734 12.9334C33.2434 14.4734 35.4411 14.4734 36.2112 12.9334L40.3089 4.73778C41.079 3.19773 43.2767 3.19773 44.0467 4.73778L48.1445 12.9334C48.9145 14.4734 51.1123 14.4734 51.8823 12.9334L55.9801 4.73778C56.7501 3.19773 58.9478 3.19773 59.7179 4.73778L63.8156 12.9334C64.5857 14.4734 66.7834 14.4734 67.5534 12.9334L71.6512 4.73778C72.4212 3.19773 74.619 3.19773 75.389 4.73778L81.3557 16.6711" class="stroke-white/90" stroke-width="4"/>-->
-<!--				</svg>-->
 				<h1 class="banner__title">
 					Жилье в Абхазии <br />
 					посуточно
@@ -39,34 +36,29 @@ const bonusProgramInfo = ref(false);
 						<span>Telegram</span>
 					</v-btn>
 				</div>
-            <div class="booking__form_desktop">
+            <div class="booking__form">
                <BookingMainForm />
             </div>
-            <div class="booking__form_mobile">
-              <v-btn color="surface" :height="45" block :prepend-icon="mdiMagnify" to="/search">Поиск жилья</v-btn>
-            </div>
-
-
-            <!--				<div class="banner__cities">-->
-<!--					<v-chip-group show-arrow>-->
-<!--						<div-->
-<!--							style="-->
-<!--                                display: flex;-->
-<!--                                align-items: center;-->
-<!--                                margin-right: 10px;-->
-<!--                            "-->
-<!--						>-->
-<!--							Например-->
-<!--						</div>-->
-<!--						<v-chip-->
-<!--							v-for="city of searchData.cities.slice(0,6)"-->
-<!--							variant="outlined"-->
-<!--							:key="city.id"-->
-<!--							:aria-label="`Искать жильё в ${city.cityName}`"-->
-<!--							:to="`/search/city/${city.slug}`"-->
-<!--						>{{city.cityName}}</v-chip>-->
-<!--					</v-chip-group>-->
-<!--				</div>-->
+            <div class="banner__cities">
+              <v-chip-group show-arrow>
+                <div
+                  style="
+                                    display: flex;
+                                    align-items: center;
+                                    margin-right: 10px;
+                                "
+                >
+                  Например
+                </div>
+                <v-chip
+                  v-for="city of searchData.cities.slice(0,6)"
+                  variant="outlined"
+                  :key="city.id"
+                  :aria-label="`Искать жильё в ${city.cityName}`"
+                  :to="`/search/city/${city.slug}`"
+                >{{city.cityName}}</v-chip>
+              </v-chip-group>
+				  </div>
 			</div>
 		</div>
 	</header>
@@ -79,14 +71,11 @@ const bonusProgramInfo = ref(false);
 	height: 14px;
 }
 
-.banner__menu_mobile {
-   display: none;
-	margin-top: 12px;
-   @media screen and (max-width: 750px) {
-      display: block;
-   }
-}
 
+
+.mobile-btn {
+
+}
 
 .banner__wrapper {
    padding: 0 20px;
@@ -94,12 +83,18 @@ const bonusProgramInfo = ref(false);
 
 
 .banner {
-	height: 550px;
+	height: 600px;
 	background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.1)),
 		url("/main-page/banner.webp");
 	background-size: cover;
 	background-position: center;
-	&__menu_desktop {
+   padding-top: 32px;
+   
+   @media screen and (max-width: 750px){
+      padding-top: 0
+   }
+   
+	&__menu {
       display: block;
 		position: absolute;
 		top: 0;
@@ -166,7 +161,7 @@ const bonusProgramInfo = ref(false);
 	
 	&__cities {
 		color: white;
-		margin-top: 24px;
+		margin-top: 32px;
 	}
 
 
@@ -177,15 +172,13 @@ const bonusProgramInfo = ref(false);
 	
 	@media screen and (max-width: 750px) {
       height: fit-content;
-      border-radius: 16px;
-      margin: 16px 16px 0px 16px;
 
 
       background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.3)),
          url("/main-page/banner.webp");
       &__body {
          display: block;
-         padding: 48px 0;
+         padding: 108px 0 64px 0;
 
       }
 

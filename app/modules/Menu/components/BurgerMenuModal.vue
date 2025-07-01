@@ -4,10 +4,10 @@
 import useBurgerMenu from "~/modules/Menu/composables/useBurgerMenu";
 import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
 import {
-   mdiAccountCircleOutline,
+   mdiAccountCircleOutline, mdiAccountLockOpen,
    mdiChevronLeft,
-   mdiClose,
-   mdiHomeVariantOutline,
+   mdiClose, mdiHeartOutline, mdiHelpCircleOutline,
+   mdiHomeVariantOutline, mdiInformationBoxOutline, mdiInformationOutline,
    mdiLogout,
    mdiMagnify
 } from "@mdi/js";
@@ -39,7 +39,7 @@ const landLordModal = useLandLordModal();
 </script>
 
 <template>
-   <v-dialog :fullscreen="isMobile" max-width="600px" v-model="burgerMenuIsOpen">
+   <v-dialog :fullscreen="isMobile" max-width="600px" v-model="burgerMenuIsOpen" transition="scroll-x-transition">
       <v-card class="nav" color="grey-lighten-4">
          <div class="toolbar">
             <NuxtLink to="/" external style="display: flex; align-items: center">
@@ -56,23 +56,25 @@ const landLordModal = useLandLordModal();
                         <v-icon :icon="mdiMagnify"/>
                         <span class="ml-2">Выберите курорт | Даты</span>
                      </v-card>
-                     <NuxtLink class="nav__link" v-if="!authUser"  @click="openAuthModal">
-                        <UserIcon class="nav__icon"/>
-                        <span>Личный кабинет</span>
-                     </NuxtLink>
-                     <NuxtLink class="nav__link" to="/favorites" external>
-                        <LikeIcon class="nav__icon" />
-                        <span>Избранное</span>
-                     </NuxtLink>
-                     <NuxtLink class="nav__link" to="/help" external>
-                        <HelpIcon class="nav__icon" />
-                        <span>Помощь</span>
-                     </NuxtLink>
-                     <NuxtLink class="nav__link" to="/about" external>
-                        <InfoIcon class="nav__icon" />
-                        <span>О нас</span>
-                     </NuxtLink>
-                     <BtnPrimary block v-if="!authUser" :prepend-icon="mdiHomeVariantOutline" @click="landLordModal = true">Сдать жилье</BtnPrimary>
+                     <div class="space-y-6 py-2">
+                        <NuxtLink class="nav__link" to="/favorites" external>
+                           <LikeIcon class="nav__icon" />
+                           <span>Избранное</span>
+                        </NuxtLink>
+                        <NuxtLink class="nav__link" to="/help" external>
+                           <HelpIcon class="nav__icon" />
+                           <span>Помощь</span>
+                        </NuxtLink>
+                        <NuxtLink class="nav__link" to="/about" external>
+                           <InfoIcon class="nav__icon" />
+                           <span>О нас</span>
+                        </NuxtLink>
+                     </div>
+                     <div v-if="!authUser">
+                        <v-btn @click="openAuthModal" :prepend-icon="mdiAccountCircleOutline" block class="mb-4">Регистрация / Вход</v-btn>
+                        <v-btn variant="outlined" color="primary" block :prepend-icon="mdiHomeVariantOutline" @click="landLordModal = true">Сдать жилье</v-btn>
+                     </div>
+
                      <div v-else style="margin: 0 -20px">
                         <v-list>
                            <v-list-item
@@ -80,18 +82,18 @@ const landLordModal = useLandLordModal();
                                :subtitle="authUser.email"
                            >
                               <template #prepend>
-                                 <v-avatar v-if="authUser.avatar">
+                                 <v-avatar  v-if="authUser.avatar">
                                     <v-img :src="authUser.avatar"/>
                                  </v-avatar>
-                                 <v-avatar v-else color="#7059FF">{{authUser.name[0]}}</v-avatar>
+                                 <v-avatar v-else color="primary">{{authUser.name[0]}}</v-avatar>
                               </template>
                            </v-list-item>
                         </v-list>
                         <v-divider></v-divider>
-                        <v-list>
+                        <v-list class="mt-2">
                            <v-list-item>
                               <BtnPrimary
-                                  :prepend-icon="mdiAccountCircleOutline"
+                                  :prepend-icon="mdiAccountLockOpen"
                                   v-if="['MANAGER', 'ADMIN'].includes(authUser.role)"
                                   href="/admin/bookings"
                                   block
@@ -196,8 +198,27 @@ const landLordModal = useLandLordModal();
    &__link {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
       color: #2A2536;
+      text-decoration: none;
+      padding: 4px;
+      border-radius: 12px;
+      font-weight: 500;
+      @apply text-md3-onSurfaceVariant;
+      font-size: 16px;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      will-change: transform;
+      touch-action: manipulation;
+      user-select: none;
+
+      &:active {
+         transform: scale(0.96);
+      }
+
+      .v-icon {
+         color: inherit;
+         transition: color 0.2s;
+      }
    }
 
    &__search {

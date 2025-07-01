@@ -4,8 +4,7 @@ import {createError} from "h3";
 
 export default defineEventHandler<Promise<CloseDatesResponse[]>>(async (event) => {
     const listingID = event.context.params?.id;
-    console.log('event.context.params:', event.context.params);
-    console.log('listingID:', listingID);
+
     if (!listingID) {
         throw createError({
             statusCode: 400,
@@ -29,9 +28,6 @@ export default defineEventHandler<Promise<CloseDatesResponse[]>>(async (event) =
             });
         }
     }
-    
-    // Добавляем дополнительную проверку перед запросом к базе данных
-    console.log('Выполняем запрос с parsedListingId:', parsedListingId, 'тип:', typeof parsedListingId);
     
     try {
         const closedDates = await prisma.closedDates.findMany({

@@ -2,6 +2,7 @@
 import useBooking from "~/modules/Booking/composables/useBooking";
 import {getWordWithProperEnding} from "~/utils/utils";
 import useFavorites from "~/components/pages/Favorites/useFavorites";
+import {VIconBtn} from "vuetify/labs/components";
 import {
    mdiHeartOutline,
    mdiHeart,
@@ -137,23 +138,23 @@ const openModal = () => {
           class="listing__carousel"
           height="190px"
       >
-         <v-chip
-             variant="flat"
-             :prepend-icon="mdiComment"
-             class="carousel__reviews"
-             v-if="listing.reviewCount !== 0"
-         >
-            {{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}
-         </v-chip>
+<!--         <v-chip-->
+<!--             variant="flat"-->
+<!--             :prepend-icon="mdiComment"-->
+<!--             class="carousel__reviews"-->
+<!--             v-if="listing.reviewCount !== 0"-->
+<!--         >-->
+<!--            {{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}-->
+<!--         </v-chip>-->
 
-         <v-btn
+         <v-icon-btn
              :icon="inFavorite ? mdiHeart : mdiHeartOutline"
              aria-label="like"
              density="comfortable"
              color="rgba(255,255,255,.8)"
              class="carousel__btn"
              @click="listing.id ? (inFavorite ? removeFromFavorites(listing.id) : addToFavorites(listing.id)) : undefined"
-         ></v-btn>
+         ></v-icon-btn>
 
          <v-carousel-item v-for="photo in listing.photos" :key="photo">
             <NuxtLink

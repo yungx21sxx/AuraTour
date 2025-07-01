@@ -1,3 +1,5 @@
+
+
 import nodemailer from 'nodemailer';
 import {prisma} from "#server/service/prisma.service";
 import type {Booking, Listing} from "@prisma/client";
@@ -48,7 +50,8 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
     
     // Создаем массив деталей бронирования
     const bookingDetails = [
-        `<p style="color: #555555; margin: 5px 0;"><strong>Объект:</strong> <a href="${listingLink}">Смотреть на сайте</a></p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Ссылка:</strong> <a href="${listingLink}">Смотреть на сайте</a></p>`,
+        `<p style="color: #555555; margin: 5px 0;"><strong>Объект:</strong> ${booking.listing.title}</p>`,
         `<p style="color: #555555; margin: 5px 0;"><strong>Дата заезда:</strong> ${formattedCheckIn}</p>`,
         `<p style="color: #555555; margin: 5px 0;"><strong>Дата выезда:</strong> ${formattedCheckOut}</p>`,
         (booking.roomId || booking.aleanRoomId) ? `<p style="color: #555555; margin: 5px 0;"><strong>Номер:</strong> ${booking.room ? booking.room.name : booking.aleanRoom?.RoomCategoryName}</p>` : '',

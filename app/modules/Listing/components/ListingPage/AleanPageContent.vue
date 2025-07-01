@@ -369,7 +369,7 @@ if (props.target === 'page') {
                <AleanListingDescription id="about"/>
                <ListingRules id="rules"/>
                <ListingYMap v-if="mapLoaded" id="map"/>
-               <ListingReviews/>
+<!--               <ListingReviews/>-->
             </div>
             <div class="listing__sidebar booking" v-if="!isMobileOrTablet">
                <div class="sidebar-sticky">
@@ -378,7 +378,7 @@ if (props.target === 'page') {
             </div>
          </main>
          <div class="wrapper" v-if="target === 'page'">
-            <SimilarListings class="pb-8"/>
+            <SimilarListings class="pb-8 pt-8"/>
          </div>
       </div>
       <GalleryFullScreenModal/>

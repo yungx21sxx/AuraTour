@@ -928,7 +928,7 @@ class ListingsService {
 
 			// Обработка медиа
 			const photos = isManual
-				? manualData?.photos.map(p => p.urlMin) || []
+				? manualData?.photos.sort((a, b) => a.position - b.position).map(p => p.urlMin) || []
 				: aleanData?.HotelImageList.map(img => img.Url) || [];
 
 			// Обработка цен
@@ -953,6 +953,7 @@ class ListingsService {
 				);
 				calculatedMinPrice = firstCategory?.minPrice ?? null;
 			}
+
 
 			// Формирование объекта
 			return {
