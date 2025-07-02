@@ -48,7 +48,7 @@
                    @swiper="setThumbsSwiper"
                    :spaceBetween="10"
                    :slides-per-view="'auto'"
-                   :modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, FreeMode]"
+                   :modules="[Navigation, Thumbs, FreeMode]"
                    :freeMode="true"
                    :watchSlidesProgress="true"
                    class="img-preview__thumbs"
@@ -144,9 +144,6 @@ watch(currentPhoto, () => {
 		if (swiperController.value) {
 			const currentPhotoIndex = currentPhoto.value.room ? currentPhoto.value.room.photoIndex : currentPhoto.value.index;
 			swiperController.value.slideTo(currentPhotoIndex, 0)
-         if (thumbsSwiper.value) {
-            thumbsSwiper.value.update();
-         }
 		}
 	},0)
 }, {
@@ -200,7 +197,7 @@ watch(currentPhoto, () => {
 }
 
 .img-preview__thumbs {
-	
+   width: 100% !important;
 	margin: 0 8px;
 	box-sizing: border-box;
 }

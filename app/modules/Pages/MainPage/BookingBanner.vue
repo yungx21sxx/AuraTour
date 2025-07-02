@@ -45,7 +45,7 @@ prerenderRoutes(["/search"]);
                <BookingMainForm />
             </div>
             <div class="booking__form_mobile">
-              <v-btn class="mobile-booking-btn !text-md3-primary !font-semibold !text-xl" color="surface" :height="50" block :append-icon="mdiArrowRightCircleOutline" to="/search">Выбрать курорт</v-btn>
+              <v-btn class="mobile-booking-btn !text-md3-primary !font-semibold !text-xl" color="surface" :height="45" block :append-icon="mdiArrowRightCircleOutline" to="/search">Выбрать курорт</v-btn>
             </div>
             <div class="banner__cities">
 					<v-chip-group show-arrow>
