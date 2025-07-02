@@ -187,8 +187,8 @@ prerenderRoutes(["/search"]);
 	
 	@media screen and (max-width: 750px) {
       height: fit-content;
-      border-radius: 16px 16px 0 0;
-      margin-top: 12px;
+      border-radius: 24px 24px 0 0;
+      margin-top: 20px;
 
 
       background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.3)),
