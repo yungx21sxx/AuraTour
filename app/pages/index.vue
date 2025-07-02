@@ -144,8 +144,8 @@ useHead({
    <div class="wrapper">
       <HousingTypes/>
    </div>
-	<PromoBanner/>
    <PopularCities />
+	<PromoBanner/>
 	<div class="wrapper">
 		<TourBanner/>
 	</div>

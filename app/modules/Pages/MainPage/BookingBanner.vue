@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import BookingMainForm from "~/modules/Booking/components/BookingMainForm.vue";
-import {mdiArrowRight, mdiMagnify} from "@mdi/js";
+import {mdiArrowRight, mdiArrowRightBoldBoxOutline, mdiArrowRightCircleOutline, mdiMagnify} from "@mdi/js";
 import MenuMain from "~/modules/Menu/components/MenuMain.vue";
 import useSearch from "~/modules/Booking/composables/useSearch";
 import BonusProgramModal from "~/modules/Common/BonusProgramModal.vue";
@@ -11,6 +11,8 @@ import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
 const {searchData} = useSearch();
 
 const bonusProgramInfo = ref(false);
+
+prerenderRoutes(["/search"]);
 </script>
 
 <template>
@@ -43,30 +45,28 @@ const bonusProgramInfo = ref(false);
                <BookingMainForm />
             </div>
             <div class="booking__form_mobile">
-              <v-btn color="surface" :height="45" block :prepend-icon="mdiMagnify" to="/search">Поиск жилья</v-btn>
+              <v-btn class="mobile-booking-btn !text-md3-primary !font-semibold !text-xl" color="surface" :height="50" block :append-icon="mdiArrowRightCircleOutline" to="/search">Выбрать курорт</v-btn>
             </div>
-
-
-            <!--				<div class="banner__cities">-->
-<!--					<v-chip-group show-arrow>-->
-<!--						<div-->
-<!--							style="-->
-<!--                                display: flex;-->
-<!--                                align-items: center;-->
-<!--                                margin-right: 10px;-->
-<!--                            "-->
-<!--						>-->
-<!--							Например-->
-<!--						</div>-->
-<!--						<v-chip-->
-<!--							v-for="city of searchData.cities.slice(0,6)"-->
-<!--							variant="outlined"-->
-<!--							:key="city.id"-->
-<!--							:aria-label="`Искать жильё в ${city.cityName}`"-->
-<!--							:to="`/search/city/${city.slug}`"-->
-<!--						>{{city.cityName}}</v-chip>-->
-<!--					</v-chip-group>-->
-<!--				</div>-->
+            <div class="banner__cities">
+					<v-chip-group show-arrow>
+						<div
+							style="
+                                display: flex;
+                                align-items: center;
+                                margin-right: 10px;
+                            "
+						>
+							Например
+						</div>
+						<v-chip
+							v-for="city of searchData.cities.slice(0,6)"
+							variant="outlined"
+							:key="city.id"
+							:aria-label="`Искать жильё в ${city.cityName}`"
+							:to="`/search/city/${city.slug}`"
+						>{{city.cityName}}</v-chip>
+					</v-chip-group>
+				</div>
 			</div>
 		</div>
 	</header>
@@ -87,6 +87,10 @@ const bonusProgramInfo = ref(false);
    }
 }
 
+
+.mobile-btn {
+
+}
 
 .banner__wrapper {
    padding: 0 20px;

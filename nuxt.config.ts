@@ -150,6 +150,16 @@ export default defineNuxtConfig({
         lastmod: new Date().toISOString(),
       },
     },
+    '/listing/**': {
+      isr: {
+        expiration: 60 * 60
+      }
+    },
+    '/hotel/**': {
+      isr: {
+        expiration: 60 * 60
+      }
+    },
     '/lk/**': {sitemap: false, robots: false},
     '/obrabotka-personalnyh-dannyh':{
       sitemap: {
