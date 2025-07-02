@@ -103,6 +103,12 @@ prerenderRoutes(["/search"]);
 		url("/main-page/banner.webp");
 	background-size: cover;
 	background-position: center;
+   padding-top: 32px;
+   
+   @media screen and (max-width: 750px){
+      padding-top: 0
+   }
+   
 	&__menu_desktop {
       display: block;
 		position: absolute;
@@ -170,7 +176,7 @@ prerenderRoutes(["/search"]);
 	
 	&__cities {
 		color: white;
-		margin-top: 24px;
+		margin-top: 32px;
 	}
 
 
@@ -181,8 +187,8 @@ prerenderRoutes(["/search"]);
 	
 	@media screen and (max-width: 750px) {
       height: fit-content;
-      border-radius: 16px;
-      margin: 16px 16px 0px 16px;
+      border-radius: 16px 16px 0 0;
+      margin-top: 12px;
 
 
       background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.3)),
