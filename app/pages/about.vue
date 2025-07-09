@@ -11,6 +11,7 @@ import CallBackForm from "~/modules/Common/CallBackForm.vue";
 import TourBanner from "~/modules/Pages/MainPage/TourBanner.vue";
 import PassListingBanner from "~/modules/Pages/MainPage/PassListingBanner.vue";
 import Advantages from "~/modules/Pages/MainPage/Advantages.vue";
+import ReviewsWidget from "~/modules/Pages/MainPage/ReviewsWidget.vue";
 
 const breadcrumbs = [
    {
@@ -79,6 +80,8 @@ useSeoMeta({
             </div>
          </div>
       </section>
+      <div class="pb-8"></div>
+      <ReviewsWidget/>
       <div class="wrapper">
          <TourBanner/>
       </div>
@@ -152,13 +155,16 @@ useSeoMeta({
    &__types {
       color: #fff;
       margin-bottom: 8px;
+      margin-top: 42px;
       font-weight: bold;
    }
 
    &__text {
       color: #fff;
       max-width: 600px;
+      font-size: 20px;
       margin-bottom: 32px;
+      margin-top: 32px;
    }
 
    &__menu {
@@ -173,23 +179,23 @@ useSeoMeta({
    }
 
    &__title {
-      font-size: 32px;
+      font-size: 24px;
       @apply text-md3-onSurfaceVariant font-medium;
    }
 
    @media screen and (max-width: 950px) {
+      padding-top: 100px;
+      padding-bottom: 64px;
 
       &__title {
-         font-size: 32px;
+         font-size: 20px;
+      }
+
+      &__text {
+         font-size: 16px;
       }
    }
 
-   @media screen and (max-width: 440px) {
-
-      &__title {
-         font-size: 24px;
-      }
-   }
 
 
 }
@@ -208,6 +214,9 @@ useSeoMeta({
    gap: 24px;
 }
 @media screen and (max-width: 710px) {
+
+
+
    .services {
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
    }

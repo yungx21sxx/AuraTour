@@ -9,11 +9,6 @@
 	const {chosenFilters, filtersInitData} = useFilters();
 	const breadcrumbs = computed(() => {
 		const crumbs = [
-			{
-				title: 'Главная',
-				disabled: false,
-				href: '/',
-			},
          {
             title: 'Поиск',
             disabled: false,

@@ -10,6 +10,7 @@ import {hydrateOnVisible, defineAsyncComponent} from "vue";
 import CallBackForm from "~/modules/Common/CallBackForm.vue";
 import TourBanner from "~/modules/Pages/MainPage/TourBanner.vue";
 import HousingTypes from "~/modules/Pages/MainPage/HousingTypes.vue";
+import ReviewsWidget from "~/modules/Pages/MainPage/ReviewsWidget.vue";
 
 const { isMobile } = useDevice();
 const { loadSearchData } = useSearch();
@@ -145,12 +146,8 @@ useHead({
       <HousingTypes/>
    </div>
    <PopularCities />
-	<PromoBanner/>
-	<div class="wrapper">
-		<TourBanner/>
-	</div>
    <section class="wrapper">
-      <h2 class="text-2xl md:text-3xl font-bold text-center mb-10">Почему выбирают нас</h2>
+      <h2 class="mt-12 text-2xl md:text-3xl font-bold text-center mb-6">Почему выбирают нас</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
          <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
             <div class="text-primary text-4xl mb-4">800+</div>
@@ -169,6 +166,12 @@ useHead({
          </div>
       </div>
    </section>
+   <ReviewsWidget/>
+	<PromoBanner/>
+	<div class="wrapper">
+		<TourBanner/>
+	</div>
+
 	<div class="bg-md3-surface">
 		<CallBackForm/>
 	</div>

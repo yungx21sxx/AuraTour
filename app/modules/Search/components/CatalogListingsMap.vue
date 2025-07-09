@@ -1,24 +1,26 @@
 <script setup lang="ts">
 	import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
-	import type { YMap } from '@yandex/ymaps3-types';
-	import {
-		YandexMap,
-		YandexMapControls, YandexMapDefaultFeaturesLayer,
-		YandexMapDefaultSchemeLayer,
-		YandexMapMarker,
-		YandexMapZoomControl,
-		VueYandexMaps,
-	} from 'vue-yandex-maps';
-	import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
+   import type {LngLatBounds, YMap} from '@yandex/ymaps3-types';
+   import {
+      YandexMap,
+      YandexMapControls,
+      YandexMapDefaultFeaturesLayer,
+      YandexMapDefaultSchemeLayer,
+      YandexMapMarker,
+      YandexMapZoomControl,
+      VueYandexMaps,
+      YandexMapClusterer,
+   } from 'vue-yandex-maps';
 	import {mdiChevronLeft, mdiClose} from "@mdi/js";
-	import type {ListingMapItemResponse} from "~/modules/Search/types/response.types";
 	import type {IListingCatalogResponse, ListingMapPoint} from "#shared/types/response/listing.response";
 	import useCatalog from "~/modules/Search/composables/useCatalog";
 	import ListingItemCatalog from "~/modules/Listing/components/shared/ListingItemCatalog.vue";
 	import type {IListingPreviewResponse} from "~~/types/response.types";
-	
+   import type { YMapClusterer } from '@yandex/ymaps3-types/packages/clusterer';
+
+
 	const {bookingDTO} = useCatalog()
-	
+
 	export interface ListingMapPointFormated {
 		id: number[],
 		longitude: number
@@ -26,28 +28,29 @@
 		address: string,
 		priceStr: string
 	}
-	
+
 	const {target = 'catalog'} = defineProps<{
 		target?: 'modal' | 'catalog'
 	}>()
 	const map = shallowRef<null | YMap>(null);
-	
+   const clusterer = shallowRef<YMapClusterer | null>(null);
 	const {
 		fetchMapListingsList,
 		mapCatalogIsOpen
 	} = useMapCatalog();
-	
+   const trueBounds = ref<LngLatBounds>([[0, 0], [0, 0]]);
+
 	const { data: mapListingsList, error: initialError } = await useAsyncData('map-listings-list', () => fetchMapListingsList());
 	function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormated[] {
 		const map = new Map<string, ListingMapPointFormated>();
-		
+
 		items.forEach(item => {
 			const existingEntry = map.get(item.address);
-			
+
 			if (existingEntry) {
 				// Если адрес уже есть, добавляем id в массив и обновляем минимальную цену
 				existingEntry.id.push(item.id);
-				
+
 				// Определяем минимальную цену среди всех totalPrice (если не null) и minPrice
 				const currentMinPrice = Math.min(
 					...existingEntry.id.map(id => {
@@ -55,7 +58,7 @@
 						return listing?.calculatedPrices !== null ? listing.calculatedPrices.totalPrice : listing?.minPrice;
 					})
 				);
-				
+
 				// Обновляем строку с ценой с префиксом "от"
 				existingEntry.priceStr = `от ${currentMinPrice.toLocaleString()} ₽`;
 			} else {
@@ -71,21 +74,21 @@
 				});
 			}
 		});
-		
+
 		return Array.from(map.values());
 	}
-	
+
 	const groupedListings = ref<ListingMapPoint[]>(groupListingsByAddress(mapListingsList.value.points));
-	
-	
+
+
 	watch(mapListingsList, () => {
 		groupedListings.value = groupListingsByAddress(mapListingsList.value.points);
 	}, {deep: true});
-	
+
 	const listingModal = ref(false);
 	const currentListings = ref<IListingPreviewResponse[] | null>(null);
 	const listingsLoading = ref(false);
-	
+
 	const openListingModal = async (IDs: number[]) => {
 		listingModal.value = true;
 		listingsLoading.value = true;
@@ -98,31 +101,14 @@
 		})
 		listingsLoading.value = false
 	}
-	
-	const {isMobile} = useDevice();
-	
+
 	const mapLoading = ref(true);
 	const mapError = ref(false);
-	
-	// onBeforeUnmount(() => {
-	// 	console.log('destroy map')
-	// 	map.value?.destroy()
-	// 	map.value = null;
-	// 	mapKey.value = Date.now();
-	// 	mapLoading.value = false;
-	// })
-	
-	const mapKey = ref(Date.now());
-	
-	
+
 	watch(map, () => {
 		mapLoading.value = false
 	})
-	
-	onMounted(() => {
-		// mapLoading.value = false
-	})
-	
+
 	watch(VueYandexMaps.loadStatus, (status) => {
 		if (status === 'loaded') {
 			mapLoading.value = false;
@@ -132,11 +118,11 @@
 			mapLoading.value = false
 		}
 	});
-	const coords =  [mapListingsList.value.points[0].longitude, mapListingsList.value.points[0].latitude];
+	const coords = [mapListingsList.value.points[0].longitude, mapListingsList.value.points[0].latitude];
 </script>
 
 <template>
-	
+
 		<div :class="[{
 				'map-catalog': target === 'catalog',
 				'map-modal': target === 'modal'
@@ -172,21 +158,29 @@
 					<yandex-map-controls :settings="{ position: 'right' }">
 						<yandex-map-zoom-control />
 					</yandex-map-controls>
-					<yandex-map-marker
-						v-for="listing of groupedListings"
-						@click="openListingModal(listing.id)"
-						position="top left-center"
-						:settings="{
-                    coordinates: [listing.longitude, listing.latitude],
-                }"
-					>
-						<div class="marker">
-							<span class="marker__price">{{listing.priceStr}}</span>
-							<span class="marker__count" v-if="listing.id.length > 1">{{listing.id.length}}</span>
-						</div>
-					</yandex-map-marker>
+               <yandex-map-clusterer
+                   v-model="clusterer"
+                   :grid-size="2 ** 4"
+                   zoom-on-cluster-click
+                   @trueBounds="trueBounds = $event"
+               >
+                  <yandex-map-marker
+                      v-for="listing of groupedListings"
+                      @click="openListingModal(listing.id)"
+                      position="top left-center"
+                      :settings="{
+                          coordinates: [listing.longitude, listing.latitude],
+                      }"
+                  >
+                     <div class="marker">
+                        <span class="marker__price">{{listing.priceStr}}</span>
+                        <span class="marker__count" v-if="listing.id.length > 1">{{listing.id.length}}</span>
+                     </div>
+                  </yandex-map-marker>
+               </yandex-map-clusterer>
+
 				</yandex-map>
-				
+
 			</div>
 			<div v-if="mapLoading && !mapError" style="display: flex; justify-content: center; height: 400px; flex-direction: column; align-items: center">
 				<v-progress-circular
@@ -197,7 +191,7 @@
 			<div v-if="mapError" style="display: flex; justify-content: center; height: 400px; flex-direction: column; align-items: center">
 				<v-alert type="error" title="Ошибка загрузки карты!" text="Попробуйте отключить VPN."/>
 			</div>
-			
+
 			<v-dialog v-model="listingModal" max-width="800px" v-if="target === 'catalog'" scrollable>
 				<v-card>
 					<v-toolbar color="white">
@@ -222,29 +216,31 @@
 					</v-card-item>
 				</v-card>
 			</v-dialog>
-			
+
 			<v-dialog v-model="listingModal" max-width="800px" v-else scrollable>
 				<v-card style="border-radius: 16px">
 					<v-toolbar color="white">
 						<v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
 					</v-toolbar>
 					<v-card-text style="padding: 0">
-						
-						<ListingItemCatalog
-							v-for="listing of currentListings"
-							:listing="listing"
-							v-if="!listingsLoading"
-						/>
-						
-			
-						<div v-else style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px;">
-							<v-progress-circular
-								color="primary"
-								indeterminate
-							></v-progress-circular>
-						</div>
+
+                  <div
+                      v-if="!listingsLoading"
+                      class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4"
+                  >
+                     <ListingItemCatalog
+                         v-for="listing of currentListings"
+                         :listing="listing"
+                     />
+                  </div>
+                  <div v-else style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px;">
+                     <v-progress-circular
+                         color="primary"
+                         indeterminate
+                     ></v-progress-circular>
+                  </div>
 					</v-card-text>
-				
+
 				</v-card>
 			</v-dialog>
 		</div>
@@ -260,11 +256,11 @@
 	margin-bottom: 16px;
 	width: 100%;
 	align-items: center;
-	
+
 	@media screen and (max-width: 600px) {
 		display: block !important;
 		margin-bottom: 0 !important;
-		
+
 		h3 {
 			font-weight: 600;
 			font-size: 16px;
@@ -287,7 +283,7 @@
 	font-size: 14px;
 	white-space: nowrap;
 	color: #fff;
-	
+
 	&__count {
 		border-left: 1px solid white;
 		padding-left: 8px;
