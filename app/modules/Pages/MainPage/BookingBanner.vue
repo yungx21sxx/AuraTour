@@ -36,32 +36,29 @@ prerenderRoutes(["/search"]);
 						<span>Telegram</span>
 					</v-btn>
 				</div>
-            <div class="booking__form_desktop">
+            <div class="booking__form">
                <BookingMainForm />
             </div>
-            <div class="booking__form_mobile">
-              <v-btn class="mobile-booking-btn !text-md3-primary !font-semibold !text-xl" color="surface" :height="45" block :append-icon="mdiArrowRightCircleOutline" to="/search">Выбрать курорт</v-btn>
-            </div>
             <div class="banner__cities">
-					<v-chip-group show-arrow>
-						<div
-							style="
-                                display: flex;
-                                align-items: center;
-                                margin-right: 10px;
-                            "
-						>
-							Например
-						</div>
-						<v-chip
-							v-for="city of searchData.cities.slice(0,6)"
-							variant="outlined"
-							:key="city.id"
-							:aria-label="`Искать жильё в ${city.cityName}`"
-							:to="`/search/city/${city.slug}`"
-						>{{city.cityName}}</v-chip>
-					</v-chip-group>
-				</div>
+              <v-chip-group show-arrow>
+                <div
+                  style="
+                                    display: flex;
+                                    align-items: center;
+                                    margin-right: 10px;
+                                "
+                >
+                  Например
+                </div>
+                <v-chip
+                  v-for="city of searchData.cities.slice(0,6)"
+                  variant="outlined"
+                  :key="city.id"
+                  :aria-label="`Искать жильё в ${city.cityName}`"
+                  :to="`/search/city/${city.slug}`"
+                >{{city.cityName}}</v-chip>
+              </v-chip-group>
+				  </div>
 			</div>
 		</div>
 	</header>

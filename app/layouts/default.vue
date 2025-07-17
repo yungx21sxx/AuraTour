@@ -3,13 +3,13 @@
 		<MenuFixed/>
 		<div class="main">
 			<slot/>
-         <ListingModal
-             v-model:is-open="listingModalIsOpen"
-             :listing-id="currentListingId"
-             :key="currentListingId"
-             :listing-c-i-d="currentListingCID"
-             :source="currentSource"
-         />
+       <ListingModal
+           v-model:is-open="listingModalIsOpen"
+           :listing-id="currentListingId"
+           :key="currentListingId"
+           :listing-c-i-d="currentListingCID"
+           :source="currentSource"
+       />
 		</div>
 		<CFooter/>
 	</v-app>

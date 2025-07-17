@@ -446,5 +446,13 @@ async function main() {
     }
 }
 
-main();
+// main();
 
+
+const reviews = await prisma.review.findMany({
+    where: {
+        isAdminCreated: false
+    }
+})
+
+console.log(reviews)

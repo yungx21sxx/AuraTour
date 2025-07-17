@@ -62,6 +62,8 @@ interface Guest {
   surname: string;
 }
 
+
+
 interface BookingFormData {
   userName: string;
   userSurname: string;

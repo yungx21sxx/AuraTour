@@ -4,7 +4,6 @@ import {fileURLToPath} from "url";
 const ONE_DAY = 60 * 60 * 24 * 1000;
 const ONE_WEEK = ONE_DAY * 7;
 export default defineNuxtConfig({
-  ssr: true,
   devtools: {
     enabled: true,
     timeline: {
@@ -96,7 +95,6 @@ export default defineNuxtConfig({
         },
       },
       sourcemap: false,
-
     },
     server: {
       watch: {
