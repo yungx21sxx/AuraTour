@@ -11,10 +11,18 @@ import type {LocationQuery} from "vue-router";
 import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 import useCatalog from "~/modules/Search/composables/useCatalog";
 import useBooking from "~/modules/Booking/composables/useBooking";
+import {FILTERS_INIT_DATA} from "~/modules/Search/data/filters";
 
 export default () => {
-	const filtersInitData = useState<IFiltersResponse>('filters-init-data');
-	const chosenFilters = useState<IFiltersInput>('chosen-filters');
+	const filtersInitData = useState<IFiltersResponse>('filters-init-data', () => FILTERS_INIT_DATA);
+	const chosenFilters = useState<IFiltersInput>('chosen-filters', () => ({
+		priceRange: null,
+		amenitiesId: [],
+		foodsId: [],
+		housingTypesId: [],
+		minRoomCount: null,
+		infrastructureId: []
+	}));
 	const filtersModalIsOpen = useState<boolean>(() => false);
 	function encodeFiltersToQuery(filters: FiltersDTO): string {
 		const params = new URLSearchParams();

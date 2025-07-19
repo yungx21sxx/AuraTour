@@ -59,38 +59,45 @@
 	<form class="filters" aria-label="Фильтры" >
 		<div class="filters__price filter">
 			<span class="filter__title text-md3-primary">Цена за ночь, руб</span>
-			<div class="filter__range">
-				<v-text-field
-					v-model="chosenFilters.priceRange[0]"
-					hide-details
-					single-line
-					type="number"
-					density="compact"
-					aria-label="sdfsdf"
-					:elevation="0"
-				></v-text-field>
-				<v-text-field
-					v-model="chosenFilters.priceRange[1]"
-					hide-details
-					single-line
-					type="number"
-					density="compact"
-					aria-label="sdfsdf"
-					:eletation="0"
-				></v-text-field>
-			</div>
-			<v-range-slider
-				v-model="chosenFilters.priceRange"
-				:max="filtersInitData.priceTo"
-				:min="filtersInitData.priceFrom"
-				:step="1"
-				hide-details
-				color="primary"
-				aria-label="price range"
-				class="align-center"
-				density="compact"
-			>
-			</v-range-slider>
+      <div  v-if="chosenFilters.priceRange">
+        <div class="filter__range">
+          <v-text-field
+              v-model="chosenFilters.priceRange[0]"
+              hide-details
+              single-line
+              type="number"
+              density="compact"
+              aria-label="sdfsdf"
+              :elevation="0"
+          ></v-text-field>
+          <v-text-field
+              v-model="chosenFilters.priceRange[1]"
+              hide-details
+              single-line
+              type="number"
+              density="compact"
+              aria-label="sdfsdf"
+              :eletation="0"
+          ></v-text-field>
+        </div>
+        <v-range-slider
+            v-model="chosenFilters.priceRange"
+            :max="filtersInitData.priceTo"
+            :min="filtersInitData.priceFrom"
+            :step="1"
+            hide-details
+            color="primary"
+            aria-label="price range"
+            class="align-center"
+            density="compact"
+        >
+        </v-range-slider>
+      </div>
+		  <div v-else>
+        <div>
+          <v-skeleton-loader type="" height="80px" block width="100%"/>
+        </div>
+      </div>
 		</div>
       <FilterCheckBoxes
           title="Источник"

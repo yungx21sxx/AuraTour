@@ -9,8 +9,8 @@ export interface IFilterProperty {
 }
 
 export interface IFiltersResponse {
-    priceFrom: number,
-    priceTo: number,
+    priceFrom: number | null,
+    priceTo: number | null,
     housingTypes: IFilterProperty[],
     amenities: IFilterProperty[],
     foods: IFilterProperty[],
