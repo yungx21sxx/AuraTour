@@ -75,7 +75,7 @@ function handleCloseModal() {
                    :is-loaded="loaded"
                >
 						<template #action>
-							<v-btn color="primary" variant="outlined" @click="goToCategory(housingType.id)" class="types__btn">
+							<v-btn color="primary" variant="outlined" :to="`/search/type/${housingType.slug}`" class="types__btn btn-outlined">
 								Смотреть {{numberToVariantsString(housingType.listingsCount)}}
 							</v-btn>
 						</template>
@@ -99,9 +99,9 @@ function handleCloseModal() {
 		}
 		
 		&__heading {
-			font-size: 24px;
-			margin-bottom: 16px;
-			font-weight: 600;
+			font-size: 28px;
+			margin-bottom: 24px;
+			font-weight: 500;
 		}
 
 		
@@ -109,9 +109,10 @@ function handleCloseModal() {
 			&__title {
 				font-size: 24px;
 			}
-			
+
 			&__heading {
-				font-size: 20px;
+				font-size: 24px;
+        margin-bottom: 20px;
 			}
 			
 			&__btn {

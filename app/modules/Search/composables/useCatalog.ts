@@ -1,179 +1,216 @@
+import { type IQueryBooking } from "~/modules/Booking/types/query.types";
+import { type BookingInfoDTO } from "~/modules/Booking/types/dto.types";
+import type {
+  FiltersDTO,
+  GetAvailableListingsDTO,
+} from "~/modules/Search/types/dto.types";
+import type {
+  IListingCatalogResponse,
+  ISeoPage,
+} from "~/modules/Search/types/response.types";
+import { useDebounce } from "~/modules/Search/composables/useDebounce";
+import { catalogApiService } from "~/modules/Search/services/CatalogApiService";
+import usePagination from "~/modules/Search/composables/usePagination";
+import useSEO from "~/modules/Search/composables/useSEO";
+import useSearchNavigation from "~/modules/Search/composables/useSearchNavigation";
+import type { H3Error } from "h3";
 
-import {type IQueryBooking} from "~/modules/Booking/types/query.types";
-import {type BookingInfoDTO} from "~/modules/Booking/types/dto.types";
-import type  {FiltersDTO, GetAvailableListingsDTO} from "~/modules/Search/types/dto.types";
-import type {IListingCatalogResponse, ISeoPage} from "~/modules/Search/types/response.types";
-import {useDebounce} from "~/modules/Search/composables/useDebounce";
-import type {H3Error} from "h3";
+export interface ICatalogState {
+  listingsList: IListingCatalogResponse;
+  sortBy:
+    | "increase"
+    | "decrease"
+    | "popularity"
+    | "sea-distance"
+    | "last"
+    | "early";
+  selectedManagerId: number | null;
+  bookingDTO: BookingInfoDTO;
+  filtersDTO: FiltersDTO;
+  loadingError: string | null;
+}
 
+export interface ICatalogMethods {
+  createBookingDTO(
+    query: IQueryBooking,
+    citySlug: string | null,
+  ): BookingInfoDTO;
+  setFiltersDTO(filters: FiltersDTO): void;
+  loadListings(): Promise<void>;
+  fetchCatalog(): Promise<IListingCatalogResponse>;
+  refreshListingList(): void;
+}
 
-export default () => {
-	const bookingDTO = useState<BookingInfoDTO>('booking-dto');
-	const filtersDTO = useState<FiltersDTO>('filtersDTO');
-	const currentPage = useState<number>('current-page', () => 1);
-	const hasMore = useState<boolean>('has-more-listings', () => true);
-	const isLoading = useState<boolean>('isLoading', () => false);
-	const loadingError = useState<string | null>('loadingError', () => null);
-	const isFiltering = useState<boolean>('filtering', () => false);
-	const selectedManagerId = useState<number | null>(() => null);
+export default function useCatalog() {
+  // State management
+  const bookingDTO = useState<BookingInfoDTO>("booking-dto");
+  const filtersDTO = useState<FiltersDTO>("filtersDTO");
+  const selectedManagerId = useState<number | null>(
+    "selected-manager-id",
+    () => null,
+  );
+  const loadingError = useState<string | null>("loadingError", () => null);
 
-	const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false);
-	const cityListingTypeSEOPage = useState<boolean>('cityListingTypeSEOPage', () => false);
-	const seoPage = useState<ISeoPage | null>('seoPage', () => null);
+  const listingsListDefault: IListingCatalogResponse = {
+    count: 0,
+    listings: [],
+  };
 
-	async function getSeoPage(citySlug: string | null, typeSlug: string | null): Promise<ISeoPage> {
-		const data = await $fetch<{data: {seoPage: ISeoPage}}>('/api/listings/seo-page', {
-			method: 'GET',
-			query: {
-				citySlug,
-				typeSlug
-			}
-		})
-		//@ts-ignore
-		seoPage.value = data.seoPage;
-		return data.seoPage
-	}
+  const listingsList = useState<IListingCatalogResponse>(
+    "catalog-page", () => listingsListDefault);
+  const sortBy = useState<
+    "increase" | "decrease" | "popularity" | "sea-distance" | "last" | "early"
+  >("sort-by", () => "popularity");
 
-	function getRedirectPath(newCitySlug?: string | null) {
-		const route = useRoute()
+  // Composed functionality
+  const pagination = usePagination();
+  const seo = useSEO();
+  const navigation = useSearchNavigation();
 
-		const citySlug = route.params.citySlug as string | null;
-		const typeSlug = route.params.typeSlug as string | null;
+  // Methods
+  function createBookingDTO(
+    query: IQueryBooking,
+    citySlug: string | null,
+  ): BookingInfoDTO {
+    const childrenWithExtraPlaces = query.childrenAges
+      ? query.childrenAges.reduce((acc, val) => (val > 7 ? (acc += 1) : 0), 0)
+      : 0;
 
-		if (listingTypeSEOPage.value) {
-			// Мы находимся на SEO-странице типа жилья (/search/type/(listingTypeSlug))
-			if (newCitySlug) {
-				// Пользователь выбрал город
-				return `/search/city/${newCitySlug}`;
-			} else {
-				// Пользователь изменил тип жилья (добавил или убрал тип)
-				return `/search`;
-			}
-		} else if (cityListingTypeSEOPage.value) {
-			// Мы находимся на SEO-странице города и типа жилья (/search/city/(citySlug)/(listingTypeSlug))
+    bookingDTO.value = {
+      citySlug: citySlug,
+      checkIn: query.checkIn,
+      checkOut: query.checkOut,
+      peoples: query.adults + childrenWithExtraPlaces,
+    };
 
-			// При любом изменении (дополнительный тип или смена города) редиректим на /search/city/(citySlug)
-			if (citySlug) {
-				return `/search/city/${citySlug}`;
-			} else {
-				return `/search`;
-			}
-		} else if (citySlug && !typeSlug) {
-			// Все остальные случаи
-			if (newCitySlug) {
-				return `/search/city/${newCitySlug}`;
-			} else {
-				return `/search/city/${citySlug}`;
-			}
-		} else if (newCitySlug) {
-			return `/search/city/${newCitySlug}`;
-		} else if (!citySlug && typeSlug) {
-			return `/search/type/${typeSlug}`;
-		} else {
-			return `/search`
-		}
-	}
-	const listingsListDefault = {
-		count: 0,
-		listings: []
-	}
+    return bookingDTO.value;
+  }
 
-	const listingsList = useState<IListingCatalogResponse>('catalog-page', () => listingsListDefault)
+  function setFiltersDTO(filters: FiltersDTO): void {
+    filtersDTO.value = filters;
+  }
 
-	const sortBy = useState<'increase' | 'decrease' | 'popularity' | 'sea-distance'>('sort-by', () => 'popularity');
+  function refreshListingList(): void {
+    listingsList.value.listings = [];
+    pagination.resetPagination();
+    loadingError.value = null;
+  }
 
-	function createBookingDTO(query: IQueryBooking, citySlug: string | null): BookingInfoDTO {
-		const childrenWithExtraPlaces = query.childrenAges ? query.childrenAges.reduce((acc, val) => val > 7 ? acc += 1 : 0, 0) : 0
-		bookingDTO.value = {
-			citySlug: citySlug,
-			checkIn: query.checkIn,
-			checkOut: query.checkOut,
-			peoples: query.adults + childrenWithExtraPlaces
-		}
-		return bookingDTO.value
-	}
+  async function fetchCatalog(): Promise<IListingCatalogResponse> {
+    const params: GetAvailableListingsDTO & { page: number } = {
+      booking: bookingDTO.value,
+      filters: filtersDTO.value,
+      sortBy: sortBy.value,
+      managerId: selectedManagerId.value,
+      page: pagination.currentPage.value,
+    };
 
-	function setFiltersDTO(filters: FiltersDTO) {
-		filtersDTO.value = filters;
-	}
+    return catalogApiService.fetchAvailableListings(params);
+  }
 
-	function refreshListingList() {
-		listingsList.value.listings = [];
-		currentPage.value = 1;
-		hasMore.value = true;
-	}
+  async function loadListings(): Promise<void> {
+    if (!pagination.shouldLoadMore.value) return;
 
+    pagination.setLoading(true);
 
-	const debouncedRefreshListingList = useDebounce(async () => {
-		refreshListingList();
-		try {
-			const {count, listings} = await fetchCatalog();
-			listingsList.value.listings = listings;
-			listingsList.value.count = count;
-			currentPage.value = 2;
-		} catch (error) {
-			console.error('Ошибка при загрузке данных:', error);
-		} finally {
-			isFiltering.value = false;
-		}
-	}, 400)
+    try {
+      const { count, listings } = await fetchCatalog();
 
+      if (listings.length === 0) {
+        pagination.setHasMore(false);
+        return;
+      }
 
-	async function loadListings() {
-		if (isLoading.value || !hasMore.value) return;
-		try {
-			const {count, listings} = await fetchCatalog();
-			if (listings.length === 0) {
-				hasMore.value = false;
-				return;
-			} else {
-				listingsList.value.listings.push(...listings);
-				listingsList.value.count = count;
-				currentPage.value += 1;
-			}
-		} catch (error: H3Error) {
-			console.error('Ошибка при загрузке данных:', error);
-			loadingError.value = error.data.message;
-		} finally {
-			isLoading.value = false;
-			isFiltering.value = false;
-		}
-	}
+      listingsList.value.listings.push(...listings);
+      listingsList.value.count = count;
+      pagination.nextPage();
 
+      // Check if we've loaded all available listings
+      if (listingsList.value.listings.length >= count) {
+        pagination.setHasMore(false);
+      }
+    } catch (error: any) {
+      console.error("Ошибка при загрузке данных:", error);
+      loadingError.value =
+        error.data?.message || "Произошла ошибка при загрузке";
+    } finally {
+      pagination.setLoading(false);
+      pagination.setFiltering(false);
+    }
+  }
 
-	async function fetchCatalog(): Promise<IListingCatalogResponse> {
-		//@ts-ignore
-		return $fetch(`/api/listings/available?page=${currentPage.value}`, {
-			method: 'POST',
-			body: {
-				booking: bookingDTO.value,
-				filters: filtersDTO.value,
-				sortBy: sortBy.value,
-				managerId: selectedManagerId.value,
-			} as GetAvailableListingsDTO
-		})
-	}
+  const debouncedRefreshListingList = useDebounce(async () => {
+    refreshListingList();
+    pagination.setFiltering(true);
 
-	return {
-		createBookingDTO,
-		fetchCatalog,
-		currentPage,
-		bookingDTO,
-		setFiltersDTO,
-		loadListings,
-		listingsList,
-		sortBy,
-		hasMore,
-		refreshListingList,
-		debouncedRefreshListingList,
-		isFiltering,
-		isLoading,
-		listingTypeSEOPage,
-		cityListingTypeSEOPage,
-		filtersDTO,
-		getRedirectPath,
-		getSeoPage,
-		seoPage,
-		selectedManagerId
-	}
+    try {
+      const { count, listings } = await fetchCatalog();
+      listingsList.value.listings = listings;
+      listingsList.value.count = count;
+      pagination.nextPage();
+
+      // Check if we have more listings to load
+      if (listings.length >= count || listings.length === 0) {
+        pagination.setHasMore(false);
+      } else {
+        pagination.setHasMore(true);
+      }
+    } catch (error) {
+      console.error("Ошибка при загрузке данных:", error);
+    } finally {
+      pagination.setFiltering(false);
+    }
+  }, 400);
+
+  // Computed values
+  const listingsCountText = computed(() => {
+    if (pagination.isLoading.value || pagination.isFiltering.value) {
+      return "Загрузка вариантов жилья...";
+    } else if (listingsList.value.count === 0) {
+      return "Не найдено ни одного варианта жилья";
+    } else {
+      return `Найдено ${listingsList.value.count} вариантов жилья`;
+    }
+  });
+
+  return {
+    // State
+    listingsList,
+    sortBy,
+    selectedManagerId,
+    bookingDTO: readonly(bookingDTO),
+    filtersDTO: readonly(filtersDTO),
+    loadingError: readonly(loadingError),
+    listingsCountText,
+
+    // Pagination state and methods
+    currentPage: pagination.currentPage,
+    hasMore: pagination.hasMore,
+    isLoading: pagination.isLoading,
+    isFiltering: pagination.isFiltering,
+    shouldLoadMore: pagination.shouldLoadMore,
+
+    // SEO state and methods
+    seoPage: seo.seoPage,
+    listingTypeSEOPage: seo.listingTypeSEOPage,
+    cityListingTypeSEOPage: seo.cityListingTypeSEOPage,
+    getSeoPage: seo.getSeoPage,
+    setListingTypeSEOPage: seo.setListingTypeSEOPage,
+    setCityListingTypeSEOPage: seo.setCityListingTypeSEOPage,
+
+    // Navigation methods
+    getRedirectPath: navigation.getRedirectPath,
+    performNavigation: navigation.performNavigation,
+
+    // Methods
+    createBookingDTO,
+    setFiltersDTO,
+    loadListings,
+    fetchCatalog,
+    refreshListingList,
+    debouncedRefreshListingList,
+    updateListings: (newListings: typeof listingsList.value) => {
+      listingsList.value = newListings;
+    },
+  };
 }

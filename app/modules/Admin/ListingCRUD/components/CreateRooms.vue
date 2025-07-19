@@ -61,7 +61,6 @@
 
 	
 	const createRoom = async () => {
-		console.log('create')
 		if (formRef.value) {
 			const { valid } = await formRef.value.validate();
 			if (!valid) {
@@ -76,7 +75,7 @@
 			return;
 		}
 		listingFormData.value.rooms.push(roomFormData.value);
-		console.log(listingFormData.value.rooms)
+
 		roomFormData.value = {...structuredClone(roomDefault), id: Math.floor(Math.random() * 1001)}
 		
 		const minRoomPrice = Math.min.apply(null, listingFormData.value.rooms.map(i => i.minPrice));
@@ -94,7 +93,6 @@
 	}
 	
 	const saveRoomChanges = async () => {
-		console.log('dsfdsf')
 		if (formRef.value) {
 			const { valid } = await formRef.value.validate();
 			if (!valid) {
@@ -129,7 +127,6 @@
 	}
 	
 	const onSubmit = async () => {
-		console.log(roomToEdit.value)
 		if (roomToEdit.value) {
 			await saveRoomChanges()
 		} else {

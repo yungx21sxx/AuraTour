@@ -7,6 +7,7 @@ import BonusProgramModal from "~/modules/Common/BonusProgramModal.vue";
 import InstIcon from "~/modules/Pages/MainPage/Icons/InstIcon.vue";
 import TelegaIcon from "~/modules/Pages/MainPage/Icons/TelegaIcon.vue";
 import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
+import LiqiudGlassCard from "~/modules/Common/UI/LiqiudGlassCard.vue";
 
 const {searchData} = useSearch();
 
@@ -20,6 +21,7 @@ prerenderRoutes(["/search"]);
 		class="banner"
 	>
 		<div class="banner__body">
+
 			<MenuMain variant="light" class="banner__menu mt-1" />
 			<div class="banner__wrapper wrapper ">
 				<h1 class="banner__title">
@@ -133,7 +135,7 @@ prerenderRoutes(["/search"]);
 		font-size: clamp(26px, 8vw, 42px);
 		color: #ffffff;
 		/* line-height: 56px; */
-		font-weight: 600;
+		font-weight: 500;
 		margin-bottom: 20px;
 	}
 	
@@ -171,15 +173,14 @@ prerenderRoutes(["/search"]);
    }
 	
 	@media screen and (max-width: 750px) {
-      height: fit-content;
-
+      height: 100svh;
 
       background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.3)),
          url("/main-page/banner.webp");
       &__body {
-         display: block;
-         padding: 108px 0 64px 0;
-
+         //display: block;
+         //padding: 108px 0 64px 0;
+        padding-top: 64px;
       }
 
       .booking__form_desktop {

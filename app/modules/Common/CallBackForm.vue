@@ -117,7 +117,7 @@ const submit = async () => {
 					</div>
 				</div>
 			</div>
-			<v-form class="form bg-white  border" ref="formRef" @submit.prevent="submit" >
+			<v-form class="form bg-md3-background  border" ref="formRef" @submit.prevent="submit" >
 				<h3>Оставить заявку</h3>
 				<v-text-field :rules="rule" variant="outlined" label="Ваше имя" v-model="formData.name"/>
 				<v-text-field label="Номер телефона" :rules="rule" variant="outlined" v-model="formData.phone"/>
@@ -167,7 +167,7 @@ const submit = async () => {
 			margin-bottom: 8px;
 		}
 		p {
-			color: #637381;
+			@apply text-md3-onSurfaceVariant;
 			margin-bottom: 32px;
 		}
 		
@@ -184,7 +184,7 @@ const submit = async () => {
 		}
 		
 		.contacts__text {
-			color: #637381;
+      @apply text-md3-onSurfaceVariant;
 		}
 		
 		.contacts__chips {
@@ -199,7 +199,7 @@ const submit = async () => {
 			gap: 8px;
 			align-items: center;
 			border-radius: 999px;
-			background: #F1F3F9;
+			@apply bg-md3-inverseOnSurface;
 			padding: 8px;
 		}
 	}

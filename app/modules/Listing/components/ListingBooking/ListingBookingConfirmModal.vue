@@ -159,7 +159,7 @@ async function handleGuestFormSubmit(formData: BookingFormData): Promise<void> {
    if (aleanBookingPacket) {
       dto.aleanBookingPacket = aleanBookingPacket.value
    }
-   console.log(dto)
+
    try {
       const {success, uuid} = await $fetch('/api/bookings/create', {
          method: 'POST',
@@ -210,7 +210,7 @@ function formatAccommodationString(input: string): string {
 <template>
    <v-dialog v-model="listingBookingConfirmModal" :fullscreen="isMobileOrTablet" max-width="750px" scrollable>
       <v-card>
-         <v-toolbar color="#F0F3F7">
+         <v-toolbar>
             <v-btn
                 :icon="mdiClose"
                 @click="listingBookingConfirmModal = false"
@@ -227,7 +227,7 @@ function formatAccommodationString(input: string): string {
                              @click="openSetDateModal">
                         <span class="label">Даты проживания</span>
                         <div class="booking__input-body ">
-                           <v-icon :icon="mdiCalendarMonthOutline" color="#333D46"></v-icon>
+                           <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
                            <span v-if="!dates.checkIn">Дата</span>
                            <span v-else>{{ beautifyDate(dates.checkIn) }} - {{ beautifyDate(dates.checkOut) }}</span>
                         </div>
@@ -281,21 +281,21 @@ function formatAccommodationString(input: string): string {
                      <div class="total">Итоговая сумма:</div>
                      <div class="price-block mt-4">
                         <span class="days">За {{ formatDays(prices.nightsCount) }}</span>
-                        <span class="price" style="color: #2a2536;">{{ prices.totalPrice.toLocaleString() }} ₽</span>
+                        <span class="price" >{{ prices.totalPrice.toLocaleString() }} ₽</span>
                      </div>
 
                      <div class="price-block mt-4">
                         <span class="days">Предоплата
                            <v-icon :icon="mdiHelp" size="16px" v-tooltip:bottom="'Предоплата 20%.'"></v-icon>
                         </span>
-                        <span class="price" style="color: #2a2536;">{{ prices.prepay.toLocaleString() }} ₽</span>
+                        <span class="price" >{{ prices.prepay.toLocaleString() }} ₽</span>
                      </div>
                      <div class="price-block">
                         <span class="days">При заселении
                                <v-icon :icon="mdiHelp" size="16px"
                                       v-tooltip:bottom="'Оплата принимаеться в наличном или безналичном формате.'"></v-icon>
                         </span>
-                        <span class="price" style="color: #2a2536;">{{ prices.atCheckIn.toLocaleString() }} ₽</span>
+                        <span class="price">{{ prices.atCheckIn.toLocaleString() }} ₽</span>
                      </div>
                   </div>
                   <GuestForm
@@ -353,12 +353,12 @@ function formatAccommodationString(input: string): string {
    }
 
    .days {
-      color: #6a6d81;
+      @apply text-md3-onSurfaceVariant;
       line-height: 24px;
    }
 
    .price-block {
-      color: #6a6d81;
+     @apply text-md3-onSurface;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
@@ -408,11 +408,11 @@ function formatAccommodationString(input: string): string {
 
    &__input {
       width: 100%;
-      background: #F1F3F9;
+      @apply bg-md3-surfaceVariant;
       border-radius: 8px;
       box-shadow: none !important;
       padding: 1px 12px 8px 12px;
-      color: #333D46;
+     @apply text-md3-onSurface;
 
       .label {
          font-size: 12px;

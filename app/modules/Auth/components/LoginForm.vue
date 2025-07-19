@@ -1,6 +1,6 @@
 <template>
 	<v-form ref="formRef" @submit.prevent="submit" style="margin: 24px 0">
-		<p class="text-gray" style="margin-bottom: 16px;">Введите свою электронную почту, затем мы отправим на нее код подтверждения.</p>
+		<p class="text-md3-onSurfaceVariant" style="margin-bottom: 16px;">Введите свою электронную почту, затем мы отправим на нее код подтверждения.</p>
 		<v-text-field
 			v-model="emailInput"
 			label="Почта"

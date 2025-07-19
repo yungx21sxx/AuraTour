@@ -9,8 +9,8 @@ export interface IFilterProperty {
 }
 
 export interface IFiltersResponse {
-    priceFrom: number,
-    priceTo: number,
+    priceFrom: number | null,
+    priceTo: number | null,
     housingTypes: IFilterProperty[],
     amenities: IFilterProperty[],
     foods: IFilterProperty[],
@@ -34,7 +34,7 @@ export interface ISeoPage {
     changefreq: string;
     isIndexable: boolean;
     city: City | null;
-    listingType: ListingType | null;
+    ListingType: ListingType | null;
 }
 
 interface City {

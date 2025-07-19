@@ -27,7 +27,7 @@ async function copyToClipboard() {
 </script>
 
 <template>
-	<v-toolbar color="#fff" density="comfortable">
+	<v-toolbar color="surfaceVariant" density="comfortable">
 		<template #prepend>
 			<v-btn :prepend-icon="mdiChevronLeft" @click="emits('onClose')">Назад</v-btn>
 		</template>

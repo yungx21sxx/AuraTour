@@ -1,5 +1,5 @@
 <template>
-	<NuxtLoadingIndicator color="#415F91"/>
+	<NuxtLoadingIndicator color="#AAC7FF"/>
 	<NuxtLayout>
 		<NuxtPage/>
 		<AuthModal/>
@@ -8,9 +8,18 @@
 </template>
 
 
-<style lang="scss">
-
+<style>
+  html.dark {
+    color-scheme: dark;
+  }
+  html.light {
+    color-scheme: light;
+  }
+  body {
+    transition: none !important;
+  }
 </style>
+
 <script setup lang="ts">
 import 'v-calendar/style.css';
 import AuthModal from "~/modules/Auth/components/AuthModal.vue";

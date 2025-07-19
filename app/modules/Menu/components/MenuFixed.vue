@@ -1,7 +1,7 @@
 <template>
     <transition name="slide-fade">
         <div v-if="isMenuVisible && !disabled" class="header-wrapper">
-            <MenuMain variant="light"/>
+            <MenuMain variant="dark"/>
         </div>
     </transition>
     
@@ -15,7 +15,7 @@
 	
 	const route = useRoute()
     
-    const disabled = computed(() => route.fullPath.includes('listing'))
+    const disabled = computed(() => route.fullPath.includes('listing') || route.fullPath.includes('hotel'))
 
     const handleScroll = () => {
         const currentScrollY = window.scrollY;
@@ -57,7 +57,7 @@
   top: 0;
   left: 0;
   width: 100%;
-  @apply bg-md3-primaryFixedDim md:py-1 shadow-2xl;
+  @apply bg-md3-onSecondary md:py-1 shadow-2xl;
   //box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   transition: transform 0.3s ease-in-out;

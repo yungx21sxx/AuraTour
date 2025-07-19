@@ -8,7 +8,6 @@
 		class="listing"
 		:elevation="0"
 		width="100%"
-      color="#fff"
 	>
 		<v-skeleton-loader
 			class="listing__carousel"

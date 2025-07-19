@@ -136,15 +136,15 @@
 		>
 			<v-expansion-panel-title>
 				<div class="flex-1 w-full">
-					<h3 class="room__title mb-1 text-lg font-semibold text-gray-800">{{room.RoomCategoryName || room.RoomCategoryShortName}}</h3>
-					<div class="room__title-info flex gap-4 text-gray-600 text-sm" v-if="room.BaseSeatQuantity || room.RoomArea">
+					<h3 class="room__title mb-1 text-lg font-semibold text-md3-onSurface">{{room.RoomCategoryName || room.RoomCategoryShortName}}</h3>
+					<div class="room__title-info flex gap-4 text-md3-onSurfaceVariant text-sm" v-if="room.BaseSeatQuantity || room.RoomArea">
 						<span v-if="room.BaseSeatQuantity">{{getWordWithProperEnding(parseInt(room.BaseSeatQuantity), 'место')}}</span>
 						<span v-if="room.RoomArea">{{room.RoomArea}} м<sup>2</sup></span>
 					</div>
 					<div class="flex mt-4 gap-4 justify-between md:items-center max-md:flex-col" v-if="room.calculatedPrices">
 						<div class="order__info">
 							<div class="order__price">
-								<div class="price font-bold text-xl">от {{room.calculatedPrices[0]?.totalPrice?.toLocaleString('ru-RU')}} ₽</div>
+								<div class="price font-bold text-xl text-md3-primary">от {{room.calculatedPrices[0]?.totalPrice?.toLocaleString('ru-RU')}} ₽</div>
 								<span class="order__price_info">Цена за {{formatDays(room.calculatedPrices[0]?.nightsCount)}}</span>
 							</div>
 						</div>
@@ -172,16 +172,16 @@
                   >
                      <!-- Информация о цене и размещении -->
                      <div class="flex flex-col gap-2">
-                        <div class="text-xl font-bold text-gray-900">
+                        <div class="text-xl font-bold text-md3-primary">
                            {{ prices.totalPrice.toLocaleString('ru-RU') }} ₽
                         </div>
-                        <span class="text-sm text-gray-500">
+                        <span class="text-sm text-md3-onSurfaceVariant">
                            Цена за {{ formatDays(prices.nightsCount) }}
                          </span>
-                        <p class="text-base text-gray-700">
+                        <p class="text-base text-md3-onSurfaceVariant">
                            {{ prices.packetName }}
                         </p>
-                        <p class="text-base text-gray-700">
+                        <p class="text-base text-md3-onSurfaceVariant">
                            <strong class="mr-1">Вариант размещения:</strong>
                            {{ formatAccommodationString(prices.placingName) }}
                         </p>
@@ -287,8 +287,6 @@
 	gap: 8px;
 	font-size: 14px;
 	border-radius: 999px;
-	color: #626262;
-	background: #F1F3F9;
 	padding: 3px 12px;
 }
 
@@ -303,7 +301,6 @@
 	
 	&__included {
 		margin-top: 8px;
-		color: #6a6d81 !important;
 		font-size: 14px;
         text-wrap: wrap;
         width: 100%;
@@ -315,13 +312,11 @@
 		margin-bottom: 4px;
 		font-size: 18px;
 		font-weight: 600;
-		color: #333;
 	}
 	
 	&__title-info {
 		display: flex;
 		gap: 16px;
-		color: #6a6d81;
 		font-size: 14px;
 	}
 	
@@ -340,7 +335,6 @@
 		margin-bottom: 16px;
 	}
 	&__amenity {
-		color: #6a6d81;
 		//margin-right: 8px;
 		display: flex;
 		align-items: center;

@@ -13,12 +13,12 @@ const consultModal = ref(false)
 </script>
 
 <template>
-	<div class="wrapper promo-wrapper" itemscope itemtype="https://schema.org/ItemList">
+	<div class="promo-wrapper" itemscope itemtype="https://schema.org/ItemList">
 		<meta itemprop="name" content="Акции и спецпредложения"/>
 		
 		<section class="promo" itemscope itemtype="https://schema.org/Offer">
 			<ConsultingIcon/>
-			<h3 itemprop="name" class="text-white font-bold mb-3">Персональный подбор жилья</h3>
+			<h3 itemprop="name" class="text-md3-onSecondaryContainer font-bold mb-3">Персональный подбор жилья</h3>
 			<p itemprop="description">Расскажем о всех доступных предложениях и подберем самое лучшее.</p>
 			<v-btn @click="consultModal = true">
 				<span>Оставить заявку</span>
@@ -28,7 +28,7 @@ const consultModal = ref(false)
 		
 		<section class="promo" itemscope itemtype="https://schema.org/Offer">
 			<TransferIcon/>
-			<h3 itemprop="name"  class="text-white font-bold mb-3">Бесплатная экскурсия</h3>
+			<h3 itemprop="name"  class="text-md3-onSecondaryContainer font-bold mb-3">Бесплатная экскурсия</h3>
 			<p itemprop="description">При бронировании жилья на срок от 10 дней, экскурсия в подарок.</p>
 			<v-btn itemprop="url" style="color: white" to="/search" external>
 				<span>Смотреть жилье</span>
@@ -43,14 +43,14 @@ const consultModal = ref(false)
 
 	.promo-wrapper{
 		display: grid;
-		margin-top: 42px;
 		grid-template-columns: 1fr 1fr;
 		gap: 24px;
+    margin-top: 48px;
 	}
 
 	.promo {
 		//background: linear-gradient(to bottom, #7059FF, #7E04A9);
-      @apply bg-md3-primaryFixed;
+      @apply bg-md3-surfaceVariant;
 		border-radius: 16px;
 		padding: 20px;
 		color: #fff;
@@ -60,7 +60,7 @@ const consultModal = ref(false)
 			margin-bottom: 8px;
 		}
 		p {
-			color: #EAEAEA;
+			@apply text-md3-onSurfaceVariant;
 			margin-bottom: 16px;
 			font-size: 14px;
 		}

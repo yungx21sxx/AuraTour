@@ -152,7 +152,6 @@
 .read-more-button {
 	background: none;
 	border: none;
-	color: var(--md-sys-color-primary, #1a73e8);
 	cursor: pointer;
 	font-weight: 500;
 	padding: 0;

@@ -7,40 +7,103 @@ import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
 import ListingItemSmall from '~/modules/Listing/components/shared/ListingItemSmall.vue'
 import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types'
 
+// Тип для похожих объектов (возвращается из transformResponse)
+interface SimilarListingItem {
+   CID: string | null
+   id: number
+   address: string
+   city: string
+   photos: string[]
+   reviewCount: number
+   averageRating: number
+   isHotel: boolean
+   places: number | null
+   area: number | null
+   title: string
+   sourceType: "ALEAN" | "MANUAL"
+   seaDistance: string
+   minPrice: number
+   calculatedPrices: any
+   roomCount: number | null
+   // Добавляем недостающие поля для совместимости с IListingItemResponse
+   createdAt?: string
+   validated?: boolean
+   avatar?: string | null
+   dailyPrice?: number
+   totalPrice?: number | null
+   type?: string
+   isHotelType?: boolean
+   distanceList?: any[]
+   infrastructure?: string[] | null
+}
+
 const { listing, mainListingData } = useListing()
 
 const loaded = ref(false)
 const targetRef = ref<HTMLElement | null>(null)
+const data = ref<{ listings: SimilarListingItem[]; totalCount: number } | null>(null)
+const pending = ref(false)
 
+// Функция для загрузки данных
+async function fetchSimilarListings() {
+   if (!mainListingData.value?.type?.id || !mainListingData.value?.id) return
+   
+   try {
+      pending.value = true
+      const response = await $fetch<{ listings: SimilarListingItem[]; totalCount: number }>('/api/listings/similar', {
+         method: 'POST',
+         body: {
+            typeId: mainListingData.value.type.id,
+            listingId: mainListingData.value.id
+         }
+      })
+      data.value = response
+   } catch (error) {
+      console.error('Error fetching similar listings:', error)
+      data.value = null
+   } finally {
+      pending.value = false
+   }
+}
 
-
-
+// Отслеживание пересечения
 onMounted(() => {
-   const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+   const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0]
+      if (entry?.isIntersecting && !loaded.value) {
          loaded.value = true
-         observer.disconnect()
+         fetchSimilarListings()
       }
    }, { threshold: 0.1 })
    if (targetRef.value) observer.observe(targetRef.value)
+   // Сохраняем observer для возможности переиспользования
+   onBeforeUnmount(() => {
+      observer.disconnect()
+   })
 })
 
-const { data, pending } = useLazyAsyncData<{ listings: IListingPreviewResponse[]; totalCount: number }>(
-    'similar-listings',
-    () =>
-        $fetch('/api/listings/similar', {
-           method: 'POST',
-           body: {
-              typeId: mainListingData.value.type.id,
-              listingId: mainListingData.value.id
-           }
-        }),
-    {
-       // 🔥 Данные не загружаются сразу
-       immediate: false,
-       watch: [loaded]
-    }
-)
+// Отслеживание изменения объекта
+watch(() => mainListingData.value?.id, (newId, oldId) => {
+   if (newId && newId !== oldId) {
+      // Сбрасываем состояние загрузки и данные
+      loaded.value = false
+      data.value = null
+      pending.value = false
+      
+      // Если компонент в области видимости, загружаем данные
+      if (targetRef.value) {
+         const observer = new IntersectionObserver((entries) => {
+            const entry = entries[0]
+            if (entry?.isIntersecting && !loaded.value) {
+               loaded.value = true
+               fetchSimilarListings()
+               observer.disconnect()
+            }
+         }, { threshold: 0.1 })
+         observer.observe(targetRef.value)
+      }
+   }
+}, { immediate: false })
 
 async function goToCategory() {
    await navigateTo({
@@ -91,8 +154,9 @@ const scrollNext = () => emblaApi.value?.scrollNext()
                >
                   <ListingItemSmall
                       class="listings-swiper__listing"
-                      :listing="listing"
+                      :listing="listing as any"
                       mobile
+                      external
                       :modal="false"
                   />
                </div>
@@ -117,7 +181,7 @@ const scrollNext = () => emblaApi.value?.scrollNext()
 .similar {
 	&__title {
 		font-size: 24px;
-		margin-bottom: 16px;
+		margin-bottom: 24px;
 	}
 }
 
@@ -153,7 +217,7 @@ const scrollNext = () => emblaApi.value?.scrollNext()
    display: flex;
    justify-content: center;
    align-items: center;
-   padding-bottom: 32px;
+   padding-bottom: 16px;
 }
 
 .listings-swiper__footer {

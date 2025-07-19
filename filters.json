@@ -1,0 +1,204 @@
+{
+  "priceFrom": 3,
+  "priceTo": 20000,
+  "housingTypes": [
+    {
+      "id": 1,
+      "name": "Квартиры, апартаменты",
+      "value": "flat",
+      "count": 196
+    },
+    {
+      "id": 2,
+      "name": "Гостевые дома",
+      "value": "guest-house",
+      "count": 171
+    },
+    {
+      "id": 3,
+      "name": "Коттеджи",
+      "value": "cottages",
+      "count": 109
+    },
+    {
+      "id": 4,
+      "name": "Дома под ключ",
+      "value": "house",
+      "count": 47
+    },
+    {
+      "id": 5,
+      "name": "Виллы",
+      "value": "villa",
+      "count": 1
+    },
+    {
+      "id": 8,
+      "name": "Гостиницы и отели",
+      "value": "hotels",
+      "count": 336
+    }
+  ],
+  "amenities": [
+    {
+      "id": 1,
+      "name": "Бесплатный Wi-Fi",
+      "value": "wi-fi",
+      "count": 833
+    },
+    {
+      "id": 2,
+      "name": "Спутниковое ТВ",
+      "value": "tv",
+      "count": 802
+    },
+    {
+      "id": 3,
+      "name": "Гладильная, утюг",
+      "value": "iron",
+      "count": 820
+    },
+    {
+      "id": 4,
+      "name": "Чайник",
+      "value": "tea",
+      "count": 820
+    },
+    {
+      "id": 5,
+      "name": "Кондиционер",
+      "value": "air ",
+      "count": 821
+    },
+    {
+      "id": 6,
+      "name": "Автостоянка",
+      "value": "parking",
+      "count": 487
+    },
+    {
+      "id": 7,
+      "name": "СВЧ",
+      "value": "microwave",
+      "count": 206
+    },
+    {
+      "id": 8,
+      "name": "Мангальная зона",
+      "value": "grill",
+      "count": 287
+    },
+    {
+      "id": 9,
+      "name": "Стиральная машина",
+      "value": "washing",
+      "count": 370
+    }
+  ],
+  "foods": [
+    {
+      "id": 1,
+      "name": "Кухня",
+      "value": "kitchen",
+      "count": 490
+    },
+    {
+      "id": 2,
+      "name": "Кафе/Ресторан",
+      "value": "restaurant",
+      "count": 144
+    },
+    {
+      "id": 3,
+      "name": "Завтрак влкючен",
+      "value": "breakfast",
+      "count": 125
+    },
+    {
+      "id": 4,
+      "name": "3-x раз. питание",
+      "value": "all-inclusive",
+      "count": 94
+    },
+    {
+      "id": 5,
+      "name": "Шведский стол",
+      "value": "all",
+      "count": 80
+    },
+    {
+      "id": 6,
+      "name": "2-разовое (завтрак+ужин)",
+      "value": "2-times",
+      "count": 35
+    }
+  ],
+  "infrastructure": [
+    {
+      "id": 9,
+      "name": "Бассейны",
+      "value": "pool",
+      "count": 152
+    },
+    {
+      "id": 10,
+      "name": "СПА-центр",
+      "value": "spa",
+      "count": 16
+    },
+    {
+      "id": 11,
+      "name": "Бани и сауны",
+      "value": "sauna",
+      "count": 45
+    },
+    {
+      "id": 12,
+      "name": "Охраняемая парковка",
+      "value": "secure_parking",
+      "count": 164
+    },
+    {
+      "id": 13,
+      "name": "Оборудованный пляж",
+      "value": "equipped_beach",
+      "count": 21
+    },
+    {
+      "id": 14,
+      "name": "Фитнес-зал",
+      "value": "gym",
+      "count": 22
+    },
+    {
+      "id": 15,
+      "name": "Мангальная зона",
+      "value": "bbq",
+      "count": 26
+    },
+    {
+      "id": 16,
+      "name": "Парковая территория",
+      "value": "park",
+      "count": 65
+    },
+    {
+      "id": 17,
+      "name": "Массажный кабинет",
+      "value": "massage",
+      "count": 32
+    },
+    {
+      "id": 18,
+      "name": "Магазины",
+      "value": "shop",
+      "count": 30
+    },
+    {
+      "id": 19,
+      "name": "Банкомат",
+      "value": "bank",
+      "count": 13
+    }
+  ]
+}

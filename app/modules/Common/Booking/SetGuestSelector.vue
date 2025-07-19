@@ -24,8 +24,7 @@ const localPeopleCount = ref<IPeopleCount>({
 });
 
 const {variant = 'card', chipLight = true} = defineProps<{
-  variant?: 'card' | 'chip' | 'listing',
-
+  variant?: 'card' | 'chip' | 'listing' | 'card-dark',
   chipLight?: boolean,
 }>();
 
@@ -130,7 +129,9 @@ watch(menuIsOpen, (newValue) => {
   <v-menu :close-on-content-click="false" v-model="menuIsOpen">
     <template v-slot:activator="{ props }">
       <v-card 
-         v-if="variant === 'card'" 
+         v-if="variant === 'card' || variant === 'card-dark'"
+         color="rgba(0,0,0,0)"
+         :theme="variant === 'card-dark' ? 'dark' : null"
          class="input-people"
          v-bind="props" 
          :ripple="{ class: 'ripple-color' }"
@@ -151,7 +152,7 @@ watch(menuIsOpen, (newValue) => {
       <v-card v-else color="surfaceVariant" v-bind="props" class="booking-input" :ripple="{ class: 'ripple-color' }">
          <span class="label">Кол-во гостей</span>
          <div class="booking-input-body">
-            <v-icon :icon="mdiAccountOutline" color="#333D46"></v-icon>
+            <v-icon :icon="mdiAccountOutline"></v-icon>
             <span>{{ describedGroup }}</span>
          </div>
 	   </v-card>
@@ -246,19 +247,14 @@ watch(menuIsOpen, (newValue) => {
 <style scoped lang="scss">
 
 .input-people  {
-      padding-left: 16px;
+      padding-left: 24px;
       width: 100%;
       display: flex;
       gap: 8px;
       align-items: center;
       height: 65px;
-      color: #111016FF;
       border-radius: 0;
       box-shadow: none;
-      
-      @media screen and (max-width: 600px){
-         height: 55px;
-      }
 
       
       &.error span {
@@ -275,6 +271,13 @@ watch(menuIsOpen, (newValue) => {
          transition: opacity .2s ease;
          width: 2px;
       }
+
+      @media screen and (max-width: 750px) {
+        &:not(&_first)::before {
+         display: none;
+        }
+      }
+
 }
 
 .booking-input {
@@ -283,7 +286,6 @@ watch(menuIsOpen, (newValue) => {
    border-radius: 8px;
    box-shadow: none !important;
    padding: 1px 12px 8px 12px;
-   color: #333D46;
    
    .label {
       font-size: 12px;

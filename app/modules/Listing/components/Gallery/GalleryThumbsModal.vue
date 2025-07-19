@@ -31,9 +31,8 @@
 		fullscreen
 		v-model="galleyThumbsModalIsOpen"
 	>
+    <GalleryToolbar @on-close="galleyThumbsModalIsOpen = false" />
 		<v-card>
-			<GalleryToolbar @on-close="galleyThumbsModalIsOpen = false" />
-		
 			<div class="wrapper gallery-thumbs">
 				<v-img
 					v-for="(photo, index) of photos"

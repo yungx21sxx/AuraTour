@@ -1,376 +1,341 @@
 <script setup lang="ts">
-	import useBooking from "~/modules/Booking/composables/useBooking";
-	import useSearch from "~/modules/Booking/composables/useSearch";
-	import useShowListingCount from "~/composables/useShowListingCount";
-	import {mdiMagnify, mdiArrowLeftCircleOutline, mdiShare, mdiArrowRightCircleOutline, mdiChevronLeft, mdiHomeOutline, mdiCityVariantOutline, mdiBed} from "@mdi/js"
-	import type {ICitySearchItem} from "~/modules/Booking/types/response.types";
-	import type {IMultiSearchResponse, IHotelSearchItem, IListingTypeSearchItem} from "~/types/search.types";
-	import { useDebounce } from "~/modules/Search/composables/useDebounce";
-	const searchQuery = ref<string>('');
-	const {searchData, setChosenCity} = useSearch();
-	const isLoading = ref(false);
-	const multiSearchResults = ref<IMultiSearchResponse | null>(null);
-	
-	// Функция для выполнения поиска с debounce
-	const debouncedSearch = useDebounce(async () => {
-		if (!searchQuery.value.trim()) {
-			multiSearchResults.value = null;
-			return;
-		}
-		
-		try {
-			isLoading.value = true;
-			const response = await $fetch<IMultiSearchResponse>(`/api/search/multi?query=${encodeURIComponent(searchQuery.value)}`);
-			multiSearchResults.value = response;
-		} catch (error) {
-			console.error('Ошибка при поиске:', error);
-		} finally {
-			isLoading.value = false;
-		}
-	}, 300);
-	
-	// Отслеживаем изменения в поисковом запросе
-	watch(searchQuery, () => {
-		debouncedSearch();
-	});
-	
-	// Вычисляемое свойство для проверки наличия результатов поиска
-	const hasSearchResults = computed(() => {
-		if (!multiSearchResults.value) return false;
-		
-		const { cities, listingTypes, hotels } = multiSearchResults.value;
-		return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0;
-	});
-	
-	const {bookingModals} = useBooking();
-	
-	
-	const showListingCount = useShowListingCount()
-	
+import { mdiMagnify, mdiCityVariantOutline, mdiHomeOutline, mdiBed } from "@mdi/js";
+import type { ICitySearchItem, IListingTypeSearchItem } from "~/modules/Booking/types/response.types";
+import type { IMultiSearchResponse, IHotelSearchItem} from "~~/types/search.types";
+import { useDebounce } from "~/modules/Search/composables/useDebounce";
+import useShowListingCount from "~/composables/useShowListingCount";
+import BookingSuggestion from "./BookingSuggestion.vue";
 
-	
-	function closeModal() {
-		bookingModals.value.location.isOpen = false;
-	}
-	
-	function onCitySelect(city: ICitySearchItem) {
-		bookingModals.value.location.slug = city.slug;
-		setChosenCity(city)
-		closeModal();
-	}
-	
-	function onListingTypeSelect(type: IListingTypeSearchItem) {
-		navigateToUrl(`/search/?housingTypesId=${type.id}`);
-		closeModal();
-	}
-	
-	function onHotelSelect(hotel: IHotelSearchItem) {
-		const url = hotel.sourceType === 'MANUAL' ? `/listing/${hotel.id}` : `/hotel/${hotel.CID}`
-		navigateToUrl(url);
-		closeModal();
-	}
-	
-	function navigateToUrl(url: string) {
-		navigateToPage(url);
-	}
-	
-	function navigateToPage(url: string) {
-		const router = useRouter();
-		router.push(url);
-	}
-	
-	
-	const {isMobileOrTablet} = useDevice();
-	
-	const slide = ref(1)
-	
-	
+interface Props {
+    cities: ICitySearchItem[];
+    listingTypes: IListingTypeSearchItem[];
+    onlySearch?: boolean;
+}
+
+interface Emits {
+    (e: 'citySelect', city: ICitySearchItem): void;
+    (e: 'listingTypeSelect', type: IListingTypeSearchItem): void;
+    (e: 'hotelSelect', hotel: IHotelSearchItem): void;
+    (e: 'input', value: string): void;
+    (e: 'active'): void;
+}
+
+const props = defineProps<Props>();
+const emit = defineEmits<Emits>();
+
+const searchQuery = ref<string>('');
+const isLoading = ref(false);
+const multiSearchResults = ref<IMultiSearchResponse | null>(null);
+const showListingCount = useShowListingCount();
+
+// Функция для выполнения поиска с debounce
+const debouncedSearch = useDebounce(async () => {
+    if (!searchQuery.value?.trim()) {
+        multiSearchResults.value = null;
+        return;
+    }
+    
+    try {
+        isLoading.value = true;
+        const response = await $fetch<IMultiSearchResponse>(`/api/search/multi?query=${encodeURIComponent(searchQuery.value)}`);
+        multiSearchResults.value = response;
+    } catch (error) {
+        console.error('Ошибка при поиске:', error);
+    } finally {
+        isLoading.value = false;
+    }
+}, 300);
+
+// Отслеживаем изменения в поисковом запросе
+watch(searchQuery, (newValue) => {
+    emit('input', newValue);
+    debouncedSearch();
+});
+
+// Вычисляемое свойство для проверки наличия результатов поиска
+const hasSearchResults = computed(() => {
+    if (!multiSearchResults.value) return false;
+    
+    const { cities, listingTypes, hotels } = multiSearchResults.value;
+    return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0;
+});
+
+function onCitySelect(city: ICitySearchItem) {
+    emit('citySelect', city);
+}
+
+function onListingTypeSelect(type: IListingTypeSearchItem) {
+    emit('listingTypeSelect', type);
+}
+
+function onHotelSelect(hotel: IHotelSearchItem) {
+    emit('hotelSelect', hotel);
+}
+
+function onInputFocus() {
+    emit('input', searchQuery.value);
+}
 </script>
 
 <template>
-	<v-dialog v-model="bookingModals.location.isOpen" :fullscreen="isMobileOrTablet" width="600px">
-		<v-card :class="['modal', {
-			'modal_desktop': !isMobileOrTablet
-		}]">
-			<v-card-item>
-				<div class="modal__header">
-					<v-btn color="#7059FF" :icon="mdiArrowLeftCircleOutline" @click="closeModal" variant="tonal"/>
-					<h3>Выберите направление</h3>
-				</div>
-				<div class="modal__search">
-					<v-text-field
-						v-model="searchQuery"
-						placeholder="Введите название города"
-						:prepend-inner-icon="mdiMagnify"
-						variant="outlined"
-					></v-text-field>
-					
-					<div class="modal__search-res">
-						<div v-if="isLoading" class="modal__loading">
-							<v-progress-circular indeterminate color="#7059FF"></v-progress-circular>
-						</div>
-						
-						<div v-else-if="searchQuery.length > 0 && multiSearchResults">
-							<div v-if="hasSearchResults">
-								<!-- Результаты поиска городов -->
-								<div v-if="multiSearchResults.cities.length > 0" class="search-section">
-									<h4 class="search-section__title">
-										Города
-									</h4>
-								
-									<v-card
-										v-for="city in multiSearchResults.cities"
-										:key="`city-${city.id}`"
-										elevation="0"
-										@click="onCitySelect(city)"
-										class="search-card"
-									>
-										<div class="search-res">
-											<v-icon :icon="mdiCityVariantOutline" color="#7059FF"></v-icon>
-											<div class="search-res__block">
-												<p class="search-res__city">{{ city.cityName }}, <span>{{ city.regionName }}</span></p>
-												<v-chip class="search-res__count" color="#7059FF" variant="tonal" v-if="showListingCount">
-													<v-icon start :icon="mdiHomeOutline"></v-icon>
-													{{city.listingsCount}}
-												</v-chip>
-											</div>
-										</div>
-									</v-card>
-								</div>
-								
-								<!-- Результаты поиска типов жилья -->
-								<div v-if="multiSearchResults.listingTypes.length > 0" class="search-section">
-									<h4 class="search-section__title">
-										Типы жилья
-									</h4>
-									<v-card
-										v-for="type in multiSearchResults.listingTypes"
-										:key="`type-${type.id}`"
-										elevation="0"
-										@click="onListingTypeSelect(type)"
-										class="search-card"
-									>
-										<div class="search-res">
-											<v-icon :icon="mdiHomeOutline" color="#7059FF"></v-icon>
-											<div class="search-res__block">
-												<p class="search-res__city">{{ type.name }}</p>
-												<v-chip class="search-res__count" color="#7059FF" variant="tonal" v-if="showListingCount">
-													<v-icon start :icon="mdiHomeOutline"></v-icon>
-													{{type.listingsCount}}
-												</v-chip>
-											</div>
-										</div>
-									</v-card>
-								</div>
-								
-								<!-- Результаты поиска отелей -->
-								<div v-if="multiSearchResults.hotels.length > 0" class="search-section">
-									<h4 class="search-section__title">
-										Отели
-									</h4>
-									<v-card
-										v-for="hotel in multiSearchResults.hotels"
-										:key="`hotel-${hotel.id}`"
-										elevation="0"
-										@click="onHotelSelect(hotel)"
-										class="search-card"
-									>
-										<div class="search-res">
-											<v-icon :icon="mdiBed" color="#7059FF"></v-icon>
-											<div class="search-res__block">
-												<p class="search-res__city">{{ hotel.name }}</p>
-											</div>
-										</div>
-									</v-card>
-								</div>
-							</div>
-							<div v-else class="no-results">
-								<p>Ничего не найдено по запросу "{{ searchQuery }}"</p>
-							</div>
-						</div>
-						
-						<v-list dense v-else>
-							<v-window v-model="slide">
-								<v-window-item :value="1">
-									<h4>Популярные направления</h4>
-									<v-card
-										v-for="city in searchData.cities.slice(0,6)"
-										:key="city.id"
-										elevation="0"
-										@click="onCitySelect(city)"
-									>
-										<div class="search-res">
-											<v-icon :icon="mdiMagnify" color="#6a6d81"></v-icon>
-											<p>
-												{{ city.cityName }}, <span>{{ city.regionName }}</span>
-											</p>
-											<p class="ml-auto" v-if="showListingCount">{{city.listingsCount}}</p>
-										</div>
-									</v-card>
-									<v-chip class="mt-2 mb-2" color="#7059FF" :append-icon="mdiArrowRightCircleOutline" @click="slide = 2">Все направления</v-chip>
-									<h4 class="mt-4">Типы жилья</h4>
-									<div style="display: flex; flex-wrap: wrap; gap: 12px;">
-										<v-chip
-											v-for="type in searchData.listingTypes"
-											:key="type.id"
-											elevation="0"
-											:href="`/search/?housingTypesId=${type.id}`"
-											variant="outlined"
-											color="#333D46"
-										>
-											{{ type.name }}
-										</v-chip>
-									</div>
-								</v-window-item>
-								<v-window-item :value="2">
-									<v-chip class="mt-2 mb-2" color="#7059FF" :prepend-icon="mdiChevronLeft" @click="slide = 1">Популярные направления</v-chip>
-									<v-card
-										v-for="city in searchData.cities"
-										:key="city.id"
-										elevation="0"
-										@click="onCitySelect(city)"
-									>
-										<div class="search-res">
-											<v-icon :icon="mdiMagnify" color="#6a6d81"></v-icon>
-											<p>
-												{{ city.cityName }}, <span>{{ city.regionName }}</span>
-											</p>
-											<p class="ml-auto" v-if="showListingCount">{{city.listingsCount}}</p>
-										</div>
-									</v-card>
-								</v-window-item>
-							</v-window>
-						
-						</v-list>
-						
-					</div>
-				</div>
-			</v-card-item>
-			
-		
-		</v-card>
-	</v-dialog>
-
+    <div class="booking-search-location">
+        <div class="search-input">
+            <v-text-field
+                :clearable="true"
+                v-model="searchQuery"
+                placeholder="Введите название города"
+                :prepend-inner-icon="mdiMagnify"
+                variant="outlined"
+                hide-details
+                color="md3-primary"
+                class="search-field"
+                @input="onInputFocus"
+                @click:clear="searchQuery = ''"
+            ></v-text-field>
+        </div>
+        
+        <div class="search-results">
+            <div v-if="isLoading" class="loading">
+                <v-progress-circular indeterminate color="md3-primary" size="32"></v-progress-circular>
+            </div>
+            
+            <div v-else-if="searchQuery.length > 0 && multiSearchResults" class="mt-8">
+                <div v-if="hasSearchResults" class="results-container">
+                    <!-- Результаты поиска городов -->
+                    <div v-if="multiSearchResults.cities.length > 0" class="search-section">
+                        <h4 class="section-title">
+                            <v-icon :icon="mdiCityVariantOutline" size="18" class="text-md3-primary mr-2"></v-icon>
+                            Города
+                        </h4>
+                        <div class="results-list">
+                            <div
+                                v-for="city in multiSearchResults.cities"
+                                :key="`city-${city.id}`"
+                                @click="onCitySelect(city)"
+                                class="result-item"
+                            >
+                                <div class="result-content">
+                                    <div class="result-info">
+                                        <span class="result-title">{{ city.cityName }}</span>
+                                        <span class="result-subtitle">{{ city.regionName }}</span>
+                                    </div>
+                                    <v-chip 
+                                        v-if="showListingCount"
+                                        size="small" 
+                                        color="md3-primary" 
+                                        variant="tonal"
+                                        class="result-count"
+                                    >
+                                        {{ city.listingsCount }}
+                                    </v-chip>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Результаты поиска типов жилья -->
+                    <div v-if="multiSearchResults.listingTypes.length > 0" class="search-section">
+                        <h4 class="section-title">
+                            <v-icon :icon="mdiHomeOutline" size="18" class="text-md3-primary mr-2"></v-icon>
+                            Типы жилья
+                        </h4>
+                        <div class="results-list">
+                            <div
+                                v-for="type in multiSearchResults.listingTypes"
+                                :key="`type-${type.id}`"
+                                @click="onListingTypeSelect(type)"
+                                class="result-item"
+                            >
+                                <div class="result-content">
+                                    <div class="result-info">
+                                        <span class="result-title">{{ type.name }}</span>
+                                    </div>
+                                    <v-chip 
+                                        v-if="showListingCount"
+                                        size="small" 
+                                        color="md3-primary" 
+                                        variant="tonal"
+                                        class="result-count"
+                                    >
+                                        {{ type.listingsCount }}
+                                    </v-chip>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Результаты поиска отелей -->
+                    <div v-if="multiSearchResults.hotels.length > 0" class="search-section">
+                        <h4 class="section-title">
+                            <v-icon :icon="mdiBed" size="18" class="text-md3-primary mr-2"></v-icon>
+                            Отели
+                        </h4>
+                        <div class="results-list">
+                            <div
+                                v-for="hotel in multiSearchResults.hotels"
+                                :key="`hotel-${hotel.id}`"
+                                @click="onHotelSelect(hotel)"
+                                class="result-item"
+                            >
+                                <div class="result-content">
+                                    <div class="result-info">
+                                        <span class="result-title">{{ hotel.name }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="no-results">
+                    <v-icon :icon="mdiMagnify" size="48" class="text-md3-outline mb-2"></v-icon>
+                    <p class="text-md3-onSurfaceVariant">Ничего не найдено по запросу "{{ searchQuery }}"</p>
+                </div>
+            </div>
+            
+            <div v-else-if="!onlySearch" class="suggestions mt-4">
+                <BookingSuggestion
+                    :cities="cities"
+                    :listing-types="listingTypes"
+                    @city-select="onCitySelect"
+                    @listing-type-select="onListingTypeSelect"
+                />
+            </div>
+        </div>
+    </div>
 </template>
 
 <style scoped lang="scss">
-	.modal__loading {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		height: 300px;
-	}
-	
-	h4 {
-		margin-bottom: 16px;
-		color: #6a6d81;
-	}
-	.modal__header {
-		display: flex;
-		align-items: center;
-		gap: 32px;
-		margin-bottom: 32px;
-	}
-	
-	.search-section {
-		margin-bottom: 24px;
-		
-		&__title {
-			display: flex;
-			align-items: center;
-	
-		
-			font-weight: 600;
-		}
-	}
-	
-	.search-card {
-		transition: all 0.2s ease;
-		border-radius: 8px;
-	
-		&:hover {
-			background-color: rgba(112, 89, 255, 0.05);
-			cursor: pointer;
-		}
-	}
-	
-	.search-res {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-		padding: 12px;
-		margin: 4px 0;
-		border-radius: 8px;
-		
-		&__count {
-			margin-left: auto;
-			font-size: 12px;
-		}
-		
-		&__block {
-			width: 100%;
-			display: flex;
-			gap: 4px;
-			align-items: center;
-		}
-		
-		&__city {
-			font-weight: 500;
-			font-size: 14px;
-		}
-		
-		span {
-			color: #6a6d81;
-			font-weight: normal;
-		}
-	}
-	
-	.no-results {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		height: 100px;
-		color: #6a6d81;
-		font-style: italic;
-	}
-	
-	.checkbox {
-		&__label {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			max-width: 500px;
-			width: 100%;
-			
-			justify-content: space-between;
-			p {
-				opacity: 1 !important;
-				color: #111016FF !important;
-			}
-		}
-	}
-	
-	.modal_desktop {
-		.modal__search-res {
-			height: 500px;
-			overflow-y: auto;
-			scrollbar-width: thin;
-		
-			
-			&::-webkit-scrollbar {
-				width: 6px;
-			}
-			
-			&::-webkit-scrollbar-track {
-			
-				border-radius: 10px;
-			}
-			
-			&::-webkit-scrollbar-thumb {
-			
-				border-radius: 10px;
-			}
-		}
-	}
-
+.booking-search-location {
+    .search-field {
+        :deep(.v-field__outline) {
+            --v-field-border-opacity: 0.12;
+        }
+        
+        :deep(.v-field--focused .v-field__outline) {
+            --v-field-border-width: 2px;
+        }
+    }
+    
+    .loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 120px;
+    }
+    
+    .results-container {
+        max-height: 400px;
+        overflow-y: auto;
+        
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        &::-webkit-scrollbar-thumb {
+            background: rgba(var(--v-theme-md3-outline), 0.3);
+            border-radius: 2px;
+        }
+    }
+    
+    .search-section {
+        margin-bottom: 20px;
+        
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+    
+    .section-title {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: rgb(var(--v-theme-md3-onSurface));
+        margin-bottom: 8px;
+        letter-spacing: 0.1px;
+    }
+    
+    .results-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    
+    .result-item {
+        padding: 12px 16px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        background: transparent;
+        
+    
+        
+        &:active {
+            background: rgba(var(--v-theme-md3-primary), 0.12);
+            transform: translateY(0);
+        }
+    }
+    
+    .result-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+    
+    .result-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .result-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: rgb(var(--v-theme-md3-onSurface));
+        line-height: 1.4;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .result-subtitle {
+        font-size: 12px;
+        color: rgb(var(--v-theme-md3-onSurfaceVariant));
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .result-count {
+        flex-shrink: 0;
+        margin-left: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        height: 24px;
+        min-width: 32px;
+    }
+    
+    .no-results {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 160px;
+        text-align: center;
+        
+        p {
+            font-size: 14px;
+            margin: 0;
+            max-width: 280px;
+        }
+    }
+}
 </style>

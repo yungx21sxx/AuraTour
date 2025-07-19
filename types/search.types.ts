@@ -21,7 +21,8 @@ export interface IListingTypeSearchItem {
 export interface IHotelSearchItem {
     id: number;
     name: string;
-    minPrice: number;
+    sourceType: 'ALEAN' | 'MANUAL',
+    CID: string | null
 }
 
 

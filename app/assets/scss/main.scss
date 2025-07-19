@@ -15,7 +15,7 @@ h1, h2, h3, h4 {
 
 h1 {
 	font-size: 2em;
-	font-weight: 600;
+	font-weight: 500;
 	//margin-bottom: 0.67em;
 	@apply text-md3-primary;
 }
@@ -47,6 +47,20 @@ h6 {
 }
 
 
+.btn-primary {
+	height: 48px;
+	border-radius: 12px;
+	font-size: 14px !important;
+	font-weight: 600;
+	text-transform: none;
+	letter-spacing: normal;
+	background: linear-gradient(135deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-tertiary))) !important;
+	color: rgb(var(--v-theme-on-primary)) !important;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+
+}
+
+
 .room-content .v-expansion-panel-text__wrapper {
 	padding: 0 !important;
 }
@@ -75,8 +89,8 @@ a {
 }
 
 .v-application {
-	background: #ffffff !important;
-	color: #111016FF !important;
+	background-color: var(--md3-background) !important;
+	color: var(--md3-onSurface) !important;
 }
 
 .text-main {
@@ -110,7 +124,7 @@ a {
 }
 
 .wrapper, .v-toolbar__content{
-	max-width: 1200px;
+	max-width: 1260px;
 	overflow:visible;
 	width: 100%;
 	margin: 0 auto;
@@ -136,9 +150,7 @@ a {
 	outline: none !important;
 }
 
-.v-table {
-	background: white !important;
-}
+
 
 .listing-block {
 

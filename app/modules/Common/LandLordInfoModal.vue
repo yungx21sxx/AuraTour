@@ -24,7 +24,7 @@ const openAuth = () => {
 <template>
 	<v-dialog v-model="isOpen" max-width="650px" :fullscreen="isMobile">
 		<v-card>
-			<v-toolbar color="white">
+			<v-toolbar>
 				<v-btn :icon="mdiClose" @click="isOpen = false"/>
 				<v-toolbar-title>Сдать жилье</v-toolbar-title>
 			</v-toolbar>
@@ -57,13 +57,13 @@ const openAuth = () => {
 
 <style scoped lang="scss">
 h3 {
-	color: #111016FF;
+	@apply text-md3-onSurface;
 	margin-bottom: 16px;
 }
 
 p {
 	font-size: 14px;
-	color: #6a6d81;
+  @apply text-md3-onSurfaceVariant;
 }
 
 </style>

@@ -87,7 +87,7 @@
       >
          <v-expansion-panel-title>
             <div class="flex-1 w-full">
-               <h3 class="room__title mb-1 text-lg font-semibold text-gray-800">{{room.name}}</h3>
+               <h3 class="room__title mb-1 text-lg font-semibold text-md3-onSurface">{{room.name}}</h3>
                <div class="listing-chips">
                   <div class="chip">
                      <BedIcon/>
@@ -229,8 +229,7 @@
    gap: 8px;
    font-size: 14px;
    border-radius: 999px;
-   color: #626262;
-   //@apply bg-md3-surfaceVariant;
+   @apply text-md3-onSurfaceVariant
    //padding: 3px 12px;
 }
 
@@ -257,7 +256,6 @@
       margin-bottom: 4px;
       font-size: 18px;
       font-weight: 600;
-      color: #333;
    }
 
    &__title-info {

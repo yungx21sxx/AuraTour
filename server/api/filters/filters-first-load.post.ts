@@ -1,5 +1,6 @@
 import filtersService from "#server/service/filters.service";
 import {type BookingInfoDTO} from "~/types/dto.types";
+import fs from 'fs';
 export default defineEventHandler(async event => {
 	const dto = await readBody<BookingInfoDTO>(event);
 	try {
@@ -10,6 +11,14 @@ export default defineEventHandler(async event => {
 			filtersService.countListingsPerFoodTypeByCity(dto.cityId),
 			filtersService.countListingsPerInfrastructureByCity(dto.cityId)
 		])
+		fs.writeFileSync('filters.json', JSON.stringify({
+			priceFrom: minPrice,
+			priceTo: maxPrice,
+			housingTypes,
+			amenities,
+			foods,
+			infrastructure
+		}, null, 2), 'utf-8')
 		return {
 			priceFrom: minPrice,
 			priceTo: maxPrice,

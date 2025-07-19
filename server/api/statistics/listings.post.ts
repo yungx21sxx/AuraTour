@@ -1,6 +1,5 @@
 import { prisma } from "#server/service/prisma.service";
 
-
 interface StatisticsRequestBody {
     page: number;
     itemsPerPage: number;
@@ -8,6 +7,21 @@ interface StatisticsRequestBody {
     sortOrder?: 'asc' | 'desc';
     startDate?: string;
     endDate?: string;
+}
+
+interface Metrics {
+    //просмотры объекта
+    views: number;
+    //добавления в избранное
+    favorites: number;
+    //брони со статусом PENDING
+    submits: number;
+    //брони с CONFIRMED и COMPLETED
+    bookings: number;
+    //клики на вотс
+    whatsup: number;
+    //Прибыль которая считается с броней у которых статус либо CONFIRMED либо COMPLETED и составляет 10% от общей суммы брони
+    revenue: number;
 }
 
 export default defineEventHandler(async (event) => {
@@ -21,7 +35,6 @@ export default defineEventHandler(async (event) => {
         startDate,
         endDate,
     } = body;
-
 
     // Проверка валидности параметров пагинации
     if (page < 1 || itemsPerPage < 1) {
@@ -41,38 +54,66 @@ export default defineEventHandler(async (event) => {
         return sendError(event, createError({ statusCode: 400, statusMessage: 'Invalid sort order' }));
     }
 
-    // Проверка валидности дат
-    // if ((startDate && isNaN(Date.parse(startDate))) || (endDate && isNaN(Date.parse(endDate)))) {
-    //     return sendError(event, createError({ statusCode: 400, statusMessage: 'Invalid date format' }));
-    // }
-
-    // Проверка прав доступа (опционально)
-    // const user = event.context.auth?.user;
-    // if (!user || !['MANAGER', 'SUPER_ADMIN'].includes(user.role)) {
-    //   return sendError(event, createError({ statusCode: 403, statusMessage: 'Forbidden' }));
-    // }
-
     try {
         // Формирование условий для фильтрации по дате
         let dateFilter = {};
-        if (startDate && endDate) {
+        let statisticsDateFilter = {};
+        
+        if (startDate && endDate && startDate.trim() !== '' && endDate.trim() !== '') {
+            // Создаем даты в UTC для корректной фильтрации
+            const startDateUTC = new Date(startDate + 'T00:00:00.000Z');
+            const endDateUTC = new Date(endDate + 'T23:59:59.999Z');
+            
+            // Проверяем валидность дат
+            if (isNaN(startDateUTC.getTime()) || isNaN(endDateUTC.getTime())) {
+                return sendError(event, createError({ 
+                    statusCode: 400, 
+                    statusMessage: 'Invalid date format. Use YYYY-MM-DD format.' 
+                }));
+            }
+            
+            // Проверяем, что начальная дата не больше конечной
+            if (startDateUTC > endDateUTC) {
+                return sendError(event, createError({ 
+                    statusCode: 400, 
+                    statusMessage: 'Start date must be before or equal to end date.' 
+                }));
+            }
+            
             dateFilter = {
+                createdAt: {
+                    gte: startDateUTC,
+                    lte: endDateUTC,
+                },
+            };
+            statisticsDateFilter = {
                 date: {
-                    gte: new Date(startDate),
-                    lte: new Date(endDate),
+                    gte: startDateUTC,
+                    lte: endDateUTC,
                 },
             };
         }
 
-        // Получение всех объектов и их статистики
+        // Получение всех объектов с их бронями и статистикой
         const listings = await prisma.listing.findMany({
             select: {
                 id: true,
                 title: true,
                 CID: true,
-                // Добавьте другие поля при необходимости
-                statistics: {
+                bookings: {
                     where: dateFilter,
+                    select: {
+                        status: true,
+                        totalPrice: true,
+                    },
+                },
+                statistics: {
+                    where: statisticsDateFilter,
+                    select: {
+                        views: true,
+                        favorites: true,
+                        whatsup: true,
+                    },
                 },
             },
         });
@@ -80,30 +121,39 @@ export default defineEventHandler(async (event) => {
         // Агрегация статистики для каждого объекта
         const listingsWithStats = listings.map((listing) => {
             let totalViews = 0;
-            let totalSubmits = 0
             let totalFavorites = 0;
+            let totalSubmits = 0;
             let totalBookings = 0;
             let totalRevenue = 0;
-            let totalWhatsup = 0
+            let totalWhatsup = 0;
 
+            // Подсчет броней и прибыли из таблицы Booking
+            listing.bookings.forEach((booking) => {
+                if (booking.status === 'CONFIRMED' || booking.status === 'COMPLETED') {
+                    totalBookings++;
+                    totalSubmits++;
+                    // Прибыль составляет 10% от общей суммы брони
+                    totalRevenue += (booking.totalPrice || 0) * 0.1;
+                } else {
+                    totalSubmits++;
+                }
+            });
+
+            // Подсчет просмотров, избранного и кликов на WhatsApp из таблицы Statistics
             listing.statistics.forEach((stat) => {
                 totalViews += stat.views;
-                totalSubmits += stat.submits;
                 totalFavorites += stat.favorites;
-                totalBookings += stat.bookings;
-                totalRevenue += stat.revenue;
                 totalWhatsup += stat.whatsup;
             });
 
             return {
                 id: listing.CID ? listing.CID : listing.id,
                 title: listing.title,
-                // Добавьте другие поля объекта Listing при необходимости
                 views: totalViews,
                 favorites: totalFavorites,
                 submits: totalSubmits,
                 bookings: totalBookings,
-                revenue: totalRevenue,
+                revenue: Math.round(totalRevenue * 100) / 100, // Округляем до 2 знаков после запятой
                 whatsup: totalWhatsup
             };
         });
@@ -136,6 +186,10 @@ export default defineEventHandler(async (event) => {
             },
         };
     } catch (error) {
-        return sendError(event, error);
+        console.error('Error fetching listing statistics:', error);
+        return sendError(event, createError({ 
+            statusCode: 500, 
+            statusMessage: 'Internal server error' 
+        }));
     }
 });

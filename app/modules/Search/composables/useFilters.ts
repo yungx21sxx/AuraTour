@@ -1,161 +1,286 @@
-import type {IQueryBooking} from "~/modules/Booking/types/query.types";
+import type { IQueryBooking } from "~/modules/Booking/types/query.types";
 import type {
-	FiltersRefreshBookingInfoDTO,
-	GetRefreshedFiltersDTO,
-	IFiltersInput
+  FiltersRefreshBookingInfoDTO,
+  IFiltersInput,
 } from "~/modules/Search/types/dto.types";
-import type {FiltersDTO} from "#shared/types/dto/filters.dto";
-import type {BookingInfoDTO} from "~/modules/Booking/types/dto.types";
-import type {IFiltersResponse} from "~/modules/Search/types/response.types";
-import type {LocationQuery} from "vue-router";
-import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
+import type { FiltersDTO } from "#shared/types/dto/filters.dto";
+import type { IFiltersResponse } from "~/modules/Search/types/response.types";
+import type { LocationQuery } from "vue-router";
+import {
+  filtersApiService,
+  type IFiltersBookingParams,
+} from "~/modules/Search/services/FiltersApiService";
+import { FILTERS_INIT_DATA } from "~/modules/Search/data/filters";
+import { useDebounce } from "~/modules/Search/composables/useDebounce";
+import {BookingService, useBookingData} from "~/modules/Booking";
 import useCatalog from "~/modules/Search/composables/useCatalog";
-import useBooking from "~/modules/Booking/composables/useBooking";
+import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 
-export default () => {
-	const filtersInitData = useState<IFiltersResponse>('filters-init-data');
-	const chosenFilters = useState<IFiltersInput>('chosen-filters');
-	const filtersModalIsOpen = useState<boolean>(() => false);
-	function encodeFiltersToQuery(filters: FiltersDTO): string {
-		const params = new URLSearchParams();
-		Object.entries(filters).forEach(([key, value]) => {
-			if (Array.isArray(value)) {
-				value.forEach(item => params.append(`${key}[]`, item.toString()));
-			} else {
-				params.set(key, value.toString());
-			}
-		});
-		return params.toString();
-	}
+export interface IFiltersState {
+  filtersInitData: IFiltersResponse;
+  chosenFilters: IFiltersInput;
+  filtersModalIsOpen: boolean;
+}
 
-	function parseQueryParams(query: LocationQuery): FiltersDTO {
-		return {
-			priceFrom: query?.priceFrom ? parseInt(query.priceFrom as string) : null,
-			priceTo: query?.priceTo ? parseInt(query.priceTo as string) : null,
-			amenitiesId: query.amenitiesId ? (Array.isArray(query.amenitiesId) ? query.amenitiesId.map(Number) : [parseInt(query.amenitiesId)]) : [],
-			foodsId: query.foodsId ? (Array.isArray(query.foodsId) ? query.foodsId.map(Number) : [parseInt(query.foodsId)]) : [],
-			housingTypesId: query.housingTypesId ? (Array.isArray(query.housingTypesId) ? query.housingTypesId.map(Number) : [parseInt(query.housingTypesId)]) : [],
-			minRoomCount: query.minRoomCount ? parseInt(query.minRoomCount as string) : null,
-			infrastructureId: query.infrastructureId ? (Array.isArray(query.infrastructureId) ? query.infrastructureId.map(Number) : [parseInt(query.infrastructureId)]) : [], //@ts-ignore
-		};
-	}
+export interface IFiltersMethods {
+  fetchBookingFilters(
+    query: IQueryBooking,
+    cityId: number | null,
+  ): Promise<void>;
+  setFiltersFromQuery(filtersFromQuery: FiltersDTO): void;
+  resetFilters(): void;
+  encodeFiltersToQuery(filters: FiltersDTO): string;
+  parseQueryParams(query: LocationQuery): FiltersDTO;
+  performNavigation(): Promise<void>;
+}
 
-	async function fetchBookingFilters(query: IQueryBooking, cityId: number | null) {
-		const dto =  {
-			cityId: cityId || null,
-			checkIn: query.checkIn,
-			checkOut: query.checkOut,
-			peoples: query.adults
-		}
+export default function useFilters() {
+  // State management
+  const filtersInitData = useState<IFiltersResponse>(
+    "filters-init-data",
+    () => FILTERS_INIT_DATA,
+  );
 
-		const data = await $fetch<IFiltersResponse>('/api/filters/filters-first-load', {
-			method: 'POST',
-			body: dto
-		});
+  const chosenFilters = useState<IFiltersInput>("chosen-filters", () => ({
+    priceRange: null,
+    amenitiesId: [],
+    foodsId: [],
+    housingTypesId: [],
+    minRoomCount: null,
+    infrastructureId: [],
+    listingTypes: [],
+  }));
 
-		if (data) {
-			filtersInitData.value = data;
-		}
-	}
+  const filtersModalIsOpen = useState<boolean>(
+    "filters-modal-open",
+    () => false,
+  );
 
-	function setFiltersFromQuery(filtersFromQuery: FiltersDTO) {
-		const {priceFrom, priceTo, minRoomCount,  ...queryParams} = filtersFromQuery;
-		chosenFilters.value = {
-			priceRange: [priceFrom ?? filtersInitData.value?.priceFrom, priceTo ?? filtersInitData.value?.priceTo],
-			...queryParams,
-			minRoomCount: minRoomCount || 1,
-			listingTypes: []
-		}
-	}
-	async function performNavigation() {
-		const {
-			setFiltersDTO,
-			listingTypeSEOPage,
-			cityListingTypeSEOPage,
-			isFiltering,
-			getRedirectPath,
-			filtersDTO,
-			debouncedRefreshListingList,
-			fetchCatalog,
-			refreshListingList,
-			listingsList,
-			currentPage
-		} = useCatalog();
-		const {
-			getBookingQueryLinkParameters
-		} = useBooking()
+  // Helper functions
+  function encodeFiltersToQuery(filters: FiltersDTO): string {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach((item) => params.append(`${key}[]`, item.toString()));
+      } else if (value !== null && value !== undefined) {
+        params.set(key, value.toString());
+      }
+    });
+    return params.toString();
+  }
 
-		setFiltersDTO({
-			priceFrom: chosenFilters.value.priceRange[0],
-			priceTo: chosenFilters.value.priceRange[1],
-			housingTypesId: chosenFilters.value.housingTypesId,
-			amenitiesId: chosenFilters.value.amenitiesId,
-			foodsId: chosenFilters.value.foodsId,
-			minRoomCount: chosenFilters.value.minRoomCount,
-			infrastructureId: chosenFilters.value.infrastructureId,
-			listingTypes: chosenFilters.value.listingTypes
-		})
-		// Опции для навигации
-		const navigateOptions = {};
+  function parseQueryParams(query: LocationQuery): FiltersDTO {
+    const parseArrayParam = (
+      param: string | string[] | undefined,
+    ): number[] => {
+      if (!param) return [];
+      const array = Array.isArray(param) ? param : [param];
+      return array.map(Number).filter((num) => !isNaN(num));
+    };
 
-		const seoPage = listingTypeSEOPage.value || cityListingTypeSEOPage.value;
+    const parseNumberParam = (
+      param: string | string[] | undefined,
+    ): number | null => {
+      if (!param) return null;
+      const value = Array.isArray(param) ? param[0] : param;
+      const parsed = parseInt(value);
+      return isNaN(parsed) ? null : parsed;
+    };
 
-		// if (seoPage) {
-		// 	//@ts-ignore
-		// 	navigateOptions.external = true;
-		// } else {
-		// 	isFiltering.value = true;
-		// }
+    const parseListingTypes = (
+      param: string | string[] | undefined,
+    ): ("ALEAN" | "MANUAL")[] => {
+      if (!param) return [];
+      const array = Array.isArray(param) ? param : [param];
+      return array.filter(
+        (type): type is "ALEAN" | "MANUAL" =>
+          type === "ALEAN" || type === "MANUAL",
+      );
+    };
 
+    return {
+      priceFrom: parseNumberParam(query.priceFrom),
+      priceTo: parseNumberParam(query.priceTo),
+      amenitiesId: parseArrayParam(query.amenitiesId),
+      foodsId: parseArrayParam(query.foodsId),
+      housingTypesId: parseArrayParam(query.housingTypesId),
+      minRoomCount: parseNumberParam(query.minRoomCount),
+      infrastructureId: parseArrayParam(query.infrastructureId),
+      listingTypes: parseListingTypes(query.listingTypes),
+    };
+  }
 
-		await navigateTo(
-			{
-				path: getRedirectPath(),
-				query: {
-					...getBookingQueryLinkParameters.value,
-					...filtersDTO.value,
-				},
-			},
-			navigateOptions
-		);
+  async function fetchBookingFilters(
+    query: IQueryBooking,
+    cityId: number | null,
+  ): Promise<void> {
+    try {
+      const params: IFiltersBookingParams = {
+        cityId: cityId || null,
+        checkIn: query.checkIn,
+        checkOut: query.checkOut,
+        peoples: query.adults,
+      };
+      const data = await filtersApiService.fetchFilters(params);
 
-		refreshListingList();
-		try {
-			const {count, listings} = await fetchCatalog();
-			listingsList.value.listings = listings;
-			listingsList.value.count = count;
-			currentPage.value = 2;
-		} catch (error) {
-			console.error('Ошибка при загрузке данных:', error);
-		} finally {
-			isFiltering.value = false;
-		}
-		const {mapCatalogIsOpen, mapModalIsOpen} = useMapCatalog()
-		if (mapCatalogIsOpen.value || mapModalIsOpen.value) {
-			await refreshNuxtData('map-listings-list')
-		}
+      if (data) {
+        filtersInitData.value = data;
+      }
+    } catch (error) {
+      console.error("Ошибка при загрузке фильтров:", error);
+      // Keep default data on error
+    }
+  }
 
-	}
+  function setFiltersFromQuery(filtersFromQuery: FiltersDTO): void {
+    const { priceFrom, priceTo, minRoomCount, ...queryParams } =
+      filtersFromQuery;
 
-	function resetFilters() {
-		const {priceFrom, priceTo, ...filtersData} = filtersInitData.value;
+    chosenFilters.value = {
+      priceRange: [
+        priceFrom ?? filtersInitData.value?.priceFrom ?? 0,
+        priceTo ?? filtersInitData.value?.priceTo ?? 10000,
+      ],
+      ...queryParams,
+      minRoomCount: minRoomCount || 1,
+    };
+  }
 
-		chosenFilters.value = {
-			amenitiesId: [], foodsId: [], housingTypesId: [], infrastructureId: [],
-			priceRange: [priceFrom, priceTo],
-			minRoomCount: 1,
-			listingTypes: [],
-		}
-	}
-	return {
-		fetchBookingFilters,
-		filtersInitData,
-		chosenFilters,
-		setFiltersFromQuery,
-		performNavigation,
-		resetFilters,
-		encodeFiltersToQuery,
-		parseQueryParams,
-		filtersModalIsOpen,
-	}
+  function resetFilters(): void {
+    const { priceFrom, priceTo } = filtersInitData.value;
+
+    chosenFilters.value = {
+      amenitiesId: [],
+      foodsId: [],
+      housingTypesId: [],
+      infrastructureId: [],
+      priceRange: [priceFrom ?? 0, priceTo ?? 10000],
+      minRoomCount: 1,
+      listingTypes: [],
+    };
+  }
+
+  function convertFiltersToDTO(): FiltersDTO {
+    const filters = chosenFilters.value;
+
+    return {
+      priceFrom: filters.priceRange?.[0] ?? null,
+      priceTo: filters.priceRange?.[1] ?? null,
+      housingTypesId: filters.housingTypesId,
+      amenitiesId: filters.amenitiesId,
+      foodsId: filters.foodsId,
+      minRoomCount: filters.minRoomCount,
+      infrastructureId: filters.infrastructureId,
+      listingTypes: filters.listingTypes,
+    };
+  }
+
+  async function performNavigation(): Promise<void> {
+    const catalog = useCatalog();
+    const booking = useBookingData();
+    const mapCatalog = useMapCatalog();
+
+    // Convert current filters to DTO
+    const filtersDTO = convertFiltersToDTO();
+    catalog.setFiltersDTO(filtersDTO);
+
+    const bookingService = new BookingService();
+
+    const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
+
+    // Perform navigation
+    await catalog.performNavigation(
+      filtersDTO,
+      bookingQueryParams.value,
+    );
+
+    // Refresh data
+    catalog.refreshListingList();
+
+    try {
+      const { count, listings } = await catalog.fetchCatalog();
+      catalog.listingsList.value.listings = listings;
+      catalog.listingsList.value.count = count;
+      catalog.currentPage.value = 2;
+    } catch (error) {
+      console.error("Ошибка при загрузке данных:", error);
+    } finally {
+      catalog.isFiltering.value = false;
+    }
+
+    // Refresh map data if needed
+    if (mapCatalog.mapCatalogIsOpen.value || mapCatalog.mapModalIsOpen.value) {
+      await refreshNuxtData("map-listings-list");
+    }
+  }
+
+  // Debounced version for performance
+  const debouncedPerformNavigation = useDebounce(performNavigation, 500);
+
+  // Computed properties
+  const isAnyFilterSelected = computed(() => {
+    const filters = chosenFilters.value;
+    const hasArrayFilter =
+      filters.amenitiesId.length > 0 ||
+      filters.foodsId.length > 0 ||
+      filters.housingTypesId.length > 0 ||
+      filters.infrastructureId.length > 0 ||
+      filters.listingTypes.length > 0;
+
+    const hasPriceFilter =
+      filters.priceRange &&
+      (filters.priceRange[0] !== filtersInitData.value?.priceFrom ||
+        filters.priceRange[1] !== filtersInitData.value?.priceTo);
+
+    const hasRoomFilter =
+      filters.minRoomCount !== null && filters.minRoomCount !== 1;
+
+    return hasArrayFilter || hasPriceFilter || hasRoomFilter;
+  });
+
+  const filtersCount = computed(() => {
+    const filters = chosenFilters.value;
+    let count = 0;
+
+    if (filters.amenitiesId.length > 0) count++;
+    if (filters.foodsId.length > 0) count++;
+    if (filters.housingTypesId.length > 0) count++;
+    if (filters.infrastructureId.length > 0) count++;
+    if (filters.listingTypes.length > 0) count++;
+
+    if (
+      filters.priceRange &&
+      (filters.priceRange[0] !== filtersInitData.value?.priceFrom ||
+        filters.priceRange[1] !== filtersInitData.value?.priceTo)
+    ) {
+      count++;
+    }
+
+    if (filters.minRoomCount !== null && filters.minRoomCount !== 1) {
+      count++;
+    }
+
+    return count;
+  });
+
+  return {
+    // State
+    filtersInitData: readonly(filtersInitData),
+    chosenFilters,
+    filtersModalIsOpen,
+
+    // Computed
+    isAnyFilterSelected,
+    filtersCount,
+
+    // Methods
+    fetchBookingFilters,
+    setFiltersFromQuery,
+    resetFilters,
+    encodeFiltersToQuery,
+    parseQueryParams,
+    performNavigation,
+    debouncedPerformNavigation,
+    convertFiltersToDTO,
+  };
 }

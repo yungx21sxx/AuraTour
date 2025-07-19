@@ -187,7 +187,7 @@ export default () => {
 
 	async function fetchListingUpdateData(listingId: number) {
 		const initialData = await $fetch(`/api/listing/admin/update-data/${listingId}`);
-		console.log(initialData)
+
 		if (!initialData) return;
 		//@ts-ignore
 		const {rooms: roomsData, note, id, owner, ...listingData} = initialData

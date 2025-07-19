@@ -25,7 +25,7 @@
 				}]">
 					<div class="modal__header header">
 						<div class="header__title">
-							<v-btn color="#7059FF" :icon="mdiArrowLeftCircleOutline" @click="isOpen = false" variant="tonal"/>
+							<v-btn :icon="mdiArrowLeftCircleOutline" @click="isOpen = false" variant="tonal"/>
 							<h3>Выберите даты</h3>
 						</div>
 						<div class="header__dates dates" v-if="!range.start && !range.end">
@@ -58,7 +58,6 @@
 .header__title {
 	display: flex;
 	align-items: center;
-	background: #FFFFFF;
 	gap: 32px;
 }
 

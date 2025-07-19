@@ -109,6 +109,13 @@ export class AleanService {
         const duration = Math.ceil(
             (new Date(params.checkOutDate).getTime() - new Date(params.checkInDate).getTime()) / (1000 * 3600 * 24)
         );
+        const escapeXml = (unsafe: string) =>
+            unsafe.replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&apos;");
+
         const xmlBody = `
             <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
               <soap:Body>
@@ -118,7 +125,7 @@ export class AleanService {
                   <HotelTypeCIDArray/>
                   <HotelGroupCIDArray/>
                   <HotelCIDArray>
-                    ${params.hotelCIDs.map(id => `<string>${id}</string>`).join('')}
+                    ${params.hotelCIDs.map(id => `<string>${escapeXml(id)}</string>`).join('')}
                   </HotelCIDArray>
                   <RoomTypeCIDArray/>
                   <BaseSeatQuantity>-1</BaseSeatQuantity>
@@ -142,7 +149,6 @@ export class AleanService {
               </soap:Body>
             </soap:Envelope>
         `;
-
             const responseText = await $fetch(this.apiEndpoint + this.ReservationMethod, {
                 method: 'POST',
                 body: xmlBody,

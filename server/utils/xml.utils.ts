@@ -33,7 +33,7 @@ export class XmlUtils {
     const returnNode = soapResult?.['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['NS1:GetAbodeReservationTableResponse']?.return;
     
     if (!returnNode) {
-      throw new Error('Invalid XML structure: missing return node');
+      throw new Error(soapResult?.['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['SOAP-ENV:Fault']);
     }
 
     // Получаем текст из узла (учет варианта с атрибутами)

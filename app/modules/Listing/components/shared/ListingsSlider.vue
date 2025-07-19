@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import createEmblaCarouselVue from 'embla-carousel-vue'
 import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
 import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
@@ -26,6 +26,9 @@ const listings = computed(() => {
    return type?.listings || []
 })
 
+// Уникальный ключ для сохранения позиции этого слайдера
+const storageKey = computed(() => `listings-slider-position-${props.typeId}`)
+
 // ВНИМАНИЕ: вызываем createEmblaCarouselVue СРАЗУ, не в onMounted
 const [emblaRef, emblaApi] = createEmblaCarouselVue(
     {
@@ -36,12 +39,83 @@ const [emblaRef, emblaApi] = createEmblaCarouselVue(
     [WheelGesturesPlugin()]
 )
 
-const scrollPrev = () => emblaApi.value?.scrollPrev()
-const scrollNext = () => emblaApi.value?.scrollNext()
+// Функция для сохранения текущей позиции
+const saveScrollPosition = () => {
+   if (emblaApi.value && process.client) {
+      const scrollProgress = emblaApi.value.scrollProgress()
+      sessionStorage.setItem(storageKey.value, scrollProgress.toString())
+   }
+}
 
-const handleOpenModal = (listingData) => {
+// Функция для восстановления позиции
+const restoreScrollPosition = () => {
+   if (emblaApi.value && process.client) {
+      const savedPosition = sessionStorage.getItem(storageKey.value)
+      if (savedPosition !== null) {
+         const progress = parseFloat(savedPosition)
+         // Используем небольшую задержку для корректного восстановления позиции
+         setTimeout(() => {
+            emblaApi.value?.scrollTo(Math.round(progress * (emblaApi.value?.scrollSnapList().length - 1 || 0)))
+         }, 100)
+      }
+   }
+}
+
+const scrollPrev = () => {
+   emblaApi.value?.scrollPrev()
+   saveScrollPosition()
+}
+
+const scrollNext = () => {
+   emblaApi.value?.scrollNext()
+   saveScrollPosition()
+}
+
+const handleOpenModal = (listingData: any) => {
+   saveScrollPosition() // Сохраняем позицию перед открытием модального окна
    emit('open-modal', listingData)
 }
+
+// Отслеживаем изменения в API и настраиваем обработчики
+watch(emblaApi, (api) => {
+   if (api) {
+      // Добавляем обработчик для сохранения позиции при скролле
+      api.on('scroll', saveScrollPosition)
+      api.on('settle', saveScrollPosition)
+      
+      // Восстанавливаем позицию после инициализации
+      nextTick(() => {
+         restoreScrollPosition()
+      })
+   }
+})
+
+// Восстанавливаем позицию когда данные загружены
+watch(() => props.isLoaded, (isLoaded) => {
+   if (isLoaded && emblaApi.value) {
+      nextTick(() => {
+         restoreScrollPosition()
+      })
+   }
+})
+
+onMounted(() => {
+   // Восстанавливаем позицию при монтировании компонента
+   if (emblaApi.value) {
+      restoreScrollPosition()
+   }
+})
+
+onBeforeUnmount(() => {
+   // Сохраняем позицию перед размонтированием
+   saveScrollPosition()
+   
+   // Очищаем обработчики событий
+   if (emblaApi.value) {
+      emblaApi.value.off('scroll', saveScrollPosition)
+      emblaApi.value.off('settle', saveScrollPosition)
+   }
+})
 </script>
 
 <template>
@@ -67,12 +141,12 @@ const handleOpenModal = (listingData) => {
                 v-for="(listing, index) in listings"
                 :key="listing.id"
                 class="embla__slide"
+                @click="saveScrollPosition"
             >
                <ListingItemSmall
                    class="listings-swiper__listing"
                    :listing="listing"
                    mobile
-                   :modal="true"
                />
             </div>
          </div>

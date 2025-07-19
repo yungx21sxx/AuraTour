@@ -399,11 +399,6 @@ watch(
 	}
 );
 
-watch(calculatedPrices, () => {
-	console.log(calculatedPrices.value)
-	console.log(bookingToUpdate.value)
-})
-
 
 // Инициализация формы
 function initializeForm() {
@@ -538,14 +533,13 @@ async function onSubmit() {
 <style scoped>
 .dates {
 	width: 100%;
-	background: #F0F3F7 !important;
 	border-radius: 8px;
 	box-shadow: none !important;
 	padding: 12px 12px;
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	color: #333D46;
+	@apply bg-md3-surfaceVariant text-md3-onSurface;
 	margin-bottom: 16px;
 }
 
@@ -555,11 +549,11 @@ async function onSubmit() {
 	gap: 8px;
 }
 .days {
-	color: #6a6d81;
+  @apply text-md3-onSurface;
 	line-height: 24px;
 }
 .price-block {
-	color: #6a6d81;
+  @apply text-md3-onSurface;
 	margin-bottom: 16px;
 	display: flex;
 	justify-content: space-between;

@@ -12,7 +12,7 @@ export interface FiltersDTO {
 }
 
 export interface IFiltersInput extends Omit<FiltersDTO, 'priceFrom' | 'priceTo'>{
-    priceRange: [number, number]
+    priceRange: [number, number] | null
 }
 
 
