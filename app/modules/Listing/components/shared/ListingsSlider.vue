@@ -72,7 +72,6 @@ const handleOpenModal = (listingData) => {
                    class="listings-swiper__listing"
                    :listing="listing"
                    mobile
-                   :modal="true"
                />
             </div>
          </div>

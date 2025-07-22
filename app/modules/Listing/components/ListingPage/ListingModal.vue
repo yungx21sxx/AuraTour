@@ -14,6 +14,8 @@ interface Props {
 const props = defineProps<Props>();
 const isOpen = defineModel<boolean>("isOpen");
 
+console.log(props)
+
 const {closeModal} = useListingModal();
 
 </script>

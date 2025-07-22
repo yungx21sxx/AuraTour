@@ -49,7 +49,11 @@ export default () => {
 		}
 	}))
 
-	function getPath(params?: {firstLoad: boolean}) {
+	function getPath(params?: {
+		firstLoad: boolean,
+		citySlug: null | string,
+		typeSlug: null | string
+	}) {
 		const citySlug = bookingModals.value.location.slug;
 		const typeSlug = bookingModals.value.typeSlug;
 

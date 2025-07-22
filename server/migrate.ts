@@ -384,7 +384,7 @@ const __dirname = path.dirname(__filename);
 
 const listing = await prisma.listing.findUnique({
     where: {
-        id: 122
+        id: 275
     },
     include: {
         manualListingData: {
@@ -446,13 +446,5 @@ async function main() {
     }
 }
 
-// main();
+main();
 
-
-const reviews = await prisma.review.findMany({
-    where: {
-        isAdminCreated: false
-    }
-})
-
-console.log(reviews)

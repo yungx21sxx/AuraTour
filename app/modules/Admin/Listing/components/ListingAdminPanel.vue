@@ -130,7 +130,7 @@
 </script>
 
 <template>
-	<div class="mb-8">
+	<div class="mb-8 mt-6">
 		
 		<div class="mb-6" v-if="authUser?.role === 'ADMIN' && listingSourceType === 'ALEAN'">
 			<h3 class="mb-4">Назначить менеджера</h3>

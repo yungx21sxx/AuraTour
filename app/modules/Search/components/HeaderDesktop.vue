@@ -36,22 +36,22 @@ const breadcrumbs = [
 			<h1 class="header__title text-md3-secondaryFixedDim" v-if="cityName">{{cityName}}: поиск жилья</h1>
 			<h1 class="header__title text-md3-secondaryFixedDim" v-else>Поиск жилья в Абхазии</h1>
 			<FilterFormBookingInfo/>
-         <v-chip-group
-             class="mt-4"
-             show-arrow
-             multiple
-             base-color="primary"
-             v-model="chosenFilters.housingTypesId"
-         >
-            <v-chip
-                variant="outlined"
-                v-for="type of filtersInitData.housingTypes.filter(type => type.count > 0).sort((a, b) => b.count - a.count)"
-                :value="type.id"
-                :key="type.id"
-                :text="type.name"
-                filter
-            ></v-chip>
-         </v-chip-group>
+       <v-chip-group
+           class="mt-4"
+           show-arrow
+           multiple
+           base-color="primary"
+           v-model="chosenFilters.housingTypesId"
+       >
+          <v-chip
+              variant="outlined"
+              v-for="type of filtersInitData.housingTypes.filter(type => type.count > 0).sort((a, b) => b.count - a.count)"
+              :value="type.id"
+              :key="type.id"
+              :text="type.name"
+              filter
+          ></v-chip>
+       </v-chip-group>
 		</div>
 		
 	</header>

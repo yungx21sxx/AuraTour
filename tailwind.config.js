@@ -9,7 +9,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        md3: {
+        md3:  {
+          "white": "#FFFFFF",
+          "success": "#3d8c3d",
+          "red": "#CF2C27",
+          "green": "#3d8c3d",
+          "blue": "#415F91",
+          "info": "#AAC7FF",
+          "warning": "#FFA500",
           "primary": "#415F91",
           "surfaceTint": "#415F91",
           "onPrimary": "#FFFFFF",
@@ -59,7 +66,7 @@ export default {
           "surfaceContainer": "#E7E8EE",
           "surfaceContainerHigh": "#DCDCE3",
           "surfaceContainerHighest": "#D1D1D8"
-        }
+        },
       }
     }
   },

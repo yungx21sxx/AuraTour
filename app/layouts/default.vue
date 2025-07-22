@@ -5,6 +5,7 @@
 			<slot/>
        <ListingModal
            v-model:is-open="listingModalIsOpen"
+           v-if="listingModalIsOpen"
            :listing-id="currentListingId"
            :key="currentListingId"
            :listing-c-i-d="currentListingCID"
