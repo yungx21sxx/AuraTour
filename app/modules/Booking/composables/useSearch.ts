@@ -4,7 +4,6 @@ interface IPopularCityWithPhoto extends ICitySearchItem {
 	photo: string,
 }
 
-
 const popularCitiesWithPhotoList = [
 	{"cityName": "Гагра", "photo": "/popular/gagra.jpg"},
 	{"cityName": "Пицунда", "photo": "/popular/picunda.jpg"},
@@ -26,7 +25,6 @@ function mergeCityData(popularCities, cityData): IPopularCityWithPhoto[] {
 export default () => {
 
 	const searchData = useState<ISearchInitResponse>('search-data');
-	const chosenCity = useState<ICitySearchItem | null>('chosen-city', () => null);
 	const popularCitiesWithPhoto = useState<IPopularCityWithPhoto[]>('popular-cities');
 
 	async function loadSearchData() {
@@ -38,33 +36,23 @@ export default () => {
 		popularCitiesWithPhoto.value = mergeCityData(popularCitiesWithPhotoList, searchData.value.cities);
 	}
 
-	const setChosenCity = (city: ICitySearchItem) => {
-		chosenCity.value = city;
-	}
-
-	const setChosenCityBySlug = (slug: string | null) => {
-		if (!slug) return;
+	const getCityBySlug = (slug: string | null): ICitySearchItem | null => {
+		if (!slug) return null;
 		const searchedCity = searchData.value.cities.find(data => data.slug === slug);
-		if (searchedCity) {
-			chosenCity.value = searchedCity;
-		}
+		return searchedCity || null;
 	}
 
-	const getChosenTypeBySlug = (slug: string): IListingTypeSearchItem | null => {
+	const getListingTypeBySlug = (slug: string): IListingTypeSearchItem | null => {
 		const searchedType = searchData.value.listingTypes.find(data => data.slug === slug);
 		if (!searchedType) return null;
 		return searchedType;
 	}
 
 	return {
-		searchData,
+		searchData: readonly(searchData),
+		popularCitiesWithPhoto: readonly(popularCitiesWithPhoto),
 		loadSearchData,
-		popularCitiesWithPhoto,
-		setChosenCityBySlug,
-		chosenCity,
-		setChosenCity,
-		getChosenTypeBySlug,
+		getCityBySlug,
+		getListingTypeBySlug,
 	};
-
-
 }

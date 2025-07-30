@@ -57,9 +57,7 @@ export default function useCatalog() {
   };
 
   const listingsList = useState<IListingCatalogResponse>(
-    "catalog-page",
-    () => listingsListDefault,
-  );
+    "catalog-page", () => listingsListDefault);
   const sortBy = useState<
     "increase" | "decrease" | "popularity" | "sea-distance" | "last" | "early"
   >("sort-by", () => "popularity");

@@ -92,7 +92,6 @@ export class CacheUtils {
         sortFilters: FiltersDTO,
         managerId: number | null
     ):  Promise<ListingWithAllRelations[]> {
-        console.log(bookingInfo)
         const listings = await this.getCachedCatalog(); // Загружаем кеш
         const priceUtils = new PriceUtils();
     

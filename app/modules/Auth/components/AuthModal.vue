@@ -116,7 +116,7 @@
 				
 				<v-window v-model="authStep.step">
 					<v-window-item value="AUTH-PENDING">
-						<h2 class="title text-main">Войти или
+						<h2 class="title">Войти или
 							создать аккаунт</h2>
 						<v-tabs
 							v-model="authStep.authType"

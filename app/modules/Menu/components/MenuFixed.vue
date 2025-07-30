@@ -15,7 +15,7 @@
 	
 	const route = useRoute()
     
-    const disabled = computed(() => route.fullPath.includes('listing'))
+    const disabled = computed(() => route.fullPath.includes('listing') || route.fullPath.includes('hotel'))
 
     const handleScroll = () => {
         const currentScrollY = window.scrollY;

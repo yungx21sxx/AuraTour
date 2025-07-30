@@ -1,220 +1,242 @@
 <script setup lang="ts">
-
-import useBooking from "~/modules/Booking/composables/useBooking";
+import { useBookingData } from "~/modules/Booking/composables/useBookingData";
+import { useBookingUI } from "~/modules/Booking/composables/useBookingUI";
+import { useBookingQueryUtils } from "~/modules/Booking/composables/useBookingQueryUtils";
+import { BookingService } from "~/modules/Booking/services/BookingService";
 import useSearch from "~/modules/Booking/composables/useSearch";
 import { mdiMagnify } from '@mdi/js'
 import { mdiCalendarMonthOutline } from '@mdi/js';
 import { mdiAccountOutline } from '@mdi/js';
 import { mdiMinus, mdiPlus } from '@mdi/js';
 import { mdiArrowRightCircleOutline } from '@mdi/js';
-import BookingSearchLocation from "~/modules/Booking/components/BookingSearchLocation.vue";
+import BookingSearchLocationModal from "~/modules/Booking/components/BookingSearchLocationModal.vue";
 import BookingSetDate from "~/modules/Booking/components/BookingSetDate.vue";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import SetGuestSelector from "~/modules/Common/Booking/SetGuestSelector.vue";
+import type { ICitySearchItem, IListingTypeSearchItem } from "~/modules/Booking/types/response.types";
+import type { IHotelSearchItem } from "~/types/search.types";
+import LiqiudGlassCard from "~/modules/Common/UI/LiqiudGlassCard.vue";
 
-const {
-	peopleCount,
-	bookingModals,
-	describedGroup,
-	openLocationModal,
-	openSetDateModal,
-	beautifyDate,
-	goToCatalog,
-} = useBooking();
+// Composables
+const { 
+    peopleCount, 
+    selectedCity, 
+    selectedListingType, 
+    selectedHotel,
+    bookingDates,
+    setSelectedCity,
+    setSelectedListingType,
+    setSelectedHotel,
+    setBookingDates
+} = useBookingData();
 
-const { chosenCity } = useSearch()
+const { 
+    bookingModals
+} = useBookingUI();
 
-const emit = defineEmits(['submit'])
+const { 
+    beautifyDate, 
+    describePeopleGroup 
+} = useBookingQueryUtils();
 
+const { searchData } = useSearch();
 
-const dates = computed(() => {
-	const {from, to} = bookingModals.value.date
-	return {from, to}
-})
+// Service
+const bookingService = new BookingService();
 
-const guestSetMenuIsOpen = ref(false);
+const emit = defineEmits(['submit']);
 
-const dateInputError = ref(false)
-const locationInputError = ref(false)
+const dateInputError = ref(false);
+const locationInputError = ref(false);
 
+// Локальные состояния для модальных окон
+const isLocationModalOpen = ref(false);
+const isDateModalOpen = ref(false);
 
-
-async function onSubmit() {
-	emit('submit')
-	await goToCatalog()
+function openLocationModal() {
+    isLocationModalOpen.value = true;
 }
 
+function openDateModal() {
+    isDateModalOpen.value = true;
+}
 
+async function onSubmit() {
+    emit('submit');
+    await bookingService.goToCatalog();
+}
 
+// Обработчики для модальных окон
+function handleCitySelect(city: ICitySearchItem) {
+    setSelectedCity(city);
+}
+
+function handleListingTypeSelect(listingType: IListingTypeSearchItem) {
+    setSelectedListingType(listingType);
+}
+
+function handleHotelSelect(hotel: IHotelSearchItem) {
+    setSelectedHotel(hotel);
+}
+
+function handleDateSave(dates: { from: Date; to: Date }) {
+    setBookingDates(dates.from, dates.to);
+}
 </script>
 
 <template>
-	<div class="booking">
-		<v-card class="booking__input booking__input_first booking__location" :ripple="{ class: 'ripple-color' }"  @click="openLocationModal">
-			<v-icon :icon="mdiMagnify"/>
-			<span v-if="!chosenCity">Город или отель</span>
-			<div v-else>
-				<span>{{chosenCity.cityName}}</span>
-			</div>
-		</v-card>
-		<div :class="['booking__date', {
-			'error': dateInputError
+  <LiqiudGlassCard>
+    <div class="relative grid grid-cols-[270px_1fr_0.7fr_170px] items-center  rounded-2xl pr-4 booking">
+      <v-card theme="dark" color="rgba(0,0,0,0)" class="bg-transparent pl-4 w-full h-[65px] text-md3-onSurface rounded-none shadow-none booking__input booking__input_first" :ripple="{ class: 'ripple-color' }"  @click="openLocationModal">
+        <v-icon :icon="mdiMagnify"/>
+        <span v-if="!selectedCity && !selectedListingType && !selectedHotel">Город или отель</span>
+        <div v-else class="flex flex-col gap-0.5">
+          <div v-if="selectedHotel" class="flex flex-col gap-0.5">
+            <span class="font-medium text-sm">{{ selectedHotel.name }}</span>
+          </div>
+          <div v-else-if="selectedListingType" class="flex flex-col gap-0.5">
+            <span class="font-medium text-sm">{{ selectedListingType.name }}</span>
+          </div>
+          <div v-else-if="selectedCity" class="flex flex-col gap-0.5">
+            <span class="font-medium text-sm">{{ selectedCity.cityName }}</span>
+          </div>
+        </div>
+      </v-card>
+      <div :class="['flex w-full booking__date', {
+			'booking__date_error': dateInputError
 		}]">
-			<v-card class="booking__input" :ripple="{ class: 'ripple-color' }"  @click="openSetDateModal">
-				<v-icon :icon="mdiCalendarMonthOutline" color="#333D46FF"/>
-				<span v-if="!dates.from">Заезд</span>
-				<span v-else>{{beautifyDate(dates.from)}}</span>
-			</v-card>
-			<v-card class="booking__input" :ripple="{ class: 'ripple-color' }"  @click="openSetDateModal">
-				<v-icon :icon="mdiCalendarMonthOutline"/>
-				<span v-if="!dates.to">Выезд</span>
-				<span v-else>{{beautifyDate(dates.to)}}</span>
-			</v-card>
-		</div>
+        <v-card theme="dark" color="rgba(0,0,0,0)" class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-md3-onSurface rounded-none shadow-none booking__input" :ripple="{ class: 'ripple-color' }"  @click="openDateModal">
+          <v-icon :icon="mdiCalendarMonthOutline"/>
+          <span v-if="!bookingDates.from">Заезд</span>
+          <span v-else>{{ beautifyDate(bookingDates.from) }}</span>
+        </v-card>
+        <v-card color="rgba(0,0,0,0)" theme="dark" class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-md3-onSurface rounded-none shadow-none booking__input" :ripple="{ class: 'ripple-color' }"  @click="openDateModal">
+          <v-icon :icon="mdiCalendarMonthOutline"/>
+          <span v-if="!bookingDates.to">Выезд</span>
+          <span v-else>{{ beautifyDate(bookingDates.to) }}</span>
+        </v-card>
+      </div>
 
-		<SetGuestSelector
-			v-model:peaple-count="peopleCount"
-		>
-		</SetGuestSelector>
+      <SetGuestSelector
+          v-model:peaple-count="peopleCount"
+          variant="card-dark"
+      >
+      </SetGuestSelector>
 
-		<div class="booking__submit">
-			<v-btn :append-icon="mdiArrowRightCircleOutline" width="100%" class="booking__submit_btn"   @click="onSubmit">
+      <div class="booking__submit">
+        <v-btn theme="dark" :append-icon="mdiArrowRightCircleOutline" width="100%" class="btn-primary"   @click="onSubmit">
+          Найти жилье
+        </v-btn>
+      </div>
 
-            Найти жилье
-         </v-btn>
-		</div>
-		
-	</div>
+    </div>
+  </LiqiudGlassCard>
+
+	<!-- Модальные окна -->
+	<BookingSearchLocationModal
+		v-model="isLocationModalOpen"
+		:cities="searchData?.cities as ICitySearchItem[] || []"
+		:listing-types="searchData?.listingTypes as IListingTypeSearchItem[] || []"
+		@select-city="handleCitySelect"
+		@select-listing-type="handleListingTypeSelect"
+		@select-hotel="handleHotelSelect"
+	/>
 	
-	<BookingSearchLocation/>
-	<BookingSetDate/>
+	<BookingSetDate
+		v-model="isDateModalOpen"
+		:date-from="bookingDates.from"
+		:date-to="bookingDates.to"
+		@save="handleDateSave"
+	/>
 </template>
 
 <style scoped lang="scss">
-   .amount {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      background: #FFFFFF;
-      &__info  {
-         & > * {
-            display: block;
-         }
-      }
-
-      &__range {
-         display: flex;
-         gap: 8px;
-         align-items: center;
-      }
-
+/* Стили для элементов, которые сложно реализовать через Tailwind */
+.amount {
+   @apply flex justify-between items-center mb-4 bg-white;
+   
+   &__info > * {
+      @apply block;
    }
 
+   &__range {
+      @apply flex gap-2 items-center;
+   }
+}
 
-	.booking {
-		position: relative;
-		//box-shadow: 5px 5px 12px rgba(0,0,0,.07);
-		//border: 1px solid #D9D9D9;
-      display: grid;
-      grid-template-columns: 270px 1fr .7fr 170px;
-      align-items: center;
-      //margin-top: 32px;
-      @apply bg-md3-surface;
-      border-radius: 16px;
-      padding-right: 16px;
-		@media screen and (max-width: 890px) {
-			grid-template-columns: .7fr 1fr 1fr 140px;
-			
-			.location-region {
-				display: none;
-			}
-		}
-		@media screen and (max-width: 750px) {
-			display: block;
-			padding-right: 0 !important;
-			&__input::before {
-				background: none !important;
-				width: 0 !important;
-			}
-			
-			&__date > &__input:last-child::after {
-				background: #b2b2b2;
-				bottom: 15px;
-				content: "";
-				left: -1px;
-				position: absolute;
-				top: 15px;
-				transition: opacity .2s ease;
-				width: 2px;
-			}
-			
-			&__input {
-				border-bottom: 1px solid rgba(178, 178, 178, 0.71);
-				border-radius: 0 !important;
-				&_people {
-					border-bottom: none;
-				}
-			}
-			
-			&__submit_btn {
-				height: 45px;
-			}
-			
-			&__submit {
-				padding: 0 16px 16px;
-			}
-			
-			
-			
-		}
-		
+.booking {
 
-		
-		&__date {
-			display: flex;
-			width: 100%;
-			
-			&.error .booking__input {
-				color: #ff7878;
-			}
-		}
-		
-		
-		
-		
-		&__input {
-			background: rgba(255, 255, 255, 0) !important;
-			padding-left: 16px;
-			width: 100%;
-			display: flex;
-			gap: 8px;
-			align-items: center;
-			height: 65px;
-			color: #111016FF;
-         border-radius: 0;
-         box-shadow: none;
-			
-			@media screen and (max-width: 600px){
-				height: 55px;
-			}
+  &__input {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 70px;
+    padding-left: 24px;
+  }
+   @media screen and (max-width: 890px) {
+      @apply grid-cols-[0.7fr_1fr_1fr_140px];
+      
+      .location-region {
+         @apply hidden;
+      }
+   }
+   
+   @media screen and (max-width: 750px) {
+      @apply block pr-0;
+      
+      .booking__input::before {
+         background: none !important;
+         width: 0 !important;
+      }
+      
+      .booking__date > .booking__input:last-child::after {
+         @apply absolute bg-gray-400 transition-opacity duration-200 ease-in-out;
+         bottom: 15px;
+         content: "";
+         left: -1px;
+         top: 15px;
+         width: 2px;
+      }
+      
+      .booking__input {
+         @apply border-b border-gray-400/70 rounded-none;
+        border: none;
+         &_people {
+            @apply border-b-0 border-l-0;
+         }
+      }
+      
+      .booking__submit_btn {
+         @apply h-[45px];
+      }
+      
+      .booking__submit {
+         @apply px-4 pb-4 pt-0;
+      }
+   }
+   
+   &__date_error .booking__input {
+      @apply text-red-400;
+   }
+   
+   &__input {
+      @media screen and (max-width: 600px) {
+         @apply h-[65px];
+      }
 
-			&.error span {
-				color: #ff7878;
-			}
-			
-			&:not(&_first)::before {
-				background: #D9D9D9;
-				bottom: 15px;
-				content: "";
-				left: -1px;
-				position: absolute;
-				top: 15px;
-				transition: opacity .2s ease;
-				width: 2px;
-			}
-		}
-	}
-
-
+      &.error span {
+         @apply text-red-400;
+      }
+      
+      &:not(.booking__input_first)::before {
+         @apply absolute bg-gray-300 transition-opacity duration-200 ease-in-out;
+         bottom: 15px;
+         content: "";
+         left: -1px;
+         top: 15px;
+         width: 2px;
+      }
+   }
+}
 </style>

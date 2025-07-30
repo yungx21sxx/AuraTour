@@ -7,6 +7,7 @@ import useFilters from "~/modules/Search/composables/useFilters";
 const { seoPage } = useCatalog();
 const { chosenFilters, filtersInitData } = useFilters();
 
+
 const breadcrumbs = computed(() => {
     if (!seoPage.value) return [];
 
@@ -28,20 +29,20 @@ const breadcrumbs = computed(() => {
     }
 
     // Если есть тип жилья, добавляем крошку для него
-    if (seoPage.value.listingType) {
+    if (seoPage.value.ListingType) {
         // Если есть и город, и тип жилья, добавляем крошку с обоими параметрами
         if (seoPage.value.city) {
             crumbs.push({
-                title: seoPage.value.listingType.name,
+                title: seoPage.value.ListingType.name,
                 disabled: true,
-                href: `/search/city/${seoPage.value.city.slug}/${seoPage.value.listingType.value}`,
+                href: `/search/city/${seoPage.value.city.slug}/${seoPage.value.ListingType.value}`,
             });
         } else {
             // Если есть только тип жилья, добавляем крошку без города
             crumbs.push({
-                title: seoPage.value.listingType.name,
+                title: seoPage.value.ListingType.name,
                 disabled: true,
-                href: `/search/type/${seoPage.value.listingType.value}`,
+                href: `/search/type/${seoPage.value.ListingType.value}`,
             });
         }
     }
@@ -65,7 +66,6 @@ if (seoPage.value) {
         name: seoPage.value.title,
         description: seoPage.value.description,
         url: `https://aura-tour-abkhazia.ru${seoPage.value.path}`,
-        image: seoPage.value.photoUrl,
         lastReviewed: seoPage.value.lastModified,
         isPartOf: {
             "@type": "WebSite",
@@ -110,7 +110,10 @@ if (seoPage.value) {
         <MenuMain class="header__menu mt-2" />
         <div class="wrapper">
             <v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs" />
-            <h1 class="header__title">{{ seoPage.smallTitle }}</h1>
+            <h1 class="header__title mb-4">{{ seoPage.smallTitle }}</h1>
+          <p class="seo-text">
+            {{ seoPage.description }}
+          </p>
             <FilterFormBookingInfo class="header__form" />
             <div class="header__types">
                 <v-chip-group
@@ -136,6 +139,11 @@ if (seoPage.value) {
 </template>
 
 <style scoped lang="scss">
+.seo-text {
+  @apply mb-8 max-md:text-sm pl-4 text-md3-onSecondaryContainer leading-relaxed;
+  border-left: 4px solid rgba(var(--v-theme-primary), .8);
+}
+
 .header {
     display: flex;
     flex-direction: column;
@@ -153,12 +161,11 @@ if (seoPage.value) {
     &__title {
         color: rgb(var(--v-theme-primary));
         font-size: 32px;
-        margin-bottom: 24px;
     }
 
     @media screen and (max-width: 950px) {
         &__title {
-            font-size: 24px;
+            font-size: 28px;
         }
 
         &__breadcrumbs {

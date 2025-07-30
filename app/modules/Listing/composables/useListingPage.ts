@@ -6,6 +6,7 @@ import useBooking from "~/modules/Booking/composables/useBooking";
 import useListingBooking from "~/modules/Listing/composables/useListingBooking";
 import { useAuthUser } from "~/modules/Auth/composables/useAuthUser";
 import useStatistics from "~/modules/Common/useStatistics";
+import {useBookingData, useBookingQueryUtils} from "~/modules/Booking";
 
 export interface UseListingPageOptions {
     target: "page" | "modal";
@@ -53,12 +54,15 @@ export default function useListingPage(
     } = useListing();
 
     const {
-        parseBookingRouteQuery,
-        setBookingQuery,
-        bookingModals,
+        dateModal,
         peopleCount: bookingPeopleCount,
-    } = useBooking();
-    const { setListingBookingInfo, dateModal, listingBookingInfo, peopleCount } =
+    } = useListingBooking();
+
+    const {
+        parseBookingRouteQuery
+    } = useBookingQueryUtils();
+
+    const { setListingBookingInfo, listingBookingInfo, peopleCount } =
         useListingBooking();
     const authUser = useAuthUser();
     const { incrementStatistic } = useStatistics();
@@ -100,8 +104,8 @@ export default function useListingPage(
 
     // Methods
     const createBookingInfo = (): IQueryBooking => ({
-        checkIn: bookingModals.value.date.from || null,
-        checkOut: bookingModals.value.date.to || null,
+        checkIn: dateModal.value.checkIn || null,
+        checkOut: dateModal.value.checkOut || null,
         adults: bookingPeopleCount.value.adults,
         children: bookingPeopleCount.value.children,
         childrenAges: bookingPeopleCount.value.childrenAges,
@@ -123,23 +127,38 @@ export default function useListingPage(
     };
 
     const fetchListingData = async (bookingInfo: IQueryBooking) => {
-        if (listingType === "ALEAN" && listingCID) {
-            const hotel = await $fetch<AleanHotelDescription>(
-                `/api/alean/hotel/${listingCID}`,
-            );
-            if (!hotel) {
-                throw new Error("Отель не найден");
+        try {
+            if (listingType === "ALEAN" && listingCID) {
+                const hotel = await $fetch<AleanHotelDescription>(
+                    `/api/alean/hotel/${listingCID}`,
+                );
+                if (!hotel) {
+                    throw new Error("Отель не найден");
+                }
+                return hotel;
+            } else if (listingType === "REGULAR" && listingId) {
+                const listingData = await $fetch(`/api/listing/${listingId}`);
+                if (!listingData) {
+                    throw new Error("Объект не найден");
+                }
+                return listingData;
             }
-            return hotel;
-        } else if (listingType === "REGULAR" && listingId) {
-            const listingData = await $fetch(`/api/listing/${listingId}`);
-            if (!listingData) {
+
+            throw new Error("Неверные параметры для загрузки данных");
+        } catch (fetchError: any) {
+            // Обрабатываем ошибки от API
+            if (fetchError.statusCode === 404 || fetchError.status === 404) {
                 throw new Error("Объект не найден");
             }
-            return listingData;
+            
+            // Если это другая ошибка сети или сервера
+            if (fetchError.message) {
+                throw new Error(fetchError.message);
+            }
+            
+            // Fallback для неизвестных ошибок
+            throw new Error("Ошибка при загрузке данных объекта");
         }
-
-        throw new Error("Неверные параметры для загрузки данных");
     };
 
     const setupWatchers = () => {
@@ -239,13 +258,11 @@ export default function useListingPage(
 
             try {
                 const data = await fetchListingData(bookingQuery);
-
                 if (listingType === "ALEAN") {
                     initListingData(data as AleanHotelDescription, bookingQuery, "ALEAN");
                 } else {
                     initListingData(data as any, bookingQuery);
                 }
-                applySeoMeta();
 
                 setListingBookingInfo(bookingQuery);
                 mapLoaded.value = true;
@@ -296,12 +313,15 @@ export default function useListingPage(
             const { checkIn, checkOut, adults, childrenAges } =
                 listingBookingInfo.value;
             if (checkIn && checkOut && aleanListing.value?.CID) {
-                await getAleanAvailability({
+                console.log('start ploading')
+                getAleanAvailability({
                     hotelCIDs: [aleanListing.value.CID],
                     checkInDate: format(new Date(checkIn), "yyyy-MM-dd"),
                     checkOutDate: format(new Date(checkOut), "yyyy-MM-dd"),
                     adults,
                     childrenAges,
+                }).then((res) => {
+                    console.log('end ploading');
                 });
             }
         }

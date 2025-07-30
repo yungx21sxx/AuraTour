@@ -56,14 +56,14 @@ import ConsultIcon from "~/modules/Pages/About/icons/ConsultIcon.vue";
 	
 	
 	.service {
-		@apply flex justify-center flex-col items-center bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100;
+		@apply bg-gradient-to-br from-md3-primaryContainer via-md3-surface to-md3-surfaceVariant p-6 rounded-xl border border-md3-outlineVariant;
 		border-radius: 12px;
 		padding: 24px 16px;
 		&__icon {
 			display: block;
 		}
 		&__text {
-			color: #6a6d81;
+			@apply text-md3-onSurface;
 		}
 		
 		&__title {
@@ -71,7 +71,7 @@ import ConsultIcon from "~/modules/Pages/About/icons/ConsultIcon.vue";
          font-weight: 600;
 			margin-bottom: 8px;
 			margin-top: 16px;
-			color: #111016FF;
+      @apply text-md3-onSurfaceVariant;
 		}
 	}
 

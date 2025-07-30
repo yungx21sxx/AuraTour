@@ -121,6 +121,7 @@ const seaDistance = computed(() => {
             <div class="flex flex-wrap gap-4 max-md:gap-6 items-center mb-4">
                 <GoBackButton v-if="target === 'page'" />
                 <v-breadcrumbs
+                    class="text-md3-on-surfaceVariant"
                     :items="breadcrumbs"
                     style="margin-left: -2px"
                 ></v-breadcrumbs>
@@ -206,7 +207,6 @@ const seaDistance = computed(() => {
 
 <style scoped lang="scss">
 .header {
-    color: #111016ff;
     &__title {
         font-size: 32px;
         margin-bottom: 16px;
@@ -224,7 +224,7 @@ const seaDistance = computed(() => {
             display: flex;
             gap: 8px;
             align-items: center;
-            color: #6a6d81;
+            @apply text-md3-onSurfaceVariant;
         }
     }
 

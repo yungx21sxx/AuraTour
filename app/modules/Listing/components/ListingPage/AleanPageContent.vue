@@ -26,28 +26,53 @@ const props = defineProps<Props>();
 
 // Use the shared initialization composable
 const {
+  aleanListing,
   isLoading,
   error,
-  mapLoaded,
-  dates,
-  access,
-  shouldLoadAdminPanel,
-  initializePage,
-  aleanListing,
-  mainListingData,
-  listingBookingInfo,
-  dateModal,
   handlePageInit,
-  galleyThumbsModalIsOpen,
-  isMobileOrTablet,
+  shouldLoadAdminPanel,
   ListingAdminPanel,
+  ListingVideoPlayer,
+  access,
+  galleyThumbsModalIsOpen,
+  mapLoaded,
+  isMobileOrTablet
 } = useListingPageInit({
   target: props.target,
   listingCID: props.listingCID,
   listingType: "ALEAN",
 });
 
-await handlePageInit();
+
+try {
+  await handlePageInit();
+} catch (err) {
+  console.error('Error during page initialization:', err);
+
+  // Handle 404 errors
+  if (err.statusCode === 404 || err.status === 404 || err.message?.includes('Object not found')) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Отель не найден'
+    });
+  }
+
+  // Handle other errors
+  throw createError({
+    statusCode: 500,
+    statusMessage: 'Ошибка сервера'
+  });
+}
+
+if (props.target === 'page' && aleanListing.value) {
+  useSeoMeta({
+    title: aleanListing.value.HotelName,
+    ogTitle: aleanListing.value.HotelName,
+    description: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+    ogDescription: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+    ogImage: aleanListing.value?.HotelImageList?.[0]?.Url,
+  });
+}
 </script>
 
 <template>
@@ -149,7 +174,7 @@ await handlePageInit();
         </div>
       </div>
       <section class="wrapper">
-        <SimilarListings  class="mt-12" />
+        <SimilarListings class="mt-12"/>
       </section>
       <!-- Fixed Menu for page mode -->
       <AncorsMenuFixed v-if="target === 'page'"/>

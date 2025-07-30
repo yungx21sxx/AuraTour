@@ -35,6 +35,7 @@ export default defineEventHandler(async (event) => {
             };
         }
 
+
         // Определение поля для сортировки
         const validSortFields = ['createdAt', 'checkIn'];
         const sortField = validSortFields.includes(sortBy as string) ? (sortBy as string) : 'createdAt';
@@ -102,29 +103,44 @@ export default defineEventHandler(async (event) => {
 
         const parsedBookings = bookings.map(booking => {
             const {listing, ...bookingData} = booking;
+            
+            // Безопасное получение фото
+            let photo = undefined;
+            try {
+                if (listing?.manualListingData?.photos && listing.manualListingData.photos.length > 0) {
+                    photo = listing.manualListingData.photos[0]?.urlMin;
+                } else if (listing?.aleanListingData?.HotelImageList && listing.aleanListingData.HotelImageList.length > 0) {
+                    photo = listing.aleanListingData.HotelImageList[0]?.Url;
+                }
+            } catch (photoError) {
+                console.warn('Error getting photo for listing:', listing?.id, photoError);
+            }
+            
             return {
                 ...bookingData,
                 listing: {
-                    CID: listing.CID,
-                    id: listing.id,
-                    photo: listing?.manualListingData ? listing?.manualListingData?.photos[0]?.urlMin : listing?.aleanListingData?.HotelImageList[0]?.Url,
-                    city: listing.city.name,
-                    address: listing.address,
-                    title: listing.title,
+                    CID: listing?.CID || null,
+                    id: listing?.id || 0,
+                    photo,
+                    city: listing?.city?.name || 'Неизвестно',
+                    address: listing?.address || '',
+                    title: listing?.title || '',
                 }
             }
-        })
+        });
 
-        return {
+        const result = {
             totalCount,
             page: pageNumber,
             pageSize: take,
             bookings: parsedBookings,
         };
+        
+        return result;
     } catch (error) {
-        console.error(error);
+        console.error('Bookings API Error:', error);
         return {
-            error: 'Ошибка сервера',
+            error: 'Ошибка сервера при получении бронирований',
         };
     }
 });

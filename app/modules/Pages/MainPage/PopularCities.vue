@@ -19,9 +19,9 @@ function formatVariants(count: number) {
 </script>
 
 <template>
-   <div class="wrapper">
+   <div>
       <section class="mt-10 mx-auto">
-         <h2 class="text-center text-2xl md:text-3xl font-semibold text-primary mb-6">
+         <h2 class="text-center text-2xl md:text-3xl font-medium text-primary mb-8">
             Популярные направления
          </h2>
 

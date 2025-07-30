@@ -32,7 +32,7 @@ const {isMobile} = useDevice();
             <div class="map-container">
                <div class="header">
                   <BtnPrimary v-if="isMobile" class="btn-filter"   :prepend-icon="mdiTuneVariant" @click="filtersModalIsOpen = true">Фильтры жилья</BtnPrimary>
-                  <v-btn color="secondaryContainer" :elevation="4" :prepend-icon="mdiClose" @click="mapModalIsOpen = false">Закрыть</v-btn>
+                  <v-btn color="tertiary" :elevation="4" :prepend-icon="mdiClose" @click="mapModalIsOpen = false">Закрыть</v-btn>
                </div>
                <CatalogListingsMap :key="2" target="modal"/>
             </div>

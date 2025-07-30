@@ -1,3 +1,50 @@
+<script setup lang="ts">
+import {
+  mdiInformationOutline,
+  mdiInformationSlabBox,
+  mdiMagnify,
+  mdiMapMarkerOutline,
+  mdiMenu,
+  mdiMoonFirstQuarter, mdiMoonFull, mdiSunAngle, mdiWeatherNight, mdiWhiteBalanceSunny
+} from '@mdi/js';
+import { mdiLogout } from '@mdi/js';
+import { mdiHomeVariantOutline } from '@mdi/js';
+import BurgerIcon from "../icons/BurgerIcon.vue";
+import useAuthModal from "~/modules/Auth/composables/useAuthModal";
+import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
+import { mdiChevronDown } from "@mdi/js";
+import { mdiHeartOutline } from "@mdi/js";
+import { mdiAccountCircleOutline } from "@mdi/js";
+import useBurgerMenu from "~/modules/Menu/composables/useBurgerMenu";
+import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
+import type { MenuVariants } from "~/modules/Menu/types/menu.types";
+import MainLogo from "~/modules/Menu/icons/MainLogo.vue";
+import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
+import useSearch from "~/modules/Booking/composables/useSearch";
+import {useAuth} from "~/modules/Auth/composables/useAuth";
+import useLandLordModal from "~/modules/Common/useLandLordModal";
+import InstMenuIcon from "~/modules/Menu/icons/InstMenuIcon.vue";
+import TelegaMenuIcon from "~/modules/Menu/icons/TelegaMenuIcon.vue";
+import BurgerMenuModal from "~/modules/Menu/components/BurgerMenuModal.vue";
+import useAppTheme from "~/modules/Common/useAppTheme";
+const landLordInfoModalIsOpen = useLandLordModal()
+
+const { open } = useBurgerMenu();
+const {openAuthModal} = useAuthModal();
+const {logout} = useAuth()
+
+const authUser = useAuthUser();
+const {variant = 'dark'} = defineProps<{
+  variant?: MenuVariants;
+}>();
+
+const {searchData} = useSearch()
+const color = computed(() => (variant === "light" ? "#fff" : "onSurface"));
+const {theme} = useAppTheme();
+
+
+</script>
+
 <template>
     <nav class="nav">
         <div class="wrapper nav__body">
@@ -19,23 +66,21 @@
                     </template>
                     <v-card max-width="350" elevation="1">
                         <v-card-item>
-	                        <h4 class="mt-2 mb-4">Популярные направления</h4>
+	                        <h4 class="mt-2 mb-4 text-md3-onSurfaceVariant">Популярные направления</h4>
 	                        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
 		                        <v-chip
 			                        v-for="city of searchData.cities.slice(0,8)"
 			                        :key="city.id"
 			                        variant="outlined"
-			                        color="#333D46"
 			                        :href="`/search/city/${city.slug}`"
 		                        >{{city.cityName}}</v-chip>
 	                        </div>
-	                        <h4 class="mt-8 mb-4">Типы жилья</h4>
+	                        <h4 class="mt-8 mb-4 text-md3-onSurfaceVariant">Типы жилья</h4>
 	                        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
 		                        <v-chip
 			                        v-for="type of searchData.listingTypes.slice(0,5)"
 			                        :key="type.id"
 			                        variant="outlined"
-			                        color="#333D46"
 			                        :href="`/search/type/${type.slug}`"
 		                        >{{type.name}}</v-chip>
 	                        </div>
@@ -151,6 +196,17 @@
 	            <VBtn icon variant="text" aria-label="Telegram" external class="telega" target="_blank" href="https://t.me/laura_tour">
 		            <TelegaMenuIcon :variant="variant"/>
 	            </VBtn>
+              <v-switch
+                  class="ml-2"
+                  color="primary"
+                  v-model="theme"
+                  true-value="dark"
+                  false-value="light"
+                  :false-icon="mdiWhiteBalanceSunny"
+                  :true-icon="mdiWeatherNight"
+                  hide-details
+                  inset
+              ></v-switch>
                 <v-btn variant="outlined" :prepend-icon="mdiHomeVariantOutline"  :color="variant !== 'light' ? 'primary' : 'white'"  class="nav__btn" @click="landLordInfoModalIsOpen = true">Сдать жилье</v-btn>
             </div>
             <v-btn
@@ -161,7 +217,6 @@
                 class="nav__burger"
                 @click="open"
             >
-
             </v-btn>
         </div>
 	    <BurgerMenuModal/>
@@ -172,11 +227,10 @@
 .telega {
 	margin-left: -6px;
 }
-h4 {
-	color: #6a6d81;
-}
+
 .nav {
-    padding: 4px 0;
+
+    //padding: 8px 0;
 
     &__burger {
         display: none;
@@ -255,39 +309,4 @@ h4 {
 }
 </style>
 
-<script setup lang="ts">
-import {mdiInformationOutline, mdiInformationSlabBox, mdiMagnify, mdiMapMarkerOutline, mdiMenu} from '@mdi/js';
-import { mdiLogout } from '@mdi/js';
-import { mdiHomeVariantOutline } from '@mdi/js';
-import BurgerIcon from "../icons/BurgerIcon.vue";
-import useAuthModal from "~/modules/Auth/composables/useAuthModal";
-import {useAuthUser} from "~/modules/Auth/composables/useAuthUser";
-import { mdiChevronDown } from "@mdi/js";
-import { mdiHeartOutline } from "@mdi/js";
-import { mdiAccountCircleOutline } from "@mdi/js";
-import useBurgerMenu from "~/modules/Menu/composables/useBurgerMenu";
-import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-import type { MenuVariants } from "~/modules/Menu/types/menu.types";
-import MainLogo from "~/modules/Menu/icons/MainLogo.vue";
-import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
-import useSearch from "~/modules/Booking/composables/useSearch";
-import {useAuth} from "~/modules/Auth/composables/useAuth";
-import useLandLordModal from "~/modules/Common/useLandLordModal";
-import InstMenuIcon from "~/modules/Menu/icons/InstMenuIcon.vue";
-import TelegaMenuIcon from "~/modules/Menu/icons/TelegaMenuIcon.vue";
-import BurgerMenuModal from "~/modules/Menu/components/BurgerMenuModal.vue";
-const landLordInfoModalIsOpen = useLandLordModal()
 
-const { open } = useBurgerMenu();
-const {openAuthModal} = useAuthModal();
-const {logout} = useAuth()
-
-const authUser = useAuthUser();
-const {variant = 'dark'} = defineProps<{
-        variant?: MenuVariants;
-}>();
-
-const {searchData} = useSearch()
-const color = computed(() => (variant === "light" ? "#fff" : "#333D46"));
-
-</script>

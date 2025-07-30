@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useFetch } from '#app';
 import useSearch from "~/modules/Booking/composables/useSearch";
 import {mdiCalendarMonthOutline, mdiPencil} from "@mdi/js";
@@ -169,7 +169,7 @@ onMounted(async () => {
 	await loadCities();
 	await loadManagers();
 	if (authUser.value && authUser.value.role === 'MANAGER' && managers.value) {
-		selectedManager.value = managers.value.find(manager => manager.id === authUser.value.id) || null;
+		selectedManager.value = managers.value.find(manager => manager.id === authUser.value?.id) || null;
 	}
 	resetData();
 	await fetchBookings();
@@ -179,6 +179,9 @@ onMounted(async () => {
 const onBookingsUpdate = async () => {
 	resetData();
 	await fetchBookings();
+	// Переинициализируем observer после обновления данных
+	await nextTick();
+	initIntersectionObserver();
 }
 
 onBeforeUnmount(() => {
@@ -190,18 +193,28 @@ onBeforeUnmount(() => {
 // Следим за изменениями фильтров и сбрасываем состояние
 watch(
 	[selectedCity, selectedManager, selectedStatus, selectedSortBy],
-	() => {
+	async () => {
 		resetData();
-		fetchBookings();
+		await fetchBookings();
+		// Переинициализируем observer после загрузки новых данных
+		await nextTick();
+		initIntersectionObserver();
 	}
 );
 
 // Функция для сброса данных
 function resetData() {
+	// Отключаем observer перед сбросом данных
+	if (observer) {
+		observer.disconnect();
+		observer = null;
+	}
+	
 	bookings.value = [];
 	currentPage.value = 1;
 	totalPages.value = 1;
 	isAllDataLoaded.value = false;
+	isLoading.value = false;
 };
 
 
@@ -213,59 +226,89 @@ async function fetchBookings() {
 	
 	isLoading.value = true;
 	
-	const queryParams: Record<string, any> = {
-		page: currentPage.value,
-		pageSize: pageSize.value,
-		sortBy: selectedSortBy.value,
-	};
-	
-	if (selectedCity.value) {
-		queryParams.cityId = selectedCity.value.id;
-	}
-	
-	if (selectedManager.value) {
-		queryParams.managerId = selectedManager.value.id;
-	}
-	
-	if (selectedStatus.value) {
-		queryParams.status = selectedStatus.value;
-	}
-	
-	const { data, error } = await useFetch('/api/bookings/all', {
-		params: queryParams,
-	});
-	
-	if (error.value) {
-		console.error('Ошибка при загрузке бронирований:', error.value);
-		isLoading.value = false;
-		return;
-	}
-	
-	// Обработка полученных данных
-	if (data.value.bookings.length > 0) {
-		bookings.value.push(...data.value.bookings);
-		totalPages.value = Math.ceil(data.value.totalCount / pageSize.value);
-		currentPage.value += 1;
+	try {
+		const queryParams: Record<string, any> = {
+			page: currentPage.value,
+			pageSize: pageSize.value,
+			sortBy: selectedSortBy.value,
+		};
 		
-		if (currentPage.value > totalPages.value) {
+		if (selectedCity.value) {
+			queryParams.cityId = selectedCity.value.id;
+		}
+		
+		if (selectedManager.value) {
+			queryParams.managerId = selectedManager.value.id;
+		}
+		
+		if (selectedStatus.value) {
+			queryParams.status = selectedStatus.value;
+		}
+		
+		const response = await $fetch('/api/bookings/all', {
+			params: queryParams,
+		});
+		
+		// Проверяем, есть ли ошибка в ответе
+		if (response && 'error' in response) {
+			console.error('Ошибка от сервера:', response.error);
+			return;
+		}
+		
+		// Проверяем, что есть массив bookings
+		if (!response || !('bookings' in response) || !Array.isArray(response.bookings)) {
+			console.error('Некорректная структура данных от сервера:', response);
+			return;
+		}
+		
+		// Обработка полученных данных
+		if (response.bookings.length > 0) {
+			bookings.value.push(...response.bookings);
+			totalPages.value = Math.ceil((response.totalCount || 0) / pageSize.value);
+			
+			// Увеличиваем страницу только после успешной загрузки
+			currentPage.value += 1;
+			
+			// Проверяем, есть ли еще данные для загрузки
+			if (currentPage.value > totalPages.value) {
+				isAllDataLoaded.value = true;
+			}
+		} else {
+			// Если данных нет, значит достигнут конец
 			isAllDataLoaded.value = true;
 		}
-	} else {
-		isAllDataLoaded.value = true;
+		
+	} catch (error) {
+		console.error('Ошибка при загрузке бронирований:', error);
+	} finally {
+		isLoading.value = false;
 	}
-	
-	isLoading.value = false;
 }
 
 // Инициализация Intersection Observer
 function initIntersectionObserver() {
+	// Отключаем предыдущий observer
 	if (observer) {
 		observer.disconnect();
+		observer = null;
+	}
+	
+	// Проверяем, что элемент существует
+	if (!observerElement.value) {
+		console.warn('Observer element not found, retrying...');
+		// Попробуем еще раз через небольшую задержку
+		setTimeout(() => {
+			if (observerElement.value) {
+				initIntersectionObserver();
+			}
+		}, 100);
+		return;
 	}
 	
 	observer = new IntersectionObserver(
 		(entries) => {
-			if (entries[0].isIntersecting && !isLoading.value && !isAllDataLoaded.value) {
+			if (entries.length > 0 && entries[0].isIntersecting && !isLoading.value && !isAllDataLoaded.value) {
+				console.log('Intersection detected, loading more bookings...');
 				fetchBookings();
 			}
 		},
@@ -276,9 +319,8 @@ function initIntersectionObserver() {
 		}
 	);
 	
-	if (observerElement.value) {
-		observer.observe(observerElement.value);
-	}
+	observer.observe(observerElement.value);
+	console.log('Intersection Observer initialized');
 }
 
 // Функция для форматирования даты

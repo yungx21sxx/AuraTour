@@ -1,8 +1,8 @@
 <template>
-   <div class="wrapper">
+   <div>
 
          <!-- Спиннер с надписью -->
-         <div v-show="loading && !error" class="flex justify-center items-center flex-col gap-4 h-[250px]">
+         <div v-show="loading && !error" class="flex justify-center items-center flex-col gap-4 h-[417px] max-[480px]:h-[621px]">
             <v-progress-circular
                 indeterminate
                 color="inversePrimary"
@@ -58,9 +58,24 @@ onMounted(() => {
    const widgetElement = document.querySelector('.sw-app')
    if (!widgetElement) return
 
-   visibilityObserver = new IntersectionObserver(async ([entry]) => {
-      if (entry.isIntersecting) {
+   // Проверяем, не загружен ли уже виджет
+   if (widgetElement.children.length > 0) {
+      // Виджет уже загружен, не показываем загрузку
+      loading.value = false
+      return
+   }
+
+   visibilityObserver = new IntersectionObserver(async (entries) => {
+      const entry = entries[0]
+      if (entry && entry.isIntersecting) {
          visibilityObserver?.disconnect()
+         
+         // Повторная проверка перед началом загрузки
+         if (widgetElement.children.length > 0) {
+            loading.value = false
+            return
+         }
+         
          loading.value = true
 
          try {
@@ -75,6 +90,16 @@ onMounted(() => {
             })
 
             mutationObserver.observe(widgetElement, { childList: true })
+            
+            // Дополнительная проверка через небольшой таймаут на случай, 
+            // если виджет уже был инициализирован, но MutationObserver не сработал
+            setTimeout(() => {
+               if (widgetElement.children.length > 0) {
+                  mutationObserver?.disconnect()
+                  loading.value = false
+               }
+            }, 100)
+            
          } catch (e) {
             error.value = true
             loading.value = false

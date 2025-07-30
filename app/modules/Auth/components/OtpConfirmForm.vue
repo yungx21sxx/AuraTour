@@ -1,6 +1,6 @@
 <template>
 	<v-form ref="formRef" @submit.prevent="submit">
-		<h2 class="title text-main">Подтвердите ваш код</h2>
+		<h2 class="title">Подтвердите ваш код</h2>
 		<p class="info">Мы отправили код подтверждения на адрес <span class="text-main">{{maskEmail(authStep.email)}}</span>. Пожалуйста, проверьте вашу почту и введите код ниже.</p>
 		<v-otp-input
 			v-model="otpCode"
@@ -40,7 +40,7 @@
 		font-size: 14px;
 		margin-top: 16px;
 		margin-bottom: 16px;
-		color: #6a6d81
+		@apply text-md3-onSurfaceVariant;
 	}
 	.btn {
 		margin-top: 16px;

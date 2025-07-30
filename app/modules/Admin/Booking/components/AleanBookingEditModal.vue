@@ -44,7 +44,6 @@ const formData = reactive<AleanBookingUpdatePaymentStatusFormData>({
    },
 });
 
-console.log(formData)
 
 const mainPaymentAmount = computed(() => formData.totalPrice - formData.prepay);
 

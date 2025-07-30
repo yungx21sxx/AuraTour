@@ -17,9 +17,9 @@
 	<div class="rooms" v-if="aleanListing.RoomCategoryList && aleanListing.RoomCategoryList.length > 0">
 		<h2 class="rooms__title">Номера и цены</h2>
 		<v-alert class="mb-4" v-if="!hasBookingDates" type="info" color="primary" text="Выберите даты"></v-alert>
-		<v-alert class="mb-4" color="primary" v-else-if="availabilityLoading">
+		<v-alert class="mb-4"  type="info" color="primary" v-else-if="availabilityLoading">
 			<template #text>
-				<h3 class="mb-4 text-white">Загрузка цен</h3>
+				<h3 class="mb-4 ">Загрузка цен</h3>
 				<v-progress-linear indeterminate color="white"/>
 			</template>
 		</v-alert>

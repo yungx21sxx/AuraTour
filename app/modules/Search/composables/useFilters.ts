@@ -12,6 +12,9 @@ import {
 } from "~/modules/Search/services/FiltersApiService";
 import { FILTERS_INIT_DATA } from "~/modules/Search/data/filters";
 import { useDebounce } from "~/modules/Search/composables/useDebounce";
+import {BookingService, useBookingData} from "~/modules/Booking";
+import useCatalog from "~/modules/Search/composables/useCatalog";
+import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 
 export interface IFiltersState {
   filtersInitData: IFiltersResponse;
@@ -118,7 +121,6 @@ export default function useFilters() {
         checkOut: query.checkOut,
         peoples: query.adults,
       };
-
       const data = await filtersApiService.fetchFilters(params);
 
       if (data) {
@@ -174,29 +176,22 @@ export default function useFilters() {
   }
 
   async function performNavigation(): Promise<void> {
-    // Import here to avoid circular dependencies
-    const { default: useCatalog } = await import(
-      "~/modules/Search/composables/useCatalog"
-    );
-    const { default: useBooking } = await import(
-      "~/modules/Booking/composables/useBooking"
-    );
-    const { default: useMapCatalog } = await import(
-      "~/modules/Search/composables/useMapCatalog"
-    );
-
     const catalog = useCatalog();
-    const booking = useBooking();
+    const booking = useBookingData();
     const mapCatalog = useMapCatalog();
 
     // Convert current filters to DTO
     const filtersDTO = convertFiltersToDTO();
     catalog.setFiltersDTO(filtersDTO);
 
+    const bookingService = new BookingService();
+
+    const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
+
     // Perform navigation
     await catalog.performNavigation(
       filtersDTO,
-      booking.getBookingQueryLinkParameters.value,
+      bookingQueryParams.value,
     );
 
     // Refresh data

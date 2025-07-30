@@ -14,7 +14,6 @@ interface Props {
 const props = defineProps<Props>();
 const isOpen = defineModel<boolean>("isOpen");
 
-console.log(props)
 
 const {closeModal} = useListingModal();
 
@@ -36,8 +35,6 @@ const {closeModal} = useListingModal();
                    target="modal"
                    :key="`manual-${listingId}`"
                    v-if="isOpen && source === 'MANUAL'"
-                   @hook:unmounted="
-                     () => console.log('Unmounted listing', listingId)
                  "
                />
                <AleanPageContent

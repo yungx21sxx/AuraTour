@@ -1,4 +1,4 @@
-import {ICitySearchItem, IListingTypeSearchItem, IHotelSearchItem, IMultiSearchResponse} from "~/types/search.types";
+import {ICitySearchItem, IListingTypeSearchItem, IHotelSearchItem, IMultiSearchResponse} from "~~/types/search.types";
 import Fuse from "fuse.js";
 
 export default defineEventHandler(async (event) => {
@@ -12,20 +12,35 @@ export default defineEventHandler(async (event) => {
         CacheUtils.getCachedSearchData()
     ])
 
+    // Оптимизированные настройки Fuse.js для точного поиска с учетом одной опечатки
     const fuseOptions = {
-        threshold: 0.4,            // Чем ближе к 0 — тем точнее, чем ближе к 1 — тем больше "расслабленности"
-        distance: 40,             // Максимальное расстояние для сопоставления (чем больше, тем лояльнее)
-        minMatchCharLength: 2,     // Минимум символов для совпадения
-        // ignoreLocation: true,      // Игнорировать положение совпадения внутри строки
-        // includeScore: true         // (необязательно) — если хочешь отсортировать по точности вручную
+        threshold: 0.3,            // Более строгий порог для точности (0.3 вместо 0.4)
+        distance: 100,             // Увеличенное расстояние для лучшего поиска по всей строке
+        minMatchCharLength: 2,     // Минимум 2 символа для совпадения
+        ignoreLocation: true,      // Игнорируем позицию совпадения в строке
+        includeScore: true,        // Включаем оценку для сортировки по релевантности
+        shouldSort: true,          // Сортировка по релевантности
+        findAllMatches: false,     // Останавливаемся на первом хорошем совпадении
+        useExtendedSearch: false,  // Отключаем расширенный поиск для простоты
+        // Настройки для обработки опечаток
+        isCaseSensitive: false,    // Игнорируем регистр
+        includeMatches: false,     // Не включаем детали совпадений для производительности
+        maxPatternLength: 32,      // Максимальная длина паттерна поиска
+        // Настройки алгоритма для одной опечатки
+        location: 0,               // Начальная позиция поиска
+        getFn: Fuse.config.getFn   // Стандартная функция получения значения
     }
 
     // === CITY SEARCH ===
     const cityFuse = new Fuse(cities, {
         ...fuseOptions,
-        keys: ['cityName']
+        keys: [
+            { name: 'cityName', weight: 0.8 },      // Основной вес на название города
+            { name: 'regionName', weight: 0.2 }     // Меньший вес на регион
+        ]
     })
-    const matchedCities = cityFuse.search(query).slice(0, 5).map(result => {
+    const cityResults = cityFuse.search(query).slice(0, 5)
+    const matchedCities = cityResults.map(result => {
         const c = result.item
         return {
             id: c.id,
@@ -43,7 +58,8 @@ export default defineEventHandler(async (event) => {
         ...fuseOptions,
         keys: ['name']
     })
-    const matchedTypes = typeFuse.search(query).slice(0, 5).map(result => {
+    const typeResults = typeFuse.search(query).slice(0, 5)
+    const matchedTypes = typeResults.map(result => {
         const t = result.item
         return {
             id: t.id,
@@ -55,11 +71,15 @@ export default defineEventHandler(async (event) => {
     })
 
     // === HOTEL/OBJECT SEARCH ===
-    const listingFuse = new Fuse(listings, {
+    // Проверяем что listings не null перед использованием
+    const validListings = listings || []
+    const listingFuse = new Fuse(validListings, {
         ...fuseOptions,
+        threshold: 0.2,  // Более строгий порог для названий отелей
         keys: ['title']
     })
-    const matchedHotels = listingFuse.search(query).slice(0, 10).map(result => {
+    const hotelResults = listingFuse.search(query).slice(0, 10)
+    const matchedHotels = hotelResults.map(result => {
         const l = result.item
         return {
             id: l.id,

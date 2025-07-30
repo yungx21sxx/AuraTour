@@ -75,27 +75,34 @@ export function calculateOccupancyCoefficientOptimized(
 }
 
 export async function upsertListingStatistic(listingId: number, metric: MetricValue, value: number) {
+    // Создаем дату для текущего дня в UTC, обрезая время до 00:00:00
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const todayUTC = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
 
-    const statistic = await prisma.listingStatistic.upsert({
-        where: {
-            listingId_date: {
+    try {
+        const statistic = await prisma.listingStatistic.upsert({
+            where: {
+                listingId_date: {
+                    listingId,
+                    date: todayUTC,
+                },
+            },
+            update: {
+                [metric]: {
+                    increment: value,
+                },
+            },
+            create: {
                 listingId,
-                date: today,
+                date: todayUTC,
+                [metric]: value,
             },
-        },
-        update: {
-            [metric]: {
-                increment: value,
-            },
-        },
-        create: {
-            listingId,
-            date: today,
-            [metric]: value,
-        },
-    });
+        });
 
-    return statistic;
+        return statistic;
+    } catch (error) {
+        console.error('Error upserting listing statistic:', error);
+        console.error('Parameters:', { listingId, metric, value, date: todayUTC });
+        throw error;
+    }
 }

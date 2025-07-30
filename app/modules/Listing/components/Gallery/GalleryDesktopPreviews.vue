@@ -44,7 +44,7 @@
 		</div>
 		
 		<div class="action">
-			<BtnPrimary class="gallery__btn" :prepend-icon="mdiImage" @click="galleyThumbsModalIsOpen = true">Показать все фото</BtnPrimary>
+			<v-btn variant="outlined" class="gallery__btn" :prepend-icon="mdiImage" @click="galleyThumbsModalIsOpen = true">Показать все фото</v-btn>
 		</div>
 	</div>
 

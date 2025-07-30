@@ -8,17 +8,22 @@ import {
     mdiTuneVariant,
     mdiArrowRightCircleOutline,
 } from "@mdi/js";
-import useBooking from "~/modules/Booking/composables/useBooking";
+import { useBookingData } from "~/modules/Booking/composables/useBookingData";
+import { useBookingUI } from "~/modules/Booking/composables/useBookingUI";
+import { useBookingQueryUtils } from "~/modules/Booking/composables/useBookingQueryUtils";
+import { BookingService } from "~/modules/Booking/services/BookingService";
 import useCatalog from "~/modules/Search/composables/useCatalog";
 import type { IQueryBooking } from "~/modules/Booking/types/query.types";
 import type { FiltersDTO } from "~/modules/Search/types/dto.types";
 import useFilters from "~/modules/Search/composables/useFilters";
-import BookingSearchLocation from "~/modules/Booking/components/BookingSearchLocation.vue";
+import BookingSearchLocationModal from "~/modules/Booking/components/BookingSearchLocationModal.vue";
 import BookingSetDate from "~/modules/Booking/components/BookingSetDate.vue";
-import useSearch from "~/modules/Booking/composables/useSearch";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
 import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 import SetGuestSelector from "~/modules/Common/Booking/SetGuestSelector.vue";
+import useSearch from "~/modules/Booking/composables/useSearch";
+import type { ICitySearchItem, IListingTypeSearchItem } from "~/modules/Booking/types/response.types";
+import type { IHotelSearchItem } from "~/types/search.types";
 
 const { light } = defineProps({
     light: {
@@ -34,17 +39,38 @@ defineOptions({
 
 const attrs = useAttrs();
 
-const {
-    peopleCount,
-    bookingModals,
-    describedGroup,
-    openLocationModal,
-    openSetDateModal,
-    beautifyDate,
-    getBookingQueryLinkParameters,
-    parseBookingRouteQuery,
-} = useBooking();
+// Booking composables
+const { 
+    selectedCity, 
+    selectedListingType, 
+    selectedHotel, 
+    peopleCount, 
+    bookingDates,
+    setSelectedCity,
+    setSelectedListingType,
+    setSelectedHotel,
+    setBookingDates
+} = useBookingData();
 
+const { 
+    isLocationModalOpen, 
+    isDateModalOpen, 
+    openLocationModal, 
+    openDateModal 
+} = useBookingUI();
+
+const { 
+    parseBookingRouteQuery, 
+    beautifyDate 
+} = useBookingQueryUtils();
+
+// Booking service
+const bookingService = new BookingService();
+
+// Search data
+const { searchData } = useSearch();
+
+// Other composables
 const { getRedirectPath, debouncedRefreshListingList, createBookingDTO } =
     useCatalog();
 const {
@@ -54,25 +80,41 @@ const {
     chosenFilters,
     filtersInitData,
 } = useFilters();
-const { chosenCity } = useSearch();
 
 const route = useRoute();
 
-const dates = computed(() => {
-    const { from, to } = bookingModals.value.date;
-    return { from, to };
+// Computed properties
+const dates = computed(() => ({
+    from: bookingDates.value.from,
+    to: bookingDates.value.to
+}));
+
+const selectedLocation = computed(() => {
+    if (selectedHotel.value) {
+        return selectedHotel.value.name;
+    }
+    if (selectedListingType.value) {
+        return selectedListingType.value.name;
+    }
+    if (selectedCity.value) {
+        return selectedCity.value.cityName;
+    }
+    return null;
 });
-const citySlug = computed(() => bookingModals.value.location.slug);
+
+const citySlug = computed(() => selectedCity.value?.slug || null);
+
+// Computed property for booking query parameters
+const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
 
 watch(citySlug, async (newCitySlug, oldCitySlug) => {
     // Prevent navigation if citySlug hasn't actually changed or is initial load
     if (!newCitySlug || newCitySlug === oldCitySlug) return;
-
     const filtersQueryParameters: FiltersDTO = parseQueryParams(route.query);
     await navigateTo({
         path: getRedirectPath(citySlug.value),
         query: {
-            ...getBookingQueryLinkParameters.value,
+            ...bookingQueryParams.value,
             ...filtersQueryParameters,
         },
     }, {external: true});
@@ -92,7 +134,7 @@ const debouncedBookingParamsWatch = async () => {
         await navigateTo({
             path: getRedirectPath(),
             query: {
-                ...getBookingQueryLinkParameters.value,
+                ...bookingQueryParams.value,
                 ...filtersQueryParameters,
             },
         });
@@ -103,7 +145,7 @@ const debouncedBookingParamsWatch = async () => {
         createBookingDTO(bookingParameters, citySlug);
         await fetchBookingFilters(
             bookingParameters,
-            chosenCity.value ? chosenCity.value.id : null,
+            selectedCity.value ? selectedCity.value.id : null,
         );
         const { priceFrom, priceTo } = filtersInitData.value;
         chosenFilters.value.priceRange = [priceFrom, priceTo];
@@ -115,9 +157,28 @@ const debouncedBookingParamsWatch = async () => {
     }, 300);
 };
 
-watch(getBookingQueryLinkParameters, debouncedBookingParamsWatch, {
+watch(bookingQueryParams, debouncedBookingParamsWatch, {
     deep: true,
 });
+
+// Event handlers for booking components
+const handleCitySelect = (city: ICitySearchItem) => {
+    setSelectedCity(city);
+};
+
+const handleListingTypeSelect = (listingType: IListingTypeSearchItem) => {
+    setSelectedListingType(listingType);
+};
+
+const handleHotelSelect = async (hotel: IHotelSearchItem) => {
+    setSelectedHotel(hotel);
+    const bookingService = new BookingService();
+    await bookingService.goToHotel(hotel);
+};
+
+const handleDateSave = (dates: { from: Date; to: Date }) => {
+    setBookingDates(dates.from, dates.to);
+};
 
 const scrollBottom = () => window.scrollBy(0, 140);
 </script>
@@ -143,9 +204,9 @@ const scrollBottom = () => window.scrollBy(0, 140);
                     @click="openLocationModal"
                 >
                     <v-icon :icon="mdiMagnify"></v-icon>
-                    <span v-if="!chosenCity">Выберите курорт</span>
+                    <span v-if="!selectedLocation">Выберите курорт</span>
                     <div v-else>
-                        <span>{{ chosenCity.cityName }}</span>
+                        <span>{{ selectedLocation }}</span>
                     </div>
                 </v-card>
             </div>
@@ -156,7 +217,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
                         :variant="'outlined'"
                         size="large"
                         :prepend-icon="mdiCalendarMonthOutline"
-                        @click="openSetDateModal"
+                        @click="openDateModal"
                         v-if="dates.from && dates.to"
                     >
                         {{ beautifyDate(dates.from) }} -
@@ -167,7 +228,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
                         :variant="'outlined'"
                         size="large"
                         :prepend-icon="mdiCalendarMonthOutline"
-                        @click="openSetDateModal"
+                        @click="openDateModal"
                         v-else
                     >
                         Выбрать даты
@@ -199,14 +260,14 @@ const scrollBottom = () => window.scrollBy(0, 140);
         </div>
         <div class="booking__desktop bg-md3-surface">
             <v-card
-                aria-label="Выберите dates"
+                aria-label="Выберите локацию"
                 class="booking__input booking__input_first booking__location"
                 @click="openLocationModal"
             >
                 <v-icon :icon="mdiMagnify"></v-icon>
-                <span v-if="!chosenCity">Выберите курорт</span>
+                <span v-if="!selectedLocation">Выберите курорт</span>
                 <div v-else>
-                    <span>{{ chosenCity.cityName }}</span>
+                    <span>{{ selectedLocation }}</span>
                 </div>
             </v-card>
             <div :class="['booking__date']">
@@ -214,7 +275,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
                     aria-label="Выберите dates"
                     class="booking__input"
                     :ripple="{ class: 'ripple-color' }"
-                    @click="openSetDateModal"
+                    @click="openDateModal"
                 >
                     <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
                     <span v-if="!dates.from">Заезд</span>
@@ -224,7 +285,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
                     aria-label="Выберите dates"
                     class="booking__input"
                     :ripple="{ class: 'ripple-color' }"
-                    @click="openSetDateModal"
+                    @click="openDateModal"
                 >
                     <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
                     <span v-if="!dates.to">Выезд</span>
@@ -238,14 +299,26 @@ const scrollBottom = () => window.scrollBy(0, 140);
                     @click="scrollBottom"
                     :prepend-icon="mdiMagnify"
                     width="100%"
-                    class="booking__submit_btn"
+                    class="booking__submit_btn btn-primary"
                     >Найти жилье
                 </v-btn>
             </div>
         </div>
     </form>
-    <BookingSearchLocation />
-    <BookingSetDate />
+    <BookingSearchLocationModal 
+        v-model="isLocationModalOpen"
+        :cities="searchData?.cities as ICitySearchItem[] || []"
+        :listing-types="searchData?.listingTypes as IListingTypeSearchItem[] || []"
+        @select-city="handleCitySelect"
+        @select-listing-type="handleListingTypeSelect"
+        @select-hotel="handleHotelSelect"
+    />
+    <BookingSetDate 
+        v-model="isDateModalOpen"
+        :date-from="dates.from"
+        :date-to="dates.to"
+        @save="handleDateSave"
+    />
 </template>
 
 <style scoped lang="scss">
@@ -351,10 +424,9 @@ const scrollBottom = () => window.scrollBy(0, 140);
 }
 
 .booking__desktop {
-    color: #111016ff;
     display: grid;
     grid-template-columns: 270px 1fr 0.7fr 170px;
-    @apply shadow-sm;
+    @apply shadow-sm text-md3-onSurface;
     border: 1px solid rgba(106, 109, 117, 0.3);
     align-items: center;
     //margin-top: 32px;
@@ -370,6 +442,7 @@ const scrollBottom = () => window.scrollBy(0, 140);
         align-items: center;
         height: 65px;
         border-radius: 0;
+        @apply text-md3-onSurface;
         box-shadow: none;
 
         &.error span {

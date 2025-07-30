@@ -26,6 +26,7 @@ const pageInit = useSearchPageInit();
 const pageState = useSearchPageState(searchType);
 const pageSEO = useSearchPageSEO();
 const { mapModalIsOpen } = useMapCatalog();
+const {listingsList} = useCatalog()
 
 callOnce(() => pageState.setLoading(true));
 
@@ -45,7 +46,7 @@ await pageInit.initializeSearchPage(searchType);
 // Initialize page on mount
 onMounted(async () => {
     try {
-        if (pageInit.canLoadData.value) {
+        if (pageInit.canLoadData.value && listingsList.value.count === 0) {
             await pageInit.loadInitialData();
         }
     } catch (error) {
@@ -119,7 +120,7 @@ const reloadPage = () => {
         <!-- Main Layout -->
         <main class="catalog wrapper">
             <!-- Sidebar -->
-            <aside class="catalog__sidebar relative">
+            <aside class="catalog__sidebar relative bg-md3-surface rounded-xl p-6">
                 <!-- Map Button -->
                 <div
                     class="map-button-container"
@@ -146,7 +147,7 @@ const reloadPage = () => {
             </aside>
 
             <!-- Content Area -->
-            <section class="catalog__content">
+            <section class="catalog__content ">
                 <!-- Map View -->
                 <CatalogListingsMap
                     v-if="pageState.isMapView.value"
@@ -178,11 +179,7 @@ const reloadPage = () => {
 }
 
 .error-container {
-    min-height: 60vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
+
     padding: 2rem 0;
 }
 

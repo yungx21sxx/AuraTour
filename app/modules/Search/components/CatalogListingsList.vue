@@ -32,7 +32,7 @@ const isAdmin = useAdmin();
 
 const { data: managers } = await useFetch("/api/users/load-managers");
 
-const sortSelect = computed(() => getSortOptions(isAdmin.value));
+const sortSelect = computed(() => getSortOptions(isAdmin));
 
 watch([sortBy, selectedManagerId], async () => {
     isFiltering.value = true;
@@ -229,7 +229,7 @@ const {
     &__title {
         font-size: 18px;
         font-weight: 600;
-        @apply text-md3-secondaryContainer;
+        @apply text-md3-onSurfaceVariant;
     }
 
     &__select {

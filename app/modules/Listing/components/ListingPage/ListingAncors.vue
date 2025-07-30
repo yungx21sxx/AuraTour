@@ -42,7 +42,7 @@ const links: Link[] = [
 	},
 	{
 		name: 'Описание',
-		id: 'about',
+		id: 'description',
 		enable: true,
 	},
 	{
@@ -76,7 +76,6 @@ const scrollToSection = (id: string) => {
 	const scrollContainer: HTMLElement | null = document.querySelector('.modal-content')
 	if (element) {
 		const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-		console.log(elementPosition)
 		if (scrollContainer) {
 			scrollContainer.scrollTo({
 				top: elementPosition,
@@ -175,7 +174,7 @@ onBeforeUnmount(() => {
 }
 
 .navigation-list li {
-	color: #6a6d81;
+	@apply text-md3-onSurfaceVariant;
 	cursor: pointer;
 	display: inline-block;
 	-webkit-flex-shrink: 0;

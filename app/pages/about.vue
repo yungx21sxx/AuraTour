@@ -40,7 +40,7 @@ useSeoMeta({
       <MenuMain variant="light" class="header__menu"/>
       <div class="wrapper header__wrapper">
          <v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs"/>
-         <div class="bg-md3-surface/80 p-4 rounded-xl mb-6 max-w-[600px]">
+         <div class="bg-md3-surface bg-opacity-80 p-4 rounded-xl mb-6 max-w-[600px]">
             <h1 class="header__title"><span class="text-md3-primary font-semibold">Аура Тур</span> — ваш гид по незабываемому отдыху в Абхазии</h1>
          </div>
          <p class="header__text">Бронирование жилья в Абхазии с полным сопровождением. Квартиры посуточно, гостевые дома, отели и коттежи у моря.</p>
@@ -63,20 +63,20 @@ useSeoMeta({
       <section class="wrapper">
          <h2 class="text-2xl md:text-3xl font-bold text-center mb-10">Почему выбирают нас</h2>
          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-md3-outlineVariant">
                <div class="text-primary text-4xl mb-4">800+</div>
                <h3 class="font-semibold text-lg mb-2">Вариантов жилья</h3>
-               <p class="text-gray-600">Тщательно отобранные квартиры, гостевые дома и отели с гарантией качества</p>
+               <p class="text-md3-onSurfaceVariant">Тщательно отобранные квартиры, гостевые дома и отели с гарантией качества</p>
             </div>
-            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-md3-outlineVariant">
                <div class="text-primary text-4xl mb-4">24/7</div>
                <h3 class="font-semibold text-lg mb-2">Поддержка</h3>
-               <p class="text-gray-600">Решаем любые вопросы в течение всего вашего отдыха</p>
+               <p class="text-md3-onSurfaceVariant">Решаем любые вопросы в течение всего вашего отдыха</p>
             </div>
-            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-gray-100">
+            <div class="bg-md3-surface p-6 rounded-xl shadow-md border border-md3-outlineVariant">
                <div class="text-primary text-4xl mb-4">9 лет</div>
                <h3 class="font-semibold text-lg mb-2">Опыта работы</h3>
-               <p class="text-gray-600">Знаем все лучшие места и организуем идеальный отдых</p>
+               <p class="text-md3-onSurfaceVariant">Знаем все лучшие места и организуем идеальный отдых</p>
             </div>
          </div>
       </section>

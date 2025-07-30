@@ -46,10 +46,10 @@
     <v-textarea v-model="formData.transferComment" v-show="formData.transfer" class="mb-4" variant="outlined" placeholder="Напишите где вас встречать"/>
     
     <div class="booking__btn">
-      <v-btn max-width="500px" width="100%" color="#7059FF" type="submit" :loading="pending">{{ submitButtonText }}</v-btn>
+      <v-btn max-width="500px" width="100%" type="submit" :loading="pending">{{ submitButtonText }}</v-btn>
     </div>
     <v-alert v-if="submitError" type="error" class="mb-4 mt-4" text="Заявка не отправлена, возникла ошибка"></v-alert>
-    <p class="policy text-gray text-center mt-6">Отправляя заявку на бронирование, вы соглашаетесь c <NuxtLink to="/obrabotka-personalnyh-dannyh">обработкой персональных данных</NuxtLink> и <NuxtLink to="/polzovatelskoe-soglashenie">условиями пользовательских соглашений</NuxtLink></p>
+    <p class="policy text-md3-onSurfaceVariant text-center mt-6">Отправляя заявку на бронирование, вы соглашаетесь c <NuxtLink to="/obrabotka-personalnyh-dannyh">обработкой персональных данных</NuxtLink> и <NuxtLink to="/polzovatelskoe-soglashenie">условиями пользовательских соглашений</NuxtLink></p>
   </v-form>
 </template>
 
@@ -217,6 +217,5 @@ async function submitForm(): Promise<void> {
 
 .policy {
   font-size: 14px;
-  color: #6a6d81;
 }
 </style>

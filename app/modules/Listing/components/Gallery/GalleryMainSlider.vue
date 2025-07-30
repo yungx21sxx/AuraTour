@@ -37,7 +37,7 @@
 			</swiper-slide>
 		</swiper>
 		<div style="display: flex; justify-content: center; padding: 16px;">
-			<BtnPrimary max-width="300px" width="100%" class="gallery__btn" :prepend-icon="mdiImage" @click="galleyThumbsModalIsOpen = true">Показать все фото</BtnPrimary>
+			<v-btn variant="outlined" max-width="300px" width="100%" class="gallery__btn" :prepend-icon="mdiImage" @click="galleyThumbsModalIsOpen = true">Показать все фото</v-btn>
 		</div>
 		
 	</div>

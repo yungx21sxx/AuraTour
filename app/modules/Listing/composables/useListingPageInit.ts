@@ -90,21 +90,30 @@ export default function useListingPageInit(
       // Server-side initialization with error handling
       try {
         await initializePage();
-      } catch (err) {
-        const statusMessage =
-          params.listingType === "ALEAN"
-            ? "Отель не найден"
-            : "Объект не найден";
-
-        throw createError({
-          statusCode: 404,
-          statusMessage,
-        });
+      } catch (err: any) {
+        console.error('Ошибка при инициализации страницы:', err);
+        
+        // Проверяем тип ошибки и статус код
+        if (err.message === "Объект не найден" || 
+            err.statusCode === 404 || 
+            err.status === 404) {
+          // Просто перебрасываем ошибку, createError будет вызван в компоненте
+          throw err;
+        }
+        
+        // Для других ошибок также перебрасываем
+        throw err;
       }
     } else {
       // Client-side initialization
       onMounted(async () => {
-        await initializePage();
+        try {
+            await initializePage();
+        } catch (error: any) {
+            console.error('Ошибка при инициализации страницы:', error);
+            // Устанавливаем ошибку в состояние вместо выбрасывания
+            error.value = error;
+        }
       });
     }
   };

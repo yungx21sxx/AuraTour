@@ -4,6 +4,7 @@ import {fileURLToPath} from "url";
 const ONE_DAY = 60 * 60 * 24 * 1000;
 const ONE_WEEK = ONE_DAY * 7;
 export default defineNuxtConfig({
+  ssr: process.env.NODE_ENV === "production",
   devtools: {
     enabled: true,
     timeline: {
@@ -22,7 +23,7 @@ export default defineNuxtConfig({
   alias: {
     '#server': fileURLToPath(new URL('./server', import.meta.url)),
   },
-  css: ['./app/assets/css/globals.scss', './app/assets/scss/main.scss', './app/assets/scss/icons.scss'],
+  css: ['./app/assets/css/md3.css', './app/assets/css/globals.scss', './app/assets/scss/main.scss', './app/assets/scss/icons.scss'],
   sourcemap: {
     server: process.env.NODE_ENV !== "production",
     client: process.env.NODE_ENV !== "production",
@@ -96,11 +97,6 @@ export default defineNuxtConfig({
       },
       sourcemap: false,
     },
-    server: {
-      watch: {
-        ignored: ['**/node_modules/**', '**/.git/**']
-      }
-    },
     css: {
       preprocessorOptions: {
         scss: {
@@ -113,6 +109,9 @@ export default defineNuxtConfig({
     },
     server: process.env.NODE_ENV === 'development'
         ? {
+          watch: {
+            ignored: ['**/node_modules/**', '**/.git/**']
+          },
           proxy: {
             '/uploads': {
               target: 'https://aura-tour-abkhazia.ru',
@@ -121,7 +120,11 @@ export default defineNuxtConfig({
             },
           },
         }
-        : undefined,
+        : {
+          watch: {
+            ignored: ['**/node_modules/**', '**/.git/**']
+          }
+        },
   },
   site: {
     url: 'https://aura-tour-abkhazia.ru/',
@@ -130,6 +133,11 @@ export default defineNuxtConfig({
     propsDestructure: true
   },
   routeRules: {
+    '/**': {
+      headers: {
+        'Accept-CH': 'Sec-CH-Prefers-Color-Scheme',
+      },
+    },
     '/api/**': {cors: true},
     '/hotels': {redirect: '/search/type/hotels', sitemap: false, robots: false},
     '/': {
@@ -138,7 +146,6 @@ export default defineNuxtConfig({
         changefreq: 'monthly',
         lastmod: new Date().toISOString(),
       },
-      prerender: true
     },
     '/admin/**': {sitemap: false, robots: false},
     '/search': {
@@ -198,7 +205,7 @@ export default defineNuxtConfig({
   },
   nitro: {
     minify: true,
-    serveStatic: false,
+    serveStatic: true,
     compressPublicAssets: {
       brotli: true, gzip: true
     },

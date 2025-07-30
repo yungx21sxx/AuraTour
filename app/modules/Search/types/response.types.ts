@@ -34,7 +34,7 @@ export interface ISeoPage {
     changefreq: string;
     isIndexable: boolean;
     city: City | null;
-    listingType: ListingType | null;
+    ListingType: ListingType | null;
 }
 
 interface City {

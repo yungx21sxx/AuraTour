@@ -48,7 +48,36 @@ const {
     listingType: "REGULAR",
 });
 
-await handlePageInit();
+try {
+  await handlePageInit();
+} catch (err) {
+  console.error('Error during page initialization:', err);
+
+  // Handle 404 errors
+  if (err.statusCode === 404 || err.status === 404 || err.message?.includes('Object not found')) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Объект не найден'
+    });
+  }
+
+  // Handle other errors
+  throw createError({
+    statusCode: 500,
+    statusMessage: 'Ошибка сервера'
+  });
+}
+
+if (props.target === 'page' && listing.value) {
+  useSeoMeta({
+    title: listing.value.title,
+    ogTitle: listing.value.title,
+    description: listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
+    ogDescription: listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
+    ogImage: listing.value.photos?.[0]?.urlFull,
+  });
+}
+
 </script>
 
 <template>

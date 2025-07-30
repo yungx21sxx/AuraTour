@@ -1,7 +1,7 @@
 export interface IQueryBooking {
     adults: number,
-    checkIn: Date,
-    checkOut: Date,
+    checkIn: Date | null,
+    checkOut: Date | null,
     children: number,
     childrenAges: number[]
 }
