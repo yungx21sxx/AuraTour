@@ -162,7 +162,6 @@ export default defineNuxtConfig({
         changefreq: 'yearly',
         lastmod: new Date().toISOString(),
       },
-      prerender: true
     },
     '/polzovatelskoe-soglashenie': {
       sitemap: {
@@ -170,7 +169,6 @@ export default defineNuxtConfig({
         changefreq: 'yearly',
         lastmod: new Date().toISOString(),
       },
-      prerender: true
     },
     '/favorites': {sitemap: false, robots: false},
     '/about': {
@@ -179,7 +177,6 @@ export default defineNuxtConfig({
         changefreq: 'yearly',
         lastmod: new Date().toISOString(),
       },
-      prerender: true
     },
     '/contacts': {
       sitemap: {
@@ -187,7 +184,6 @@ export default defineNuxtConfig({
         changefreq: 'never',
         lastmod: new Date().toISOString(),
       },
-      prerender: true
     },
     '/help': {
       sitemap: {
@@ -195,7 +191,6 @@ export default defineNuxtConfig({
         changefreq: 'yearly',
         lastmod: new Date().toISOString(),
       },
-      prerender: true
     },
   },
 
