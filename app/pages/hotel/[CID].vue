@@ -1,17 +1,13 @@
 <script setup lang="ts">
-
-
-
-import AleanPageContent from "~/modules/Listing/components/ListingPage/AleanPageContent.vue";
+import UnifiedListingPageContent from "~/modules/Listing/components/ListingPage/UnifiedListingPageContent.vue";
 
 const route = useRoute();
 const {CID} = route.params;
 </script>
 
-
 <template>
-   <AleanPageContent
+   <UnifiedListingPageContent
        target="page"
-       :listingCID="CID"
+       :listing-c-i-d="CID as string"
    />
 </template>

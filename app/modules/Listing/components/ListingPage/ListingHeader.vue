@@ -166,7 +166,6 @@ const seaDistance = computed(() => {
                 v-if="isMobile"
             >
                 <v-btn
-                    color="#6A6D81"
                     variant="text"
                     v-if="!inFavorite"
                     :prepend-icon="mdiHeartOutline"
@@ -174,7 +173,6 @@ const seaDistance = computed(() => {
                     >Сохранить</v-btn
                 >
                 <v-btn
-                    color="#6A6D81"
                     variant="text"
                     v-else
                     :prepend-icon="mdiHeart"
@@ -184,7 +182,6 @@ const seaDistance = computed(() => {
                 <v-menu>
                     <template v-slot:activator="{ props }">
                         <v-btn
-                            color="#6A6D81"
                             v-bind="props"
                             variant="text"
                             :prepend-icon="mdiShareVariant"

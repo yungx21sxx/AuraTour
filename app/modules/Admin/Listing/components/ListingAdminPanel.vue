@@ -61,7 +61,7 @@
 	
 	const {data: listingNote} = await useFetch(`/api/listing-note/${mainListingData.value.id}`)
 	
-	const noteText = ref(listingNote.value.note || '');
+	const noteText = ref(listingNote.value?.note || '');
 	
 	const createNote = async () => {
 		await useFetch(`/api/listing-note/${mainListingData.value.id}`, {

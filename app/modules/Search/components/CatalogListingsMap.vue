@@ -219,7 +219,7 @@
 
 			<v-dialog v-model="listingModal" max-width="800px" v-else scrollable>
 				<v-card style="border-radius: 16px">
-					<v-toolbar color="white">
+					<v-toolbar>
 						<v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
 					</v-toolbar>
 					<v-card-text style="padding: 0">

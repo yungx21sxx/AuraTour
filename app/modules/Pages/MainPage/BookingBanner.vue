@@ -29,14 +29,18 @@ prerenderRoutes(["/search"]);
 					посуточно
 				</h1>
 				<div class="flex gap-2 md:mb-12 mb-10">
-					<v-btn density="compact" variant="tonal" color="white" target="_blank" external href="https://vk.com/aura_tourr" class="btn">
-						<VkIcon class="vk-icon mr-2"/>
-						<span>ВКонтакте</span>
-					</v-btn>
-					<v-btn density="compact" variant="tonal" color="white" target="_blank" external href="https://t.me/laura_tour" class="btn">
-						<TelegaIcon class="mr-2"/>
-						<span>Telegram</span>
-					</v-btn>
+          <LiqiudGlassCard>
+            <v-btn variant="text" color="white" target="_blank" external href="https://vk.com/aura_tourr" >
+              <VkIcon class="vk-icon mr-2"/>
+              <span class="text-white">ВКонтакте</span>
+            </v-btn>
+          </LiqiudGlassCard>
+          <LiqiudGlassCard>
+            <v-btn variant="text" color="white"  target="_blank" external href="https://t.me/laura_tour">
+              <TelegaIcon class="mr-2"/>
+              <span class="text-white">Telegram</span>
+            </v-btn>
+          </LiqiudGlassCard>
 				</div>
             <div class="booking__form">
                <BookingMainForm />

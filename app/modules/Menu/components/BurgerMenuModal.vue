@@ -58,7 +58,7 @@ function handleSearchActive() {
 <template>
    <v-dialog :fullscreen="isMobile" max-width="600px" v-model="burgerMenuIsOpen" transition="scroll-x-transition">
       <v-card class="burger-menu-card">
-         <div class="flex items-center justify-between px-4 py-3 bg-md3-surface border-b border-md3-outlineVariant">
+         <div class="flex items-center justify-between px-4 py-4 bg-md3-surface border-b border-md3-outlineVariant">
             <NuxtLink to="/" external class="flex items-center">
                <MainLogo :variant="theme === 'dark' ? 'light' : 'dark'" class="h-7 w-auto"/>
             </NuxtLink>

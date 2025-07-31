@@ -60,7 +60,7 @@
 						label="Выберите номер"
 						required
 					></v-select>
-					<v-card class="dates" @click="datePickerModal = true">
+					<v-card class="dates" @click="datePickerModal = true" color="surfaceVariant">
 						<v-icon :icon="mdiCalendarMonthOutline"></v-icon>
 						<span v-if="dateRange.start && dateRange.end">{{formatDate(dateRange.start)}} - {{formatDate(dateRange.end)}}</span>
 						<span v-else>Выберите даты проживания</span>
@@ -401,14 +401,13 @@ async function onSubmit() {
 <style scoped>
 .dates {
 	width: 100%;
-	background: #F0F3F7 !important;
+  @apply bg-md3-surfaceVariant;
 	border-radius: 8px;
 	box-shadow: none !important;
 	padding: 12px 12px;
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	color: #333D46;
 	margin-bottom: 16px;
 }
 
@@ -416,12 +415,10 @@ async function onSubmit() {
 	font-weight: 500;
 }
 .days {
-	color: #6a6d81;
 	line-height: 24px;
 }
 .price-block {
 	max-width: 300px;
-	color: #6a6d81;
 	margin-bottom: 16px;
 	display: flex;
 	justify-content: space-between;

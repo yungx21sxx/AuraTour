@@ -19,7 +19,7 @@
 		<v-alert class="mb-4" v-if="!hasBookingDates" type="info" color="primary" text="Выберите даты"></v-alert>
 		<v-alert class="mb-4"  type="info" color="primary" v-else-if="availabilityLoading">
 			<template #text>
-				<h3 class="mb-4 ">Загрузка цен</h3>
+				<h3 class="mb-4 text-md3-onPrimary">Загрузка цен</h3>
 				<v-progress-linear indeterminate color="white"/>
 			</template>
 		</v-alert>
@@ -32,13 +32,13 @@
 		<div
 			class="rooms__wrapper"
 		>
-            <v-expansion-panels multiple class="room-panels">
-                <AleanRoomItem
-                    v-for="room of aleanListing.RoomCategoryList"
-                    :room="room"
-                    :key="room.id"
-                />
-            </v-expansion-panels>
+        <v-expansion-panels multiple class="room-panels">
+            <AleanRoomItem
+                v-for="room of aleanListing.RoomCategoryList"
+                :room="room"
+                :key="room.id"
+            />
+        </v-expansion-panels>
 		</div>
 		
 	</div>

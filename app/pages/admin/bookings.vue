@@ -3,7 +3,7 @@
 	<v-container>
 		<h1 class="mb-4">Бронирования</h1>
 		<!-- Фильтры -->
-		<v-row>
+		<v-row class="mb-8">
 			<v-col cols="12" md="3">
 				<v-autocomplete
 					v-model="selectedCity"
@@ -56,7 +56,7 @@
 		</v-row>
 		
 		<!-- Список бронирований -->
-		<div class="booking-list mt-8">
+		<div class="booking-list mb-8 mt-8">
 			<v-expansion-panels>
 				<FullBookingItemAdmin
 					v-for="booking of bookings"
@@ -352,7 +352,7 @@ function formatDate(dateString: string) {
 
 @media screen and (max-width: 500px){
 	.booking-list {
-		margin: 0 -32px;
+		margin: 32px -32px;
 	}
 }
 

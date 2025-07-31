@@ -194,8 +194,6 @@ export default function useListingPage(
                                 childrenAges: childrenAges.map((age) => age?.toString() || ""),
                             },
                         });
-                    } else if (target === "modal") {
-                        setBookingQuery({ checkIn, checkOut, adults, childrenAges });
                     }
                 },
             );
@@ -229,11 +227,6 @@ export default function useListingPage(
                                     ),
                                 },
                             });
-                        } else if (target === "modal") {
-                            const route = useRoute();
-                            if (route.fullPath === "/") {
-                                setBookingQuery({ checkIn, checkOut, ...peopleCount });
-                            }
                         }
                     }
                 },
@@ -307,24 +300,6 @@ export default function useListingPage(
 
         // Setup watchers after initialization
         setupWatchers();
-
-        // Load availability for Alean listings
-        if (listingType === "ALEAN" && !error.value) {
-            const { checkIn, checkOut, adults, childrenAges } =
-                listingBookingInfo.value;
-            if (checkIn && checkOut && aleanListing.value?.CID) {
-                console.log('start ploading')
-                getAleanAvailability({
-                    hotelCIDs: [aleanListing.value.CID],
-                    checkInDate: format(new Date(checkIn), "yyyy-MM-dd"),
-                    checkOutDate: format(new Date(checkOut), "yyyy-MM-dd"),
-                    adults,
-                    childrenAges,
-                }).then((res) => {
-                    console.log('end ploading');
-                });
-            }
-        }
     };
 
     const applySeoMeta = () => {

@@ -184,7 +184,6 @@
 	
 	<!-- Статистика по городам -->
 	<div class="mt-8">
-		<h2 class="mb-4">Статистика по городам</h2>
 		<v-progress-circular v-if="citiesLoading" indeterminate color="primary" class="mb-4"></v-progress-circular>
 		
 		<!-- Общая статистика -->
@@ -194,36 +193,36 @@
 				<div>
 					<v-card class="statistics-card statistics-card--submits" elevation="6" rounded="lg">
 						<v-card-text class="text-center p-6">
-							<v-icon size="48" class="mb-3" color="orange-darken-2" :icon="mdiFileDocumentOutline"></v-icon>
+							<v-icon size="48" class="mb-3" color="warning" :icon="mdiFileDocumentOutline"></v-icon>
 							<div class="text-3xl font-bold mb-2">{{ allStatistics.submits }}</div>
-							<div class="text-lg text-gray-600">Всего заявок</div>
+							<div class="text-lg text-md3-onSurfaceVariant">Всего заявок</div>
 						</v-card-text>
 					</v-card>
 				</div>
 				<div>
 					<v-card class="statistics-card statistics-card--bookings" elevation="6" rounded="lg">
 						<v-card-text class="text-center p-6">
-							<v-icon size="48" class="mb-3" color="green-darken-2" :icon="mdiCalendarCheck"></v-icon>
+							<v-icon size="48" class="mb-3" color="success" :icon="mdiCalendarCheck"></v-icon>
 							<div class="text-3xl font-bold mb-2">{{ allStatistics.bookings }}</div>
-							<div class="text-lg text-gray-600">Всего броней</div>
+							<div class="text-lg text-md3-onSurfaceVariant">Всего броней</div>
 						</v-card-text>
 					</v-card>
 				</div>
 				<div>
 					<v-card class="statistics-card statistics-card--whatsapp" elevation="6" rounded="lg">
 						<v-card-text class="text-center p-6">
-							<v-icon size="48" class="mb-3" color="green-darken-3" :icon="mdiWhatsapp"></v-icon>
+							<v-icon size="48" class="mb-3" color="info" :icon="mdiWhatsapp"></v-icon>
 							<div class="text-3xl font-bold mb-2">{{ allStatistics.whatsup }}</div>
-							<div class="text-lg text-gray-600">Всего WhatsApp</div>
+							<div class="text-lg text-md3-onSurfaceVariant">Всего WhatsApp</div>
 						</v-card-text>
 					</v-card>
 				</div>
 				<div>
 					<v-card class="statistics-card statistics-card--revenue" elevation="6" rounded="lg">
 						<v-card-text class="text-center p-6">
-							<v-icon size="48" class="mb-3" color="purple-darken-2" :icon="mdiCurrencyRub"></v-icon>
+							<v-icon size="48" class="mb-3" color="secondary" :icon="mdiCurrencyRub"></v-icon>
 							<div class="text-3xl font-bold mb-2">{{ allStatistics.revenue.toFixed(2) }}₽</div>
-							<div class="text-lg text-gray-600">Общая прибыль</div>
+							<div class="text-lg text-md3-onSurfaceVariant">Общая прибыль</div>
 						</v-card-text>
 					</v-card>
 				</div>
@@ -232,22 +231,24 @@
 		
 		<div v-if="!citiesLoading && citiesData.length > 0" class="cities-statistics">
 			<h3 class="mb-6 text-2xl font-bold">Статистика по городам</h3>
-			<v-expansion-panels variant="accordion" multiple class="cities-panels">
+			
+			<!-- Десктопная версия -->
+			<v-expansion-panels variant="accordion" multiple class="cities-panels desktop-view">
 				<v-expansion-panel v-for="city in citiesData" :key="city.cityName" elevation="2" class="mb-4">
 					<v-expansion-panel-title class="city-panel-title">
-						<div class="flex items-center justify-between w-full">
+						<div class="flex items-center max-md:flex-col max-md:gap-4 justify-between w-full">
 							<div class="flex items-center">
 								<v-icon class="mr-3" color="primary" :icon="mdiCity"></v-icon>
 								<span class="text-xl font-bold">{{ city.cityName }}</span>
 							</div>
 							<div class="flex gap-2 flex-wrap">
-								<v-chip size="small" color="orange" variant="outlined">
+								<v-chip size="small" color="warning" variant="outlined">
 									{{ city.metrics.submits }} заявок
 								</v-chip>
-								<v-chip size="small" color="green" variant="outlined">
+								<v-chip size="small" color="success" variant="outlined">
 									{{ city.metrics.bookings }} броней
 								</v-chip>
-								<v-chip size="small" color="purple" variant="outlined">
+								<v-chip size="small" color="secondary" variant="outlined">
 									{{ city.metrics.revenue.toFixed(0).toLocaleString() }}₽
 								</v-chip>
 							</div>
@@ -257,33 +258,33 @@
 						<!-- Общие показатели города -->
 						<div class="city-metrics mb-8">
 							<h4 class="mb-4 text-xl font-bold">Общие показатели:</h4>
-							<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+							<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
 								<div>
-									<v-card class="text-center p-4 city-metric-card" color="orange-lighten-5" elevation="2">
-										<v-icon class="mb-3" size="32" color="orange-darken-2" :icon="mdiFileDocumentOutline"></v-icon>
+									<v-card class="text-center p-4 city-metric-card bg-md3-tertiaryContainer" elevation="2">
+										<v-icon class="mb-3" size="32" color="warning" :icon="mdiFileDocumentOutline"></v-icon>
 										<div class="text-2xl font-bold mb-1">{{ city.metrics.submits }}</div>
-										<div class="text-sm text-gray-600">Заявки</div>
+										<div class="text-sm text-md3-onSurfaceVariant">Заявки</div>
 									</v-card>
 								</div>
 								<div>
-									<v-card class="text-center p-4 city-metric-card" color="green-lighten-5" elevation="2">
-										<v-icon class="mb-3" size="32" color="green-darken-2" :icon="mdiCalendarCheck"></v-icon>
+									<v-card class="text-center p-4 city-metric-card bg-md3-primaryContainer" elevation="2">
+										<v-icon class="mb-3" size="32" color="success" :icon="mdiCalendarCheck"></v-icon>
 										<div class="text-2xl font-bold mb-1">{{ city.metrics.bookings }}</div>
-										<div class="text-sm text-gray-600">Брони</div>
+										<div class="text-sm text-md3-onSurfaceVariant">Брони</div>
 									</v-card>
 								</div>
 								<div>
-									<v-card class="text-center p-4 city-metric-card" color="green-lighten-4" elevation="2">
-										<v-icon class="mb-3" size="32" color="green-darken-3" :icon="mdiWhatsapp"></v-icon>
+									<v-card class="text-center p-4 city-metric-card bg-md3-surfaceContainer" elevation="2">
+										<v-icon class="mb-3" size="32" color="info" :icon="mdiWhatsapp"></v-icon>
 										<div class="text-2xl font-bold mb-1">{{ city.metrics.whatsup }}</div>
-										<div class="text-sm text-gray-600">WhatsApp</div>
+										<div class="text-sm text-md3-onSurfaceVariant">WhatsApp</div>
 									</v-card>
 								</div>
 								<div>
-									<v-card class="text-center p-4 city-metric-card" color="purple-lighten-5" elevation="2">
-										<v-icon class="mb-3" size="32" color="purple-darken-2" :icon="mdiCurrencyRub"></v-icon>
+									<v-card class="text-center p-4 city-metric-card bg-md3-secondaryContainer" elevation="2">
+										<v-icon class="mb-3" size="32" color="secondary" :icon="mdiCurrencyRub"></v-icon>
 										<div class="text-2xl font-bold mb-1">{{ city.metrics.revenue.toFixed(2) }}₽</div>
-										<div class="text-sm text-gray-600">Прибыль</div>
+										<div class="text-sm text-md3-onSurfaceVariant">Прибыль</div>
 									</v-card>
 								</div>
 							</div>
@@ -305,25 +306,25 @@
 									<v-expansion-panel-text class="p-4">
 										<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
 											<div>
-												<v-card class="text-center p-3 listing-type-metric" color="orange-lighten-5" elevation="1">
+												<v-card class="text-center p-3 listing-type-metric bg-md3-tertiaryContainer" elevation="1">
 													<div class="text-xl font-bold mb-1">{{ listingType.metrics.submits }}</div>
 													<div class="text-sm">Заявки</div>
 												</v-card>
 											</div>
 											<div>
-												<v-card class="text-center p-3 listing-type-metric" color="green-lighten-5" elevation="1">
+												<v-card class="text-center p-3 listing-type-metric bg-md3-primaryContainer" elevation="1">
 													<div class="text-xl font-bold mb-1">{{ listingType.metrics.bookings }}</div>
 													<div class="text-sm">Брони</div>
 												</v-card>
 											</div>
 											<div>
-												<v-card class="text-center p-3 listing-type-metric" color="blue-lighten-5" elevation="1">
+												<v-card class="text-center p-3 listing-type-metric bg-md3-surfaceContainer" elevation="1">
 													<div class="text-xl font-bold mb-1">{{ listingType.metrics.whatsup }}</div>
 													<div class="text-sm">WhatsApp</div>
 												</v-card>
 											</div>
 											<div>
-												<v-card class="text-center p-3 listing-type-metric" color="purple-lighten-5" elevation="1">
+												<v-card class="text-center p-3 listing-type-metric bg-md3-secondaryContainer" elevation="1">
 													<div class="text-xl font-bold mb-1">{{ listingType.metrics.revenue.toFixed(2) }}₽</div>
 													<div class="text-sm">Прибыль</div>
 												</v-card>
@@ -336,6 +337,114 @@
 					</v-expansion-panel-text>
 				</v-expansion-panel>
 			</v-expansion-panels>
+			
+			<!-- Мобильная версия - компактные списки -->
+			<div class="mobile-view">
+				<v-expansion-panels variant="accordion" multiple class="cities-panels-mobile">
+					<v-expansion-panel v-for="city in citiesData" :key="city.cityName" elevation="1" class="mb-3">
+						<v-expansion-panel-title class="city-panel-title-mobile">
+							<div class="flex items-center justify-between w-full">
+								<div class="flex items-center">
+									<v-icon class="mr-2" size="20" color="primary" :icon="mdiCity"></v-icon>
+									<span class="text-lg font-bold">{{ city.cityName }}</span>
+								</div>
+								<v-chip size="x-small" color="primary" variant="flat">
+									{{ city.metrics.submits + city.metrics.bookings + city.metrics.whatsup }}
+								</v-chip>
+							</div>
+						</v-expansion-panel-title>
+						<v-expansion-panel-text class="p-3">
+							<!-- Общие показатели города в виде списка -->
+							<div class="mb-4">
+								<h5 class="text-sm font-bold mb-2 text-md3-onSurfaceVariant">Общие показатели:</h5>
+								<v-list density="compact" class="city-metrics-list">
+									<v-list-item class="px-0">
+										<template v-slot:prepend>
+											<v-icon size="16" color="warning" :icon="mdiFileDocumentOutline"></v-icon>
+										</template>
+										<v-list-item-title class="text-sm">Заявки</v-list-item-title>
+										<template v-slot:append>
+											<span class="text-sm font-bold">{{ city.metrics.submits }}</span>
+										</template>
+									</v-list-item>
+									<v-list-item class="px-0">
+										<template v-slot:prepend>
+											<v-icon size="16" color="success" :icon="mdiCalendarCheck"></v-icon>
+										</template>
+										<v-list-item-title class="text-sm">Брони</v-list-item-title>
+										<template v-slot:append>
+											<span class="text-sm font-bold">{{ city.metrics.bookings }}</span>
+										</template>
+									</v-list-item>
+									<v-list-item class="px-0">
+										<template v-slot:prepend>
+											<v-icon size="16" color="info" :icon="mdiWhatsapp"></v-icon>
+										</template>
+										<v-list-item-title class="text-sm">WhatsApp</v-list-item-title>
+										<template v-slot:append>
+											<span class="text-sm font-bold">{{ city.metrics.whatsup }}</span>
+										</template>
+									</v-list-item>
+									<v-list-item class="px-0">
+										<template v-slot:prepend>
+											<v-icon size="16" color="secondary" :icon="mdiCurrencyRub"></v-icon>
+										</template>
+										<v-list-item-title class="text-sm">Прибыль</v-list-item-title>
+										<template v-slot:append>
+											<span class="text-sm font-bold">{{ city.metrics.revenue.toFixed(0) }}₽</span>
+										</template>
+									</v-list-item>
+								</v-list>
+							</div>
+							
+							<!-- Показатели по типам жилья в виде списка -->
+							<div v-if="city.listingTypes.length > 0">
+								<h5 class="text-sm font-bold mb-2 text-md3-onSurfaceVariant">По типам жилья:</h5>
+								<v-expansion-panels variant="popout" class="listing-types-mobile">
+									<v-expansion-panel v-for="listingType in city.listingTypes" :key="listingType.listingType" elevation="0" class="mb-1">
+										<v-expansion-panel-title class="listing-type-title-mobile">
+											<div class="flex items-center justify-between w-full">
+												<span class="text-sm font-medium">{{ listingType.listingType }}</span>
+												<v-chip size="x-small" color="secondary" variant="outlined">
+													{{ listingType.metrics.submits + listingType.metrics.bookings + listingType.metrics.whatsup }}
+												</v-chip>
+											</div>
+										</v-expansion-panel-title>
+										<v-expansion-panel-text class="p-2">
+											<v-list density="compact" class="listing-type-metrics-list">
+												<v-list-item class="px-0 py-1">
+													<v-list-item-title class="text-xs">Заявки</v-list-item-title>
+													<template v-slot:append>
+														<span class="text-xs font-bold text-md3-warning">{{ listingType.metrics.submits }}</span>
+													</template>
+												</v-list-item>
+												<v-list-item class="px-0 py-1">
+													<v-list-item-title class="text-xs">Брони</v-list-item-title>
+													<template v-slot:append>
+														<span class="text-xs font-bold text-md3-success">{{ listingType.metrics.bookings }}</span>
+													</template>
+												</v-list-item>
+												<v-list-item class="px-0 py-1">
+													<v-list-item-title class="text-xs">WhatsApp</v-list-item-title>
+													<template v-slot:append>
+														<span class="text-xs font-bold text-md3-info">{{ listingType.metrics.whatsup }}</span>
+													</template>
+												</v-list-item>
+												<v-list-item class="px-0 py-1">
+													<v-list-item-title class="text-xs">Прибыль</v-list-item-title>
+													<template v-slot:append>
+														<span class="text-xs font-bold text-md3-secondary">{{ listingType.metrics.revenue.toFixed(0) }}₽</span>
+													</template>
+												</v-list-item>
+											</v-list>
+										</v-expansion-panel-text>
+									</v-expansion-panel>
+								</v-expansion-panels>
+							</div>
+						</v-expansion-panel-text>
+					</v-expansion-panel>
+				</v-expansion-panels>
+			</div>
 		</div>
 		
 		<v-alert v-if="!citiesLoading && citiesData.length === 0" type="info" class="mt-4">
@@ -385,14 +494,14 @@
 
 .dates {
 	width: 100%;
-	background: #F0F3F7 !important;
+	background: rgb(var(--md3-surfaceContainer)) !important;
 	border-radius: 8px;
 	box-shadow: none !important;
 	padding: 12px 12px;
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	color: #333D46;
+	color: rgb(var(--md3-onSurface));
 	margin-bottom: 16px;
 }
 
@@ -408,122 +517,208 @@
 		}
 		
 		&--submits {
-			background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
-			border-left: 4px solid #ff9800;
+			background: rgb(var(--md3-tertiaryContainer));
+			border-left: 4px solid rgb(var(--md3-warning));
 		}
 		
 		&--bookings {
-			background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
-			border-left: 4px solid #4caf50;
+			background: rgb(var(--md3-primaryContainer));
+			border-left: 4px solid rgb(var(--md3-success));
 		}
 		
 		&--whatsapp {
-			background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
-			border-left: 4px solid #009688;
+			background: rgb(var(--md3-surfaceContainer));
+			border-left: 4px solid rgb(var(--md3-info));
 		}
 		
 		&--revenue {
-			background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
-			border-left: 4px solid #9c27b0;
+			background: rgb(var(--md3-secondaryContainer));
+			border-left: 4px solid rgb(var(--md3-secondary));
 		}
 	}
 }
 
-// Стили для панелей городов
+// Стили для статистики по городам
 .cities-statistics {
-	margin-top: 2rem;
-	
 	.cities-panels {
-		gap: 1rem;
-	}
-	
-	.city-panel-title {
-		padding: 16px 20px !important;
-		background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-		border-radius: 8px 8px 0 0;
-		
-		&:hover {
-			background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+		.city-panel-title {
+			background: rgb(var(--md3-surfaceContainerHigh));
+			border-radius: 12px 12px 0 0;
+			
+			&:hover {
+				background: rgb(var(--md3-surfaceContainerHighest));
+			}
 		}
 	}
 	
-	.city-metric-card {
-		transition: all 0.2s ease;
-		border-radius: 12px !important;
-		min-height: 120px;
-		
-		&:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+	.city-metrics {
+		.city-metric-card {
+			transition: all 0.2s ease;
+			border-radius: 12px !important;
+			
+			&:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+			}
 		}
 	}
 	
 	.listing-types-panels {
-		margin-top: 1rem;
-		
 		.listing-type-title {
-			background: #fafafa;
-			padding: 0.75rem 1rem;
+			background: rgb(var(--md3-surfaceContainerLow));
 			
 			&:hover {
-				background: #f5f5f5;
+				background: rgb(var(--md3-surfaceContainer));
 			}
 		}
 		
 		.listing-type-metric {
 			transition: all 0.2s ease;
 			border-radius: 8px !important;
-			min-height: 80px;
 			
 			&:hover {
-				transform: scale(1.02);
+				transform: translateY(-1px);
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
 			}
 		}
 	}
 }
 
-// Улучшенные отступы для панелей
-:deep(.v-expansion-panel-text__wrapper) {
-	padding: 1.5rem !important;
-}
-
-.cities-panels {
-	:deep(.v-expansion-panel) {
-		margin-bottom: 1rem;
-		border-radius: 12px;
-		overflow: hidden;
+// Мобильная версия
+.mobile-view {
+	display: none;
+	
+	@media (max-width: 768px) {
+		display: block;
 	}
-}
-
-.listing-types-panels {
-	:deep(.v-expansion-panel-text__wrapper) {
-		padding: 1rem !important;
-	}
-}
-
-// Адаптивность для мобильных устройств
-@media (max-width: 768px) {
-	.statistics-cards {
-		.statistics-card {
-			margin-bottom: 16px;
+	
+	.cities-panels-mobile {
+		.city-panel-title-mobile {
+			background: rgb(var(--md3-surfaceContainer));
+			padding: 12px 16px;
 		}
 	}
 	
-	.cities-statistics {
-		.city-panel-title {
-			padding: 0.75rem 1rem !important;
-		}
-		
-		.city-metric-card {
-			min-height: 100px;
-			padding: 0.75rem;
-		}
-		
-		.listing-type-metric {
-			min-height: 70px;
-			padding: 0.5rem;
+	.city-metrics-list {
+		background: rgb(var(--md3-surfaceContainerLow));
+		border-radius: 8px;
+		padding: 8px;
+	}
+	
+	.listing-types-mobile {
+		.listing-type-title-mobile {
+			background: rgb(var(--md3-surfaceVariant));
+			padding: 8px 12px;
 		}
 	}
+	
+	.listing-type-metrics-list {
+		background: rgb(var(--md3-surfaceContainerLowest));
+		border-radius: 6px;
+		padding: 4px;
+	}
+}
+
+// Десктопная версия
+.desktop-view {
+	display: block;
+	
+	@media (max-width: 768px) {
+		display: none;
+	}
+}
+
+// Общие стили для карточек
+.v-card {
+	border: 1px solid rgb(var(--md3-outline));
+	
+	&:hover {
+		border-color: rgb(var(--md3-primary));
+	}
+}
+
+// Стили для текста
+h1, h2, h3, h4, h5 {
+	color: rgb(var(--md3-onSurface));
+}
+
+.text-gray-600 {
+	color: rgb(var(--md3-onSurfaceVariant)) !important;
+}
+
+.text-gray-700 {
+	color: rgb(var(--md3-onSurface)) !important;
+}
+
+// Стили для чипов
+.v-chip {
+	&.v-chip--variant-outlined {
+		border-color: currentColor;
+	}
+}
+
+// Стили для списков
+.v-list {
+	background: transparent;
+}
+
+.v-list-item {
+	border-radius: 6px;
+	margin-bottom: 2px;
+	
+	&:hover {
+		background: rgb(var(--md3-surfaceContainerHigh));
+	}
+}
+
+// Стили для панелей расширения
+.v-expansion-panel {
+	background: rgb(var(--md3-surface));
+	border: 1px solid rgb(var(--md3-outlineVariant));
+	
+	&:not(:last-child) {
+		border-bottom: none;
+	}
+	
+	&.v-expansion-panel--active {
+		border-color: rgb(var(--md3-primary));
+	}
+}
+
+.v-expansion-panel-title {
+	color: rgb(var(--md3-onSurface));
+	
+	&:hover {
+		color: rgb(var(--md3-primary));
+	}
+}
+
+.v-expansion-panel-text {
+	background: rgb(var(--md3-surfaceContainerLowest));
+}
+
+// Стили для таблицы данных
+.v-data-table {
+	background: rgb(var(--md3-surface));
+	border: 1px solid rgb(var(--md3-outlineVariant));
+	border-radius: 12px;
+}
+
+// Стили для алертов
+.v-alert {
+	background: rgb(var(--md3-surfaceContainer));
+	color: rgb(var(--md3-onSurface));
+	border: 1px solid rgb(var(--md3-outline));
+}
+
+// Стили для кнопок
+.v-btn {
+	border-radius: 20px;
+}
+
+// Стили для прогресс-индикатора
+.v-progress-circular {
+	color: rgb(var(--md3-primary));
 }
 
 </style>

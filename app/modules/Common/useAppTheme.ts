@@ -60,21 +60,9 @@ export default function useAppTheme() {
 
             if (cookieTheme === 'light' || cookieTheme === 'dark') {
                 theme.value = cookieTheme
-            } else {
-                // Если нет в куках — fallback по предпочтениям пользователя
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-                const detectedTheme = prefersDark ? 'dark' : 'light'
-
-                // Если определенная тема отличается от серверной, обновляем
-                if (detectedTheme !== theme.value) {
-                    theme.value = detectedTheme
-                    // Перезагружаем страницу для правильного SSR только если нужно
-                    setTimeout(() => {
-                        window.location.reload()
-                    }, 50)
-                    return
-                }
             }
+            // Примечание: определение темы по системным предпочтениям 
+            // и перезагрузка страницы обрабатывается в плагине theme-init.client.ts
         }
 
         // Применяем тему сразу при инициализации на клиенте

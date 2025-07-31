@@ -2,8 +2,8 @@ export default defineNuxtPlugin(() => {
     // Этот плагин выполняется только на клиенте
     // Проверяем, есть ли уже сохраненная тема в куках
     const getCookie = (name: string) => {
-        const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
-        return match ? match[2] : null
+        const match = document.cookie.match(/(?:^|;\s*)theme=(light|dark)/)
+        return match?.[1] as 'light' | 'dark' | null
     }
 
     const setCookie = (name: string, value: string) => {

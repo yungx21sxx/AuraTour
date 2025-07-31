@@ -83,7 +83,7 @@ const onSaveHandler = async () => {
 						<div class="header__title">
 							{{booking.listing.title}}
 						</div>
-                  <div class="mt-2 text-gray-700">
+                  <div class="mt-4 text-md3-onSecondaryContainer">
                      Тип объекта: {{booking.sourceType === 'MANUAL' ? 'Наш' : 'Алеaн'}}
                   </div>
 						<div class="header__dates">
@@ -248,7 +248,7 @@ const onSaveHandler = async () => {
 .header__dates,
 .header__status {
 	font-size: 13px;
-	color: #666;
+	@apply text-md3-onSurfaceVariant;
 	display: flex;
 	align-items: center;
 	margin-top: 8px;

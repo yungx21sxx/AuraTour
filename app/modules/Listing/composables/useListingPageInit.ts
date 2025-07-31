@@ -8,40 +8,11 @@ interface UseListingPageInitParams {
   listingType: "REGULAR" | "ALEAN";
 }
 
-interface UseListingPageInitReturn {
-  // Loading states
-  isLoading: Ref<boolean>;
-  error: Ref<any>;
-  mapLoaded: Ref<boolean>;
-
-  // Data
-  dates: any;
-  access: any;
-  shouldLoadAdminPanel: ComputedRef<boolean>;
-  listing?: any;
-  aleanListing?: any;
-  mainListingData?: any;
-  listingBookingInfo: any;
-  dateModal: any;
-
-  // Gallery
-  galleyThumbsModalIsOpen: Ref<boolean>;
-  isMobileOrTablet: ComputedRef<boolean>;
-
-  // Methods
-  initializePage: () => Promise<void>;
-  handlePageInit:() => Promise<void>;
-
-  // Async components
-  ListingAdminPanel: any;
-  VideoUploader?: any;
-  ListingVideoPlayer?: any;
-}
 
 export default function useListingPageInit(
   params: UseListingPageInitParams,
-): UseListingPageInitReturn {
-  const { galleyThumbsModalIsOpen } = useGallery();
+) {
+  const { galleyThumbsModalIsOpen, currentPhoto } = useGallery();
   const { isMobileOrTablet } = useDevice();
 
   // Use the unified listing page composable
@@ -137,7 +108,7 @@ export default function useListingPageInit(
 
     // Methods
     initializePage,
-
+    currentPhoto,
     // Async components
     ListingAdminPanel,
   };

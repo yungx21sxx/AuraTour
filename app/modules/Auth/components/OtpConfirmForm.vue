@@ -1,7 +1,7 @@
 <template>
 	<v-form ref="formRef" @submit.prevent="submit">
 		<h2 class="title">Подтвердите ваш код</h2>
-		<p class="info">Мы отправили код подтверждения на адрес <span class="text-main">{{maskEmail(authStep.email)}}</span>. Пожалуйста, проверьте вашу почту и введите код ниже.</p>
+		<p class="info">Мы отправили код подтверждения на адрес <span class="text-md3-primary">{{maskEmail(authStep.email)}}</span>. Пожалуйста, проверьте вашу почту и введите код ниже.</p>
 		<v-otp-input
 			v-model="otpCode"
 			length="6"
