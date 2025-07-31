@@ -210,9 +210,11 @@ if (props.target === 'page' && currentListing.value) {
                         v-if="listingType === 'REGULAR'"
                         class="section video-section"
                     >
+                      <client-only>
                         <Suspense>
-                            <ListingVideoPlayer v-if="listing.videos && listing.videos.length > 0" />
+                          <ListingVideoPlayer v-if="listing.videos && listing.videos.length > 0" />
                         </Suspense>
+                      </client-only>
                     </section>
 
                     <section
