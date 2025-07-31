@@ -112,7 +112,7 @@
                   <div class="flex mt-4 gap-4 justify-between md:items-center max-md:flex-col" v-if="room.calculatedPrices">
                      <div class="order__info">
                         <div class="order__price">
-                           <div class="price font-bold text-xl">{{room.calculatedPrices?.totalPrice?.toLocaleString('ru-RU')}} ₽</div>
+                           <div class="price font-bold text-xl text-md3-primary">{{room.calculatedPrices?.totalPrice?.toLocaleString('ru-RU')}} ₽</div>
                            <span class="order__price_info">Цена за {{formatDays(room.calculatedPrices?.nightsCount)}}</span>
                         </div>
                      </div>

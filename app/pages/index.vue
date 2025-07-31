@@ -11,6 +11,8 @@ import CallBackForm from "~/modules/Common/CallBackForm.vue";
 import TourBanner from "~/modules/Pages/MainPage/TourBanner.vue";
 import HousingTypes from "~/modules/Pages/MainPage/HousingTypes.vue";
 import ReviewsWidget from "~/modules/Pages/MainPage/ReviewsWidget.vue";
+import LiqiudGlassCard from "~/modules/Common/UI/LiqiudGlassCard.vue";
+import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
 
 const { isMobile } = useDevice();
 const { loadSearchData } = useSearch();

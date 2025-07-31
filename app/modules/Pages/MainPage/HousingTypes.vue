@@ -1,9 +1,7 @@
 <script setup>
 import ListingsSlider from "~/modules/Listing/components/shared/ListingsSlider.vue";
-import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-import BtnSecondary from "~/modules/Common/UI/BtnSecondary.vue";
 import useSearch from "~/modules/Booking/composables/useSearch.js";
-import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
+
 
 const housingTypes = ref(null);
 const loaded = ref(false);

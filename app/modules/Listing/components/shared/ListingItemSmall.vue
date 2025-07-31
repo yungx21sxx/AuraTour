@@ -2,7 +2,6 @@
 import type {IListingPreviewResponse} from "~~/types/response.types";
 import {mdiMapMarker, mdiCircleSmall}  from "@mdi/js";
 import type {IListingCatalogResponse, IListingItemResponse} from "#shared/types/response/listing.response";
-import useListingModal from "~/modules/Search/composables/useListingModal";
 
 const props = defineProps<{
 	listing: IListingItemResponse,
@@ -12,15 +11,6 @@ const props = defineProps<{
 
 const emit = defineEmits(['open-modal']);
 const {isMobile} = useDevice();
-
-const {
-   isOpen: listingModalIsOpen,
-   currentListingId,
-   currentListingCID,
-   currentSource,
-   openModal: openListingModal,
-   closeModal: closeListingModal
-} = useListingModal();
 
 const link = props.listing.sourceType === 'MANUAL' ? `/listing/${props.listing.id}` : `/hotel/${props.listing.CID}`
 

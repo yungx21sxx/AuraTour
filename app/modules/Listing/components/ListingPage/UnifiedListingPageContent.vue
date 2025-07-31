@@ -15,16 +15,32 @@ import GalleryDesktopPreviews from "~/modules/Listing/components/Gallery/Gallery
 import GalleryThumbsModal from "~/modules/Listing/components/Gallery/GalleryThumbsModal.vue";
 import ListingReviews from "~/modules/Listing/components/ListingPage/ListingReviews.vue";
 import UpdateScoreForm from "~/modules/Admin/Listing/components/UpdateScoreForm.vue";
+import AleanRooms from "~/modules/Listing/components/Alean/AleanRooms.vue";
+import AleanListingDescription from "~/modules/Listing/components/Alean/AleanListingDescription.vue";
 import useListingPageInit from "~/modules/Listing/composables/useListingPageInit";
+import useListingBooking from "~/modules/Listing/composables/useListingBooking";
+import useListing from "~/modules/Listing/composables/useListing";
+import { format } from "date-fns";
 
 interface Props {
     target: "page" | "modal";
-    listingId: number;
+    listingId?: number;
+    listingCID?: string;
 }
 
 const props = defineProps<Props>();
 
+// Определяем тип листинга на основе переданных props
+const listingType = computed(() => props.listingCID ? "ALEAN" : "REGULAR");
+
 // Use the shared initialization composable
+const composableResult = useListingPageInit({
+    target: props.target,
+    ...(props.listingId && { listingId: props.listingId }),
+    ...(props.listingCID && { listingCID: props.listingCID }),
+    listingType: listingType.value,
+});
+
 const {
     isLoading,
     error,
@@ -34,50 +50,93 @@ const {
     shouldLoadAdminPanel,
     initializePage,
     listing,
+    aleanListing,
     listingBookingInfo,
     dateModal,
+    currentPhoto,
     galleyThumbsModalIsOpen,
     isMobileOrTablet,
     ListingAdminPanel,
     handlePageInit,
     VideoUploader,
     ListingVideoPlayer,
-} = useListingPageInit({
-    target: props.target,
-    listingId: props.listingId,
-    listingType: "REGULAR",
+} = composableResult;
+
+// Для Alean листингов нужна дополнительная логика
+if (listingType.value === "ALEAN") {
+    const { listingBookingInfo: aleanBookingInfo } = useListingBooking();
+    const { getAleanAvailability } = useListing();
+
+    onMounted(async () => {
+        const {
+            checkIn,
+            checkOut,
+            adults,
+            childrenAges
+        } = aleanBookingInfo.value;
+
+        if (checkIn && checkOut && aleanListing?.value?.CID) {
+            await getAleanAvailability({
+                hotelCIDs: [aleanListing.value.CID],
+                checkInDate: format(new Date(checkIn), "yyyy-MM-dd"),
+                checkOutDate: format(new Date(checkOut), "yyyy-MM-dd"),
+                adults,
+                childrenAges,
+            });
+        }
+    });
+}
+
+// Получаем текущий листинг в зависимости от типа
+const currentListing = computed(() => {
+    return listingType.value === "ALEAN" ? aleanListing?.value : listing?.value;
 });
 
 try {
-  await handlePageInit();
-} catch (err) {
-  console.error('Error during page initialization:', err);
+    await handlePageInit();
+} catch (err: unknown) {
+    console.error('Error during page initialization:', err);
 
-  // Handle 404 errors
-  if (err.statusCode === 404 || err.status === 404 || err.message?.includes('Object not found')) {
+    const error = err as any;
+    
+    // Handle 404 errors
+    if (error.statusCode === 404 || error.status === 404 || error.message?.includes('Object not found')) {
+        throw createError({
+            statusCode: 404,
+            statusMessage: listingType.value === "ALEAN" ? 'Отель не найден' : 'Объект не найден'
+        });
+    }
+
+    console.log(err);
+
+    // Handle other errors
     throw createError({
-      statusCode: 404,
-      statusMessage: 'Объект не найден'
+        statusCode: 500,
+        statusMessage: 'Ошибка сервера',
+        message: error.message
     });
-  }
-
-  // Handle other errors
-  throw createError({
-    statusCode: 500,
-    statusMessage: 'Ошибка сервера'
-  });
 }
 
-if (props.target === 'page' && listing.value) {
-  useSeoMeta({
-    title: listing.value.title,
-    ogTitle: listing.value.title,
-    description: listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
-    ogDescription: listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
-    ogImage: listing.value.photos?.[0]?.urlFull,
-  });
+// SEO мета в зависимости от типа листинга
+if (props.target === 'page' && currentListing.value) {
+    if (listingType.value === "ALEAN" && aleanListing?.value) {
+        useSeoMeta({
+            title: aleanListing.value.HotelName,
+            ogTitle: aleanListing.value.HotelName,
+            description: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+            ogDescription: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+            ogImage: aleanListing.value?.HotelImageList?.[0]?.Url,
+        });
+    } else if (listingType.value === "REGULAR" && listing?.value) {
+        useSeoMeta({
+            title: listing.value.title,
+            ogTitle: listing.value.title,
+            description: listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
+            ogDescription: listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
+            ogImage: listing.value.photos?.[0]?.urlFull,
+        });
+    }
 }
-
 </script>
 
 <template>
@@ -87,7 +146,7 @@ if (props.target === 'page' && listing.value) {
             <div class="loading-content">
                 <v-progress-circular color="primary" indeterminate size="64" />
                 <p class="mt-4 text-center">
-                    Загружаем информацию об объекте...
+                    {{ listingType === "ALEAN" ? "Загружаем информацию об отеле..." : "Загружаем информацию об объекте..." }}
                 </p>
             </div>
         </div>
@@ -103,7 +162,7 @@ if (props.target === 'page' && listing.value) {
         </div>
 
         <!-- Main Content -->
-        <template v-else-if="listing">
+        <template v-else-if="currentListing">
             <!-- Menu for page mode -->
             <MenuMain v-if="target === 'page'" class="mt-4" />
 
@@ -112,71 +171,71 @@ if (props.target === 'page' && listing.value) {
                 <Suspense>
                     <ListingAdminPanel
                         v-if="shouldLoadAdminPanel"
-                        :listing="listing"
                     />
                 </Suspense>
 
                 <!-- Listing Header -->
                 <ListingHeader :target="target" />
+                
                 <section class="gallery-section">
-                <!-- Desktop Gallery -->
-                <div v-if="!isMobileOrTablet" class="gallery-desktop">
-                  <GalleryDesktopPreviews/>
-                </div>
+                    <!-- Desktop Gallery -->
+                    <div v-if="!isMobileOrTablet" class="gallery-desktop">
+                        <GalleryDesktopPreviews/>
+                    </div>
 
-                <!-- Mobile Gallery -->
-                <div v-else class="gallery-mobile">
-                  <GalleryMainSlider/>
-                </div>
+                    <!-- Mobile Gallery -->
+                    <div v-else class="gallery-mobile">
+                        <GalleryMainSlider/>
+                    </div>
 
-                <!-- Gallery Modals -->
-                <GalleryFullScreenModal />
-                <GalleryThumbsModal v-if="galleyThumbsModalIsOpen" />
-              </section>
+                    <!-- Gallery Modals -->
+                    <GalleryFullScreenModal />
+                    <GalleryThumbsModal v-if="galleyThumbsModalIsOpen" />
+                </section>
 
                 <!-- Update Score Form -->
                 <UpdateScoreForm
                     v-if="access.fullAccess"
-                    :listing-id="listing.id"
+                    :listing-id="listingType === 'REGULAR' ? listing?.id : undefined"
                     class="mb-4"
                 />
-
-                <!-- Gallery Section -->
-
             </div>
 
             <!-- Main Content Grid -->
             <div class="content-grid wrapper">
                 <!-- Left Column -->
                 <div class="content-main">
-                    <!-- Video Player -->
+                    <!-- Video Player (только для обычных листингов) -->
                     <section
-                        v-if="listing.videoUrl"
+                        v-if="listingType === 'REGULAR'"
                         class="section video-section"
                     >
                         <Suspense>
-                            <ListingVideoPlayer :listing="listing" />
+                            <ListingVideoPlayer v-if="listing.videos && listing.videos.length > 0" />
                         </Suspense>
                     </section>
 
-                    <!-- Video Uploader (Admin only) -->
                     <section
-                        v-if="access.fullAccess && !listing.videoUrl"
+                        v-if="listingType === 'REGULAR'"
                         class="section"
                     >
-                        <Suspense>
-                            <VideoUploader :listing-id="listing.id" />
-                        </Suspense>
+                        <client-only>
+                            <Suspense>
+                                <VideoUploader v-if="access.fullAccess || access.isListingOwner" />
+                            </Suspense>
+                        </client-only>
                     </section>
 
                     <!-- Rooms -->
                     <section id="rooms" class="section">
-                        <ListingRooms />
+                        <AleanRooms v-if="listingType === 'ALEAN'" />
+                        <ListingRooms v-else />
                     </section>
 
                     <!-- Description -->
                     <section id="description" class="section">
-                        <ListingDescription />
+                        <AleanListingDescription v-if="listingType === 'ALEAN'" />
+                        <ListingDescription v-else />
                     </section>
 
                     <!-- Rules -->
@@ -204,9 +263,11 @@ if (props.target === 'page' && listing.value) {
                     </div>
                 </div>
             </div>
+            
             <section v-if="target === 'page'" class="wrapper">
-              <SimilarListings class="mt-12" />
+                <SimilarListings class="mt-12" />
             </section>
+            
             <!-- Fixed Menu for page mode -->
             <AncorsMenuFixed v-if="target === 'page'" />
 

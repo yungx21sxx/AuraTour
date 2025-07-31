@@ -261,16 +261,16 @@ function formatAccommodationString(input: string): string {
                            <span>{{ chosenRoom.RoomArea }} м <sup>2</sup></span>
                         </div>
                         <div class="flex flex-col gap-2" v-if="aleanBookingPacket">
-                           <div class="text-[18px] font-bold text-gray-900 mt-4">
+                           <div class="text-[18px] font-bold text-md3-primary mt-4">
                               {{ aleanBookingPacket.totalPrice.toLocaleString('ru-RU') }} ₽
                            </div>
-                           <span class="text-sm text-gray-500">
+                           <span class="text-sm text-md3-onSurfaceVariant">
                            Цена за {{ formatDays(aleanBookingPacket.nightsCount) }}
                          </span>
-                           <p class="text-sm text-gray-700">
+                           <p class="text-sm text-md3-onSurfaceVariant">
                               {{ aleanBookingPacket.packetName }}
                            </p>
-                           <p class="text-sm text-gray-700">
+                           <p class="text-sm text-md3-onSurface">
                               <strong class="mr-1">Вариант размещения:</strong>
                               {{ formatAccommodationString(aleanBookingPacket.placingName) }}
                            </p>

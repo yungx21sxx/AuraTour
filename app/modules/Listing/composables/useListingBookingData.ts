@@ -1,4 +1,5 @@
 import {useBookingQueryUtils} from "~/modules/Booking";
+import type {AleanCalculatedPrice} from "#shared/types/response/alean.response";
 
 interface ListingBookingData {
     checkIn: Date | null;

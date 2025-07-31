@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ListingPageContent from "~/modules/Listing/components/ListingPage/ListingPageContent.vue";
+import UnifiedListingPageContent from "~/modules/Listing/components/ListingPage/UnifiedListingPageContent.vue";
 
 const route = useRoute();
 const {id} = route.params;
@@ -7,7 +7,7 @@ const listingId = parseInt(id as string);
 </script>
 
 <template>
-	<ListingPageContent 
+	<UnifiedListingPageContent 
 		:listing-id="listingId" 
 		target="page"
 	/>

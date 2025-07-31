@@ -8,8 +8,6 @@ import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
 import CatalogListingsMapModal from "~/modules/Search/components/CatalogListingsMapModal.vue";
 import { useAuthUser } from "~/modules/Auth/composables/useAuthUser";
 import useAdmin from "~/modules/Auth/composables/useAdmin";
-import useListingModal from "~/modules/Search/composables/useListingModal";
-import ListingModal from "~/modules/Listing/components/ListingPage/ListingModal.vue";
 import { getSortOptions } from "~/modules/Search/constants/sortOptions";
 
 const {
@@ -82,15 +80,6 @@ onBeforeUnmount(() => {
 });
 
 const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
-
-const {
-    isOpen: listingModalIsOpen,
-    currentListingId,
-    currentListingCID,
-    currentSource,
-    openModal: openListingModal,
-    closeModal: closeListingModal,
-} = useListingModal();
 </script>
 
 <template>
