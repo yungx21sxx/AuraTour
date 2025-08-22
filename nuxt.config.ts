@@ -85,7 +85,6 @@ export default defineNuxtConfig({
           manualChunks(id) {
             if (id.includes('node_modules')) {
               if (id.includes('vuetify')) return 'vuetify'
-              if (id.includes('@videojs-player/vue') || id.includes('video.js')) return 'video'
               if (id.includes('v-calendar') || id.includes('@popperjs/core')) return 'calendar'
               if (id.includes('libphonenumber-js')) return 'phone-utils'
               if (id.includes('vue-draggable-next')) return 'vue-draggable-next'

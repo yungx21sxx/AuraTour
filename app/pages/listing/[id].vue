@@ -4,6 +4,28 @@ import UnifiedListingPageContent from "~/modules/Listing/components/ListingPage/
 const route = useRoute();
 const {id} = route.params;
 const listingId = parseInt(id as string);
+
+
+interface City {
+	name: string;
+	slug: string;
+	//search/city/[slug]
+	path: string;
+	listingCount: number;
+	types: Type[]
+}
+
+interface Type {
+	name: string;
+	//это поле value в бд
+	listingCount: number;
+	slug: string;
+	//search/city/[slug]/[type]
+	path: string;
+}
+
+type seoPages = City[]
+
 </script>
 
 <template>

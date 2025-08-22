@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BookingBanner from "~/modules/Pages/MainPage/BookingBanner.vue";
 import PopularCities from "~/modules/Pages/MainPage/PopularCities.vue";
-import Advantages from "~/modules/Pages/MainPage/Advantages.vue";
+import Services from "~/modules/Pages/MainPage/Services.vue";
 import useSearch from "~/modules/Booking/composables/useSearch";
 import PromoBanner from "~/modules/Pages/MainPage/PromoBanner.vue";
 import PassListingBanner from "~/modules/Pages/MainPage/PassListingBanner.vue";
@@ -13,6 +13,9 @@ import HousingTypes from "~/modules/Pages/MainPage/HousingTypes.vue";
 import ReviewsWidget from "~/modules/Pages/MainPage/ReviewsWidget.vue";
 import LiqiudGlassCard from "~/modules/Common/UI/LiqiudGlassCard.vue";
 import VkIcon from "~/modules/Pages/MainPage/Icons/VkIcon.vue";
+import Advantages from "~/modules/Pages/MainPage/Advantages.vue";
+import MetaTags from "~/modules/Pages/MainPage/MetaTags.vue";
+import MainPageServices from "~/modules/Pages/MainPage/MainPageServices.vue";
 
 const { isMobile } = useDevice();
 const { loadSearchData } = useSearch();
@@ -145,41 +148,23 @@ useHead({
 <template>
    <BookingBanner />
    <div class="wrapper">
-     <section class="mt-12 mb-12">
-       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-         <div class="bg-gradient-to-br from-md3-primaryContainer via-md3-surface to-md3-surfaceVariant p-6 rounded-xl border border-md3-outlineVariant">
-           <div class="text-primary text-4xl mb-4">800+</div>
-           <h3 class="font-semibold text-lg mb-2">Вариантов жилья</h3>
-           <p class="text-md3-onSurfaceVariant">Тщательно отобранные квартиры, гостевые дома и отели с гарантией качества</p>
-         </div>
-         <div class="bg-gradient-to-br from-md3-secondaryContainer via-md3-surface to-md3-surfaceVariant p-6 rounded-xl border border-md3-outlineVariant">
-           <div class="text-primary text-4xl mb-4">24/7</div>
-           <h3 class="font-semibold text-lg mb-2">Поддержка</h3>
-           <p class="text-md3-onSurfaceVariant">Решаем любые вопросы в течение всего вашего отдыха</p>
-         </div>
-         <div class="bg-gradient-to-br from-md3-primaryContainer via-md3-surface to-md3-surfaceVariant p-6 rounded-xl border border-md3-outlineVariant">
-           <div class="text-primary text-4xl mb-4">9 лет</div>
-           <h3 class="font-semibold text-lg mb-2">Опыта работы</h3>
-           <p class="text-md3-onSurfaceVariant">Знаем все лучшие места и организуем идеальный отдых</p>
-         </div>
-       </div>
-     </section>
-     <ReviewsWidget/>
+     <Advantages class="mt-12 mb-12"/>
+	<ReviewsWidget class="mb-12"/>
+     <MetaTags class="mb-12"/>
+  
       <HousingTypes/>
-     <PopularCities class="mt-12" />
-
-     <PromoBanner/>
-     <TourBanner/>
+<!--     <PopularCities class="mt-12" />-->
+    <MainPageServices/>
+<!--     <PromoBanner/>-->
+<!--     <TourBanner/>-->
    </div>
+  <CallBackForm/>
 
-	<div class="bg-md3-surface">
-		<CallBackForm/>
-	</div>
 
 
 	<div class="wrapper">
 		<PassListingBanner/>
-    <Advantages />
+    <Services />
 	</div>
 
 

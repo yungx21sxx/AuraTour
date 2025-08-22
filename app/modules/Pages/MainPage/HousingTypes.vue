@@ -57,11 +57,12 @@ function handleCloseModal() {
 </script>
 
 <template>
-	<div class="types mt-8">
+	<div class="types mt-14">
 		<div class="types__catalog">
 			<!-- Отображаем каждый тип жилья как отдельную секцию -->
 			<div v-for="housingType of searchData.listingTypes" :key="housingType.id" class="types__section">
 				<!-- Заголовок типа жилья -->
+        <div class="w-[60px] h-[4px] bg-primary rounded-[2px] mb-4"></div>
 				<h2 class="types__heading">{{ housingType.name }}</h2>
 
 				<!-- Слайдер с объектами данного типа -->
@@ -97,7 +98,8 @@ function handleCloseModal() {
 		}
 		
 		&__heading {
-			font-size: 28px;
+			font-size: 32px;
+      color: var(--md3-onSurface);
 			margin-bottom: 24px;
 			font-weight: 500;
 		}

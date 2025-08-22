@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import type { VideoUploadResponse } from "~/modules/Admin/ListingCRUD/types/response.types";
 import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-import 'video.js/dist/video-js.css';
 import type { H3Error } from "h3";
 import useListing from "~/modules/Listing/composables/useListing";
-import {VideoPlayer} from "@videojs-player/vue";
 
 const { listing, initListingData } = useListing();
 
@@ -143,17 +141,13 @@ async function deleteVideo(videoId: number) {
 			<v-card v-for="video of listing.videos" :key="video.id">
 				<v-card-title>{{ video.title }}</v-card-title>
 				<v-card-text>Длина: {{ video.formatedDuration }}</v-card-text>
-			
-				<video-player
-					aspect-ratio="16:9"
-					:src="video.url"
-					class="player"
-					controls
-					:loop="true"
-					:volume="0.6"
-					v-if="loaded"
-				>
-				</video-player>
+
+        <v-video
+            :src="video.url"
+            eager
+            muted
+        >
+        </v-video>
 			
 				<v-card-actions>
 					<v-btn @click="deleteVideo(video.id)" :loading="deleteLoading" color="red">Удалить</v-btn>
