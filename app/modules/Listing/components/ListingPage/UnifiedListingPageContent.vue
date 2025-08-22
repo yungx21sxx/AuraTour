@@ -196,7 +196,6 @@ if (props.target === 'page' && currentListing.value) {
                 <!-- Update Score Form -->
                 <UpdateScoreForm
                     v-if="access.fullAccess"
-                    :listing-id="listingType === 'REGULAR' ? listing?.id : undefined"
                     class="mb-4"
                 />
             </div>

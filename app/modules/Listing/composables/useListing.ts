@@ -93,6 +93,10 @@ export default () => {
             if (!availableRooms) {
                 availabilityLoadError.value = true;
                 availabilityLoading.value = false;
+                availableRoomsWithPrices.value = [];
+                if (aleanListing.value?.RoomCategoryList) {
+                    aleanListing.value.RoomCategoryList.forEach(i => i.calculatedPrices = null);
+                }
                 return;
             }
             hotelOptions.value = availableRooms?.HotelOptionList?.HotelOption ?? null;

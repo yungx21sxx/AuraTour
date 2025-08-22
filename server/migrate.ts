@@ -86,7 +86,7 @@ async function updateListingScores() {
     console.log('Все рейтинги успешно обновлены!')
 }
 
-updateListingScores()
+
 
 // migrate()
 
@@ -295,5 +295,206 @@ async function findDuplicateListings() {
   return duplicates;
 }
 
+// Функция для вывода SEO страниц, отсортированных по количеству бронирований
+async function getSeoPagesByBookingsCount() {
+    const seoPages = await prisma.seoPage.findMany({
+        include: {
+            city: true,
+            ListingType: true
+        },
+    })
+
+// Получаем статистику по бронированиям для каждой SEO страницы
+    const seoPageStats = [];
+
+    for (const seoPage of seoPages) {
+        let totalBookings = 0;
+        let relatedListings = [];
+
+        // Определяем критерии поиска связанных объектов
+        const whereCondition: any = {};
+
+        if (seoPage.cityId && seoPage.listingTypeId) {
+            // SEO страница для конкретного города и типа жилья
+            whereCondition.cityId = seoPage.cityId;
+            whereCondition.typeId = seoPage.listingTypeId;
+        } else if (seoPage.cityId && !seoPage.listingTypeId) {
+            // SEO страница только для города (все типы жилья)
+            whereCondition.cityId = seoPage.cityId;
+        } else if (!seoPage.cityId && seoPage.listingTypeId) {
+            // SEO страница только для типа жилья (все города)
+            whereCondition.typeId = seoPage.listingTypeId;
+        }
+
+        // Получаем связанные объекты с подсчетом бронирований
+        relatedListings = await prisma.listing.findMany({
+            where: whereCondition,
+            include: {
+                _count: {
+                    select: {
+                        bookings: true
+                    }
+                }
+            }
+        });
+
+        // Подсчитываем общее количество бронирований
+        totalBookings = relatedListings.reduce((sum, listing) => {
+            return sum + listing._count.bookings;
+        }, 0);
+
+        // Формируем объект с информацией о SEO странице
+        const seoPageInfo = {
+            id: seoPage.id,
+            title: seoPage.title,
+            path: seoPage.path,
+            description: seoPage.description,
+            url: `https://aura-tour-abkhazia.ru${seoPage.path}`,
+            city: seoPage.city?.name || 'Все города',
+            listingType: seoPage.ListingType?.name || 'Все типы',
+            totalBookings: totalBookings,
+            relatedListingsCount: relatedListings.length,
+            priority: seoPage.priority,
+            isIndexable: seoPage.isIndexable
+        };
+
+        seoPageStats.push(seoPageInfo);
+    }
+
+// Сортируем по количеству бронирований (по убыванию)
+    seoPageStats.sort((a, b) => b.totalBookings - a.totalBookings);
+
+// Записываем результат в JSON файл
+    fs.writeFileSync('seo-pages-with-bookings.json', JSON.stringify(seoPageStats, null, 2), 'utf-8');
+    console.log('✅ SEO страницы с статистикой бронирований сохранены в seo-pages-with-bookings.json');
+
+// Также записываем упрощенную версию для использования в компоненте
+    const simplifiedSeoPages = seoPageStats.slice(0, 10).map(page => ({
+        title: page.title,
+        path: page.path,
+        totalBookings: page.totalBookings
+    }));
+
+    fs.writeFileSync('seo-pages-simplified.json', JSON.stringify(simplifiedSeoPages, null, 2), 'utf-8');
+    console.log('✅ Упрощенный список топ-10 SEO страниц сохранен в seo-pages-simplified.json');
+    fs.writeFileSync('seo.json', JSON.stringify(
+        seoPages.map(page => ({
+            path: page.path,
+            title: page.title,
+        }))
+    ))
+
+}
+
+getSeoPagesByBookingsCount();
+
+
+// Интерфейсы для типизации данных
+interface City {
+    name: string;
+    slug: string;
+    path: string;
+    listingCount: number;
+    types: Type[];
+}
+
+interface Type {
+    name: string;
+    listingCount: number;
+    slug: string;
+    path: string;
+}
+
+type SeoPages = City[];
+
+// Функция для генерации SEO страниц с городами и типами жилья
+async function generateCitiesWithTypesJson() {
+    try {
+        // Получаем все города с количеством объектов
+        const citiesWithCounts = await prisma.city.findMany({
+            include: {
+                _count: {
+                    select: {
+                        listings: true
+                    }
+                }
+            },
+            orderBy: {
+                listings: {
+                    _count: 'desc'
+                }
+            }
+        });
+
+        // Получаем все типы жилья
+        const listingTypes = await prisma.listingType.findMany();
+
+        const seoPages: SeoPages = [];
+
+        // Обрабатываем каждый город
+        for (const city of citiesWithCounts) {
+            // Получаем типы жилья для конкретного города с количеством объектов
+            const typesInCity = [];
+
+            for (const listingType of listingTypes) {
+                const countInCity = await prisma.listing.count({
+                    where: {
+                        cityId: city.id,
+                        typeId: listingType.id
+                    }
+                });
+
+                if (countInCity > 0) {
+                    typesInCity.push({
+                        name: listingType.name,
+                        listingCount: countInCity,
+                        slug: listingType.value, // поле value в БД используется как slug
+                        path: `/search/city/${city.slug}/${listingType.value}`
+                    });
+                }
+            }
+
+            // Сортируем типы по количеству объектов (по убыванию)
+            typesInCity.sort((a, b) => b.listingCount - a.listingCount);
+
+            // Добавляем город в результат только если в нем есть объекты
+            if (city._count.listings > 0) {
+                seoPages.push({
+                    name: city.name,
+                    slug: city.slug,
+                    path: `/search/city/${city.slug}`,
+                    listingCount: city._count.listings,
+                    types: typesInCity
+                });
+            }
+        }
+
+        // Записываем результат в JSON файл
+        await writeFile('cities-with-types.json', JSON.stringify(seoPages, null, 2), 'utf-8');
+        console.log('✅ Города с типами жилья сохранены в cities-with-types.json');
+
+        // Выводим краткую статистику
+        console.log(`📊 Статистика:`);
+        console.log(`   Всего городов с объектами: ${seoPages.length}`);
+        
+        const totalTypes = seoPages.reduce((sum, city) => sum + city.types.length, 0);
+        console.log(`   Всего комбинаций город-тип: ${totalTypes}`);
+        
+        // Топ-5 городов по количеству объектов
+        console.log(`\n🏆 Топ-5 городов по количеству объектов:`);
+        seoPages.slice(0, 5).forEach((city, index) => {
+            console.log(`   ${index + 1}. ${city.name}: ${city.listingCount} объектов, ${city.types.length} типов жилья`);
+        });
+
+        return seoPages;
+
+    } catch (error) {
+        console.error('❌ Ошибка при генерации данных о городах и типах:', error);
+        throw error;
+    }
+}
+
+
+// generateCitiesWithTypesJson();
 
 

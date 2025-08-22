@@ -10,7 +10,7 @@ import {mdiInstagram, mdiMapMarkerOutline, mdiPhoneOutline} from "@mdi/js";
 import CallBackForm from "~/modules/Common/CallBackForm.vue";
 import TourBanner from "~/modules/Pages/MainPage/TourBanner.vue";
 import PassListingBanner from "~/modules/Pages/MainPage/PassListingBanner.vue";
-import Advantages from "~/modules/Pages/MainPage/Advantages.vue";
+import Services from "~/modules/Pages/MainPage/Services.vue";
 import ReviewsWidget from "~/modules/Pages/MainPage/ReviewsWidget.vue";
 
 const breadcrumbs = [
@@ -130,7 +130,7 @@ useSeoMeta({
 
       <div class="wrapper">
          <PassListingBanner/>
-         <Advantages/>
+         <Services/>
       </div>
 
 

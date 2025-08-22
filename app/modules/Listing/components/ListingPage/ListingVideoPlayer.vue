@@ -1,8 +1,5 @@
 <script setup lang="ts">
-
-	import 'video.js/dist/video-js.css';
 	import useListing from "~/modules/Listing/composables/useListing";
-	import {VideoPlayer} from "@videojs-player/vue";
 	import {mdiVideo} from "@mdi/js";
 	
 	const {listing} = useListing();
@@ -32,16 +29,12 @@
 					</div>
 				</v-expansion-panel-title>
 				<v-expansion-panel-text>
-					<video-player
-						aspect-ratio="16:9"
-						:src="video.url"
-						preload="auto"
-						class="player"
-						controls
-						:loop="true"
-						:volume="0.6"
-					>
-					</video-player>
+          <v-video
+              :src="video.url"
+              eager
+              muted
+          >
+          </v-video>
 				</v-expansion-panel-text>
 			</v-expansion-panel>
 		</v-expansion-panels>
