@@ -96,6 +96,7 @@ async function updateListingScores() {
   });
 
   for (const listing of listings) {
+    if (listing.fixScore) return;
     console.log(
       `\n=== Обрабатываем объект ID: ${listing.id}, sourceType: ${listing.sourceType} ===`,
     );
