@@ -1,55 +1,51 @@
-import {prisma} from "#server/service/prisma.service";
-import {sendBookingVoucherEmail} from "#server/utils/mail.utils";
-import type {BookingWithAllRelations} from "#shared/types/server/bookingWithIncludes.type";
-import nodemailer from "nodemailer";
-import type {AleanBookingUpdatePaymentStatusDTO} from "#shared/types/dto/booking.dto";
-
+import { prisma } from '#server/service/prisma.service';
+import { sendBookingVoucherEmail } from '#server/utils/mail.utils';
+import type { BookingWithAllRelations } from '#shared/types/server/bookingWithIncludes.type';
+import nodemailer from 'nodemailer';
+import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booking.dto';
 
 const aleanPaymentStatusOptions = [
-    {value: "WAITING_PREPAYMENT", text: "Ожидает предоплату"},
-    {value: "PREPAID_OR_WAITING_MAIN", text: "Внесена предоплата"},
-    {value: "PAID_FULL", text: "Полностью оплачено"},
-    {value: "CANCELLED", text: "Отменено"},
+  { value: 'WAITING_PREPAYMENT', text: 'Ожидает предоплату' },
+  { value: 'PREPAID_OR_WAITING_MAIN', text: 'Внесена предоплата' },
+  { value: 'PAID_FULL', text: 'Полностью оплачено' },
+  { value: 'CANCELLED', text: 'Отменено' },
 ];
 
-
-
 type AleanPaymentStatus =
-    | 'WAITING_PREPAYMENT'
-    | 'PREPAID_OR_WAITING_MAIN'
-    | 'PAID_FULL'
-    | 'CANCELLED';
+  | 'WAITING_PREPAYMENT'
+  | 'PREPAID_OR_WAITING_MAIN'
+  | 'PAID_FULL'
+  | 'CANCELLED';
 
 interface AleanPaymentInfo {
-    prepayDate: Date | null;
-    mainPaymentDate: Date | null;
-    paymentStatus: AleanPaymentStatus;
-    mainPaymentAmount: number;
+  prepayDate: Date | null;
+  mainPaymentDate: Date | null;
+  paymentStatus: AleanPaymentStatus;
+  mainPaymentAmount: number;
 }
 
 export interface AleanBookingUpdatePaymentStatusFormData {
-    comment: string;
-    transfer: boolean;
-    transferComment: string;
-    totalPrice: number;
-    prepay: number;
-    aleanPaymentInfo: AleanPaymentInfo;
+  comment: string;
+  transfer: boolean;
+  transferComment: string;
+  totalPrice: number;
+  prepay: number;
+  aleanPaymentInfo: AleanPaymentInfo;
 }
 
-
-export interface AleanBookingUpdatePaymentStatusDTO extends AleanBookingUpdatePaymentStatusFormData {
-    bookingId: number;
+export interface AleanBookingUpdatePaymentStatusDTO
+  extends AleanBookingUpdatePaymentStatusFormData {
+  bookingId: number;
 }
-
 
 export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
   const transporter = nodemailer.createTransport({
-    service: "gmail",
-    host: "smtp.gmail.com",
+    service: 'gmail',
+    host: 'smtp.gmail.com',
     port: 465,
     auth: {
-      user: "aura.tour.abkhazia@gmail.com",
-      pass: "opyc advt eszx arql",
+      user: 'aura.tour.abkhazia@gmail.com',
+      pass: 'opyc advt eszx arql',
     },
   });
 
@@ -59,61 +55,65 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
     '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" style="max-width: 200px;" />';
 
   const formatDate = (dateStr: string | Date) => {
-    return new Date(dateStr).toLocaleDateString("ru-RU", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
+    return new Date(dateStr).toLocaleDateString('ru-RU', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     });
   };
 
   const formatPrice = (price: number) => {
-    return price.toLocaleString("ru-RU") + " ₽";
+    return price.toLocaleString('ru-RU') + ' ₽';
   };
 
   const getPaymentStatusInfo = () => {
     const status = data.booking.aleanPaymentInfo?.paymentStatus;
     const remainingAmount = data.booking.totalPrice - data.booking.prepay;
-    
+
     switch (status) {
       case 'PREPAID_OR_WAITING_MAIN':
         return {
-          title: "Подтверждение предоплаты",
-          statusText: "Предоплата получена",
-          statusColor: "#ff9800",
-          statusBg: "#fff3e0",
-          nextPaymentInfo: remainingAmount > 0 ? `
+          title: 'Подтверждение предоплаты',
+          statusText: 'Предоплата получена',
+          statusColor: '#ff9800',
+          statusBg: '#fff3e0',
+          nextPaymentInfo:
+            remainingAmount > 0
+              ? `
             <div style="background-color: #e8f5e8; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #4caf50;">
               <h4 style="color: #2e7d32; margin: 0 0 10px 0;">Следующий платеж</h4>
               <p style="color: #388e3c; margin: 5px 0;"><strong>Сумма к доплате:</strong> ${formatPrice(remainingAmount)}</p>
               <p style="color: #388e3c; margin: 5px 0;"><strong>Рекомендуемая дата доплаты:</strong> до ${formatDate(data.booking.aleanPaymentInfo?.mainPaymentDate)}</p>
               <p style="color: #388e3c; margin: 5px 0; font-size: 14px;">Окончательный расчет производится при заселении или заранее по согласованию с менеджером.</p>
             </div>
-          ` : ''
+          `
+              : '',
         };
       case 'PAID_FULL':
         return {
-          title: "Подтверждение полной оплаты",
-          statusText: "Проживание полностью оплачено",
-          statusColor: "#4caf50",
-          statusBg: "#e8f5e8",
+          title: 'Подтверждение полной оплаты',
+          statusText: 'Проживание полностью оплачено',
+          statusColor: '#4caf50',
+          statusBg: '#e8f5e8',
           nextPaymentInfo: `
             <div style="background-color: #e8f5e8; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #4caf50;">
               <h4 style="color: #2e7d32; margin: 0 0 10px 0;">✅ Оплата завершена</h4>
               <p style="color: #388e3c; margin: 5px 0;">Ваше проживание полностью оплачено. Дополнительных платежей не требуется.</p>
-              ${data.booking.aleanPaymentInfo?.mainPaymentDate ? 
-                `<p style="color: #388e3c; margin: 5px 0;"><strong>Дата окончательного расчета:</strong> ${formatDate(data.booking.aleanPaymentInfo.mainPaymentDate)}</p>` 
-                : ''
+              ${
+                data.booking.aleanPaymentInfo?.mainPaymentDate
+                  ? `<p style="color: #388e3c; margin: 5px 0;"><strong>Дата окончательного расчета:</strong> ${formatDate(data.booking.aleanPaymentInfo.mainPaymentDate)}</p>`
+                  : ''
               }
             </div>
-          `
+          `,
         };
       default:
         return {
-          title: "Подтверждение оплаты",
-          statusText: "Платеж получен",
-          statusColor: "#2196f3",
-          statusBg: "#e3f2fd",
-          nextPaymentInfo: ''
+          title: 'Подтверждение оплаты',
+          statusText: 'Платеж получен',
+          statusColor: '#2196f3',
+          statusBg: '#e3f2fd',
+          nextPaymentInfo: '',
         };
     }
   };
@@ -145,23 +145,31 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
             </h2>
             
             <div style="margin-top: 15px;">
-              ${data.booking.aleanPaymentInfo?.prepayDate ? `
+              ${
+                data.booking.aleanPaymentInfo?.prepayDate
+                  ? `
                 <div style="margin-bottom: 15px;">
                   <p style="margin: 5px 0; color: #666; font-size: 14px;">Дата предоплаты:</p>
                   <p style="margin: 0 0 10px 0; font-weight: bold; font-size: 16px;">${formatDate(data.booking.aleanPaymentInfo.prepayDate)}</p>
                   <p style="margin: 5px 0; color: #666; font-size: 14px;">Сумма предоплаты:</p>
                   <p style="margin: 0; font-weight: bold; font-size: 16px; color: ${paymentInfo.statusColor};">${formatPrice(data.booking.prepay)}</p>
                 </div>
-              ` : ''}
+              `
+                  : ''
+              }
               
-              ${data.booking.aleanPaymentInfo?.mainPaymentDate ? `
+              ${
+                data.booking.aleanPaymentInfo?.mainPaymentDate
+                  ? `
                 <div>
                   <p style="margin: 5px 0; color: #666; font-size: 14px;">Дата основного платежа:</p>
                   <p style="margin: 0 0 10px 0; font-weight: bold; font-size: 16px;">${formatDate(data.booking.aleanPaymentInfo.mainPaymentDate)}</p>
                   <p style="margin: 5px 0; color: #666; font-size: 14px;">Сумма основного платежа:</p>
                   <p style="margin: 0; font-weight: bold; font-size: 16px; color: ${paymentInfo.statusColor};">${formatPrice(data.booking.aleanPaymentInfo.mainPaymentAmount)}</p>
                 </div>
-              ` : ''}
+              `
+                  : ''
+              }
             </div>
           </div>
 
@@ -213,7 +221,9 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
             </div>
           </div>
 
-          ${data.booking.guests && data.booking.guests.length > 0 ? `
+          ${
+            data.booking.guests && data.booking.guests.length > 0
+              ? `
           <!-- Guests List -->
           <div style="background-color: #fff3e0; padding: 20px; border-radius: 10px; margin: 25px 0;">
             <h3 style="color: #333; margin: 0 0 15px 0; font-size: 18px; display: flex; align-items: center;">
@@ -221,23 +231,32 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
               Список гостей
             </h3>
             <div>
-              ${data.booking.guests.map(guest => 
-                `<div style="background-color: white; padding: 10px; border-radius: 6px; margin-bottom: 8px;">
+              ${data.booking.guests
+                .map(
+                  (guest) =>
+                    `<div style="background-color: white; padding: 10px; border-radius: 6px; margin-bottom: 8px;">
                   <p style="margin: 0; font-weight: 500;">👤 ${guest.name} ${guest.surname}</p>
-                </div>`
-              ).join('')}
+                </div>`,
+                )
+                .join('')}
             </div>
           </div>
-          ` : ''}
+          `
+              : ''
+          }
 
           <!-- Additional Info -->
           <div style="background-color: #f5f5f5; padding: 20px; border-radius: 10px; margin: 25px 0;">
-            ${data.booking.comment ? `
+            ${
+              data.booking.comment
+                ? `
               <div style="margin-bottom: 15px;">
                 <p style="margin: 0 0 5px 0; color: #666; font-size: 14px;">💬 Комментарий к бронированию:</p>
                 <p style="margin: 0; background-color: white; padding: 10px; border-radius: 6px; border-left: 3px solid #2196f3;">${data.booking.comment}</p>
               </div>
-            ` : ''}
+            `
+                : ''
+            }
             
             <div>
               <div style="margin-bottom: 15px;">
@@ -246,12 +265,16 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
                   ${data.booking.transfer ? 'Требуется' : 'Не требуется'}
                 </p>
               </div>
-              ${data.booking.transferComment ? `
+              ${
+                data.booking.transferComment
+                  ? `
                 <div>
                   <p style="margin: 0 0 5px 0; color: #666; font-size: 14px;">📝 Комментарий к трансферу:</p>
                   <p style="margin: 0; background-color: white; padding: 8px; border-radius: 4px; font-size: 14px;">${data.booking.transferComment}</p>
                 </div>
-              ` : ''}
+              `
+                  : ''
+              }
             </div>
           </div>
 
@@ -301,79 +324,78 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
   const mailOptions = {
     from: `aura.tour.abkhazia@gmail.com`,
     to: data.booking.userEmail,
-    subject: getSubjectByStatus(data.booking.aleanPaymentInfo?.paymentStatus || 'WAITING_PREPAYMENT'),
+    subject: getSubjectByStatus(
+      data.booking.aleanPaymentInfo?.paymentStatus || 'WAITING_PREPAYMENT',
+    ),
     html: htmlContent,
   };
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log(
-      "✅ Письмо с подтверждением оплаты успешно отправлено на:",
-      data.booking.userEmail,
-    );
-    return { success: true, message: "Письмо отправлено успешно" };
+    console.log('✅ Письмо с подтверждением оплаты успешно отправлено на:', data.booking.userEmail);
+    return { success: true, message: 'Письмо отправлено успешно' };
   } catch (error) {
-    console.error("❌ Ошибка отправки письма:", error);
-    throw new Error("Не удалось отправить письмо с подтверждением оплаты");
+    console.error('❌ Ошибка отправки письма:', error);
+    throw new Error('Не удалось отправить письмо с подтверждением оплаты');
   }
 }
 
 export default defineEventHandler(async (event) => {
-    const dto = await readBody<AleanBookingUpdatePaymentStatusDTO>(event, {strict: true})
+  const dto = await readBody<AleanBookingUpdatePaymentStatusDTO>(event, { strict: true });
 
-    try {
-        const booking = await prisma.booking.update({
-            where: {
-                id: dto.bookingId
+  try {
+    const booking = await prisma.booking.update({
+      where: {
+        id: dto.bookingId,
+      },
+      data: {
+        status: 'CONFIRMED',
+        comment: dto.comment,
+        transfer: dto.transfer,
+        transferComment: dto.transferComment,
+        totalPrice: dto.totalPrice,
+        prepay: dto.prepay,
+        aleanPaymentInfo: {
+          upsert: {
+            create: {
+              prepayDate: new Date(dto.aleanPaymentInfo.prepayDate),
+              mainPaymentDate: new Date(dto.aleanPaymentInfo.mainPaymentDate),
+              mainPaymentAmount: dto.aleanPaymentInfo.mainPaymentAmount,
+              paymentStatus: dto.aleanPaymentInfo.paymentStatus,
             },
-            data: {
-                status: 'CONFIRMED',
-                comment: dto.comment,
-                transfer: dto.transfer,
-                transferComment: dto.transferComment,
-                totalPrice: dto.totalPrice,
-                prepay: dto.prepay,
-                aleanPaymentInfo: {
-                    upsert: {
-                        create: {
-                            prepayDate: new Date(dto.aleanPaymentInfo.prepayDate),
-                            mainPaymentDate: new Date(dto.aleanPaymentInfo.mainPaymentDate),
-                            mainPaymentAmount: dto.aleanPaymentInfo.mainPaymentAmount,
-                            paymentStatus: dto.aleanPaymentInfo.paymentStatus
-                        },
-                        update: {
-                            prepayDate: new Date(dto.aleanPaymentInfo.prepayDate),
-                            mainPaymentDate: new Date(dto.aleanPaymentInfo.mainPaymentDate),
-                            mainPaymentAmount: dto.aleanPaymentInfo.mainPaymentAmount,
-                            paymentStatus: dto.aleanPaymentInfo.paymentStatus
-                        }
-                    }
-                }
+            update: {
+              prepayDate: new Date(dto.aleanPaymentInfo.prepayDate),
+              mainPaymentDate: new Date(dto.aleanPaymentInfo.mainPaymentDate),
+              mainPaymentAmount: dto.aleanPaymentInfo.mainPaymentAmount,
+              paymentStatus: dto.aleanPaymentInfo.paymentStatus,
             },
-            include: {
-                managedBy: true,
-                aleanBookingPacket: true,
-                aleanPaymentInfo: true,
-                user: true,
-                room: true,
-                aleanRoom: true,
-                listing: true,
-                guests: true
-            }
-        })
+          },
+        },
+      },
+      include: {
+        managedBy: true,
+        aleanBookingPacket: true,
+        aleanPaymentInfo: true,
+        user: true,
+        room: true,
+        aleanRoom: true,
+        listing: true,
+        guests: true,
+      },
+    });
 
-        // Отправляем письмо только для статусов предоплаты и полной оплаты
-        const shouldSendEmail = booking.aleanPaymentInfo?.paymentStatus === 'PREPAID_OR_WAITING_MAIN' ||
-            booking.aleanPaymentInfo?.paymentStatus === 'PAID_FULL';
+    // Отправляем письмо только для статусов предоплаты и полной оплаты
+    const shouldSendEmail =
+      booking.aleanPaymentInfo?.paymentStatus === 'PREPAID_OR_WAITING_MAIN' ||
+      booking.aleanPaymentInfo?.paymentStatus === 'PAID_FULL';
 
-        if (shouldSendEmail && booking.userEmail && booking.userEmail.length > 1) {
-            await sendPaymentTicketEmail(booking)
-        }
-
-        return booking
-    } catch (error) {
-        console.log(error)
-        throw error
+    if (shouldSendEmail && booking.userEmail && booking.userEmail.length > 1) {
+      await sendPaymentTicketEmail(booking);
     }
 
-})
+    return booking;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+});

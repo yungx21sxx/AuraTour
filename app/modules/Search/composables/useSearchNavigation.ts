@@ -1,90 +1,90 @@
-import type { FiltersDTO } from '~/modules/Search/types/dto.types'
-import type { LocationQuery } from 'vue-router'
+import type { FiltersDTO } from '~/modules/Search/types/dto.types';
+import type { LocationQuery } from 'vue-router';
 
 export interface ISearchNavigationState {
-  listingTypeSEOPage: boolean
-  cityListingTypeSEOPage: boolean
+  listingTypeSEOPage: boolean;
+  cityListingTypeSEOPage: boolean;
 }
 
 export interface ISearchNavigationMethods {
-  getRedirectPath(newCitySlug?: string | null): string
-  performNavigation(filters: FiltersDTO, bookingQuery: any): Promise<void>
-  buildNavigationQuery(filters: FiltersDTO, bookingQuery: any): any
+  getRedirectPath(newCitySlug?: string | null): string;
+  performNavigation(filters: FiltersDTO, bookingQuery: any): Promise<void>;
+  buildNavigationQuery(filters: FiltersDTO, bookingQuery: any): any;
 }
 
 export default function useSearchNavigation() {
-  const route = useRoute()
+  const route = useRoute();
 
   const getRedirectPath = (newCitySlug?: string | null): string => {
-    const citySlug = route.params.citySlug as string | null
-    const typeSlug = route.params.typeSlug as string | null
+    const citySlug = route.params.citySlug as string | null;
+    const typeSlug = route.params.typeSlug as string | null;
 
     // Получаем флаги SEO страниц из других composable'ов
-    const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false)
-    const cityListingTypeSEOPage = useState<boolean>('cityListingTypeSEOPage', () => false)
+    const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false);
+    const cityListingTypeSEOPage = useState<boolean>('cityListingTypeSEOPage', () => false);
 
     if (listingTypeSEOPage.value) {
       // Мы находимся на SEO-странице типа жилья (/search/type/(listingTypeSlug))
       if (newCitySlug) {
         // Пользователь выбрал город
-        return `/search/city/${newCitySlug}`
+        return `/search/city/${newCitySlug}`;
       } else {
         // Пользователь изменил тип жилья (добавил или убрал тип)
-        return `/search`
+        return `/search`;
       }
     } else if (cityListingTypeSEOPage.value) {
       // Мы находимся на SEO-странице города и типа жилья (/search/city/(citySlug)/(listingTypeSlug))
       // При любом изменении (дополнительный тип или смена города) редиректим на /search/city/(citySlug)
       if (citySlug) {
-        return `/search/city/${citySlug}`
+        return `/search/city/${citySlug}`;
       } else {
-        return `/search`
+        return `/search`;
       }
     } else if (citySlug && !typeSlug) {
       // Все остальные случаи
       if (newCitySlug) {
-        return `/search/city/${newCitySlug}`
+        return `/search/city/${newCitySlug}`;
       } else {
-        return `/search/city/${citySlug}`
+        return `/search/city/${citySlug}`;
       }
     } else if (newCitySlug) {
-      return `/search/city/${newCitySlug}`
+      return `/search/city/${newCitySlug}`;
     } else if (!citySlug && typeSlug) {
-      return `/search/type/${typeSlug}`
+      return `/search/type/${typeSlug}`;
     } else {
-      return `/search`
+      return `/search`;
     }
-  }
+  };
 
   const buildNavigationQuery = (filters: FiltersDTO, bookingQuery: any): LocationQuery => {
     return {
       ...bookingQuery,
-      ...filters
-    }
-  }
+      ...filters,
+    };
+  };
 
   const performNavigation = async (filters: FiltersDTO, bookingQuery: any): Promise<void> => {
-    const path = getRedirectPath()
-    const query = buildNavigationQuery(filters, bookingQuery)
+    const path = getRedirectPath();
+    const query = buildNavigationQuery(filters, bookingQuery);
 
     await navigateTo({
       path,
-      query
-    })
-  }
+      query,
+    });
+  };
 
   const shouldUseExternalNavigation = (): boolean => {
-    const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false)
-    const cityListingTypeSEOPage = useState<boolean>('cityListingTypeSEOPage', () => false)
+    const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false);
+    const cityListingTypeSEOPage = useState<boolean>('cityListingTypeSEOPage', () => false);
 
-    return listingTypeSEOPage.value || cityListingTypeSEOPage.value
-  }
+    return listingTypeSEOPage.value || cityListingTypeSEOPage.value;
+  };
 
   return {
     // Methods
     getRedirectPath,
     performNavigation,
     buildNavigationQuery,
-    shouldUseExternalNavigation
-  }
+    shouldUseExternalNavigation,
+  };
 }

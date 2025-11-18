@@ -1,69 +1,68 @@
-import type {AleanCalculatedPrice} from "#shared/types/response/alean.response";
+import type { AleanCalculatedPrice } from '#shared/types/response/alean.response';
 
 export interface BookingCreateDTO {
-    checkIn: Date;
-    checkOut: Date;
-    adults: number;
-    childrens: number;
-    childrenAges: number[];
-    isUserCreated: boolean;
-    userName: string;
-    userSurname: string;
-    userPhone: string;
-    userEmail?: string;
-    comment: string;
-    transfer: boolean;
-    transferComment: string;
-    listingId: number;
-    roomId: number | null;
-    userId: number | null;
-    totalPrice: number,
-    prepay: number
-    nightsCount: number,
-    bonusApplied?: boolean,
-    bonusAppliedCount?: number,
-    status: 'PENDING' | 'CONFIRMED'| 'CANCELLED'| 'COMPLETED',
-    totalPriceWithBonus?: number,
-    prepayWithBonus?: number,
-    aleanBookingPacket?: AleanCalculatedPrice | null;
-    guests?: {
-        name: string,
-        surname: string;
-    }
+  checkIn: Date;
+  checkOut: Date;
+  adults: number;
+  childrens: number;
+  childrenAges: number[];
+  isUserCreated: boolean;
+  userName: string;
+  userSurname: string;
+  userPhone: string;
+  userEmail?: string;
+  comment: string;
+  transfer: boolean;
+  transferComment: string;
+  listingId: number;
+  roomId: number | null;
+  userId: number | null;
+  totalPrice: number;
+  prepay: number;
+  nightsCount: number;
+  bonusApplied?: boolean;
+  bonusAppliedCount?: number;
+  status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
+  totalPriceWithBonus?: number;
+  prepayWithBonus?: number;
+  aleanBookingPacket?: AleanCalculatedPrice | null;
+  guests?: {
+    name: string;
+    surname: string;
+  };
 }
 
 interface BookingFiltersDTO {
-    citySlug: string | null
-    checkIn: Date
-    checkOut: Date
-    adults: number;
-    childrenAges: number[]
+  citySlug: string | null;
+  checkIn: Date;
+  checkOut: Date;
+  adults: number;
+  childrenAges: number[];
 }
 
-
 type AleanPaymentStatus =
-    | 'WAITING_PREPAYMENT'
-    | 'PREPAID_OR_WAITING_MAIN'
-    | 'PAID_FULL'
-    | 'CANCELLED';
+  | 'WAITING_PREPAYMENT'
+  | 'PREPAID_OR_WAITING_MAIN'
+  | 'PAID_FULL'
+  | 'CANCELLED';
 
 interface AleanPaymentInfo {
-    prepayDate: Date | null;
-    mainPaymentDate: Date | null;
-    paymentStatus: AleanPaymentStatus;
-    mainPaymentAmount: number;
+  prepayDate: Date | null;
+  mainPaymentDate: Date | null;
+  paymentStatus: AleanPaymentStatus;
+  mainPaymentAmount: number;
 }
 
 export interface AleanBookingUpdatePaymentStatusFormData {
-    comment: string;
-    transfer: boolean;
-    transferComment: string;
-    totalPrice: number;
-    prepay: number;
-    aleanPaymentInfo: AleanPaymentInfo;
+  comment: string;
+  transfer: boolean;
+  transferComment: string;
+  totalPrice: number;
+  prepay: number;
+  aleanPaymentInfo: AleanPaymentInfo;
 }
 
-
-export interface AleanBookingUpdatePaymentStatusDTO extends AleanBookingUpdatePaymentStatusFormData {
-    bookingId: number;
+export interface AleanBookingUpdatePaymentStatusDTO
+  extends AleanBookingUpdatePaymentStatusFormData {
+  bookingId: number;
 }

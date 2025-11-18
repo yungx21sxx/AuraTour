@@ -1,29 +1,17 @@
-import { type IQueryBooking } from "~/modules/Booking/types/query.types";
-import { type BookingInfoDTO } from "~/modules/Booking/types/dto.types";
-import type {
-  FiltersDTO,
-  GetAvailableListingsDTO,
-} from "~/modules/Search/types/dto.types";
-import type {
-  IListingCatalogResponse,
-  ISeoPage,
-} from "~/modules/Search/types/response.types";
-import { useDebounce } from "~/modules/Search/composables/useDebounce";
-import { catalogApiService } from "~/modules/Search/services/CatalogApiService";
-import usePagination from "~/modules/Search/composables/usePagination";
-import useSEO from "~/modules/Search/composables/useSEO";
-import useSearchNavigation from "~/modules/Search/composables/useSearchNavigation";
-import type { H3Error } from "h3";
+import type { IQueryBooking } from '~/modules/Booking/types/query.types';
+import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
+import type { FiltersDTO, GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
+import type { IListingCatalogResponse, ISeoPage } from '~/modules/Search/types/response.types';
+import { useDebounce } from '~/modules/Search/composables/useDebounce';
+import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
+import usePagination from '~/modules/Search/composables/usePagination';
+import useSEO from '~/modules/Search/composables/useSEO';
+import useSearchNavigation from '~/modules/Search/composables/useSearchNavigation';
+import type { H3Error } from 'h3';
 
 export interface ICatalogState {
   listingsList: IListingCatalogResponse;
-  sortBy:
-    | "increase"
-    | "decrease"
-    | "popularity"
-    | "sea-distance"
-    | "last"
-    | "early";
+  sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early';
   selectedManagerId: number | null;
   bookingDTO: BookingInfoDTO;
   filtersDTO: FiltersDTO;
@@ -31,10 +19,7 @@ export interface ICatalogState {
 }
 
 export interface ICatalogMethods {
-  createBookingDTO(
-    query: IQueryBooking,
-    citySlug: string | null,
-  ): BookingInfoDTO;
+  createBookingDTO(query: IQueryBooking, citySlug: string | null): BookingInfoDTO;
   setFiltersDTO(filters: FiltersDTO): void;
   loadListings(): Promise<void>;
   fetchCatalog(): Promise<IListingCatalogResponse>;
@@ -43,24 +28,20 @@ export interface ICatalogMethods {
 
 export default function useCatalog() {
   // State management
-  const bookingDTO = useState<BookingInfoDTO>("booking-dto");
-  const filtersDTO = useState<FiltersDTO>("filtersDTO");
-  const selectedManagerId = useState<number | null>(
-    "selected-manager-id",
-    () => null,
-  );
-  const loadingError = useState<string | null>("loadingError", () => null);
+  const bookingDTO = useState<BookingInfoDTO>('booking-dto');
+  const filtersDTO = useState<FiltersDTO>('filtersDTO');
+  const selectedManagerId = useState<number | null>('selected-manager-id', () => null);
+  const loadingError = useState<string | null>('loadingError', () => null);
 
   const listingsListDefault: IListingCatalogResponse = {
     count: 0,
     listings: [],
   };
-
-  const listingsList = useState<IListingCatalogResponse>(
-    "catalog-page", () => listingsListDefault);
+  const listingsList = useState<IListingItemResponse[]>('listings-list', () => shallowRef([]));
+  const listingsCount = useState<number>('listings-count', () => 0);
   const sortBy = useState<
-    "increase" | "decrease" | "popularity" | "sea-distance" | "last" | "early"
-  >("sort-by", () => "popularity");
+    'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early'
+  >('sort-by', () => 'popularity');
 
   // Composed functionality
   const pagination = usePagination();
@@ -68,10 +49,7 @@ export default function useCatalog() {
   const navigation = useSearchNavigation();
 
   // Methods
-  function createBookingDTO(
-    query: IQueryBooking,
-    citySlug: string | null,
-  ): BookingInfoDTO {
+  function createBookingDTO(query: IQueryBooking, citySlug: string | null): BookingInfoDTO {
     const childrenWithExtraPlaces = query.childrenAges
       ? query.childrenAges.reduce((acc, val) => (val > 7 ? (acc += 1) : 0), 0)
       : 0;
@@ -121,18 +99,17 @@ export default function useCatalog() {
         return;
       }
 
-      listingsList.value.listings.push(...listings);
-      listingsList.value.count = count;
+      listingsList.value.push(...listings);
+      listingsCount.value = count;
       pagination.nextPage();
 
       // Check if we've loaded all available listings
-      if (listingsList.value.listings.length >= count) {
+      if (listingsList.value.length >= count) {
         pagination.setHasMore(false);
       }
     } catch (error: any) {
-      console.error("Ошибка при загрузке данных:", error);
-      loadingError.value =
-        error.data?.message || "Произошла ошибка при загрузке";
+      console.error('Ошибка при загрузке данных:', error);
+      loadingError.value = error.data?.message || 'Произошла ошибка при загрузке';
     } finally {
       pagination.setLoading(false);
       pagination.setFiltering(false);
@@ -145,8 +122,8 @@ export default function useCatalog() {
 
     try {
       const { count, listings } = await fetchCatalog();
-      listingsList.value.listings = listings;
-      listingsList.value.count = count;
+      listingsList.value = listings;
+      listingsCount.value = count;
       pagination.nextPage();
 
       // Check if we have more listings to load
@@ -156,7 +133,7 @@ export default function useCatalog() {
         pagination.setHasMore(true);
       }
     } catch (error) {
-      console.error("Ошибка при загрузке данных:", error);
+      console.error('Ошибка при загрузке данных:', error);
     } finally {
       pagination.setFiltering(false);
     }
@@ -165,11 +142,11 @@ export default function useCatalog() {
   // Computed values
   const listingsCountText = computed(() => {
     if (pagination.isLoading.value || pagination.isFiltering.value) {
-      return "Загрузка вариантов жилья...";
-    } else if (listingsList.value.count === 0) {
-      return "Не найдено ни одного варианта жилья";
+      return 'Загрузка вариантов жилья...';
+    } else if (listingsCount.value === 0) {
+      return 'Не найдено ни одного варианта жилья';
     } else {
-      return `Найдено ${listingsList.value.count} вариантов жилья`;
+      return `Найдено ${listingsCount.value} вариантов жилья`;
     }
   });
 
@@ -206,6 +183,7 @@ export default function useCatalog() {
     createBookingDTO,
     setFiltersDTO,
     loadListings,
+    listingsCount,
     fetchCatalog,
     refreshListingList,
     debouncedRefreshListingList,

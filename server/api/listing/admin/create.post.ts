@@ -1,166 +1,162 @@
-import { prisma } from "#server/service/prisma.service";
-import { ListingCreateDTO } from "~/modules/Admin/ListingCRUD/types/dto.types";
-import {Listing, Prisma} from "@prisma/client";
-import { CacheUtils } from "#server/utils/cache.utils";
+import { prisma } from '#server/service/prisma.service';
+import type { ListingCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
+import type { Listing, Prisma } from '@prisma/client';
+import { CacheUtils } from '#server/utils/cache.utils';
 
 export default defineEventHandler(async (event) => {
-	const listing = await readBody<ListingCreateDTO>(event, { strict: true });
-	const user = event.context.user;
+  const listing = await readBody<ListingCreateDTO>(event, { strict: true });
+  const user = event.context.user;
 
-	if (user.role === "TOURIST") {
-		await prisma.user.update({
-			where: { id: user.id },
-			data: { role: "LANDLORD" },
-		});
-	}
+  if (user.role === 'TOURIST') {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { role: 'LANDLORD' },
+    });
+  }
 
-	const createByUser = ["TOURIST", "LANDLORD"].includes(user.role);
-	const createdByManager = user.role === "MANAGER";
+  const createByUser = ['TOURIST', 'LANDLORD'].includes(user.role);
+  const createdByManager = user.role === 'MANAGER';
 
-	let photosWithPosition = listing.photos.map((photo, index) => ({
-		...photo,
-		position: index,
-	}));
-	const normalizeField = (value: any) =>
-		value === '' || value === undefined || value === null || value === 0 ? null : value;
+  const photosWithPosition = listing.photos.map((photo, index) => ({
+    ...photo,
+    position: index,
+  }));
+  const normalizeField = (value: any) =>
+    value === '' || value === undefined || value === null || value === 0 ? null : value;
 
-	const manualListingData: Prisma.ManualListingDataCreateInput = {
-		description: listing.description,
-		minDaysOrder: listing.minDaysOrder || 3,
-		foodDescription: listing.foodDescription || undefined,
-		area: listing.area || undefined,
-		roomCount: listing.roomCount || undefined,
-		places: listing.places || undefined,
-		extraPlacesCount: normalizeField(listing.extraPlacesCount),
-		extraPlaceFreeAge: normalizeField(listing.extraPlaceFreeAge),
-		extraPlacePrice: normalizeField(listing.extraPlacePrice),
-		pricePeriods: {
-			create: listing.pricePeriods || [],
-		},
-		photos: {
-			connect: listing.photos.map((photo) => ({ id: photo.photoId })),
-		},
-		flatProperties: listing.typeId === 1 && listing.flatProperties
-			? { create: listing.flatProperties }
-			: undefined,
-		rooms: listing.rooms.length
-			? {
-				create: listing.rooms.map((room) => {
-					const { amenities, pricePeriods, photos, id, includedDescription, ...roomData } = room;
-					if (includedDescription) {
-						//@ts-ignore
-						roomData.includedDescription = includedDescription;
-					}
-					return {
-						...roomData,
-						photos: {
-							connect: photos.map((photo) => ({ id: photo.photoId })),
-						},
-						pricePeriods: {
-							create: pricePeriods,
-						},
-						amenities: {
-							create: amenities.map((a) => ({ name: a })),
-						},
-					};
-				}),
-			}
-			: undefined,
-	};
+  const manualListingData: Prisma.ManualListingDataCreateInput = {
+    description: listing.description,
+    minDaysOrder: listing.minDaysOrder || 3,
+    foodDescription: listing.foodDescription || undefined,
+    area: listing.area || undefined,
+    roomCount: listing.roomCount || undefined,
+    places: listing.places || undefined,
+    extraPlacesCount: normalizeField(listing.extraPlacesCount),
+    extraPlaceFreeAge: normalizeField(listing.extraPlaceFreeAge),
+    extraPlacePrice: normalizeField(listing.extraPlacePrice),
+    pricePeriods: {
+      create: listing.pricePeriods || [],
+    },
+    photos: {
+      connect: listing.photos.map((photo) => ({ id: photo.photoId })),
+    },
+    flatProperties:
+      listing.typeId === 1 && listing.flatProperties
+        ? { create: listing.flatProperties }
+        : undefined,
+    rooms: listing.rooms.length
+      ? {
+          create: listing.rooms.map((room) => {
+            const { amenities, pricePeriods, photos, id, includedDescription, ...roomData } = room;
+            if (includedDescription) {
+              //@ts-ignore
+              roomData.includedDescription = includedDescription;
+            }
+            return {
+              ...roomData,
+              photos: {
+                connect: photos.map((photo) => ({ id: photo.photoId })),
+              },
+              pricePeriods: {
+                create: pricePeriods,
+              },
+              amenities: {
+                create: amenities.map((a) => ({ name: a })),
+              },
+            };
+          }),
+        }
+      : undefined,
+  };
 
-	const query: Prisma.ListingCreateInput = {
-		title: listing.title,
-		address: listing.address,
-		seaDistance: listing.seaDistance,
-		type: {
-			connect: { id: listing.typeId },
-		},
-		city: {
-			connect: { id: listing.cityId },
-		},
-		longitude: listing.coords.longitude,
-		latitude: listing.coords.width, // вероятно, это широта, нужно уточнить на фронте
-		validated: !["TOURIST", "LANDLORD", "MANAGER"].includes(user.role),
-		minPrice: listing.minPrice,
-		manualListingData: {
-			create: manualListingData,
-		},
-	};
+  const query: Prisma.ListingCreateInput = {
+    title: listing.title,
+    address: listing.address,
+    seaDistance: listing.seaDistance,
+    type: {
+      connect: { id: listing.typeId },
+    },
+    city: {
+      connect: { id: listing.cityId },
+    },
+    longitude: listing.coords.longitude,
+    latitude: listing.coords.width, // вероятно, это широта, нужно уточнить на фронте
+    validated: !['TOURIST', 'LANDLORD', 'MANAGER'].includes(user.role),
+    minPrice: listing.minPrice,
+    manualListingData: {
+      create: manualListingData,
+    },
+  };
 
-	if (!createByUser && !createdByManager) {
-		if (listing.managerId) {
-			query.manager = {
-				connect: { id: listing.managerId },
-			};
-		}
-		if (listing.ownerId) {
-			query.owner = {
-				connect: { id: listing.ownerId },
-			};
-		}
-	} else {
-		query.owner = {
-			connect: { id: user.id },
-		};
-	}
-	let createdListing: Listing | null = null;
-	try {
+  if (!createByUser && !createdByManager) {
+    if (listing.managerId) {
+      query.manager = {
+        connect: { id: listing.managerId },
+      };
+    }
+    if (listing.ownerId) {
+      query.owner = {
+        connect: { id: listing.ownerId },
+      };
+    }
+  } else {
+    query.owner = {
+      connect: { id: user.id },
+    };
+  }
+  let createdListing: Listing | null = null;
+  try {
+    createdListing = await prisma.listing.create({
+      data: query,
+    });
 
-			createdListing = await prisma.listing.create({
-				data: query,
-			});
+    await Promise.all(
+      photosWithPosition.map((listingPhoto) =>
+        prisma.photo.update({
+          where: { id: listingPhoto.photoId },
+          data: { position: listingPhoto.position },
+        }),
+      ),
+    );
 
-			await Promise.all(
-				photosWithPosition.map((listingPhoto) =>
-					prisma.photo.update({
-						where: { id: listingPhoto.photoId },
-						data: { position: listingPhoto.position },
-					})
-				)
-			);
+    await Promise.all(
+      listing.amenities.map((amenityId) =>
+        prisma.listingAmenity.create({
+          data: {
+            listingId: createdListing.id,
+            amenityId,
+          },
+        }),
+      ),
+    );
 
-			await Promise.all(
-				listing.amenities.map((amenityId) =>
-					prisma.listingAmenity.create({
-						data: {
-							listingId: createdListing.id,
-							amenityId,
-						},
-					})
-				)
-			);
+    await Promise.all(
+      listing.foodOptions.map((foodId) =>
+        prisma.listingFood.create({
+          data: {
+            listingId: createdListing.id,
+            foodId,
+          },
+        }),
+      ),
+    );
 
-			await Promise.all(
-				listing.foodOptions.map((foodId) =>
-					prisma.listingFood.create({
-						data: {
-							listingId: createdListing.id,
-							foodId,
-						},
-					})
-				)
-			);
+    await Promise.all(
+      listing.infrastructure.map((infrastructureId) =>
+        prisma.listingInfrastructure.create({
+          data: {
+            listingId: createdListing.id,
+            infrastructureId,
+          },
+        }),
+      ),
+    );
 
-			await Promise.all(
-				listing.infrastructure.map((infrastructureId) =>
-					prisma.listingInfrastructure.create({
-						data: {
-							listingId: createdListing.id,
-							infrastructureId,
-						},
-					})
-				)
-			);
+    CacheUtils.updateCache().then(() => console.log('Listing and cache updated: ' + new Date()));
 
-
-
-		CacheUtils.updateCache().then(() =>
-			console.log("Listing and cache updated: " + new Date())
-		);
-
-		return createdListing;
-	} catch (e) {
-		console.error(e);
-		throw e;
-	}
+    return createdListing;
+  } catch (e) {
+    console.error(e);
+    throw e;
+  }
 });

@@ -1,34 +1,31 @@
 export interface ICitySearchItem {
-    id: number;
-    cityName: string;
-    regionName: string;
-    slug: string;
-    listingsCount: number
-    minPrice: number;
-    seoPage: boolean;
+  id: number;
+  cityName: string;
+  regionName: string;
+  slug: string;
+  listingsCount: number;
+  minPrice: number;
+  seoPage: boolean;
 }
 
-
 export interface IListingTypeSearchItem {
-    id: number;
-    name: string;
-    slug: string;
-    listingsCount: number
-    minPrice: number;
-    seoPage: boolean;
+  id: number;
+  name: string;
+  slug: string;
+  listingsCount: number;
+  minPrice: number;
+  seoPage: boolean;
 }
 
 export interface IHotelSearchItem {
-    id: number;
-    name: string;
-    sourceType: 'ALEAN' | 'MANUAL',
-    CID: string | null
+  id: number;
+  name: string;
+  sourceType: 'ALEAN' | 'MANUAL';
+  CID: string | null;
 }
-
 
 export interface IMultiSearchResponse {
-    cities: ICitySearchItem[];
-    listingTypes: IListingTypeSearchItem[];
-    hotels: IHotelSearchItem[];
+  cities: ICitySearchItem[];
+  listingTypes: IListingTypeSearchItem[];
+  hotels: IHotelSearchItem[];
 }
-

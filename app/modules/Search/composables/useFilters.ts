@@ -1,20 +1,17 @@
-import type { IQueryBooking } from "~/modules/Booking/types/query.types";
-import type {
-  FiltersRefreshBookingInfoDTO,
-  IFiltersInput,
-} from "~/modules/Search/types/dto.types";
-import type { FiltersDTO } from "#shared/types/dto/filters.dto";
-import type { IFiltersResponse } from "~/modules/Search/types/response.types";
-import type { LocationQuery } from "vue-router";
+import type { FiltersDTO } from '#shared/types/dto/filters.dto';
+import type { LocationQuery } from 'vue-router';
+import { BookingService, useBookingData } from '~/modules/Booking';
+import type { IQueryBooking } from '~/modules/Booking/types/query.types';
+import useCatalog from '~/modules/Search/composables/useCatalog';
+import { useDebounce } from '~/modules/Search/composables/useDebounce';
+import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+import { FILTERS_INIT_DATA } from '~/modules/Search/data/filters';
 import {
   filtersApiService,
   type IFiltersBookingParams,
-} from "~/modules/Search/services/FiltersApiService";
-import { FILTERS_INIT_DATA } from "~/modules/Search/data/filters";
-import { useDebounce } from "~/modules/Search/composables/useDebounce";
-import {BookingService, useBookingData} from "~/modules/Booking";
-import useCatalog from "~/modules/Search/composables/useCatalog";
-import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
+} from '~/modules/Search/services/FiltersApiService';
+import type { IFiltersInput } from '~/modules/Search/types/dto.types';
+import type { IFiltersResponse } from '~/modules/Search/types/response.types';
 
 export interface IFiltersState {
   filtersInitData: IFiltersResponse;
@@ -23,10 +20,7 @@ export interface IFiltersState {
 }
 
 export interface IFiltersMethods {
-  fetchBookingFilters(
-    query: IQueryBooking,
-    cityId: number | null,
-  ): Promise<void>;
+  fetchBookingFilters(query: IQueryBooking, cityId: number | null): Promise<void>;
   setFiltersFromQuery(filtersFromQuery: FiltersDTO): void;
   resetFilters(): void;
   encodeFiltersToQuery(filters: FiltersDTO): string;
@@ -36,12 +30,9 @@ export interface IFiltersMethods {
 
 export default function useFilters() {
   // State management
-  const filtersInitData = useState<IFiltersResponse>(
-    "filters-init-data",
-    () => FILTERS_INIT_DATA,
-  );
+  const filtersInitData = useState<IFiltersResponse>('filters-init-data', () => FILTERS_INIT_DATA);
 
-  const chosenFilters = useState<IFiltersInput>("chosen-filters", () => ({
+  const chosenFilters = useState<IFiltersInput>('chosen-filters', () => ({
     priceRange: null,
     amenitiesId: [],
     foodsId: [],
@@ -51,10 +42,7 @@ export default function useFilters() {
     listingTypes: [],
   }));
 
-  const filtersModalIsOpen = useState<boolean>(
-    "filters-modal-open",
-    () => false,
-  );
+  const filtersModalIsOpen = useState<boolean>('filters-modal-open', () => false);
 
   // Helper functions
   function encodeFiltersToQuery(filters: FiltersDTO): string {
@@ -70,31 +58,24 @@ export default function useFilters() {
   }
 
   function parseQueryParams(query: LocationQuery): FiltersDTO {
-    const parseArrayParam = (
-      param: string | string[] | undefined,
-    ): number[] => {
+    const parseArrayParam = (param: string | string[] | undefined): number[] => {
       if (!param) return [];
       const array = Array.isArray(param) ? param : [param];
       return array.map(Number).filter((num) => !isNaN(num));
     };
 
-    const parseNumberParam = (
-      param: string | string[] | undefined,
-    ): number | null => {
+    const parseNumberParam = (param: string | string[] | undefined): number | null => {
       if (!param) return null;
       const value = Array.isArray(param) ? param[0] : param;
       const parsed = parseInt(value);
       return isNaN(parsed) ? null : parsed;
     };
 
-    const parseListingTypes = (
-      param: string | string[] | undefined,
-    ): ("ALEAN" | "MANUAL")[] => {
+    const parseListingTypes = (param: string | string[] | undefined): ('ALEAN' | 'MANUAL')[] => {
       if (!param) return [];
       const array = Array.isArray(param) ? param : [param];
       return array.filter(
-        (type): type is "ALEAN" | "MANUAL" =>
-          type === "ALEAN" || type === "MANUAL",
+        (type): type is 'ALEAN' | 'MANUAL' => type === 'ALEAN' || type === 'MANUAL',
       );
     };
 
@@ -110,10 +91,7 @@ export default function useFilters() {
     };
   }
 
-  async function fetchBookingFilters(
-    query: IQueryBooking,
-    cityId: number | null,
-  ): Promise<void> {
+  async function fetchBookingFilters(query: IQueryBooking, cityId: number | null): Promise<void> {
     try {
       const params: IFiltersBookingParams = {
         cityId: cityId || null,
@@ -127,14 +105,13 @@ export default function useFilters() {
         filtersInitData.value = data;
       }
     } catch (error) {
-      console.error("Ошибка при загрузке фильтров:", error);
+      console.error('Ошибка при загрузке фильтров:', error);
       // Keep default data on error
     }
   }
 
   function setFiltersFromQuery(filtersFromQuery: FiltersDTO): void {
-    const { priceFrom, priceTo, minRoomCount, ...queryParams } =
-      filtersFromQuery;
+    const { priceFrom, priceTo, minRoomCount, ...queryParams } = filtersFromQuery;
 
     chosenFilters.value = {
       priceRange: [
@@ -189,28 +166,25 @@ export default function useFilters() {
     const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
 
     // Perform navigation
-    await catalog.performNavigation(
-      filtersDTO,
-      bookingQueryParams.value,
-    );
+    await catalog.performNavigation(filtersDTO, bookingQueryParams.value);
 
     // Refresh data
     catalog.refreshListingList();
 
     try {
       const { count, listings } = await catalog.fetchCatalog();
-      catalog.listingsList.value.listings = listings;
-      catalog.listingsList.value.count = count;
+      catalog.listingsList.value = listings;
+      catalog.listingsCount.value = count;
       catalog.currentPage.value = 2;
     } catch (error) {
-      console.error("Ошибка при загрузке данных:", error);
+      console.error('Ошибка при загрузке данных:', error);
     } finally {
       catalog.isFiltering.value = false;
     }
 
     // Refresh map data if needed
     if (mapCatalog.mapCatalogIsOpen.value || mapCatalog.mapModalIsOpen.value) {
-      await refreshNuxtData("map-listings-list");
+      await refreshNuxtData('map-listings-list');
     }
   }
 
@@ -232,8 +206,7 @@ export default function useFilters() {
       (filters.priceRange[0] !== filtersInitData.value?.priceFrom ||
         filters.priceRange[1] !== filtersInitData.value?.priceTo);
 
-    const hasRoomFilter =
-      filters.minRoomCount !== null && filters.minRoomCount !== 1;
+    const hasRoomFilter = filters.minRoomCount !== null && filters.minRoomCount !== 1;
 
     return hasArrayFilter || hasPriceFilter || hasRoomFilter;
   });

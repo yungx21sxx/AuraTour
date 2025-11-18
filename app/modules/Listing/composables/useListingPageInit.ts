@@ -1,17 +1,14 @@
-import useListingPage from "~/modules/Listing/composables/useListingPage";
-import useGallery from "~/modules/Listing/composables/useGallery";
+import useListingPage from '~/modules/Listing/composables/useListingPage';
+import useGallery from '~/modules/Listing/composables/useGallery';
 
 interface UseListingPageInitParams {
-  target: "page" | "modal";
+  target: 'page' | 'modal';
   listingId?: number;
   listingCID?: string;
-  listingType: "REGULAR" | "ALEAN";
+  listingType: 'REGULAR' | 'ALEAN';
 }
 
-
-export default function useListingPageInit(
-  params: UseListingPageInitParams,
-) {
+export default function useListingPageInit(params: UseListingPageInitParams) {
   const { galleyThumbsModalIsOpen, currentPhoto } = useGallery();
   const { isMobileOrTablet } = useDevice();
 
@@ -37,41 +34,36 @@ export default function useListingPageInit(
 
   // Define async components based on listing type
   const ListingAdminPanel = defineAsyncComponent(
-    () => import("@/modules/Admin/Listing/components/ListingAdminPanel.vue"),
+    () => import('@/modules/Admin/Listing/components/ListingAdminPanel.vue'),
   );
 
   let VideoUploader, ListingVideoPlayer;
 
-  if (params.listingType === "REGULAR") {
+  if (params.listingType === 'REGULAR') {
     VideoUploader = defineAsyncComponent(
-      () => import("~/modules/Admin/Listing/components/VideoUploader.vue"),
+      () => import('~/modules/Admin/Listing/components/VideoUploader.vue'),
     );
 
     ListingVideoPlayer = defineAsyncComponent(
-      () =>
-        import(
-          "~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue"
-        ),
+      () => import('~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue'),
     );
   }
 
   // Handle page initialization based on target
   const handlePageInit = async () => {
-    if (params.target === "page") {
+    if (params.target === 'page') {
       // Server-side initialization with error handling
       try {
         await initializePage();
       } catch (err: any) {
         console.error('Ошибка при инициализации страницы:', err);
-        
+
         // Проверяем тип ошибки и статус код
-        if (err.message === "Объект не найден" || 
-            err.statusCode === 404 || 
-            err.status === 404) {
+        if (err.message === 'Объект не найден' || err.statusCode === 404 || err.status === 404) {
           // Просто перебрасываем ошибку, createError будет вызван в компоненте
           throw err;
         }
-        
+
         // Для других ошибок также перебрасываем
         throw err;
       }
@@ -79,11 +71,11 @@ export default function useListingPageInit(
       // Client-side initialization
       onMounted(async () => {
         try {
-            await initializePage();
+          await initializePage();
         } catch (error: any) {
-            console.error('Ошибка при инициализации страницы:', error);
-            // Устанавливаем ошибку в состояние вместо выбрасывания
-            error.value = error;
+          console.error('Ошибка при инициализации страницы:', error);
+          // Устанавливаем ошибку в состояние вместо выбрасывания
+          error.value = error;
         }
       });
     }
@@ -114,12 +106,11 @@ export default function useListingPageInit(
   };
 
   // Add type-specific data
-  if (params.listingType === "REGULAR") {
+  if (params.listingType === 'REGULAR') {
     returnObject.listing = listingPageComposable.listing;
     if (VideoUploader) returnObject.VideoUploader = VideoUploader;
-    if (ListingVideoPlayer)
-      returnObject.ListingVideoPlayer = ListingVideoPlayer;
-  } else if (params.listingType === "ALEAN") {
+    if (ListingVideoPlayer) returnObject.ListingVideoPlayer = ListingVideoPlayer;
+  } else if (params.listingType === 'ALEAN') {
     returnObject.aleanListing = listingPageComposable.aleanListing;
     returnObject.mainListingData = listingPageComposable.mainListingData;
   }

@@ -1,11 +1,9 @@
 <script setup lang="ts">
-	import SearchPage from "~/modules/Search/components/SearchPage.vue";
+  import SearchPage from '~/modules/Search/components/SearchPage.vue';
 </script>
 
 <template>
-	<SearchPage searchType="CITY-ONLY" />
+  <SearchPage search-type="CITY-ONLY" />
 </template>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

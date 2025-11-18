@@ -1,265 +1,282 @@
 <template>
-	<v-dialog
-		fullscreen
-		:model-value="currentPhoto.modal"
-		@update:model-value="updateModalState"
-		persistent
-	>
-		<v-card border="0" style="height: 80svh;">
-			<GalleryToolbar @on-close="closeModal"/>
-			<div class="img-preview__wrapper">
-				<client-only>
-					<template v-if="currentPhoto.modal && photos && photos.length > 0">
-						<swiper
-							:key="`main-swiper-${currentPhoto.modal}`"
-							:spaceBetween="16"
-							:navigation="true"
-							:zoom="true"
-							:style="{
-								'--swiper-navigation-color': '#7059FF',
-								'--swiper-pagination-color': '#7059FF',
-							}"
-							:pagination="{
-								type: 'fraction',
-							}"
-							:lazy="true"
-							@swiper="getSwiperInstance"
-							@_virtualUpdated="onVirtualUpdated"
-							:thumbs="{ swiper: thumbsSwiper }"
-							:modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, Virtual]"
-							:virtual="true"
-							class="img-preview"
-						>
-							<swiper-slide
-								v-for="(photo, index) in photos"
-								:key="`slide-${photo.id || index}-${currentPhoto.modal}`"
-								class="img-preview__slide"
-								:virtualIndex="index"
-							>
-								<div class="swiper-zoom-container">
-									<img
-										loading="lazy"
-										:alt="listingSourceType === 'MANUAL' ? listing?.title : photo.alt"
-										class="img-preview__img"
-										:src="photo.urlFull"
-										@load="onImageLoad"
-									/>
-									<div class="swiper-lazy-preloader"></div>
-								</div>
-							</swiper-slide>
-						</swiper>
-						
-						<swiper
-							:key="`thumbs-swiper-${currentPhoto.modal}`"
-							@swiper="setThumbsSwiper"
-							:spaceBetween="10"
-							:slides-per-view="'auto'"
-							:modules="[Navigation, Thumbs, FreeMode]"
-							:freeMode="true"
-							:watchSlidesProgress="true"
-							class="img-preview__thumbs"
-						>
-							<swiper-slide 
-								v-for="(photo, index) in photos" 
-								:key="`thumb-${photo.id || index}-${currentPhoto.modal}`"
-								class="img-preview__thumbs__slide"
-							>
-								<v-img cover class="thumbs__img" :src="photo.urlMin" />
-							</swiper-slide>
-						</swiper>
-					</template>
-				</client-only>
-			</div>
-		</v-card>
-	</v-dialog>
+  <v-dialog fullscreen :model-value="currentPhoto.modal" @update:model-value="updateModalState">
+    <v-card border="0" rounded="0" style="height: 80svh">
+      <GalleryToolbar @on-close="closeModal" />
+      <div class="img-preview__wrapper">
+        <client-only>
+          <template v-if="currentPhoto.modal && photos && photos.length > 0">
+            <swiper
+              :key="`main-swiper-${currentPhoto.modal}`"
+              :space-between="16"
+              :navigation="true"
+              :zoom="true"
+              :style="{
+                '--swiper-navigation-color': '#7059FF',
+                '--swiper-pagination-color': '#7059FF',
+              }"
+              :pagination="{
+                type: 'fraction',
+              }"
+              :lazy="true"
+              :thumbs="{ swiper: thumbsSwiper }"
+              :modules="[Zoom, Pagination, Navigation, Scrollbar, Thumbs, Virtual]"
+              :virtual="true"
+              class="img-preview"
+              @swiper="getSwiperInstance"
+              @_virtualUpdated="onVirtualUpdated"
+            >
+              <swiper-slide
+                v-for="(photo, index) in photos"
+                :key="`slide-${photo.id || index}-${currentPhoto.modal}`"
+                class="img-preview__slide"
+                :virtual-index="index"
+              >
+                <div class="swiper-zoom-container">
+                  <img
+                    loading="lazy"
+                    :alt="listingSourceType === 'MANUAL' ? listing?.title : photo.alt"
+                    class="img-preview__img"
+                    :src="photo.urlFull"
+                    @load="onImageLoad"
+                  />
+                  <div class="swiper-lazy-preloader"></div>
+                </div>
+              </swiper-slide>
+            </swiper>
+
+            <swiper
+              :key="`thumbs-swiper-${currentPhoto.modal}`"
+              :space-between="10"
+              :slides-per-view="'auto'"
+              :modules="[Navigation, Thumbs, FreeMode]"
+              :free-mode="true"
+              :watch-slides-progress="true"
+              class="img-preview__thumbs"
+              @swiper="setThumbsSwiper"
+            >
+              <swiper-slide
+                v-for="(photo, index) in photos"
+                :key="`thumb-${photo.id || index}-${currentPhoto.modal}`"
+                class="img-preview__thumbs__slide"
+              >
+                <v-img cover class="thumbs__img" :src="photo.urlMin" />
+              </swiper-slide>
+            </swiper>
+          </template>
+        </client-only>
+      </div>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup lang="ts">
-import useGallery from "~/modules/Listing/composables/useGallery";
-import {mdiChevronLeft, mdiHeartOutline, mdiShareVariant} from "@mdi/js";
-import GalleryToolbar from "~/modules/Listing/components/Gallery/GalleryToolbar.vue";
-import useListing from "~/modules/Listing/composables/useListing";
-import { Swiper, SwiperSlide } from 'swiper/vue';
-import type {SwiperRef} from "swiper/react";
-import {Scrollbar, FreeMode, Thumbs, Pagination, Navigation, Zoom, Virtual} from 'swiper/modules';
+  import useGallery from '~/modules/Listing/composables/useGallery';
+  import { mdiChevronLeft, mdiHeartOutline, mdiShareVariant } from '@mdi/js';
+  import GalleryToolbar from '~/modules/Listing/components/Gallery/GalleryToolbar.vue';
+  import useListing from '~/modules/Listing/composables/useListing';
+  import { Swiper, SwiperSlide, useSwiper } from 'swiper/vue';
+  import {
+    Scrollbar,
+    FreeMode,
+    Thumbs,
+    Pagination,
+    Navigation,
+    Zoom,
+    Virtual,
+  } from 'swiper/modules';
 
-import 'swiper/css';
-import 'swiper/css/pagination';
-import 'swiper/css/navigation';
-import 'swiper/css/thumbs';
-import 'swiper/css/zoom';
-import 'swiper/css/virtual';
+  import 'swiper/css';
+  import 'swiper/css/pagination';
+  import 'swiper/css/navigation';
+  import 'swiper/css/thumbs';
+  import 'swiper/css/zoom';
+  import 'swiper/css/virtual';
+  import type { SwiperRef } from 'swiper/react';
 
-const {currentPhoto} = useGallery();
-const {listing, aleanListing, listingSourceType} = useListing();
+  const { currentPhoto } = useGallery();
+  const { listing, aleanListing, listingSourceType } = useListing();
 
-const swiperController = ref<SwiperRef | null>(null);
-const thumbsSwiper = ref<SwiperRef | null>(null);
+  const swiperController = ref<SwiperRef | null>(null);
+  const thumbsSwiper = ref<SwiperRef | null>(null);
 
-const getSwiperInstance = (swiper: SwiperRef) => {
-	swiperController.value = swiper;
-	
-	// Устанавливаем начальный слайд после инициализации
-	nextTick(() => {
-		if (swiper && currentPhoto.value) {
-			const currentPhotoIndex = currentPhoto.value.room 
-				? currentPhoto.value.room.photoIndex 
-				: currentPhoto.value.index;
-			swiper.slideTo(currentPhotoIndex, 0);
-		}
-	});
-};
+  const getSwiperInstance = (swiper: SwiperRef) => {
+    swiperController.value = swiper;
 
-const setThumbsSwiper = (swiper: SwiperRef) => {
-	thumbsSwiper.value = swiper;
-};
+    // Устанавливаем начальный слайд после инициализации
+    nextTick(() => {
+      if (swiper && currentPhoto.value) {
+        const currentPhotoIndex = currentPhoto.value.room
+          ? currentPhoto.value.room.photoIndex
+          : currentPhoto.value.index;
+        swiper.slideTo(currentPhotoIndex, 0);
+      }
+    });
+  };
 
-const onVirtualUpdated = () => {
-	// Обработчик для события _virtualUpdated от Swiper
-	// Это предотвращает предупреждение Vue
-};
+  const setThumbsSwiper = (swiper: SwiperRef) => {
+    thumbsSwiper.value = swiper;
+  };
 
-const onImageLoad = (e: Event) => {
-	const target = e.target as HTMLImageElement;
-	if (target) {
-		target.classList.add('loaded');
-	}
-};
+  const onVirtualUpdated = () => {
+    // Обработчик для события _virtualUpdated от Swiper
+    // Это предотвращает предупреждение Vue
+  };
 
-const updateModalState = (value: boolean) => {
-	if (!value) {
-		closeModal();
-	}
-};
+  const onImageLoad = (e: Event) => {
+    const target = e.target as HTMLImageElement;
+    if (target) {
+      target.classList.add('loaded');
+    }
+  };
 
-const closeModal = () => {
-	// Сохраняем текущий индекс перед закрытием
-	if (swiperController.value && !currentPhoto.value.room) {
-		currentPhoto.value.index = swiperController.value.activeIndex;
-	}
-	
-	// Очищаем ссылки на Swiper
-	swiperController.value = null;
-	thumbsSwiper.value = null;
-	
-	// Закрываем модальное окно
-	currentPhoto.value.room = null;
-	currentPhoto.value.modal = false;
-};
+  const updateModalState = (value: boolean) => {
+    if (!value) {
+      closeModal();
+    }
+  };
 
-const photos = computed(() => {
-	const isManual = listingSourceType.value === 'MANUAL';
-	
-	if (!currentPhoto.value) return [];
-	
-	if (isManual) {
-		if (currentPhoto.value.room && listing.value?.rooms) {
-			const room = listing.value.rooms.find(room => room.id === currentPhoto.value.room?.roomId);
-			return room?.photos || [];
-		}
-		return listing.value?.photos || [];
-	} else {
-		if (currentPhoto.value.room && aleanListing.value?.RoomCategoryList) {
-			const room = aleanListing.value.RoomCategoryList
-				.find(room => room.id === currentPhoto.value.room?.roomId);
-			return room?.RoomImageList?.map(photo => ({
-				id: photo.Index,
-				urlFull: photo.Url,
-				urlMin: photo.Url,
-				index: photo.Index,
-				alt: aleanListing.value?.HotelName || ''
-			})) || [];
-		}
-		return aleanListing.value?.HotelImageList?.map(photo => ({
-			id: photo.Index,
-			urlFull: photo.Url,
-			urlMin: photo.Url,
-			index: photo.Index,
-			alt: aleanListing.value?.HotelName || ''
-		})) || [];
-	}
-});
+  const closeModal = () => {
+    // Сохраняем текущий индекс перед закрытием
+    if (swiperController.value && !currentPhoto.value.room) {
+      currentPhoto.value.index = swiperController.value.activeIndex;
+    }
 
-// Отслеживаем изменения currentPhoto только для навигации по слайдам
-watch(() => currentPhoto.value.index, (newIndex) => {
-	if (swiperController.value && currentPhoto.value.modal && !currentPhoto.value.room) {
-		nextTick(() => {
-			swiperController.value?.slideTo(newIndex, 300);
-		});
-	}
-});
+    // Очищаем ссылки на Swiper
+    swiperController.value = null;
+    thumbsSwiper.value = null;
 
-// Отслеживаем изменения room для переключения между галереями
-watch(() => currentPhoto.value.room, () => {
-	if (swiperController.value && currentPhoto.value.modal) {
-		nextTick(() => {
-			const currentPhotoIndex = currentPhoto.value.room 
-				? currentPhoto.value.room.photoIndex 
-				: currentPhoto.value.index;
-			swiperController.value?.slideTo(currentPhotoIndex, 0);
-		});
-	}
-});
+    // Закрываем модальное окно
+    currentPhoto.value.room = null;
+    currentPhoto.value.modal = false;
+  };
+
+  const photos = computed(() => {
+    const isManual = listingSourceType.value === 'MANUAL';
+
+    if (!currentPhoto.value) return [];
+
+    if (isManual) {
+      if (currentPhoto.value.room && listing.value?.rooms) {
+        const room = listing.value.rooms.find(
+          (room) => room.id === currentPhoto.value.room?.roomId,
+        );
+        return room?.photos || [];
+      }
+      return listing.value?.photos || [];
+    } else {
+      if (currentPhoto.value.room && aleanListing.value?.RoomCategoryList) {
+        const room = aleanListing.value.RoomCategoryList.find(
+          (room) => room.id === currentPhoto.value.room?.roomId,
+        );
+        return (
+          room?.RoomImageList?.map((photo) => ({
+            id: photo.Index,
+            urlFull: photo.Url,
+            urlMin: photo.Url,
+            index: photo.Index,
+            alt: aleanListing.value?.HotelName || '',
+          })) || []
+        );
+      }
+      return (
+        aleanListing.value?.HotelImageList?.map((photo) => ({
+          id: photo.Index,
+          urlFull: photo.Url,
+          urlMin: photo.Url,
+          index: photo.Index,
+          alt: aleanListing.value?.HotelName || '',
+        })) || []
+      );
+    }
+  });
+
+  // Отслеживаем изменения currentPhoto только для навигации по слайдам
+  watch(
+    () => currentPhoto.value.index,
+    (newIndex) => {
+      if (swiperController.value && currentPhoto.value.modal && !currentPhoto.value.room) {
+        nextTick(() => {
+          swiperController.value?.slideTo(newIndex, 300);
+        });
+      }
+    },
+  );
+
+  // Отслеживаем изменения room для переключения между галереями
+  watch(
+    () => currentPhoto.value.room,
+    () => {
+      if (swiperController.value && currentPhoto.value.modal) {
+        nextTick(() => {
+          const currentPhotoIndex = currentPhoto.value.room
+            ? currentPhoto.value.room.photoIndex
+            : currentPhoto.value.index;
+          swiperController.value?.slideTo(currentPhotoIndex, 0);
+        });
+      }
+    },
+  );
 </script>
 
 <style lang="scss">
-.img-preview {
-	height: calc(100dvh - 62px - 100px);
-	width: 100%;
-	
-	.swiper-button-next:after, .swiper-button-prev:after {
-		color: #7059FF !important;
-	}
-	
-	&__wrapper {
-		display: flex;
-		gap: 16px;
-		flex-direction: column;
-		height: 100%;
-		flex-grow: 1;
-	}
-	
-	&__img {
-		height: 100%;
-		opacity: 0;
-		transition: opacity 0.5s ease-in-out;
-		
-		&.loaded {
-			opacity: 1;
-		}
-	}
-}
+  .img-preview {
+    height: calc(100dvh - 62px - 100px);
+    width: 100%;
 
-.swiper-slide-thumb-active .thumbs__img {
-	border: 2px solid #7059FF;
-}
+    .swiper-button-next:after,
+    .swiper-button-prev:after {
+      color: #7059ff !important;
+    }
 
-.img-preview__thumbs {
-	width: 100% !important;
-	margin: 0 8px;
-	box-sizing: border-box;
-	
-	&__slide {
-		width: 90px !important;
-		height: 65px !important;
-	}
-}
+    &__wrapper {
+      display: flex;
+      gap: 16px;
+      flex-direction: column;
+      height: 100%;
+      flex-grow: 1;
+    }
 
-.thumbs__img {
-	border-radius: 12px;
-	border: 2px solid rgba(0,0,0,0);
-	width: 90px !important;
-	height: 62px !important;
-	object-fit: cover;
-}
+    &__img {
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
 
-.swiper-pagination-fraction {
-	color: orange !important;
-}
+      &.loaded {
+        opacity: 1;
+      }
+    }
+  }
 
-.btns {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-}
+  .swiper-slide-thumb-active .thumbs__img {
+    border: 2px solid #7059ff;
+  }
+
+  .img-preview__thumbs {
+    width: 100% !important;
+    margin: 0 8px;
+    box-sizing: border-box;
+
+    &__slide {
+      width: 90px !important;
+      height: 65px !important;
+    }
+  }
+
+  .thumbs__img {
+    border-radius: 12px;
+    border: 2px solid rgba(0, 0, 0, 0);
+    width: 90px !important;
+    height: 62px !important;
+    object-fit: cover;
+  }
+
+  .swiper-pagination-fraction {
+    color: orange !important;
+  }
+
+  .btns {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
 </style>

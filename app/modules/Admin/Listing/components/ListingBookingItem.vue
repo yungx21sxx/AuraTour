@@ -1,16 +1,11 @@
 <script setup lang="ts">
-	import type {ListingBookingItemAdminResponse} from "~/modules/Admin/Listing/types/response.types";
-	
-	defineProps<{
-		booking: ListingBookingItemAdminResponse
-	}>();
+  import type { ListingBookingItemAdminResponse } from '~/modules/Admin/Listing/types/response.types';
+
+  defineProps<{
+    booking: ListingBookingItemAdminResponse;
+  }>();
 </script>
 
-<template>
+<template></template>
 
-
-</template>
-
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

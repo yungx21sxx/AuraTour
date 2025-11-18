@@ -1,5 +1,5 @@
-import type { ISeoPage } from "~/modules/Search/types/response.types";
-import { catalogApiService } from "~/modules/Search/services/CatalogApiService";
+import type { ISeoPage } from '~/modules/Search/types/response.types';
+import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
 
 export interface ISEOState {
   seoPage: ISeoPage | null;
@@ -8,10 +8,7 @@ export interface ISEOState {
 }
 
 export interface ISEOMethods {
-  getSeoPage(
-    citySlug: string | null,
-    typeSlug: string | null,
-  ): Promise<ISeoPage>;
+  getSeoPage(citySlug: string | null, typeSlug: string | null): Promise<ISeoPage>;
   setListingTypeSEOPage(value: boolean): void;
   setCityListingTypeSEOPage(value: boolean): void;
   generateSchemaOrg(breadcrumbs: any[]): any;
@@ -19,15 +16,9 @@ export interface ISEOMethods {
 }
 
 export default function useSEO() {
-  const seoPage = useState<ISeoPage | null>("seoPage", () => null);
-  const listingTypeSEOPage = useState<boolean>(
-    "listingTypeSEOPage",
-    () => false,
-  );
-  const cityListingTypeSEOPage = useState<boolean>(
-    "cityListingTypeSEOPage",
-    () => false,
-  );
+  const seoPage = useState<ISeoPage | null>('seoPage', () => null);
+  const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false);
+  const cityListingTypeSEOPage = useState<boolean>('cityListingTypeSEOPage', () => false);
 
   const getSeoPage = async (
     citySlug: string | null,
@@ -50,35 +41,35 @@ export default function useSEO() {
     if (!seoPage.value) return null;
 
     return {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
       name: seoPage.value.title,
       description: seoPage.value.description,
       url: `https://aura-tour-abkhazia.ru${seoPage.value.path}`,
       image: seoPage.value.photoUrl,
       lastReviewed: seoPage.value.lastModified,
       isPartOf: {
-        "@type": "WebSite",
-        name: "Аура Тур Абхазия",
-        url: "https://aura-tour-abkhazia.ru/",
+        '@type': 'WebSite',
+        name: 'Аура Тур Абхазия',
+        url: 'https://aura-tour-abkhazia.ru/',
       },
       breadcrumb: {
-        "@type": "BreadcrumbList",
+        '@type': 'BreadcrumbList',
         itemListElement: breadcrumbs.map((breadcrumb, index) => ({
-          "@type": "ListItem",
+          '@type': 'ListItem',
           position: index + 1,
           name: breadcrumb.title,
-          item: "https://aura-tour-abkhazia.ru" + breadcrumb.href,
+          item: 'https://aura-tour-abkhazia.ru' + breadcrumb.href,
         })),
       },
       about: {
-        "@type": "LodgingBusiness",
+        '@type': 'LodgingBusiness',
         name: seoPage.value.title,
         address: seoPage.value.city
           ? {
-              "@type": "PostalAddress",
+              '@type': 'PostalAddress',
               addressLocality: seoPage.value.city.name,
-              addressCountry: "Абхазия",
+              addressCountry: 'Абхазия',
             }
           : undefined,
       },
@@ -93,7 +84,7 @@ export default function useSEO() {
       description: seoPage.value.description,
       ogTitle: seoPage.value.title,
       ogDescription: seoPage.value.description,
-      ogImage: "https://aura-tour-abkhazia.ru" + seoPage.value.photoUrl,
+      ogImage: 'https://aura-tour-abkhazia.ru' + seoPage.value.photoUrl,
     });
   };
 
@@ -104,7 +95,7 @@ export default function useSEO() {
     useHead({
       script: [
         {
-          type: "application/ld+json",
+          type: 'application/ld+json',
           innerHTML: JSON.stringify(schema),
         },
       ],

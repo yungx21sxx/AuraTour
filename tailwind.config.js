@@ -2,7 +2,7 @@
 export default {
   content: [
     './app/app.vue',
-      './app/assets/**/*.{svg,scss,css}',
+    './app/assets/**/*.{svg,scss,css}',
     './app/components/**/*.{vue,js,ts}',
     './app/modules/**/*.{vue,js,ts}',
     './app/pages/**/*.{vue,js,ts}',
@@ -75,4 +75,4 @@ export default {
   corePlugins: {
     preflight: false,
   },
-}
+};
