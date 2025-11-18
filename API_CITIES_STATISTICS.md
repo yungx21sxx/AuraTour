@@ -1,14 +1,17 @@
 # API Эндпоинт: Статистика по городам и типам жилья
 
 ## Описание
+
 Эндпоинт для получения статистики по городам и типам жилья в них. Возвращает количество броней (подтвержденных и неподтвержденных) и клики на WhatsApp.
 
 ## URL
+
 `POST /api/statistics/cities`
 
 ## Параметры запроса
 
 ### Body (JSON)
+
 ```typescript
 {
   startDate?: string;  // Дата начала периода (формат: YYYY-MM-DD)
@@ -19,11 +22,13 @@
 ### Примеры запросов
 
 #### Запрос за весь период
+
 ```json
 {}
 ```
 
 #### Запрос за определенный период
+
 ```json
 {
   "startDate": "2024-01-01",
@@ -34,17 +39,19 @@
 ## Ответ
 
 ### Структура ответа
+
 ```typescript
 interface Metrics {
-  submits: number;   // Брони со статусом PENDING
-  bookings: number;  // Брони со статусом CONFIRMED и COMPLETED
-  whatsup: number;   // Клики на WhatsApp
+  submits: number; // Брони со статусом PENDING
+  bookings: number; // Брони со статусом CONFIRMED и COMPLETED
+  whatsup: number; // Клики на WhatsApp
 }
 
 interface City {
   cityName: string;
-  metrics: Metrics;  // Общие показатели для всего города
-  listingTypes: {    // Показатели для каждого типа жилья
+  metrics: Metrics; // Общие показатели для всего города
+  listingTypes: {
+    // Показатели для каждого типа жилья
     listingType: string;
     metrics: Metrics;
   }[];
@@ -56,6 +63,7 @@ interface Response {
 ```
 
 ### Пример ответа
+
 ```json
 {
   "data": [
@@ -121,6 +129,7 @@ interface Response {
 - `500` - Внутренняя ошибка сервера
 
 ### Пример ошибки валидации
+
 ```json
 {
   "statusCode": 400,
@@ -138,7 +147,7 @@ interface Response {
 ## Логика работы
 
 1. **Фильтрация по датам**: Если указаны `startDate` и `endDate`, фильтруются только брони, созданные в этом периоде
-2. **Подсчет броней**: 
+2. **Подсчет броней**:
    - `submits` - брони со статусом `PENDING`
    - `bookings` - брони со статусами `CONFIRMED` и `COMPLETED`
 3. **Подсчет кликов WhatsApp**: Суммируются все клики из таблицы `ListingStatistic` за указанный период

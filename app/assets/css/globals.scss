@@ -1,12 +1,20 @@
 @use 'vuetify' with (
   $utilities: false,
-  $color-pack: false,
+  $color-pack: false
 );
 
-.rounded-pill {border-radius: 9999px !important;}
-.elevation-0 {box-shadow: none !important;}
-.v-expansion-panel {border-radius: 16px !important;}
-.v-expansion-panel__shadow {box-shadow: none !important;}
+.rounded-pill {
+  border-radius: 9999px !important;
+}
+.elevation-0 {
+  box-shadow: none !important;
+}
+.v-expansion-panel {
+  border-radius: 16px !important;
+}
+.v-expansion-panel__shadow {
+  box-shadow: none !important;
+}
 
 svg {
   transform: translateZ(0) scale(1); /* или scale(1) — триггер для GPU repaint */

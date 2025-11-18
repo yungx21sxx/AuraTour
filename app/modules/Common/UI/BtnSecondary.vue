@@ -1,11 +1,7 @@
-<script setup lang="ts">
-
-</script>
+<script setup lang="ts"></script>
 
 <template>
-	<v-btn :elevation="0" variant="outlined" color="tertiary"><slot/></v-btn>
+  <v-btn :elevation="0" variant="outlined" color="tertiary"><slot /></v-btn>
 </template>
 
-<style lang="scss">
-
-</style>
+<style lang="scss"></style>

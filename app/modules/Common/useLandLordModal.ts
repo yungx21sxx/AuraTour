@@ -1,1 +1,1 @@
-export default () => useState<boolean>(() => false)
+export default () => useState<boolean>(() => false);

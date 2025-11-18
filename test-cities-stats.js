@@ -2,34 +2,33 @@
 // Использование: node test-cities-stats.js
 
 const testEndpoint = async () => {
-    const baseUrl = 'http://localhost:3000'; // Замените на ваш URL
-    const endpoint = '/api/statistics/cities';
-    
-    // Тестовые данные
-    const testData = {
-        startDate: '2024-01-01',
-        endDate: '2024-12-31'
-    };
-    
-    try {
-        const response = await fetch(`${baseUrl}${endpoint}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(testData)
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const result = await response.json();
-        console.log('Результат запроса:', JSON.stringify(result, null, 2));
-        
-    } catch (error) {
-        console.error('Ошибка при тестировании эндпоинта:', error);
+  const baseUrl = 'http://localhost:3000'; // Замените на ваш URL
+  const endpoint = '/api/statistics/cities';
+
+  // Тестовые данные
+  const testData = {
+    startDate: '2024-01-01',
+    endDate: '2024-12-31',
+  };
+
+  try {
+    const response = await fetch(`${baseUrl}${endpoint}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(testData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const result = await response.json();
+    console.log('Результат запроса:', JSON.stringify(result, null, 2));
+  } catch (error) {
+    console.error('Ошибка при тестировании эндпоинта:', error);
+  }
 };
 
 // Раскомментируйте для запуска теста

@@ -1,7 +1,7 @@
-import type { TSearchType } from "~/modules/Search/types/search.types";
-import type { ISeoPage } from "~/modules/Search/types/response.types";
-import useSEO from "~/modules/Search/composables/useSEO";
-import useSearch from "~/modules/Booking/composables/useSearch";
+import type { TSearchType } from '~/modules/Search/types/search.types';
+import type { ISeoPage } from '~/modules/Search/types/response.types';
+import useSEO from '~/modules/Search/composables/useSEO';
+import useSearch from '~/modules/Booking/composables/useSearch';
 
 export interface ISearchPageSEOState {
   isDefaultSEO: boolean;
@@ -18,29 +18,15 @@ export interface ISearchPageSEOMethods {
   buildBreadcrumbs(citySlug: string | null, typeSlug: string | null): any[];
   applyDefaultSEO(searchType: TSearchType, cityName?: string): void;
   applySEOPageData(seoPage: ISeoPage): void;
-  getPageTitle(
-    searchType: TSearchType,
-    cityName?: string,
-    typeName?: string,
-  ): string;
-  getPageDescription(
-    searchType: TSearchType,
-    cityName?: string,
-    typeName?: string,
-  ): string;
+  getPageTitle(searchType: TSearchType, cityName?: string, typeName?: string): string;
+  getPageDescription(searchType: TSearchType, cityName?: string, typeName?: string): string;
 }
 
 export default function useSearchPageSEO() {
   // State management
-  const isDefaultSEO = useState<boolean>(
-    "search-page-default-seo",
-    () => false,
-  );
-  const currentSEOType = useState<TSearchType | null>(
-    "search-page-seo-type",
-    () => null,
-  );
-  const breadcrumbs = useState<any[]>("search-page-breadcrumbs", () => []);
+  const isDefaultSEO = useState<boolean>('search-page-default-seo', () => false);
+  const currentSEOType = useState<TSearchType | null>('search-page-seo-type', () => null);
+  const breadcrumbs = useState<any[]>('search-page-breadcrumbs', () => []);
 
   // Dependencies
   const seo = useSEO();
@@ -49,22 +35,22 @@ export default function useSearchPageSEO() {
   // SEO Data Templates
   const SEO_TEMPLATES = {
     ALL: {
-      title: "Поиск жилья в Абхазии — все объекты для отдыха у моря",
+      title: 'Поиск жилья в Абхазии — все объекты для отдыха у моря',
       description:
-        "Ищете жилье в Абхазии? Мы предлагаем широкий выбор квартир, домов, гостевых домов и отелей. Удобный поиск по цене, локации и удобствам. Бронируйте с гарантией лучшей цены!",
+        'Ищете жилье в Абхазии? Мы предлагаем широкий выбор квартир, домов, гостевых домов и отелей. Удобный поиск по цене, локации и удобствам. Бронируйте с гарантией лучшей цены!',
     },
-    "CITY-ONLY": {
+    'CITY-ONLY': {
       title: (cityName: string) => `${cityName} 2025 | Жилье посуточно у моря`,
       description: (cityName: string) =>
         `${cityName} 2025, жилье посуточно. Квартиры посуточно, гостиницы, гостевые дома. Персональный подбор жилья, трансферы и экскурсии. Цены от 1 000₽/сутки!`,
     },
-    "CITY-LISTING-TYPE": {
+    'CITY-LISTING-TYPE': {
       title: (cityName: string, typeName: string) =>
         `${typeName} в ${cityName} 2025 | Бронирование`,
       description: (cityName: string, typeName: string) =>
         `${typeName} в ${cityName} по лучшим ценам. Широкий выбор, фото, отзывы. Бронируйте онлайн с гарантией лучшей цены!`,
     },
-    "LISTING-TYPE-ONLY": {
+    'LISTING-TYPE-ONLY': {
       title: (typeName: string) => `${typeName} в Абхазии 2025 | Каталог жилья`,
       description: (typeName: string) =>
         `Большой выбор ${typeName.toLowerCase()} в Абхазии. Сравните цены, посмотрите фото, читайте отзывы. Бронируйте с гарантией лучшей цены!`,
@@ -100,7 +86,7 @@ export default function useSearchPageSEO() {
       isDefaultSEO.value = true;
       return seoData;
     } catch (error) {
-      console.error("Ошибка при настройке SEO:", error);
+      console.error('Ошибка при настройке SEO:', error);
       // Fallback to basic SEO
       const seoData = applyDefaultSEO(searchType);
       isDefaultSEO.value = true;
@@ -108,28 +94,23 @@ export default function useSearchPageSEO() {
     }
   }
 
-  function buildBreadcrumbs(
-    citySlug: string | null,
-    typeSlug: string | null,
-  ): any[] {
+  function buildBreadcrumbs(citySlug: string | null, typeSlug: string | null): any[] {
     const crumbs = [
       {
-        title: "Главная",
+        title: 'Главная',
         disabled: false,
-        href: "/",
+        href: '/',
       },
       {
-        title: "Поиск",
+        title: 'Поиск',
         disabled: false,
-        href: "/search",
+        href: '/search',
       },
     ];
 
     // Add city breadcrumb
     if (citySlug) {
-      const city = searchData.value.cities.find(
-        (city) => city.slug === citySlug,
-      );
+      const city = searchData.value.cities.find((city) => city.slug === citySlug);
       if (city) {
         crumbs.push({
           title: city.cityName,
@@ -143,9 +124,7 @@ export default function useSearchPageSEO() {
     if (typeSlug) {
       const type = getTypeBySlug(typeSlug);
       if (type) {
-        const href = citySlug
-          ? `/search/city/${citySlug}/${typeSlug}`
-          : `/search/type/${typeSlug}`;
+        const href = citySlug ? `/search/city/${citySlug}/${typeSlug}` : `/search/type/${typeSlug}`;
 
         crumbs.push({
           title: type.name,
@@ -173,18 +152,18 @@ export default function useSearchPageSEO() {
 
     // Return data for external application
     const schema = {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
       name: title,
       description: description,
       url: getCanonicalUrl(),
       breadcrumb: {
-        "@type": "BreadcrumbList",
+        '@type': 'BreadcrumbList',
         itemListElement: breadcrumbs.value.map((breadcrumb, index) => ({
-          "@type": "ListItem",
+          '@type': 'ListItem',
           position: index + 1,
           name: breadcrumb.title,
-          item: "https://aura-tour-abkhazia.ru" + breadcrumb.href,
+          item: 'https://aura-tour-abkhazia.ru' + breadcrumb.href,
         })),
       },
     };
@@ -192,40 +171,30 @@ export default function useSearchPageSEO() {
     return { title, description, schema };
   }
 
-  function getPageTitle(
-    searchType: TSearchType,
-    cityName?: string,
-    typeName?: string,
-  ): string {
+  function getPageTitle(searchType: TSearchType, cityName?: string, typeName?: string): string {
     switch (searchType) {
-      case "ALL":
+      case 'ALL':
         return SEO_TEMPLATES.ALL.title;
 
-      case "CITY-ONLY":
-        if (
-          cityName &&
-          typeof SEO_TEMPLATES["CITY-ONLY"].title === "function"
-        ) {
-          return SEO_TEMPLATES["CITY-ONLY"].title(cityName);
+      case 'CITY-ONLY':
+        if (cityName && typeof SEO_TEMPLATES['CITY-ONLY'].title === 'function') {
+          return SEO_TEMPLATES['CITY-ONLY'].title(cityName);
         }
         return SEO_TEMPLATES.ALL.title;
 
-      case "CITY-LISTING-TYPE":
+      case 'CITY-LISTING-TYPE':
         if (
           cityName &&
           typeName &&
-          typeof SEO_TEMPLATES["CITY-LISTING-TYPE"].title === "function"
+          typeof SEO_TEMPLATES['CITY-LISTING-TYPE'].title === 'function'
         ) {
-          return SEO_TEMPLATES["CITY-LISTING-TYPE"].title(cityName, typeName);
+          return SEO_TEMPLATES['CITY-LISTING-TYPE'].title(cityName, typeName);
         }
         return cityName ? `Жилье в ${cityName}` : SEO_TEMPLATES.ALL.title;
 
-      case "LISTING-TYPE-ONLY":
-        if (
-          typeName &&
-          typeof SEO_TEMPLATES["LISTING-TYPE-ONLY"].title === "function"
-        ) {
-          return SEO_TEMPLATES["LISTING-TYPE-ONLY"].title(typeName);
+      case 'LISTING-TYPE-ONLY':
+        if (typeName && typeof SEO_TEMPLATES['LISTING-TYPE-ONLY'].title === 'function') {
+          return SEO_TEMPLATES['LISTING-TYPE-ONLY'].title(typeName);
         }
         return SEO_TEMPLATES.ALL.title;
 
@@ -240,39 +209,28 @@ export default function useSearchPageSEO() {
     typeName?: string,
   ): string {
     switch (searchType) {
-      case "ALL":
+      case 'ALL':
         return SEO_TEMPLATES.ALL.description;
 
-      case "CITY-ONLY":
-        if (
-          cityName &&
-          typeof SEO_TEMPLATES["CITY-ONLY"].description === "function"
-        ) {
-          return SEO_TEMPLATES["CITY-ONLY"].description(cityName);
+      case 'CITY-ONLY':
+        if (cityName && typeof SEO_TEMPLATES['CITY-ONLY'].description === 'function') {
+          return SEO_TEMPLATES['CITY-ONLY'].description(cityName);
         }
         return SEO_TEMPLATES.ALL.description;
 
-      case "CITY-LISTING-TYPE":
+      case 'CITY-LISTING-TYPE':
         if (
           cityName &&
           typeName &&
-          typeof SEO_TEMPLATES["CITY-LISTING-TYPE"].description === "function"
+          typeof SEO_TEMPLATES['CITY-LISTING-TYPE'].description === 'function'
         ) {
-          return SEO_TEMPLATES["CITY-LISTING-TYPE"].description(
-            cityName,
-            typeName,
-          );
+          return SEO_TEMPLATES['CITY-LISTING-TYPE'].description(cityName, typeName);
         }
-        return cityName
-          ? `Жилье в ${cityName} по выгодным ценам`
-          : SEO_TEMPLATES.ALL.description;
+        return cityName ? `Жилье в ${cityName} по выгодным ценам` : SEO_TEMPLATES.ALL.description;
 
-      case "LISTING-TYPE-ONLY":
-        if (
-          typeName &&
-          typeof SEO_TEMPLATES["LISTING-TYPE-ONLY"].description === "function"
-        ) {
-          return SEO_TEMPLATES["LISTING-TYPE-ONLY"].description(typeName);
+      case 'LISTING-TYPE-ONLY':
+        if (typeName && typeof SEO_TEMPLATES['LISTING-TYPE-ONLY'].description === 'function') {
+          return SEO_TEMPLATES['LISTING-TYPE-ONLY'].description(typeName);
         }
         return SEO_TEMPLATES.ALL.description;
 
@@ -284,8 +242,7 @@ export default function useSearchPageSEO() {
   // Helper functions
   function getCityName(citySlug: string | null): string | undefined {
     if (!citySlug) return undefined;
-    return searchData.value.cities.find((city) => city.slug === citySlug)
-      ?.cityName;
+    return searchData.value.cities.find((city) => city.slug === citySlug)?.cityName;
   }
 
   function getTypeName(typeSlug: string | null): string | undefined {
@@ -297,38 +254,34 @@ export default function useSearchPageSEO() {
   function getTypeBySlug(typeSlug: string) {
     // This should ideally come from a types service/composable
     const types = [
-      { slug: "flat", name: "Квартиры, апартаменты" },
-      { slug: "guest-house", name: "Гостевые дома" },
-      { slug: "cottages", name: "Коттеджи" },
-      { slug: "house", name: "Дома под ключ" },
-      { slug: "villa", name: "Виллы" },
-      { slug: "hotels", name: "Гостиницы и отели" },
+      { slug: 'flat', name: 'Квартиры, апартаменты' },
+      { slug: 'guest-house', name: 'Гостевые дома' },
+      { slug: 'cottages', name: 'Коттеджи' },
+      { slug: 'house', name: 'Дома под ключ' },
+      { slug: 'villa', name: 'Виллы' },
+      { slug: 'hotels', name: 'Гостиницы и отели' },
     ];
     return types.find((type) => type.slug === typeSlug);
   }
 
   function getCanonicalUrl(): string {
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       return window.location.href;
     }
-    return "https://aura-tour-abkhazia.ru";
+    return 'https://aura-tour-abkhazia.ru';
   }
 
   // Computed properties
   const hasSEOPage = computed(() => seo.seoPage.value !== null);
   const currentTitle = computed(() => {
     if (hasSEOPage.value) {
-      return seo.seoPage.value?.title || "";
+      return seo.seoPage.value?.title || '';
     }
-    return "Поиск жилья в Абхазии";
+    return 'Поиск жилья в Абхазии';
   });
 
   // Helper to apply meta tags in setup context
-  function applyMetaInSetup(seoData: {
-    title: string;
-    description: string;
-    schema: any;
-  }) {
+  function applyMetaInSetup(seoData: { title: string; description: string; schema: any }) {
     useSeoMeta({
       title: seoData.title,
       description: seoData.description,
@@ -339,7 +292,7 @@ export default function useSearchPageSEO() {
     useHead({
       script: [
         {
-          type: "application/ld+json",
+          type: 'application/ld+json',
           innerHTML: JSON.stringify(seoData.schema),
         },
       ],

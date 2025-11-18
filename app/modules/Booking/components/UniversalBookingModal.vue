@@ -1,0 +1,207 @@
+<!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/UniversalBookingModal.vue -->
+<script setup lang="ts">
+  import { mdiArrowRightCircleOutline, mdiChevronLeft, mdiClose } from '@mdi/js';
+  import BookingDatePicker from '~/modules/Booking/components/BookingDatePicker.vue';
+  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+  import type {
+    ICitySearchItem,
+    IListingTypeSearchItem,
+  } from '~/modules/Booking/types/response.types';
+  import GuestSelectorPanel from '~/modules/Common/Booking/GuestSelectorPanel.vue';
+  import type { IHotelSearchItem } from '~~/types/search.types';
+  import { useBookingQueryUtils } from '~/modules/Booking';
+
+  const props = defineProps<{
+    modelValue: boolean;
+    cities: ICitySearchItem[];
+    listingTypes: IListingTypeSearchItem[];
+    dateFrom: Date | null;
+    dateTo: Date | null;
+    startStep?: 'location' | 'dates' | 'guests';
+    singleStep?: boolean;
+  }>();
+  const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils();
+  const emit = defineEmits<{
+    (e: 'update:modelValue', v: boolean): void;
+    (e: 'select-city', city: ICitySearchItem): void;
+    (e: 'select-listing-type', type: IListingTypeSearchItem): void;
+    (e: 'select-hotel', hotel: IHotelSearchItem): void;
+    (e: 'save-dates', dates: { from: Date; to: Date }): void;
+    (e: 'submit'): void;
+    (e: 'close'): void;
+  }>();
+
+  interface IPeopleCount {
+    adults: number;
+    children: number;
+    childrenAges: (number | null)[];
+  }
+  const peapleCount = defineModel<IPeopleCount>('peaple-count', {
+    default: { adults: 2, children: 0, childrenAges: [] },
+  });
+
+  const localModelValue = computed({
+    get: () => props.modelValue,
+    set: (v) => emit('update:modelValue', v),
+  });
+
+  type Step = 'location' | 'dates' | 'guests';
+  const currentTab = ref<Step>(props.startStep ?? 'location');
+  const range = ref<{ start: Date | null; end: Date | null }>({
+    start: props.dateFrom ?? null,
+    end: props.dateTo ?? null,
+  });
+  const { isMobileOrTablet } = useDevice();
+
+  watch(
+    () => props.modelValue,
+    (open) => {
+      if (open) currentTab.value = props.startStep ?? 'location';
+    },
+  );
+
+  function handleCitySelect(city: ICitySearchItem) {
+    emit('select-city', city);
+    currentTab.value = 'dates';
+  }
+  function handleTypeSelect(type: IListingTypeSearchItem) {
+    emit('select-listing-type', type);
+    currentTab.value = 'dates';
+  }
+  function handleHotelSelect(hotel: IHotelSearchItem) {
+    emit('select-hotel', hotel);
+    currentTab.value = 'dates';
+  }
+  function back() {
+    if (currentTab.value === 'location') {
+      emit('close');
+      localModelValue.value = false;
+    } else if (currentTab.value === 'dates') {
+      currentTab.value = 'location';
+    } else {
+      currentTab.value = 'dates';
+    }
+  }
+  function close() {
+    emit('close');
+    localModelValue.value = false;
+  }
+  function saveDatesAndClose() {
+    if (range.value.start && range.value.end) {
+      emit('save-dates', { from: range.value.start, to: range.value.end });
+    }
+    close();
+  }
+  function continueFromDates() {
+    if (!range.value.start || !range.value.end) return;
+    if (props.singleStep) {
+      saveDatesAndClose();
+    } else {
+      emit('save-dates', { from: range.value.start, to: range.value.end });
+      currentTab.value = 'guests';
+    }
+  }
+  function submit() {
+    emit('submit');
+    close();
+  }
+</script>
+
+<template>
+  <v-dialog v-model="localModelValue" :fullscreen="isMobileOrTablet" width="640px">
+    <v-toolbar fixed class="sticky top-0 z-50">
+      <v-btn :icon="mdiChevronLeft" @click="back" />
+      <template #append>
+        <v-btn :icon="mdiClose" @click="close" />
+      </template>
+      <template v-if="!props.singleStep" #extension>
+        <v-tabs v-model="currentTab" align-tabs="center" color="primary" class="mb-2 w-full">
+          <v-tab v-if="!props.singleStep || props.startStep === 'location'" value="location"
+            >Направление</v-tab
+          >
+          <v-tab v-if="!props.singleStep || props.startStep === 'dates'" value="dates">Даты</v-tab>
+          <v-tab v-if="!props.singleStep || props.startStep === 'guests'" value="guests"
+            >Гости</v-tab
+          >
+        </v-tabs>
+      </template>
+    </v-toolbar>
+    <v-card rounded="0">
+      <v-card-item>
+        <v-tabs-window v-model="currentTab">
+          <v-tabs-window-item
+            v-if="!props.singleStep || props.startStep === 'location'"
+            value="location"
+          >
+            <div class="p-2">
+              <BookingSearchLocation
+                :cities="cities"
+                :listing-types="listingTypes"
+                @city-select="handleCitySelect"
+                @listing-type-select="handleTypeSelect"
+                @hotel-select="handleHotelSelect"
+              />
+            </div>
+          </v-tabs-window-item>
+          <v-tabs-window-item v-if="!props.singleStep || props.startStep === 'dates'" value="dates">
+            <div class="p-2">
+              <div v-if="!range.start && !range.end" class="header__dates dates mb-4">
+                <h2 class="header__date">Заезд</h2>
+                <p>Введите даты поездки чтобы увидеть цены</p>
+              </div>
+              <div v-else class="header__dates mb-4">
+                <h2 class="header__date">
+                  {{ beautifyDate(range.start || new Date()) }} -
+                  {{ beautifyDate(range.end || new Date()) }}
+                </h2>
+                <p>
+                  {{
+                    calculateDaysBetweenDates(range.start || new Date(), range.end || new Date())
+                  }}
+                </p>
+              </div>
+              <BookingDatePicker v-model:range="range" />
+              <v-btn
+                v-if="props.singleStep"
+                class="mt-4"
+                block
+                color="primary"
+                @click="saveDatesAndClose"
+                >Сохранить</v-btn
+              >
+            </div>
+          </v-tabs-window-item>
+          <v-tabs-window-item
+            v-if="!props.singleStep || props.startStep === 'guests'"
+            value="guests"
+          >
+            <div class="p-2">
+              <GuestSelectorPanel v-model:peaple-count="peapleCount" />
+            </div>
+          </v-tabs-window-item>
+        </v-tabs-window>
+        <div
+          v-if="currentTab === 'dates'"
+          class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
+        >
+          <v-btn
+            :disabled="!range.start || !range.end"
+            block
+            color="primary"
+            @click="continueFromDates"
+          >
+            {{ props.singleStep ? 'Сохранить' : 'Продолжить' }}
+          </v-btn>
+        </div>
+        <div
+          v-if="currentTab === 'guests'"
+          class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
+        >
+          <v-btn block color="primary" @click="!props.singleStep ? submit() : close()">
+            {{ !props.singleStep ? 'Найти жилье' : 'Сохранить' }}
+          </v-btn>
+        </div>
+      </v-card-item>
+    </v-card>
+  </v-dialog>
+</template>

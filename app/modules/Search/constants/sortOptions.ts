@@ -1,6 +1,6 @@
 export interface SortOption {
-  text: string
-  value: 'popularity' | 'sea-distance' | 'increase' | 'decrease' | 'last' | 'early'
+  text: string;
+  value: 'popularity' | 'sea-distance' | 'increase' | 'decrease' | 'last' | 'early';
 }
 
 export const BASE_SORT_OPTIONS: SortOption[] = [
@@ -20,7 +20,7 @@ export const BASE_SORT_OPTIONS: SortOption[] = [
     text: 'По убыванию цены',
     value: 'decrease',
   },
-]
+];
 
 export const ADMIN_SORT_OPTIONS: SortOption[] = [
   {
@@ -31,10 +31,8 @@ export const ADMIN_SORT_OPTIONS: SortOption[] = [
     text: 'Самые старые',
     value: 'early',
   },
-]
+];
 
 export const getSortOptions = (isAdmin: boolean): SortOption[] => {
-  return isAdmin
-    ? [...ADMIN_SORT_OPTIONS, ...BASE_SORT_OPTIONS]
-    : BASE_SORT_OPTIONS
-}
+  return isAdmin ? [...ADMIN_SORT_OPTIONS, ...BASE_SORT_OPTIONS] : BASE_SORT_OPTIONS;
+};

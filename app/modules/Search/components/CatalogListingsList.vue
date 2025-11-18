@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { mdiCloseCircle, mdiMapOutline } from "@mdi/js";
-import ListingItemSceleton from "~/modules/Listing/components/shared/ListingItemSceleton.vue";
-import BtnPrimary from "~/modules/Common/UI/BtnPrimary.vue";
-import ListingItemCatalog from "~/modules/Listing/components/shared/ListingItemCatalog.vue";
-import useCatalog from "~/modules/Search/composables/useCatalog";
-import useMapCatalog from "~/modules/Search/composables/useMapCatalog";
-import CatalogListingsMapModal from "~/modules/Search/components/CatalogListingsMapModal.vue";
-import { useAuthUser } from "~/modules/Auth/composables/useAuthUser";
-import useAdmin from "~/modules/Auth/composables/useAdmin";
-import { getSortOptions } from "~/modules/Search/constants/sortOptions";
+  import { mdiCloseCircle, mdiMapOutline } from '@mdi/js';
+  import ListingItemSceleton from '~/modules/Listing/components/shared/ListingItemSceleton.vue';
+  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
+  import useCatalog from '~/modules/Search/composables/useCatalog';
+  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+  import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue';
+  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import useAdmin from '~/modules/Auth/composables/useAdmin';
+  import { getSortOptions } from '~/modules/Search/constants/sortOptions';
+  import { VueYandexMaps } from 'vue-yandex-maps';
+  import loadError = VueYandexMaps.loadError;
 
-const {
+  const {
     listingsList,
+    listingsCount,
     sortBy,
     selectedManagerId,
     isLoading,
@@ -20,157 +23,153 @@ const {
     hasMore,
     loadListings,
     fetchCatalog,
+    loadingError,
     currentPage,
     listingsCountText,
-} = useCatalog();
+  } = useCatalog();
 
-const authUser = useAuthUser();
+  const authUser = useAuthUser();
 
-const isAdmin = useAdmin();
+  const isAdmin = useAdmin();
 
-const { data: managers } = await useFetch("/api/users/load-managers");
+  const { data: managers } = await useFetch('/api/users/load-managers');
 
-const sortSelect = computed(() => getSortOptions(isAdmin));
+  const sortSelect = computed(() => getSortOptions(isAdmin));
 
-watch([sortBy, selectedManagerId], async () => {
+  watch([sortBy, selectedManagerId], async () => {
     isFiltering.value = true;
     debouncedRefreshListingList();
-});
+  });
 
-const observer = ref(null);
-let intersectionObserver: IntersectionObserver;
+  const observer = ref(null);
+  let intersectionObserver: IntersectionObserver;
 
-onMounted(() => {
+  onMounted(() => {
     // Инициализируем IntersectionObserver
     intersectionObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                loadListings();
-            }
-        });
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          loadListings();
+        }
+      });
     });
 
     // Наблюдаем за элементом, если он доступен
     if (observer.value) {
-        intersectionObserver.observe(observer.value);
+      intersectionObserver.observe(observer.value);
     }
-});
+  });
 
-// Отслеживаем изменения в observer.value
-watch(
+  // Отслеживаем изменения в observer.value
+  watch(
     observer,
     (newVal, oldVal) => {
-        // Прекращаем наблюдение за старым элементом
-        if (oldVal) {
-            intersectionObserver.unobserve(oldVal);
-        }
-        // Наблюдаем за новым элементом
-        if (newVal) {
-            intersectionObserver.observe(newVal);
-        }
+      // Прекращаем наблюдение за старым элементом
+      if (oldVal) {
+        intersectionObserver.unobserve(oldVal);
+      }
+      // Наблюдаем за новым элементом
+      if (newVal) {
+        intersectionObserver.observe(newVal);
+      }
     },
-    { flush: "post" }, // Обеспечиваем, что DOM обновлен перед запуском наблюдателя
-);
+    { flush: 'post' }, // Обеспечиваем, что DOM обновлен перед запуском наблюдателя
+  );
 
-onBeforeUnmount(() => {
+  onBeforeUnmount(() => {
     // Очищаем наблюдатель
     if (intersectionObserver && observer.value) {
-        intersectionObserver.unobserve(observer.value);
+      intersectionObserver.unobserve(observer.value);
     }
-});
+  });
 
-const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
+  const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
 </script>
 
 <template>
-    <div class="catalog__content">
-        <div class="catalog__filters">
-            <h2 id="listings" class="catalog__title">
-                {{ listingsCountText }}
-            </h2>
-            <VSelect
-                hide-details
-                class="catalog__select"
-                :items="sortSelect"
-                item-title="text"
-                v-model="sortBy"
-                density="compact"
-                variant="outlined"
-            />
-        </div>
-        <v-select
-            clearable
-            :items="managers"
-            v-model="selectedManagerId"
-            v-if="isAdmin"
-            item-title="fullName"
-            item-value="id"
-            label="Администратор"
-        />
-
-        <div
-            class="map__btn-mobile"
-            style="
-                background-size: cover;
-                background: url(&quot;/map.png&quot;) center no-repeat;
-                border-radius: 16px;
-                padding: 45px 32px;
-                margin-bottom: 24px;
-            "
-        >
-            <v-btn
-                :prepend-icon="mdiMapOutline"
-                color="tertiaryContainer"
-                block
-                @click="mapModalIsOpen = true"
-                >Показать на карте
-            </v-btn>
-        </div>
-
-        <div v-if="isFiltering">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
-                <ListingItemSceleton v-for="n in 5" :key="n" />
-            </div>
-        </div>
-
-        <div
-            v-else
-            class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-10 gap-y-8"
-        >
-            <ListingItemCatalog
-                itemtype="https://schema.org/LodgingBusiness"
-                v-for="listing in listingsList.listings"
-                :listing="listing"
-                :key="listing.id"
-                :modal="true"
-            />
-        </div>
-        <div v-if="hasMore && !isFiltering" class="loading-indicator">
-            <v-progress-circular
-                color="#7059FF"
-                indeterminate
-            ></v-progress-circular>
-        </div>
-        <div
-            v-if="hasMore && !isFiltering && !isLoading"
-            ref="observer"
-            class="observer"
-        ></div>
-        <!-- Элемент-наблюдатель для Intersection Observer -->
-
-        <!-- Сообщение об окончании списка -->
-        <div v-else-if="!hasMore && !isFiltering" class="mt-8">
-            <v-alert title="Объекты закончились" type="success"></v-alert>
-        </div>
+  <div class="catalog__content">
+    <div class="catalog__filters">
+      <h2 id="listings" class="catalog__title">
+        {{ listingsCountText }}
+      </h2>
+      <VSelect
+        v-model="sortBy"
+        hide-details
+        class="catalog__select"
+        :items="sortSelect"
+        item-title="text"
+        density="compact"
+        variant="outlined"
+      />
     </div>
+    <v-select
+      v-if="isAdmin"
+      v-model="selectedManagerId"
+      clearable
+      :items="managers"
+      item-title="fullName"
+      item-value="id"
+      label="Администратор"
+    />
+
+    <div
+      class="map__btn-mobile"
+      style="
+        background-size: cover;
+        background: url('/map.png') center no-repeat;
+        border-radius: 16px;
+        padding: 45px 32px;
+        margin-bottom: 24px;
+      "
+    >
+      <v-btn
+        :prepend-icon="mdiMapOutline"
+        color="tertiaryContainer"
+        block
+        @click="mapModalIsOpen = true"
+        >Показать на карте
+      </v-btn>
+    </div>
+
+    <div v-if="isFiltering">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
+        <ListingItemSceleton v-for="n in 5" :key="n" />
+      </div>
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-10 gap-y-8">
+      <ListingItemCatalog
+        v-for="listing in listingsList"
+        :key="listing.id"
+        itemtype="https://schema.org/LodgingBusiness"
+        :listing="listing"
+        :modal="true"
+      />
+    </div>
+    <div v-if="hasMore && !isFiltering && !loadingError" class="loading-indicator">
+      <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
+    </div>
+    <div
+      v-if="hasMore && !isFiltering && !isLoading && !loadingError"
+      ref="observer"
+      class="observer"
+    ></div>
+    <v-alert v-if="loadingError" type="error" title="Ошибка загрузки каталога!" />
+    <!-- Элемент-наблюдатель для Intersection Observer -->
+
+    <!-- Сообщение об окончании списка -->
+    <div v-else-if="!hasMore && !isFiltering" class="mt-8">
+      <v-alert title="Объекты закончились" type="success"></v-alert>
+    </div>
+  </div>
 </template>
 
 <style scoped lang="scss">
-.observer {
+  .observer {
     height: 30px;
-}
+  }
 
-.map {
+  .map {
     display: flex;
     //background: #F1F3F9;
     border-radius: 16px;
@@ -179,79 +178,79 @@ const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
     margin-bottom: 16px;
 
     img {
-        height: 125px;
-        width: auto;
+      height: 125px;
+      width: auto;
     }
 
     &__btn-mobile {
-        display: none;
-        max-width: 400px;
+      display: none;
+      max-width: 400px;
     }
 
     @media screen and (max-width: 500px) {
-        padding: 16px;
-        display: none;
-        &__btn-mobile {
-            display: flex;
-        }
-        p {
-            font-size: 14px;
-        }
+      padding: 16px;
+      display: none;
+      &__btn-mobile {
+        display: flex;
+      }
+      p {
+        font-size: 14px;
+      }
     }
-}
+  }
 
-.loading-indicator {
+  .loading-indicator {
     display: flex;
     justify-content: center;
     margin-top: 24px;
-}
+  }
 
-.catalog {
+  .catalog {
     &__filters {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 16px;
-        width: 100%;
-        align-items: center;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      width: 100%;
+      align-items: center;
     }
 
     &__title {
-        font-size: 18px;
-        font-weight: 600;
-        @apply text-md3-onSurfaceVariant;
+      font-size: 18px;
+      font-weight: 600;
+      @apply text-md3-onSurfaceVariant;
     }
 
     &__select {
-        display: inline-block;
-        max-width: 250px;
+      display: inline-block;
+      max-width: 250px;
     }
 
     @media screen and (max-width: 950px) {
-        &__sidebar {
-            display: none;
-        }
+      &__sidebar {
+        display: none;
+      }
     }
 
     @media screen and (max-width: 600px) {
-        &__filters {
-            display: block !important;
-            margin-bottom: 0 !important;
-        }
-        &__select {
-            max-width: 500px !important;
-            width: 100%;
-            margin-top: 16px;
-            margin-bottom: 16px;
-        }
-        h3 {
-            font-weight: 600;
-            font-size: 16px;
-        }
+      &__filters {
+        display: block !important;
+        margin-bottom: 0 !important;
+      }
+      &__select {
+        max-width: 500px !important;
+        width: 100%;
+        margin-top: 16px;
+        margin-bottom: 16px;
+      }
+      h3 {
+        font-weight: 600;
+        font-size: 16px;
+      }
     }
     @media screen and (max-width: 450px) {
-        &__filters {
-            margin-top: 32px;
-        }
+      &__filters {
+        margin-top: 32px;
+      }
     }
-}
+  }
 </style>

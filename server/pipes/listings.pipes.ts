@@ -1,7 +1,5 @@
-import type {Listing} from "@prisma/client";
+import type { Listing } from '@prisma/client';
 
 class ListingsPipes {
-	transformListing(listing: Listing) {
-
-	}
+  transformListing(listing: Listing) {}
 }

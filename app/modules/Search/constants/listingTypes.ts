@@ -1,8 +1,8 @@
 export interface ListingTypeOption {
-  id: 'ALEAN' | 'MANUAL'
-  value: 'ALEAN' | 'MANUAL'
-  name: string
-  count: number
+  id: 'ALEAN' | 'MANUAL';
+  value: 'ALEAN' | 'MANUAL';
+  name: string;
+  count: number;
 }
 
 export const LISTING_TYPE_OPTIONS: ListingTypeOption[] = [
@@ -18,10 +18,10 @@ export const LISTING_TYPE_OPTIONS: ListingTypeOption[] = [
     name: 'Наши',
     count: 1,
   },
-]
+];
 
-export const DISABLED_ROOM_FILTER_TYPES = [2, 6, 8]
+export const DISABLED_ROOM_FILTER_TYPES = [2, 6, 8];
 
 export const isRoomFilterDisabled = (selectedTypes: number[]): boolean => {
-  return selectedTypes.some(id => DISABLED_ROOM_FILTER_TYPES.includes(id))
-}
+  return selectedTypes.some((id) => DISABLED_ROOM_FILTER_TYPES.includes(id));
+};
