@@ -143,7 +143,7 @@ export default defineNuxtConfig({
       },
     },
     '/api/**': { cors: true },
-    '/hotels': { redirect: '/search/type/hotels', sitemap: false, robots: false },
+    '/hotels': { sitemap: false, robots: false },
     '/': {
       sitemap: {
         priority: 1,
