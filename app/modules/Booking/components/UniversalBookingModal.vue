@@ -1,6 +1,7 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/UniversalBookingModal.vue -->
 <script setup lang="ts">
-  import { mdiArrowRightCircleOutline, mdiChevronLeft, mdiClose } from '@mdi/js';
+  import { mdiChevronLeft, mdiClose } from '@mdi/js';
+  import { useBookingQueryUtils } from '~/modules/Booking';
   import BookingDatePicker from '~/modules/Booking/components/BookingDatePicker.vue';
   import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
   import type {
@@ -9,7 +10,6 @@
   } from '~/modules/Booking/types/response.types';
   import GuestSelectorPanel from '~/modules/Common/Booking/GuestSelectorPanel.vue';
   import type { IHotelSearchItem } from '~~/types/search.types';
-  import { useBookingQueryUtils } from '~/modules/Booking';
 
   const props = defineProps<{
     modelValue: boolean;
@@ -110,9 +110,9 @@
 <template>
   <v-dialog v-model="localModelValue" :fullscreen="isMobileOrTablet" width="640px">
     <v-toolbar fixed class="sticky top-0 z-50">
-      <v-btn :icon="mdiChevronLeft" @click="back" />
+      <v-btn v-if="!props.singleStep" :prepend-icon="mdiChevronLeft" @click="back">Назад</v-btn>
       <template #append>
-        <v-btn :icon="mdiClose" @click="close" />
+        <v-btn :prepend-icon="mdiClose" @click="close">Закрыть</v-btn>
       </template>
       <template v-if="!props.singleStep" #extension>
         <v-tabs v-model="currentTab" align-tabs="center" color="primary" class="mb-2 w-full">
