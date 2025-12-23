@@ -1,7 +1,5 @@
 <script setup lang="ts">
-  import type {
-    ListingMapPoint
-  } from '#shared/types/response/listing.response';
+  import type { ListingMapPoint } from '#shared/types/response/listing.response';
   import { mdiChevronLeft } from '@mdi/js';
   import type { LngLatBounds, YMap } from '@yandex/ymaps3-types';
   import type { YMapClusterer } from '@yandex/ymaps3-types/packages/clusterer';
@@ -173,70 +171,113 @@
 </script>
 
 <template>
-  <div :class="[
-    {
-      'map-catalog': target === 'catalog',
-      'map-modal': target === 'modal',
-    },
-  ]">
+  <div
+    :class="[
+      {
+        'map-catalog': target === 'catalog',
+        'map-modal': target === 'modal',
+      },
+    ]"
+  >
     <div class="header">
-      <h3 v-if="target === 'catalog'" id="listings" class="font-bold text-md3-secondaryContainer mb-4 text-[18px]">
+      <h3
+        v-if="target === 'catalog'"
+        id="listings"
+        class="font-bold text-md3-secondaryContainer mb-4 text-[18px]"
+      >
         Всего {{ mapListingsList.count }} вариантов жилья
       </h3>
-      <v-btn class="btn" color="inversePrimary" :prepend-icon="mdiChevronLeft" @click="mapCatalogIsOpen = false">Назад к
-        каталогу</v-btn>
+      <v-btn
+        class="btn"
+        color="inversePrimary"
+        :prepend-icon="mdiChevronLeft"
+        @click="mapCatalogIsOpen = false"
+        >Назад к каталогу</v-btn
+      >
     </div>
-    <div id="map" :class="[
-      'map',
-      {
-        map_modal: target === 'modal',
-      },
-    ]" :style="{
-        display: mapLoading ? 'none' : 'block',
-      }">
-      <yandex-map v-if="isYmapsReady && !mapError" id="map__canvas" v-model="map" class="map__canvas" :settings="{
-        location: {
-          center: coords,
-          zoom: 14,
+    <div
+      id="map"
+      :class="[
+        'map',
+        {
+          map_modal: target === 'modal',
         },
-      }" width="100%">
+      ]"
+      :style="{
+        display: mapLoading ? 'none' : 'block',
+      }"
+    >
+      <yandex-map
+        v-if="isYmapsReady && !mapError"
+        id="map__canvas"
+        v-model="map"
+        class="map__canvas"
+        :settings="{
+          location: {
+            center: coords,
+            zoom: 14,
+          },
+        }"
+        width="100%"
+      >
         <yandex-map-default-scheme-layer />
         <yandex-map-default-features-layer />
         <yandex-map-controls :settings="{ position: 'right' }">
           <yandex-map-zoom-control />
         </yandex-map-controls>
-        <yandex-map-clusterer v-model="clusterer" :grid-size="2 ** 4" zoom-on-cluster-click
-          @true-bounds="trueBounds = $event">
-          <yandex-map-marker v-for="listing of groupedListings" :key="listing.id" position="top left-center" :settings="{
-            coordinates: [listing.longitude, listing.latitude],
-          }" @click="openListingModal(listing.id)">
+        <yandex-map-clusterer
+          v-model="clusterer"
+          :grid-size="2 ** 4"
+          zoom-on-cluster-click
+          @true-bounds="trueBounds = $event"
+        >
+          <yandex-map-marker
+            v-for="listing of groupedListings"
+            :key="listing.id"
+            position="top left-center"
+            :settings="{
+              coordinates: [listing.longitude, listing.latitude],
+            }"
+            @click="openListingModal(listing.id)"
+          >
             <div class="marker">
               <span class="marker__price">{{ listing.priceStr }}</span>
               <span v-if="listing.id.length > 1" class="marker__count">{{
                 listing.id.length
-                }}</span>
+              }}</span>
             </div>
           </yandex-map-marker>
         </yandex-map-clusterer>
       </yandex-map>
     </div>
-    <div v-if="mapLoading && !mapError" style="
+    <div
+      v-if="mapLoading && !mapError"
+      style="
         display: flex;
         justify-content: center;
         height: 400px;
         flex-direction: column;
         align-items: center;
-      ">
+      "
+    >
       <v-progress-circular color="primary" indeterminate></v-progress-circular>
     </div>
-    <div v-if="mapError" style="
+    <div
+      v-if="mapError"
+      style="
         margin-top: 120px;
         display: flex;
         justify-content: center;
         flex-direction: column;
         align-items: center;
-      ">
-      <v-alert class="w-fit" type="error" title="Ошибка загрузки карты!" text="Попробуйте отключить VPN." />
+      "
+    >
+      <v-alert
+        class="w-fit"
+        type="error"
+        title="Ошибка загрузки карты!"
+        text="Попробуйте отключить VPN."
+      />
     </div>
 
     <v-dialog v-if="target === 'catalog'" v-model="listingModal" max-width="800px" scrollable>
@@ -246,9 +287,12 @@
         </v-toolbar>
         <v-card-item>
           <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ListingItemCatalog v-for="listing of currentListings" :listing="listing" />
+            <ListingItemCatalog v-for="listing of currentListings" open-blank :listing="listing" />
           </div>
-          <div v-else style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px">
+          <div
+            v-else
+            style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px"
+          >
             <v-progress-circular color="primary" indeterminate></v-progress-circular>
           </div>
         </v-card-item>
@@ -262,9 +306,12 @@
         </v-toolbar>
         <v-card-text style="padding: 0">
           <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-            <ListingItemCatalog v-for="listing of currentListings" :listing="listing" />
+            <ListingItemCatalog v-for="listing of currentListings" open-blank :listing="listing" />
           </div>
-          <div v-else style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px">
+          <div
+            v-else
+            style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px"
+          >
             <v-progress-circular color="primary" indeterminate></v-progress-circular>
           </div>
         </v-card-text>

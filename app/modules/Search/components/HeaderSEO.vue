@@ -18,19 +18,15 @@
       },
     ];
 
-    // Если есть город, добавляем крошку для города
-    if (seoPage.value.city) {
-      crumbs.push({
-        title: seoPage.value.city.name,
-        disabled: true,
-        href: `/search/city/${seoPage.value.city.slug}`,
-      });
-    }
-
     // Если есть тип жилья, добавляем крошку для него
     if (seoPage.value.ListingType) {
       // Если есть и город, и тип жилья, добавляем крошку с обоими параметрами
       if (seoPage.value.city) {
+        crumbs.push({
+          title: seoPage.value.city.name,
+          disabled: false,
+          href: `/search/city/${seoPage.value.city.slug}`,
+        });
         crumbs.push({
           title: seoPage.value.ListingType.name,
           disabled: true,
@@ -44,6 +40,16 @@
           href: `/search/type/${seoPage.value.ListingType.value}`,
         });
       }
+
+      return crumbs;
+    }
+
+    if (seoPage.value.city) {
+      crumbs.push({
+        title: seoPage.value.city.name,
+        disabled: true,
+        href: `/search/city/${seoPage.value.city.slug}`,
+      });
     }
 
     return crumbs;

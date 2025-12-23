@@ -1,5 +1,11 @@
 <script setup lang="ts">
   import useListing from '~/modules/Listing/composables/useListing';
+  import CheckInIcon from '~/modules/Listing/components/ListingPage/icons/CheckInIcon.vue';
+  import CheckOutIcon from '~/modules/Listing/components/ListingPage/icons/CheckOutIcon.vue';
+  import WithPetsIcon from '~/modules/Listing/components/ListingPage/icons/WithPetsIcon.vue';
+  import WithChildrensIcon from '~/modules/Listing/components/ListingPage/icons/WithChildrensIcon.vue';
+  import PrepayIcon from '~/modules/Listing/components/ListingPage/icons/PrepayIcon.vue';
+  import CancelRulesIcon from '~/modules/Listing/components/ListingPage/icons/CancelRulesIcon.vue';
 
   const { listingSourceType } = useListing();
 </script>
@@ -11,49 +17,33 @@
       <div class="rules__col">
         <h3 class="rules__subtitle">Правила проживания</h3>
         <div class="rules__rule">
-          <img src="@/assets/icons/check-in.svg" alt="Заезд: после 14:00" class="rules__icon" />
+          <CheckInIcon />
           <div class="rules__text">Заезд: после 14:00</div>
         </div>
         <div class="rules__rule">
-          <img src="@/assets/icons/check-out.svg" alt="Выезд: до 12:00" class="rules__icon" />
+          <CheckOutIcon />
           <div class="rules__text">Выезд: до 12:00</div>
         </div>
         <div class="rules__rule">
-          <img
-            src="@/assets/icons/with-pets.svg"
-            alt="С питомцами: по согласованию"
-            class="rules__icon"
-          />
+          <WithPetsIcon />
           <div class="rules__text">С питомцами: по согласованию</div>
         </div>
         <div class="rules__rule">
-          <img
-            src="@/assets/icons/with-children.svg"
-            alt="Размещение детей: любого возраста"
-            class="rules__icon"
-          />
+          <WithChildrensIcon />
           <div class="rules__text">Размещение детей: любого возраста</div>
         </div>
       </div>
       <div class="rules__col">
         <h3 class="rules__subtitle">Правила бронирования</h3>
         <div class="rules__rule">
-          <img
-            src="@/assets/icons/prepay.svg"
-            alt="Предоплата: 20% от стоимости бронирования"
-            class="rules__icon"
-          />
+          <PrepayIcon />
           <div v-if="listingSourceType === 'MANUAL'" class="rules__text">
-            Предоплата: 20% от стоимости бронирования
+            Предоплата: 15% от стоимости бронирования
           </div>
           <div v-else class="rules__text">Предоплата по согласованию</div>
         </div>
         <div class="rules__rule">
-          <img
-            src="@/assets/icons/cancel-rules.svg"
-            alt="Условия бесплатной отмены брони: за 30 дней"
-            class="rules__icon"
-          />
+          <CancelRulesIcon />
           <div class="rules__text">Условия бесплатной отмены брони: за 30 дней</div>
         </div>
       </div>

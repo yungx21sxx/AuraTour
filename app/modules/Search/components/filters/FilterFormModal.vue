@@ -5,7 +5,7 @@
   import { mdiClose } from '@mdi/js';
   import { numberToVariantsString } from '../../../../utils/utils';
   const { filtersModalIsOpen, resetFilters, performNavigation } = useFilters();
-  const { isFiltering, listingsList } = useCatalog();
+  const { isFiltering, listingsList, listingsCount } = useCatalog();
   const { isMobile } = useDevice();
 
   const onFiltersSave = async () => {
@@ -33,8 +33,8 @@
       <div class="fixed-btn">
         <v-btn width="100%" :loading="isFiltering" @click="onFiltersSave">
           {{
-            listingsList.count > 0
-              ? `Показать ${numberToVariantsString(listingsList.count)}`
+            listingsCount > 0
+              ? `Показать ${numberToVariantsString(listingsCount)}`
               : 'Жилье не найдено'
           }}
         </v-btn>

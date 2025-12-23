@@ -301,7 +301,7 @@
               <div class="price-block mt-4">
                 <span class="days"
                   >Предоплата
-                  <v-icon v-tooltip:bottom="'Предоплата 20%.'" :icon="mdiHelp" size="16px"></v-icon>
+                  <v-icon v-tooltip:bottom="'Предоплата 15%.'" :icon="mdiHelp" size="16px"></v-icon>
                 </span>
                 <span class="price">{{ prices.prepay.toLocaleString() }} ₽</span>
               </div>

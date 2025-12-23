@@ -1,0 +1,414 @@
+[
+  {
+    "name": "Гагра",
+    "slug": "gagra",
+    "path": "/search/city/gagra",
+    "listingCount": 247,
+    "types": [
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 95,
+        "slug": "flat",
+        "path": "/search/city/gagra/flat"
+      },
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 93,
+        "slug": "hotels",
+        "path": "/search/city/gagra/hotels"
+      },
+      {
+        "name": "Гостевые дома",
+        "listingCount": 43,
+        "slug": "guest-house",
+        "path": "/search/city/gagra/guest-house"
+      },
+      {
+        "name": "Коттеджи",
+        "listingCount": 13,
+        "slug": "cottages",
+        "path": "/search/city/gagra/cottages"
+      },
+      {
+        "name": "Дома под ключ",
+        "listingCount": 3,
+        "slug": "house",
+        "path": "/search/city/gagra/house"
+      }
+    ]
+  },
+  {
+    "name": "Гудаута",
+    "slug": "gudauta",
+    "path": "/search/city/gudauta",
+    "listingCount": 184,
+    "types": [
+      {
+        "name": "Гостевые дома",
+        "listingCount": 41,
+        "slug": "guest-house",
+        "path": "/search/city/gudauta/guest-house"
+      },
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 40,
+        "slug": "hotels",
+        "path": "/search/city/gudauta/hotels"
+      },
+      {
+        "name": "Коттеджи",
+        "listingCount": 39,
+        "slug": "cottages",
+        "path": "/search/city/gudauta/cottages"
+      },
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 38,
+        "slug": "flat",
+        "path": "/search/city/gudauta/flat"
+      },
+      {
+        "name": "Дома под ключ",
+        "listingCount": 25,
+        "slug": "house",
+        "path": "/search/city/gudauta/house"
+      },
+      {
+        "name": "Виллы",
+        "listingCount": 1,
+        "slug": "villa",
+        "path": "/search/city/gudauta/villa"
+      }
+    ]
+  },
+  {
+    "name": "Сухум",
+    "slug": "suhum",
+    "path": "/search/city/suhum",
+    "listingCount": 149,
+    "types": [
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 60,
+        "slug": "hotels",
+        "path": "/search/city/suhum/hotels"
+      },
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 49,
+        "slug": "flat",
+        "path": "/search/city/suhum/flat"
+      },
+      {
+        "name": "Гостевые дома",
+        "listingCount": 20,
+        "slug": "guest-house",
+        "path": "/search/city/suhum/guest-house"
+      },
+      {
+        "name": "Коттеджи",
+        "listingCount": 10,
+        "slug": "cottages",
+        "path": "/search/city/suhum/cottages"
+      },
+      {
+        "name": "Дома под ключ",
+        "listingCount": 10,
+        "slug": "house",
+        "path": "/search/city/suhum/house"
+      }
+    ]
+  },
+  {
+    "name": "Пицунда",
+    "slug": "picunda",
+    "path": "/search/city/picunda",
+    "listingCount": 109,
+    "types": [
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 50,
+        "slug": "hotels",
+        "path": "/search/city/picunda/hotels"
+      },
+      {
+        "name": "Гостевые дома",
+        "listingCount": 24,
+        "slug": "guest-house",
+        "path": "/search/city/picunda/guest-house"
+      },
+      {
+        "name": "Коттеджи",
+        "listingCount": 19,
+        "slug": "cottages",
+        "path": "/search/city/picunda/cottages"
+      },
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 12,
+        "slug": "flat",
+        "path": "/search/city/picunda/flat"
+      },
+      {
+        "name": "Дома под ключ",
+        "listingCount": 4,
+        "slug": "house",
+        "path": "/search/city/picunda/house"
+      }
+    ]
+  },
+  {
+    "name": "Новый Афон",
+    "slug": "novyy-afon",
+    "path": "/search/city/novyy-afon",
+    "listingCount": 71,
+    "types": [
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 34,
+        "slug": "hotels",
+        "path": "/search/city/novyy-afon/hotels"
+      },
+      {
+        "name": "Гостевые дома",
+        "listingCount": 15,
+        "slug": "guest-house",
+        "path": "/search/city/novyy-afon/guest-house"
+      },
+      {
+        "name": "Коттеджи",
+        "listingCount": 12,
+        "slug": "cottages",
+        "path": "/search/city/novyy-afon/cottages"
+      },
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 6,
+        "slug": "flat",
+        "path": "/search/city/novyy-afon/flat"
+      },
+      {
+        "name": "Дома под ключ",
+        "listingCount": 4,
+        "slug": "house",
+        "path": "/search/city/novyy-afon/house"
+      }
+    ]
+  },
+  {
+    "name": "Цандрипш",
+    "slug": "candripsh",
+    "path": "/search/city/candripsh",
+    "listingCount": 69,
+    "types": [
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 49,
+        "slug": "hotels",
+        "path": "/search/city/candripsh/hotels"
+      },
+      {
+        "name": "Гостевые дома",
+        "listingCount": 18,
+        "slug": "guest-house",
+        "path": "/search/city/candripsh/guest-house"
+      },
+      {
+        "name": "Коттеджи",
+        "listingCount": 2,
+        "slug": "cottages",
+        "path": "/search/city/candripsh/cottages"
+      }
+    ]
+  },
+  {
+    "name": "Алахадзы",
+    "slug": "alahadzy",
+    "path": "/search/city/alahadzy",
+    "listingCount": 31,
+    "types": [
+      {
+        "name": "Коттеджи",
+        "listingCount": 14,
+        "slug": "cottages",
+        "path": "/search/city/alahadzy/cottages"
+      },
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 9,
+        "slug": "hotels",
+        "path": "/search/city/alahadzy/hotels"
+      },
+      {
+        "name": "Гостевые дома",
+        "listingCount": 8,
+        "slug": "guest-house",
+        "path": "/search/city/alahadzy/guest-house"
+      }
+    ]
+  },
+  {
+    "name": "Очамчыра",
+    "slug": "ochamchyra",
+    "path": "/search/city/ochamchyra",
+    "listingCount": 7,
+    "types": [
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 3,
+        "slug": "hotels",
+        "path": "/search/city/ochamchyra/hotels"
+      },
+      {
+        "name": "Гостевые дома",
+        "listingCount": 2,
+        "slug": "guest-house",
+        "path": "/search/city/ochamchyra/guest-house"
+      },
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 1,
+        "slug": "flat",
+        "path": "/search/city/ochamchyra/flat"
+      },
+      {
+        "name": "Дома под ключ",
+        "listingCount": 1,
+        "slug": "house",
+        "path": "/search/city/ochamchyra/house"
+      }
+    ]
+  },
+  {
+    "name": "Арсаул (Приморское)",
+    "slug": "arsaul-primorskoe",
+    "path": "/search/city/arsaul-primorskoe",
+    "listingCount": 5,
+    "types": [
+      {
+        "name": "Гостевые дома",
+        "listingCount": 3,
+        "slug": "guest-house",
+        "path": "/search/city/arsaul-primorskoe/guest-house"
+      },
+      {
+        "name": "Дома под ключ",
+        "listingCount": 2,
+        "slug": "house",
+        "path": "/search/city/arsaul-primorskoe/house"
+      }
+    ]
+  },
+  {
+    "name": "Агудзера",
+    "slug": "agudzera",
+    "path": "/search/city/agudzera",
+    "listingCount": 2,
+    "types": [
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 2,
+        "slug": "flat",
+        "path": "/search/city/agudzera/flat"
+      }
+    ]
+  },
+  {
+    "name": "Мачара",
+    "slug": "machara",
+    "path": "/search/city/machara",
+    "listingCount": 2,
+    "types": [
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 2,
+        "slug": "flat",
+        "path": "/search/city/machara/flat"
+      }
+    ]
+  },
+  {
+    "name": "Багрипш",
+    "slug": "bagripsh",
+    "path": "/search/city/bagripsh",
+    "listingCount": 1,
+    "types": [
+      {
+        "name": "Коттеджи",
+        "listingCount": 1,
+        "slug": "cottages",
+        "path": "/search/city/bagripsh/cottages"
+      }
+    ]
+  },
+  {
+    "name": "Бзыпта",
+    "slug": "bzypta",
+    "path": "/search/city/bzypta",
+    "listingCount": 1,
+    "types": [
+      {
+        "name": "Гостевые дома",
+        "listingCount": 1,
+        "slug": "guest-house",
+        "path": "/search/city/bzypta/guest-house"
+      }
+    ]
+  },
+  {
+    "name": "Лдзаа (Лидзава)",
+    "slug": "ldzaa-lidzava",
+    "path": "/search/city/ldzaa-lidzava",
+    "listingCount": 1,
+    "types": [
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 1,
+        "slug": "hotels",
+        "path": "/search/city/ldzaa-lidzava/hotels"
+      }
+    ]
+  },
+  {
+    "name": "Хыпста",
+    "slug": "hypsta",
+    "path": "/search/city/hypsta",
+    "listingCount": 1,
+    "types": [
+      {
+        "name": "Коттеджи",
+        "listingCount": 1,
+        "slug": "cottages",
+        "path": "/search/city/hypsta/cottages"
+      }
+    ]
+  },
+  {
+    "name": "Гулрыпш",
+    "slug": "gulrypsh",
+    "path": "/search/city/gulrypsh",
+    "listingCount": 1,
+    "types": [
+      {
+        "name": "Квартиры, апартаменты",
+        "listingCount": 1,
+        "slug": "flat",
+        "path": "/search/city/gulrypsh/flat"
+      }
+    ]
+  },
+  {
+    "name": "Ткуарчал",
+    "slug": "tkuarchal",
+    "path": "/search/city/tkuarchal",
+    "listingCount": 1,
+    "types": [
+      {
+        "name": "Гостиницы и отели",
+        "listingCount": 1,
+        "slug": "hotels",
+        "path": "/search/city/tkuarchal/hotels"
+      }
+    ]
+  }
+]

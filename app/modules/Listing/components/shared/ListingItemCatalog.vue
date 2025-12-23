@@ -30,6 +30,7 @@
   } = defineProps<{
     listing: IListingItemResponse;
     modal?: boolean;
+    openBlank?: boolean;
     target?: 'lk' | 'catalog';
   }>();
 
@@ -158,6 +159,7 @@
         <NuxtLink
           :to="listingLink"
           class="block h-full"
+          :target="openBlank ? '_blank' : null"
           :rel="!listing.isHotelType ? 'nofollow' : null"
           @click.stop
         >
@@ -183,7 +185,11 @@
         </v-chip>
       </div>
 
-      <NuxtLink :to="listingLink" :rel="!listing.isHotelType ? 'nofollow' : null">
+      <NuxtLink
+        :to="listingLink"
+        :target="openBlank ? '_blank' : null"
+        :rel="!listing.isHotelType ? 'nofollow' : null"
+      >
         <h3 class="text-[18px] font-medium text-md3-onSurface mb-2 truncate">
           {{ listing.title }}
         </h3>
@@ -248,6 +254,7 @@
           :rel="!listing.isHotelType ? 'nofollow' : null"
           :to="listingLink"
           class="ml-4"
+          :target="openBlank ? '_blank' : null"
           variant="tonal"
         >
           Подробнее

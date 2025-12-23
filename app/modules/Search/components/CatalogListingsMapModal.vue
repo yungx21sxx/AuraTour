@@ -9,7 +9,7 @@
   import useCatalog from '~/modules/Search/composables/useCatalog';
   const { filtersModalIsOpen } = useFilters();
   const { mapModalIsOpen } = useMapCatalog();
-  const { listingsList, isFiltering } = useCatalog();
+  const { listingsList, isFiltering, listingsCount } = useCatalog();
 
   const { isMobile } = useDevice();
 </script>
@@ -32,9 +32,7 @@
           >
             <v-progress-linear v-if="isFiltering" indeterminate></v-progress-linear>
             <span v-else>{{
-              listingsList.count > 0
-                ? `${numberToVariantsString(listingsList.count)}`
-                : 'Жилье не найдено'
+              listingsCount > 0 ? `${numberToVariantsString(listingsCount)}` : 'Жилье не найдено'
             }}</span>
           </div>
         </div>
