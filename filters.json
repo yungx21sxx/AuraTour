@@ -1,42 +1,42 @@
 {
-  "priceFrom": 3,
-  "priceTo": 25498,
+  "priceFrom": 300,
+  "priceTo": 12000,
   "housingTypes": [
     {
       "id": 1,
       "name": "Квартиры, апартаменты",
       "value": "flat",
-      "count": 205
+      "count": 99
     },
     {
       "id": 2,
       "name": "Гостевые дома",
       "value": "guest-house",
-      "count": 180
+      "count": 45
     },
     {
       "id": 3,
       "name": "Коттеджи",
       "value": "cottages",
-      "count": 113
+      "count": 15
     },
     {
       "id": 4,
       "name": "Дома под ключ",
       "value": "house",
-      "count": 48
+      "count": 3
     },
     {
       "id": 5,
       "name": "Виллы",
       "value": "villa",
-      "count": 1
+      "count": 0
     },
     {
       "id": 8,
       "name": "Гостиницы и отели",
       "value": "hotels",
-      "count": 348
+      "count": 97
     }
   ],
   "amenities": [
@@ -44,55 +44,55 @@
       "id": 1,
       "name": "Бесплатный Wi-Fi",
       "value": "wi-fi",
-      "count": 866
+      "count": 251
     },
     {
       "id": 2,
       "name": "Спутниковое ТВ",
       "value": "tv",
-      "count": 827
+      "count": 246
     },
     {
       "id": 3,
       "name": "Гладильная, утюг",
       "value": "iron",
-      "count": 851
+      "count": 248
     },
     {
       "id": 4,
       "name": "Чайник",
       "value": "tea",
-      "count": 848
+      "count": 245
     },
     {
       "id": 5,
       "name": "Кондиционер",
       "value": "air ",
-      "count": 853
+      "count": 241
     },
     {
       "id": 6,
       "name": "Автостоянка",
       "value": "parking",
-      "count": 522
+      "count": 143
     },
     {
       "id": 7,
       "name": "СВЧ",
       "value": "microwave",
-      "count": 219
+      "count": 61
     },
     {
       "id": 8,
       "name": "Мангальная зона",
       "value": "grill",
-      "count": 297
+      "count": 63
     },
     {
       "id": 9,
       "name": "Стиральная машина",
       "value": "washing",
-      "count": 389
+      "count": 104
     }
   ],
   "foods": [
@@ -100,37 +100,37 @@
       "id": 1,
       "name": "Кухня",
       "value": "kitchen",
-      "count": 503
+      "count": 147
     },
     {
       "id": 2,
       "name": "Кафе/Ресторан",
       "value": "restaurant",
-      "count": 149
+      "count": 53
     },
     {
       "id": 3,
       "name": "Завтрак влкючен",
       "value": "breakfast",
-      "count": 132
+      "count": 40
     },
     {
       "id": 4,
       "name": "3-x раз. питание",
       "value": "all-inclusive",
-      "count": 97
+      "count": 31
     },
     {
       "id": 5,
       "name": "Шведский стол",
       "value": "all",
-      "count": 85
+      "count": 30
     },
     {
       "id": 6,
       "name": "2-разовое (завтрак+ужин)",
       "value": "2-times",
-      "count": 35
+      "count": 16
     }
   ],
   "infrastructure": [
@@ -138,67 +138,67 @@
       "id": 9,
       "name": "Бассейны",
       "value": "pool",
-      "count": 174
+      "count": 38
     },
     {
       "id": 10,
       "name": "СПА-центр",
       "value": "spa",
-      "count": 16
+      "count": 9
     },
     {
       "id": 11,
       "name": "Бани и сауны",
       "value": "sauna",
-      "count": 54
+      "count": 17
     },
     {
       "id": 12,
       "name": "Охраняемая парковка",
       "value": "secure_parking",
-      "count": 344
+      "count": 85
     },
     {
       "id": 13,
       "name": "Оборудованный пляж",
       "value": "equipped_beach",
-      "count": 24
+      "count": 6
     },
     {
       "id": 14,
       "name": "Фитнес-зал",
       "value": "gym",
-      "count": 22
+      "count": 9
     },
     {
       "id": 15,
       "name": "Мангальная зона",
       "value": "bbq",
-      "count": 44
+      "count": 8
     },
     {
       "id": 16,
       "name": "Парковая территория",
       "value": "park",
-      "count": 71
+      "count": 20
     },
     {
       "id": 17,
       "name": "Массажный кабинет",
       "value": "massage",
-      "count": 33
+      "count": 12
     },
     {
       "id": 18,
       "name": "Магазины",
       "value": "shop",
-      "count": 39
+      "count": 10
     },
     {
       "id": 19,
       "name": "Банкомат",
       "value": "bank",
-      "count": 14
+      "count": 8
     }
   ]
 }

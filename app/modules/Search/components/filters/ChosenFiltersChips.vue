@@ -29,7 +29,7 @@
       if (filters.priceRange[0] !== defFrom || filters.priceRange[1] !== defTo) {
         items.push({
           type: 'priceRange',
-          text: `Цена: ${filters.priceRange[0]}–${filters.priceRange[1]} ₽`,
+          text: `Цена: ${filters.priceRange[0]} – ${filters.priceRange[1]} ₽`,
         });
       }
     }
@@ -107,7 +107,7 @@
         :key="`${chip.type}:${chip.id ?? 'all'}`"
         class="mr-1 mb-2"
         color="primary"
-        variant="tonal"
+        variant="outlined"
         closable
         @click:close="resetFilterType(chip.type, chip.id)"
       >

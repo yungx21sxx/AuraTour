@@ -115,30 +115,11 @@
     <MenuMain class="header__menu mt-2" />
     <div class="wrapper">
       <v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs" />
-      <h1 class="header__title mb-4">{{ seoPage.smallTitle }}</h1>
+      <h1 class="header__title mb-6 max-w-xl:mb-4">{{ seoPage.smallTitle }}</h1>
       <p class="seo-text">
         {{ seoPage.description }}
       </p>
       <FilterFormBookingInfo class="header__form" />
-      <div class="header__types">
-        <v-chip-group
-          v-model="chosenFilters.housingTypesId"
-          show-arrow
-          multiple
-          base-color="primary"
-        >
-          <v-chip
-            v-for="type of filtersInitData.housingTypes
-              .filter((type) => type.count > 0)
-              .sort((a, b) => b.count - a.count)"
-            :key="type.id"
-            variant="outlined"
-            :value="type.id"
-            :text="type.name"
-            filter
-          ></v-chip>
-        </v-chip-group>
-      </div>
     </div>
   </header>
 </template>
@@ -154,18 +135,14 @@
     flex-direction: column;
     justify-content: center;
 
-    &__types {
-      margin-top: 16px;
-    }
-
     &__breadcrumbs {
-      margin-bottom: 16px !important;
-      margin-top: 32px;
+      margin-bottom: 12px !important;
+      margin-top: 40px;
     }
 
     &__title {
       color: rgb(var(--v-theme-primary));
-      font-size: 32px;
+      font-size: 38px;
     }
 
     @media screen and (max-width: 950px) {

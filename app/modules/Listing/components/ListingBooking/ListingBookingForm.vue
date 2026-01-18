@@ -151,7 +151,7 @@
         <v-btn
           v-if="mainListingData.manager.telegram"
           class="contacts__btn"
-          variant="tonal"
+          variant="outlined"
           :href="`https://t.me/${mainListingData.manager.telegram}`"
           color="onTertiaryContainer"
           @click="whatsStatUpdate"

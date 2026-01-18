@@ -139,6 +139,7 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
             name: aleanListing.manager.name,
             phone: aleanListing.manager.phone || undefined,
             maxMessengerLink: aleanListing.manager.maxMessengerLink || undefined,
+            telegram: aleanListing.manager.telegram || undefined,
           }
         : undefined,
 

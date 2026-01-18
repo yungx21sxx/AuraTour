@@ -282,7 +282,7 @@
       align-items: center;
     }
     &__logo {
-      height: 26px;
+      height: 32px;
       width: auto;
     }
     &__links {

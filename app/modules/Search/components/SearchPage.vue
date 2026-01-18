@@ -174,7 +174,7 @@
     display: grid;
     grid-template-columns: 1fr 3fr;
     gap: 42px;
-    margin-top: 32px;
+    margin-top: 44px;
     position: relative;
     overflow: visible;
 
@@ -189,7 +189,7 @@
     }
 
     @media screen and (max-width: 950px) {
-      margin-top: 24px !important;
+      margin-top: 40px !important;
       display: block;
 
       &__sidebar {

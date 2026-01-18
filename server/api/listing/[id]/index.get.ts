@@ -30,7 +30,14 @@ export default defineEventHandler(async (event) => {
       },
       type: { select: { id: true, name: true, value: true } },
       manager: {
-        select: { name: true, surname: true, phone: true, avatar: true, maxMessengerLink: true },
+        select: {
+          name: true,
+          surname: true,
+          phone: true,
+          avatar: true,
+          maxMessengerLink: true,
+          telegram: true,
+        },
       },
       owner: { select: { id: true, name: true, surname: true, phone: true } },
       amenities: { include: { amenity: { select: { name: true } } } },
@@ -108,6 +115,7 @@ export default defineEventHandler(async (event) => {
           name: listing.manager.name,
           phone: listing.manager.phone,
           maxMessengerLink: listing.manager.maxMessengerLink,
+          telegram: listing.manager.telegram || undefined,
         }
       : undefined,
     owner: listing.owner
