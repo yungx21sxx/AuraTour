@@ -29,7 +29,9 @@ export default defineEventHandler(async (event) => {
         select: { id: true, name: true, slug: true, region: { select: { id: true, name: true } } },
       },
       type: { select: { id: true, name: true, value: true } },
-      manager: { select: { name: true, surname: true, phone: true, avatar: true } },
+      manager: {
+        select: { name: true, surname: true, phone: true, avatar: true, maxMessengerLink: true },
+      },
       owner: { select: { id: true, name: true, surname: true, phone: true } },
       amenities: { include: { amenity: { select: { name: true } } } },
       infrastructure: { include: { infrastructure: { select: { name: true } } } },
@@ -105,6 +107,7 @@ export default defineEventHandler(async (event) => {
           avatar: listing.manager.avatar,
           name: listing.manager.name,
           phone: listing.manager.phone,
+          maxMessengerLink: listing.manager.maxMessengerLink,
         }
       : undefined,
     owner: listing.owner

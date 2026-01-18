@@ -149,6 +149,7 @@ export interface MainListingData {
     avatar: string;
     name: string;
     phone?: string;
+    maxMessengerLink?: string;
   };
 
   // Связанные сущности

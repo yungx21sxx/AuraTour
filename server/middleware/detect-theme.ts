@@ -5,20 +5,12 @@ export default defineEventHandler(async (event) => {
   }
 
   let theme: 'light' | 'dark' = 'light';
-  let themeDetectedByHeader = false;
+  const themeDetectedByHeader = false;
 
   // 1. Проверяем куки
   const themeCookie = getCookie(event, 'theme');
   if (themeCookie === 'light' || themeCookie === 'dark') {
     theme = themeCookie;
-  } else {
-    // 2. Проверяем заголовок Sec-CH-Prefers-Color-Scheme (только Chrome)
-    const colorSchemeHeader = getHeader(event, 'sec-ch-prefers-color-scheme');
-    if (colorSchemeHeader === 'dark') {
-      theme = 'dark';
-      themeDetectedByHeader = true;
-    }
-    // 3. По умолчанию светлая тема для первого визита
   }
 
   // Сохраняем в контексте события

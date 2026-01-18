@@ -5,12 +5,12 @@
   import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useAdmin from '~/modules/Auth/composables/useAdmin';
   import { getSortOptions } from '~/modules/Search/constants/sortOptions';
   import { VueYandexMaps } from 'vue-yandex-maps';
-  import loadError = VueYandexMaps.loadError;
+  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
+  import useFilters from '~/modules/Search/composables/useFilters';
 
   const {
     listingsList,
@@ -31,6 +31,7 @@
   const authUser = useAuthUser();
 
   const isAdmin = useAdmin();
+  const { isAnyFilterSelected, resetFilters } = useFilters();
 
   const { data: managers } = await useFetch('/api/users/load-managers');
 
@@ -84,10 +85,16 @@
   });
 
   const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
+
+  function onFiltersReset() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    resetFilters();
+  }
 </script>
 
 <template>
   <div class="catalog__content">
+    <ChosenFiltersChips v-if="isAnyFilterSelected" class="mb-4" />
     <div class="catalog__filters">
       <h2 id="listings" class="catalog__title">
         {{ listingsCountText }}
@@ -159,7 +166,20 @@
 
     <!-- Сообщение об окончании списка -->
     <div v-else-if="!hasMore && !isFiltering" class="mt-8">
-      <v-alert title="Объекты закончились" type="success"></v-alert>
+      <v-alert
+        v-if="isAnyFilterSelected && listingsCount < 10"
+        type="warning"
+        color="secondaryContainer"
+        title="У вас есть активные фильтры!"
+        text="Попробуйте сбросить их, чтобы увидеть все объекты."
+      >
+        <div class="mt-4">
+          <v-btn color="onSecondaryContainer" @click="onFiltersReset">Сбросить фильтры</v-btn>
+        </div>
+      </v-alert>
+      <v-alert v-else title="Объекты закончились" type="success">
+        <v-btn>dsfdsf</v-btn>
+      </v-alert>
     </div>
   </div>
 </template>

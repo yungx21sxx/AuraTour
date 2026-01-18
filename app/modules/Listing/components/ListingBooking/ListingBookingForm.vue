@@ -154,6 +154,7 @@
           variant="tonal"
           :href="`https://t.me/${mainListingData.manager.telegram}`"
           color="onTertiaryContainer"
+          @click="whatsStatUpdate"
         >
           <template #prepend>
             <TelegramIcon />
@@ -161,6 +162,21 @@
           Телеграмм
         </v-btn>
       </div>
+      <v-btn
+        v-if="mainListingData.manager.maxMessengerLink"
+        class="mt-4"
+        block
+        rel="noopener"
+        target="_blank"
+        :href="mainListingData.manager.maxMessengerLink"
+        color="onTertiaryContainer"
+        @click="whatsStatUpdate"
+      >
+        <template #prepend>
+          <img class="h-6" src="/icons/Max_logo.png" />
+        </template>
+        <div><span>Написать в</span><strong> MAX</strong></div>
+      </v-btn>
     </div>
 
     <!-- No Manager Message -->

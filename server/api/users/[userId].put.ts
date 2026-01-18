@@ -136,6 +136,10 @@ export default defineEventHandler(async (event) => {
       delete data.phone;
     }
 
+    if (data.maxMessengerLink && data.maxMessengerLink === user.maxMessengerLink) {
+      delete data.maxMessengerLink;
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data,

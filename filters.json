@@ -6,19 +6,19 @@
       "id": 1,
       "name": "Квартиры, апартаменты",
       "value": "flat",
-      "count": 204
+      "count": 205
     },
     {
       "id": 2,
       "name": "Гостевые дома",
       "value": "guest-house",
-      "count": 178
+      "count": 180
     },
     {
       "id": 3,
       "name": "Коттеджи",
       "value": "cottages",
-      "count": 114
+      "count": 113
     },
     {
       "id": 4,
@@ -36,7 +36,7 @@
       "id": 8,
       "name": "Гостиницы и отели",
       "value": "hotels",
-      "count": 344
+      "count": 348
     }
   ],
   "amenities": [
@@ -44,7 +44,7 @@
       "id": 1,
       "name": "Бесплатный Wi-Fi",
       "value": "wi-fi",
-      "count": 865
+      "count": 866
     },
     {
       "id": 2,
@@ -56,25 +56,25 @@
       "id": 3,
       "name": "Гладильная, утюг",
       "value": "iron",
-      "count": 850
+      "count": 851
     },
     {
       "id": 4,
       "name": "Чайник",
       "value": "tea",
-      "count": 847
+      "count": 848
     },
     {
       "id": 5,
       "name": "Кондиционер",
       "value": "air ",
-      "count": 852
+      "count": 853
     },
     {
       "id": 6,
       "name": "Автостоянка",
       "value": "parking",
-      "count": 521
+      "count": 522
     },
     {
       "id": 7,
@@ -92,7 +92,7 @@
       "id": 9,
       "name": "Стиральная машина",
       "value": "washing",
-      "count": 388
+      "count": 389
     }
   ],
   "foods": [
@@ -162,7 +162,7 @@
       "id": 13,
       "name": "Оборудованный пляж",
       "value": "equipped_beach",
-      "count": 23
+      "count": 24
     },
     {
       "id": 14,
@@ -174,7 +174,7 @@
       "id": 15,
       "name": "Мангальная зона",
       "value": "bbq",
-      "count": 43
+      "count": 44
     },
     {
       "id": 16,
