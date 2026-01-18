@@ -34,6 +34,20 @@
     isRoomFilterDisabled(chosenFilters.value.housingTypesId),
   );
 
+  const priceInputsValues = computed<[number, number] | null>({
+    get() {
+      return filtersInitData.value?.priceFrom && filtersInitData.value?.priceTo
+        ? [
+            chosenFilters.value.priceRange?.[0] ?? filtersInitData.value.priceFrom,
+            chosenFilters.value.priceRange?.[1] ?? filtersInitData.value.priceTo,
+          ]
+        : null;
+    },
+    set(newValue: [number, number]) {
+      chosenFilters.value.priceRange = newValue;
+    },
+  });
+
   const listingTypes = [
     {
       id: 'ALEAN',
@@ -54,10 +68,10 @@
   <form class="filters" aria-label="Фильтры">
     <div class="filters__price filter">
       <span class="filter__title text-md3-primary">Цена за ночь, руб</span>
-      <div v-if="chosenFilters.priceRange">
+      <div v-if="priceInputsValues">
         <div class="filter__range">
           <v-text-field
-            v-model="chosenFilters.priceRange[0]"
+            v-model="priceInputsValues[0]"
             hide-details
             single-line
             type="number"
@@ -66,7 +80,7 @@
             :elevation="0"
           ></v-text-field>
           <v-text-field
-            v-model="chosenFilters.priceRange[1]"
+            v-model="priceInputsValues[1]"
             hide-details
             single-line
             type="number"
@@ -76,7 +90,7 @@
           ></v-text-field>
         </div>
         <v-range-slider
-          v-model="chosenFilters.priceRange"
+          v-model="priceInputsValues"
           :max="filtersInitData.priceTo"
           :min="filtersInitData.priceFrom"
           :step="1"

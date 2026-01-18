@@ -138,12 +138,12 @@
       const citySlug = (route.params.citySlug as string) || null;
       const typeSlug = (route.params.typeSlug as string) || null;
       createBookingDTO(bookingParameters, citySlug);
-      await fetchBookingFilters(
-        bookingParameters,
-        selectedCity.value ? selectedCity.value.id : null,
-      );
-      const { priceFrom, priceTo } = filtersInitData.value;
-      chosenFilters.value.priceRange = [priceFrom, priceTo];
+      // await fetchBookingFilters(
+      //   bookingParameters,
+      //   selectedCity.value ? selectedCity.value.id : null,
+      // );
+      // const { priceFrom, priceTo } = filtersInitData.value;
+      // chosenFilters.value.priceRange = priceFrom && priceTo ? [priceFrom, priceTo] : null;
       debouncedRefreshListingList();
       const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
       if (mapCatalogIsOpen.value || mapModalIsOpen.value) {

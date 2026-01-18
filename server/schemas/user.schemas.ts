@@ -16,4 +16,5 @@ export const userUpdateSchema = z.object({
   role: z.enum(['ADMIN', 'MANAGER', 'TOURIST', 'LANDLORD']).optional(),
   avatarId: z.number().int().optional(),
   telegram: z.string().optional(),
+  maxMessengerLink: z.string().nullable().optional(),
 });

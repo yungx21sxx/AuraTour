@@ -36,24 +36,6 @@
       </h1>
       <h1 v-else class="header__title text-md3-secondaryFixedDim">Поиск жилья в Абхазии</h1>
       <FilterFormBookingInfo />
-      <v-chip-group
-        v-model="chosenFilters.housingTypesId"
-        class="mt-4"
-        show-arrow
-        multiple
-        base-color="primary"
-      >
-        <v-chip
-          v-for="type of filtersInitData.housingTypes
-            .filter((type) => type.count > 0)
-            .sort((a, b) => b.count - a.count)"
-          :key="type.id"
-          variant="outlined"
-          :value="type.id"
-          :text="type.name"
-          filter
-        ></v-chip>
-      </v-chip-group>
     </div>
   </header>
 </template>
@@ -63,16 +45,17 @@
     //background: $bg-card;
 
     &__breadcrumbs {
-      margin-bottom: 16px;
-      margin-top: 32px;
+      margin-bottom: 12px;
+      margin-top: 40px;
     }
 
     &__title {
       @apply text-md3-primary;
-      font-size: 32px;
+      font-size: 38px;
       //font-weight: 500;
       margin-bottom: 24px;
       @media screen and (max-width: 600px) {
+        margin-bottom: 24px;
         font-size: 28px;
       }
     }
