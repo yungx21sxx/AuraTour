@@ -15,6 +15,8 @@
   import useSearchPageSEO from '~/modules/Search/composables/useSearchPageSEO';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+  import useFilters from '~/modules/Search/composables/useFilters';
+  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
 
   // Props
   const { searchType = 'ALL' } = defineProps<{
@@ -27,6 +29,7 @@
   const pageSEO = useSearchPageSEO();
   const { mapModalIsOpen } = useMapCatalog();
   const { listingsList, listingsCount } = useCatalog();
+  const { resetFilters } = useFilters();
 
   callOnce(() => pageState.setLoading(true));
 
@@ -104,7 +107,11 @@
     <!-- Main Layout -->
     <main class="catalog wrapper">
       <!-- Sidebar -->
-      <aside class="catalog__sidebar relative bg-md3-surface rounded-xl p-6">
+      <aside class="catalog__sidebar relative bg-md3-surface rounded-xl px-6 pt-4 pb-6">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="font-bold">Фильтры</h3>
+          <button class="bg-none" @click="resetFilters">Сбросить</button>
+        </div>
         <!-- Map Button -->
         <div
           class="map-button-container"
@@ -167,7 +174,7 @@
     display: grid;
     grid-template-columns: 1fr 3fr;
     gap: 42px;
-    margin-top: 32px;
+    margin-top: 44px;
     position: relative;
     overflow: visible;
 
@@ -182,7 +189,7 @@
     }
 
     @media screen and (max-width: 950px) {
-      margin-top: 24px !important;
+      margin-top: 40px !important;
       display: block;
 
       &__sidebar {

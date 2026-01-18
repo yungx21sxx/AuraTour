@@ -123,7 +123,6 @@
 
       <span v-show="!isMobile">Объект №{{ headerData.id }}</span>
     </div>
-
     <h1 class="header__title text-md3-primary">
       {{ headerData.title }}
     </h1>

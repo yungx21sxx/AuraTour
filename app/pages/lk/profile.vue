@@ -33,13 +33,15 @@
   const adminEditData = ref({
     telegram: null,
     avatarId: null,
+    maxMessengerLink: user.value.maxMessengerLink,
   });
 
   const fileLoading = ref(false);
   const avatar = ref(null);
-  const serverError = ref();
+  const isError = ref(false);
 
   async function updateUserInfo() {
+    isError.value = false;
     try {
       const { email, ...mainData } = userEditFromData.value;
       const dto: Record<string, any> = {
@@ -60,6 +62,7 @@
       await refresh();
       snackbar.value = true;
     } catch (e) {
+      isError.value = true;
       console.log(e);
     }
   }
@@ -166,8 +169,10 @@
     </v-img>
     <div>Имя пользователя без знака @</div>
     <v-text-field v-model="adminEditData.telegram" label="Ник в телеграмм"></v-text-field>
+    <v-text-field v-model="adminEditData.maxMessengerLink" label="Ссылка на MAX"></v-text-field>
   </div>
   <BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>
+  <v-alert v-if="isError" type="error">Ошибка при сохранении данных</v-alert>
   <h2 class="title mt-6">Бонусы</h2>
   <p class="mb-6">
     Бонусов накопленно: <strong>{{ authUser.bonusPoints }}</strong>

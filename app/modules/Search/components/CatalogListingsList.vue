@@ -5,12 +5,12 @@
   import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useAdmin from '~/modules/Auth/composables/useAdmin';
   import { getSortOptions } from '~/modules/Search/constants/sortOptions';
   import { VueYandexMaps } from 'vue-yandex-maps';
-  import loadError = VueYandexMaps.loadError;
+  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
+  import useFilters from '~/modules/Search/composables/useFilters';
 
   const {
     listingsList,
@@ -31,6 +31,7 @@
   const authUser = useAuthUser();
 
   const isAdmin = useAdmin();
+  const { isAnyFilterSelected, resetFilters } = useFilters();
 
   const { data: managers } = await useFetch('/api/users/load-managers');
 
@@ -84,83 +85,113 @@
   });
 
   const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
+
+  function onFiltersReset() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    resetFilters();
+  }
 </script>
 
 <template>
   <div class="catalog__content">
-    <div class="catalog__filters">
-      <h2 id="listings" class="catalog__title">
-        {{ listingsCountText }}
-      </h2>
-      <VSelect
-        v-model="sortBy"
-        hide-details
-        class="catalog__select"
-        :items="sortSelect"
-        item-title="text"
-        density="compact"
-        variant="outlined"
+    <ChosenFiltersChips v-if="isAnyFilterSelected" class="mb-4" />
+    <div v-if="listingsCount > 0">
+      <div class="catalog__filters">
+        <div id="listings" class="catalog__title">
+          {{ listingsCountText }}
+        </div>
+        <VSelect
+          v-model="sortBy"
+          hide-details
+          class="catalog__select"
+          :items="sortSelect"
+          item-title="text"
+          density="compact"
+          variant="outlined"
+        />
+      </div>
+      <v-select
+        v-if="isAdmin"
+        v-model="selectedManagerId"
+        clearable
+        :items="managers"
+        item-title="fullName"
+        item-value="id"
+        label="Администратор"
       />
-    </div>
-    <v-select
-      v-if="isAdmin"
-      v-model="selectedManagerId"
-      clearable
-      :items="managers"
-      item-title="fullName"
-      item-value="id"
-      label="Администратор"
-    />
 
-    <div
-      class="map__btn-mobile"
-      style="
-        background-size: cover;
-        background: url('/map.png') center no-repeat;
-        border-radius: 16px;
-        padding: 45px 32px;
-        margin-bottom: 24px;
-      "
-    >
-      <v-btn
-        :prepend-icon="mdiMapOutline"
-        color="tertiaryContainer"
-        block
-        @click="mapModalIsOpen = true"
-        >Показать на карте
-      </v-btn>
-    </div>
+      <div
+        class="map__btn-mobile"
+        style="
+          background-size: cover;
+          background: url('/map.png') center no-repeat;
+          border-radius: 16px;
+          padding: 45px 32px;
+          margin-bottom: 24px;
+        "
+      >
+        <v-btn
+          :prepend-icon="mdiMapOutline"
+          color="tertiaryContainer"
+          block
+          @click="mapModalIsOpen = true"
+          >Показать на карте
+        </v-btn>
+      </div>
 
-    <div v-if="isFiltering">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
-        <ListingItemSceleton v-for="n in 5" :key="n" />
+      <div v-if="isFiltering">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
+          <ListingItemSceleton v-for="n in 5" :key="n" />
+        </div>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-10 gap-y-8">
+        <ListingItemCatalog
+          v-for="listing in listingsList"
+          :key="listing.id"
+          itemtype="https://schema.org/LodgingBusiness"
+          :listing="listing"
+          :modal="true"
+        />
+      </div>
+      <div v-if="hasMore && !isFiltering && !loadingError" class="loading-indicator">
+        <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
+      </div>
+      <div
+        v-if="hasMore && !isFiltering && !isLoading && !loadingError"
+        ref="observer"
+        class="observer"
+      ></div>
+      <v-alert v-if="loadingError" type="error" title="Ошибка загрузки каталога!" />
+      <!-- Элемент-наблюдатель для Intersection Observer -->
+
+      <!-- Сообщение об окончании списка -->
+      <div v-else-if="!hasMore && !isFiltering" class="mt-8">
+        <v-alert
+          v-if="isAnyFilterSelected && listingsCount < 10"
+          type="warning"
+          color="secondaryContainer"
+          title="У вас есть активные фильтры!"
+          text="Попробуйте сбросить их, чтобы увидеть все объекты."
+        >
+          <div class="mt-4">
+            <v-btn color="onSecondaryContainer" @click="onFiltersReset">Сбросить фильтры</v-btn>
+          </div>
+        </v-alert>
+        <v-alert v-else title="Объекты закончились" type="success"></v-alert>
       </div>
     </div>
-
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-10 gap-y-8">
-      <ListingItemCatalog
-        v-for="listing in listingsList"
-        :key="listing.id"
-        itemtype="https://schema.org/LodgingBusiness"
-        :listing="listing"
-        :modal="true"
-      />
-    </div>
-    <div v-if="hasMore && !isFiltering && !loadingError" class="loading-indicator">
-      <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
-    </div>
-    <div
-      v-if="hasMore && !isFiltering && !isLoading && !loadingError"
-      ref="observer"
-      class="observer"
-    ></div>
-    <v-alert v-if="loadingError" type="error" title="Ошибка загрузки каталога!" />
-    <!-- Элемент-наблюдатель для Intersection Observer -->
-
-    <!-- Сообщение об окончании списка -->
-    <div v-else-if="!hasMore && !isFiltering" class="mt-8">
-      <v-alert title="Объекты закончились" type="success"></v-alert>
-    </div>
+    <v-alert
+      v-else
+      type="warning"
+      color="secondaryContainer"
+      title="У вас есть активные фильтры!"
+      text="Попробуйте сбросить их, чтобы увидеть все объекты."
+    >
+      <div class="mt-4">
+        <v-btn color="onSecondaryContainer" @click="onFiltersReset">Сбросить фильтры</v-btn>
+      </div>
+    </v-alert>
   </div>
 </template>
 
@@ -215,8 +246,8 @@
     }
 
     &__title {
-      font-size: 18px;
-      font-weight: 600;
+      font-size: 20px;
+      font-weight: 500;
       @apply text-md3-onSurfaceVariant;
     }
 
@@ -236,6 +267,9 @@
         display: block !important;
         margin-bottom: 0 !important;
       }
+      &__title {
+        font-size: 18px;
+      }
       &__select {
         max-width: 500px !important;
         width: 100%;
@@ -249,7 +283,7 @@
     }
     @media screen and (max-width: 450px) {
       &__filters {
-        margin-top: 32px;
+        margin-top: 8px;
       }
     }
   }

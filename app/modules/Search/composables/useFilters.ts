@@ -13,20 +13,15 @@ import {
 import type { IFiltersInput } from '~/modules/Search/types/dto.types';
 import type { IFiltersResponse } from '~/modules/Search/types/response.types';
 
-export interface IFiltersState {
-  filtersInitData: IFiltersResponse;
-  chosenFilters: IFiltersInput;
-  filtersModalIsOpen: boolean;
-}
-
-export interface IFiltersMethods {
-  fetchBookingFilters(query: IQueryBooking, cityId: number | null): Promise<void>;
-  setFiltersFromQuery(filtersFromQuery: FiltersDTO): void;
-  resetFilters(): void;
-  encodeFiltersToQuery(filters: FiltersDTO): string;
-  parseQueryParams(query: LocationQuery): FiltersDTO;
-  performNavigation(): Promise<void>;
-}
+const defaultFilters = {
+  priceRange: null,
+  amenitiesId: [],
+  foodsId: [],
+  housingTypesId: [],
+  minRoomCount: null,
+  infrastructureId: [],
+  listingTypes: [],
+};
 
 export default function useFilters() {
   // State management
@@ -64,7 +59,7 @@ export default function useFilters() {
       return array.map(Number).filter((num) => !isNaN(num));
     };
 
-    const parseNumberParam = (param: string | string[] | undefined): number | null => {
+    const parseNumberParam = (param: string | (string | null)[] | null): number | null => {
       if (!param) return null;
       const value = Array.isArray(param) ? param[0] : param;
       const parsed = parseInt(value);
@@ -85,7 +80,7 @@ export default function useFilters() {
       amenitiesId: parseArrayParam(query.amenitiesId),
       foodsId: parseArrayParam(query.foodsId),
       housingTypesId: parseArrayParam(query.housingTypesId),
-      minRoomCount: parseNumberParam(query.minRoomCount),
+      minRoomCount: parseNumberParam(query.minRoomCount) ?? 1,
       infrastructureId: parseArrayParam(query.infrastructureId),
       listingTypes: parseListingTypes(query.listingTypes),
     };
@@ -114,24 +109,19 @@ export default function useFilters() {
     const { priceFrom, priceTo, minRoomCount, ...queryParams } = filtersFromQuery;
 
     chosenFilters.value = {
-      priceRange: [
-        priceFrom ?? filtersInitData.value?.priceFrom ?? 0,
-        priceTo ?? filtersInitData.value?.priceTo ?? 10000,
-      ],
+      priceRange: priceFrom && priceTo ? [priceFrom, priceTo] : null,
       ...queryParams,
       minRoomCount: minRoomCount || 1,
     };
   }
 
   function resetFilters(): void {
-    const { priceFrom, priceTo } = filtersInitData.value;
-
     chosenFilters.value = {
       amenitiesId: [],
       foodsId: [],
       housingTypesId: [],
       infrastructureId: [],
-      priceRange: [priceFrom ?? 0, priceTo ?? 10000],
+      priceRange: null,
       minRoomCount: 1,
       listingTypes: [],
     };
@@ -164,7 +154,6 @@ export default function useFilters() {
     const bookingService = new BookingService();
 
     const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
-
     // Perform navigation
     await catalog.performNavigation(filtersDTO, bookingQueryParams.value);
 

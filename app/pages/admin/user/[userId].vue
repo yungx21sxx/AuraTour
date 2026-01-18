@@ -51,6 +51,7 @@
     surname: user.value.surname,
     phone: user.value.phone,
     email: user.value.email,
+    maxMessengerLink: user.value.maxMessengerLink,
   });
 
   const userRoles = [
@@ -75,20 +76,24 @@
   const fileLoading = ref(false);
   const avatar = ref(null);
   const serverError = ref();
+  const isError = ref(false);
 
   async function updateUserInfo() {
+    isError.value = false;
     try {
       const { email, ...mainData } = userEditFromData.value;
       const dto: Record<string, any> = {
         ...mainData,
       };
-      const { data: updatedUser } = await $fetch(`/api/users/${route.params.userId}`, {
+      await $fetch(`/api/users/${route.params.userId}`, {
         method: 'PUT',
         body: dto,
       });
       await refreshUserInfo();
       alert('Информация обновленна');
     } catch (e) {
+      isError.value = true;
+      serverError.value = e.data.message;
       console.log(e);
     }
   }
@@ -152,8 +157,10 @@
       <v-text-field v-model="userEditFromData.surname" label="Фамилия"></v-text-field>
       <v-text-field v-model="userEditFromData.email" type="email" label="Почта"></v-text-field>
       <PhoneInput v-model="userEditFromData.phone" label="Телефон"></PhoneInput>
+      <v-text-field v-model="userEditFromData.maxMessengerLink" label="Ссылка на профиль в MAX" />
 
       <BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>
+      <v-alert v-if="isError" type="error">{{ serverError }}</v-alert>
     </div>
 
     <div v-else>
