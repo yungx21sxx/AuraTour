@@ -143,8 +143,6 @@ export default function useCatalog() {
   const listingsCountText = computed(() => {
     if (pagination.isLoading.value || pagination.isFiltering.value) {
       return 'Загрузка вариантов жилья...';
-    } else if (listingsCount.value === 0) {
-      return 'Не найдено ни одного варианта жилья';
     } else {
       return `Найдено ${listingsCount.value} вариантов жилья`;
     }

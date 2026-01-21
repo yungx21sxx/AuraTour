@@ -256,6 +256,7 @@
         :icon="mdiMenu"
         density="comfortable"
         variant="tonal"
+        aria-label="Open menu"
         :color="variant !== 'light' ? 'primary' : 'white'"
         class="nav__burger"
         @click="open"

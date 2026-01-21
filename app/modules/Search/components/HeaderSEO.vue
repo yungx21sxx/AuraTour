@@ -142,7 +142,7 @@
 
     &__title {
       color: rgb(var(--v-theme-primary));
-      font-size: 38px;
+      font-size: 40px;
     }
 
     @media screen and (max-width: 950px) {
