@@ -107,7 +107,7 @@
     <!-- Main Layout -->
     <main class="catalog wrapper">
       <!-- Sidebar -->
-      <aside class="catalog__sidebar relative bg-md3-surface rounded-xl px-6 pt-4 pb-6">
+      <aside class="catalog__sidebar relative bg-md3-surfaceBright rounded-xl px-6 pt-4 pb-6">
         <div class="flex justify-between items-center mb-6">
           <h3 class="font-bold">Фильтры</h3>
           <button class="bg-none" @click="resetFilters">Сбросить</button>
@@ -182,6 +182,7 @@
       position: relative;
       overflow: visible;
       align-self: start;
+      border: 1px solid rgba(106, 109, 117, 0.3);
     }
 
     &__content {

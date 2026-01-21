@@ -8,6 +8,7 @@
   import { ref, onMounted, onUnmounted } from 'vue';
   import { parsePhone } from '~/modules/Common/Utils/phone.utils';
   import useTelegram from '~/composables/UseTelegram';
+  import { mdiCheckCircle } from '@mdi/js';
 
   const snackbar = ref(false);
   const rule = [(v: string) => !!v || 'Поле обязательно для заполнения'];
@@ -86,7 +87,7 @@
     class="success-snackbar"
   >
     <div class="flex items-center gap-3">
-      <v-icon>mdi-check-circle</v-icon>
+      <v-icon :icom="mdiCheckCircle" />
       <span class="font-medium">Заявка успешно отправлена!</span>
     </div>
 
@@ -198,7 +199,6 @@
                 variant="outlined"
                 label="Ваше имя"
                 class="custom-field"
-                prepend-inner-icon="mdi-account-outline"
               />
               <v-text-field
                 v-model="formData.phone"
@@ -206,21 +206,18 @@
                 :rules="rule"
                 variant="outlined"
                 class="custom-field"
-                prepend-inner-icon="mdi-phone-outline"
               />
               <v-textarea
                 v-model="formData.question"
                 label="Пожелания (необязательно)"
                 variant="outlined"
                 class="custom-field"
-                prepend-inner-icon="mdi-message-text-outline"
                 rows="3"
                 auto-grow
               />
             </div>
 
             <BtnPrimary :loading="isLoading" type="submit" block class="submit-button">
-              <v-icon left class="mr-2">mdi-send</v-icon>
               Отправить заявку
             </BtnPrimary>
           </v-form>
@@ -270,7 +267,8 @@
 
   .callback-wrapper {
     position: relative;
-    padding: 3rem 0;
+    padding: 3rem 0.5rem;
+    border-radius: 32px;
     overflow: hidden;
     @apply bg-gradient-to-br from-md3-surface via-md3-surfaceContainer to-md3-surfaceContainerHigh;
 
@@ -649,6 +647,7 @@
 
     @media screen and (max-width: 600px) {
       padding: 2rem 1.5rem;
+      top: 0;
       border-radius: 24px;
     }
   }
@@ -738,7 +737,9 @@
 
   @media screen and (max-width: 600px) {
     .callback-wrapper {
-      padding: 2rem 0;
+      padding: 1rem 0;
+      background: none;
+      border-radius: 0;
     }
 
     .contact-card {

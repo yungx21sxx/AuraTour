@@ -42,13 +42,6 @@ export default defineNuxtConfig({
   },
 
   modules: [
-    // 'vuetify-nuxt-module',
-    (_options, nuxt) => {
-      nuxt.hooks.hook('vite:extendConfig', (config) => {
-        // @ts-expect-error
-        config.plugins.push(vuetify({ autoImport: true }));
-      });
-    },
     '@nuxtjs/device',
     'nuxt-icons',
     '@nuxt/devtools',
@@ -83,6 +76,7 @@ export default defineNuxtConfig({
         transformAssetUrls,
       },
     },
+    plugins: [vuetify({ autoImport: false })],
     build: {
       rollupOptions: {
         output: {
@@ -99,16 +93,6 @@ export default defineNuxtConfig({
         },
       },
       sourcemap: false,
-    },
-    css: {
-      preprocessorOptions: {
-        scss: {
-          // api: "modern-compiler",
-        },
-        // sass: {
-        //   api: "modern-compiler", // Set the API to modern
-        // },
-      },
     },
     server:
       process.env.NODE_ENV === 'development'
@@ -200,7 +184,6 @@ export default defineNuxtConfig({
 
   experimental: {
     inlineRouteRules: true,
-    treeshakeClientOnly: true,
   },
   nitro: {
     minify: true,

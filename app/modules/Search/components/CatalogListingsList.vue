@@ -95,21 +95,21 @@
 <template>
   <div class="catalog__content">
     <ChosenFiltersChips v-if="isAnyFilterSelected" class="mb-4" />
-    <div v-if="listingsCount > 0">
-      <div class="catalog__filters">
-        <div id="listings" class="catalog__title">
-          {{ listingsCountText }}
-        </div>
-        <VSelect
-          v-model="sortBy"
-          hide-details
-          class="catalog__select"
-          :items="sortSelect"
-          item-title="text"
-          density="compact"
-          variant="outlined"
-        />
+    <div class="catalog__filters">
+      <div id="listings" class="catalog__title">
+        {{ listingsCountText }}
       </div>
+      <VSelect
+        v-model="sortBy"
+        hide-details
+        class="catalog__select"
+        :items="sortSelect"
+        item-title="text"
+        density="compact"
+        variant="outlined"
+      />
+    </div>
+    <div v-if="listingsCount > 0">
       <v-select
         v-if="isAdmin"
         v-model="selectedManagerId"
@@ -119,7 +119,6 @@
         item-value="id"
         label="Администратор"
       />
-
       <div
         class="map__btn-mobile"
         style="
@@ -246,8 +245,8 @@
     }
 
     &__title {
-      font-size: 20px;
-      font-weight: 500;
+      font-size: 18px;
+      font-weight: 600;
       @apply text-md3-onSurfaceVariant;
     }
 

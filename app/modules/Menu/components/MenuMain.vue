@@ -256,6 +256,7 @@
         :icon="mdiMenu"
         density="comfortable"
         variant="tonal"
+        aria-label="Open menu"
         :color="variant !== 'light' ? 'primary' : 'white'"
         class="nav__burger"
         @click="open"
@@ -331,7 +332,7 @@
         display: none;
       }
       &__logo {
-        height: 25px;
+        height: 27px;
         width: auto;
       }
     }

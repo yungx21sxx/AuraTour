@@ -81,8 +81,8 @@
       </div>
       <v-divider></v-divider>
       <div class="flex-1 overflow-y-auto p-0">
-        <div class="flex flex-col gap-4 p-4 bg-md3-surface">
-          <div class="mb-4">
+        <div class="flex flex-col gap-4 p-4 bg-md3-surface h-full">
+          <div class="mb-4 h-full">
             <BookingSearchLocation
               :cities="(searchData?.cities || []) as ICitySearchItem[]"
               :listing-types="(searchData?.listingTypes || []) as IListingTypeSearchItem[]"
