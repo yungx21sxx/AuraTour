@@ -188,7 +188,8 @@
 <style scoped lang="scss">
   .header {
     &__title {
-      font-size: 32px;
+      font-size: 34px;
+      font-weight: 500;
       margin-bottom: 16px;
     }
 

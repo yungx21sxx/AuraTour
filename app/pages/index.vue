@@ -1,18 +1,9 @@
 <script setup lang="ts">
   import BookingBanner from '~/modules/Pages/MainPage/BookingBanner.vue';
-  import PopularCities from '~/modules/Pages/MainPage/PopularCities.vue';
-  import Services from '~/modules/Pages/MainPage/Services.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch';
-  import PromoBanner from '~/modules/Pages/MainPage/PromoBanner.vue';
   import PassListingBanner from '~/modules/Pages/MainPage/PassListingBanner.vue';
-  import HousingTypesLoader from '~/modules/Pages/MainPage/HousingTypesLoader.vue';
-  import { hydrateOnVisible, defineAsyncComponent } from 'vue';
   import CallBackForm from '~/modules/Common/CallBackForm.vue';
-  import TourBanner from '~/modules/Pages/MainPage/TourBanner.vue';
   import HousingTypes from '~/modules/Pages/MainPage/HousingTypes.vue';
   import ReviewsWidget from '~/modules/Pages/MainPage/ReviewsWidget.vue';
-  import LiqiudGlassCard from '~/modules/Common/UI/LiqiudGlassCard.vue';
-  import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
   import Advantages from '~/modules/Pages/MainPage/Advantages.vue';
   import MetaTags from '~/modules/Pages/MainPage/MetaTags.vue';
   import MainPageServices from '~/modules/Pages/MainPage/MainPageServices.vue';
@@ -147,22 +138,22 @@
 
 <template>
   <BookingBanner />
-  <div class="wrapper">
-    <Advantages class="mt-12 mb-12" />
+  <main class="wrapper">
+    <Advantages hydrate-never class="mt-12 mb-12" />
     <ReviewsWidget class="mb-12" />
-    <MetaTags class="mb-12" />
+    <MetaTags hydrate-never class="mb-12" />
 
     <HousingTypes />
     <!--     <PopularCities class="mt-12" />-->
     <MainPageServices />
     <!--     <PromoBanner/>-->
     <!--     <TourBanner/>-->
-  </div>
-  <CallBackForm />
+    <CallBackForm />
 
-  <div class="wrapper">
-    <PassListingBanner />
-  </div>
+    <div class="wrapper">
+      <PassListingBanner hydrate-never />
+    </div>
+  </main>
 </template>
 
 <style scoped lang="scss">

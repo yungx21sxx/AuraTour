@@ -51,8 +51,8 @@
 
     &__title {
       @apply text-md3-primary;
-      font-size: 38px;
-      //font-weight: 500;
+      font-size: 42px;
+      font-weight: 500;
       margin-bottom: 24px;
       @media screen and (max-width: 600px) {
         margin-bottom: 24px;

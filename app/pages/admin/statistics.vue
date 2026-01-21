@@ -9,6 +9,7 @@
   } from '@mdi/js';
   import { ref, onMounted, watch } from 'vue';
   import DateRangePickModal from '~/modules/Common/UI/DateRangePickModal.vue';
+  import { VDataTableServer } from 'vuetify/components';
 
   definePageMeta({
     layout: 'admin',

@@ -182,6 +182,7 @@
       position: relative;
       overflow: visible;
       align-self: start;
+      border: 1px solid rgba(106, 109, 117, 0.3);
     }
 
     &__content {

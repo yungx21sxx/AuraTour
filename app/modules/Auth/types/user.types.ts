@@ -8,4 +8,5 @@ export interface IAuthUser {
   phone: string;
   role: TUserRoles;
   bonusPoints: number;
+  avatar: null | string;
 }

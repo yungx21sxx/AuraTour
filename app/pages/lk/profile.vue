@@ -31,9 +31,9 @@
   const snackbar = ref(false);
 
   const adminEditData = ref({
-    telegram: null,
-    avatarId: null,
-    maxMessengerLink: user.value.maxMessengerLink,
+    telegram: user.value.telegram as undefined | string,
+    avatarId: user.value.avatarId as undefined | number,
+    maxMessengerLink: user.value.maxMessengerLink as undefined | string,
   });
 
   const fileLoading = ref(false);
@@ -44,7 +44,7 @@
     isError.value = false;
     try {
       const { email, ...mainData } = userEditFromData.value;
-      const dto: Record<string, any> = {
+      const dto: Record<string, unknown> = {
         ...mainData,
       };
       if (adminEditData.value.avatarId) {
@@ -52,9 +52,13 @@
       }
 
       if (adminEditData.value.telegram) {
-        dto.telegram = adminEditData.value.telegram;
+        dto.telegram = adminEditData.value.telegram.replace(/^@/, '');
       }
-      const { data: updatedUser } = await $fetch(`/api/users/${authUser.value?.id}`, {
+
+      if (adminEditData.value.maxMessengerLink) {
+        dto.maxMessengerLink = adminEditData.value.maxMessengerLink;
+      }
+      await $fetch(`/api/users/${authUser.value?.id}`, {
         method: 'PUT',
         body: dto,
       });
@@ -70,6 +74,10 @@
   const uploadedPhoto = ref<PhotoUploadResponse | null>();
 
   async function uploadAvatar() {
+    if (!authUser.value) {
+      alert('Необходимо авторизоваться');
+      return;
+    }
     const formData = new FormData();
     if (!avatar.value) {
       alert('Необходимо загрузить фотографию');
@@ -83,8 +91,8 @@
         body: formData,
       });
       uploadedPhoto.value = photosResponse[0];
-      authUser.value.avatar = photosResponse[0].urlMin;
-      adminEditData.value.avatarId = photosResponse[0].photoId;
+      authUser.value.avatar = photosResponse[0]?.urlMin ?? null;
+      adminEditData.value.avatarId = photosResponse[0]?.photoId;
       await updateUserInfo();
       alert('Фотография загружена');
     } catch (e) {
@@ -102,7 +110,9 @@
     { deep: true },
   );
 
-  const isAdmin = computed(() => ['ADMIN', 'MANAGER'].includes(authUser.value?.role));
+  const isAdmin = computed(() =>
+    authUser.value?.role ? ['ADMIN', 'MANAGER'].includes(authUser.value?.role) : false,
+  );
 
   interface rotateDTO {
     target: 'left' | 'right';
@@ -167,7 +177,7 @@
         </div>
       </div>
     </v-img>
-    <div>Имя пользователя без знака @</div>
+    <div class="mb-4">Имя пользователя без знака @</div>
     <v-text-field v-model="adminEditData.telegram" label="Ник в телеграмм"></v-text-field>
     <v-text-field v-model="adminEditData.maxMessengerLink" label="Ссылка на MAX"></v-text-field>
   </div>

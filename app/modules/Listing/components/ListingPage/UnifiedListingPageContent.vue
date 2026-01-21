@@ -234,7 +234,7 @@
 
           <!-- Rules -->
           <section id="rules" class="section">
-            <ListingRules />
+            <ListingRules hydrate-never />
           </section>
 
           <!-- Map -->
