@@ -140,7 +140,7 @@
   <BookingBanner />
   <main class="wrapper">
     <Advantages hydrate-never class="mt-12 mb-12" />
-    <ReviewsWidget class="mb-12" />
+    <!--    <ReviewsWidget class="mb-12" />-->
     <MetaTags hydrate-never class="mb-12" />
 
     <HousingTypes />
@@ -150,9 +150,7 @@
     <!--     <TourBanner/>-->
     <CallBackForm />
 
-    <div class="wrapper">
-      <PassListingBanner hydrate-never />
-    </div>
+    <PassListingBanner hydrate-never />
   </main>
 </template>
 

@@ -10,7 +10,6 @@
   import { ref, onMounted, onUnmounted } from 'vue';
   import { getWordWithProperEnding } from '~/utils/utils';
   import { numberToVariantsString } from '~/modules/Listing/utils/stringTransformers';
-
   // Список городов с фотографиями
   const popularCitiesWithPhotoList = [
     { cityName: 'Гагра', photo: '/popular/gagra.jpg' },
@@ -321,41 +320,9 @@
 </script>
 
 <template>
-  <!-- Блок типов жилья -->
-  <section ref="typesRef">
-    <div class="types-grid">
-      <v-card
-        v-for="(type, index) in popularTypes"
-        :key="type.path"
-        class="type-card"
-        :class="`gradient-${type.gradient}`"
-        elevation="0"
-        :to="type.path"
-      >
-        <v-card-text class="type-content">
-          <div class="type-icon-wrapper">
-            <div class="type-emoji">{{ type.emoji }}</div>
-            <div class="type-glow"></div>
-          </div>
-
-          <div class="type-info">
-            <h3 class="type-name">{{ type.name }}</h3>
-            <p class="type-description">{{ type.description }}</p>
-          </div>
-
-          <div class="type-action">
-            <v-btn variant="text" :ripple="false" class="explore-btn" :append-icon="mdiArrowRight">
-              Посмотреть
-            </v-btn>
-          </div>
-        </v-card-text>
-      </v-card>
-    </div>
-  </section>
-
   <!-- Блок городов -->
   <section ref="citiesRef">
-    <div class="section-header mt-12">
+    <div class="section-header mt-16">
       <div class="w-[60px] h-[4px] bg-primary mx-auto rounded-[2px] mb-4"></div>
       <h2 class="section-title">Популярные города Абхазии</h2>
       <p class="section-subtitle">Откройте для себя лучшие курорты с широким выбором жилья</p>

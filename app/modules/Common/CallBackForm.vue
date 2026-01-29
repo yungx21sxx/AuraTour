@@ -267,7 +267,8 @@
 
   .callback-wrapper {
     position: relative;
-    padding: 3rem 0;
+    padding: 3rem 0.5rem;
+    border-radius: 32px;
     overflow: hidden;
     @apply bg-gradient-to-br from-md3-surface via-md3-surfaceContainer to-md3-surfaceContainerHigh;
 
@@ -646,6 +647,7 @@
 
     @media screen and (max-width: 600px) {
       padding: 2rem 1.5rem;
+      top: 0;
       border-radius: 24px;
     }
   }
@@ -735,7 +737,9 @@
 
   @media screen and (max-width: 600px) {
     .callback-wrapper {
-      padding: 2rem 0;
+      padding: 1rem 0;
+      background: none;
+      border-radius: 0;
     }
 
     .contact-card {
