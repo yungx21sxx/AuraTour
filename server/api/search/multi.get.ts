@@ -41,7 +41,6 @@ export default defineEventHandler(async (event) => {
     ...fuseOptions,
     keys: [
       { name: 'cityName', weight: 0.8 }, // Основной вес на название города
-      { name: 'regionName', weight: 0.2 }, // Меньший вес на регион
     ],
   });
   const cityResults = cityFuse.search(query).slice(0, 5);

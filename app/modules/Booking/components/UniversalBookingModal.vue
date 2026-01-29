@@ -115,7 +115,7 @@
         <v-btn :prepend-icon="mdiClose" @click="close">Закрыть</v-btn>
       </template>
       <template v-if="!props.singleStep" #extension>
-        <v-tabs v-model="currentTab" align-tabs="center" color="primary" class="mb-2 w-full">
+        <v-tabs v-model="currentTab" align-tabs="center" color="primary" class="mb-2 w-full mt-4">
           <v-tab v-if="!props.singleStep || props.startStep === 'location'" value="location"
             >Направление</v-tab
           >
@@ -126,82 +126,76 @@
         </v-tabs>
       </template>
     </v-toolbar>
-    <v-card rounded="0">
-      <v-card-item>
-        <v-tabs-window v-model="currentTab">
-          <v-tabs-window-item
-            v-if="!props.singleStep || props.startStep === 'location'"
-            value="location"
-          >
-            <div class="p-2">
-              <BookingSearchLocation
-                :cities="cities"
-                :listing-types="listingTypes"
-                @city-select="handleCitySelect"
-                @listing-type-select="handleTypeSelect"
-                @hotel-select="handleHotelSelect"
-              />
-            </div>
-          </v-tabs-window-item>
-          <v-tabs-window-item v-if="!props.singleStep || props.startStep === 'dates'" value="dates">
-            <div class="p-2">
-              <div v-if="!range.start && !range.end" class="header__dates dates mb-4">
-                <h2 class="header__date">Заезд</h2>
-                <p>Введите даты поездки чтобы увидеть цены</p>
-              </div>
-              <div v-else class="header__dates mb-4">
-                <h2 class="header__date">
-                  {{ beautifyDate(range.start || new Date()) }} -
-                  {{ beautifyDate(range.end || new Date()) }}
-                </h2>
-                <p>
-                  {{
-                    calculateDaysBetweenDates(range.start || new Date(), range.end || new Date())
-                  }}
-                </p>
-              </div>
-              <BookingDatePicker v-model:range="range" />
-              <v-btn
-                v-if="props.singleStep"
-                class="mt-4"
-                block
-                color="primary"
-                @click="saveDatesAndClose"
-                >Сохранить</v-btn
-              >
-            </div>
-          </v-tabs-window-item>
-          <v-tabs-window-item
-            v-if="!props.singleStep || props.startStep === 'guests'"
-            value="guests"
-          >
-            <div class="p-2">
-              <GuestSelectorPanel v-model:peaple-count="peapleCount" />
-            </div>
-          </v-tabs-window-item>
-        </v-tabs-window>
-        <div
-          v-if="currentTab === 'dates'"
-          class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
+    <div class="bg-md3-surface overflow-y-auto p-4 h-full">
+      <v-tabs-window v-model="currentTab">
+        <v-tabs-window-item
+          v-if="!props.singleStep || props.startStep === 'location'"
+          value="location"
         >
-          <v-btn
-            :disabled="!range.start || !range.end"
-            block
-            color="primary"
-            @click="continueFromDates"
-          >
-            {{ props.singleStep ? 'Сохранить' : 'Продолжить' }}
-          </v-btn>
-        </div>
-        <div
-          v-if="currentTab === 'guests'"
-          class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
-        >
-          <v-btn block color="primary" @click="!props.singleStep ? submit() : close()">
-            {{ !props.singleStep ? 'Найти жилье' : 'Сохранить' }}
-          </v-btn>
-        </div>
-      </v-card-item>
-    </v-card>
+          <div class="mt-4 overflow-y-auto h-full">
+            <BookingSearchLocation
+              :cities="cities"
+              :listing-types="listingTypes"
+              @city-select="handleCitySelect"
+              @listing-type-select="handleTypeSelect"
+              @hotel-select="handleHotelSelect"
+            />
+          </div>
+        </v-tabs-window-item>
+        <v-tabs-window-item v-if="!props.singleStep || props.startStep === 'dates'" value="dates">
+          <div class="p-2">
+            <div v-if="!range.start && !range.end" class="header__dates dates mb-4">
+              <h2 class="header__date">Заезд</h2>
+              <p>Введите даты поездки чтобы увидеть цены</p>
+            </div>
+            <div v-else class="header__dates mb-4">
+              <h2 class="header__date">
+                {{ beautifyDate(range.start || new Date()) }} -
+                {{ beautifyDate(range.end || new Date()) }}
+              </h2>
+              <p>
+                {{ calculateDaysBetweenDates(range.start || new Date(), range.end || new Date()) }}
+              </p>
+            </div>
+            <BookingDatePicker v-model:range="range" />
+            <v-btn
+              v-if="props.singleStep"
+              class="mt-4"
+              block
+              color="primary"
+              @click="saveDatesAndClose"
+              >Сохранить</v-btn
+            >
+          </div>
+        </v-tabs-window-item>
+        <v-tabs-window-item v-if="!props.singleStep || props.startStep === 'guests'" value="guests">
+          <div class="p-2">
+            <GuestSelectorPanel v-model:peaple-count="peapleCount" />
+          </div>
+        </v-tabs-window-item>
+      </v-tabs-window>
+    </div>
+
+    <div
+      v-if="currentTab === 'dates'"
+      class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
+    >
+      <v-btn
+        :disabled="!range.start || !range.end"
+        block
+        color="primary"
+        @click="continueFromDates"
+      >
+        {{ props.singleStep ? 'Сохранить' : 'Продолжить' }}
+      </v-btn>
+    </div>
+    <div
+      v-if="currentTab === 'guests'"
+      class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
+    >
+      <v-btn block color="primary" @click="!props.singleStep ? submit() : close()">
+        {{ !props.singleStep ? 'Найти жилье' : 'Сохранить' }}
+      </v-btn>
+    </div>
   </v-dialog>
 </template>

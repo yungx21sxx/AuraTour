@@ -233,7 +233,7 @@
     }
 
     .results-container {
-      max-height: 400px;
+      //max-height: 400px;
       overflow-y: auto;
 
       &::-webkit-scrollbar {

@@ -1,24 +1,11 @@
 <script setup lang="ts">
   import BookingMainForm from '~/modules/Booking/components/BookingMainForm.vue';
-  import {
-    mdiArrowRight,
-    mdiArrowRightBoldBoxOutline,
-    mdiArrowRightCircleOutline,
-    mdiMagnify,
-  } from '@mdi/js';
   import MenuMain from '~/modules/Menu/components/MenuMain.vue';
   import useSearch from '~/modules/Booking/composables/useSearch';
-  import BonusProgramModal from '~/modules/Common/BonusProgramModal.vue';
-  import InstIcon from '~/modules/Pages/MainPage/Icons/InstIcon.vue';
   import TelegaIcon from '~/modules/Pages/MainPage/Icons/TelegaIcon.vue';
   import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
-  import LiqiudGlassCard from '~/modules/Common/UI/LiqiudGlassCard.vue';
 
   const { searchData } = useSearch();
-
-  const bonusProgramInfo = ref(false);
-
-  prerenderRoutes(['/search']);
 </script>
 
 <template>
@@ -72,7 +59,6 @@
       </div>
     </div>
   </header>
-  <!--	<BonusProgramModal v-model="bonusProgramInfo"/>-->
 </template>
 
 <style lang="scss" scoped>
@@ -136,7 +122,7 @@
     }
 
     &__title {
-      font-size: clamp(26px, 8vw, 42px);
+      font-size: clamp(28px, 9vw, 48px);
       color: #ffffff;
       /* line-height: 56px; */
       font-weight: 500;

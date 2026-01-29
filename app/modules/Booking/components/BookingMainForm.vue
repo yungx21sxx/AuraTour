@@ -4,24 +4,16 @@
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
   import { BookingService } from '~/modules/Booking/services/BookingService';
   import useSearch from '~/modules/Booking/composables/useSearch';
-  import {
-    mdiMagnify,
-    mdiCalendarMonthOutline,
-    mdiAccountOutline,
-    mdiMinus,
-    mdiPlus,
-    mdiArrowRightCircleOutline,
-  } from '@mdi/js';
+  import { mdiMagnify, mdiCalendarMonthOutline, mdiArrowRightCircleOutline } from '@mdi/js';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
-import UniversalBookingModal from '~/modules/Booking/components/UniversalBookingModal.vue';
+  import UniversalBookingModal from '~/modules/Booking/components/UniversalBookingModal.vue';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import type { IHotelSearchItem } from '~/types/search.types';
-  import LiqiudGlassCard from '~/modules/Common/UI/LiqiudGlassCard.vue';
+  import type { IHotelSearchItem } from '~~/types/search.types';
 
   // Composables
   const {
@@ -41,7 +33,7 @@ import UniversalBookingModal from '~/modules/Booking/components/UniversalBooking
   const { beautifyDate, describePeopleGroup } = useBookingQueryUtils();
 
   const { searchData } = useSearch();
-const { isMobileOrTablet } = useDevice();
+  const { isMobileOrTablet } = useDevice();
 
   // Service
   const bookingService = new BookingService();
@@ -53,10 +45,10 @@ const { isMobileOrTablet } = useDevice();
 
   // Локальные состояния для модальных окон
   const isLocationModalOpen = ref(false);
-const isDateModalOpen = ref(false);
-const isUniversalModalOpen = ref(false);
-const universalStartStep = ref<'location' | 'dates' | 'guests'>('location');
-const universalSingleStep = ref(false);
+  const isDateModalOpen = ref(false);
+  const isUniversalModalOpen = ref(false);
+  const universalStartStep = ref<'location' | 'dates' | 'guests'>('location');
+  const universalSingleStep = ref(false);
 
   function openLocationModal() {
     if (isMobileOrTablet) {
@@ -168,7 +160,12 @@ const universalSingleStep = ref(false);
         </v-card>
       </div>
 
-      <SetGuestSelector v-model:peaple-count="peopleCount" :use-external-on-mobile="true" @open-external="openGuestsUniversal"> </SetGuestSelector>
+      <SetGuestSelector
+        v-model:peaple-count="peopleCount"
+        :use-external-on-mobile="true"
+        @open-external="openGuestsUniversal"
+      >
+      </SetGuestSelector>
 
       <div class="booking__submit">
         <v-btn

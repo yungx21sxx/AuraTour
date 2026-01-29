@@ -332,7 +332,7 @@
         display: none;
       }
       &__logo {
-        height: 25px;
+        height: 27px;
         width: auto;
       }
     }
