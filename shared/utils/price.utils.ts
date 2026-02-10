@@ -92,7 +92,6 @@ export class PriceUtils {
     if (!checkOut || !checkIn || !pricePeriods || !minPrice) {
       return null;
     }
-
     const start = new Date(checkIn);
     const end = new Date(checkOut);
     let totalDays = 0;

@@ -9,6 +9,7 @@
   interface Props {
     cities: ICitySearchItem[];
     listingTypes: IListingTypeSearchItem[];
+    excludeTypes?: boolean;
   }
 
   interface Emits {
@@ -16,7 +17,7 @@
     (e: 'listingTypeSelect', type: IListingTypeSearchItem): void;
   }
 
-  const props = defineProps<Props>();
+  const props = withDefaults(defineProps<Props>(), { excludeTypes: false });
   const emit = defineEmits<Emits>();
 
   const showListingCount = useShowListingCount();
@@ -58,20 +59,21 @@
       >
         Все направления
       </v-chip>
-
-      <h4 class="mt-4">Типы жилья</h4>
-      <div style="display: flex; flex-wrap: wrap; gap: 12px">
-        <v-chip
-          v-for="type in listingTypes"
-          :key="type.id"
-          elevation="0"
-          variant="outlined"
-          color="primary"
-          class="listing-type-chip"
-          @click="onListingTypeSelect(type)"
-        >
-          {{ type.name }}
-        </v-chip>
+      <div v-if="!excludeTypes">
+        <h4 class="mt-4">Типы жилья</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <v-chip
+            v-for="type in listingTypes"
+            :key="type.id"
+            elevation="0"
+            variant="outlined"
+            color="primary"
+            class="listing-type-chip"
+            @click="onListingTypeSelect(type)"
+          >
+            {{ type.name }}
+          </v-chip>
+        </div>
       </div>
     </v-window-item>
 

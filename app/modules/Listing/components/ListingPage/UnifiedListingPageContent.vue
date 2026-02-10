@@ -13,7 +13,6 @@
   import ListingBookingConfirmModal from '~/modules/Listing/components/ListingBooking/ListingBookingConfirmModal.vue';
   import GalleryDesktopPreviews from '~/modules/Listing/components/Gallery/GalleryDesktopPreviews.vue';
   import GalleryThumbsModal from '~/modules/Listing/components/Gallery/GalleryThumbsModal.vue';
-  import ListingReviews from '~/modules/Listing/components/ListingPage/ListingReviews.vue';
   import UpdateScoreForm from '~/modules/Admin/Listing/components/UpdateScoreForm.vue';
   import AleanRooms from '~/modules/Listing/components/Alean/AleanRooms.vue';
   import AleanListingDescription from '~/modules/Listing/components/Alean/AleanListingDescription.vue';
@@ -21,6 +20,19 @@
   import useListingBooking from '~/modules/Listing/composables/useListingBooking';
   import useListing from '~/modules/Listing/composables/useListing';
   import { format } from 'date-fns';
+
+  // Define async components based on listing type
+  const ListingAdminPanel = defineAsyncComponent(
+    () => import('@/modules/Admin/Listing/components/ListingAdminPanel.vue'),
+  );
+
+  const VideoUploader = defineAsyncComponent(
+    () => import('~/modules/Admin/Listing/components/VideoUploader.vue'),
+  );
+
+  const ListingVideoPlayer = defineAsyncComponent(
+    () => import('~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue'),
+  );
 
   interface Props {
     target: 'page' | 'modal';
@@ -34,12 +46,6 @@
   const listingType = computed(() => (props.listingCID ? 'ALEAN' : 'REGULAR'));
 
   // Use the shared initialization composable
-  const composableResult = useListingPageInit({
-    target: props.target,
-    ...(props.listingId && { listingId: props.listingId }),
-    ...(props.listingCID && { listingCID: props.listingCID }),
-    listingType: listingType.value,
-  });
 
   const { clearListingData } = useListing();
 
@@ -47,22 +53,19 @@
     isLoading,
     error,
     mapLoaded,
-    dates,
     access,
     shouldLoadAdminPanel,
-    initializePage,
     listing,
     aleanListing,
-    listingBookingInfo,
-    dateModal,
-    currentPhoto,
     galleyThumbsModalIsOpen,
     isMobileOrTablet,
-    ListingAdminPanel,
     handlePageInit,
-    VideoUploader,
-    ListingVideoPlayer,
-  } = composableResult;
+  } = useListingPageInit({
+    target: props.target,
+    ...(props.listingId && { listingId: props.listingId }),
+    ...(props.listingCID && { listingCID: props.listingCID }),
+    listingType: listingType.value,
+  });
 
   // Для Alean листингов нужна дополнительная логика
   if (listingType.value === 'ALEAN') {

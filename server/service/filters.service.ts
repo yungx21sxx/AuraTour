@@ -118,7 +118,7 @@ class FiltersService {
         }),
       );
 
-      return countsByType;
+      return countsByType.sort((a, b) => b.count - a.count);
     } catch (error) {
       console.error('Произошла ошибка при подсчёте объектов:', error);
     }
@@ -334,7 +334,7 @@ class FiltersService {
       });
     }
 
-    return counts;
+    return counts.sort((a, b) => b.count - a.count);
   }
 
   async countListingsPerInfrastructureByCity(cityId: number | null) {
@@ -362,7 +362,7 @@ class FiltersService {
       });
     }
 
-    return counts;
+    return counts.sort((a, b) => b.count - a.count);
   }
   async countListingsPerFoodTypeByCity(cityId: number | null) {
     const foods = await prisma.food.findMany();
@@ -389,7 +389,7 @@ class FiltersService {
       });
     }
 
-    return counts;
+    return counts.sort((a, b) => b.count - a.count);
   }
 }
 

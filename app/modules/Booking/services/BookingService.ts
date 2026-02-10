@@ -58,15 +58,10 @@ export class BookingService {
 
     const url = hotel.sourceType === 'MANUAL' ? `/listing/${hotel.id}` : `/hotel/${hotel.CID}`;
 
-    await navigateTo(
-      {
-        path: url,
-        query,
-      },
-      {
-        external: true,
-      },
-    );
+    await navigateTo({
+      path: url,
+      query,
+    });
   }
 
   getBookingQueryLinkParameters() {

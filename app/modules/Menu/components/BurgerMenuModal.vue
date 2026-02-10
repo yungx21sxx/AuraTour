@@ -33,6 +33,7 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
+  import type { IHotelSearchItem } from '~~/types/search.types';
   const { searchData } = useSearch();
   const menu = ref(true);
   const authUser = useAuthUser();
@@ -60,6 +61,21 @@
   // Обработчик активации поиска
   function handleSearchActive() {
     isSearchActive.value = true;
+  }
+
+  async function onCitySelect(city: ICitySearchItem) {
+    await navigateTo(`/search/city/${city.slug}`);
+    close();
+  }
+
+  async function onListingTypeSelect(type: IListingTypeSearchItem) {
+    await navigateTo(`/search/type/${type.slug}`);
+    close();
+  }
+
+  async function onHotelSelect(hotel: IHotelSearchItem) {
+    await navigateTo(hotel.sourceType === 'ALEAN' ? `/hotel/${hotel.CID}` : `/listing/${hotel.id}`);
+    close();
   }
 </script>
 
@@ -89,9 +105,9 @@
               :only-search="true"
               @input="handleSearchInput"
               @active="handleSearchActive"
-              @city-select="close"
-              @listing-type-select="close"
-              @hotel-select="close"
+              @city-select="onCitySelect"
+              @listing-type-select="onListingTypeSelect"
+              @hotel-select="onHotelSelect"
             />
           </div>
 

@@ -227,14 +227,6 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
         InteriorList: rc.InteriorList as any,
 
         RoomImageList: rc.RoomImageList.map(mapPhoto).sort((a, b) => a.Index - b.Index),
-
-        pricePeriods: rc.pricePeriods.map((pp) => ({
-          id: pp.id,
-          startDate: pp.startDate,
-          endDate: pp.endDate,
-          price: pp.price,
-          roomCategoryCID: pp.roomCategoryCID,
-        })),
       })).filter((room) => !room.Inactive),
 
       MealList: aleanData.MealList.map((m) => ({

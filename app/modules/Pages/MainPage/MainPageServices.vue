@@ -1,20 +1,16 @@
 <script setup lang="ts">
-  import { mdiChevronRight, mdiStar, mdiHeart, mdiShield } from '@mdi/js';
-  import ConsultingIcon from '~/modules/Pages/MainPage/Icons/ConsultingIcon.vue';
-  import TransferIcon from '~/modules/Pages/About/icons/TransferIcon.vue';
+  import { mdiHeart, mdiShield, mdiStar } from '@mdi/js';
+  import ConsultSubmitModal from '~/modules/Common/ConsultSubmitModal.vue';
+  import TelegramIcon from '~/modules/Listing/icons/TelegramIcon.vue';
   import AccessIcon from '~/modules/Pages/About/icons/AccessIcon.vue';
   import ConsultIcon from '~/modules/Pages/About/icons/ConsultIcon.vue';
-  import TelegramIcon from '~/modules/Listing/icons/TelegramIcon.vue';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-  import ConsultSubmitModal from '~/modules/Common/ConsultSubmitModal.vue';
+  import TransferIcon from '~/modules/Pages/About/icons/TransferIcon.vue';
+  import VTitle from '~/modules/Common/UI/VTitle.vue';
 
-  const { openAuthModal } = useAuthModal();
   const consultModal = ref(false);
 
   // Animation refs
   const servicesRef = ref<HTMLElement | null>(null);
-  const promoRef = ref<HTMLElement | null>(null);
-  const tourRef = ref<HTMLElement | null>(null);
 
   // Intersection Observer for animations
   onMounted(() => {
@@ -40,143 +36,191 @@
 </script>
 
 <template>
-  <section class="" itemscope itemtype="https://schema.org/Organization">
-    <meta itemprop="name" content="Аура Тур - услуги и предложения" />
-
+  <section class="main-services-section relative overflow-hidden">
     <!-- Services Grid -->
-    <div ref="servicesRef" class="services-container mt-12">
-      <div class="section-header mb-12">
-        <div class="header-decoration"></div>
-        <h2 class="section-title" itemprop="name">Наши услуги</h2>
-        <p class="section-subtitle">Полный спектр услуг для вашего комфортного отдыха</p>
-      </div>
+    <section ref="servicesRef" class="mb-8 md:mb-12 mt-8 md:mt-12">
+      <header class="relative text-center md:mb-8">
+        <VTitle
+          title="Наши услуги"
+          text="Полный спектр услуг для вашего комфортного отдыха"
+          font-size="xl"
+          align="center"
+        />
+      </header>
 
-      <div class="services-grid" itemscope itemtype="https://schema.org/ItemList">
-        <meta itemprop="name" content="Наши услуги" />
-
-        <div class="service-card gradient-card" itemscope itemtype="https://schema.org/Service">
-          <div class="service-icon-wrapper">
-            <AccessIcon class="service-icon" />
-            <div class="icon-glow"></div>
+      <ul
+        class="grid gap-8 [grid-template-columns:repeat(auto-fit,minmax(350px,1fr))] max-md:gap-6 max-md:[grid-template-columns:1fr]"
+      >
+        <li
+          class="gradient-card group relative overflow-hidden rounded-3xl p-8 text-center transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-2"
+        >
+          <div class="relative mb-6 inline-block">
+            <AccessIcon
+              class="relative z-10 h-16 w-16 transition-all duration-300 group-hover:rotate-[5deg] group-hover:scale-110"
+            />
+            <div
+              class="icon-glow absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 scale-75 rounded-full opacity-0 transition-all duration-300 group-hover:scale-150 group-hover:opacity-100"
+            ></div>
           </div>
-          <h4 class="service-title" itemprop="name">Персональный подбор жилья</h4>
-          <p class="service-description" itemprop="description">
+          <h3
+            class="mb-4 text-[20px] md:text-[22px] font-semibold leading-[1.3] text-[color:var(--md3-onSurface)]"
+          >
+            Персональный подбор жилья
+          </h3>
+          <p class="mb-6 text-base leading-6 text-[color:var(--md3-onSurfaceVariant)]">
             Поможем найти идеальное место для отдыха с учетом всех ваших пожеланий
           </p>
-          <div class="service-features">
-            <div class="feature-item">
-              <v-icon :icon="mdiStar" size="16" class="feature-icon" />
+          <div class="flex flex-wrap justify-center gap-4">
+            <div
+              class="flex items-center gap-1.5 rounded-full bg-[color:var(--md3-primaryContainer)] px-3 py-2 text-sm font-medium text-[color:var(--md3-onPrimaryContainer)]"
+            >
+              <v-icon :icon="mdiStar" size="16" class="text-[color:var(--md3-primary)]" />
               <span>800+ вариантов</span>
             </div>
-            <div class="feature-item">
-              <v-icon :icon="mdiShield" size="16" class="feature-icon" />
+            <div
+              class="flex items-center gap-1.5 rounded-full bg-[color:var(--md3-primaryContainer)] px-3 py-2 text-sm font-medium text-[color:var(--md3-onPrimaryContainer)]"
+            >
+              <v-icon :icon="mdiShield" size="16" class="text-[color:var(--md3-primary)]" />
               <span>Проверенное жилье</span>
             </div>
           </div>
-        </div>
+        </li>
 
-        <div class="service-card gradient-card" itemscope itemtype="https://schema.org/Service">
-          <div class="service-icon-wrapper">
-            <TransferIcon class="service-icon" />
-            <div class="icon-glow"></div>
+        <li
+          class="gradient-card group relative overflow-hidden rounded-3xl p-8 text-center transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-2"
+        >
+          <div class="relative mb-6 inline-block">
+            <TransferIcon
+              class="relative z-10 h-16 w-16 transition-all duration-300 group-hover:rotate-[5deg] group-hover:scale-110"
+            />
+            <div
+              class="icon-glow absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 scale-75 rounded-full opacity-0 transition-all duration-300 group-hover:scale-150 group-hover:opacity-100"
+            ></div>
           </div>
-          <h4 class="service-title" itemprop="name">Трансферы и экскурсии</h4>
-          <p class="service-description" itemprop="description">
+          <h3
+            class="mb-4 text-[20px] md:text-[22px] font-semibold leading-[1.3] text-[color:var(--md3-onSurface)]"
+          >
+            Трансферы и экскурсии
+          </h3>
+          <p class="mb-6 text-base leading-6 text-[color:var(--md3-onSurfaceVariant)]">
             Организуем трансферы и экскурсии через наших надежных партнеров
           </p>
-          <div class="service-features">
-            <div class="feature-item">
-              <v-icon :icon="mdiStar" size="16" class="feature-icon" />
+          <div class="flex flex-wrap justify-center gap-4">
+            <div
+              class="flex items-center gap-1.5 rounded-full bg-[color:var(--md3-primaryContainer)] px-3 py-2 text-sm font-medium text-[color:var(--md3-onPrimaryContainer)]"
+            >
+              <v-icon :icon="mdiStar" size="16" class="text-[color:var(--md3-primary)]" />
               <span>Комфортные авто</span>
             </div>
-            <div class="feature-item">
-              <v-icon :icon="mdiHeart" size="16" class="feature-icon" />
+            <div
+              class="flex items-center gap-1.5 rounded-full bg-[color:var(--md3-primaryContainer)] px-3 py-2 text-sm font-medium text-[color:var(--md3-onPrimaryContainer)]"
+            >
+              <v-icon :icon="mdiHeart" size="16" class="text-[color:var(--md3-primary)]" />
               <span>Авторские маршруты</span>
             </div>
           </div>
-        </div>
+        </li>
 
-        <div class="service-card gradient-card" itemscope itemtype="https://schema.org/Service">
-          <div class="service-icon-wrapper">
-            <ConsultIcon class="service-icon" />
-            <div class="icon-glow"></div>
+        <li
+          class="gradient-card group relative overflow-hidden rounded-3xl p-8 text-center transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-2"
+        >
+          <div class="relative mb-6 inline-block">
+            <ConsultIcon
+              class="relative z-10 h-16 w-16 transition-all duration-300 group-hover:rotate-[5deg] group-hover:scale-110"
+            />
+            <div
+              class="icon-glow absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 scale-75 rounded-full opacity-0 transition-all duration-300 group-hover:scale-150 group-hover:opacity-100"
+            ></div>
           </div>
-          <h4 class="service-title" itemprop="name">Бесплатные консультации</h4>
-          <p class="service-description" itemprop="description">
+          <h3
+            class="mb-4 text-[20px] md:text-[22px] font-semibold leading-[1.3] text-[color:var(--md3-onSurface)]"
+          >
+            Бесплатные консультации
+          </h3>
+          <p class="mb-6 text-base leading-6 text-[color:var(--md3-onSurfaceVariant)]">
             Бесплатные советы по всем вопросам: куда сходить, что посмотреть
           </p>
-          <div class="service-features">
-            <div class="feature-item">
-              <v-icon :icon="mdiStar" size="16" class="feature-icon" />
+          <div class="flex flex-wrap justify-center gap-4">
+            <div
+              class="flex items-center gap-1.5 rounded-full bg-[color:var(--md3-primaryContainer)] px-3 py-2 text-sm font-medium text-[color:var(--md3-onPrimaryContainer)]"
+            >
+              <v-icon :icon="mdiStar" size="16" class="text-[color:var(--md3-primary)]" />
               <span>24/7 поддержка</span>
             </div>
-            <div class="feature-item">
-              <v-icon :icon="mdiShield" size="16" class="feature-icon" />
+            <div
+              class="flex items-center gap-1.5 rounded-full bg-[color:var(--md3-primaryContainer)] px-3 py-2 text-sm font-medium text-[color:var(--md3-onPrimaryContainer)]"
+            >
+              <v-icon :icon="mdiShield" size="16" class="text-[color:var(--md3-primary)]" />
               <span>Экспертные советы</span>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </li>
+      </ul>
+    </section>
     <!-- Tour Banner -->
-    <div ref="tourRef" class="tour-banner-section">
-      <div class="tour-banner modern-banner" itemscope itemtype="https://schema.org/Service">
-        <div class="tour-content">
-          <div class="tour-header">
-            <div class="tour-badge">
+    <section class="mb-8 md:mb-12">
+      <div
+        class="tour-banner modern-banner relative grid items-center gap-[60px] overflow-hidden rounded-[32px] p-[60px] [grid-template-columns:1fr_300px] max-lg:grid-cols-1 max-lg:gap-10 max-lg:text-center max-md:rounded-[24px] max-md:px-6 max-md:py-10"
+      >
+        <article class="relative z-10">
+          <header class="mb-6">
+            <div
+              class="mb-4 inline-block rounded-full border border-white/10 bg-white/20 px-4 py-2 text-sm font-semibold text-white backdrop-blur-[10px]"
+            >
               <span>✨ Эксклюзивно</span>
             </div>
-            <h2 itemprop="name" class="tour-title">Авторские туры по Абхазии</h2>
-          </div>
+            <h2 class="text-[clamp(28px,4vw,40px)] font-bold leading-tight text-white">
+              Авторские туры по Абхазии
+            </h2>
+          </header>
 
-          <p itemprop="description" class="tour-description">
+          <p class="mb-8 max-w-[600px] text-base md:text-lg leading-7 text-white/90 max-lg:mx-auto">
             Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий.
             Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.
           </p>
 
-          <div class="tour-features">
-            <div class="tour-feature">
-              <v-icon :icon="mdiStar" class="tour-feature-icon" />
+          <div class="mb-10 flex flex-wrap gap-6 max-md:justify-center">
+            <div class="flex items-center gap-2 text-base font-medium text-white">
+              <v-icon :icon="mdiStar" class="text-white/80" />
               <span>Персональные маршруты</span>
             </div>
-            <div class="tour-feature">
-              <v-icon :icon="mdiShield" class="tour-feature-icon" />
+            <div class="flex items-center gap-2 text-base font-medium text-white">
+              <v-icon :icon="mdiShield" class="text-white/80" />
               <span>Полное сопровождение</span>
             </div>
-            <div class="tour-feature">
-              <v-icon :icon="mdiHeart" class="tour-feature-icon" />
+            <div class="flex items-center gap-2 text-base font-medium text-white">
+              <v-icon :icon="mdiHeart" class="text-white/80" />
               <span>Незабываемые впечатления</span>
             </div>
           </div>
 
           <v-btn
-            class="tour-btn telegram-btn"
+            class="!h-14 !rounded-2xl !px-8 !text-base !font-semibold !normal-case bg-white text-[#667eea] shadow-[0_8px_32px_rgba(0,0,0,0.2)] transition-transform hover:-translate-y-0.5 hover:shadow-[0_12px_40px_rgba(0,0,0,0.25)]"
             color="white"
             elevation="8"
             href="https://t.me/laura_tour"
             target="_blank"
             external
-            itemprop="url"
             size="large"
           >
             <template #prepend>
-              <TelegramIcon class="telegram-icon" />
+              <TelegramIcon class="h-5 w-5" />
             </template>
             Подписаться на канал
           </v-btn>
-        </div>
+        </article>
 
-        <div class="tour-visual">
-          <div class="tour-image-wrapper">
+        <figure class="relative h-[200px] max-lg:hidden">
+          <div class="relative h-full w-full">
             <div class="floating-elements">
               <div class="floating-element element-1"></div>
               <div class="floating-element element-2"></div>
               <div class="floating-element element-3"></div>
             </div>
           </div>
-        </div>
+        </figure>
       </div>
-    </div>
+    </section>
 
     <ConsultSubmitModal v-model="consultModal" />
   </section>
@@ -184,8 +228,6 @@
 
 <style scoped lang="scss">
   .main-services-section {
-    padding: 60px 0;
-    background: linear-gradient(135deg, var(--md3-background) 0%, var(--md3-surfaceContainer) 100%);
     overflow: hidden;
     position: relative;
 
@@ -203,21 +245,12 @@
     }
   }
 
-  .services-container {
-    @apply mb-12;
-  }
-
-  .section-header {
-    text-align: center;
-    position: relative;
-
-    .header-decoration {
-      width: 60px;
-      height: 4px;
-      background: linear-gradient(90deg, var(--md3-primary), var(--md3-secondary));
-      border-radius: 2px;
-      margin: 0 auto 16px;
-    }
+  .header-decoration {
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--md3-primary), var(--md3-secondary));
+    border-radius: 2px;
+    margin: 0 auto 16px;
   }
 
   .section-title {
@@ -230,49 +263,6 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-  //
-  //.section-subtitle {
-  //  font-size: 18px;
-  //  color: var(--md3-onSurfaceVariant);
-  //  max-width: 600px;
-  //  margin: 0 auto;
-  //  line-height: 1.6;
-  //}
-
-  .services-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 32px;
-    margin-top: 48px;
-
-    @media (max-width: 768px) {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-  }
-
-  .service-card {
-    position: relative;
-    border-radius: 24px;
-    padding: 32px;
-    text-align: center;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-
-    &:hover {
-      transform: translateY(-8px);
-
-      .service-icon {
-        transform: scale(1.1) rotate(5deg);
-      }
-
-      .icon-glow {
-        opacity: 1;
-        transform: scale(1.5);
-      }
-    }
-  }
-
   .gradient-card {
     background: linear-gradient(
       145deg,
@@ -286,20 +276,6 @@
       0 1px 8px rgba(0, 0, 0, 0.04);
   }
 
-  .service-icon-wrapper {
-    position: relative;
-    display: inline-block;
-    margin-bottom: 24px;
-  }
-
-  .service-icon {
-    width: 64px;
-    height: 64px;
-    transition: all 0.3s ease;
-    position: relative;
-    z-index: 2;
-  }
-
   .icon-glow {
     position: absolute;
     top: 50%;
@@ -311,191 +287,6 @@
     border-radius: 50%;
     opacity: 0;
     transition: all 0.3s ease;
-  }
-
-  .service-title {
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--md3-onSurface);
-    margin-bottom: 16px;
-    line-height: 1.3;
-  }
-
-  .service-description {
-    font-size: 16px;
-    color: var(--md3-onSurfaceVariant);
-    line-height: 1.6;
-    margin-bottom: 24px;
-  }
-
-  .service-features {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .feature-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    background: var(--md3-primaryContainer);
-    color: var(--md3-onPrimaryContainer);
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: 500;
-  }
-
-  .feature-icon {
-    color: var(--md3-primary);
-  }
-
-  .promo-section {
-    margin-bottom: 80px;
-  }
-
-  .promo-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 32px;
-
-    @media (max-width: 768px) {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-  }
-
-  .promo-card {
-    position: relative;
-    border-radius: 24px;
-    padding: 40px;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-
-    &:hover {
-      transform: translateY(-4px);
-
-      .promo-decoration {
-        transform: scale(1.1) rotate(10deg);
-        opacity: 0.8;
-      }
-    }
-  }
-
-  .modern-glass {
-    background: linear-gradient(
-      135deg,
-      rgba(var(--md3-surfaceContainer-rgb), 0.9) 0%,
-      rgba(var(--md3-surface-rgb), 0.8) 100%
-    );
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(var(--md3-outline-rgb), 0.2);
-    box-shadow:
-      0 16px 40px rgba(0, 0, 0, 0.1),
-      0 4px 16px rgba(0, 0, 0, 0.06);
-  }
-
-  .promo-content {
-    position: relative;
-    z-index: 2;
-  }
-
-  .promo-icon-wrapper {
-    position: relative;
-    display: inline-block;
-    margin-bottom: 20px;
-  }
-
-  .promo-icon {
-    width: 56px;
-    height: 56px;
-    transition: all 0.3s ease;
-  }
-
-  .promo-glow {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80px;
-    height: 80px;
-    background: radial-gradient(circle, rgba(var(--md3-primary-rgb), 0.15) 0%, transparent 70%);
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-  }
-
-  .promo-title {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--md3-onSurface);
-    margin-bottom: 16px;
-    line-height: 1.3;
-  }
-
-  .promo-description {
-    font-size: 16px;
-    color: var(--md3-onSurfaceVariant);
-    line-height: 1.6;
-    margin-bottom: 28px;
-  }
-
-  .promo-btn {
-    border-radius: 16px !important;
-    text-transform: none !important;
-    font-weight: 600 !important;
-    padding: 0 24px !important;
-    height: 48px !important;
-
-    .btn-icon {
-      transition: transform 0.2s ease;
-    }
-
-    &:hover .btn-icon {
-      transform: translateX(4px);
-    }
-  }
-
-  .primary-btn {
-    background: linear-gradient(135deg, var(--md3-primary) 0%, var(--md3-tertiary) 100%) !important;
-    color: white !important;
-  }
-
-  .secondary-btn {
-    background: linear-gradient(
-      135deg,
-      var(--md3-secondary) 0%,
-      var(--md3-primary) 100%
-    ) !important;
-    color: white !important;
-  }
-
-  .promo-decoration {
-    position: absolute;
-    top: -50%;
-    right: -50%;
-    width: 200px;
-    height: 200px;
-    background: linear-gradient(
-      135deg,
-      rgba(var(--md3-primary-rgb), 0.1) 0%,
-      rgba(var(--md3-tertiary-rgb), 0.05) 100%
-    );
-    border-radius: 50%;
-    transform: scale(0.8);
-    transition: all 0.4s ease;
-
-    &.secondary {
-      background: linear-gradient(
-        135deg,
-        rgba(var(--md3-secondary-rgb), 0.1) 0%,
-        rgba(var(--md3-primary-rgb), 0.05) 100%
-      );
-    }
-  }
-
-  .tour-banner-section {
-    margin-bottom: 40px;
   }
 
   .tour-banner {
@@ -534,108 +325,6 @@
         radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
         radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
     }
-  }
-
-  .tour-content {
-    position: relative;
-    z-index: 2;
-  }
-
-  .tour-header {
-    margin-bottom: 24px;
-  }
-
-  .tour-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: 600;
-    color: white;
-    margin-bottom: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .tour-title {
-    font-size: clamp(28px, 4vw, 40px);
-    font-weight: 700;
-    color: white;
-    line-height: 1.2;
-    margin-bottom: 0;
-  }
-
-  .tour-description {
-    font-size: 18px;
-    color: rgba(255, 255, 255, 0.9);
-    line-height: 1.6;
-    margin-bottom: 32px;
-    max-width: 600px;
-  }
-
-  .tour-features {
-    display: flex;
-    gap: 24px;
-    margin-bottom: 40px;
-    flex-wrap: wrap;
-
-    @media (max-width: 768px) {
-      justify-content: center;
-    }
-  }
-
-  .tour-feature {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: white;
-    font-size: 16px;
-    font-weight: 500;
-  }
-
-  .tour-feature-icon {
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  .tour-btn {
-    border-radius: 16px !important;
-    text-transform: none !important;
-    font-weight: 600 !important;
-    padding: 0 32px !important;
-    height: 56px !important;
-    font-size: 16px !important;
-
-    .telegram-icon {
-      width: 20px;
-      height: 20px;
-    }
-  }
-
-  .telegram-btn {
-    background: white !important;
-    color: #667eea !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25) !important;
-    }
-  }
-
-  .tour-visual {
-    position: relative;
-    height: 200px;
-
-    @media (max-width: 1024px) {
-      display: none;
-    }
-  }
-
-  .tour-image-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
   }
 
   .floating-elements {
@@ -684,18 +373,6 @@
     }
     50% {
       transform: translateY(-20px) rotate(180deg);
-    }
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 0.5;
-      transform: translate(-50%, -50%) scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1.1);
     }
   }
 

@@ -23,7 +23,11 @@
     childrenAges: [...peapleCount.value.childrenAges],
   });
 
-  const { variant = 'card', chipLight = true, useExternalOnMobile = false } = defineProps<{
+  const {
+    variant = 'card',
+    chipLight = true,
+    useExternalOnMobile = false,
+  } = defineProps<{
     variant?: 'card' | 'chip' | 'listing' | 'card-dark';
     chipLight?: boolean;
     useExternalOnMobile?: boolean;
@@ -134,21 +138,37 @@
 <template>
   <v-menu v-model="menuIsOpen" :close-on-content-click="false">
     <template #activator="{ props }">
-      <v-card v-if="variant === 'card' || variant === 'card-dark'" color="rgba(0,0,0,0)"
-        :theme="variant === 'card-dark' ? 'dark' : null" class="input-people"
-        v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props" :ripple="{ class: 'ripple-color' }"
-        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null">
+      <v-card
+        v-if="variant === 'card' || variant === 'card-dark'"
+        color="rgba(0,0,0,0)"
+        :theme="variant === 'card-dark' ? 'dark' : null"
+        class="input-people"
+        v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
+        :ripple="{ class: 'ripple-color' }"
+        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null"
+      >
         <v-icon :icon="mdiAccountOutline" />
         <span>{{ describedGroup }}</span>
       </v-card>
-      <v-btn v-else-if="variant === 'chip'" aria-label="Выберите количесвто гостей" :variant="'outlined'" size="large"
-        :prepend-icon="mdiAccountOutline" v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
-        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null">
+      <v-btn
+        v-else-if="variant === 'chip'"
+        aria-label="Выберите количесвто гостей"
+        :variant="'outlined'"
+        size="large"
+        :prepend-icon="mdiAccountOutline"
+        v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
+        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null"
+      >
         {{ describedGroup }}
       </v-btn>
-      <v-card v-else color="surfaceVariant" v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
-        class="booking-input" :ripple="{ class: 'ripple-color' }"
-        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null">
+      <v-card
+        v-else
+        color="surfaceVariant"
+        v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
+        class="booking-input"
+        :ripple="{ class: 'ripple-color' }"
+        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null"
+      >
         <span class="label">Кол-во гостей</span>
         <div class="booking-input-body">
           <v-icon :icon="mdiAccountOutline"></v-icon>
@@ -164,8 +184,13 @@
             <span class="amount__subtitle">от 18 лет</span>
           </div>
           <div class="amount__range">
-            <v-btn :icon="mdiMinus" density="comfortable" variant="tonal" :disabled="localPeopleCount.adults === 1"
-              @click="removeAdult()" />
+            <v-btn
+              :icon="mdiMinus"
+              density="comfortable"
+              variant="tonal"
+              :disabled="localPeopleCount.adults === 1"
+              @click="removeAdult()"
+            />
             <strong class="amount__output">{{ localPeopleCount.adults }}</strong>
             <v-btn :icon="mdiPlus" density="comfortable" variant="tonal" @click="addAdult()" />
           </div>
@@ -180,20 +205,44 @@
 
           <!-- Список детей с выбором возраста -->
           <div v-if="localPeopleCount.childrenAges.length > 0" class="children-list">
-            <div v-for="(age, index) in localPeopleCount.childrenAges" :key="index" class="child-item">
+            <div
+              v-for="(age, index) in localPeopleCount.childrenAges"
+              :key="index"
+              class="child-item"
+            >
               <div class="child-age-selector">
-                <v-select v-model="localPeopleCount.childrenAges[index]" :items="ageOptions" label="Возраст"
-                  variant="outlined" :hide-details="true" density="compact" class="age-select"
-                  :error="localPeopleCount.childrenAges[index] === null" :error-messages="localPeopleCount.childrenAges[index] === null ? 'Укажите возраст' : ''
-                    "></v-select>
-                <v-btn :icon="mdiMinus" density="comfortable" variant="tonal" size="small"
-                  @click="removeChild(index)" />
+                <v-select
+                  v-model="localPeopleCount.childrenAges[index]"
+                  :items="ageOptions"
+                  label="Возраст"
+                  variant="outlined"
+                  :hide-details="true"
+                  density="compact"
+                  class="age-select"
+                  :error="localPeopleCount.childrenAges[index] === null"
+                  :error-messages="
+                    localPeopleCount.childrenAges[index] === null ? 'Укажите возраст' : ''
+                  "
+                ></v-select>
+                <v-btn
+                  :icon="mdiMinus"
+                  density="comfortable"
+                  variant="tonal"
+                  size="small"
+                  @click="removeChild(index)"
+                />
               </div>
             </div>
           </div>
 
           <!-- Кнопка добавления ребенка -->
-          <v-btn prepend-icon="mdiPlus" variant="outlined" class="mt-2 mb-4" block @click="addChild()">
+          <v-btn
+            prepend-icon="mdiPlus"
+            variant="outlined"
+            class="mt-2 mb-4"
+            block
+            @click="addChild()"
+          >
             Добавить ребенка
           </v-btn>
 
@@ -268,7 +317,7 @@
     margin-bottom: 16px;
 
     &__info {
-      &>* {
+      & > * {
         display: block;
       }
     }

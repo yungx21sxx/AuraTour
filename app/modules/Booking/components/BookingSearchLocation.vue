@@ -65,15 +65,20 @@
     return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0;
   });
 
+  const clearSearchQuery = () => (searchQuery.value = '');
+
   function onCitySelect(city: ICitySearchItem) {
+    clearSearchQuery();
     emit('citySelect', city);
   }
 
   function onListingTypeSelect(type: IListingTypeSearchItem) {
+    clearSearchQuery();
     emit('listingTypeSelect', type);
   }
 
   function onHotelSelect(hotel: IHotelSearchItem) {
+    clearSearchQuery();
     emit('hotelSelect', hotel);
   }
 
@@ -88,7 +93,7 @@
       <v-text-field
         v-model="searchQuery"
         :clearable="true"
-        placeholder="Введите название города"
+        placeholder="Найти город или отель"
         :prepend-inner-icon="mdiMagnify"
         variant="outlined"
         hide-details

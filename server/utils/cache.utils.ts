@@ -210,7 +210,7 @@ export class CacheUtils {
           } else {
             // Если номеров нет (например, квартира), используем периоды цен из самого объекта
             const pricePeriods = manualData?.pricePeriods ?? [];
-            const listingMinPrice = manualData?.minPrice ?? listing.minPrice;
+            const listingMinPrice = listing.minPrice;
 
             priceData = priceUtils.calculateManualPrices(
               pricePeriods,
@@ -336,7 +336,7 @@ export class CacheUtils {
 
           priceData = priceUtils.calculateAleanPrices(
             firstCategory?.pricePeriods ?? [],
-            firstCategory?.minPrice ?? null,
+            listing.minPrice,
             bookingInfo.checkIn,
             bookingInfo.checkOut,
           );
