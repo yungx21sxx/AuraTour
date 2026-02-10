@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import useListing from '~/modules/Listing/composables/useListing';
   import { mdiVideo } from '@mdi/js';
+  import { VVideo } from 'vuetify/labs/components';
 
   const { listing } = useListing();
   const loaded = ref(false);
