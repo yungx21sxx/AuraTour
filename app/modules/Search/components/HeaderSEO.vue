@@ -86,6 +86,65 @@
           item: 'https://aura-tour-abkhazia.ru' + breadcrumb.href,
         })),
       },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: '+7 (940) 997-67-02',
+        contactType: 'customer service',
+        email: 'lana.2015lana@mail.ru',
+        availableLanguage: ['Russian'],
+      },
+      makesOffer: [
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Авторские туры по Абхазии',
+            description:
+              'Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий. Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Трансферы',
+            description:
+              'Организация трансферов из Адлера и Сочи, а также передвижение по Абхазии.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Персональный подбор жилья',
+            description:
+              'Индивидуальный подбор квартир, гостевых домов и отелей в Абхазии под бюджет и цели поездки.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Экскурсии по Абхазии',
+            description:
+              'Индивидуальные и групповые экскурсии по природным и культурным достопримечательностям Абхазии.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Трансферы',
+            description:
+              'Организация трансферов из Адлера и Сочи, а также передвижение по Абхазии.',
+          },
+        },
+      ],
+      sameAs: [
+        'https://www.instagram.com/aura_tur_abkhazia',
+        'https://vk.com/aura_tourr',
+        'https://t.me/laura_tour',
+      ],
       about: {
         '@type': 'LodgingBusiness',
         name: seoPage.value.title,

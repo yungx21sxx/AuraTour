@@ -10,6 +10,7 @@
   import { ref, onMounted, onUnmounted } from 'vue';
   import { getWordWithProperEnding } from '~/utils/utils';
   import { numberToVariantsString } from '~/modules/Listing/utils/stringTransformers';
+  import VTitle from '~/modules/Common/UI/VTitle.vue';
   // Список городов с фотографиями
   const popularCitiesWithPhotoList = [
     { cityName: 'Гагра', photo: '/popular/gagra.jpg' },
@@ -322,12 +323,11 @@
 <template>
   <!-- Блок городов -->
   <section ref="citiesRef">
-    <div class="section-header mt-16">
-      <div class="w-[60px] h-[4px] bg-primary mx-auto rounded-[2px] mb-4"></div>
-      <h2 class="section-title">Популярные города Абхазии</h2>
-      <p class="section-subtitle">Откройте для себя лучшие курорты с широким выбором жилья</p>
-    </div>
-
+    <VTitle
+      title="Популярные города Абхазии"
+      text="Откройте для себя лучшие курорты с широким выбором жилья"
+      font-size="xl"
+    />
     <div class="cities-grid">
       <v-card v-for="city in popularCities" :key="city.slug" class="city-card" elevation="0">
         <!-- Фоновое изображение города -->

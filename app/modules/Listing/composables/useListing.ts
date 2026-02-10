@@ -102,7 +102,7 @@ export default () => {
         method: 'POST',
         body: reservationParams,
       });
-
+      console.log(reservationParams);
       if (!availableRooms) {
         availabilityLoadError.value = true;
         availabilityLoading.value = false;

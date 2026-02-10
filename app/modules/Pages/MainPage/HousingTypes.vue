@@ -1,6 +1,7 @@
 <script setup>
   import ListingsSlider from '~/modules/Listing/components/shared/ListingsSlider.vue';
   import useSearch from '~/modules/Booking/composables/useSearch.js';
+  import VTitle from '~/modules/Common/UI/VTitle.vue';
 
   const housingTypes = shallowRef(null);
   const loaded = ref(false);
@@ -33,8 +34,7 @@
         class="types__section"
       >
         <!-- Заголовок типа жилья -->
-        <div class="w-[60px] h-[4px] bg-primary rounded-[2px] mb-4"></div>
-        <h2 class="types__heading">{{ housingType.name }}</h2>
+        <VTitle :title="housingType.name" align="left" />
 
         <!-- Слайдер с объектами данного типа -->
         <div itemscope itemtype="https://schema.org/CollectionPage" class="types__list">

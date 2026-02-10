@@ -12,42 +12,24 @@ export default function useListingPageInit(params: UseListingPageInitParams) {
   const { galleyThumbsModalIsOpen, currentPhoto } = useGallery();
   const { isMobileOrTablet } = useDevice();
 
-  // Use the unified listing page composable
-  const listingPageComposable = useListingPage({
-    target: params.target,
-    ...(params.listingId && { listingId: params.listingId }),
-    ...(params.listingCID && { listingCID: params.listingCID }),
-    listingType: params.listingType,
-  });
-
   const {
     isLoading,
     error,
     mapLoaded,
+    aleanListing,
+    listing,
     dates,
     access,
     shouldLoadAdminPanel,
     initializePage,
     listingBookingInfo,
     dateModal,
-  } = listingPageComposable;
-
-  // Define async components based on listing type
-  const ListingAdminPanel = defineAsyncComponent(
-    () => import('@/modules/Admin/Listing/components/ListingAdminPanel.vue'),
-  );
-
-  let VideoUploader, ListingVideoPlayer;
-
-  if (params.listingType === 'REGULAR') {
-    VideoUploader = defineAsyncComponent(
-      () => import('~/modules/Admin/Listing/components/VideoUploader.vue'),
-    );
-
-    ListingVideoPlayer = defineAsyncComponent(
-      () => import('~/modules/Listing/components/ListingPage/ListingVideoPlayer.vue'),
-    );
-  }
+  } = useListingPage({
+    target: params.target,
+    ...(params.listingId && { listingId: params.listingId }),
+    ...(params.listingCID && { listingCID: params.listingCID }),
+    listingType: params.listingType,
+  });
 
   // Handle page initialization based on target
   const handlePageInit = async () => {
@@ -80,8 +62,7 @@ export default function useListingPageInit(params: UseListingPageInitParams) {
       });
     }
   };
-
-  const returnObject: any = {
+  return {
     // Loading states
     isLoading,
     error,
@@ -102,18 +83,7 @@ export default function useListingPageInit(params: UseListingPageInitParams) {
     initializePage,
     currentPhoto,
     // Async components
-    ListingAdminPanel,
+    aleanListing,
+    listing,
   };
-
-  // Add type-specific data
-  if (params.listingType === 'REGULAR') {
-    returnObject.listing = listingPageComposable.listing;
-    if (VideoUploader) returnObject.VideoUploader = VideoUploader;
-    if (ListingVideoPlayer) returnObject.ListingVideoPlayer = ListingVideoPlayer;
-  } else if (params.listingType === 'ALEAN') {
-    returnObject.aleanListing = listingPageComposable.aleanListing;
-    returnObject.mainListingData = listingPageComposable.mainListingData;
-  }
-
-  return returnObject;
 }
