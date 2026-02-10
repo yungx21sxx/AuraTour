@@ -34,6 +34,7 @@ export default defineEventHandler(async (event: H3Event) => {
           id: true,
         },
       },
+      aleanBookingPacket: true,
     },
   });
   return {

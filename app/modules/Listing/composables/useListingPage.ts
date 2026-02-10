@@ -15,28 +15,7 @@ export interface UseListingPageOptions {
   listingType?: 'REGULAR' | 'ALEAN';
 }
 
-export interface UseListingPageReturn {
-  // State
-  isLoading: Ref<boolean>;
-  error: Ref<Error | null>;
-  mapLoaded: Ref<boolean>;
-  dates: ComputedRef<{ checkIn: Date | null; checkOut: Date | null }>;
-  access: ComputedRef<{ fullAccess: boolean; isListingOwner: boolean }>;
-  shouldLoadAdminPanel: ComputedRef<boolean>;
-
-  // Methods
-  initializePage: () => Promise<void>;
-  cleanup: () => void;
-
-  // Composed data
-  listing: any;
-  aleanListing: any;
-  mainListingData: any;
-  listingBookingInfo: any;
-  dateModal: any;
-}
-
-export default function useListingPage(options: UseListingPageOptions): UseListingPageReturn {
+export default function useListingPage(options: UseListingPageOptions) {
   const { target, listingId, listingCID, listingType = 'REGULAR' } = options;
 
   // Composables

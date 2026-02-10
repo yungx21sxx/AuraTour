@@ -60,7 +60,24 @@
     emit('update:modelValue', false);
   }
 
+  const initialPage = computed(() => {
+    if (isMobileOrTablet) {
+      const now = new Date();
+      return {
+        month: now.getMonth() + 1,
+        year: now.getFullYear(),
+      };
+    }
+
+    // на десктопе можно позволить v-calendar самому
+    return undefined;
+  });
+
   const { theme } = useAppTheme();
+  const today = new Date();
+
+  const maxDate = new Date();
+  maxDate.setFullYear(today.getFullYear() + 1);
 </script>
 
 <template>
@@ -104,16 +121,17 @@
             <Suspense>
               <template #default>
                 <DatePicker
-                  v-if="localModelValue"
                   v-model.range="range"
                   transparent
                   :is-dark="theme === 'dark'"
-                  :min-date="new Date()"
+                  :min-date="today"
+                  :max-date="maxDate"
+                  :initial-page="initialPage"
                   expanded
                   :rows="isMobileOrTablet ? 12 : 1"
                   :columns="isMobileOrTablet ? 1 : 2"
+                  :nav-visibility="isMobileOrTablet ? 'hidden' : 'visible'"
                 />
-                <div v-else class="min-h-[270px]" />
               </template>
               <template #fallback>
                 <div class="min-h-[270px]" />

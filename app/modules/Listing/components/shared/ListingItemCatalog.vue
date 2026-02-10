@@ -1,6 +1,4 @@
 <script setup lang="ts">
-  import useBooking from '~/modules/Booking/composables/useBooking';
-  import { getWordWithProperEnding } from '~/utils/utils';
   import useFavorites from '~/components/pages/Favorites/useFavorites';
   import { VIconBtn } from 'vuetify/labs/components';
   import {
@@ -13,14 +11,9 @@
     mdiComment,
     mdiArrowRight,
   } from '@mdi/js';
-  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
-  import FitIcon from '~/modules/Listing/icons/FitIcon.vue';
-  import RoomsIcon from '~/modules/Listing/icons/RoomsIcon.vue';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import { format } from 'date-fns';
-  import useListingModal from '~/modules/Search/composables/useListingModal';
   import { useBookingData } from '~/modules/Booking';
 
   const {
@@ -33,17 +26,6 @@
     openBlank?: boolean;
     target?: 'lk' | 'catalog';
   }>();
-
-  const {
-    isOpen: listingModalIsOpen,
-    currentListingId,
-    currentListingCID,
-    currentSource,
-    openModal: openListingModal,
-    closeModal: closeListingModal,
-  } = useListingModal();
-
-  const route = useRoute();
 
   defineOptions({ inheritAttrs: false });
 
@@ -123,7 +105,7 @@
 </script>
 
 <template>
-  <div class="w-full rounded-lg overflow-hidden" v-bind="$attrs" itemscope color="#fff">
+  <article class="w-full rounded-lg overflow-hidden" v-bind="$attrs" itemscope color="#fff">
     <v-carousel
       hide-delimiter-background
       hide-delimiters
@@ -132,15 +114,6 @@
       class="listing__carousel"
       height="190px"
     >
-      <!--         <v-chip-->
-      <!--             variant="flat"-->
-      <!--             :prepend-icon="mdiComment"-->
-      <!--             class="carousel__reviews"-->
-      <!--             v-if="listing.reviewCount !== 0"-->
-      <!--         >-->
-      <!--            {{ getWordWithProperEnding(listing.reviewCount, 'отзыв') }}-->
-      <!--         </v-chip>-->
-
       <v-icon-btn
         :icon="inFavorite ? mdiHeart : mdiHeartOutline"
         aria-label="like"
@@ -261,7 +234,7 @@
         </v-btn>
       </div>
     </div>
-  </div>
+  </article>
 </template>
 
 <style scoped lang="scss">

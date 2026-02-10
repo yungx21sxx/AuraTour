@@ -218,7 +218,7 @@
     font-size: 14px;
     border-radius: 999px;
     @apply text-md3-onSurfaceVariant
-   //padding: 3px 12px;;;;;;;;;;;;;;;;;;;;;;
+   //padding: 3px 12px;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   }
 
   .rooms__title {

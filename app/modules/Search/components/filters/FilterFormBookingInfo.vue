@@ -55,7 +55,13 @@
     setBookingDates,
   } = useBookingData();
 
-  const { isLocationModalOpen, isDateModalOpen, openLocationModal, openDateModal } = useBookingUI();
+  const {
+    isLocationModalOpen,
+    isDateModalOpen,
+    openLocationModal,
+    openDateModal,
+    closeLocationModal,
+  } = useBookingUI();
 
   const { parseBookingRouteQuery, beautifyDate } = useBookingQueryUtils();
 
@@ -162,7 +168,8 @@
   };
 
   const handleListingTypeSelect = (listingType: IListingTypeSearchItem) => {
-    setSelectedListingType(listingType);
+    chosenFilters.value.housingTypesId = [listingType.id];
+    closeLocationModal();
   };
 
   const handleHotelSelect = async (hotel: IHotelSearchItem) => {
@@ -290,7 +297,7 @@
           :prepend-icon="mdiMagnify"
           width="100%"
           class="booking__submit_btn btn-primary"
-          @click="scrollBottom"
+          @click="openLocationModal"
           >Найти жилье
         </v-btn>
       </div>

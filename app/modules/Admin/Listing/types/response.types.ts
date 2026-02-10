@@ -22,14 +22,22 @@ export interface ListingBookingItemAdminResponse {
   bonusAppliedCount: number;
   totalPriceWithBonus: number;
   prepayWithBonus: number;
-
   user: ListingBookingUserResponse | null;
-
+  aleanBookingPacket: AleanBookingPacket;
   room: {
     name: string;
     id: number;
   } | null;
   aleanPaymentInfo: AleanPaymentInfo | null;
+}
+
+export interface AleanBookingPacket {
+  id: number;
+  totalPrice: number;
+  nightsCount: number;
+  dailyPrice: number;
+  placingName: string;
+  packetName: string;
 }
 
 export interface ListingBookingUserResponse {

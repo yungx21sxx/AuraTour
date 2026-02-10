@@ -147,7 +147,10 @@
         <v-card-title>{{ video.title }}</v-card-title>
         <v-card-text>Длина: {{ video.formatedDuration }}</v-card-text>
 
-        <v-video :src="video.url" eager muted> </v-video>
+        <video class="player" controls preload="metadata" playsinline>
+          <source :src="video.url" type="video/mp4" />
+          Ваш браузер не поддерживает HTML5-видео.
+        </video>
 
         <v-card-actions>
           <v-btn :loading="deleteLoading" color="red" @click="deleteVideo(video.id)">Удалить</v-btn>
@@ -160,7 +163,7 @@
 <style scoped lang="scss">
   .player {
     width: 100%;
-    height: 400px;
+    aspect-ratio: 16 / 9;
   }
   .progress {
     display: flex;

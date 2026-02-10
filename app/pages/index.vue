@@ -29,106 +29,96 @@
     script: [
       {
         type: 'application/ld+json',
-        children: JSON.stringify({
+        innerHTML: JSON.stringify({
           '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: 'Аура Тур Абхазия',
-          url: 'https://aura-tour-abkhazia.ru',
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: 'https://aura-tour-abkhazia.ru/search?q={search_term_string}',
-            'query-input': 'required name=search_term_string',
-          },
-        }),
-      },
-      {
-        type: 'application/ld+json',
-        children: JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          name: 'Жилье в Абхазии посуточно 2026 по самым выгодным ценам: бронирование с трансфером и экскурсиями',
-          description:
-            'Аура Тур — сервис бронирования жилья в Абхазии с полным сопровождением. Квартиры посуточно, гостевые дома, отели и коттеджи у моря. Организуем трансферы из Адлера/Сочи, персональные экскурсии, авторские туры. Лучшие цены от 1 000₽/сутки — гарантия качества и поддержка 24/7!',
-          url: 'https://aura-tour-abkhazia.ru',
-          isPartOf: {
-            '@type': 'WebSite',
-            name: 'Аура Тур Абхазия',
-            url: 'https://aura-tour-abkhazia.ru',
-          },
-          breadcrumb: {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Главная',
-                item: 'https://aura-tour-abkhazia.ru',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              '@id': 'https://aura-tour-abkhazia.ru/#website',
+              url: 'https://aura-tour-abkhazia.ru',
+              name: 'Аура Тур Абхазия',
+              publisher: {
+                '@id': 'https://aura-tour-abkhazia.ru/#organization',
               },
-            ],
-          },
-          about: {
-            '@type': 'LodgingBusiness',
-            name: 'Жилье в Абхазии посуточно 2026 по самым выгодным ценам: бронирование с трансфером и экскурсиями',
-            description:
-              'Аура Тур — сервис бронирования жилья в Абхазии с полным сопровождением. Квартиры посуточно, гостевые дома, отели и коттеджи у моря. Организуем трансферы из Адлера/Сочи, персональные экскурсии, авторские туры. Лучшие цены от 1 000₽/сутки — гарантия качества и поддержка 24/7!',
-            image: 'https://aura-tour-abkhazia.ru/images/logo.png',
-            address: {
-              '@type': 'PostalAddress',
-              addressCountry: 'Российская Федерация',
-              addressRegion: 'Абхазия',
-              addressLocality: 'Гудаута',
-              postalCode: '384850',
-              streetAddress: 'г. Гудаута, Очамчирская 90',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: 'https://aura-tour-abkhazia.ru/search?q={search_term_string}',
+                'query-input': 'required name=search_term_string',
+              },
             },
-            telephone: '+7 (940) 997-67-02',
-            email: 'lana.2015lana@mail.ru',
-            url: 'https://aura-tour-abkhazia.ru',
-            priceRange: 'от 1 000₽/сутки',
-            openingHoursSpecification: {
-              '@type': 'OpeningHoursSpecification',
-              dayOfWeek: [
-                'Monday',
-                'Tuesday',
-                'Wednesday',
-                'Thursday',
-                'Friday',
-                'Saturday',
-                'Sunday',
+
+            {
+              '@type': 'WebPage',
+              '@id': 'https://aura-tour-abkhazia.ru/#homepage',
+              url: 'https://aura-tour-abkhazia.ru',
+              name: 'Жилье в Абхазии посуточно 2026 — бронирование с трансфером и экскурсиями',
+              description:
+                'Аура Тур — сервис бронирования жилья в Абхазии с полным сопровождением. Квартиры, гостевые дома, отели и коттеджи у моря. Персональный подбор, трансферы и экскурсии.',
+              isPartOf: {
+                '@id': 'https://aura-tour-abkhazia.ru/#website',
+              },
+              breadcrumb: {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  {
+                    '@type': 'ListItem',
+                    position: 1,
+                    name: 'Главная',
+                    item: 'https://aura-tour-abkhazia.ru',
+                  },
+                ],
+              },
+              primaryImageOfPage: {
+                '@type': 'ImageObject',
+                url: 'https://aura-tour-abkhazia.ru/logo.png',
+              },
+            },
+
+            {
+              '@type': 'TravelAgency',
+              '@id': 'https://aura-tour-abkhazia.ru/#organization',
+              name: 'Аура Тур',
+              legalName: 'Аура Тур Абхазия',
+              url: 'https://aura-tour-abkhazia.ru',
+              logo: 'https://aura-tour-abkhazia.ru/android-chrome-256x256.png',
+              image: 'https://aura-tour-abkhazia.ru/logo.png',
+              foundingDate: '2022',
+              priceRange: 'от 1 000₽/сутки',
+              address: {
+                '@type': 'PostalAddress',
+                addressCountry: 'Abkhazia',
+                addressRegion: 'Abkhazia',
+                addressLocality: 'Gudauta',
+                postalCode: '384850',
+                streetAddress: 'Очамчирская 90',
+              },
+              contactPoint: {
+                '@type': 'ContactPoint',
+                contactType: 'customer service',
+                telephone: '+7 (940) 997-67-02',
+                email: 'lana.2015lana@mail.ru',
+                availableLanguage: ['Russian'],
+              },
+              openingHoursSpecification: {
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: [
+                  'Monday',
+                  'Tuesday',
+                  'Wednesday',
+                  'Thursday',
+                  'Friday',
+                  'Saturday',
+                  'Sunday',
+                ],
+                opens: '00:00',
+                closes: '23:59',
+              },
+              sameAs: [
+                'https://www.instagram.com/aura_tur_abkhazia',
+                'https://vk.com/aura_tourr',
+                'https://t.me/laura_tour',
               ],
-              opens: '00:00',
-              closes: '23:59',
             },
-          },
-        }),
-      },
-      {
-        type: 'application/ld+json',
-        children: JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'Organization',
-          name: 'Аура Тур',
-          legalName: 'Аура Тур Абхазия',
-          url: 'https://aura-tour-abkhazia.ru',
-          logo: 'https://aura-tour-abkhazia.ru/android-chrome-256x256.png',
-          foundingDate: '2022',
-          address: {
-            '@type': 'PostalAddress',
-            addressCountry: 'Абхазия',
-            addressRegion: 'Абхазия',
-            postalCode: '384850',
-            streetAddress: 'г. Гудаута, Очамчирская 90',
-          },
-          contactPoint: {
-            '@type': 'ContactPoint',
-            telephone: '+7 (940) 997-67-02',
-            contactType: 'customer service',
-            email: 'lana.2015lana@mail.ru',
-            availableLanguage: ['Russian'],
-          },
-          sameAs: [
-            'https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0',
-            'https://vk.com/aura_tourr',
-            'https://t.me/laura_tour',
           ],
         }),
       },
@@ -139,17 +129,18 @@
 <template>
   <BookingBanner />
   <main class="wrapper">
-    <Advantages hydrate-never class="mt-12 mb-12" />
-    <!--    <ReviewsWidget class="mb-12" />-->
-    <MetaTags hydrate-never class="mb-12" />
-
-    <HousingTypes />
-    <!--     <PopularCities class="mt-12" />-->
     <MainPageServices />
+    <!--    <Advantages hydrate-never class="mt-12 mb-12" />-->
+    <!--    <ReviewsWidget class="mb-12" />-->
+
+    <CallBackForm />
+    <HousingTypes />
+
+    <!--     <PopularCities class="mt-12" />-->
+
     <!--     <PromoBanner/>-->
     <!--     <TourBanner/>-->
-    <CallBackForm />
-
+    <MetaTags hydrate-never class="mb-12" />
     <PassListingBanner hydrate-never />
   </main>
 </template>
