@@ -203,7 +203,7 @@
                 {{ listing.isHotelType ? 'от ' : '' }}
                 {{ listing.calculatedPrices.dailyPrice?.toLocaleString('ru-RU') }} ₽
               </span>
-              <span class="text-sm text-md3-onSurfaceVariant">за сутки</span>
+              <span class="text-sm text-md3-onSurfaceVariant">за ночь</span>
             </div>
             <p class="text-sm text-md3-onSurface mt-1">
               <span class="text-sm text-md3-onSurfaceVariant"

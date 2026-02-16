@@ -1,10 +1,6 @@
 <script setup lang="ts">
-  import type { IListingPreviewResponse } from '~~/types/response.types';
-  import { mdiMapMarker, mdiCircleSmall } from '@mdi/js';
-  import type {
-    IListingCatalogResponse,
-    IListingItemResponse,
-  } from '#shared/types/response/listing.response';
+  import type { IListingItemResponse } from '#shared/types/response/listing.response';
+  import { mdiCircleSmall, mdiMapMarker } from '@mdi/js';
 
   const props = defineProps<{
     listing: IListingItemResponse;
@@ -14,11 +10,17 @@
 
   const emit = defineEmits(['open-modal']);
   const { isMobile } = useDevice();
+  const route = useRoute();
 
-  const link =
+  const linkPath =
     props.listing.sourceType === 'MANUAL'
       ? `/listing/${props.listing.id}`
       : `/hotel/${props.listing.CID}`;
+
+  const link = computed(() => ({
+    path: linkPath,
+    query: { ...route.query },
+  }));
 </script>
 
 <template>

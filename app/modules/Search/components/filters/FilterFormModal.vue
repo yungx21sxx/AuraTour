@@ -14,7 +14,12 @@
 </script>
 
 <template>
-  <v-dialog v-model="filtersModalIsOpen" max-width="600" :fullscreen="isMobile">
+  <v-dialog
+    v-model="filtersModalIsOpen"
+    transition="dialog-bottom-transition"
+    max-width="600"
+    :fullscreen="isMobile"
+  >
     <v-card>
       <v-toolbar>
         <v-btn :icon="mdiClose" @click="filtersModalIsOpen = false"></v-btn>

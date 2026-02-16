@@ -1,11 +1,9 @@
 <script setup lang="tsx">
-  import useListing from '~/modules/Listing/composables/useListing';
-  import type { IListingPreviewResponse } from '~/modules/Listing/types/response.types';
+  import { mdiArrowLeft, mdiArrowRight } from '@mdi/js';
   import createEmblaCarouselVue from 'embla-carousel-vue';
   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
-  import { mdiArrowLeft, mdiArrowRight } from '@mdi/js';
   import ListingItemSmall from '~/modules/Listing/components/shared/ListingItemSmall.vue';
-  import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types';
+  import useListing from '~/modules/Listing/composables/useListing';
 
   // Тип для похожих объектов (возвращается из transformResponse)
   interface SimilarListingItem {
@@ -38,6 +36,7 @@
   }
 
   const { listing, mainListingData } = useListing();
+  const route = useRoute();
 
   const loaded = ref(false);
   const targetRef = ref<HTMLElement | null>(null);
@@ -119,12 +118,21 @@
   );
 
   async function goToCategory() {
-    await navigateTo({
-      path: '/search',
-      query: {
-        housingTypesId: [mainListingData.value.type.id],
+    const listingTypeId = mainListingData.value?.type?.id;
+    if (!listingTypeId) return;
+
+    await navigateTo(
+      {
+        path: '/search',
+        query: {
+          ...route.query,
+          housingTypesId: [listingTypeId],
+        },
       },
-    });
+      {
+        external: true,
+      },
+    );
   }
 
   const [emblaRef, emblaApi] = createEmblaCarouselVue(

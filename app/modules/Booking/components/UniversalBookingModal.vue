@@ -106,9 +106,9 @@
     submitLoading.value = true;
     await props.submit();
     submitLoading.value = false;
-    // await nextTick(() => {
-    //   close();
-    // });
+    await nextTick(() => {
+      close();
+    });
   }
 </script>
 

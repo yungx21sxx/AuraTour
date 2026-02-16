@@ -1,9 +1,12 @@
 <script setup lang="ts">
   import { mdiArrowLeftCircleOutline } from '@mdi/js';
+  import { DatePicker as VCalendarDatePicker } from 'v-calendar';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
   import useAppTheme from '~/modules/Common/useAppTheme';
 
-  const DatePicker = defineAsyncComponent(() => import('v-calendar').then((m) => m.DatePicker));
+  const AsyncDatePicker = defineAsyncComponent(() =>
+    import('v-calendar').then((m) => m.DatePicker),
+  );
 
   interface Props {
     modelValue: boolean;
@@ -20,6 +23,7 @@
   const emit = defineEmits<Emits>();
 
   const { isMobileOrTablet } = useDevice();
+  const isMobile = computed(() => Boolean(isMobileOrTablet));
   const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils();
 
   const localModelValue = computed({
@@ -35,6 +39,8 @@
   });
 
   const error = ref(false);
+  const calendarReady = ref(!isMobile.value);
+  const calendarDelayTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 
   // Обновляем range при изменении пропсов
   watch(
@@ -61,7 +67,7 @@
   }
 
   const initialPage = computed(() => {
-    if (isMobileOrTablet) {
+    if (isMobile.value) {
       const now = new Date();
       return {
         month: now.getMonth() + 1,
@@ -78,18 +84,42 @@
 
   const maxDate = new Date();
   maxDate.setFullYear(today.getFullYear() + 1);
+
+  const datePickerComponent = computed(() =>
+    isMobile.value ? AsyncDatePicker : VCalendarDatePicker,
+  );
+
+  watch(
+    () => [localModelValue.value, isMobile.value],
+    ([isOpen, isMobile]) => {
+      if (calendarDelayTimer.value) {
+        clearTimeout(calendarDelayTimer.value);
+        calendarDelayTimer.value = null;
+      }
+      if (!isMobile) {
+        calendarReady.value = true;
+        return;
+      }
+      calendarReady.value = false;
+      calendarDelayTimer.value = setTimeout(() => {
+        calendarReady.value = Boolean(isOpen);
+        calendarDelayTimer.value = null;
+      }, 250);
+    },
+    { immediate: true },
+  );
 </script>
 
 <template>
-  <v-dialog v-model="localModelValue" :fullscreen="isMobileOrTablet" width="600px">
+  <v-dialog v-model="localModelValue" :fullscreen="isMobile" width="600px">
     <v-card>
       <v-card-item>
         <div
           :class="[
             'modal',
             {
-              modal_desktop: !isMobileOrTablet,
-              modal_mobile: isMobileOrTablet,
+              modal_desktop: !isMobile,
+              modal_mobile: isMobile,
             },
           ]"
         >
@@ -120,7 +150,9 @@
           <div class="modal__date">
             <Suspense>
               <template #default>
-                <DatePicker
+                <component
+                  v-if="calendarReady"
+                  :is="datePickerComponent"
                   v-model.range="range"
                   transparent
                   :is-dark="theme === 'dark'"
@@ -128,7 +160,7 @@
                   :max-date="maxDate"
                   :initial-page="initialPage"
                   expanded
-                  :rows="isMobileOrTablet ? 12 : 1"
+                  :rows="isMobileOrTablet ? 6 : 1"
                   :columns="isMobileOrTablet ? 1 : 2"
                   :nav-visibility="isMobileOrTablet ? 'hidden' : 'visible'"
                 />
@@ -143,7 +175,7 @@
             Пожалуйста, выберите даты заезда и выезда
           </v-alert>
 
-          <v-btn class="modal__footer" @click="save">Сохранить</v-btn>
+          <v-btn v-if="calendarReady" class="modal__footer" @click="save">Сохранить</v-btn>
         </div>
       </v-card-item>
     </v-card>
