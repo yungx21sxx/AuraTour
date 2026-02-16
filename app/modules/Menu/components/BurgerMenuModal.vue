@@ -443,7 +443,7 @@
             </div>
 
             <!-- Типы жилья -->
-            <div v-show="!isSearchActive" class="burger-menu-section">
+            <div v-show="!isSearchActive" class="burger-menu-section mb-8">
               <div class="burger-menu-section-header">
                 <div class="burger-menu-section-icon">
                   <v-icon :icon="mdiHomeVariant" size="20" class="text-md3-primary" />
