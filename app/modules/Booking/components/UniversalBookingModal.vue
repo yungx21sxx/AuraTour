@@ -19,6 +19,7 @@
     dateTo: Date | null;
     startStep?: 'location' | 'dates' | 'guests';
     singleStep?: boolean;
+    submit: () => Promise<void>;
   }>();
   const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils();
   const emit = defineEmits<{
@@ -27,7 +28,6 @@
     (e: 'select-listing-type', type: IListingTypeSearchItem): void;
     (e: 'select-hotel', hotel: IHotelSearchItem): void;
     (e: 'save-dates', dates: { from: Date; to: Date }): void;
-    (e: 'submit'): void;
     (e: 'close'): void;
   }>();
 
@@ -101,18 +101,37 @@
       currentTab.value = 'guests';
     }
   }
-  function submit() {
-    emit('submit');
-    close();
+  const submitLoading = ref(false);
+  async function handleSubmit() {
+    submitLoading.value = true;
+    await props.submit();
+    submitLoading.value = false;
+    // await nextTick(() => {
+    //   close();
+    // });
   }
 </script>
 
 <template>
-  <v-dialog v-model="localModelValue" :fullscreen="isMobileOrTablet" width="640px">
+  <v-dialog
+    v-model="localModelValue"
+    transition="dialog-bottom-transition"
+    :fullscreen="isMobileOrTablet"
+    width="640px"
+  >
     <v-toolbar fixed class="sticky top-0 z-50">
-      <v-btn v-if="!props.singleStep" :prepend-icon="mdiChevronLeft" @click="back">Назад</v-btn>
+      <template #prepend>
+        <v-btn
+          v-if="!props.singleStep"
+          variant="tonal"
+          color="primary"
+          :prepend-icon="mdiChevronLeft"
+          @click="back"
+          >Назад</v-btn
+        >
+      </template>
       <template #append>
-        <v-btn :prepend-icon="mdiClose" @click="close">Закрыть</v-btn>
+        <v-btn color="red" :prepend-icon="mdiClose" @click="close">Закрыть</v-btn>
       </template>
       <template v-if="!props.singleStep" #extension>
         <v-tabs v-model="currentTab" align-tabs="center" color="primary" class="mb-2 w-full mt-4">
@@ -193,7 +212,12 @@
       v-if="currentTab === 'guests'"
       class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
     >
-      <v-btn block color="primary" @click="!props.singleStep ? submit() : close()">
+      <v-btn
+        block
+        color="primary"
+        :loading="submitLoading"
+        @click="!props.singleStep ? handleSubmit() : close()"
+      >
         {{ !props.singleStep ? 'Найти жилье' : 'Сохранить' }}
       </v-btn>
     </div>

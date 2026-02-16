@@ -39,15 +39,6 @@
   <section class="main-services-section relative overflow-hidden">
     <!-- Services Grid -->
     <section ref="servicesRef" class="mb-8 md:mb-12 mt-8 md:mt-12">
-      <header class="relative text-center md:mb-8">
-        <VTitle
-          title="Наши услуги"
-          text="Полный спектр услуг для вашего комфортного отдыха"
-          font-size="xl"
-          align="center"
-        />
-      </header>
-
       <ul
         class="grid gap-8 [grid-template-columns:repeat(auto-fit,minmax(350px,1fr))] max-md:gap-6 max-md:[grid-template-columns:1fr]"
       >

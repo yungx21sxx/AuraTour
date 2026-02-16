@@ -33,15 +33,10 @@ export class BookingService {
       peopleCount.value.childrenAges,
     );
 
-    await navigateTo(
-      {
-        path,
-        query,
-      },
-      {
-        external: true,
-      },
-    );
+    await navigateTo({
+      path,
+      query,
+    });
   }
 
   async goToHotel(hotel: IHotelSearchItem): Promise<void> {

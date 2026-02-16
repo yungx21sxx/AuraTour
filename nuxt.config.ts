@@ -121,6 +121,11 @@ export default defineNuxtConfig({
     propsDestructure: true,
   },
   routeRules: {
+    '/uploads/**': {
+      proxy: {
+        to: 'https://aura-tour-abkhazia.ru/uploads/**',
+      },
+    },
     '/**': {
       headers: {
         'Accept-CH': 'Sec-CH-Prefers-Color-Scheme',

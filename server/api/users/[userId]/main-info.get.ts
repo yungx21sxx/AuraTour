@@ -31,6 +31,11 @@ export default defineEventHandler(async (event) => {
                   },
                 },
               },
+              aleanListingData: {
+                include: {
+                  HotelImageList: true,
+                },
+              },
             },
           },
           managedBy: {
@@ -56,7 +61,9 @@ export default defineEventHandler(async (event) => {
       ...bookingData,
       listing: {
         id: listing?.id || null,
-        photo: listing?.photos?.[0]?.urlMin || null,
+        photo: listing.manualListingData
+          ? listing?.manualListingData?.photos?.[0]?.urlMin
+          : listing?.aleanListingData?.HotelImageList?.[0]?.Url,
         city: listing?.city?.name || null,
         address: listing?.address || null,
         title: listing?.title || null,

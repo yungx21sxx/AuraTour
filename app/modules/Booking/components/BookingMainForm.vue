@@ -190,11 +190,11 @@
     :date-to="bookingDates.to"
     :start-step="universalStartStep"
     :single-step="universalSingleStep"
+    :submit="onSubmit"
     @select-city="handleCitySelect"
     @select-listing-type="handleListingTypeSelect"
     @select-hotel="handleHotelSelect"
     @save-dates="handleDateSave"
-    @submit="onSubmit"
     @close="handleUniversalClose"
   />
 
