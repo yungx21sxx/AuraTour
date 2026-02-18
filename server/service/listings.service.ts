@@ -226,7 +226,7 @@ class ListingsService {
       const isManual = !!listing.manualListingData;
       const aleanData = listing.aleanListingData;
       const manualData = listing.manualListingData;
-      const isHotelType = !!((manualData?.rooms && manualData?.rooms?.length > 0) || aleanData);
+      const isHotelType = (manualData?.rooms && manualData?.rooms?.length > 0) || aleanData;
       const calculatedMinPrice: null | number = null;
       const infrastructure =
         aleanData && aleanData.InfrastructureObjectList
@@ -355,6 +355,7 @@ class ListingsService {
           longitude: listing.longitude,
           calculatedPrices: listing.calculatedPrices,
           minPrice: listing.minPrice,
+          isHotelType: listing.isHotelType,
         })),
       } as IListingMapResponse;
     }
@@ -885,52 +886,8 @@ class ListingsService {
     IDs: number[],
     bookingInfo?: BookingInfoDTO,
   ): Promise<IListingItemResponse[]> {
-    // Используем дефолтные значения для bookingInfo, если они не предоставлены
-    const effectiveBookingInfo: BookingInfoDTO = bookingInfo || {
-      checkIn: new Date(),
-      checkOut: new Date(Date.now() + 86400000), // +1 день
-      citySlug: null,
-      guests: 2,
-    };
-
     // Получаем объявления с полными данными, включая оба типа источников
-    const listings = await prisma.listing.findMany({
-      where: {
-        id: { in: IDs },
-        validated: true,
-      },
-      include: {
-        manualListingData: {
-          include: {
-            photos: true,
-            pricePeriods: true,
-            rooms: {
-              include: {
-                pricePeriods: true,
-              },
-            },
-          },
-        },
-        aleanListingData: {
-          include: {
-            HotelImageList: true,
-            RoomCategoryList: {
-              include: {
-                pricePeriods: true,
-              },
-            },
-            DistanceList: true,
-          },
-        },
-        amenities: {
-          include: {
-            amenity: true,
-          },
-        },
-        city: true,
-        reviews: true,
-      },
-    });
+    const listings = await CacheUtils.getListingsByIDs(IDs);
 
     // Обрабатываем данные объявлений аналогично методу searchFilteredListings
     const calculatedListings = listings.map((listing) => {
@@ -938,8 +895,8 @@ class ListingsService {
       const isManual = !!listing.manualListingData;
       const aleanData = listing.aleanListingData;
       const manualData = listing.manualListingData;
-      const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0);
-      let calculatedMinPrice: null | number = null;
+      const isHotelType = (manualData && manualData?.rooms?.length > 0) || aleanData;
+      const calculatedMinPrice: null | number = null;
 
       // Общие поля
       const baseData = {
@@ -965,27 +922,11 @@ class ListingsService {
         : aleanData?.HotelImageList.map((img) => img.Url) || [];
 
       // Обработка цен
-      let priceData: CatalogCalculatedPrices | null = null;
-      if (isManual) {
-        const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? [];
-        const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice;
-        priceData = this.priceUtils.calculateManualPrices(
-          pricePeriods,
-          listingMinPrice,
-          effectiveBookingInfo.checkIn,
-          effectiveBookingInfo.checkOut,
-        );
-        calculatedMinPrice = listingMinPrice;
-      } else {
-        const firstCategory = aleanData?.RoomCategoryList?.[0];
-        priceData = this.priceUtils.calculateAleanPrices(
-          firstCategory?.pricePeriods ?? [],
-          firstCategory?.minPrice ?? null,
-          effectiveBookingInfo.checkIn,
-          effectiveBookingInfo.checkOut,
-        );
-        calculatedMinPrice = firstCategory?.minPrice ?? null;
-      }
+      const { priceData, calculatedPrice } = CacheUtils.calculatePrices(
+        listing,
+        bookingInfo,
+        this.priceUtils,
+      );
 
       // Формирование объекта
       return {

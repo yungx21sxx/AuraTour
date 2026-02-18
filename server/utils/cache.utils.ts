@@ -91,6 +91,21 @@ export class CacheUtils {
   static async getCachedCatalog(): Promise<ListingWithAllRelations[] | null> {
     return useStorage('listings').get<ListingWithAllRelations[]>('listings');
   }
+  static async getListingsByIDs(IDs: number[]): Promise<ListingWithAllRelations[]> {
+    const listings = await this.getCachedCatalog();
+
+    if (!listings || IDs.length === 0) {
+      return [];
+    }
+
+    // Создаем Map для O(1) lookup вместо O(n)
+    const listingsMap = new Map(listings.map((listing) => [listing.id, listing]));
+
+    // Возвращаем в том же порядке что и IDs
+    return IDs.map((id) => listingsMap.get(id)).filter(
+      (listing): listing is ListingWithAllRelations => Boolean(listing),
+    );
+  }
   static async getCachedSearchData(): Promise<ListingWithAllRelations[] | null> {
     const listings = await this.getCachedCatalog();
     if (!listings) return null;
@@ -227,7 +242,7 @@ export class CacheUtils {
     return true;
   }
 
-  private static calculatePrices(
+  public static calculatePrices(
     listing: ListingWithAllRelations,
     bookingInfo: BookingInfoDTO,
     priceUtils: PriceUtils,
@@ -296,10 +311,7 @@ export class CacheUtils {
     const candidates = categories.filter((category) =>
       this.hasAleanPeriodOverlap(category.pricePeriods, checkIn, checkOut),
     );
-
-    if (candidates.length === 0) {
-      return { calculatedPrice: listingMinPrice, priceData: null };
-    }
+    const hasPricePeriods = candidates.length > 0;
 
     let bestPriceData: CatalogCalculatedPrices | null = null;
 
@@ -317,10 +329,26 @@ export class CacheUtils {
     }
 
     if (!bestPriceData) {
-      return { calculatedPrice: listingMinPrice, priceData: null };
+      const dayInMilliseconds = 24 * 60 * 60 * 1000;
+      const nightsCount = Math.max(
+        0,
+        Math.ceil((checkOut.getTime() - checkIn.getTime()) / dayInMilliseconds),
+      );
+
+      const priceData: CatalogCalculatedPrices = {
+        dailyPrice: listingMinPrice,
+        totalPrice: listingMinPrice * nightsCount,
+        nightsCount,
+        hasPricePeriods,
+      };
+
+      return { calculatedPrice: priceData.dailyPrice, priceData };
     }
 
-    return { calculatedPrice: bestPriceData.dailyPrice, priceData: bestPriceData };
+    return {
+      calculatedPrice: bestPriceData.dailyPrice,
+      priceData: { ...bestPriceData, hasPricePeriods },
+    };
   }
 
   private static getListingMinPrice(listing: ListingWithAllRelations) {

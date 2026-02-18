@@ -1,27 +1,23 @@
 <script setup lang="ts">
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
-  import useListing from '~/modules/Listing/composables/useListing';
-  import useBooking from '~/modules/Booking/composables/useBooking';
   import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
+  import {
+    mdiCalendarMonthOutline,
+    mdiCheckCircle,
+    mdiCircleSmall,
+    mdiClose,
+    mdiHelp,
+  } from '@mdi/js';
+  import type { H3Error } from 'h3';
   import useTelegram from '~/composables/UseTelegram';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import {
-    mdiAccountOutline,
-    mdiCalendarMonthOutline,
-    mdiMinus,
-    mdiPlus,
-    mdiCircleSmall,
-    mdiHelp,
-    mdiCheckCircle,
-    mdiClose,
-  } from '@mdi/js';
-  import type { IRoomResponse } from '~/modules/Listing/types/response.types';
-  import type { H3Error } from 'h3';
+  import useBooking from '~/modules/Booking/composables/useBooking';
   import GuestForm from '~/modules/Listing/components/ListingBooking/GuestForm.vue';
+  import useListing from '~/modules/Listing/composables/useListing';
+  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
 
-  import { PREPAY_PERCENT } from '../../constans';
-  import { formatDays } from '~/utils/utils';
   import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
+  import { formatDays } from '~/utils/utils';
+  import { PREPAY_PERCENT } from '../../constans';
 
   interface Guest {
     name: string;

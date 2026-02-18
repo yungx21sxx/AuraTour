@@ -1,11 +1,12 @@
+import type { AleanPricePeriod } from '#shared/types/response/alean.response';
 import type { PricePeriodResponse } from '#shared/types/response/listing.response';
 import { calculateNights } from '#shared/utils/dates.utils';
-import type { AleanPricePeriod } from '#shared/types/response/alean.response';
 
 export interface CatalogCalculatedPrices {
   dailyPrice: number;
   totalPrice: number;
   nightsCount: number;
+  hasPricePeriods?: boolean;
 }
 
 export class PriceUtils {
@@ -60,20 +61,25 @@ export class PriceUtils {
     const dayInMilliseconds = 24 * 60 * 60 * 1000;
 
     let totalPrice = 0;
+    let hasPricePeriods = false;
     let currentDate = new Date(checkIn.getTime());
 
     while (currentDate < checkOut) {
-      const price = this.findPriceForDate(currentDate, pricePeriods) ?? minPrice;
+      const periodPrice = this.findPriceForDate(currentDate, pricePeriods);
+      if (periodPrice !== null) hasPricePeriods = true;
+      const price = periodPrice ?? minPrice;
       totalPrice += price;
 
       // Move to the next day
       currentDate = new Date(currentDate.getTime() + dayInMilliseconds);
     }
 
+    const nightsCount = calculateNights(checkIn.toISOString(), checkOut.toISOString());
     return {
       totalPrice,
-      nightsCount: calculateNights(checkIn, checkOut),
-      dailyPrice: Math.trunc(totalPrice / calculateNights(checkIn, checkOut)),
+      nightsCount,
+      dailyPrice: Math.trunc(totalPrice / nightsCount),
+      hasPricePeriods,
     };
   }
 
@@ -96,6 +102,7 @@ export class PriceUtils {
     const end = new Date(checkOut);
     let totalDays = 0;
     let totalPrice = 0;
+    let hasPricePeriods = false;
 
     // Сортируем периоды по убыванию цены
     const sortedPeriods = [...pricePeriods].sort((a, b) => b.price - a.price);
@@ -123,6 +130,7 @@ export class PriceUtils {
         // Добавляем дни пересечения с учётом максимальной цены
         const deltaDays = (overlapEnd.getTime() - overlapStart.getTime()) / (1000 * 3600 * 24);
         const days = Math.ceil(deltaDays);
+        if (days > 0) hasPricePeriods = true;
         totalDays += days;
         totalPrice += days * period.price;
 
@@ -159,6 +167,7 @@ export class PriceUtils {
       dailyPrice: Math.trunc(dailyPrice),
       totalPrice,
       nightsCount: totalDays,
+      hasPricePeriods,
     };
   }
 }

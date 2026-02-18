@@ -1,9 +1,7 @@
+import type { BookingWithAllRelations } from '#shared/types/server/bookingWithIncludes.type';
 import type { Context } from 'grammy';
 import { Bot } from 'grammy';
-import { BookingCreateDTO } from '~~/types/dto.types';
 import { parsePhoneNumber } from 'libphonenumber-js';
-import { Booking, Listing, ManualListingData } from '@prisma/client';
-import type { BookingWithAllRelations } from '#shared/types/server/bookingWithIncludes.type';
 import { getWordWithProperEnding } from '~/modules/Listing/utils/stringTransformers';
 
 export class TelegramService {
@@ -40,7 +38,7 @@ export class TelegramService {
     try {
       const parseResult = parsePhoneNumber(phone, 'RU');
       return parseResult ? parseResult.formatNational() : phone;
-    } catch (e) {
+    } catch {
       return phone;
     }
   }
@@ -53,6 +51,37 @@ export class TelegramService {
   private escape(text?: string | null): string {
     if (!text) return '';
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  private phoneForWhatsApp(phone: string): string {
+    try {
+      const parseResult = parsePhoneNumber(phone, 'RU');
+      if (parseResult) return parseResult.number.replace('+', '');
+    } catch {
+      return phone.replace(/\D/g, '');
+    }
+    return phone.replace(/\D/g, '');
+  }
+
+  private phoneForTel(phone: string): string {
+    try {
+      const parseResult = parsePhoneNumber(phone, 'RU');
+      if (parseResult) return parseResult.number;
+    } catch {
+      const digits = phone.replace(/[^\d+]/g, '');
+      return digits.startsWith('+') ? digits : `+${digits}`;
+    }
+    const digits = phone.replace(/[^\d+]/g, '');
+    return digits.startsWith('+') ? digits : `+${digits}`;
+  }
+
+  private contactButtons(phone: string) {
+    const waPhone = this.phoneForWhatsApp(phone);
+    const telPhone = this.phoneForTel(phone);
+    const callLink = `https://t.me/share/url?url=${encodeURIComponent(`tel:${telPhone}`)}`;
+    return {
+      inline_keyboard: [[{ text: 'Написать в WhatsApp', url: `https://wa.me/${waPhone}` }]],
+    };
   }
 
   private formatChildAge(age: number): string {
@@ -79,7 +108,7 @@ export class TelegramService {
       ``,
       `<b>Тип объекта:</b> ${isAlean ? 'Alean' : 'Наш'}`,
       `<b>Объект:</b> <a href="${listingLink}">Смотреть на сайте</a>`,
-      `<b>Менеджер:</b> ${booking?.managedBy.name}`,
+      `<b>Менеджер:</b> ${booking.managedBy?.name ?? '—'}`,
       `<b>Дата заезда:</b> ${this.beautifyDate(booking.checkIn)}`,
       `<b>Дата выезда:</b> ${this.beautifyDate(booking.checkOut)}`,
       booking.roomId || booking.aleanRoomId
@@ -231,6 +260,102 @@ export class TelegramService {
         console.error(`Ошибка отправки сообщения пользователю ${recipientId}:`, err);
       }
     }
+  }
+
+  public async notifyAdmins(adminsIDs: number[], message: string) {
+    const recipients = new Set<number>();
+    for (const adminId of adminsIDs) {
+      recipients.add(adminId);
+    }
+    for (const recipientId of recipients) {
+      try {
+        await this.bot.api.sendMessage(recipientId, message, { parse_mode: 'HTML' });
+      } catch (err) {
+        console.error(`Ошибка отправки сообщения пользователю ${recipientId}:`, err);
+      }
+    }
+  }
+
+  public async notifyAdminsWithActions(
+    adminsIDs: number[],
+    message: string,
+    replyMarkup: { inline_keyboard: { text: string; url: string }[][] },
+  ) {
+    const recipients = new Set<number>();
+    for (const adminId of adminsIDs) {
+      recipients.add(adminId);
+    }
+    for (const recipientId of recipients) {
+      try {
+        await this.bot.api.sendMessage(recipientId, message, {
+          parse_mode: 'HTML',
+          reply_markup: replyMarkup,
+        });
+      } catch (err) {
+        console.error(`Ошибка отправки сообщения пользователю ${recipientId}:`, err);
+      }
+    }
+  }
+
+  public async notifyAvailabilitySubmitAdmins(
+    adminsIDs: number[],
+    data: {
+      userName: string;
+      userPhone: string;
+      checkIn: string;
+      checkOut: string;
+      adults: number;
+      childrenAges: number[];
+      comment: string;
+    },
+    listing: {
+      id: number;
+      title: string;
+      CID: string | null;
+      sourceType: 'ALEAN' | 'MANUAL';
+    },
+  ) {
+    const link =
+      listing.sourceType === 'ALEAN' && listing.CID
+        ? `https://aura-tour-abkhazia.ru/hotel/${listing.CID}`
+        : `https://aura-tour-abkhazia.ru/listing/${listing.id}`;
+
+    const formattedCheckIn = this.beautifyDate(new Date(data.checkIn));
+    const formattedCheckOut = this.beautifyDate(new Date(data.checkOut));
+    const comment = data.comment.trim() || '—';
+    const childrenCount = data.childrenAges.length;
+    const childrenAgesText = childrenCount > 0 ? data.childrenAges.join(', ') : '—';
+    const formattedPhone = this.parsePhone(data.userPhone);
+
+    const message = [
+      '<b>Запрос доступности (Alean)</b>',
+      `<b>Объект:</b> <a href="${link}">${this.escape(listing.title)}</a>`,
+      `<b>Даты:</b> ${formattedCheckIn} - ${formattedCheckOut}`,
+      `<b>Взрослые:</b> ${data.adults}`,
+      `<b>Дети:</b> ${childrenCount}`,
+      `<b>Возраст детей:</b> ${childrenAgesText}`,
+      `<b>Имя:</b> ${this.escape(data.userName)}`,
+      `<b>Телефон:</b> ${this.escape(formattedPhone)}`,
+      `<b>Комментарий:</b> ${this.escape(comment)}`,
+    ].join('\n');
+
+    await this.notifyAdminsWithActions(adminsIDs, message, this.contactButtons(data.userPhone));
+  }
+
+  public async notifyCallbackSubmitAdmins(
+    adminsIDs: number[],
+    data: { name: string; phone: string; question: string },
+  ) {
+    const question = data.question.trim();
+    const formattedPhone = this.parsePhone(data.phone);
+    const message = [
+      '<b>Новая заявка (обратный звонок)</b>',
+      `<b>Имя:</b> ${this.escape(data.name)}`,
+      `<b>Телефон:</b> ${this.escape(formattedPhone)}`,
+      `<b>Пожелания:</b> ${question ? this.escape(question) : '—'}`,
+    ].join('\n');
+
+    await this.notifyAdminsWithActions(adminsIDs, message, this.contactButtons(data.phone));
   }
 }
 

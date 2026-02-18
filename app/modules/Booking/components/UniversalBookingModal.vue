@@ -2,7 +2,6 @@
 <script setup lang="ts">
   import { mdiChevronLeft, mdiClose } from '@mdi/js';
   import { useBookingQueryUtils } from '~/modules/Booking';
-  import BookingDatePicker from '~/modules/Booking/components/BookingDatePicker.vue';
   import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
   import type {
     ICitySearchItem,
@@ -22,6 +21,9 @@
     submit: () => Promise<void>;
   }>();
   const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils();
+  const AsyncBookingDatePicker = defineAsyncComponent(
+    () => import('~/modules/Booking/components/BookingDatePicker.vue'),
+  );
   const emit = defineEmits<{
     (e: 'update:modelValue', v: boolean): void;
     (e: 'select-city', city: ICitySearchItem): void;
@@ -52,7 +54,23 @@
     end: props.dateTo ?? null,
   });
   const { isMobileOrTablet } = useDevice();
+  const showDatePicker = ref(false);
 
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  watch(
+    [currentTab, localModelValue],
+    () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+
+      timeoutId = setTimeout(() => {
+        showDatePicker.value = currentTab.value === 'dates' && localModelValue.value;
+      }, 200);
+    },
+    { immediate: true },
+  );
   watch(
     () => props.modelValue,
     (open) => {
@@ -176,9 +194,20 @@
                 {{ calculateDaysBetweenDates(range.start || new Date(), range.end || new Date()) }}
               </p>
             </div>
-            <BookingDatePicker v-model:range="range" />
+            <Suspense>
+              <template #default>
+                <component
+                  :is="AsyncBookingDatePicker"
+                  v-if="showDatePicker"
+                  v-model:range="range"
+                />
+              </template>
+              <template #fallback>
+                <div class="min-h-[270px]" />
+              </template>
+            </Suspense>
             <v-btn
-              v-if="props.singleStep"
+              v-if="props.singleStep && showDatePicker"
               class="mt-4"
               block
               color="primary"

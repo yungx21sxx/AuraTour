@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import useListing from '~/modules/Listing/composables/useListing';
   import AleanRoomItem from '~/modules/Listing/components/Alean/AleanRoomItem.vue';
+  import useListing from '~/modules/Listing/composables/useListing';
   import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+  import AleanAvailabilityCheckModal from '../ListingBooking/AleanAvailabilityCheckModal.vue';
 
   const {
     aleanListing,
@@ -16,9 +17,7 @@
     return listingBookingInfo.value.checkIn && listingBookingInfo.value.checkOut;
   });
 
-  watch(availableRoomsWithPrices, (newValue) => {
-    console.log(newValue);
-  });
+  const availabilityCheckModal = ref(false);
 </script>
 
 <template>
@@ -42,12 +41,22 @@
     </v-alert>
     <v-alert
       v-else-if="availabilityLoadError || availableRoomsWithPrices.length === 0"
-      color="tertiary"
+      color="primary"
       variant="tonal"
-      type="error"
+      type="info"
       class="mb-4"
-      title="Нет доступных номеров"
-    ></v-alert>
+      title="Уточнить доступность номеров"
+    >
+      <template #text>
+        <div class="mb-4 mt-2">
+          Отправьте заявку, и мы проверим наличие номеров на выбранные даты и сообщим вам доступные
+          варианты и цены.
+        </div>
+
+        <v-btn color="primary" @click="availabilityCheckModal = true"> Отправить заявку</v-btn>
+      </template>
+    </v-alert>
+    <AleanAvailabilityCheckModal v-model="availabilityCheckModal" />
     <div
       v-if="aleanListing.SpecialRequirements"
       class="mb-6"

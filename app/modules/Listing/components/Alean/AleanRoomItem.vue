@@ -212,7 +212,7 @@
                 aria-label="Оставить заявку на бронирование"
                 @click.stop="openBookingModal(room.id, prices)"
               >
-                Оставить заявку
+                Забронировать
               </BtnPrimary>
             </div>
           </div>

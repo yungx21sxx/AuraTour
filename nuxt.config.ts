@@ -92,7 +92,7 @@ export default defineNuxtConfig({
           },
         },
       },
-      sourcemap: false,
+      sourcemap: process.env.NODE_ENV !== 'production',
     },
     server:
       process.env.NODE_ENV === 'development'

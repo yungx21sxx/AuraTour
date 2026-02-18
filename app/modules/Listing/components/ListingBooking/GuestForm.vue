@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, defineEmits, defineProps, watch } from 'vue';
+  import { defineEmits, defineProps, ref, watch } from 'vue';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 
   interface Guest {

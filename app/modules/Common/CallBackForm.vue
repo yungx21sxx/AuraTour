@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiCheckCircle } from '@mdi/js';
   import { ref } from 'vue';
-  import useTelegram from '~/composables/UseTelegram';
+import PhoneInput from '~/components/PhoneInput.vue';
   import AddressIcon from '~/modules/Common/icons/AddressIcon.vue';
   import MailIcon from '~/modules/Common/icons/MailIcon.vue';
   import PhoneIcon from '~/modules/Common/icons/PhoneIcon.vue';
@@ -34,13 +34,14 @@
     isLoading.value = true;
 
     try {
-      const { fetchForCallData } = useTelegram();
-      // Приведём значения к строкам (исключаем null/undefined) и устраним линтер-ошибку
-      await fetchForCallData(
-        String(formData.value.phone || ''),
-        String(formData.value.name || ''),
-        String(formData.value.question || ''),
-      );
+      await $fetch('/api/telegram/callback-submit', {
+        method: 'POST',
+        body: {
+          phone: String(formData.value.phone || ''),
+          name: String(formData.value.name || ''),
+          question: String(formData.value.question || ''),
+        },
+      });
       snackbar.value = true;
       // Reset form after successful submission
       formData.value = { name: '', phone: '', question: '' };
@@ -189,7 +190,7 @@
               variant="outlined"
               label="Ваше имя"
             />
-            <v-text-field
+            <PhoneInput
               v-model="formData.phone"
               label="Номер телефона"
               :rules="rule"

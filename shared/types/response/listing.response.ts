@@ -44,6 +44,7 @@ export interface ListingMapPoint {
   address: string;
   calculatedPrices: CatalogCalculatedPrices | null;
   minPrice: number;
+  isHotelType: boolean;
 }
 
 export interface IListingMapResponse {

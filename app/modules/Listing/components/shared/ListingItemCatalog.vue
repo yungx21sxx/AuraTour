@@ -173,8 +173,8 @@
           <div>{{ listing.city }}, {{ seaDistance }}</div>
         </div>
       </div>
-
-      <v-chip-group v-if="authUser && authUser.role === 'ADMIN'" class="mt-2">
+      <div v-if="authUser && authUser.role === 'ADMIN'">
+  <v-chip-group  class="mt-2">
         <v-chip :color="listing.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
           {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
         </v-chip>
@@ -195,6 +195,11 @@
           }}
         </v-chip>
       </v-chip-group>
+      <v-chip v-if="listing.calculatedPrices && !listing.calculatedPrices.hasPricePeriods" variant="flat" color="blue" class="text-white text-sm">
+        Без периодов цен
+      </v-chip>
+      </div>
+    
       <div class="flex justify-between items-center pb-2 mt-4">
         <div>
           <div v-if="listing.calculatedPrices">

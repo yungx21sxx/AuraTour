@@ -49,7 +49,15 @@
 
     items.forEach((item) => {
       const existingEntry = map.get(item.address);
-
+      const getPriceStr = () => {
+        if (!item.isHotelType && item.calculatedPrices) {
+          return `${item.calculatedPrices.totalPrice.toLocaleString()} ₽`;
+        }
+        if (item.isHotelType && item.calculatedPrices) {
+          return `от ${item.calculatedPrices.totalPrice.toLocaleString()} ₽`;
+        }
+        return `${item.minPrice?.toLocaleString() ?? 0} ₽`;
+      };
       if (existingEntry) {
         // Если адрес уже есть, добавляем id в массив и обновляем минимальную цену
         existingEntry.id.push(item.id);
@@ -73,10 +81,7 @@
           longitude: item.longitude,
           latitude: item.latitude,
           address: item.address,
-          priceStr:
-            item.calculatedPrices !== null
-              ? `${item.calculatedPrices.totalPrice.toLocaleString()} ₽`
-              : `от ${item.minPrice?.toLocaleString() ?? 0} ₽`,
+          priceStr: getPriceStr(),
         });
       }
     });
