@@ -74,7 +74,10 @@
   }
 
   async function onHotelSelect(hotel: IHotelSearchItem) {
-    await navigateTo(hotel.sourceType === 'ALEAN' ? `/hotel/${hotel.CID}` : `/listing/${hotel.id}`);
+    await navigateTo(
+      hotel.sourceType === 'ALEAN' ? `/hotel/${hotel.CID}` : `/listing/${hotel.id}`,
+      { external: true },
+    );
     close();
   }
 </script>

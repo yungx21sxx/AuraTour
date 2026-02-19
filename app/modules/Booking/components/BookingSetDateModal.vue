@@ -151,8 +151,8 @@
             <Suspense>
               <template #default>
                 <component
-                  v-if="calendarReady"
                   :is="datePickerComponent"
+                  v-if="calendarReady"
                   v-model.range="range"
                   transparent
                   :is-dark="theme === 'dark'"
@@ -160,7 +160,7 @@
                   :max-date="maxDate"
                   :initial-page="initialPage"
                   expanded
-                  :rows="isMobileOrTablet ? 6 : 1"
+                  :rows="isMobileOrTablet ? 12 : 1"
                   :columns="isMobileOrTablet ? 1 : 2"
                   :nav-visibility="isMobileOrTablet ? 'hidden' : 'visible'"
                 />
