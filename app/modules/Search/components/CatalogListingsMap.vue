@@ -56,6 +56,9 @@
         if (item.isHotelType && item.calculatedPrices) {
           return `от ${item.calculatedPrices.totalPrice.toLocaleString()} ₽`;
         }
+        if (item.isHotelType && !item.calculatedPrices) {
+          return `от ${item.minPrice?.toLocaleString() ?? 0} ₽`;
+        }
         return `${item.minPrice?.toLocaleString() ?? 0} ₽`;
       };
       if (existingEntry) {
@@ -115,6 +118,16 @@
         booking: bookingDTO.value,
       },
     });
+    if (currentListings.value) {
+      currentListings.value.sort((a, b) => {
+        if (a.minPrice && b.minPrice) {
+          return a.minPrice - b.minPrice;
+        }
+        if (a.calculatedPrices && b.calculatedPrices) {
+          return a.calculatedPrices.totalPrice - b.calculatedPrices.totalPrice;
+        }
+      });
+    }
     listingsLoading.value = false;
   };
 
@@ -141,9 +154,13 @@
     { deep: true },
   );
 
+  const coords = ref([40.983, 43.003]);
+
   onMounted(async () => {
     if (!import.meta.client) return;
     try {
+      const first = mapListingsList.value?.points?.[0];
+      coords.value = first ? [first.longitude, first.latitude] : [40.983, 43.003];
       await initYmaps();
       isYmapsReady.value = true;
       mapLoading.value = false;
@@ -162,10 +179,6 @@
         script.removeEventListener('error', handleScriptError);
       });
     }
-  });
-  const coords = computed<[number, number]>(() => {
-    const first = mapListingsList.value?.points?.[0];
-    return first ? [first.longitude, first.latitude] : [40.983, 43.003];
   });
 
   onUnmounted(() => {

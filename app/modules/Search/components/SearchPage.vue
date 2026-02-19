@@ -190,7 +190,7 @@
     }
 
     @media screen and (max-width: 950px) {
-      margin-top: 40px !important;
+      margin-top: 30px !important;
       display: block;
 
       &__sidebar {

@@ -144,7 +144,7 @@
         </div>
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-y-10 gap-y-8">
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 gap-y-6">
         <ListingItemCatalog
           v-for="listing in listingsList"
           :key="listing.id"

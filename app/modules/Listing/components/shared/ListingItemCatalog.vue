@@ -10,6 +10,8 @@
     mdiCalendar,
     mdiComment,
     mdiArrowRight,
+    mdiChevronLeft,
+    mdiChevronRight,
   } from '@mdi/js';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
@@ -28,6 +30,7 @@
   }>();
 
   defineOptions({ inheritAttrs: false });
+  const { isMobileOrTablet } = useDevice();
 
   const authUser = useAuthUser();
 
@@ -106,14 +109,7 @@
 
 <template>
   <article class="w-full rounded-lg overflow-hidden" v-bind="$attrs" itemscope color="#fff">
-    <v-carousel
-      hide-delimiter-background
-      hide-delimiters
-      show-arrows="hover"
-      color="transparent"
-      class="listing__carousel"
-      height="190px"
-    >
+    <v-carousel hide-delimiter-background hide-delimiters class="listing__carousel" height="190px">
       <v-icon-btn
         :icon="inFavorite ? mdiHeart : mdiHeartOutline"
         aria-label="like"
@@ -127,6 +123,22 @@
             : undefined
         "
       ></v-icon-btn>
+      <template #prev="{ props }">
+        <v-icon-btn
+          size="30px"
+          color="white"
+          :icon="mdiChevronLeft"
+          @click="props.onClick"
+        ></v-icon-btn>
+      </template>
+      <template #next="{ props }">
+        <v-icon-btn
+          size="30px"
+          color="white"
+          :icon="mdiChevronRight"
+          @click="props.onClick"
+        ></v-icon-btn>
+      </template>
 
       <v-carousel-item v-for="photo in listing.photos" :key="photo">
         <NuxtLink
@@ -148,7 +160,7 @@
       </v-carousel-item>
     </v-carousel>
 
-    <div class="mt-4 flex flex-col">
+    <div class="md:mt-4 mt-3 px-1 flex flex-col">
       <div v-if="target === 'lk'" class="mb-2">
         <v-chip v-if="!listing.validated" variant="flat" color="yellow" class="text-black text-sm">
           Ожидает проверки
@@ -163,7 +175,7 @@
         :target="openBlank ? '_blank' : null"
         :rel="!listing.isHotelType ? 'nofollow' : null"
       >
-        <h3 class="text-[18px] font-medium text-md3-onSurface mb-2 truncate">
+        <h3 class="md:text-[18px] text-base font-semibold text-md3-onSurfaceVariant mb-2 truncate">
           {{ listing.title }}
         </h3>
       </NuxtLink>
@@ -174,33 +186,38 @@
         </div>
       </div>
       <div v-if="authUser && authUser.role === 'ADMIN'">
-  <v-chip-group  class="mt-2">
-        <v-chip :color="listing.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
-          {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
-        </v-chip>
+        <v-chip-group class="mt-2">
+          <v-chip :color="listing.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
+            {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
+          </v-chip>
+          <v-chip
+            v-if="'score' in listing"
+            :prepend-icon="mdiScoreboard"
+            class="text-sm text-gray-700"
+          >
+            {{ (listing as any).score }}
+          </v-chip>
+          <v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
+            {{
+              new Date(listing.createdAt).toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })
+            }}
+          </v-chip>
+        </v-chip-group>
         <v-chip
-          v-if="'score' in listing"
-          :prepend-icon="mdiScoreboard"
-          class="text-sm text-gray-700"
+          v-if="listing.calculatedPrices && !listing.calculatedPrices.hasPricePeriods"
+          variant="flat"
+          color="blue"
+          class="text-white text-sm"
         >
-          {{ (listing as any).score }}
+          Без периодов цен
         </v-chip>
-        <v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
-          {{
-            new Date(listing.createdAt).toLocaleDateString('ru-RU', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-            })
-          }}
-        </v-chip>
-      </v-chip-group>
-      <v-chip v-if="listing.calculatedPrices && !listing.calculatedPrices.hasPricePeriods" variant="flat" color="blue" class="text-white text-sm">
-        Без периодов цен
-      </v-chip>
       </div>
-    
-      <div class="flex justify-between items-center pb-2 mt-4">
+
+      <div class="flex justify-between items-center pb-2 md:mt-4 mt-3">
         <div>
           <div v-if="listing.calculatedPrices">
             <div class="md:text-lg text-base text-md3-primary">
@@ -231,6 +248,7 @@
           :append-icon="mdiArrowRight"
           :rel="!listing.isHotelType ? 'nofollow' : null"
           :to="listingLink"
+          density="compact"
           class="ml-4"
           :target="openBlank ? '_blank' : null"
           variant="tonal"
@@ -272,5 +290,9 @@
   .listing__carousel {
     height: 190px !important;
     border-radius: 16px;
+
+    @media screen and (max-width: 700px) {
+      height: 170px !important;
+    }
   }
 </style>

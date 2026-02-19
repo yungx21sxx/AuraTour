@@ -153,7 +153,8 @@
       <v-btn
         v-else-if="variant === 'chip'"
         aria-label="Выберите количесвто гостей"
-        :variant="'outlined'"
+        variant="tonal"
+        class="max-[420px]:w-full"
         size="large"
         :prepend-icon="mdiAccountOutline"
         v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"

@@ -107,10 +107,16 @@
   // Computed property for booking query parameters
   const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
 
+  function cleanObject<T extends object>(obj: T): Partial<T> {
+    const entries = Object.entries(obj) as [keyof T, T[keyof T]][];
+
+    return Object.fromEntries(entries.filter(([_, value]) => value != null)) as Partial<T>;
+  }
+
   watch(citySlug, async (newCitySlug, oldCitySlug) => {
     // Prevent navigation if citySlug hasn't actually changed or is initial load
     if (!newCitySlug || newCitySlug === oldCitySlug) return;
-    const filtersQueryParameters: FiltersDTO = parseQueryParams(route.query);
+    const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(parseQueryParams(route.query));
     await navigateTo(
       {
         path: getRedirectPath(citySlug.value),
@@ -131,7 +137,9 @@
     }
 
     debounceTimer = setTimeout(async () => {
-      const filtersQueryParameters: FiltersDTO = parseQueryParams(route.query);
+      const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(
+        parseQueryParams(route.query),
+      );
       await navigateTo({
         path: getRedirectPath(),
         query: {
@@ -217,7 +225,8 @@
           <v-btn
             v-if="dates.from && dates.to"
             aria-label="Выберите dates"
-            :variant="'outlined'"
+            variant="tonal"
+            class="max-[420px]:w-full"
             size="large"
             :prepend-icon="mdiCalendarMonthOutline"
             @click="openDateModal"
@@ -228,14 +237,20 @@
           <v-btn
             v-else
             aria-label="Выберите dates"
-            :variant="'outlined'"
+            variant="tonal"
+            class="max-[420px]:w-full"
             size="large"
             :prepend-icon="mdiCalendarMonthOutline"
             @click="openDateModal"
           >
             Выбрать даты
           </v-btn>
-          <SetGuestSelector v-model:peaple-count="peopleCount" variant="chip" :chip-light="light" />
+          <SetGuestSelector
+            v-model:peaple-count="peopleCount"
+            class="max-[420px]:w-full"
+            variant="chip"
+            :chip-light="light"
+          />
           <v-btn
             aria-label="filters"
             color="primary"
@@ -324,8 +339,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
-    margin-bottom: 32px;
+    //margin-top: 24px;
+    margin-bottom: 24px;
   }
 
   @media screen and (max-width: 950px) {

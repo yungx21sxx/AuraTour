@@ -76,26 +76,25 @@
     type: Type,
     id?: number | 'ALEAN' | 'MANUAL',
   ) {
-    const filters = chosenFilters.value;
     const init = filtersInitData.value;
 
     if (type === 'priceRange') {
-      filters.priceRange = [init.priceFrom ?? 0, init.priceTo ?? 10000];
+      chosenFilters.value.priceRange = null;
       return;
     }
 
     if (type === 'minRoomCount') {
-      filters.minRoomCount = 1;
+      chosenFilters.value.minRoomCount = null;
       return;
     }
 
     if (type === 'listingTypes') {
-      filters.listingTypes = filters.listingTypes.filter((v) => v !== id);
+      chosenFilters.value.listingTypes = chosenFilters.value.listingTypes.filter((v) => v !== id);
       return;
     }
 
     const key = type as 'amenitiesId' | 'foodsId' | 'housingTypesId' | 'infrastructureId';
-    filters[key] = filters[key].filter((v) => v !== id);
+    chosenFilters.value[key] = chosenFilters.value[key].filter((v) => v !== id);
   }
 </script>
 

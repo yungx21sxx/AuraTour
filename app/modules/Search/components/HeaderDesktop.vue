@@ -42,26 +42,41 @@
 
 <style scoped lang="scss">
   .header {
-    //background: $bg-card;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 
     &__breadcrumbs {
-      margin-bottom: 12px;
+      margin-bottom: 12px !important;
       margin-top: 40px;
     }
 
     &__title {
-      @apply text-md3-primary;
-      font-size: 42px;
-      font-weight: 500;
+      color: rgb(var(--v-theme-primary));
+      font-size: 40px;
       margin-bottom: 24px;
-      @media screen and (max-width: 600px) {
-        margin-bottom: 24px;
+    }
+
+    @media screen and (max-width: 950px) {
+      &__title {
         font-size: 28px;
+      }
+
+      &__breadcrumbs {
+        margin-bottom: 12px !important;
+        margin-top: 24px;
+      }
+
+      &__types {
+        margin-top: 16px;
       }
     }
 
-    &__body {
-      margin-top: 24px;
+    @media screen and (max-width: 440px) {
+      height: fit-content;
+      &__title {
+        font-size: 28px;
+      }
     }
   }
 </style>

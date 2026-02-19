@@ -210,8 +210,8 @@
       }
 
       &__breadcrumbs {
-        margin-bottom: 16px !important;
-        margin-top: 32px;
+        margin-bottom: 12px !important;
+        margin-top: 24px;
       }
 
       &__types {

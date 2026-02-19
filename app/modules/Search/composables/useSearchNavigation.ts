@@ -63,13 +63,19 @@ export default function useSearchNavigation() {
     };
   };
 
+  function cleanObject<T extends object>(obj: T): Partial<T> {
+    const entries = Object.entries(obj) as [keyof T, T[keyof T]][];
+
+    return Object.fromEntries(entries.filter(([_, value]) => value != null)) as Partial<T>;
+  }
+
   const performNavigation = async (filters: FiltersDTO, bookingQuery: any): Promise<void> => {
     const path = getRedirectPath();
     const query = buildNavigationQuery(filters, bookingQuery);
 
     await navigateTo({
       path,
-      query,
+      query: cleanObject(query),
     });
   };
 
