@@ -175,7 +175,9 @@
         :target="openBlank ? '_blank' : null"
         :rel="!listing.isHotelType ? 'nofollow' : null"
       >
-        <h3 class="md:text-[18px] text-base font-semibold text-md3-onSurfaceVariant mb-2 truncate">
+        <h3
+          class="md:text-[20px] text-[18px] font-semibold text-md3-onSurfaceVariant mb-2 truncate"
+        >
           {{ listing.title }}
         </h3>
       </NuxtLink>

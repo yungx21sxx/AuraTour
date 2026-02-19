@@ -182,7 +182,7 @@
         <!-- Listing Header -->
         <ListingHeader :target="target" />
 
-        <section class="gallery-section">
+        <section id="gallery" class="gallery-section">
           <!-- Desktop Gallery -->
           <div v-if="!isMobileOrTablet" class="gallery-desktop">
             <GalleryDesktopPreviews />

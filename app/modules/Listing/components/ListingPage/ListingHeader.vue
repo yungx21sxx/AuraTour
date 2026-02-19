@@ -110,22 +110,34 @@
 </script>
 
 <template>
-  <header class="header md:mb-8 md:mt-8 mt-6">
-    <div class="header__top mb-2">
-      <div class="flex flex-wrap gap-4 max-md:gap-6 items-center mb-4">
+  <header class="mt-6 md:mt-8 mb-0 md:mb-4">
+    <!-- top row -->
+    <div class="flex items-start justify-between gap-4 mb-2">
+      <div class="flex flex-wrap items-center gap-4 md:gap-3">
         <GoBackButton v-if="target === 'page'" />
+
         <v-breadcrumbs
-          class="text-md3-on-surfaceVariant"
+          class="text-sm md:text-base text-md3-on-surfaceVariant -ml-0.5"
           :items="breadcrumbs"
-          style="margin-left: -2px"
-        ></v-breadcrumbs>
+        />
       </div>
 
-      <span v-show="!isMobile">Объект №{{ headerData.id }}</span>
+      <span
+        v-show="!isMobile"
+        class="text-sm md:text-base text-md3-on-surfaceVariant whitespace-nowrap"
+      >
+        Объект №{{ headerData.id }}
+      </span>
     </div>
-    <h1 class="header__title text-md3-primary">
+
+    <!-- title -->
+    <h1
+      class="text-2xl md:text-3xl lg:text-[34px] font-semibold text-md3-primary mt-6 mb-6 md:mb-4 leading-tight"
+    >
       {{ headerData.title }}
     </h1>
+
+    <!-- creation date -->
     <v-chip
       v-if="authUser && authUser.role === 'ADMIN'"
       class="mb-4"
@@ -142,46 +154,69 @@
         })
       }}
     </v-chip>
-    <div class="header__location">
-      <div class="header__location-item">
-        <v-icon :icon="mdiMapMarkerOutline" size="20px" />
-        <span v-if="listingSourceType === 'MANUAL'"
-          >{{ headerData.city.name }}, {{ headerData.address }}</span
-        >
-        <span v-else>{{ headerData.address }}</span>
+
+    <!-- location block -->
+    <div
+      class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 text-sm md:text-base text-md3-onSurfaceVariant"
+    >
+      <!-- address -->
+      <div class="flex items-center gap-2 min-w-0">
+        <v-icon :icon="mdiMapMarkerOutline" size="20" />
+
+        <span>
+          <template v-if="listingSourceType === 'MANUAL'">
+            {{ headerData.city.name }}, {{ headerData.address }}
+          </template>
+          <template v-else>
+            {{ headerData.address }}
+          </template>
+        </span>
       </div>
-      <div v-if="seaDistance" class="header__location-item">
-        <v-icon :icon="mdiWaves" size="20px" />
+
+      <!-- sea distance -->
+      <div v-if="seaDistance" class="flex items-center gap-2">
+        <v-icon :icon="mdiWaves" size="20" />
         <span>{{ seaDistance }}</span>
       </div>
-      <div v-if="isMobile" style="display: flex; margin-left: -12px; margin-top: 16px">
+
+      <!-- mobile actions -->
+      <div v-if="isMobile" class="flex flex-wrap items-center gap-2 mt-3 -ml-3">
         <v-btn
           v-if="!inFavorite"
           variant="text"
           :prepend-icon="mdiHeartOutline"
           @click="addToFavorites(headerData.id)"
-          >Сохранить</v-btn
         >
+          Сохранить
+        </v-btn>
+
         <v-btn
           v-else
           variant="text"
           :prepend-icon="mdiHeart"
           @click="removeFromFavorites(headerData.id)"
-          >Сохранено</v-btn
         >
+          Сохранено
+        </v-btn>
+
         <v-menu>
           <template #activator="{ props }">
-            <v-btn v-bind="props" variant="text" :prepend-icon="mdiShareVariant">Поделиться</v-btn>
+            <v-btn v-bind="props" variant="text" :prepend-icon="mdiShareVariant">
+              Поделиться
+            </v-btn>
           </template>
+
           <v-list>
             <v-list-item>
-              <v-btn @click="copyToClipboard">Скопировать ссылку</v-btn>
+              <v-btn @click="copyToClipboard"> Скопировать ссылку </v-btn>
             </v-list-item>
           </v-list>
         </v-menu>
       </div>
     </div>
-    <AncorsMenu class="header__nav mt-4 max-md:mt-2" />
+
+    <!-- anchors nav -->
+    <AncorsMenu class="mt-4 md:mt-5" />
   </header>
 </template>
 
@@ -225,7 +260,8 @@
       &__title {
         margin-top: 16px;
         margin-bottom: 24px;
-        font-size: 24px;
+        font-weight: 500;
+        font-size: 30px;
       }
 
       &__location {

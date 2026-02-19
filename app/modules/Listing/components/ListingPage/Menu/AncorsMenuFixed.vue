@@ -9,7 +9,7 @@
     // Показываем меню, если скроллим вниз и скрываем только при старте страницы
     if (currentScrollY > lastScrollY && currentScrollY > 300) {
       isMenuVisible.value = true;
-    } else if (currentScrollY < 100) {
+    } else if (currentScrollY < 330) {
       isMenuVisible.value = false;
     }
 
