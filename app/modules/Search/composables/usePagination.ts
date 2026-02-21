@@ -1,20 +1,3 @@
-import type { IListingCatalogResponse } from '~/modules/Search/types/response.types';
-
-export interface IPaginationState {
-  currentPage: number;
-  hasMore: boolean;
-  isLoading: boolean;
-  isFiltering: boolean;
-}
-
-export interface IPaginationMethods {
-  nextPage(): void;
-  resetPagination(): void;
-  setLoading(loading: boolean): void;
-  setFiltering(filtering: boolean): void;
-  setHasMore(hasMore: boolean): void;
-}
-
 export default function usePagination() {
   const currentPage = useState<number>('current-page', () => 1);
   const hasMore = useState<boolean>('has-more-listings', () => true);

@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import MenuMain from '~/modules/Menu/components/MenuMain.vue';
   import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue';
-  import useCatalogSEO from '~/modules/Search/composables/useCatalogSEO';
+  import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
+  import useSeoStore from '~/modules/Search/stores/useSeoStore';
 
-  const { seoPage, breadcrumbs, cityName } = useCatalogSEO();
+  const { breadcrumbs, cityName } = useSeoBreadcrumbs();
+  const { seoPage } = useSeoStore();
 </script>
 
 <template>
@@ -16,7 +18,7 @@
           {{ seoPage.smallTitle }}
         </h1>
         <p
-          class="mb-8 max-md:text-sm pl-4 text-md3-onSecondaryContainer leading-relaxed border-l-4 border-[rgba(var(--v-theme-primary),0.8)]"
+          class="mb-8 max-md:text-sm pl-4 text-md3-onSecondaryContainer leading-relaxed border-l-4 border border-md3-primary"
         >
           {{ seoPage.description }}
         </p>

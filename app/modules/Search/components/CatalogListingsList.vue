@@ -1,14 +1,11 @@
 <script setup lang="ts">
-  import { mdiCloseCircle, mdiMapOutline } from '@mdi/js';
+  import { mdiMapOutline } from '@mdi/js';
   import ListingItemSceleton from '~/modules/Listing/components/shared/ListingItemSceleton.vue';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
   import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useAdmin from '~/modules/Auth/composables/useAdmin';
   import { getSortOptions } from '~/modules/Search/constants/sortOptions';
-  import { VueYandexMaps } from 'vue-yandex-maps';
   import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
   import useFilters from '~/modules/Search/composables/useFilters';
 
@@ -22,13 +19,9 @@
     debouncedRefreshListingList,
     hasMore,
     loadListings,
-    fetchCatalog,
     loadingError,
-    currentPage,
     listingsCountText,
   } = useCatalog();
-
-  const authUser = useAuthUser();
 
   const isAdmin = useAdmin();
   const { isAnyFilterSelected, resetFilters } = useFilters();
@@ -84,7 +77,7 @@
     }
   });
 
-  const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
+  const { mapModalIsOpen } = useMapCatalog();
 
   function onFiltersReset() {
     window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -4,7 +4,7 @@ export interface FiltersDTO {
   amenitiesId: number[];
   foodsId: number[];
   housingTypesId: number[];
-  minRoomCount: number;
+  minRoomCount: number | null;
   infrastructureId: number[];
   listingTypes: ('ALEAN' | 'MANUAL')[];
 }

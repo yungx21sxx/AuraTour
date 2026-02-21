@@ -4,12 +4,11 @@
   import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
   import useFilters from '~/modules/Search/composables/useFilters';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   const { filtersModalIsOpen } = useFilters();
   const { mapModalIsOpen } = useMapCatalog();
-  const { listingsList, isFiltering, listingsCount } = useCatalog();
+  const { isFiltering, listingsCount } = useCatalog();
 
   const { isMobile } = useDevice();
 </script>

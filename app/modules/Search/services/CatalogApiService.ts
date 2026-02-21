@@ -1,6 +1,9 @@
 import type { GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
-import type { IListingCatalogResponse, ISeoPage } from '~/modules/Search/types/response.types';
-import type { IListingMapResponse } from '#shared/types/response/listing.response';
+import type { ISeoPage } from '~/modules/Search/types/response.types';
+import type {
+  IListingCatalogResponse,
+  IListingMapResponse,
+} from '#shared/types/response/listing.response';
 import type { IListingPreviewResponse } from '~~/types/response.types';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 

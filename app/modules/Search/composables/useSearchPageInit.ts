@@ -2,35 +2,13 @@ import type { TSearchType } from '~/modules/Search/types/search.types';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import type { FiltersDTO } from '~/modules/Search/types/dto.types';
 import { useBookingData } from '~/modules/Booking/composables/useBookingData';
-import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
+
 import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
 import { BookingService } from '~/modules/Booking/services/BookingService';
 import useCatalog from '~/modules/Search/composables/useCatalog';
 import useFilters from '~/modules/Search/composables/useFilters';
 import useSearch from '~/modules/Booking/composables/useSearch';
 import type { IListingTypeSearchItem } from '~/modules/Booking';
-
-export interface ISearchPageInitState {
-  isInitialized: boolean;
-  initError: string | null;
-  citySlug: string | null;
-  typeSlug: string | null;
-  bookingParameters: IQueryBooking | null;
-  parsedFilterParams: FiltersDTO | null;
-}
-
-export interface ISearchPageInitMethods {
-  initializeSearchPage(searchType: TSearchType): Promise<void>;
-
-  setupSEOPages(): void;
-
-  handleTypeSlugFilters(): void;
-
-  setupDefaultSEO(
-    searchType: TSearchType,
-    cityName?: string,
-  ): { title: string; description: string } | null;
-}
 
 export default function useSearchPageInit() {
   const route = useRoute();
@@ -48,19 +26,10 @@ export default function useSearchPageInit() {
   const parsedFilterParams = useState<FiltersDTO | null>('parsed-filter-params', () => null);
 
   // Dependencies
-  const {
-    selectedCity,
-    selectedListingType,
-    selectedHotel,
-    setSelectedCity,
-    setSelectedListingType,
-    setBookingDates,
-    setSelectedHotel,
-  } = useBookingData();
+  const { selectedCity, setSelectedCity, setSelectedListingType, setBookingDates } =
+    useBookingData();
 
   const { searchData } = useSearch();
-
-  const { isLocationModalOpen } = useBookingUI();
 
   const { parseBookingRouteQuery } = useBookingQueryUtils();
 
@@ -69,10 +38,6 @@ export default function useSearchPageInit() {
   const {
     createBookingDTO,
     setFiltersDTO,
-    getSeoPage,
-    seoPage,
-    setListingTypeSEOPage,
-    setCityListingTypeSEOPage,
     isFiltering,
     fetchCatalog,
     listingsList,
@@ -123,9 +88,6 @@ export default function useSearchPageInit() {
       // Create booking DTO
       createBookingDTO(bookingParameters.value, citySlug.value);
 
-      // Handle SEO pages
-      await setupSEOPages();
-
       // Set up type-specific filters
       handleTypeSlugFilters();
 
@@ -136,18 +98,6 @@ export default function useSearchPageInit() {
     }
   }
 
-  async function setupSEOPages(): Promise<void> {
-    if (typeSlug.value || citySlug.value) {
-      await getSeoPage(citySlug.value, typeSlug.value);
-    }
-
-    if (typeSlug.value && !citySlug.value) {
-      setListingTypeSEOPage(true);
-    } else if (typeSlug.value && citySlug.value) {
-      setCityListingTypeSEOPage(true);
-    }
-  }
-
   function handleTypeSlugFilters(): void {
     if (typeSlug.value && parsedFilterParams.value) {
       const searchedType = getChosenTypeBySlug(typeSlug.value);
@@ -155,28 +105,6 @@ export default function useSearchPageInit() {
         parsedFilterParams.value.housingTypesId = [searchedType.id];
       }
     }
-  }
-
-  function setupDefaultSEO(
-    searchType: TSearchType,
-    cityName?: string,
-  ): { title: string; description: string } | null {
-    if (seoPage.value) return null;
-
-    if (searchType === 'ALL') {
-      return {
-        title: 'Поиск жилья в Абхазии — все объекты для отдыха у моря',
-        description:
-          'Ищете жилье в Абхазии? Мы предлагаем широкий выбор квартир, домов, гостевых домов и отелей. Удобный поиск по цене, локации и удобствам. Бронируйте с гарантией лучшей цены!',
-      };
-    } else if (searchType === 'CITY-ONLY' && cityName) {
-      return {
-        title: `${cityName} 2025 | Жилье посуточно у моря`,
-        description: `${cityName} 2025, жилье посуточно. Квартиры посуточно, гостиницы, гостевые дома. Персональный подбор жилья, трансферы и экскурсии. Цены от 1 000₽/сутки!`,
-      };
-    }
-
-    return null;
   }
 
   async function loadInitialData(): Promise<void> {
@@ -231,9 +159,6 @@ export default function useSearchPageInit() {
 
     // Methods
     initializeSearchPage,
-    setupSEOPages,
-    handleTypeSlugFilters,
-    setupDefaultSEO,
     loadInitialData,
   };
 }

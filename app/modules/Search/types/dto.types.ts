@@ -18,7 +18,7 @@ export interface IFiltersInput extends Omit<FiltersDTO, 'priceFrom' | 'priceTo'>
 export interface GetAvailableListingsDTO {
   booking: BookingInfoDTO;
   filters: FiltersDTO;
-  sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance';
+  sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early';
   managerId: null | number;
 }
 

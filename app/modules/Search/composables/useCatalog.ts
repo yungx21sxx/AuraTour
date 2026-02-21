@@ -1,30 +1,15 @@
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 import type { FiltersDTO, GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
-import type { IListingCatalogResponse, ISeoPage } from '~/modules/Search/types/response.types';
 import { useDebounce } from '~/modules/Search/composables/useDebounce';
 import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
 import usePagination from '~/modules/Search/composables/usePagination';
-import useSEO from '~/modules/Search/composables/useSEO';
+import useSeoStore from '~/modules/Search/stores/useSeoStore';
 import useSearchNavigation from '~/modules/Search/composables/useSearchNavigation';
-import type { H3Error } from 'h3';
-
-export interface ICatalogState {
-  listingsList: IListingCatalogResponse;
-  sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early';
-  selectedManagerId: number | null;
-  bookingDTO: BookingInfoDTO;
-  filtersDTO: FiltersDTO;
-  loadingError: string | null;
-}
-
-export interface ICatalogMethods {
-  createBookingDTO(query: IQueryBooking, citySlug: string | null): BookingInfoDTO;
-  setFiltersDTO(filters: FiltersDTO): void;
-  loadListings(): Promise<void>;
-  fetchCatalog(): Promise<IListingCatalogResponse>;
-  refreshListingList(): void;
-}
+import type {
+  IListingItemResponse,
+  IListingCatalogResponse,
+} from '#shared/types/response/listing.response';
 
 export default function useCatalog() {
   // State management
@@ -32,11 +17,6 @@ export default function useCatalog() {
   const filtersDTO = useState<FiltersDTO>('filtersDTO');
   const selectedManagerId = useState<number | null>('selected-manager-id', () => null);
   const loadingError = useState<string | null>('loadingError', () => null);
-
-  const listingsListDefault: IListingCatalogResponse = {
-    count: 0,
-    listings: [],
-  };
   const listingsList = useState<IListingItemResponse[]>('listings-list', () => shallowRef([]));
   const listingsCount = useState<number>('listings-count', () => 0);
   const sortBy = useState<
@@ -45,7 +25,7 @@ export default function useCatalog() {
 
   // Composed functionality
   const pagination = usePagination();
-  const seo = useSEO();
+  const seo = useSeoStore();
   const navigation = useSearchNavigation();
 
   // Methods
@@ -69,7 +49,7 @@ export default function useCatalog() {
   }
 
   function refreshListingList(): void {
-    listingsList.value.listings = [];
+    listingsList.value = [];
     pagination.resetPagination();
     loadingError.value = null;
   }
@@ -107,9 +87,9 @@ export default function useCatalog() {
       if (listingsList.value.length >= count) {
         pagination.setHasMore(false);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Ошибка при загрузке данных:', error);
-      loadingError.value = error.data?.message || 'Произошла ошибка при загрузке';
+      loadingError.value = error?.data?.message || 'Произошла ошибка при загрузке';
     } finally {
       pagination.setLoading(false);
       pagination.setFiltering(false);
@@ -169,7 +149,7 @@ export default function useCatalog() {
     seoPage: seo.seoPage,
     listingTypeSEOPage: seo.listingTypeSEOPage,
     cityListingTypeSEOPage: seo.cityListingTypeSEOPage,
-    getSeoPage: seo.getSeoPage,
+    fetchSeoPage: seo.fetchSeoPage,
     setListingTypeSEOPage: seo.setListingTypeSEOPage,
     setCityListingTypeSEOPage: seo.setCityListingTypeSEOPage,
 
@@ -185,8 +165,5 @@ export default function useCatalog() {
     fetchCatalog,
     refreshListingList,
     debouncedRefreshListingList,
-    updateListings: (newListings: typeof listingsList.value) => {
-      listingsList.value = newListings;
-    },
   };
 }

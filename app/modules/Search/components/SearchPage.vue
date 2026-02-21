@@ -3,7 +3,6 @@
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
   import FilterFormModal from '~/modules/Search/components/filters/FilterFormModal.vue';
   import CatalogListingsList from '~/modules/Search/components/CatalogListingsList.vue';
-  import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue';
   import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue';
 
   import type { TSearchType } from '~/modules/Search/types/search.types';
@@ -11,7 +10,9 @@
 
   import useSearchPageInit from '~/modules/Search/composables/useSearchPageInit';
   import useSearchPageState from '~/modules/Search/composables/useSearchPageState';
-  import useSearchPageSEO from '~/modules/Search/composables/useSearchPageSEO';
+  import useSearchSeo from '~/modules/Search/composables/useSearchSeo';
+  import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
+  import useSchemaOrg from '~/modules/Search/composables/useSchemaOrg';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
   import useFilters from '~/modules/Search/composables/useFilters';
@@ -24,23 +25,51 @@
   // Composables
   const pageInit = useSearchPageInit();
   const pageState = useSearchPageState(searchType);
-  const pageSEO = useSearchPageSEO();
+  const searchSeo = useSearchSeo();
+  const { breadcrumbs } = useSeoBreadcrumbs();
+  const { buildDefaultSchema, buildSeoPageSchema } = useSchemaOrg();
   const { mapModalIsOpen } = useMapCatalog();
-  const { listingsList, listingsCount } = useCatalog();
+  const { listingsCount } = useCatalog();
   const { resetFilters } = useFilters();
 
   callOnce(() => pageState.setLoading(true));
 
-  const seoData = await pageSEO.setupPageSEO(
-    searchType,
-    pageInit.citySlug.value,
-    pageInit.typeSlug.value,
+  await searchSeo.fetchSeoPage(pageInit.citySlug.value, pageInit.typeSlug.value);
+
+  const seoPayload = computed(() =>
+    searchSeo.buildSeoPayload({
+      searchType,
+      citySlug: pageInit.citySlug.value,
+      typeSlug: pageInit.typeSlug.value,
+    }),
   );
 
-  // Apply SEO if we have default SEO data
-  if (seoData) {
-    pageSEO.applyMetaInSetup(seoData);
-  }
+  const schema = computed(() => {
+    if (searchSeo.seoPage.value) {
+      return buildSeoPageSchema({
+        seoPage: searchSeo.seoPage.value,
+        breadcrumbs: breadcrumbs.value,
+      });
+    }
+
+    return buildDefaultSchema({
+      title: seoPayload.value.meta.title,
+      description: seoPayload.value.meta.description,
+      breadcrumbs: breadcrumbs.value,
+      canonicalUrl: import.meta.client ? window.location.href : undefined,
+    });
+  });
+
+  useSeoMeta(seoPayload.value.meta);
+
+  useHead({
+    script: [
+      {
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify(schema.value),
+      },
+    ],
+  });
 
   await pageInit.initializeSearchPage(searchType);
 
@@ -134,11 +163,8 @@
 
       <!-- Content Area -->
       <section class="catalog__content">
-        <!-- Map View -->
-        <CatalogListingsMap v-if="pageState.isMapView.value" :key="pageState.mapKey.value" />
-
         <!-- List View -->
-        <CatalogListingsList v-else />
+        <CatalogListingsList />
       </section>
     </main>
 

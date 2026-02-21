@@ -1,6 +1,6 @@
 export interface BookingInfoDTO {
   citySlug: string | null;
-  checkIn: Date;
-  checkOut: Date;
+  checkIn: Date | null;
+  checkOut: Date | null;
   peoples: number;
 }

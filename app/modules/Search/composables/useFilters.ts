@@ -13,7 +13,7 @@ import {
 import type { IFiltersInput } from '~/modules/Search/types/dto.types';
 import type { IFiltersResponse } from '~/modules/Search/types/response.types';
 
-const defaultFilters = {
+const getDefaultsFilters = () => ({
   priceRange: null,
   amenitiesId: [],
   foodsId: [],
@@ -21,36 +21,15 @@ const defaultFilters = {
   minRoomCount: null,
   infrastructureId: [],
   listingTypes: [],
-};
+});
 
 export default function useFilters() {
   // State management
   const filtersInitData = useState<IFiltersResponse>('filters-init-data', () => FILTERS_INIT_DATA);
 
-  const chosenFilters = useState<IFiltersInput>('chosen-filters', () => ({
-    priceRange: null,
-    amenitiesId: [],
-    foodsId: [],
-    housingTypesId: [],
-    minRoomCount: null,
-    infrastructureId: [],
-    listingTypes: [],
-  }));
+  const chosenFilters = useState<IFiltersInput>('chosen-filters', () => getDefaultsFilters());
 
   const filtersModalIsOpen = useState<boolean>('filters-modal-open', () => false);
-
-  // Helper functions
-  function encodeFiltersToQuery(filters: FiltersDTO): string {
-    const params = new URLSearchParams();
-    Object.entries(filters).forEach(([key, value]) => {
-      if (Array.isArray(value)) {
-        value.forEach((item) => params.append(`${key}[]`, item.toString()));
-      } else if (value !== null && value !== undefined) {
-        params.set(key, value.toString());
-      }
-    });
-    return params.toString();
-  }
 
   function parseQueryParams(query: LocationQuery): FiltersDTO {
     const parseArrayParam = (param: string | string[] | undefined): number[] => {
@@ -59,7 +38,7 @@ export default function useFilters() {
       return array.map(Number).filter((num) => !isNaN(num));
     };
 
-    const parseNumberParam = (param: string | (string | null)[] | null): number | null => {
+    const parseNumberParam = (param: LocationQuery): number | null => {
       if (!param) return null;
       const value = Array.isArray(param) ? param[0] : param;
       const parsed = parseInt(value);
@@ -116,15 +95,7 @@ export default function useFilters() {
   }
 
   function resetFilters(): void {
-    chosenFilters.value = {
-      amenitiesId: [],
-      foodsId: [],
-      housingTypesId: [],
-      infrastructureId: [],
-      priceRange: null,
-      minRoomCount: 1,
-      listingTypes: [],
-    };
+    chosenFilters.value = getDefaultsFilters();
   }
 
   function convertFiltersToDTO(): FiltersDTO {
@@ -144,7 +115,6 @@ export default function useFilters() {
 
   async function performNavigation(): Promise<void> {
     const catalog = useCatalog();
-    const booking = useBookingData();
     const mapCatalog = useMapCatalog();
 
     // Convert current filters to DTO
@@ -172,7 +142,7 @@ export default function useFilters() {
     }
 
     // Refresh map data if needed
-    if (mapCatalog.mapCatalogIsOpen.value || mapCatalog.mapModalIsOpen.value) {
+    if (mapCatalog.mapModalIsOpen.value) {
       await refreshNuxtData('map-listings-list');
     }
   }
@@ -200,31 +170,6 @@ export default function useFilters() {
     return hasArrayFilter || hasPriceFilter || hasRoomFilter;
   });
 
-  const filtersCount = computed(() => {
-    const filters = chosenFilters.value;
-    let count = 0;
-
-    if (filters.amenitiesId.length > 0) count++;
-    if (filters.foodsId.length > 0) count++;
-    if (filters.housingTypesId.length > 0) count++;
-    if (filters.infrastructureId.length > 0) count++;
-    if (filters.listingTypes.length > 0) count++;
-
-    if (
-      filters.priceRange &&
-      (filters.priceRange[0] !== filtersInitData.value?.priceFrom ||
-        filters.priceRange[1] !== filtersInitData.value?.priceTo)
-    ) {
-      count++;
-    }
-
-    if (filters.minRoomCount !== null && filters.minRoomCount !== 1) {
-      count++;
-    }
-
-    return count;
-  });
-
   return {
     // State
     filtersInitData: readonly(filtersInitData),
@@ -233,16 +178,13 @@ export default function useFilters() {
 
     // Computed
     isAnyFilterSelected,
-    filtersCount,
 
     // Methods
     fetchBookingFilters,
     setFiltersFromQuery,
     resetFilters,
-    encodeFiltersToQuery,
     parseQueryParams,
     performNavigation,
     debouncedPerformNavigation,
-    convertFiltersToDTO,
   };
 }
