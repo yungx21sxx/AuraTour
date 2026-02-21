@@ -23,7 +23,9 @@
 
   const { bookingDTO } = useCatalog();
 
-  export interface ListingMapPointFormated {
+  type Coordinates = [number, number];
+
+  export interface ListingMapPointFormatted {
     id: number[];
     longitude: number;
     latitude: number;
@@ -45,8 +47,8 @@
   const { data: mapListingsList } = await useAsyncData('map-listings-list', () =>
     fetchMapListingsList(),
   );
-  function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormated[] {
-    const map = new Map<string, ListingMapPointFormated>();
+  function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormatted[] {
+    const map = new Map<string, ListingMapPointFormatted>();
 
     items.forEach((item) => {
       const existingEntry = map.get(item.address);
@@ -70,6 +72,7 @@
         const currentMinPrice = Math.min(
           ...existingEntry.id.map((id) => {
             const listing = items.find((i) => i.id === id);
+            if (!listing) return 0;
             return listing?.calculatedPrices !== null
               ? listing.calculatedPrices.totalPrice
               : listing?.minPrice;
@@ -93,41 +96,40 @@
     return Array.from(map.values());
   }
 
-  const groupedListings = ref<ListingMapPointFormated[]>(
-    groupListingsByAddress(mapListingsList.value.points),
-  );
-
-  watch(
-    mapListingsList,
-    () => {
-      groupedListings.value = groupListingsByAddress(mapListingsList.value.points);
-    },
-    { deep: true },
+  const mapPoints = computed<ListingMapPoint[]>(() => mapListingsList.value?.points ?? []);
+  const groupedListings = computed<ListingMapPointFormatted[]>(() =>
+    groupListingsByAddress(mapPoints.value),
   );
 
   const listingModal = ref(false);
-  const currentListings = ref<IListingItemResponse[] | null>(null);
+  const currentListings = ref<IListingItemResponse[]>([]);
   const listingsLoading = ref(false);
 
-  const openListingModal = async (IDs: number[]) => {
+  const openListingModal = async (ids: number[]): Promise<void> => {
     listingModal.value = true;
     listingsLoading.value = true;
-    currentListings.value = await $fetch(`/api/listings/listings-from-point`, {
-      method: 'POST',
-      body: {
-        IDs,
-        booking: bookingDTO.value,
-      },
-    });
-    if (currentListings.value) {
-      currentListings.value.sort((a, b) => {
+
+    try {
+      const listings = await $fetch<IListingItemResponse[]>(`/api/listings/listings-from-point`, {
+        method: 'POST',
+        body: {
+          IDs: ids,
+          booking: bookingDTO.value,
+        },
+      });
+
+      currentListings.value = listings.sort((a, b) => {
         if (a.calculatedPrices && b.calculatedPrices) {
           return a.calculatedPrices.totalPrice - b.calculatedPrices.totalPrice;
         }
         return a.minPrice - b.minPrice;
       });
+    } catch (error) {
+      console.error('Ошибка при загрузке карточек по точке:', error);
+      currentListings.value = [];
+    } finally {
+      listingsLoading.value = false;
     }
-    listingsLoading.value = false;
   };
 
   const mapLoading = ref(true);
@@ -153,7 +155,7 @@
     { deep: true },
   );
 
-  const coords = ref<[number, number]>([40.983, 43.003]);
+  const coords = ref<Coordinates>([40.983, 43.003]);
 
   let script: HTMLElement | null = null;
   const handleScriptError = () => {
@@ -168,7 +170,7 @@
       await initYmaps();
       isYmapsReady.value = true;
       mapLoading.value = false;
-    } catch (e) {
+    } catch (e: unknown) {
       mapError.value = true;
       mapLoading.value = false;
     }
@@ -235,7 +237,7 @@
         >
           <yandex-map-marker
             v-for="listing of groupedListings"
-            :key="listing.id"
+            :key="listing.id[0]"
             position="top left-center"
             :settings="{
               coordinates: [listing.longitude, listing.latitude],
@@ -333,24 +335,6 @@
 </template>
 
 <style scoped lang="scss">
-  .header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    width: 100%;
-    align-items: center;
-
-    @media screen and (max-width: 600px) {
-      display: block !important;
-      margin-bottom: 0 !important;
-
-      h3 {
-        font-weight: 600;
-        font-size: 16px;
-      }
-    }
-  }
-
   .marker {
     top: 50%;
     left: 100%;

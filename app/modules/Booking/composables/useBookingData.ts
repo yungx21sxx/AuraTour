@@ -1,9 +1,8 @@
-import type { LocationQuery } from 'vue-router';
 import type {
   ICitySearchItem,
   IListingTypeSearchItem,
 } from '~/modules/Booking/types/response.types';
-import type { IHotelSearchItem } from '~/types/search.types';
+import type { IHotelSearchItem } from '~~/types/search.types';
 
 interface IPeopleCount {
   adults: number;

@@ -304,7 +304,7 @@
 
       <!-- Minimum Days Alert -->
       <v-alert
-        v-if="mainListingData.minDaysOrder > mainListingData.calculatedPrices?.nightsCount"
+        v-if="mainListingData.minDaysOrder > mainListingData?.calculatedPrices?.nightsCount"
         type="info"
         variant="tonal"
         color="primary"

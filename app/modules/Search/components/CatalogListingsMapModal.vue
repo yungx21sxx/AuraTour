@@ -52,7 +52,7 @@
               >Закрыть</v-btn
             >
           </div>
-          <CatalogListingsMap :key="2" target="modal" />
+          <CatalogListingsMap target="modal" />
         </div>
       </div>
     </v-card>

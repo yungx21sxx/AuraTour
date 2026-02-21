@@ -66,11 +66,6 @@ export default function useSearchPageInit() {
       // Set booking query using BookingService
       bookingService.setBookingFromQuery(query);
 
-      bookingData.setBookingDates(
-        bookingParameters.value.checkIn,
-        bookingParameters.value.checkOut,
-      );
-
       // Create booking DTO
       catalog.createBookingDTO(bookingParameters.value, citySlug.value);
 

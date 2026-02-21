@@ -187,64 +187,31 @@ export default function useListingPage(options: UseListingPageOptions) {
   };
 
   const initializePage = async (): Promise<void> => {
-    if (target === 'page') {
-      // Server-side rendering logic
-      const route = useRoute();
-      const query = { ...route.query };
+    const route = useRoute();
+    const query = { ...route.query };
 
-      if (listingType === 'REGULAR') {
-        queryForGoBack.value = query;
+    if (listingType === 'REGULAR') {
+      queryForGoBack.value = query;
+    }
+
+    const bookingQuery: IQueryBooking = parseBookingRouteQuery(query);
+
+    try {
+      const data = await fetchListingData(bookingQuery);
+      if (listingType === 'ALEAN') {
+        initListingData(data as AleanHotelDescription, bookingQuery, 'ALEAN');
+      } else {
+        initListingData(data as any, bookingQuery);
       }
 
-      const bookingQuery: IQueryBooking = parseBookingRouteQuery(query);
+      setListingBookingInfo(bookingQuery);
+      mapLoaded.value = true;
 
-      try {
-        const data = await fetchListingData(bookingQuery);
-        if (listingType === 'ALEAN') {
-          initListingData(data as AleanHotelDescription, bookingQuery, 'ALEAN');
-        } else {
-          initListingData(data as any, bookingQuery);
-        }
-
-        setListingBookingInfo(bookingQuery);
-        mapLoaded.value = true;
-
-        // Increment statistics after initialization
-        await incrementViewStatistic();
-      } catch (err) {
-        error.value = err as Error;
-        throw err;
-      }
-    } else if (target === 'modal') {
-      // Client-side loading logic
-      try {
-        isLoading.value = true;
-
-        const bookingInfo = createBookingInfo();
-
-        // Small delay for better UX
-        await new Promise((resolve) => setTimeout(resolve, 400));
-
-        const data = await fetchListingData(bookingInfo);
-
-        if (listingType === 'ALEAN') {
-          initListingData(data as AleanHotelDescription, bookingInfo, 'ALEAN');
-        } else {
-          await initListingData(data as any, bookingInfo);
-        }
-
-        setListingBookingInfo(bookingInfo);
-
-        // Increment statistics
-        await incrementViewStatistic();
-      } catch (err) {
-        error.value = err as Error;
-      } finally {
-        isLoading.value = false;
-        // Delay map loading for better performance
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        mapLoaded.value = true;
-      }
+      // Increment statistics after initialization
+      await incrementViewStatistic();
+    } catch (err) {
+      error.value = err as Error;
+      throw err;
     }
 
     // Setup watchers after initialization
