@@ -153,7 +153,7 @@
     { deep: true },
   );
 
-  const coords = ref([40.983, 43.003]);
+  const coords = ref<[number, number]>([40.983, 43.003]);
 
   let script: HTMLElement | null = null;
   const handleScriptError = () => {
@@ -313,7 +313,12 @@
         </v-toolbar>
         <v-card-text style="padding: 0">
           <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-            <ListingItemCatalog v-for="listing of currentListings" open-blank :listing="listing" />
+            <ListingItemCatalog
+              v-for="listing of currentListings"
+              :key="listing.id"
+              open-blank
+              :listing="listing"
+            />
           </div>
           <div
             v-else
