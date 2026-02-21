@@ -1,20 +1,6 @@
 import type { ISeoPage } from '~/modules/Search/types/response.types';
 import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
 
-export interface ISEOState {
-  seoPage: ISeoPage | null;
-  listingTypeSEOPage: boolean;
-  cityListingTypeSEOPage: boolean;
-}
-
-export interface ISEOMethods {
-  getSeoPage(citySlug: string | null, typeSlug: string | null): Promise<ISeoPage>;
-  setListingTypeSEOPage(value: boolean): void;
-  setCityListingTypeSEOPage(value: boolean): void;
-  generateSchemaOrg(breadcrumbs: any[]): any;
-  applyMetaTags(): void;
-}
-
 export default function useSEO() {
   const seoPage = useState<ISeoPage | null>('seoPage', () => null);
   const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false);

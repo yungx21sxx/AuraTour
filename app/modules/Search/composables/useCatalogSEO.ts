@@ -1,62 +1,78 @@
-<script setup lang="ts">
-  import useCatalog from '~/modules/Search/composables/useCatalog';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
-  import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue';
-  import useFilters from '~/modules/Search/composables/useFilters';
+import useCatalog from '~/modules/Search/composables/useCatalog';
+import useSearch from '~/modules/Booking/composables/useSearch';
 
+export default function useCatalogSEO() {
   const { seoPage } = useCatalog();
-  const { chosenFilters, filtersInitData } = useFilters();
+  const { searchData } = useSearch();
+
+  const route = useRoute();
+  const citySlug = computed(() => (route.params.citySlug as string) || null);
+
+  const cityName = computed(
+    () => searchData.value.cities.find((city) => city.slug === citySlug.value)?.cityName,
+  );
 
   const breadcrumbs = computed(() => {
-    if (!seoPage.value) return [];
+    if (seoPage.value) {
+      const crumbs = [
+        {
+          title: 'Поиск',
+          disabled: false,
+          href: '/search',
+        },
+      ];
 
-    const crumbs = [
-      {
-        title: 'Поиск',
-        disabled: false,
-        href: '/search',
-      },
-    ];
+      if (seoPage.value.ListingType) {
+        if (seoPage.value.city) {
+          crumbs.push({
+            title: seoPage.value.city.name,
+            disabled: false,
+            href: `/search/city/${seoPage.value.city.slug}`,
+          });
+          crumbs.push({
+            title: seoPage.value.ListingType.name,
+            disabled: true,
+            href: `/search/city/${seoPage.value.city.slug}/${seoPage.value.ListingType.value}`,
+          });
+        } else {
+          crumbs.push({
+            title: seoPage.value.ListingType.name,
+            disabled: true,
+            href: `/search/type/${seoPage.value.ListingType.value}`,
+          });
+        }
 
-    // Если есть тип жилья, добавляем крошку для него
-    if (seoPage.value.ListingType) {
-      // Если есть и город, и тип жилья, добавляем крошку с обоими параметрами
+        return crumbs;
+      }
+
       if (seoPage.value.city) {
         crumbs.push({
           title: seoPage.value.city.name,
-          disabled: false,
+          disabled: true,
           href: `/search/city/${seoPage.value.city.slug}`,
-        });
-        crumbs.push({
-          title: seoPage.value.ListingType.name,
-          disabled: true,
-          href: `/search/city/${seoPage.value.city.slug}/${seoPage.value.ListingType.value}`,
-        });
-      } else {
-        // Если есть только тип жилья, добавляем крошку без города
-        crumbs.push({
-          title: seoPage.value.ListingType.name,
-          disabled: true,
-          href: `/search/type/${seoPage.value.ListingType.value}`,
         });
       }
 
       return crumbs;
     }
 
-    if (seoPage.value.city) {
-      crumbs.push({
-        title: seoPage.value.city.name,
+    return [
+      {
+        title: 'Главная',
+        disabled: false,
+        href: '/',
+      },
+      {
+        title: 'Выбрать жилье',
         disabled: true,
-        href: `/search/city/${seoPage.value.city.slug}`,
-      });
-    }
-
-    return crumbs;
+        href: '',
+      },
+    ];
   });
 
-  // Применяем SEO только если есть seoPage
-  if (seoPage.value) {
+  const applySeo = () => {
+    if (!seoPage.value) return;
+
     useSeoMeta({
       title: seoPage.value.title,
       description: seoPage.value.description,
@@ -166,64 +182,18 @@
         },
       ],
     });
-  }
-</script>
+  };
 
-<template>
-  <header v-if="seoPage" class="header">
-    <MenuMain class="header__menu mt-2" />
-    <div class="wrapper">
-      <v-breadcrumbs :items="breadcrumbs" class="header__breadcrumbs" />
-      <h1 class="header__title mb-6 max-w-xl:mb-4">{{ seoPage.smallTitle }}</h1>
-      <p class="seo-text">
-        {{ seoPage.description }}
-      </p>
-      <FilterFormBookingInfo class="header__form" />
-    </div>
-  </header>
-</template>
-
-<style scoped lang="scss">
-  .seo-text {
-    @apply mb-8 max-md:text-sm pl-4 text-md3-onSecondaryContainer leading-relaxed;
-    border-left: 4px solid rgba(var(--v-theme-primary), 0.8);
-  }
-
-  .header {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    &__breadcrumbs {
-      margin-bottom: 12px !important;
-      margin-top: 40px;
+  watchEffect(() => {
+    if (seoPage.value) {
+      applySeo();
     }
+  });
 
-    &__title {
-      color: rgb(var(--v-theme-primary));
-      font-size: 40px;
-    }
-
-    @media screen and (max-width: 950px) {
-      &__title {
-        font-size: 28px;
-      }
-
-      &__breadcrumbs {
-        margin-bottom: 12px !important;
-        margin-top: 24px;
-      }
-
-      &__types {
-        margin-top: 16px;
-      }
-    }
-
-    @media screen and (max-width: 440px) {
-      height: fit-content;
-      &__title {
-        font-size: 28px;
-      }
-    }
-  }
-</style>
+  return {
+    seoPage,
+    breadcrumbs,
+    cityName,
+    applySeo,
+  };
+}

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-  import HeaderDesktop from '~/modules/Search/components/HeaderDesktop.vue';
+  import CatalogHeader from '~/modules/Search/components/CatalogHeader.vue';
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
   import FilterFormModal from '~/modules/Search/components/filters/FilterFormModal.vue';
-  import HeaderSEO from '~/modules/Search/components/HeaderSEO.vue';
   import CatalogListingsList from '~/modules/Search/components/CatalogListingsList.vue';
   import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue';
   import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue';
@@ -16,7 +15,6 @@
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
   import useFilters from '~/modules/Search/composables/useFilters';
-  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
 
   // Props
   const { searchType = 'ALL' } = defineProps<{
@@ -69,9 +67,6 @@
     () => pageInit.initError.value || pageState.error.value || 'Неизвестная ошибка',
   );
 
-  // SEO component selection
-  const HeaderComponent = computed(() => (pageSEO.hasSEOPage.value ? HeaderSEO : HeaderDesktop));
-
   // Reload function
   const reloadPage = () => {
     if (import.meta.client) {
@@ -81,7 +76,7 @@
 </script>
 
 <template>
-  <component :is="HeaderComponent" />
+  <CatalogHeader />
   <!-- Loading State -->
   <div v-if="pageState.isLoading.value" class="loading-container">
     <div class="wrapper">
