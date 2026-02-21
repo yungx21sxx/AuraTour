@@ -26,7 +26,7 @@
   const isAdmin = useAdmin();
   const { isAnyFilterSelected, resetFilters } = useFilters();
 
-  const { data: managers } = await useFetch('/api/users/load-managers');
+  const { data: managers, pending } = useLazyFetch('/api/users/load-managers');
 
   const sortSelect = computed(() => getSortOptions(isAdmin));
 
@@ -104,7 +104,7 @@
     </div>
     <div v-if="listingsCount > 0">
       <v-select
-        v-if="isAdmin"
+        v-if="isAdmin || !pending"
         v-model="selectedManagerId"
         clearable
         :items="managers"
@@ -137,7 +137,7 @@
         </div>
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 gap-y-6">
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
         <ListingItemCatalog
           v-for="listing in listingsList"
           :key="listing.id"

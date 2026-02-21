@@ -1,6 +1,6 @@
 import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type { LocationQuery } from 'vue-router';
-import { BookingService, useBookingData } from '~/modules/Booking';
+import { BookingService } from '~/modules/Booking';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import useCatalog from '~/modules/Search/composables/useCatalog';
 import { useDebounce } from '~/modules/Search/composables/useDebounce';

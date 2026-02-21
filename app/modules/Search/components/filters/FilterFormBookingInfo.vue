@@ -152,8 +152,8 @@
       const citySlug = (route.params.citySlug as string) || null;
       createBookingDTO(bookingParameters, citySlug);
       debouncedRefreshListingList();
-      const { mapCatalogIsOpen, mapModalIsOpen } = useMapCatalog();
-      if (mapCatalogIsOpen.value || mapModalIsOpen.value) {
+      const { mapModalIsOpen } = useMapCatalog();
+      if (mapModalIsOpen.value) {
         await refreshNuxtData('map-listings-list');
       }
     }, 300);
@@ -182,8 +182,6 @@
   const handleDateSave = (dates: { from: Date; to: Date }) => {
     setBookingDates(dates.from, dates.to);
   };
-
-  const scrollBottom = () => window.scrollBy(0, 140);
 </script>
 
 <template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import type { ListingMapPoint } from '#shared/types/response/listing.response';
   import { mdiChevronLeft } from '@mdi/js';
   import type { LngLatBounds, YMap } from '@yandex/ymaps3-types';
   import type { YMapClusterer } from '@yandex/ymaps3-types/packages/clusterer';
@@ -17,7 +16,10 @@
   import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import type { IListingPreviewResponse } from '~~/types/response.types';
+  import type {
+    IListingItemResponse,
+    ListingMapPoint,
+  } from '#shared/types/response/listing.response';
 
   const { bookingDTO } = useCatalog();
 
@@ -34,15 +36,14 @@
   }>();
   const map = shallowRef<null | YMap>(null);
   const clusterer = shallowRef<YMapClusterer | null>(null);
-  const { fetchMapListingsList, mapCatalogIsOpen } = useMapCatalog();
+  const { fetchMapListingsList } = useMapCatalog();
   const trueBounds = ref<LngLatBounds>([
     [0, 0],
     [0, 0],
   ]);
 
-  const { data: mapListingsList, error: initialError } = await useAsyncData(
-    'map-listings-list',
-    () => fetchMapListingsList(),
+  const { data: mapListingsList } = await useAsyncData('map-listings-list', () =>
+    fetchMapListingsList(),
   );
   function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormated[] {
     const map = new Map<string, ListingMapPointFormated>();
@@ -92,7 +93,7 @@
     return Array.from(map.values());
   }
 
-  const groupedListings = ref<ListingMapPoint[]>(
+  const groupedListings = ref<ListingMapPointFormated[]>(
     groupListingsByAddress(mapListingsList.value.points),
   );
 
@@ -105,7 +106,7 @@
   );
 
   const listingModal = ref(false);
-  const currentListings = ref<IListingPreviewResponse[] | null>(null);
+  const currentListings = ref<IListingItemResponse[] | null>(null);
   const listingsLoading = ref(false);
 
   const openListingModal = async (IDs: number[]) => {
@@ -120,12 +121,10 @@
     });
     if (currentListings.value) {
       currentListings.value.sort((a, b) => {
-        if (a.minPrice && b.minPrice) {
-          return a.minPrice - b.minPrice;
-        }
         if (a.calculatedPrices && b.calculatedPrices) {
           return a.calculatedPrices.totalPrice - b.calculatedPrices.totalPrice;
         }
+        return a.minPrice - b.minPrice;
       });
     }
     listingsLoading.value = false;
@@ -156,6 +155,11 @@
 
   const coords = ref([40.983, 43.003]);
 
+  let script: HTMLElement | null = null;
+  const handleScriptError = () => {
+    mapError.value = true;
+    mapLoading.value = false;
+  };
   onMounted(async () => {
     if (!import.meta.client) return;
     try {
@@ -168,20 +172,16 @@
       mapError.value = true;
       mapLoading.value = false;
     }
-    const script = document.getElementById('vue-yandex-maps');
+    script = document.getElementById('vue-yandex-maps');
     if (script) {
-      const handleScriptError = () => {
-        mapError.value = true;
-        mapLoading.value = false;
-      };
       script.addEventListener('error', handleScriptError);
-      onUnmounted(() => {
-        script.removeEventListener('error', handleScriptError);
-      });
     }
   });
 
   onUnmounted(() => {
+    if (script) {
+      script.removeEventListener('error', handleScriptError);
+    }
     map.value = null;
     clusterer.value = null;
     clearNuxtData('map-listings-list');
@@ -197,22 +197,6 @@
       },
     ]"
   >
-    <div class="header">
-      <h3
-        v-if="target === 'catalog'"
-        id="listings"
-        class="font-bold text-md3-secondaryContainer mb-4 text-[18px]"
-      >
-        Всего {{ mapListingsList.count }} вариантов жилья
-      </h3>
-      <v-btn
-        class="btn"
-        color="inversePrimary"
-        :prepend-icon="mdiChevronLeft"
-        @click="mapCatalogIsOpen = false"
-        >Назад к каталогу</v-btn
-      >
-    </div>
     <div
       id="map"
       :class="[
@@ -305,7 +289,12 @@
         </v-toolbar>
         <v-card-item>
           <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ListingItemCatalog v-for="listing of currentListings" open-blank :listing="listing" />
+            <ListingItemCatalog
+              v-for="listing of currentListings"
+              :key="listing.id"
+              open-blank
+              :listing="listing"
+            />
           </div>
           <div
             v-else

@@ -19,7 +19,7 @@
 
   // Props
   const { searchType = 'ALL' } = defineProps<{
-    searchType: TSearchType;
+    searchType?: TSearchType;
   }>();
 
   // Composables

@@ -3,9 +3,9 @@
   import useFilters from '~/modules/Search/composables/useFilters';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import { mdiClose } from '@mdi/js';
-  import { numberToVariantsString } from '../../../../utils/utils';
-  const { filtersModalIsOpen, resetFilters, performNavigation } = useFilters();
-  const { isFiltering, listingsList, listingsCount } = useCatalog();
+  import { numberToVariantsString } from '~/modules/Listing/utils/stringTransformers';
+  const { filtersModalIsOpen, resetFilters } = useFilters();
+  const { isFiltering, listingsCount } = useCatalog();
   const { isMobile } = useDevice();
 
   const onFiltersSave = async () => {

@@ -4,11 +4,7 @@
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { useDebounce } from '~/modules/Search/composables/useDebounce';
-  import {
-    LISTING_TYPE_OPTIONS,
-    isRoomFilterDisabled,
-  } from '~/modules/Search/constants/listingTypes';
+  import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes';
 
   const { isFiltering } = useCatalog();
   const { chosenFilters, filtersInitData, debouncedPerformNavigation } = useFilters();

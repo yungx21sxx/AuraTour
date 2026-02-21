@@ -8,7 +8,6 @@ import { BookingService } from '~/modules/Booking/services/BookingService';
 import useCatalog from '~/modules/Search/composables/useCatalog';
 import useFilters from '~/modules/Search/composables/useFilters';
 import useSearch from '~/modules/Booking/composables/useSearch';
-import type { IListingTypeSearchItem } from '~/modules/Booking';
 
 export default function useSearchPageInit() {
   const route = useRoute();
@@ -56,11 +55,11 @@ export default function useSearchPageInit() {
     setSelectedCity(selectedCity ?? null);
   }
 
-  function getChosenTypeBySlug(slug: string): IListingTypeSearchItem | null {
+  function getChosenTypeBySlug(slug: string) {
     return searchData.value.listingTypes.find((type) => type.slug === slug);
   }
 
-  async function initializeSearchPage(searchType: TSearchType): Promise<void> {
+  async function initializeSearchPage(): Promise<void> {
     try {
       isInitialized.value = false;
       initError.value = null;
