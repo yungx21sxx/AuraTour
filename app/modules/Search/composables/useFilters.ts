@@ -1,5 +1,5 @@
 import type { FiltersDTO } from '#shared/types/dto/filters.dto';
-import type { LocationQuery } from 'vue-router';
+import type { LocationQuery, LocationQueryValue } from 'vue-router';
 import { BookingService } from '~/modules/Booking';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import useCatalog from '~/modules/Search/composables/useCatalog';
@@ -32,24 +32,34 @@ export default function useFilters() {
   const filtersModalIsOpen = useState<boolean>('filters-modal-open', () => false);
 
   function parseQueryParams(query: LocationQuery): FiltersDTO {
-    const parseArrayParam = (param: string | string[] | undefined): number[] => {
+    const parseArrayParam = (
+      param: LocationQueryValue | LocationQueryValue[] | undefined,
+    ): number[] => {
       if (!param) return [];
       const array = Array.isArray(param) ? param : [param];
-      return array.map(Number).filter((num) => !isNaN(num));
+      return array
+        .filter((value): value is string => typeof value === 'string')
+        .map(Number)
+        .filter((num) => !isNaN(num));
     };
 
-    const parseNumberParam = (param: LocationQuery): number | null => {
+    const parseNumberParam = (
+      param: LocationQueryValue | LocationQueryValue[] | undefined,
+    ): number | null => {
       if (!param) return null;
       const value = Array.isArray(param) ? param[0] : param;
-      const parsed = parseInt(value);
+      const parsed = parseInt(value as string);
       return isNaN(parsed) ? null : parsed;
     };
 
-    const parseListingTypes = (param: string | string[] | undefined): ('ALEAN' | 'MANUAL')[] => {
+    const parseListingTypes = (
+      param: LocationQueryValue | LocationQueryValue[] | undefined,
+    ): ('ALEAN' | 'MANUAL')[] => {
       if (!param) return [];
       const array = Array.isArray(param) ? param : [param];
       return array.filter(
-        (type): type is 'ALEAN' | 'MANUAL' => type === 'ALEAN' || type === 'MANUAL',
+        (type): type is 'ALEAN' | 'MANUAL' =>
+          typeof type === 'string' && (type === 'ALEAN' || type === 'MANUAL'),
       );
     };
 
@@ -172,7 +182,7 @@ export default function useFilters() {
 
   return {
     // State
-    filtersInitData: readonly(filtersInitData),
+    filtersInitData,
     chosenFilters,
     filtersModalIsOpen,
 

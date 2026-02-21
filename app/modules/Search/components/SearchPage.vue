@@ -71,7 +71,7 @@
     ],
   });
 
-  await pageInit.initializeSearchPage(searchType);
+  pageInit.initializeSearchPage();
 
   // Initialize page on mount
   onMounted(async () => {

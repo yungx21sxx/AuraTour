@@ -1,13 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiCalendarMonthOutline,
-    mdiMagnify,
-    mdiAccountOutline,
-    mdiMinus,
-    mdiPlus,
-    mdiTuneVariant,
-    mdiArrowRightCircleOutline,
-  } from '@mdi/js';
+  import { mdiCalendarMonthOutline, mdiMagnify, mdiTuneVariant } from '@mdi/js';
   import { useBookingData } from '~/modules/Booking/composables/useBookingData';
   import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
@@ -43,17 +35,7 @@
   const attrs = useAttrs();
 
   // Booking composables
-  const {
-    selectedCity,
-    selectedListingType,
-    selectedHotel,
-    peopleCount,
-    bookingDates,
-    setSelectedCity,
-    setSelectedListingType,
-    setSelectedHotel,
-    setBookingDates,
-  } = useBookingData();
+  const { peopleCount, ...bookingData } = useBookingData();
 
   const {
     isLocationModalOpen,
@@ -70,39 +52,31 @@
 
   // Search data
   const { searchData } = useSearch();
-
-  // Other composables
-  const { getRedirectPath, debouncedRefreshListingList, createBookingDTO } = useCatalog();
-  const {
-    parseQueryParams,
-    filtersModalIsOpen,
-    fetchBookingFilters,
-    chosenFilters,
-    filtersInitData,
-  } = useFilters();
+  const catalog = useCatalog();
+  const { parseQueryParams, filtersModalIsOpen, chosenFilters } = useFilters();
 
   const route = useRoute();
 
   // Computed properties
   const dates = computed(() => ({
-    from: bookingDates.value.from,
-    to: bookingDates.value.to,
+    from: bookingData.bookingDates.value.from,
+    to: bookingData.bookingDates.value.to,
   }));
 
   const selectedLocation = computed(() => {
-    if (selectedHotel.value) {
-      return selectedHotel.value.name;
+    if (bookingData.selectedHotel.value) {
+      return bookingData.selectedHotel.value.name;
     }
-    if (selectedListingType.value) {
-      return selectedListingType.value.name;
+    if (bookingData.selectedListingType.value) {
+      return bookingData.selectedListingType.value.name;
     }
-    if (selectedCity.value) {
-      return selectedCity.value.cityName;
+    if (bookingData.selectedCity.value) {
+      return bookingData.selectedCity.value.cityName;
     }
     return null;
   });
 
-  const citySlug = computed(() => selectedCity.value?.slug || null);
+  const citySlug = computed(() => bookingData.selectedCity.value?.slug ?? null);
 
   // Computed property for booking query parameters
   const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
@@ -119,7 +93,7 @@
     const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(parseQueryParams(route.query));
     await navigateTo(
       {
-        path: getRedirectPath(citySlug.value),
+        path: catalog.getRedirectPath(citySlug.value),
         query: {
           ...bookingQueryParams.value,
           ...filtersQueryParameters,
@@ -141,7 +115,7 @@
         parseQueryParams(route.query),
       );
       await navigateTo({
-        path: getRedirectPath(),
+        path: catalog.getRedirectPath(),
         query: {
           ...bookingQueryParams.value,
           ...filtersQueryParameters,
@@ -150,8 +124,8 @@
       const query = { ...route.query };
       const bookingParameters: IQueryBooking = parseBookingRouteQuery(query);
       const citySlug = (route.params.citySlug as string) || null;
-      createBookingDTO(bookingParameters, citySlug);
-      debouncedRefreshListingList();
+      catalog.createBookingDTO(bookingParameters, citySlug);
+      catalog.debouncedRefreshListingList();
       const { mapModalIsOpen } = useMapCatalog();
       if (mapModalIsOpen.value) {
         await refreshNuxtData('map-listings-list');
@@ -165,7 +139,7 @@
 
   // Event handlers for booking components
   const handleCitySelect = (city: ICitySearchItem) => {
-    setSelectedCity(city);
+    bookingData.setSelectedCity(city);
   };
 
   const handleListingTypeSelect = (listingType: IListingTypeSearchItem) => {
@@ -174,13 +148,13 @@
   };
 
   const handleHotelSelect = async (hotel: IHotelSearchItem) => {
-    setSelectedHotel(hotel);
+    bookingData.setSelectedHotel(hotel);
     const bookingService = new BookingService();
     await bookingService.goToHotel(hotel);
   };
 
   const handleDateSave = (dates: { from: Date; to: Date }) => {
-    setBookingDates(dates.from, dates.to);
+    bookingData.setBookingDates(dates.from, dates.to);
   };
 </script>
 

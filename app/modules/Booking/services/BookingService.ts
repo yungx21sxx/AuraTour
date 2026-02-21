@@ -1,7 +1,6 @@
 import type { LocationQuery } from 'vue-router';
-import { useBookingData } from '../composables/useBookingData';
-import { useBookingQueryUtils } from '../composables/useBookingQueryUtils';
-import type { IHotelSearchItem } from '~/types/search.types';
+import { useBookingData, useBookingQueryUtils } from '~/modules/Booking';
+import type { IHotelSearchItem } from '~~/types/search.types';
 
 export class BookingService {
   private bookingData = useBookingData();

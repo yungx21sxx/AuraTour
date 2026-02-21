@@ -5,6 +5,7 @@
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes';
+  import type { IFilterProperty } from '~/modules/Search/types/response.types';
 
   const { isFiltering } = useCatalog();
   const { chosenFilters, filtersInitData, debouncedPerformNavigation } = useFilters();
@@ -44,7 +45,7 @@
     },
   });
 
-  const listingTypes = [
+  const listingTypes: IFilterProperty[] = [
     {
       id: 'ALEAN',
       value: 'ALEAN',
@@ -87,8 +88,8 @@
         </div>
         <v-range-slider
           v-model="priceInputsValues"
-          :max="filtersInitData.priceTo"
-          :min="filtersInitData.priceFrom"
+          :max="filtersInitData.priceTo as number"
+          :min="filtersInitData.priceFrom as number"
           :step="1"
           hide-details
           color="primary"

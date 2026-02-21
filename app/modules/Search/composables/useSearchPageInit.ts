@@ -11,6 +11,12 @@ import useSearch from '~/modules/Booking/composables/useSearch';
 
 export default function useSearchPageInit() {
   const route = useRoute();
+  const bookingData = useBookingData();
+  const catalog = useCatalog();
+  const filters = useFilters();
+  const bookingService = new BookingService();
+  const { searchData } = useSearch();
+  const { parseBookingRouteQuery } = useBookingQueryUtils();
 
   // State
   const isInitialized = useState<boolean>('search-page-initialized', () => false);
@@ -24,42 +30,20 @@ export default function useSearchPageInit() {
   const bookingParameters = useState<IQueryBooking | null>('booking-parameters', () => null);
   const parsedFilterParams = useState<FiltersDTO | null>('parsed-filter-params', () => null);
 
-  // Dependencies
-  const { selectedCity, setSelectedCity, setSelectedListingType, setBookingDates } =
-    useBookingData();
-
-  const { searchData } = useSearch();
-
-  const { parseBookingRouteQuery } = useBookingQueryUtils();
-
-  const bookingService = new BookingService();
-
-  const {
-    createBookingDTO,
-    setFiltersDTO,
-    isFiltering,
-    fetchCatalog,
-    listingsList,
-    listingsCount,
-    currentPage,
-  } = useCatalog();
-
-  const { fetchBookingFilters, parseQueryParams, setFiltersFromQuery } = useFilters();
-
   // Helper function to set city by slug
   function setChosenCityBySlug(slug: string | null) {
     if (!slug) return;
 
     const selectedCity = searchData.value.cities.find((city) => city.slug === slug);
 
-    setSelectedCity(selectedCity ?? null);
+    bookingData.setSelectedCity(selectedCity ?? null);
   }
 
   function getChosenTypeBySlug(slug: string) {
     return searchData.value.listingTypes.find((type) => type.slug === slug);
   }
 
-  async function initializeSearchPage(): Promise<void> {
+  function initializeSearchPage() {
     try {
       isInitialized.value = false;
       initError.value = null;
@@ -67,11 +51,11 @@ export default function useSearchPageInit() {
       // Parse route query
       const query = { ...route.query };
       bookingParameters.value = parseBookingRouteQuery(query);
-      parsedFilterParams.value = parseQueryParams(query);
+      parsedFilterParams.value = filters.parseQueryParams(query);
       if (typeSlug.value) {
         const selectedListingType = getChosenTypeBySlug(typeSlug.value);
         if (selectedListingType) {
-          setSelectedListingType(selectedListingType);
+          bookingData.setSelectedListingType(selectedListingType);
           parsedFilterParams.value.housingTypesId = [selectedListingType.id];
         }
       }
@@ -82,13 +66,19 @@ export default function useSearchPageInit() {
       // Set booking query using BookingService
       bookingService.setBookingFromQuery(query);
 
-      setBookingDates(bookingParameters.value.checkIn, bookingParameters.value.checkOut);
+      bookingData.setBookingDates(
+        bookingParameters.value.checkIn,
+        bookingParameters.value.checkOut,
+      );
 
       // Create booking DTO
-      createBookingDTO(bookingParameters.value, citySlug.value);
+      catalog.createBookingDTO(bookingParameters.value, citySlug.value);
 
       // Set up type-specific filters
       handleTypeSlugFilters();
+
+      catalog.setFiltersDTO(parsedFilterParams.value);
+      filters.setFiltersFromQuery(parsedFilterParams.value);
 
       isInitialized.value = true;
     } catch (error) {
@@ -112,31 +102,26 @@ export default function useSearchPageInit() {
     }
 
     try {
-      // Set filters DTO
-      setFiltersDTO(parsedFilterParams.value);
       // Fetch booking filters
-      await fetchBookingFilters(
+      await filters.fetchBookingFilters(
         bookingParameters.value,
-        selectedCity.value ? selectedCity.value.id : null,
+        bookingData.selectedCity.value ? bookingData.selectedCity.value.id : null,
       );
 
       // Fetch initial catalog data
-      const initialData = await fetchCatalog();
-
-      // Set filters from query
-      setFiltersFromQuery(parsedFilterParams.value);
+      const initialData = await catalog.fetchCatalog();
 
       // Initialize listings if data exists
       if (initialData && initialData.listings.length > 0) {
-        listingsList.value = initialData.listings;
-        listingsCount.value = initialData.count;
-        currentPage.value = 2;
+        catalog.listingsList.value = initialData.listings;
+        catalog.listingsCount.value = initialData.count;
+        catalog.currentPage.value = 2;
       }
     } catch (error) {
       console.error('Ошибка при загрузке начальных данных:', error);
       throw error;
     } finally {
-      isFiltering.value = false;
+      catalog.isFiltering.value = false;
     }
   }
 

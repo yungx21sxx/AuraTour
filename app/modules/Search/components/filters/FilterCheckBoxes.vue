@@ -5,7 +5,7 @@
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
   const showListingCount = useShowListingCount();
 
-  const modelValue = defineModel<number[]>();
+  const modelValue = defineModel<number[] | string[]>();
 
   const { show = true } = defineProps<{
     title: string;
@@ -31,6 +31,7 @@
       <div v-show="showTypes">
         <v-checkbox
           v-for="{ count, id, name } of variants"
+          :key="id"
           v-model="modelValue"
           hide-details
           color="primary"

@@ -89,7 +89,14 @@ export default function useCatalog() {
       }
     } catch (error: unknown) {
       console.error('Ошибка при загрузке данных:', error);
-      loadingError.value = error?.data?.message || 'Произошла ошибка при загрузке';
+      const message =
+        typeof error === 'object' &&
+        error !== null &&
+        'data' in error &&
+        typeof (error as { data?: { message?: unknown } }).data?.message === 'string'
+          ? (error as { data?: { message?: string } }).data?.message
+          : 'Произошла ошибка при загрузке';
+      loadingError.value = message ?? 'Произошла ошибка при загрузке';
     } finally {
       pagination.setLoading(false);
       pagination.setFiltering(false);

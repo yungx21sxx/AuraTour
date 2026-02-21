@@ -1,5 +1,5 @@
-export function useDebounce<T extends (...args: any[]) => void>(fn: T, delay = 500) {
-  const debounceTimer = ref<number | null>(null);
+export function useDebounce<T extends (...args: unknown[]) => void>(fn: T, delay = 500) {
+  const debounceTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 
   return (...args: Parameters<T>) => {
     if (debounceTimer.value) {

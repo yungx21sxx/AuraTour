@@ -1,7 +1,7 @@
 import type { IListingItemResponse } from '~/modules/Listing/types/response.types';
 
 export interface IFilterProperty {
-  id: number;
+  id: number | string;
   name: string;
   value: string;
   count: number;
