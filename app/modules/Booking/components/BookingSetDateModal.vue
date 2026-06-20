@@ -2,7 +2,6 @@
   import { mdiArrowLeftCircleOutline } from '@mdi/js';
   import { DatePicker as VCalendarDatePicker } from 'v-calendar';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import useAppTheme from '~/modules/Common/useAppTheme';
 
   const AsyncDatePicker = defineAsyncComponent(() =>
     import('v-calendar').then((m) => m.DatePicker),
@@ -79,7 +78,6 @@
     return undefined;
   });
 
-  const { theme } = useAppTheme();
   const today = new Date();
 
   const maxDate = new Date();
@@ -155,7 +153,6 @@
                   v-if="calendarReady"
                   v-model.range="range"
                   transparent
-                  :is-dark="theme === 'dark'"
                   :min-date="today"
                   :max-date="maxDate"
                   :initial-page="initialPage"

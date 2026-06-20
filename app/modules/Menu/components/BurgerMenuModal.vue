@@ -1,54 +1,48 @@
 <!-- grey-lighten-4 -->
 
 <script setup lang="ts">
-  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
-  import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import {
     mdiAccountCircleOutline,
     mdiAccountLockOpen,
+    mdiCity,
     mdiClose,
     mdiHeartOutline,
-    mdiLifebuoy,
-    mdiInformationVariant,
-    mdiHomeVariantOutline,
+    mdiHome,
     mdiHomeSearchOutline,
+    mdiHomeVariant,
+    mdiHomeVariantOutline,
+    mdiInformationVariant,
+    mdiLifebuoy,
     mdiLogin,
     mdiLogout,
-    mdiWeatherNight,
-    mdiWeatherSunny,
-    mdiWhiteBalanceSunny,
-    mdiHome,
-    mdiCity,
-    mdiHomeVariant,
     mdiMapMarker,
   } from '@mdi/js';
-  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
   import { useAuth } from '~/modules/Auth/composables/useAuth';
-  import useLandLordModal from '~/modules/Common/useLandLordModal';
-  import useAppTheme from '~/modules/Common/useAppTheme';
+  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
+  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+  import useSearch from '~/modules/Booking/composables/useSearch';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
+  import useLandLordModal from '~/modules/Common/useLandLordModal';
+  import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
+  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
   import type { IHotelSearchItem } from '~~/types/search.types';
-  const { searchData } = useSearch();
-  const menu = ref(true);
+
+  const { cities, listingTypes } = useSearch();
   const authUser = useAuthUser();
   const { isMobile } = useDevice();
 
   const { logout } = useAuth();
-  const { burgerMenuIsOpen, open, close } = useBurgerMenu();
-  const menuPosition = ref(1);
+  const { burgerMenuIsOpen, close } = useBurgerMenu();
 
   const { openAuthModal } = useAuthModal();
 
   const landLordModal = useLandLordModal();
-
-  const appTheme = useAppTheme();
-  const theme = appTheme?.theme || ref('light');
+  const searchCities = computed<ICitySearchItem[]>(() => cities.value);
+  const searchListingTypes = computed<IListingTypeSearchItem[]>(() => listingTypes.value);
 
   // Состояние для поиска
   const isSearchActive = ref(false);
@@ -94,7 +88,7 @@
         class="flex items-center justify-between px-4 py-4 bg-md3-surface border-b border-md3-outlineVariant"
       >
         <NuxtLink to="/" external class="flex items-center">
-          <MainLogo :variant="theme === 'dark' ? 'light' : 'dark'" class="h-7 w-auto" />
+          <MainLogo variant="dark" class="h-7 w-auto" />
         </NuxtLink>
         <v-icon :icon="mdiClose" class="burger-menu-close" @click="close"></v-icon>
       </div>
@@ -103,8 +97,8 @@
         <div class="flex flex-col gap-4 p-4 bg-md3-surface h-full">
           <div class="mb-4 h-full">
             <BookingSearchLocation
-              :cities="(searchData?.cities || []) as ICitySearchItem[]"
-              :listing-types="(searchData?.listingTypes || []) as IListingTypeSearchItem[]"
+              :cities="searchCities"
+              :listing-types="searchListingTypes"
               :only-search="true"
               @input="handleSearchInput"
               @active="handleSearchActive"
@@ -218,53 +212,6 @@
                     >
                   </div>
                 </NuxtLink>
-              </div>
-            </div>
-
-            <v-divider></v-divider>
-
-            <!-- Настройки -->
-            <div class="flex flex-col">
-              <h3
-                class="text-xs font-medium text-md3-onSurfaceVariant m-0 mb-2 uppercase tracking-wider"
-              >
-                Настройки
-              </h3>
-              <div
-                class="flex items-center justify-between py-2 px-0 border-none bg-transparent cursor-pointer transition-all duration-200 hover:bg-transparent hover:text-md3-primary"
-                @click="appTheme?.toggleTheme()"
-              >
-                <div class="flex items-center gap-3 flex-1">
-                  <div
-                    class="flex items-center justify-center w-10 h-10 rounded-lg bg-md3-primaryContainer flex-shrink-0 mr-3 opacity-70"
-                  >
-                    <v-icon
-                      :icon="appTheme?.theme.value === 'dark' ? mdiWeatherNight : mdiWeatherSunny"
-                      size="24"
-                      class="text-md3-onPrimaryContainer"
-                    />
-                  </div>
-                  <div class="flex flex-col gap-0.5 flex-1">
-                    <span class="text-sm font-medium text-md3-onSurface leading-normal mb-0.5"
-                      >Тема оформления</span
-                    >
-                    <span
-                      class="text-xs font-normal text-md3-onSurfaceVariant leading-tight opacity-70"
-                      >{{ appTheme?.theme.value === 'dark' ? 'Темная' : 'Светлая' }}</span
-                    >
-                  </div>
-                </div>
-                <v-switch
-                  v-model="theme"
-                  class="ml-2"
-                  color="primary"
-                  true-value="dark"
-                  false-value="light"
-                  :false-icon="mdiWhiteBalanceSunny"
-                  :true-icon="mdiWeatherNight"
-                  hide-details
-                  inset
-                ></v-switch>
               </div>
             </div>
 
@@ -432,7 +379,7 @@
               </div>
               <div class="burger-menu-chips-grid">
                 <v-chip
-                  v-for="city of searchData.cities.slice(0, 6)"
+                  v-for="city of cities.slice(0, 6)"
                   :key="city.id"
                   variant="outlined"
                   external
@@ -455,7 +402,7 @@
               </div>
               <div class="burger-menu-chips-grid">
                 <v-chip
-                  v-for="type of searchData.listingTypes"
+                  v-for="type of listingTypes"
                   :key="type.id"
                   variant="outlined"
                   external

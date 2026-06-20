@@ -1,6 +1,6 @@
-import useSeoStore from '~/modules/Search/stores/useSeoStore';
 import useSearch from '~/modules/Booking/composables/useSearch';
 import { SEO_LISTING_TYPES } from '~/modules/Search/constants/listingTypes';
+import useSeoStore from '~/modules/Search/stores/useSeoStore';
 
 type BreadcrumbItem = {
   title: string;
@@ -10,15 +10,13 @@ type BreadcrumbItem = {
 
 export default function useSeoBreadcrumbs() {
   const { seoPage } = useSeoStore();
-  const { searchData } = useSearch();
+  const { getCityBySlug } = useSearch();
 
   const route = useRoute();
   const citySlug = computed(() => (route.params.citySlug as string) || null);
   const typeSlug = computed(() => (route.params.typeSlug as string) || null);
 
-  const cityName = computed(
-    () => searchData.value.cities.find((city) => city.slug === citySlug.value)?.cityName,
-  );
+  const cityName = computed(() => getCityBySlug(citySlug.value)?.cityName);
 
   const listingTypeName = computed(
     () => SEO_LISTING_TYPES.find((type) => type.slug === typeSlug.value)?.name,

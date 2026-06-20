@@ -19,7 +19,7 @@
     },
   ];
 
-  const { searchData } = useSearch();
+  const { listingTypes } = useSearch();
 
   useSeoMeta({
     title: 'Аура Тур — ваш гид по незабываемому отдыху в Абхазии',
@@ -44,7 +44,7 @@
           <div class="header__actions-label">Смотреть жилье</div>
           <v-chip-group class="header__chips" show-arrow>
             <v-chip
-              v-for="type of searchData.listingTypes"
+              v-for="type of listingTypes"
               :key="type.id"
               variant="outlined"
               :href="`/search/type/${type.slug}`"
@@ -183,8 +183,6 @@
         </div>
       </div>
     </section>
-
-
 
     <!-- Форма обратной связи -->
     <div class="wrapper">

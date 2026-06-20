@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import useFavorites from '~/components/pages/Favorites/useFavorites';
-  import { VIconBtn } from 'vuetify/labs/components';
   import {
     mdiHeartOutline,
     mdiHeart,

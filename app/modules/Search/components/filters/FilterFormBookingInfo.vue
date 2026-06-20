@@ -1,24 +1,24 @@
 <script setup lang="ts">
   import { mdiCalendarMonthOutline, mdiMagnify, mdiTuneVariant } from '@mdi/js';
-  import { useBookingData } from '~/modules/Booking/composables/useBookingData';
-  import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
-  import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import { BookingService } from '~/modules/Booking/services/BookingService';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
-  import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-  import type { FiltersDTO } from '~/modules/Search/types/dto.types';
-  import useFilters from '~/modules/Search/composables/useFilters';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
+  import { useBookingData } from '~/modules/Booking/composables/useBookingData';
+  import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
+  import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
   import useSearch from '~/modules/Booking/composables/useSearch';
+  import { BookingService } from '~/modules/Booking/services/BookingService';
+  import type { IQueryBooking } from '~/modules/Booking/types/query.types';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import type { IHotelSearchItem } from '~/types/search.types';
+  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
+  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import useCatalog from '~/modules/Search/composables/useCatalog';
+  import useFilters from '~/modules/Search/composables/useFilters';
+  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+  import type { FiltersDTO } from '~/modules/Search/types/dto.types';
+  import type { IHotelSearchItem } from '~~/types/search.types';
 
   const { light } = defineProps({
     light: {
@@ -51,7 +51,7 @@
   const bookingService = new BookingService();
 
   // Search data
-  const { searchData } = useSearch();
+  const { cities, listingTypes } = useSearch();
   const catalog = useCatalog();
   const { parseQueryParams, filtersModalIsOpen, chosenFilters } = useFilters();
 
@@ -80,6 +80,8 @@
 
   // Computed property for booking query parameters
   const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
+  const searchCities = computed<ICitySearchItem[]>(() => cities.value);
+  const searchListingTypes = computed<IListingTypeSearchItem[]>(() => listingTypes.value);
 
   function cleanObject<T extends object>(obj: T): Partial<T> {
     const entries = Object.entries(obj) as [keyof T, T[keyof T]][];
@@ -285,8 +287,8 @@
   </form>
   <BookingSearchLocationModal
     v-model="isLocationModalOpen"
-    :cities="(searchData?.cities as ICitySearchItem[]) || []"
-    :listing-types="(searchData?.listingTypes as IListingTypeSearchItem[]) || []"
+    :cities="searchCities"
+    :listing-types="searchListingTypes"
     @select-city="handleCitySelect"
     @select-listing-type="handleListingTypeSelect"
     @select-hotel="handleHotelSelect"

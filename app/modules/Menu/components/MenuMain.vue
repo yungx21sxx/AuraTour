@@ -1,36 +1,26 @@
 <script setup lang="ts">
   import {
-    mdiInformationOutline,
-    mdiInformationSlabBox,
-    mdiMagnify,
-    mdiMapMarkerOutline,
-    mdiMenu,
-    mdiMoonFirstQuarter,
-    mdiMoonFull,
-    mdiSunAngle,
-    mdiWeatherNight,
-    mdiWhiteBalanceSunny,
-    mdiLogout,
-    mdiHomeVariantOutline,
+    mdiAccountCircleOutline,
     mdiChevronDown,
     mdiHeartOutline,
-    mdiAccountCircleOutline,
+    mdiHomeVariantOutline,
+    mdiInformationOutline,
+    mdiLogout,
+    mdiMenu,
   } from '@mdi/js';
-  import BurgerIcon from '../icons/BurgerIcon.vue';
+  import { useAuth } from '~/modules/Auth/composables/useAuth';
   import useAuthModal from '~/modules/Auth/composables/useAuthModal';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import type { MenuVariants } from '~/modules/Menu/types/menu.types';
-  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
   import useSearch from '~/modules/Booking/composables/useSearch';
-  import { useAuth } from '~/modules/Auth/composables/useAuth';
+  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
   import useLandLordModal from '~/modules/Common/useLandLordModal';
-  import InstMenuIcon from '~/modules/Menu/icons/InstMenuIcon.vue';
-  import TelegaMenuIcon from '~/modules/Menu/icons/TelegaMenuIcon.vue';
   import BurgerMenuModal from '~/modules/Menu/components/BurgerMenuModal.vue';
-  import useAppTheme from '~/modules/Common/useAppTheme';
+  import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
+  import InstMenuIcon from '~/modules/Menu/icons/InstMenuIcon.vue';
+  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
+  import TelegaMenuIcon from '~/modules/Menu/icons/TelegaMenuIcon.vue';
+  import type { MenuVariants } from '~/modules/Menu/types/menu.types';
   const landLordInfoModalIsOpen = useLandLordModal();
 
   const { open } = useBurgerMenu();
@@ -42,9 +32,8 @@
     variant?: MenuVariants;
   }>();
 
-  const { searchData } = useSearch();
+  const { cities, listingTypes } = useSearch();
   const color = computed(() => (variant === 'light' ? '#fff' : 'onSurface'));
-  const { theme } = useAppTheme();
 </script>
 
 <template>
@@ -76,7 +65,7 @@
               <h4 class="mt-2 mb-4 text-md3-onSurfaceVariant">Популярные направления</h4>
               <div style="display: flex; flex-wrap: wrap; gap: 12px">
                 <v-chip
-                  v-for="city of searchData.cities.slice(0, 8)"
+                  v-for="city of cities.slice(0, 8)"
                   :key="city.id"
                   variant="outlined"
                   :href="`/search/city/${city.slug}`"
@@ -86,7 +75,7 @@
               <h4 class="mt-8 mb-4 text-md3-onSurfaceVariant">Типы жилья</h4>
               <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px">
                 <v-chip
-                  v-for="type of searchData.listingTypes.slice(0, 5)"
+                  v-for="type of listingTypes.slice(0, 5)"
                   :key="type.id"
                   variant="outlined"
                   :href="`/search/type/${type.slug}`"
@@ -232,17 +221,6 @@
         >
           <TelegaMenuIcon :variant="variant" />
         </VBtn>
-        <v-switch
-          v-model="theme"
-          class="ml-2"
-          color="primary"
-          true-value="dark"
-          false-value="light"
-          :false-icon="mdiWhiteBalanceSunny"
-          :true-icon="mdiWeatherNight"
-          hide-details
-          inset
-        ></v-switch>
         <v-btn
           variant="outlined"
           :prepend-icon="mdiHomeVariantOutline"

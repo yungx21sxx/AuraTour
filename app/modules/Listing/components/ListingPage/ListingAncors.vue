@@ -1,24 +1,27 @@
 <template>
-  <nav id="nav" class="navigation">
-    <ul :class="{ 'navigation-list': true, mobile: isMobile }">
-      <li
+  <nav class="w-full overflow">
+    <v-tabs
+      v-model="activeSectionId"
+      color="primary"
+      align-tabs="start"
+    >
+      <v-tab
         v-for="(link, index) in computedLinks"
         :key="index"
-        :class="{ active: activeSectionId === link.id }"
+        :value="link.id"
         @click.prevent="scrollToSection(link.id)"
       >
         {{ link.name }}
-      </li>
-    </ul>
+      </v-tab>
+    </v-tabs>
   </nav>
 </template>
 
 <script lang="ts" setup>
-  import { ref, onMounted, onBeforeUnmount } from 'vue';
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
   import useListing from '~/modules/Listing/composables/useListing';
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
 
-  const { listing, listingSourceType, aleanListing } = useListing();
+  const { listing, listingSourceType } = useListing();
 
   interface Link {
     name: string;
@@ -89,7 +92,7 @@
   const onScroll = () => {
     const scrollPosition = window.pageYOffset + window.innerHeight / 2;
 
-    for (const link of links) {
+    for (const link of computedLinks.value) {
       const section = document.getElementById(link.id);
       if (section) {
         const sectionTop = section.offsetTop;
@@ -109,7 +112,7 @@
   const scrollNavToActiveLink = () => {
     const navRef = document.getElementById('nav');
     if (navRef) {
-      const activeLink = navRef.querySelector('li.active') as HTMLElement;
+      const activeLink = navRef.querySelector('.v-tab--selected') as HTMLElement | null;
       if (activeLink) {
         const navRect = navRef.getBoundingClientRect();
         const linkRect = activeLink.getBoundingClientRect();
@@ -137,72 +140,4 @@
   });
 </script>
 
-<style scoped>
-  .navigation {
-    position: relative;
-    width: 100%;
-    overflow-x: auto;
-    white-space: nowrap;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .navigation::-webkit-scrollbar {
-    display: none;
-  }
-
-  .navigation-list {
-    display: flex;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
-
-  .navigation-list::-webkit-scrollbar {
-    display: none;
-  }
-
-  .navigation-list li {
-    @apply text-md3-onSurfaceVariant;
-    cursor: pointer;
-    display: inline-block;
-    -webkit-flex-shrink: 0;
-    -moz-flex-shrink: 0;
-    flex-shrink: 0;
-    font-size: 16px;
-    height: 100%;
-    line-height: 24px;
-    padding: 16px 0;
-    margin-right: 24px;
-    position: relative;
-    vertical-align: top;
-    width: auto;
-  }
-
-  .navigation-list li.active:after {
-    @apply bg-md3-primary;
-    border-top-left-radius: 3px;
-    border-top-right-radius: 3px;
-    bottom: 0;
-    content: '';
-    display: block;
-    height: 4px;
-    position: absolute;
-    width: calc(100% + 4px);
-  }
-
-  .navigation-list.mobile {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
-
-  @media (min-width: 769px) {
-    .navigation-list {
-      flex-wrap: wrap;
-    }
-  }
-</style>
+<style scoped></style>

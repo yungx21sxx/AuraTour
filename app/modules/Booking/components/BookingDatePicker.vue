@@ -1,12 +1,10 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/BookingDatePicker.vue -->
 <script setup lang="ts">
-  import useAppTheme from '~/modules/Common/useAppTheme';
   const DatePicker = defineAsyncComponent(() => import('v-calendar').then((m) => m.DatePicker));
-  const range = defineModel<{ start: Date | null; end: Date | null }>('range', {
+  const range = defineModel<any>('range', {
     default: { start: null, end: null },
   });
   const { isMobileOrTablet } = useDevice();
-  const { theme } = useAppTheme();
 </script>
 
 <template>
@@ -15,7 +13,6 @@
       <DatePicker
         v-model.range="range"
         transparent
-        :is-dark="theme === 'dark'"
         :min-date="new Date()"
         expanded
         :rows="isMobileOrTablet ? 12 : 1"

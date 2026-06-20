@@ -4,7 +4,6 @@
   import type { YMapClusterer } from '@yandex/ymaps3-types/packages/clusterer';
   import {
     initYmaps,
-    VueYandexMaps,
     YandexMap,
     YandexMapClusterer,
     YandexMapControls,
@@ -141,13 +140,13 @@
   });
 
   watch(
-    VueYandexMaps.loadStatus,
+    YandexMap.loadStatus,
     (status) => {
       if (status === 'loaded') {
         mapLoading.value = false;
         isYmapsReady.value = true;
       }
-      if (VueYandexMaps.loadError.value || status === 'error') {
+      if (YandexMap.loadError.value || status === 'error') {
         mapError.value = true;
         mapLoading.value = false;
       }

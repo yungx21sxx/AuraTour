@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
 import { fileURLToPath } from 'url';
+import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
 const ONE_DAY = 60 * 60 * 24 * 1000;
 const ONE_WEEK = ONE_DAY * 7;
 export default defineNuxtConfig({
@@ -25,6 +25,7 @@ export default defineNuxtConfig({
   },
   css: [
     './app/assets/css/md3.css',
+    './app/assets/css/reset.css',
     './app/assets/css/globals.scss',
     './app/assets/scss/main.scss',
     './app/assets/scss/icons.scss',
@@ -43,7 +44,8 @@ export default defineNuxtConfig({
 
   modules: [
     '@nuxtjs/device',
-    'nuxt-icons',
+    '@pinia/nuxt',
+    '@pinia/colada-nuxt',
     '@nuxt/devtools',
     'vue-yandex-maps/nuxt',
     '@nuxtjs/google-fonts',
@@ -134,6 +136,7 @@ export default defineNuxtConfig({
     '/api/**': { cors: true },
     '/hotels': { sitemap: false, robots: false },
     '/': {
+      prerender: true,
       sitemap: {
         priority: 1,
         changefreq: 'monthly',

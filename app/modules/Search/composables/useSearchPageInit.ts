@@ -1,13 +1,12 @@
-import type { TSearchType } from '~/modules/Search/types/search.types';
+import { useBookingData } from '~/modules/Booking/composables/useBookingData';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import type { FiltersDTO } from '~/modules/Search/types/dto.types';
-import { useBookingData } from '~/modules/Booking/composables/useBookingData';
 
 import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
+import useSearch from '~/modules/Booking/composables/useSearch';
 import { BookingService } from '~/modules/Booking/services/BookingService';
 import useCatalog from '~/modules/Search/composables/useCatalog';
 import useFilters from '~/modules/Search/composables/useFilters';
-import useSearch from '~/modules/Booking/composables/useSearch';
 
 export default function useSearchPageInit() {
   const route = useRoute();
@@ -15,7 +14,7 @@ export default function useSearchPageInit() {
   const catalog = useCatalog();
   const filters = useFilters();
   const bookingService = new BookingService();
-  const { searchData } = useSearch();
+  const { getCityBySlug, getListingTypeBySlug, loadSearchData } = useSearch();
   const { parseBookingRouteQuery } = useBookingQueryUtils();
 
   // State
@@ -34,19 +33,18 @@ export default function useSearchPageInit() {
   function setChosenCityBySlug(slug: string | null) {
     if (!slug) return;
 
-    const selectedCity = searchData.value.cities.find((city) => city.slug === slug);
-
-    bookingData.setSelectedCity(selectedCity ?? null);
+    bookingData.setSelectedCity(getCityBySlug(slug));
   }
 
   function getChosenTypeBySlug(slug: string) {
-    return searchData.value.listingTypes.find((type) => type.slug === slug);
+    return getListingTypeBySlug(slug);
   }
 
-  function initializeSearchPage() {
+  async function initializeSearchPage() {
     try {
       isInitialized.value = false;
       initError.value = null;
+      await loadSearchData();
 
       // Parse route query
       const query = { ...route.query };

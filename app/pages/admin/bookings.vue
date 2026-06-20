@@ -77,14 +77,11 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref, watch, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
-  import { useFetch } from '#app';
-  import useSearch from '~/modules/Booking/composables/useSearch';
-  import { mdiCalendarMonthOutline, mdiPencil } from '@mdi/js';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
-  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
+import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import useSearch from '~/modules/Booking/composables/useSearch';
+import type { ICitySearchItem } from '~/modules/Booking/types/response.types';
 
   definePageMeta({
     layout: 'admin',
@@ -138,12 +135,12 @@
     { value: 'createdAt', label: 'Дате создания' },
     { value: 'checkIn', label: 'Дате заселения' },
   ];
+  const search = useSearch();
 
   // Функции-заглушки для загрузки городов и менеджеров
   async function loadCities() {
-    const { loadSearchData, searchData } = useSearch();
-    await loadSearchData();
-    cities.value = searchData.value.cities.map((city) => ({
+    const searchData = await search.loadSearchData();
+    cities.value = searchData.cities.map((city: ICitySearchItem) => ({
       id: city.id,
       cityName: city.cityName,
     }));
@@ -306,7 +303,7 @@
       (entries) => {
         if (
           entries.length > 0 &&
-          entries[0].isIntersecting &&
+          entries[0]?.isIntersecting &&
           !isLoading.value &&
           !isAllDataLoaded.value
         ) {

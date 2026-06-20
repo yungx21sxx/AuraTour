@@ -152,23 +152,6 @@ import * as directives from 'vuetify/directives';
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
 
 export default defineNuxtPlugin((nuxtApp) => {
-  // Определяем начальную тему
-  let initialTheme = 'light';
-
-  if (import.meta.server) {
-    // На сервере берем тему из контекста
-    const serverTheme = nuxtApp.ssrContext?.event.context.userTheme;
-    if (serverTheme === 'light' || serverTheme === 'dark') {
-      initialTheme = serverTheme;
-    }
-  } else {
-    // На клиенте берем из куков или useState
-    const themeState = useState<'light' | 'dark'>('theme');
-    if (themeState.value) {
-      initialTheme = themeState.value;
-    }
-  }
-
   const vuetify = createVuetify({
     components: {
       VAlert,
@@ -322,7 +305,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     directives,
     ssr: true,
     theme: {
-      defaultTheme: initialTheme, // Используем определенную тему
+      defaultTheme: 'light',
       themes: {
         light: {
           dark: false,
@@ -384,68 +367,6 @@ export default defineNuxtPlugin((nuxtApp) => {
             surfaceContainer: '#EFEDF4',
             surfaceContainerHigh: '#E9E7EF',
             surfaceContainerHighest: '#E4E1E9',
-          },
-        },
-        dark: {
-          dark: true,
-          colors: {
-            white: '#FFFFFF',
-            success: '#3d8c3d',
-            red: '#CF2C27',
-            green: '#3d8c3d',
-            blue: '#415F91',
-            info: '#AAC7FF',
-            warning: '#FFA500',
-
-            primary: '#BCC3FF',
-            surfaceTint: '#BCC3FF',
-            onPrimary: '#242C61',
-            primaryContainer: '#3B4279',
-            onPrimaryContainer: '#DFE0FF',
-            secondary: '#C4C5DD',
-            onSecondary: '#2D2F42',
-            secondaryContainer: '#434559',
-            onSecondaryContainer: '#E0E1F9',
-            tertiary: '#E6BAD7',
-            onTertiary: '#45263D',
-            tertiaryContainer: '#5D3C54',
-            onTertiaryContainer: '#FFD7F0',
-            error: '#FFB4AB',
-            onError: '#690005',
-            errorContainer: '#93000A',
-            onErrorContainer: '#FFDAD6',
-            background: '#131318',
-            onBackground: '#E4E1E9',
-            surface: '#29292F',
-            onSurface: '#E4E1E9',
-            surfaceVariant: '#46464F',
-            onSurfaceVariant: '#C7C5D0',
-            outline: '#90909A',
-            outlineVariant: '#46464F',
-            shadow: '#000000',
-            scrim: '#000000',
-            inverseSurface: '#E4E1E9',
-            inverseOnSurface: '#303036',
-            inversePrimary: '#535A92',
-            primaryFixed: '#DFE0FF',
-            onPrimaryFixed: '#0D154B',
-            primaryFixedDim: '#BCC3FF',
-            onPrimaryFixedVariant: '#3B4279',
-            secondaryFixed: '#E0E1F9',
-            onSecondaryFixed: '#181A2C',
-            secondaryFixedDim: '#C4C5DD',
-            onSecondaryFixedVariant: '#434559',
-            tertiaryFixed: '#FFD7F0',
-            onTertiaryFixed: '#2D1127',
-            tertiaryFixedDim: '#E6BAD7',
-            onTertiaryFixedVariant: '#5D3C54',
-            surfaceDim: '#131318',
-            surfaceBright: '#39393F',
-            surfaceContainerLowest: '#0D0E13',
-            surfaceContainerLow: '#1B1B21',
-            surfaceContainer: '#1F1F25',
-            surfaceContainerHigh: '#29292F',
-            surfaceContainerHighest: '#34343A',
           },
         },
       },

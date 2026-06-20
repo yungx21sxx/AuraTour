@@ -1,7 +1,7 @@
-import type { TSearchType } from '~/modules/Search/types/search.types';
-import useSeoStore from '~/modules/Search/stores/useSeoStore';
 import useSearch from '~/modules/Booking/composables/useSearch';
 import { SEO_LISTING_TYPES } from '~/modules/Search/constants/listingTypes';
+import useSeoStore from '~/modules/Search/stores/useSeoStore';
+import type { TSearchType } from '~/modules/Search/types/search.types';
 import { getDefaultSeoTemplates } from '~/modules/Search/utils/getDefaultSeoTemplates';
 
 export type SeoMeta = {
@@ -19,7 +19,7 @@ export type SeoPayload = {
 
 export default function useSearchSeo() {
   const seoStore = useSeoStore();
-  const { searchData } = useSearch();
+  const { getCityBySlug, loadSearchData } = useSearch();
   const templates = getDefaultSeoTemplates();
 
   const setSeoFlags = (citySlug: string | null, typeSlug: string | null) => {
@@ -40,12 +40,13 @@ export default function useSearchSeo() {
 
   const fetchSeoPage = async (citySlug: string | null, typeSlug: string | null) => {
     setSeoFlags(citySlug, typeSlug);
+    await loadSearchData();
     return seoStore.fetchSeoPage(citySlug, typeSlug);
   };
 
   const getCityName = (citySlug: string | null): string | undefined => {
     if (!citySlug) return undefined;
-    return searchData.value.cities.find((city) => city.slug === citySlug)?.cityName;
+    return getCityBySlug(citySlug)?.cityName;
   };
 
   const getTypeName = (typeSlug: string | null): string | undefined => {

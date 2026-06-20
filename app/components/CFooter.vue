@@ -92,7 +92,7 @@
             </div>
 
             <v-chip
-              href="https://wa.me/79288514084"
+              href="https://t.me/homelander025"
               external
               color="primary"
               variant="flat"

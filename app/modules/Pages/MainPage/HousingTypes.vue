@@ -1,9 +1,18 @@
-<script setup>
-  import ListingsSlider from '~/modules/Listing/components/shared/ListingsSlider.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch.js';
+<script setup lang="ts">
+  import useSearch from '~/modules/Booking/composables/useSearch';
   import VTitle from '~/modules/Common/UI/VTitle.vue';
+  import ListingsSlider from '~/modules/Listing/components/shared/ListingsSlider.vue';
+  import type { IListingPreviewResponse } from '~~/types/response.types';
 
-  const housingTypes = shallowRef(null);
+  type HousingTypeListing = {
+    id: number;
+    name: number;
+    value: number;
+    listings: IListingPreviewResponse[];
+    totalCount: number;
+  };
+
+  const housingTypes = shallowRef<HousingTypeListing[] | null>(null);
   const loaded = ref(false);
 
   // Состояние для модального окна
@@ -14,12 +23,11 @@
     cid: null,
   });
 
-  const { searchData } = useSearch();
+  const { listingTypes } = useSearch();
 
   onMounted(async () => {
-    housingTypes.value = await $fetch('/api/listings/all-types', {
-      transform: (housingTypes) => housingTypes.filter((type) => type.totalCount > 0),
-    });
+    const fetchedHousingTypes = await $fetch<HousingTypeListing[]>('/api/listings/all-types');
+    housingTypes.value = fetchedHousingTypes.filter((type) => type.totalCount > 0);
     loaded.value = true;
   });
 </script>
@@ -28,11 +36,7 @@
   <div class="types mt-14">
     <div class="types__catalog">
       <!-- Отображаем каждый тип жилья как отдельную секцию -->
-      <div
-        v-for="housingType of searchData.listingTypes"
-        :key="housingType.id"
-        class="types__section"
-      >
+      <div v-for="housingType of listingTypes" :key="housingType.id" class="types__section">
         <!-- Заголовок типа жилья -->
         <VTitle :title="housingType.name" align="left" />
 

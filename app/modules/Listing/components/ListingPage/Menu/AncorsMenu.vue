@@ -55,6 +55,7 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
+    padding-bottom: -4px;
 
     &__actions {
       display: flex;

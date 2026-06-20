@@ -27,7 +27,6 @@
       </p>
       <v-btn
         class="mt-5 sm:mt-6 bg-md3-primary text-md3-onPrimary rounded-xl h-12 px-6 shadow-md"
-        color="white"
         :append-icon="mdiKey"
         itemprop="provider"
         @click="landLordModal = true"

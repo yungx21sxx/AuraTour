@@ -1,18 +1,18 @@
 <script setup lang="ts">
-  import { useBookingData } from '~/modules/Booking/composables/useBookingData';
-  import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
-  import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import { BookingService } from '~/modules/Booking/services/BookingService';
-  import useSearch from '~/modules/Booking/composables/useSearch';
-  import { mdiMagnify, mdiCalendarMonthOutline, mdiArrowRightCircleOutline } from '@mdi/js';
+  import { mdiArrowRightCircleOutline, mdiCalendarMonthOutline, mdiMagnify } from '@mdi/js';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
   import UniversalBookingModal from '~/modules/Booking/components/UniversalBookingModal.vue';
+  import { useBookingData } from '~/modules/Booking/composables/useBookingData';
+  import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
+  import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
+  import useSearch from '~/modules/Booking/composables/useSearch';
+  import { BookingService } from '~/modules/Booking/services/BookingService';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
+  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
   import type { IHotelSearchItem } from '~~/types/search.types';
 
   // Composables
@@ -32,7 +32,7 @@
 
   const { beautifyDate, describePeopleGroup } = useBookingQueryUtils();
 
-  const { searchData } = useSearch();
+  const { cities, listingTypes } = useSearch();
   const { isMobileOrTablet } = useDevice();
 
   // Service
@@ -49,6 +49,8 @@
   const isUniversalModalOpen = ref(false);
   const universalStartStep = ref<'location' | 'dates' | 'guests'>('location');
   const universalSingleStep = ref(false);
+  const searchCities = computed<ICitySearchItem[]>(() => cities.value);
+  const searchListingTypes = computed<IListingTypeSearchItem[]>(() => listingTypes.value);
 
   function openLocationModal() {
     if (isMobileOrTablet) {
@@ -184,8 +186,8 @@
   <UniversalBookingModal
     v-model="isUniversalModalOpen"
     v-model:peaple-count="peopleCount"
-    :cities="(searchData?.cities as ICitySearchItem[]) || []"
-    :listing-types="(searchData?.listingTypes as IListingTypeSearchItem[]) || []"
+    :cities="searchCities"
+    :listing-types="searchListingTypes"
     :date-from="bookingDates.from"
     :date-to="bookingDates.to"
     :start-step="universalStartStep"
@@ -200,8 +202,8 @@
 
   <BookingSearchLocationModal
     v-model="isLocationModalOpen"
-    :cities="(searchData?.cities as ICitySearchItem[]) || []"
-    :listing-types="(searchData?.listingTypes as IListingTypeSearchItem[]) || []"
+    :cities="searchCities"
+    :listing-types="searchListingTypes"
     @select-city="handleCitySelect"
     @select-listing-type="handleListingTypeSelect"
     @select-hotel="handleHotelSelect"

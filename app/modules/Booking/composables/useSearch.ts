@@ -1,12 +1,17 @@
 import type {
   ICitySearchItem,
-  ISearchInitResponse,
   IListingTypeSearchItem,
+  ISearchInitResponse,
 } from '~/modules/Booking/types/response.types';
 
 interface IPopularCityWithPhoto extends ICitySearchItem {
   photo: string;
 }
+
+type IPopularCityBase = {
+  cityName: string;
+  photo: string;
+};
 
 const popularCitiesWithPhotoList = [
   { cityName: 'Гагра', photo: '/popular/gagra.jpg' },
@@ -15,46 +20,72 @@ const popularCitiesWithPhotoList = [
   { cityName: 'Гудаута', photo: '/popular/gudauta.jpg' },
   { cityName: 'Новый Афон', photo: '/popular/afon.jpg' },
   { cityName: 'Сухум', photo: '/popular/suhum.jpg' },
-];
+] satisfies IPopularCityBase[];
 
-function mergeCityData(popularCities, cityData): IPopularCityWithPhoto[] {
-  return popularCities.map((city) => {
+const EMPTY_SEARCH_DATA: ISearchInitResponse = {
+  cities: [],
+  listingTypes: [],
+};
+
+function mergeCityData(
+  popularCities: IPopularCityBase[],
+  cityData: ICitySearchItem[],
+): IPopularCityWithPhoto[] {
+  return popularCities.flatMap((city) => {
     const matchedCity = cityData.find((data) => data.cityName === city.cityName);
-    return matchedCity ? { ...city, ...matchedCity } : city; // Возвращаем исходный объект, если совпадение не найдено
+
+    return matchedCity ? [{ ...city, ...matchedCity }] : [];
   });
 }
 
 export default () => {
-  const searchData = useState<ISearchInitResponse>('search-data');
-  const popularCitiesWithPhoto = useState<IPopularCityWithPhoto[]>('popular-cities');
+  const searchQuery = useQuery<ISearchInitResponse>({
+    key: () => ['search', 'init'],
+    query: () => $fetch<ISearchInitResponse>('/api/search/init'),
+    placeholderData: EMPTY_SEARCH_DATA,
+    staleTime: 1000 * 60 * 10,
+  });
+
+  const searchData = computed(() => searchQuery.data.value ?? EMPTY_SEARCH_DATA);
+  const cities = computed(() => searchData.value.cities);
+  const listingTypes = computed(() => searchData.value.listingTypes);
+  const popularCitiesWithPhoto = computed(() =>
+    mergeCityData(popularCitiesWithPhotoList, cities.value),
+  );
 
   async function loadSearchData() {
-    try {
-      searchData.value = await $fetch<ISearchInitResponse>('/api/search/init');
-    } catch (error) {
-      throw error;
-    }
-    popularCitiesWithPhoto.value = mergeCityData(
-      popularCitiesWithPhotoList,
-      searchData.value.cities,
-    );
+    const state = await searchQuery.refresh(true);
+
+    return state.data ?? EMPTY_SEARCH_DATA;
   }
 
   const getCityBySlug = (slug: string | null): ICitySearchItem | null => {
     if (!slug) return null;
-    const searchedCity = searchData.value.cities.find((data) => data.slug === slug);
+
+    const searchedCity = cities.value.find((data: ICitySearchItem) => data.slug === slug);
+
     return searchedCity || null;
   };
 
   const getListingTypeBySlug = (slug: string): IListingTypeSearchItem | null => {
-    const searchedType = searchData.value.listingTypes.find((data) => data.slug === slug);
+    const searchedType = listingTypes.value.find(
+      (data: IListingTypeSearchItem) => data.slug === slug,
+    );
+
     if (!searchedType) return null;
+
     return searchedType;
   };
 
   return {
-    searchData: readonly(searchData),
-    popularCitiesWithPhoto: readonly(popularCitiesWithPhoto),
+    searchData,
+    cities,
+    listingTypes,
+    popularCitiesWithPhoto,
+    error: searchQuery.error,
+    isLoading: searchQuery.isLoading,
+    isPending: searchQuery.isPending,
+    status: searchQuery.status,
     loadSearchData,
     getCityBySlug,
     getListingTypeBySlug,

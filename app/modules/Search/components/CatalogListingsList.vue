@@ -104,7 +104,7 @@
     </div>
     <div v-if="listingsCount > 0">
       <v-select
-        v-if="isAdmin || !pending"
+        v-if="isAdmin && !pending"
         v-model="selectedManagerId"
         clearable
         :items="managers"

@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import BookingMainForm from '~/modules/Booking/components/BookingMainForm.vue';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch';
-  import TelegaIcon from '~/modules/Pages/MainPage/Icons/TelegaIcon.vue';
-  import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
+import useSearch from '~/modules/Booking/composables/useSearch';
+import MenuMain from '~/modules/Menu/components/MenuMain.vue';
+import TelegaIcon from '~/modules/Pages/MainPage/Icons/TelegaIcon.vue';
+import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
 
-  const { searchData } = useSearch();
+  const { cities } = useSearch();
 </script>
 
 <template>
@@ -47,7 +47,7 @@
           <v-chip-group show-arrow>
             <div style="display: flex; align-items: center; margin-right: 10px">Например</div>
             <v-chip
-              v-for="city of searchData.cities.slice(0, 6)"
+              v-for="city of cities.slice(0, 6)"
               :key="city.id"
               variant="outlined"
               :aria-label="`Искать жильё в ${city.cityName}`"
@@ -64,9 +64,6 @@
 <style lang="scss" scoped>
   .vk-icon {
     height: 14px;
-  }
-
-  .mobile-btn {
   }
 
   .banner__wrapper {
