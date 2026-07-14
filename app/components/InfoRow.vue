@@ -9,8 +9,6 @@
 </template>
 
 <script setup lang="ts">
-  import SearchPage from '~/modules/Search/components/SearchPage.vue';
-
   defineProps<{ label: string; value: string | undefined }>();
 </script>
 

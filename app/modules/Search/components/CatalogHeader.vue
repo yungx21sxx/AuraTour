@@ -9,16 +9,16 @@
 </script>
 
 <template>
+  <MenuMain class="mt-4" />
   <header class="flex flex-col justify-center">
-    <MenuMain class="mt-2" />
     <div class="wrapper">
       <v-breadcrumbs :items="breadcrumbs" class="mb-3 mt-10 max-[950px]:mb-3 max-[950px]:mt-6" />
       <template v-if="seoPage">
-        <h1 class="text-[40px] max-[950px]:text-[28px] text-md3-primary mb-6 max-[950px]:mb-4">
+        <h1 class="text-[40px] max-[950px]:text-[28px] text-md3-primary mb-4 max-[950px]:mb-2">
           {{ seoPage.smallTitle }}
         </h1>
         <p
-          class="mb-8 max-md:text-sm pl-4 text-md3-onSecondaryContainer leading-relaxed border-l-4 border border-md3-primary"
+          class="seo-description mb-8 max-md:text-sm pl-4 text-md3-onSecondaryContainer border leading-relaxed border-l-4 border-md3-primary"
         >
           {{ seoPage.description }}
         </p>
@@ -32,3 +32,9 @@
     </div>
   </header>
 </template>
+
+<style scoped lang="scss">
+  .seo-description {
+    border-left: 4px solid var(--md3-primary);
+  }
+</style>

@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev",
+    "dev": "node ./scripts/dev.mjs",
+    "dev:ui-only": "node ./scripts/dev.mjs --ui-only",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",

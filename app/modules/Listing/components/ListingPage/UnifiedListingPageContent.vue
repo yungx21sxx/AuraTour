@@ -1,25 +1,24 @@
 <script setup lang="ts">
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
-  import AncorsMenuFixed from '~/modules/Listing/components/ListingPage/Menu/AncorsMenuFixed.vue';
-  import ListingHeader from '~/modules/Listing/components/ListingPage/ListingHeader.vue';
-  import GalleryMainSlider from '~/modules/Listing/components/Gallery/GalleryMainSlider.vue';
-  import GalleryFullScreenModal from '~/modules/Listing/components/Gallery/GalleryFullScreenModal.vue';
-  import ListingDescription from '~/modules/Listing/components/ListingPage/ListingDescription.vue';
-  import ListingRules from '~/modules/Listing/components/ListingPage/ListingRules.vue';
-  import ListingRooms from '~/modules/Listing/components/ListingPage/ListingRooms.vue';
-  import ListingYMap from '~/modules/Listing/components/ListingPage/ListingYMap.vue';
-  import ListingBookingForm from '~/modules/Listing/components/ListingBooking/ListingBookingForm.vue';
-  import SimilarListings from '~/modules/Listing/components/ListingPage/SimilarListings.vue';
-  import ListingBookingConfirmModal from '~/modules/Listing/components/ListingBooking/ListingBookingConfirmModal.vue';
-  import GalleryDesktopPreviews from '~/modules/Listing/components/Gallery/GalleryDesktopPreviews.vue';
-  import GalleryThumbsModal from '~/modules/Listing/components/Gallery/GalleryThumbsModal.vue';
-  import UpdateScoreForm from '~/modules/Admin/Listing/components/UpdateScoreForm.vue';
-  import AleanRooms from '~/modules/Listing/components/Alean/AleanRooms.vue';
-  import AleanListingDescription from '~/modules/Listing/components/Alean/AleanListingDescription.vue';
-  import useListingPageInit from '~/modules/Listing/composables/useListingPageInit';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
-  import useListing from '~/modules/Listing/composables/useListing';
   import { format } from 'date-fns';
+  import UpdateScoreForm from '~/modules/Admin/Listing/components/UpdateScoreForm.vue';
+  import AleanListingDescription from '~/modules/Listing/components/Alean/AleanListingDescription.vue';
+  import AleanRooms from '~/modules/Listing/components/Alean/AleanRooms.vue';
+  import GalleryDesktopPreviews from '~/modules/Listing/components/Gallery/GalleryDesktopPreviews.vue';
+  import GalleryFullScreenModal from '~/modules/Listing/components/Gallery/GalleryFullScreenModal.vue';
+  import GalleryMainSlider from '~/modules/Listing/components/Gallery/GalleryMainSlider.vue';
+  import GalleryThumbsModal from '~/modules/Listing/components/Gallery/GalleryThumbsModal.vue';
+  import ListingBookingForm from '~/modules/Listing/components/ListingBooking/ListingBookingForm.vue';
+  import ListingDescription from '~/modules/Listing/components/ListingPage/ListingDescription.vue';
+  import ListingHeader from '~/modules/Listing/components/ListingPage/ListingHeader.vue';
+  import ListingRooms from '~/modules/Listing/components/ListingPage/ListingRooms.vue';
+  import ListingRules from '~/modules/Listing/components/ListingPage/ListingRules.vue';
+  import ListingYMap from '~/modules/Listing/components/ListingPage/ListingYMap.vue';
+  import AncorsMenuFixed from '~/modules/Listing/components/ListingPage/Menu/AncorsMenuFixed.vue';
+  import SimilarListings from '~/modules/Listing/components/ListingPage/SimilarListings.vue';
+  import useListing from '~/modules/Listing/composables/useListing';
+  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+  import useListingPageInit from '~/modules/Listing/composables/useListingPageInit';
+  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
 
   // Define async components based on listing type
   const ListingAdminPanel = defineAsyncComponent(
@@ -97,7 +96,11 @@
   } catch (err: unknown) {
     console.error('Error during page initialization:', err);
 
-    const error = err as any;
+    const error = err as {
+      statusCode?: number;
+      status?: number;
+      message?: string;
+    };
 
     // Handle 404 errors
     if (
@@ -264,9 +267,6 @@
 
       <!-- Fixed Menu for page mode -->
       <AncorsMenuFixed v-if="target === 'page'" />
-
-      <!-- Booking Confirmation Modal -->
-      <ListingBookingConfirmModal />
     </template>
   </div>
 </template>

@@ -1,27 +1,25 @@
-import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-import { calculatePrices } from '~/modules/Listing/utils/calculatePrices';
-import type {
-  MainListingData,
-  ManualListingDataResponse,
-} from '#shared/types/response/listing.response';
 import type {
   AleanCalculatedPrice,
   AleanHotelDescription,
   RoomCategory,
 } from '#shared/types/response/alean.response';
-import { PriceUtils } from '#shared/utils/price.utils';
+import type {
+  ManualListingDataResponse,
+} from '#shared/types/response/listing.response';
 import type { ReservationAbodeTable, ReservationParams } from '#shared/types/server/alean.soap';
+import { PriceUtils } from '#shared/utils/price.utils';
+import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 
 type RoomCIDWithOffers = {
   RoomCategoryCID: string;
   RoomOffers: AleanCalculatedPrice[];
 };
 
-interface IPeapleCount {
+type PeopleCount = {
   adults: number;
   children: number;
   childrenAges: number[];
-}
+};
 
 type HotelServiceList = Array<{
   ServiceID: string;
@@ -43,7 +41,7 @@ export default () => {
   const listing = useState<ManualListingDataResponse>('manual-listing-data');
   const aleanListing = useState<AleanHotelDescription>('alean-listing-data');
   const listingSourceType = useState<'MANUAL' | 'ALEAN'>('source-type', () => 'MANUAL');
-  const queryForGoBack = useState();
+  const queryForGoBack = useState<Record<string, unknown> | null>('query-for-go-back', () => null);
   const availableRoomsWithPrices = useState<RoomCIDWithOffers[]>('available-rooms', () => []);
   const availabilityLoadError = useState<boolean>('availability-load-error', () => false);
   const availabilityLoading = useState<boolean>('availability-loading', () => false);
@@ -74,14 +72,12 @@ export default () => {
     sourceType: 'MANUAL' | 'ALEAN' = 'MANUAL',
   ) {
     try {
-      const hasDates = !!(bookingQuery?.checkIn && bookingQuery?.checkOut);
-
       if (sourceType === 'MANUAL') {
         listing.value = listingResponse as ManualListingDataResponse;
 
         if (bookingQuery) {
-          const { checkIn, checkOut, ...peapleCount } = bookingQuery;
-          updateListingPrices(checkIn, checkOut, peapleCount);
+          const { checkIn, checkOut, ...peopleCount } = bookingQuery;
+          updateListingPrices(checkIn, checkOut, peopleCount);
         }
       } else {
         const alean = listingResponse as AleanHotelDescription;
@@ -117,7 +113,13 @@ export default () => {
       for (let i = 0; i < aleanListing.value.RoomCategoryList.length; i++) {
         const RoomCategory = aleanListing.value.RoomCategoryList[i];
 
-        if (!RoomCategory) return;
+        if (!RoomCategory) {
+          continue;
+        }
+
+        if (!RoomCategory.RoomCategoryCID) {
+          continue;
+        }
 
         const RoomCategoryFromReservationAdobeTable =
           availableRooms.RoomCategoryList?.RoomCategory?.find(
@@ -166,7 +168,7 @@ export default () => {
 
         RoomCIDsWithPrices.push({
           RoomCategoryCID: RoomCategory.RoomCategoryCID,
-          RoomOffers: AllRoomOffers.filter((i) => i !== null),
+          RoomOffers: AllRoomOffers.filter((offer): offer is AleanCalculatedPrice => offer !== null),
         });
       }
 
@@ -193,21 +195,22 @@ export default () => {
             calculatedPrices,
           } as RoomCategory;
         }).sort((a, b) => {
-          // Если у обоих есть рассчитанные цены, сортируем по цене
-          if (
-            a.calculatedPrices &&
-            b.calculatedPrices &&
-            a.calculatedPrices.length >= 1 &&
-            b.calculatedPrices.length >= 1
-          ) {
-            return a.calculatedPrices[0].totalPrice - b.calculatedPrices[0].totalPrice;
+          const aPrice = a.calculatedPrices?.[0];
+          const bPrice = b.calculatedPrices?.[0];
+
+          if (aPrice && bPrice) {
+            return aPrice.totalPrice - bPrice.totalPrice;
           }
-          // Если только у a есть рассчитанные цены, a должен быть первым
-          else if (a.calculatedPrices && !b.calculatedPrices) return -1;
-          // Если только у b есть рассчитанные цены, b должен быть первым
-          else if (!a.calculatedPrices && b.calculatedPrices) return 1;
-          // Если у обоих нет рассчитанных цен, порядок не важен
-          else return 0;
+
+          if (aPrice && !bPrice) {
+            return -1;
+          }
+
+          if (!aPrice && bPrice) {
+            return 1;
+          }
+
+          return 0;
         });
       }
     } catch (e) {
@@ -222,12 +225,7 @@ export default () => {
     }
   }
 
-  interface IPeapleCount {
-    adults: number;
-    childrenAges: number[];
-  }
-
-  function updateListingPrices(checkIn: Date, checkOut: Date, peapleCount: IPeapleCount) {
+  function updateListingPrices(checkIn: Date | null, checkOut: Date | null, peapleCount: PeopleCount) {
     if (!checkIn || !checkOut) return;
 
     const listingData = listing.value;

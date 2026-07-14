@@ -16,6 +16,7 @@ export interface BookingCreateDTO {
   transferComment: string;
   listingId: number;
   roomId: number | null;
+  aleanRoomId?: number | null;
   userId: number | null;
   totalPrice: number;
   prepay: number;
@@ -26,18 +27,10 @@ export interface BookingCreateDTO {
   totalPriceWithBonus?: number;
   prepayWithBonus?: number;
   aleanBookingPacket?: AleanCalculatedPrice | null;
-  guests?: {
+  guests?: Array<{
     name: string;
     surname: string;
-  };
-}
-
-interface BookingFiltersDTO {
-  citySlug: string | null;
-  checkIn: Date;
-  checkOut: Date;
-  adults: number;
-  childrenAges: number[];
+  }>;
 }
 
 type AleanPaymentStatus =

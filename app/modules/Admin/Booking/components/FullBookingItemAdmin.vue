@@ -1,19 +1,29 @@
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline, mdiMapMarker, mdiPencil } from '@mdi/js';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
+  import {
+    mdiAccountOutline,
+    mdiBedOutline,
+    mdiCalendarMonthOutline,
+    mdiCashFast,
+    mdiCashLock,
+    mdiEmailOutline,
+    mdiMapMarker,
+    mdiPencil,
+    mdiPhoneOutline,
+    mdiStarOutline,
+    mdiTextBoxOutline,
+    mdiTransfer,
+    mdiWeatherNight,
+  } from '@mdi/js';
+  import AleanBookingEditModal from '~/modules/Admin/Booking/components/AleanBookingEditModal.vue';
+  import BookingEditModal from '~/modules/Admin/Booking/components/BookingEditModal.vue';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
   import {
+    beautifyDates,
     getStatusColor,
     getStatusIcon,
     getStatusText,
-    beautifyDates,
   } from '~/modules/Admin/Booking/utils';
-  import BookingCreateOrUpdateModal from '~/modules/Admin/Listing/components/BookingCreateOrUpdateModal.vue';
-  import type { ListingBookingItemAdminResponse } from '~/modules/Admin/Listing/types/response.types';
-  import BookingEditModal from '~/modules/Admin/Booking/components/BookingEditModal.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import AleanBookingEditModal from '~/modules/Admin/Booking/components/AleanBookingEditModal.vue';
+  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
 
   const { booking } = defineProps<{
     booking: BookingItemWithListingAdminResponse;
@@ -39,6 +49,26 @@
   }>();
 
   const deleteConfirmSnackBar = ref(false);
+  const currencyFormatter = new Intl.NumberFormat('ru-RU');
+  const bookingSourceType =
+    (booking as BookingItemWithListingAdminResponse & { sourceType?: 'MANUAL' | 'ALEAN' })
+      .sourceType ?? 'MANUAL';
+  const bookingAleanRoom =
+    (
+      booking as BookingItemWithListingAdminResponse & {
+        aleanRoom?: { RoomCategoryName: string } | null;
+      }
+    ).aleanRoom ?? null;
+  const bookingListingCid =
+    (
+      booking as BookingItemWithListingAdminResponse & {
+        listing: BookingItemWithListingAdminResponse['listing'] & { CID?: string | null };
+      }
+    ).listing.CID ?? null;
+
+  function formatPrice(value?: number | null) {
+    return `${currencyFormatter.format(value || 0)} руб.`;
+  }
 
   const deleteBooking = async (bookingId: number) => {
     deleteConfirmSnackBar.value = false;
@@ -76,141 +106,399 @@
   />
   <v-expansion-panel :key="booking.id">
     <template #title>
-      <div class="header">
-        <img :src="booking.listing?.photo" class="header__img" />
-        <div class="header__info">
-          <div class="header__title">
-            {{ booking.listing.title }}
+      <div
+        class="grid w-full grid-cols-1 gap-4 lg:grid-cols-[132px_minmax(0,1fr)_auto] lg:items-start"
+      >
+        <v-img
+          :src="booking.listing?.photo"
+          cover
+          class="h-28 w-full rounded-3xl border border-slate-200 bg-slate-100 lg:w-32"
+        />
+
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="truncate text-lg font-bold text-slate-900">
+              {{ booking.listing.title }}
+            </div>
+            <v-chip size="small" variant="tonal" color="primary">
+              {{ bookingSourceType === 'MANUAL' ? 'Наш объект' : 'Алеан' }}
+            </v-chip>
+            <v-chip v-if="booking.isLandlordCreated" size="small" variant="tonal" color="success">
+              Закрыто владельцем
+            </v-chip>
           </div>
-          <div class="mt-4 text-md3-onSecondaryContainer">
-            Тип объекта: {{ booking.sourceType === 'MANUAL' ? 'Наш' : 'Алеaн' }}
+
+          <div class="mt-3 flex flex-wrap gap-2">
+            <v-chip size="small" variant="outlined" rounded="lg">
+              <template #prepend>
+                <v-icon :icon="mdiMapMarker" size="16" />
+              </template>
+              {{ booking.listing.city }}, {{ booking.listing.address }}
+            </v-chip>
+            <v-chip size="small" variant="outlined" rounded="lg">
+              <template #prepend>
+                <v-icon :icon="mdiCalendarMonthOutline" size="16" />
+              </template>
+              {{ beautifyDates(booking.checkIn) }} - {{ beautifyDates(booking.checkOut) }}
+            </v-chip>
+            <v-chip size="small" variant="outlined" rounded="lg">
+              <template #prepend>
+                <v-icon :icon="mdiWeatherNight" size="16" />
+              </template>
+              {{ booking.nightsCount }} ночей
+            </v-chip>
           </div>
-          <div class="header__dates">
-            <v-icon small class="mr-1" :icon="mdiMapMarker"></v-icon>
-            {{ booking.listing.city }}, {{ booking.listing.address }}
+
+          <div class="mt-3 text-sm text-slate-500">
+            Создано: {{ beautifyDates(booking.createdAt) }}
           </div>
-          <div class="header__dates">
-            <v-icon small class="mr-1" :icon="mdiCalendarMonthOutline"></v-icon>
-            {{ beautifyDates(booking.checkIn) }} - {{ beautifyDates(booking.checkOut) }}
-          </div>
-          <p class="header__dates">Cоздано: {{ beautifyDates(booking.createdAt) }}</p>
-          <div v-if="!booking.aleanPaymentInfo" class="header__status">
+        </div>
+
+        <div class="flex flex-col gap-2 lg:min-w-[210px]">
+          <div v-if="!booking.aleanPaymentInfo" class="flex justify-start lg:justify-end">
             <v-chip
               v-if="booking.isLandlordCreated"
               :prepend-icon="getStatusIcon('CONFIRMED')"
               :color="getStatusColor('CONFIRMED')"
-              >Закрыто владельцем</v-chip
+              rounded="lg"
             >
+              Закрыто владельцем
+            </v-chip>
             <v-chip
               v-else
               :prepend-icon="getStatusIcon(booking.status)"
               :color="getStatusColor(booking.status)"
-              >{{ getStatusText(booking.status) }}</v-chip
+              rounded="lg"
             >
+              {{ getStatusText(booking.status) }}
+            </v-chip>
           </div>
-          <div v-else class="header__status">
-            <v-chip>{{
-              getAleanPaymentStatusText(booking.aleanPaymentInfo?.paymentStatus)
-            }}</v-chip>
+          <div v-else class="flex justify-start lg:justify-end">
+            <v-chip color="secondary" variant="tonal" rounded="lg">
+              {{ getAleanPaymentStatusText(booking.aleanPaymentInfo?.paymentStatus) }}
+            </v-chip>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3">
+              <div class="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                Общая цена
+              </div>
+              <div class="mt-2 text-sm font-bold text-slate-900">
+                {{
+                  booking.bonusApplied
+                    ? formatPrice(booking.totalPriceWithBonus)
+                    : formatPrice(booking.totalPrice)
+                }}
+              </div>
+            </div>
+            <div class="rounded-2xl border border-violet-200 bg-violet-50/80 p-3">
+              <div class="text-xs font-semibold uppercase tracking-wide text-violet-700">
+                Предоплата
+              </div>
+              <div class="mt-2 text-sm font-bold text-slate-900">
+                {{
+                  booking.bonusApplied
+                    ? formatPrice(booking.prepayWithBonus)
+                    : formatPrice(booking.prepay)
+                }}
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </template>
     <template #text>
-      <div class="details">
-        <div v-if="!booking.user" class="details__item">
-          <strong>Пользователь:</strong> {{ booking.userName }} {{ booking?.userSurname }}
-        </div>
-        <div class="details__item"><strong>Телефон:</strong> {{ booking.userPhone }}</div>
-        <div v-if="booking?.userEmail" class="details__item">
-          <strong>Почта:</strong> {{ booking?.userEmail }}
-        </div>
-        <div v-if="booking.room || booking.aleanRoom" class="details__item">
-          <strong>Номер:</strong>
-          {{ booking.room ? booking.room.name : booking.aleanRoom.RoomCategoryName }}
-        </div>
-        <div class="details__item"><strong>Взрослые:</strong> {{ booking.adults }}</div>
-        <div v-if="booking.childrens > 0" class="details__item">
-          <strong>Дети:</strong> {{ booking.childrens }}
-        </div>
-        <div v-if="booking.comment" class="details__item">
-          <strong>Комментарий:</strong> {{ booking.comment }}
-        </div>
-        <div v-if="booking.transfer" class="details__item">
-          <strong>Трансфер:</strong> Да
-          <div v-if="booking.transferComment">
-            <strong>Комментарий к трансферу:</strong> {{ booking.transferComment }}
+      <div class="space-y-6 pt-2">
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-4">
+          <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+              >
+                <v-icon :icon="mdiAccountOutline" />
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Гости
+                </div>
+                <div class="mt-1 text-base font-semibold text-slate-900">
+                  {{ booking.adults }} взрослых<span v-if="booking.childrens > 0"
+                    >, {{ booking.childrens }} детей</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+              >
+                <v-icon :icon="mdiBedOutline" />
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Номер
+                </div>
+                <div class="mt-1 text-base font-semibold text-slate-900">
+                  {{
+                    booking.room
+                      ? booking.room.name
+                      : bookingAleanRoom?.RoomCategoryName || 'Не указан'
+                  }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+              >
+                <v-icon :icon="mdiCashFast" />
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Менеджер
+                </div>
+                <div class="mt-1 text-base font-semibold text-slate-900">
+                  {{ booking.managedBy?.name || 'Не назначен' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+              >
+                <v-icon :icon="mdiStarOutline" />
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Бонусы
+                </div>
+                <div class="mt-1 text-base font-semibold text-slate-900">
+                  {{
+                    booking.bonusApplied
+                      ? `${booking.bonusAppliedCount} использовано`
+                      : 'Не применялись'
+                  }}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="details__item">
-          <strong>Количество ночей:</strong> {{ booking.nightsCount }}
+
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <v-card class="rounded-3xl border border-slate-200 bg-white shadow-sm" elevation="0">
+            <v-card-text class="p-5">
+              <div class="mb-4 text-base font-semibold text-slate-900">Контакты и детали</div>
+
+              <v-list class="bg-transparent" density="compact">
+                <v-list-item class="rounded-2xl">
+                  <template #prepend>
+                    <v-icon :icon="mdiAccountOutline" class="text-slate-400" />
+                  </template>
+                  <v-list-item-title>
+                    {{
+                      booking.user
+                        ? `${booking.user.name} ${booking.user.surname}`
+                        : `${booking.userName} ${booking?.userSurname || ''}`
+                    }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle>Пользователь</v-list-item-subtitle>
+                </v-list-item>
+
+                <v-list-item class="rounded-2xl">
+                  <template #prepend>
+                    <v-icon :icon="mdiPhoneOutline" class="text-slate-400" />
+                  </template>
+                  <v-list-item-title>{{ booking.userPhone }}</v-list-item-title>
+                  <v-list-item-subtitle>Телефон</v-list-item-subtitle>
+                </v-list-item>
+
+                <v-list-item v-if="booking?.userEmail" class="rounded-2xl">
+                  <template #prepend>
+                    <v-icon :icon="mdiEmailOutline" class="text-slate-400" />
+                  </template>
+                  <v-list-item-title>{{ booking?.userEmail }}</v-list-item-title>
+                  <v-list-item-subtitle>Email</v-list-item-subtitle>
+                </v-list-item>
+
+                <v-list-item class="rounded-2xl">
+                  <template #prepend>
+                    <v-icon :icon="mdiWeatherNight" class="text-slate-400" />
+                  </template>
+                  <v-list-item-title>{{ booking.nightsCount }}</v-list-item-title>
+                  <v-list-item-subtitle>Количество ночей</v-list-item-subtitle>
+                </v-list-item>
+
+                <v-list-item v-if="booking.transfer" class="rounded-2xl">
+                  <template #prepend>
+                    <v-icon :icon="mdiTransfer" class="text-slate-400" />
+                  </template>
+                  <v-list-item-title>Да</v-list-item-title>
+                  <v-list-item-subtitle>Трансфер</v-list-item-subtitle>
+                </v-list-item>
+
+                <v-list-item v-if="booking.comment" class="rounded-2xl">
+                  <template #prepend>
+                    <v-icon :icon="mdiTextBoxOutline" class="text-slate-400" />
+                  </template>
+                  <v-list-item-title class="whitespace-normal">{{
+                    booking.comment
+                  }}</v-list-item-title>
+                  <v-list-item-subtitle>Комментарий</v-list-item-subtitle>
+                </v-list-item>
+
+                <v-list-item v-if="booking.transfer && booking.transferComment" class="rounded-2xl">
+                  <template #prepend>
+                    <v-icon :icon="mdiTransfer" class="text-slate-400" />
+                  </template>
+                  <v-list-item-title class="whitespace-normal">{{
+                    booking.transferComment
+                  }}</v-list-item-title>
+                  <v-list-item-subtitle>Комментарий к трансферу</v-list-item-subtitle>
+                </v-list-item>
+              </v-list>
+            </v-card-text>
+          </v-card>
+
+          <v-card class="rounded-3xl border border-slate-200 bg-white shadow-sm" elevation="0">
+            <v-card-text class="p-5">
+              <div class="mb-4 text-base font-semibold text-slate-900">Оплата</div>
+
+              <div class="space-y-3">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <v-icon :icon="mdiCashFast" class="text-emerald-600" />
+                      <div>
+                        <div class="text-sm text-slate-500">Общая цена</div>
+                        <div class="text-lg font-semibold text-slate-900">
+                          {{
+                            booking.bonusApplied
+                              ? formatPrice(booking.totalPriceWithBonus)
+                              : formatPrice(booking.totalPrice)
+                          }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <strike v-if="booking.bonusApplied" class="text-sm text-slate-400">
+                      {{ formatPrice(booking.totalPrice) }}
+                    </strike>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <v-icon :icon="mdiCashLock" class="text-violet-600" />
+                      <div>
+                        <div class="text-sm text-slate-500">Предоплата</div>
+                        <div class="text-lg font-semibold text-slate-900">
+                          {{
+                            booking.bonusApplied
+                              ? formatPrice(booking.prepayWithBonus)
+                              : formatPrice(booking.prepay)
+                          }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <strike v-if="booking.bonusApplied" class="text-sm text-slate-400">
+                      {{ formatPrice(booking.prepay) }}
+                    </strike>
+                  </div>
+                </div>
+
+                <div
+                  v-if="booking.bonusApplied"
+                  class="rounded-2xl border border-amber-200 bg-amber-50 p-4"
+                >
+                  <div class="text-sm text-amber-700">Использовано бонусов</div>
+                  <div class="mt-1 text-lg font-semibold text-slate-900">
+                    {{ booking.bonusAppliedCount }}
+                  </div>
+                </div>
+              </div>
+            </v-card-text>
+          </v-card>
         </div>
-        <div v-if="booking.bonusApplied" class="details__item details__item_bonus">
-          <strong>Общая цена:</strong> <span>{{ booking.totalPriceWithBonus }} руб.</span
-          ><strike>{{ booking.totalPrice }} руб.</strike>
-        </div>
-        <div v-else class="details__item">
-          <strong>Общая цена:</strong> {{ booking.totalPrice }} руб.
-        </div>
-        <div v-if="booking.bonusApplied" class="details__item details__item_bonus">
-          <strong>Предоплата:</strong> <span>{{ booking.prepayWithBonus }} руб.</span
-          ><strike>{{ booking.prepay }} руб.</strike>
-        </div>
-        <div v-else class="details__item">
-          <strong>Предоплата:</strong> {{ booking.prepay }} руб.
-        </div>
-        <div v-if="booking.bonusApplied" class="details__item">
-          <strong>Использовано бонусов:</strong> {{ booking.bonusAppliedCount }}
-        </div>
-        <div class="details__item"><strong>Менеджер:</strong> {{ booking.managedBy?.name }}</div>
-        <!-- Информация о пользователе -->
-        <div v-if="booking.user" class="details__user">
-          <v-divider class="my-4"></v-divider>
-          <h3>Информация о пользователе</h3>
-          <div class="details__item">
-            <strong>Пользователь:</strong> {{ booking.user.name }} {{ booking.user.surname }}
-          </div>
-          <div class="details__item"><strong>Email:</strong> {{ booking.user.email }}</div>
-          <div class="details__item"><strong>Телефон:</strong> {{ booking.user.phone }}</div>
-          <div class="details__item">
-            <strong>Бонусные баллы:</strong> {{ booking.user.bonusPoints }}
-          </div>
-          <v-btn class="mt-4 mb-4" :href="`/admin/user/${booking.user.id}`"
-            >Профиль пользователя</v-btn
+
+        <v-card
+          v-if="booking.user"
+          class="rounded-3xl border border-slate-200 bg-white shadow-sm"
+          elevation="0"
+        >
+          <v-card-text class="p-5">
+            <div class="mb-4 text-base font-semibold text-slate-900">Информация о пользователе</div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-sm text-slate-500">Пользователь</div>
+                <div class="mt-1 font-semibold text-slate-900">
+                  {{ booking.user.name }} {{ booking.user.surname }}
+                </div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-sm text-slate-500">Телефон</div>
+                <div class="mt-1 font-semibold text-slate-900">{{ booking.user.phone }}</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-sm text-slate-500">Email</div>
+                <div class="mt-1 font-semibold text-slate-900">{{ booking.user.email }}</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-sm text-slate-500">Бонусные баллы</div>
+                <div class="mt-1 font-semibold text-slate-900">{{ booking.user.bonusPoints }}</div>
+              </div>
+            </div>
+
+            <v-btn class="mt-4" rounded="xl" :href="`/admin/user/${booking.user.id}`">
+              Профиль пользователя
+            </v-btn>
+          </v-card-text>
+        </v-card>
+
+        <div class="flex flex-wrap gap-3 border-t border-slate-200 pt-4">
+          <BtnSecondary
+            :href="
+              bookingSourceType === 'MANUAL'
+                ? `/listing/${booking.listing.id}`
+                : `/hotel/${bookingListingCid}`
+            "
           >
+            Страница объекта
+          </BtnSecondary>
+
+          <BtnSecondary
+            v-if="bookingSourceType === 'MANUAL'"
+            :prepend-icon="mdiPencil"
+            @click="updateBooking(booking)"
+          >
+            Редактировать
+          </BtnSecondary>
+          <BtnSecondary v-else :prepend-icon="mdiPencil" @click="aleanBookingEditModalOpen = true">
+            Редактировать
+          </BtnSecondary>
+
+          <v-btn
+            variant="elevated"
+            color="red"
+            rounded="xl"
+            :prepend-icon="mdiPencil"
+            @click="deleteConfirmSnackBar = true"
+          >
+            Удалить
+          </v-btn>
         </div>
-        <BtnSecondary
-          class="mt-4 mb-4"
-          :href="
-            booking.sourceType === 'MANUAL'
-              ? `/listing/${booking.listing.id}`
-              : `/hotel/${booking.listing.CID}`
-          "
-          >Страница объекта</BtnSecondary
-        >
-        <v-divider></v-divider>
-        <BtnSecondary
-          v-if="booking.sourceType === 'MANUAL'"
-          class="mt-4"
-          :prepend-icon="mdiPencil"
-          @click="updateBooking(booking)"
-          >Редактировать</BtnSecondary
-        >
-        <BtnSecondary
-          v-else
-          class="mt-4"
-          :prepend-icon="mdiPencil"
-          @click="aleanBookingEditModalOpen = true"
-          >Редактировать</BtnSecondary
-        >
-        <v-btn
-          variant="elevated"
-          color="red"
-          class="mt-4"
-          :prepend-icon="mdiPencil"
-          @click="deleteConfirmSnackBar = true"
-          >Удалить</v-btn
-        >
 
         <v-snackbar v-model="deleteConfirmSnackBar" multi-line>
           Точно хотите удалить?
@@ -228,53 +516,15 @@
 </template>
 
 <style scoped lang="scss">
-  .header {
-    display: flex;
-    align-items: center;
+  :deep(.v-expansion-panel-title) {
+    padding: 20px 24px;
   }
 
-  .header__title {
-    font-weight: bold;
-    margin-bottom: 4px;
+  :deep(.v-expansion-panel-text__wrapper) {
+    padding: 0 24px 24px;
   }
 
-  .header__img {
-    width: 100px;
-    height: 100px;
-    object-fit: cover;
-    border-radius: 8px;
-  }
-
-  .header__info {
-    margin-left: 16px;
-  }
-
-  .header__name {
-    font-weight: bold;
-    font-size: 18px;
-  }
-
-  .header__dates,
-  .header__status {
-    font-size: 13px;
-    @apply text-md3-onSurfaceVariant;
-    display: flex;
-    align-items: center;
-    margin-top: 8px;
-  }
-
-  .details {
-    margin-top: 16px;
-  }
-
-  .details__item {
-    margin-bottom: 8px;
-    > * {
-      margin-right: 8px;
-    }
-  }
-
-  .details__user h3 {
-    margin-bottom: 12px;
+  :deep(.v-list-item:hover) {
+    background: rgba(248, 250, 252, 0.9);
   }
 </style>

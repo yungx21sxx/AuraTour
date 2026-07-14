@@ -25,7 +25,7 @@ export class CatalogApiService implements ICatalogApiService {
   ): Promise<IListingCatalogResponse> {
     const { page, ...body } = params;
 
-    return $fetch(`/api/listings/available?page=${page}`, {
+    return $fetch<IListingCatalogResponse>(`/api/listings/available?page=${page}`, {
       method: 'POST',
       body,
     });

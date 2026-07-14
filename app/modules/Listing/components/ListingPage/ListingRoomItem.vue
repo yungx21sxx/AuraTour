@@ -1,47 +1,32 @@
 <script setup lang="ts">
-  import type { IRoomResponse } from '~/modules/Listing/types/response.types';
-
-  import useListing from '~/modules/Listing/composables/useListing';
-  import useGallery from '~/modules/Listing/composables/useGallery';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+  import type { ManualRoomDataResponse } from '#shared/types/response/listing.response';
   import { mdiCalendar } from '@mdi/js';
-  import { formatDays, getWordWithProperEnding } from '~/utils/utils';
+  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import RoomPhotoSlider from '~/modules/Listing/components/Gallery/RoomPhotoSlider.vue';
+  import useBookingCheckoutNavigation from '~/modules/Listing/composables/useBookingCheckoutNavigation';
+  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
   import FitIcon from '~/modules/Listing/icons/FitIcon.vue';
   import RoomsIcon from '~/modules/Listing/icons/RoomsIcon.vue';
-  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
-  import useBonus from '~/modules/Listing/composables/useBonus';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import type { ManualRoomDataResponse } from '#shared/types/response/listing.response';
-  import RoomPhotoSlider from '~/modules/Listing/components/Gallery/RoomPhotoSlider.vue';
+  import type { IPhoto } from '~/modules/Listing/types/response.types';
+  import { formatDays, getRoomString, getWordWithProperEnding } from '~/utils/utils';
 
-  const { listing } = useListing();
-  const { openSetDateModal, chosenRoomId, listingBookingConfirmModal } = useListingBooking();
-  const { currentPhoto } = useGallery();
-  const { applyBonus } = useBonus();
-
-  function openGalleryModal(roomId: number, photoIndex: number) {
-    currentPhoto.value.room = { roomId, photoIndex };
-    currentPhoto.value.modal = true;
-  }
-
-  function openBookingModal(roomId: number) {
-    chosenRoomId.value = roomId;
-    listingBookingConfirmModal.value = true;
-  }
-
-  const authUser = useAuthUser();
+  const { openListingCheckout } = useBookingCheckoutNavigation();
 
   const props = defineProps<{
     room: ManualRoomDataResponse;
   }>();
 
   const showPrices = ref(false);
-  const priceContainer = ref(null);
+  const priceContainer = ref<HTMLElement | null>(null);
   watch(showPrices, async (newValue) => {
-    await nextTick(); // Ждём обновления DOM
+    await nextTick();
+
+    if (!priceContainer.value) {
+      return;
+    }
+
     if (newValue) {
-      priceContainer.value.style.maxHeight = priceContainer.value.scrollHeight + 'px';
+      priceContainer.value.style.maxHeight = `${priceContainer.value.scrollHeight}px`;
     } else {
       priceContainer.value.style.maxHeight = '0px';
     }
@@ -76,13 +61,21 @@
         return { price, range };
       })
       .sort((a, b) => {
-        // Сортируем сначала по стартовому месяцу, затем по стартовому дню
         const aStartMonth = pricePeriods.find((p) => p.price === a.price)?.startMonth || 0;
         const bStartMonth = pricePeriods.find((p) => p.price === b.price)?.startMonth || 0;
         const aStartDay = pricePeriods.find((p) => p.price === a.price)?.startDay || 0;
         const bStartDay = pricePeriods.find((p) => p.price === b.price)?.startDay || 0;
         return aStartMonth - bStartMonth || aStartDay - bStartDay;
       });
+  });
+
+  const roomPhotos = computed<IPhoto[]>(() => {
+    return props.room.photos.map((photo, index) => ({
+      id: photo.id,
+      urlFull: photo.urlFull,
+      urlMin: photo.urlMin,
+      position: index,
+    }));
   });
 </script>
 
@@ -96,7 +89,7 @@
             <BedIcon />
             <span>
               {{ getWordWithProperEnding(room.places, 'место') }}
-              {{ room.extraPlaces > 0 ? `, ${room.extraPlaces} доп.` : '' }}
+              {{ (room.extraPlaces ?? 0) > 0 ? `, ${room.extraPlaces} доп.` : '' }}
             </span>
           </div>
           <div class="chip">
@@ -127,8 +120,8 @@
             </div>
             <div class="flex gap-4 max-md:flex-col-reverse max-md:gap-2">
               <v-btn variant="tonal" class="order__btn"> Подробнее </v-btn>
-              <BtnPrimary class="order__btn z-[100]" @click.stop="openBookingModal(room.id)">
-                Оставить заявку
+              <BtnPrimary class="order__btn z-[100]" @click.stop="openListingCheckout(room.id)">
+                Забронировать
               </BtnPrimary>
             </div>
           </div>
@@ -141,7 +134,7 @@
         <client-only>
           <div class="w-[800px] max-[1100px]:w-full">
             <RoomPhotoSlider
-              :manual-listing-photos="room.photos"
+              :manual-listing-photos="roomPhotos"
               source-type="MANUAL"
               :room-id="room.id"
             />
@@ -156,7 +149,9 @@
             @click="togglePrices"
           >
             <v-fade-transition mode="out-in">
-              <span :key="showPrices">{{ showPrices ? 'Скрыть цены' : 'См. все цены' }}</span>
+              <span :key="showPrices ? 'open' : 'closed'">
+                {{ showPrices ? 'Скрыть цены' : 'См. все цены' }}
+              </span>
             </v-fade-transition>
           </v-btn>
           <v-scroll-y-transition>
@@ -184,12 +179,15 @@
 
           <div class="mt-6">
             <div class="">
-              <InfoRow label="Кол-во осн. мест" :value="room.places" />
-              <InfoRow label="Кол-во доп. мест" :value="room.extraPlaces" />
+              <InfoRow label="Кол-во осн. мест" :value="String(room.places)" />
+              <InfoRow
+                label="Кол-во доп. мест"
+                :value="room.extraPlaces === null ? undefined : String(room.extraPlaces)"
+              />
               <InfoRow v-if="room.area" label="Площадь" :value="`${room.area} м²`" />
             </div>
             <v-chip-group multiple column class="mt-4">
-              <v-chip v-for="(amenity, index) of room.amenities">{{ amenity }}</v-chip>
+              <v-chip v-for="amenity of room.amenities" :key="amenity">{{ amenity }}</v-chip>
             </v-chip-group>
           </div>
         </div>
@@ -217,8 +215,7 @@
     gap: 8px;
     font-size: 14px;
     border-radius: 999px;
-    @apply text-md3-onSurfaceVariant
-   //padding: 3px 12px;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+    @apply text-md3-onSurfaceVariant;
   }
 
   .rooms__title {

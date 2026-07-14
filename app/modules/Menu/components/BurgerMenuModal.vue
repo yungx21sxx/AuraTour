@@ -16,20 +16,19 @@
     mdiLogin,
     mdiLogout,
     mdiMapMarker,
-  } from '@mdi/js';
-  import { useAuth } from '~/modules/Auth/composables/useAuth';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch';
-  import type {
+} from '@mdi/js';
+import { useAuth } from '~/modules/Auth/composables/useAuth';
+import useAuthModal from '~/modules/Auth/composables/useAuthModal';
+import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+import useSearch from '~/modules/Booking/composables/useSearch';
+import type {
     ICitySearchItem,
     IListingTypeSearchItem,
-  } from '~/modules/Booking/types/response.types';
-  import useLandLordModal from '~/modules/Common/useLandLordModal';
-  import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
-  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
-  import type { IHotelSearchItem } from '~~/types/search.types';
+} from '~/modules/Booking/types/response.types';
+import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
+import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
+import type { IHotelSearchItem } from '~~/types/search.types';
 
   const { cities, listingTypes } = useSearch();
   const authUser = useAuthUser();
@@ -39,8 +38,6 @@
   const { burgerMenuIsOpen, close } = useBurgerMenu();
 
   const { openAuthModal } = useAuthModal();
-
-  const landLordModal = useLandLordModal();
   const searchCities = computed<ICitySearchItem[]>(() => cities.value);
   const searchListingTypes = computed<IListingTypeSearchItem[]>(() => listingTypes.value);
 
@@ -241,7 +238,8 @@
                     color="primary"
                     size="large"
                     class="burger-menu-btn-outlined"
-                    @click="landLordModal = true"
+                    to="/sdat-zhile"
+                    @click="close"
                   >
                     <v-icon :icon="mdiHomeVariantOutline" start size="20" />
                     Сдать жилье

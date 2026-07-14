@@ -1,6 +1,8 @@
 import { prisma } from '#server/service/prisma.service';
 import { telegramService } from '#server/service/telegram.service';
 import { createError, defineEventHandler, readBody, sendError } from 'h3';
+import { upsertListingStatistic } from '#server/service/statistics.service';
+
 import { z } from 'zod';
 
 const bodySchema = z
@@ -48,6 +50,7 @@ export default defineEventHandler(async (event) => {
     if (adminIds.length > 0) {
       await telegramService.notifyAvailabilitySubmitAdmins(adminIds, data, listing);
     }
+    await upsertListingStatistic(data.listingId, 'submits', 1);
 
     return { success: true };
   } catch (error) {

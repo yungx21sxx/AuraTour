@@ -149,7 +149,6 @@ class FiltersService {
       const allListings = await CacheUtils.getCachedCatalog(); // Получаем весь каталог из кеша
 
       if (!allListings || !Array.isArray(allListings) || allListings.length === 0) {
-        console.log('Кеш каталога пуст или некорректен, возвращаем значения по умолчанию');
         return { minPrice: 1000, maxPrice: 50000 }; // Значения по умолчанию
       }
 

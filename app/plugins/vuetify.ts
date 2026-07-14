@@ -147,6 +147,7 @@ import {
   VVirtualScroll,
   VWindow,
   VWindowItem,
+  VIconBtn,
 } from 'vuetify/components';
 import * as directives from 'vuetify/directives';
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
@@ -154,6 +155,7 @@ import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
 export default defineNuxtPlugin((nuxtApp) => {
   const vuetify = createVuetify({
     components: {
+        VIconBtn,
       VAlert,
       VAlertTitle,
       VApp,

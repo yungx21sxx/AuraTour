@@ -1,8 +1,8 @@
 import type { H3Event } from 'h3';
 import { parseCookies } from 'h3';
 
-import { parseURL } from 'ufo';
 import { getUserFromToken } from '#server/utils/auth.utils';
+import { parseURL } from 'ufo';
 
 interface RolePermissions {
   [endpoint: string]: string[]; // Массив ролей, которые имеют доступ к эндпоинту
@@ -12,6 +12,9 @@ interface RolePermissions {
 const roleProtectedPaths: RolePermissions = {
   // '/api/users/*': ['ADMIN', 'MANAGER', 'TOURIST', 'LANDLORD'],
   '/api/auth/profile': ['ADMIN', 'MANAGER', 'TOURIST', 'LANDLORD'],
+  '/api/admin/alean-import*': ['ADMIN'],
+  '/api/admin/alean-prices*': ['ADMIN'],
+  '/api/admin/seo-pages*': ['ADMIN'],
   // '/api/bookings/listing/*': ['ADMIN', 'MANAGER', 'LANDLORD'],
   // '/api/bookings/all': ['ADMIN', 'MANAGER'],
 
@@ -78,7 +81,7 @@ export default defineEventHandler(async (event: H3Event) => {
     }
 
     // Проверяем роль пользователя
-    const allowedRoles = roleProtectedPaths[matchingProtectedPath];
+    const allowedRoles = roleProtectedPaths[matchingProtectedPath] || [];
     if (!allowedRoles.includes(user.role)) {
       throw createError({ statusCode: 403, message: 'Forbidden: Access is denied' });
     }

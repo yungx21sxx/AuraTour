@@ -1,8 +1,5 @@
 <script setup lang="ts">
-  import useLandLordModal from '~/modules/Common/useLandLordModal';
   import { mdiKey } from '@mdi/js';
-
-  const landLordModal = useLandLordModal();
 </script>
 
 <template>
@@ -29,7 +26,7 @@
         class="mt-5 sm:mt-6 bg-md3-primary text-md3-onPrimary rounded-xl h-12 px-6 shadow-md"
         :append-icon="mdiKey"
         itemprop="provider"
-        @click="landLordModal = true"
+        to="/sdat-zhile"
       >
         Подробнее
       </v-btn>

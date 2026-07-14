@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiCheckCircle } from '@mdi/js';
   import { ref } from 'vue';
-import PhoneInput from '~/components/PhoneInput.vue';
+  import PhoneInput from '~/components/PhoneInput.vue';
   import AddressIcon from '~/modules/Common/icons/AddressIcon.vue';
   import MailIcon from '~/modules/Common/icons/MailIcon.vue';
   import PhoneIcon from '~/modules/Common/icons/PhoneIcon.vue';
@@ -14,6 +14,8 @@ import PhoneInput from '~/components/PhoneInput.vue';
   const rule = [(v: string) => !!v || 'Поле обязательно для заполнения'];
   const formRef = ref();
   const isLoading = ref(false);
+  const personalDataConsent = ref(false);
+  const personalDataConsentRules = [(v: boolean) => v || 'Необходимо согласие на обработку данных'];
 
   const formData = ref({
     name: '',
@@ -45,6 +47,7 @@ import PhoneInput from '~/components/PhoneInput.vue';
       snackbar.value = true;
       // Reset form after successful submission
       formData.value = { name: '', phone: '', question: '' };
+      personalDataConsent.value = false;
     } catch {
       alert('Произошла ошибка при отправке!');
     } finally {
@@ -203,6 +206,23 @@ import PhoneInput from '~/components/PhoneInput.vue';
               rows="3"
               auto-grow
             />
+
+            <v-checkbox
+              v-model="personalDataConsent"
+              :rules="personalDataConsentRules"
+              color="primary"
+              hide-details="auto"
+              class="mt-2"
+            >
+              <template #label>
+                <span class="text-sm text-md3-onSurfaceVariant">
+                  Я соглашаюсь с
+                  <NuxtLink to="/obrabotka-personalnyh-dannyh" class="ml-1">
+                    обработкой персональных данных
+                  </NuxtLink>
+                </span>
+              </template>
+            </v-checkbox>
 
             <BtnPrimary :loading="isLoading" type="submit" block>Отправить заявку</BtnPrimary>
             <p class="text-[14px] text-md3-onSurfaceVariant text-center mt-6">

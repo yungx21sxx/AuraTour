@@ -24,7 +24,7 @@
     title="У вас пока нет объектов"
   ></v-alert>
   <BtnPrimary class="mb-4" href="/lk/create-listing">Загрузить объект</BtnPrimary>
-  <div class="grid md:grid-cols-2 grid-cols-1 gap-4">
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 grid-cols-1 gap-4">
     <ListingItemCatalog v-for="listing of listingsList.listings" target="lk" :listing="listing" />
   </div>
 </template>

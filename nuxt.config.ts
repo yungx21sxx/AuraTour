@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url';
 import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
 const ONE_DAY = 60 * 60 * 24 * 1000;
 const ONE_WEEK = ONE_DAY * 7;
+const UI_ONLY_ENABLED = ['1', 'true'].includes((process.env.UI_ONLY || '').toLowerCase());
+const UI_ONLY_API_BASE = process.env.UI_ONLY_API_BASE || 'https://aura-tour-abkhazia.ru';
 export default defineNuxtConfig({
   // ssr: process.env.NODE_ENV === "production",
   devtools: {
@@ -37,12 +39,15 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     jwtSecret: process.env.JWT_SECRET,
+    uiOnlyApiBase: UI_ONLY_API_BASE,
     public: {
       baseUrl: process.env.BASE_URL || 'http://localhost:3000',
+      uiOnly: UI_ONLY_ENABLED,
     },
   },
 
   modules: [
+    './modules/ui-only-api-proxy',
     '@nuxtjs/device',
     '@pinia/nuxt',
     '@pinia/colada-nuxt',

@@ -60,6 +60,7 @@ export default defineEventHandler(async (event) => {
     return {
       ...bookingData,
       listing: {
+        CID: listing?.CID || null,
         id: listing?.id || null,
         photo: listing.manualListingData
           ? listing?.manualListingData?.photos?.[0]?.urlMin

@@ -1,5 +1,12 @@
 <script lang="ts" setup>
-  import { mdiCalendarMonthOutline, mdiCheckCircle, mdiClose } from '@mdi/js';
+  import {
+    mdiAccountOutline,
+    mdiCalendarMonthOutline,
+    mdiCheckCircle,
+    mdiClose,
+    mdiCommentTextOutline,
+    mdiShieldCheckOutline,
+  } from '@mdi/js';
   import type { H3Error } from 'h3';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useBooking from '~/modules/Booking/composables/useBooking';
@@ -46,9 +53,11 @@
   const submitError = ref(false);
   const dateError = ref(false);
   const serverErrors = ref<string[]>([]);
+  const personalDataConsent = ref(false);
 
   const nameRules = [(v: string) => !!v || 'Введите имя'];
   const phoneRules = [(v: string) => !!v || 'Введите номер телефона'];
+  const personalDataConsentRules = [(v: boolean) => v || 'Необходимо согласие на обработку данных'];
 
   const goBack = (): void => {
     isOpen.value = false;
@@ -97,6 +106,7 @@
         userPhone: authUser.value?.phone || '',
         comment: '',
       };
+      personalDataConsent.value = false;
     } catch (error: unknown) {
       submitError.value = true;
       const apiError = error as H3Error;
@@ -130,68 +140,163 @@
 
 <template>
   <v-dialog v-model="isOpen" width="750px" :fullscreen="isMobileOrTablet" scrollable>
-    <v-card>
-      <v-toolbar>
+    <v-card class="availability-modal">
+      <v-toolbar class="availability-modal__toolbar">
         <v-btn :icon="mdiClose" @click="isOpen = false"></v-btn>
         <v-toolbar-title>Заявка на бронирование</v-toolbar-title>
       </v-toolbar>
       <v-window v-model="step">
         <v-window-item :value="1" style="overflow-y: scroll">
-          <div class="p-4" style="overflow-y: scroll">
-            <h3 class="mb-4 text-xl font-semibold">Информация о бронирование</h3>
-            <div class="flex gap-4 md:flex-row flex-col">
-              <v-card
-                class="booking__input bg-md3-surfaceVariant"
-                color="surfaceVariant"
-                @click="openSetDateModal"
-              >
-                <span class="label">Даты проживания</span>
-                <div class="booking__input-body">
-                  <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
-                  <span v-if="!dates.checkIn">Дата</span>
-                  <span v-else
-                    >{{ beautifyDate(dates.checkIn) }} - {{ beautifyDate(dates.checkOut) }}</span
-                  >
+          <div class="availability-modal__body">
+            <v-sheet rounded="xl" border class="section-card section-card--hero">
+              <div class="section-head">
+                <div class="section-icon section-icon--primary">
+                  <v-icon :icon="mdiCalendarMonthOutline" size="22" />
                 </div>
-              </v-card>
-              <SetGuestSelector v-model:peaple-count="peopleCount" variant="listing" />
-            </div>
-            <v-form ref="formRef" class="mt-4" @submit.prevent="handleFormSubmit">
-              <v-text-field
-                v-model="submitFormData.userName"
-                label="Имя"
-                variant="outlined"
-                :rules="nameRules"
-                required
-              />
-              <PhoneInput
-                v-model="submitFormData.userPhone"
-                label="Телефон"
-                variant="outlined"
-                :rules="phoneRules"
-                required
-              />
+                <div>
+                  <h3 class="section-title">Параметры поездки</h3>
+                  <p class="section-subtitle">
+                    Выберите даты проживания и состав гостей, чтобы отправить заявку менеджеру.
+                  </p>
+                </div>
+              </div>
 
-              <v-textarea
-                v-model="submitFormData.comment"
-                label="Комментарий"
-                variant="outlined"
-                rows="3"
-                auto-grow
-              />
-              <v-alert
-                v-if="dateError"
-                type="error"
-                class="mb-4"
-                text="Выберите даты заезда и выезда"
-              />
-              <v-alert
-                v-if="submitError"
-                type="error"
-                class="mb-4"
-                text="Заявка не отправлена, возникла ошибка"
-              />
-              <v-btn type="submit" block color="primary" :loading="pending">Отправить</v-btn>
+              <div class="availability-grid">
+                <v-card
+                  class="booking__input bg-md3-surfaceVariant"
+                  color="surfaceVariant"
+                  @click="openSetDateModal"
+                >
+                  <span class="label">Даты проживания</span>
+                  <div class="booking__input-body">
+                    <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
+                    <span v-if="!dates.checkIn">Дата</span>
+                    <span v-else
+                      >{{ beautifyDate(dates.checkIn) }} - {{ beautifyDate(dates.checkOut) }}</span
+                    >
+                  </div>
+                </v-card>
+                <SetGuestSelector v-model:peaple-count="peopleCount" variant="listing" />
+              </div>
+            </v-sheet>
+
+            <v-form ref="formRef" class="availability-form" @submit.prevent="handleFormSubmit">
+              <v-sheet rounded="xl" border class="section-card">
+                <div class="section-head">
+                  <div class="section-icon section-icon--info">
+                    <v-icon :icon="mdiAccountOutline" size="22" />
+                  </div>
+                  <div>
+                    <h3 class="section-title">Контактные данные</h3>
+                    <p class="section-subtitle">
+                      Оставьте контакты, чтобы мы могли уточнить наличие и подтвердить бронь.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <v-text-field
+                    v-model="submitFormData.userName"
+                    label="Имя"
+                    variant="outlined"
+                    rounded="xl"
+                    density="comfortable"
+                    :rules="nameRules"
+                    required
+                  />
+                  <PhoneInput
+                    v-model="submitFormData.userPhone"
+                    label="Телефон"
+                    variant="outlined"
+                    rounded="xl"
+                    density="comfortable"
+                    :rules="phoneRules"
+                    required
+                  />
+                </div>
+              </v-sheet>
+
+              <v-sheet rounded="xl" border class="section-card">
+                <div class="section-head">
+                  <div class="section-icon section-icon--neutral">
+                    <v-icon :icon="mdiCommentTextOutline" size="22" />
+                  </div>
+                  <div>
+                    <h3 class="section-title">Комментарий к заявке</h3>
+                    <p class="section-subtitle">
+                      Укажите пожелания по размещению, времени заезда или другую важную информацию.
+                    </p>
+                  </div>
+                </div>
+
+                <v-textarea
+                  v-model="submitFormData.comment"
+                  label="Комментарий"
+                  variant="outlined"
+                  rounded="xl"
+                  rows="4"
+                  auto-grow
+                  placeholder="Например: нужен ранний заезд, важен вид из окна, едем с детьми"
+                />
+              </v-sheet>
+
+              <v-sheet rounded="xl" border class="section-card">
+                <div class="section-head">
+                  <div class="section-icon section-icon--success">
+                    <v-icon :icon="mdiShieldCheckOutline" size="22" />
+                  </div>
+                  <div>
+                    <h3 class="section-title">Подтверждение</h3>
+                    <p class="section-subtitle">
+                      Перед отправкой подтвердите согласие на обработку персональных данных.
+                    </p>
+                  </div>
+                </div>
+
+                <v-checkbox
+                  v-model="personalDataConsent"
+                  :rules="personalDataConsentRules"
+                  color="primary"
+                  hide-details="auto"
+                  class="mb-2"
+                >
+                  <template #label>
+                    <span class="text-sm text-md3-onSurfaceVariant">
+                      Я соглашаюсь с
+                      <NuxtLink to="/obrabotka-personalnyh-dannyh" class="ml-1">
+                        обработкой персональных данных
+                      </NuxtLink>
+                    </span>
+                  </template>
+                </v-checkbox>
+
+                <v-alert
+                  v-if="dateError"
+                  type="error"
+                  variant="tonal"
+                  rounded="xl"
+                  class="mb-4"
+                  text="Выберите даты заезда и выезда"
+                />
+                <v-alert
+                  v-if="submitError"
+                  type="error"
+                  variant="tonal"
+                  rounded="xl"
+                  class="mb-4"
+                  :text="serverErrors[0] || 'Заявка не отправлена, возникла ошибка'"
+                />
+                <v-btn
+                  type="submit"
+                  block
+                  color="primary"
+                  rounded="xl"
+                  size="large"
+                  :loading="pending"
+                >
+                  Отправить заявку
+                </v-btn>
+              </v-sheet>
             </v-form>
           </div>
         </v-window-item>
@@ -216,6 +321,96 @@
 </template>
 
 <style lang="scss" scoped>
+  .availability-modal {
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(255, 255, 255, 1));
+  }
+
+  .availability-modal__toolbar {
+    background: transparent;
+  }
+
+  .availability-modal__body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .availability-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .section-card {
+    padding: 20px;
+    background: rgb(var(--v-theme-surface));
+    border-color: rgba(148, 163, 184, 0.18) !important;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.06);
+  }
+
+  .section-card--hero {
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.95), rgba(255, 255, 255, 1));
+  }
+
+  .section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .section-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-icon--primary {
+    background: rgba(59, 130, 246, 0.12);
+    color: rgb(var(--v-theme-primary));
+  }
+
+  .section-icon--info {
+    background: rgba(14, 165, 233, 0.12);
+    color: rgb(var(--v-theme-info));
+  }
+
+  .section-icon--neutral {
+    background: rgba(100, 116, 139, 0.12);
+    color: rgb(var(--v-theme-onSurface));
+  }
+
+  .section-icon--success {
+    background: rgba(16, 185, 129, 0.12);
+    color: rgb(var(--v-theme-success));
+  }
+
+  .section-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    color: rgb(var(--v-theme-onSurface));
+  }
+
+  .section-subtitle {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: rgb(var(--v-theme-onSurfaceVariant));
+  }
+
+  .availability-grid,
+  .form-grid {
+    display: grid;
+    gap: 16px;
+  }
+
   .booking__input {
     width: 100%;
     @apply bg-md3-surfaceVariant;
@@ -233,6 +428,33 @@
       font-size: 14px;
       gap: 8px;
       //margin-top: 4px;
+    }
+  }
+
+  @media screen and (min-width: 760px) {
+    .availability-grid,
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    .availability-modal__body {
+      padding: 16px;
+    }
+
+    .section-card {
+      padding: 16px;
+    }
+
+    .section-head {
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      line-height: 26px;
     }
   }
 </style>

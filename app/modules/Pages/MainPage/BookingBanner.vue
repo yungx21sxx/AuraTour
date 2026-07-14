@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import BookingMainForm from '~/modules/Booking/components/BookingMainForm.vue';
-import useSearch from '~/modules/Booking/composables/useSearch';
-import MenuMain from '~/modules/Menu/components/MenuMain.vue';
-import TelegaIcon from '~/modules/Pages/MainPage/Icons/TelegaIcon.vue';
-import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
+  import useSearch from '~/modules/Booking/composables/useSearch';
+  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
+  import TelegaIcon from '~/modules/Pages/MainPage/Icons/TelegaIcon.vue';
+  import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
 
   const { cities } = useSearch();
 </script>
@@ -11,7 +11,7 @@ import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
 <template>
   <header class="banner">
     <div class="banner__body">
-      <MenuMain variant="light" class="banner__menu mt-1" />
+      <MenuMain variant="light" class="banner__menu mt-2" />
       <div class="banner__wrapper wrapper">
         <h1 class="banner__title">
           Жилье в Абхазии <br />

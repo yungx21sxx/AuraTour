@@ -1,25 +1,61 @@
 import { XMLParser } from 'fast-xml-parser';
 import { decode } from 'html-entities';
-import fs from 'fs';
 
 // Создаем DOMParser для Node.js среды
 
-/**
- * Класс для работы с XML
- */
-export class XmlUtils {
-  /**
-   * Извлекает информацию об ошибке из XML-ответа
-   */
+function stringifyUnknown(value: unknown): string {
+  if (typeof value === 'string') {
+    return value;
+  }
 
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+}
+
+function extractFaultMessage(faultNode: unknown): string {
+  if (!faultNode) {
+    return 'Неизвестная SOAP ошибка';
+  }
+
+  if (typeof faultNode === 'string') {
+    return faultNode;
+  }
+
+  if (typeof faultNode === 'object') {
+    const fault = faultNode as Record<string, unknown>;
+    const directMessage =
+      fault.faultstring ?? fault.faultcode ?? fault.message ?? fault.error ?? fault['#text'];
+
+    if (typeof directMessage === 'string' && directMessage.trim()) {
+      return directMessage;
+    }
+
+    const detail = fault.detail;
+    const detailText = stringifyUnknown(detail);
+
+    if (detailText) {
+      return detailText;
+    }
+  }
+
+  return stringifyUnknown(faultNode) || 'Неизвестная SOAP ошибка';
+}
+
+export const XmlUtils = {
   /**
    * Парсит XML в объект JavaScript
    */
-  static parseXmlToObject(xmlString: string) {
+  parseXmlToObject(xmlString: string) {
     const outerParser = new XMLParser({
       ignoreAttributes: false,
       attributeNamePrefix: '',
-      parseNodeValue: true,
       parseAttributeValue: true,
       trimValues: true,
       alwaysCreateTextNode: true, // Для корректного извлечения текста
@@ -33,7 +69,8 @@ export class XmlUtils {
         ?.return;
 
     if (!returnNode) {
-      throw new Error(soapResult?.['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['SOAP-ENV:Fault']);
+      const faultNode = soapResult?.['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['SOAP-ENV:Fault'];
+      throw new Error(extractFaultMessage(faultNode));
     }
 
     // Получаем текст из узла (учет варианта с атрибутами)
@@ -64,5 +101,5 @@ export class XmlUtils {
     const parsedXML = innerParser.parse(innerXml);
 
     return parsedXML;
-  }
-}
+  },
+};

@@ -1,58 +1,148 @@
 <template>
-  <div>
-    <div class="date-inputs mt-8">
-      <v-card class="dates" @click="datePickerModal = true">
-        <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
-        <span v-if="dateRange.start && dateRange.end"
-          >{{ formatDate(dateRange.start) }} - {{ formatDate(dateRange.end) }}</span
+  <section class="listing-statistic mt-8">
+    <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h3 class="text-2xl font-bold text-slate-900">Статистика объекта</h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Динамика по просмотрам, заявкам, броням, избранному, WhatsApp и прибыли
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-slate-300 hover:shadow-md lg:w-auto lg:min-w-[320px]"
+        @click="datePickerModal = true"
+      >
+        <v-icon :icon="mdiCalendarMonthOutline" class="text-slate-500"></v-icon>
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Период</div>
+          <div class="mt-1 text-sm font-medium text-slate-900">
+            {{ formattedDateRange }}
+          </div>
+        </div>
+      </button>
+
+      <DateRangePickModal v-model:range="dateRangeModel" v-model:is-open="datePickerModal" />
+    </div>
+
+    <div v-if="isLoading" class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <v-skeleton-loader
+        v-for="index in 6"
+        :key="index"
+        class="rounded-3xl border border-slate-200"
+        type="card"
+      />
+    </div>
+
+    <v-alert
+      v-else-if="error"
+      type="error"
+      variant="tonal"
+      rounded="xl"
+      class="mb-4"
+      :text="error"
+    />
+
+    <div v-else-if="!emptyData" class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div v-for="item in chartCards" :key="item.key">
+        <v-card
+          :class="[
+            'rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg',
+            item.cardClass,
+          ]"
+          elevation="0"
         >
-        <span v-else>Выберите диапазон</span>
-      </v-card>
-      <DateRangePickModal v-model:range="dateRange" v-model:is-open="datePickerModal" />
-    </div>
-    <div v-if="isLoading">Загрузка данных...</div>
-    <div v-else-if="error">Ошибка загрузки данных: {{ error }}</div>
-    <div v-else>
-      <!--			<ApexCharts v-if="loaded" class="mt-4" type="line" :options="chartOptions" :series="series" />-->
-      <v-container v-if="!emptyData">
-        <v-row>
-          <v-col v-for="item in series" :key="item.name" cols="12" md="4">
-            <v-card color="primary">
-              <v-card-title
-                ><span class="text-xl">{{ item.count }}</span></v-card-title
+          <v-card-text class="p-6">
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                  {{ item.title }}
+                </div>
+                <div class="mt-2 text-3xl font-bold text-slate-900">{{ item.value }}</div>
+                <div class="mt-1 text-sm text-slate-500">Пиковый период: {{ item.peakLabel }}</div>
+              </div>
+              <v-avatar :class="['shrink-0', item.iconClass]" size="48">
+                <v-icon :icon="item.icon"></v-icon>
+              </v-avatar>
+            </div>
+
+            <div class="relative mt-4 overflow-x-auto pb-2">
+              <v-sparkline
+                :gradient="item.gradient"
+                :model-value="item.series"
+                :tooltip="{
+                  class: 'rounded-2xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur',
+                }"
+                :color="item.color"
+                :width="item.chartWidth"
+                class="mb-n1"
+                height="320"
+                line-width="1"
+                marker-size="9"
+                marker-stroke="#ffffff"
+                min="0"
+                auto-draw
+                fill
+                inset
+                interactive
+                show-markers
+                smooth
               >
-              <v-card-subtitle>{{ item.name }}</v-card-subtitle>
-              <v-card-text>
-                <v-sparkline
-                  :model-value="item.data"
-                  :labels="item.labels"
-                  line-width="2"
-                  stroke-linecap="round"
-                  padding="8"
-                  height="64"
-                  auto-draw
-                />
-              </v-card-text>
-            </v-card>
-          </v-col>
-        </v-row>
-      </v-container>
-      <v-alert v-else type="info" class="mb-4" text="Нет данных"></v-alert>
+                <template #tooltip="{ index, value }">
+                  <v-list-item density="compact" lines="two" class="min-w-[220px] px-0">
+                    <template #prepend>
+                      <v-avatar
+                        :color="item.trends[index] === 'up' ? 'success' : 'warning'"
+                        variant="tonal"
+                        size="36"
+                      >
+                        <v-icon
+                          :icon="item.trends[index] === 'up' ? mdiArrowUp : mdiArrowDown"
+                        ></v-icon>
+                      </v-avatar>
+                    </template>
+
+                    <div class="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      {{ item.labels[index] }}
+                    </div>
+                    <div class="text-base font-semibold text-slate-900">
+                      {{ formatMetricValue(item.key, Number(value || 0)) }}
+                    </div>
+                  </v-list-item>
+                </template>
+              </v-sparkline>
+            </div>
+          </v-card-text>
+        </v-card>
+      </div>
     </div>
-  </div>
+
+    <v-alert
+      v-else
+      type="info"
+      variant="tonal"
+      rounded="xl"
+      class="mb-4"
+      text="Нет данных за выбранный период"
+    />
+  </section>
 </template>
 
 <script setup lang="ts">
-  import { ref, watch, onMounted } from 'vue';
-  import useListing from '~/modules/Listing/composables/useListing';
-  import { mdiCalendarMonthOutline } from '@mdi/js';
+  import {
+    mdiArrowDown,
+    mdiArrowUp,
+    mdiCalendarCheck,
+    mdiCalendarMonthOutline,
+    mdiCurrencyRub,
+    mdiEyeOutline,
+    mdiFileDocumentOutline,
+    mdiHeartOutline,
+    mdiWhatsapp,
+  } from '@mdi/js';
+  import { computed, onMounted, ref, watch } from 'vue';
   import DateRangePickModal from '~/modules/Common/UI/DateRangePickModal.vue';
-
-  const loaded = ref(false);
-
-  onMounted(() => {
-    loaded.value = true;
-  });
+  import useListing from '~/modules/Listing/composables/useListing';
 
   interface StatisticItem {
     date: string;
@@ -64,47 +154,72 @@
     whatsup: number;
   }
 
-  interface SeriesItem {
-    name: string;
-    data: number[];
-    count: number;
+  interface StatisticResponse {
+    statistics: StatisticItem[];
+  }
+
+  interface ListingDateRange {
+    start: Date | null;
+    end: Date | null;
+  }
+
+  interface ChartCardItem {
+    key: 'views' | 'favorites' | 'bookings' | 'submits' | 'whatsup' | 'revenue';
+    title: string;
+    value: string;
+    icon: string;
+    color: string;
+    gradient: [string, string];
+    cardClass: string;
+    iconClass: string;
+    series: number[];
     labels: string[];
+    peakLabel: string;
+    trends: Array<'up' | 'down'>;
+    chartWidth: number;
   }
 
   const datePickerModal = ref(false);
-  const dateRange = ref<{ start: Date | null; end: Date | null }>({
+  const dateRange = ref<ListingDateRange>({
     start: null,
     end: null,
   });
-  const emptyData = ref(false);
-
-  const series = ref<SeriesItem[]>([]);
-
-  const isLoading = ref<boolean>(false);
+  const statistics = ref<StatisticItem[]>([]);
+  const isLoading = ref(false);
   const error = ref<string | null>(null);
 
-  // Функция для форматирования даты в 'yyyy-MM-dd'
+  const currencyFormatter = new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    maximumFractionDigits: 2,
+  });
+  const numberFormatter = new Intl.NumberFormat('ru-RU');
+
+  const formattedDateRange = computed(() => {
+    if (!dateRange.value.start || !dateRange.value.end) {
+      return 'Весь доступный период';
+    }
+
+    return `${formatDate(dateRange.value.start)} - ${formatDate(dateRange.value.end)}`;
+  });
+
+  const dateRangeModel = computed({
+    get: () => dateRange.value as unknown as { start: Date; end: Date },
+    set: (value: { start: Date; end: Date }) => {
+      dateRange.value = value as unknown as ListingDateRange;
+    },
+  });
+
+  const emptyData = computed(() => statistics.value.length === 0);
+
   function formatDate(date: Date | string): string {
     const dateObj = typeof date === 'string' ? new Date(date) : date;
     const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, '0'); // Месяцы с 0 до 11
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
     const day = String(dateObj.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
 
-  // Функция для получения массива дат в диапазоне
-  function getDatesInRange(start: Date, end: Date): Date[] {
-    const date = new Date(start.getTime());
-    const dates: Date[] = [];
-
-    while (date <= end) {
-      dates.push(new Date(date));
-      date.setDate(date.getDate() + 1);
-    }
-    return dates;
-  }
-
-  // Функция для форматирования даты для меток на графике 'dd MMM'
   function formatDateLabel(date: Date): string {
     const day = String(date.getDate()).padStart(2, '0');
     const monthNames = [
@@ -125,88 +240,153 @@
     return `${day} ${month}`;
   }
 
+  function formatMetricValue(key: ChartCardItem['key'], value: number) {
+    return key === 'revenue' ? currencyFormatter.format(value) : numberFormatter.format(value);
+  }
+
+  function getTrendValues(points: StatisticItem[], key: ChartCardItem['key']) {
+    return points.map((point, index) => {
+      if (index === 0) {
+        return 'up' as const;
+      }
+
+      const previousPoint = points[index - 1];
+      return previousPoint && point[key] >= previousPoint[key]
+        ? ('up' as const)
+        : ('down' as const);
+    });
+  }
+
+  const chartCards = computed<ChartCardItem[]>(() => {
+    const metricsMap: Array<{
+      key: ChartCardItem['key'];
+      title: string;
+      icon: string;
+      color: string;
+      gradient: [string, string];
+      cardClass: string;
+      iconClass: string;
+    }> = [
+      {
+        key: 'views',
+        title: 'Просмотры',
+        icon: mdiEyeOutline,
+        color: '#6366f1',
+        gradient: ['#6366f188', '#6366f112'],
+        cardClass: 'border-indigo-200 bg-indigo-50/80',
+        iconClass: 'bg-indigo-100 text-indigo-700',
+      },
+      {
+        key: 'favorites',
+        title: 'В избранном',
+        icon: mdiHeartOutline,
+        color: '#ec4899',
+        gradient: ['#ec489988', '#ec489912'],
+        cardClass: 'border-pink-200 bg-pink-50/80',
+        iconClass: 'bg-pink-100 text-pink-700',
+      },
+      {
+        key: 'bookings',
+        title: 'Бронирования',
+        icon: mdiCalendarCheck,
+        color: '#10b981',
+        gradient: ['#10b98188', '#10b98112'],
+        cardClass: 'border-emerald-200 bg-emerald-50/80',
+        iconClass: 'bg-emerald-100 text-emerald-700',
+      },
+      {
+        key: 'submits',
+        title: 'Заявки',
+        icon: mdiFileDocumentOutline,
+        color: '#f59e0b',
+        gradient: ['#f59e0b88', '#f59e0b12'],
+        cardClass: 'border-amber-200 bg-amber-50/80',
+        iconClass: 'bg-amber-100 text-amber-700',
+      },
+      {
+        key: 'whatsup',
+        title: 'Мессендджеры или звонки',
+        icon: mdiWhatsapp,
+        color: '#0ea5e9',
+        gradient: ['#0ea5e988', '#0ea5e912'],
+        cardClass: 'border-sky-200 bg-sky-50/80',
+        iconClass: 'bg-sky-100 text-sky-700',
+      },
+      {
+        key: 'revenue',
+        title: 'Прибыль',
+        icon: mdiCurrencyRub,
+        color: '#8b5cf6',
+        gradient: ['#8b5cf688', '#8b5cf612'],
+        cardClass: 'border-violet-200 bg-violet-50/80',
+        iconClass: 'bg-violet-100 text-violet-700',
+      },
+    ];
+
+    return metricsMap.map((item) => {
+      const points = statistics.value;
+      const series = points.length > 0 ? points.map((point) => point[item.key] || 0) : [0];
+      const labels =
+        points.length > 0
+          ? points.map((point) => formatDateLabel(new Date(point.date)))
+          : ['Нет данных'];
+      const total = points.reduce((sum, point) => sum + (point[item.key] || 0), 0);
+      const peakPoint = [...points].sort((a, b) => (b[item.key] || 0) - (a[item.key] || 0))[0];
+      const trends =
+        points.length > 0 ? getTrendValues(points, item.key) : (['up'] as Array<'up' | 'down'>);
+
+      return {
+        ...item,
+        value: formatMetricValue(item.key, total),
+        series,
+        labels,
+        trends,
+        peakLabel: peakPoint
+          ? `${formatDateLabel(new Date(peakPoint.date))}: ${formatMetricValue(item.key, peakPoint[item.key] || 0)}`
+          : 'Нет данных',
+        chartWidth: Math.max(420, series.length * 64 * 2),
+      };
+    });
+  });
+
   const { mainListingData } = useListing();
-  const fetchData = async (): Promise<void> => {
+
+  async function fetchData(): Promise<void> {
     isLoading.value = true;
     error.value = null;
 
     try {
-      const queryParams: any = {};
+      const queryParams: Record<string, string> = {};
 
-      // Форматируем даты в YYYY-MM-DD формат, если они заданы
       if (dateRange.value.start && dateRange.value.end) {
         queryParams.startDate = formatDate(dateRange.value.start);
         queryParams.endDate = formatDate(dateRange.value.end);
       }
 
-      const response = await $fetch(`/api/statistics/${mainListingData.value.id}`, {
-        query: queryParams,
-      });
-      processChartData(response.statistics);
+      const response = await $fetch<StatisticResponse>(
+        `/api/statistics/${mainListingData.value.id}`,
+        {
+          query: queryParams,
+        },
+      );
+
+      statistics.value = response.statistics || [];
     } catch (err) {
       console.error('Ошибка при получении данных:', err);
       error.value = 'Не удалось загрузить данные.';
+      statistics.value = [];
     } finally {
       isLoading.value = false;
     }
-  };
+  }
 
-  const processChartData = (data: StatisticItem[]): void => {
-    emptyData.value = !data.length;
-    if (!data.length) {
-      return;
-    }
-
-    // Данные уже приходят сгруппированными с сервера (максимум 10 точек)
-    const views: number[] = [];
-    const favorites: number[] = [];
-    const bookings: number[] = [];
-    const submits: number[] = [];
-    const revenue: number[] = [];
-    const whatsup: number[] = [];
-    const labels: string[] = [];
-
-    data.forEach((item) => {
-      views.push(item.views || 0);
-      favorites.push(item.favorites || 0);
-      bookings.push(item.bookings || 0);
-      submits.push(item.submits || 0);
-      revenue.push(item.revenue || 0);
-      whatsup.push(item.whatsup || 0);
-
-      // Форматируем дату для метки
-      const date = new Date(item.date);
-      labels.push(formatDateLabel(date));
-    });
-
-    // Считаем общие суммы
-    const totalViews = data.reduce((sum, item) => sum + (item.views || 0), 0);
-    const totalFavorites = data.reduce((sum, item) => sum + (item.favorites || 0), 0);
-    const totalBookings = data.reduce((sum, item) => sum + (item.bookings || 0), 0);
-    const totalSubmits = data.reduce((sum, item) => sum + (item.submits || 0), 0);
-    const totalRevenue = data.reduce((sum, item) => sum + (item.revenue || 0), 0);
-    const totalWhatsup = data.reduce((sum, item) => sum + (item.whatsup || 0), 0);
-
-    series.value = [
-      { name: 'Просмотры', data: views, count: totalViews, labels },
-      { name: 'Избранное', data: favorites, count: totalFavorites, labels },
-      { name: 'Бронирования', data: bookings, count: totalBookings, labels },
-      { name: 'Заявки', data: submits, count: totalSubmits, labels },
-      { name: 'WhatsApp', data: whatsup, count: totalWhatsup, labels },
-      { name: 'Прибыль', data: revenue, count: Math.round(totalRevenue * 100) / 100, labels },
-    ];
-  };
-
-  // Инициализируем диапазон дат на последнюю неделю
   onMounted(() => {
-    fetchData(); // Загружаем данные при первой загрузке
+    fetchData();
   });
 
-  // Отслеживаем изменения диапазона дат
   watch(
     () => dateRange.value,
     () => {
-      // Проверяем, что обе даты заполнены
       if (dateRange.value.start && dateRange.value.end) {
         fetchData();
       }
@@ -214,36 +394,3 @@
     { deep: true },
   );
 </script>
-
-<style scoped>
-  .date-inputs {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 20px;
-  }
-
-  .date-inputs input {
-    width: 48%;
-  }
-
-  @media (max-width: 600px) {
-    .date-inputs {
-      flex-direction: column;
-    }
-    .date-inputs input {
-      width: 100%;
-      margin-bottom: 10px;
-    }
-  }
-
-  .dates {
-    width: 100%;
-    border-radius: 8px;
-    box-shadow: none !important;
-    padding: 12px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-</style>

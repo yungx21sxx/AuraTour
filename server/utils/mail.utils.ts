@@ -169,7 +169,7 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
           По вопросам бронирования вы можете связаться с менеджером: <strong>${booking.managedBy?.name}</strong>
         </p>
         <a style="" href="tel:${booking.managedBy?.phone}">${booking.managedBy?.phone}</a>
-        
+
         <p style="color: #555555;">
           Вы можете отслеживать статус бронирования в личном кабинете.
         </p>
@@ -263,6 +263,7 @@ export async function sendEmailVerificationCode(email: string, code: string) {
   try {
     await transporter.sendMail(mailOptions);
   } catch (error) {
+    console.log(error);
     throw new Error('Не удалось отправить письмо с кодом подтверждения');
   }
 }

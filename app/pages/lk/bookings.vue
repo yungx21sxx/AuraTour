@@ -1,13 +1,24 @@
 <script setup lang="ts">
   import {
+    mdiAccountGroupOutline,
+    mdiCalendarMonthOutline,
+    mdiCash,
+    mdiCashLock,
+    mdiChevronRight,
+    mdiMapMarker,
+    mdiMessageTextOutline,
+    mdiPhoneOutline,
+    mdiWeatherNight,
+    mdiWhatsapp,
+  } from '@mdi/js';
+  import { parsePhoneNumberFromString } from 'libphonenumber-js';
+  import {
+    beautifyDates,
     getStatusColor,
     getStatusIcon,
     getStatusText,
-    beautifyDates,
   } from '~/modules/Admin/Booking/utils';
-  import { mdiCalendarMonthOutline, mdiMapMarker, mdiPencil, mdiWhatsapp } from '@mdi/js';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { parsePhoneNumber } from 'libphonenumber-js';
 
   definePageMeta({
     layout: 'lk',
@@ -16,242 +27,233 @@
 
   const authUser = useAuthUser();
 
-  const { data: user, refresh } = await useAsyncData('user-full-info', () =>
+  const { data: user } = await useAsyncData('user-full-info', () =>
     $fetch(`/api/users/${authUser.value?.id}/main-info`),
   );
-  const deleteConfirmSnackBar = ref(false);
+  const currencyFormatter = new Intl.NumberFormat('ru-RU');
 
-  const deleteBooking = async (bookingId: number) => {
-    deleteConfirmSnackBar.value = false;
-    await $fetch(`/api/bookings/${bookingId}`, {
-      method: 'DELETE',
-    });
-  };
+  function formatPrice(value?: number | null) {
+    return `${currencyFormatter.format(value || 0)} руб.`;
+  }
 
-  const whatsLink = (booking) =>
-    `whatsapp://send?phone=${booking.managedBy.phone}&text=Здравствуйте! Расскажите подробнее про: ${booking.listing.title}. https://aura-tour-abkhazia.ru/listing/${booking.listing.id}`;
+  function formatManagerPhone(phone?: string | null) {
+    if (!phone) {
+      return 'Телефон не указан';
+    }
+
+    try {
+      return parsePhoneNumberFromString(phone)?.formatNational() || phone;
+    } catch {
+      return phone;
+    }
+  }
+
+  const whatsLink = (booking: any) =>
+    `https://wa.me/${booking.managedBy.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+      `Здравствуйте! Расскажите подробнее про: ${booking.listing.title}. https://aura-tour-abkhazia.ru/listing/${booking.listing.id}`,
+    )}`;
+
+  const telegramLink = (booking: any) =>
+    booking.managedBy.telegram
+      ? `https://t.me/${String(booking.managedBy.telegram).replace(/^@/, '')}`
+      : null;
+
+  const totalGuests = (booking: any) => booking.adults + booking.childrens;
 </script>
 
 <template>
-  <h2 class="title">Мои бронирования</h2>
-  <div
-    v-for="booking in user.userBookings"
-    :key="booking.id"
-    class="w-full bg-md3-surface rounded-2xl mb-4 shadow-md overflow-hidden p-4 md:flex md:justify-between md:items-start gap-6 border border-md3-outline"
-  >
-    <!-- Левая колонка: фото и инфа -->
-    <div class="md:flex md:gap-4 md:w-2/3">
-      <img
-        :src="booking.listing.photo"
-        alt="Фото объекта"
-        class="w-full md:w-48 h-32 md:h-32 object-cover rounded-lg"
-      />
-
-      <div class="mt-4 md:mt-0">
-        <h2 class="text-xl font-semibold text-md3-onSurface">{{ booking.listing.title }}</h2>
-        <div v-if="booking.roomId" class="flex items-center text-md3-onSurface mt-2">
-          Номер: {{ booking.room.name }}
-        </div>
-        <div class="flex items-center text-sm text-md3-onSurfaceVariant mt-2">
-          <v-icon small class="mr-1" color="primary" :icon="mdiCalendarMonthOutline" />
-          {{ beautifyDates(booking.checkIn) }} – {{ beautifyDates(booking.checkOut) }}
-        </div>
-
-        <p class="text-sm text-md3-onSurfaceVariant mt-1">
-          Создано: {{ beautifyDates(booking.createdAt) }}
-        </p>
-
-        <div class="mt-3">
-          <v-chip
-            :prepend-icon="getStatusIcon(booking.status)"
-            :color="getStatusColor(booking.status)"
-          >
-            {{ getStatusText(booking.status) }}
-          </v-chip>
-        </div>
-      </div>
+  <section class="space-y-6">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">Мои бронирования</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        Актуальные статусы, детали поездки и быстрые контакты с менеджером
+      </p>
     </div>
 
-    <!-- Правая колонка: контакты -->
-    <div class="mt-6 md:mt-0 md:w-1/3 flex gap-4 items-start">
-      <div>
-        <v-avatar v-if="booking.managedBy.avatar">
-          <v-img :src="booking.managedBy.avatar" />
-        </v-avatar>
-        <v-avatar v-else color="primary" size="50">
-          {{ booking.managedBy.name[0] }}
-        </v-avatar>
-      </div>
+    <v-empty-state
+      v-if="user?.userBookings?.length === 0"
+      title="Бронирований пока нет"
+      text="Когда вы отправите заявку или оформите бронирование, оно появится здесь."
+    ></v-empty-state>
 
-      <div>
-        <div class="font-medium text-md3-onSurface">{{ booking.managedBy.name }}</div>
-        <div class="text-sm text-md3-onSurfaceVariant">
-          {{ parsePhoneNumber(booking.managedBy.phone).formatNational() }}
+    <v-card
+      v-for="booking in user?.userBookings"
+      :key="booking.id"
+      class="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm"
+      elevation="0"
+    >
+      <div class="grid grid-cols-1 gap-6 p-5 lg:grid-cols-[220px_minmax(0,1fr)_320px]">
+        <div>
+          <img
+            :src="booking.listing.photo"
+            alt="Фото объекта"
+            class="h-44 w-full rounded-3xl border border-slate-200 object-cover"
+          />
         </div>
 
-        <v-chip
-          class="mt-3"
-          variant="flat"
-          :href="whatsLink(booking)"
-          :prepend-icon="mdiWhatsapp"
-          color="success"
-        >
-          Написать в WhatsApp
-        </v-chip>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="truncate text-xl font-semibold text-slate-900">
+              {{ booking.listing.title }}
+            </h3>
+            <v-chip
+              size="small"
+              :prepend-icon="getStatusIcon(booking.status)"
+              :color="getStatusColor(booking.status)"
+              rounded="lg"
+            >
+              {{ getStatusText(booking.status) }}
+            </v-chip>
+            <v-chip v-if="booking.roomId" size="small" variant="tonal" color="primary" rounded="lg">
+              Номер: {{ booking.room.name }}
+            </v-chip>
+          </div>
+
+          <div class="mt-3 flex flex-wrap gap-2">
+            <v-chip size="small" variant="outlined" rounded="lg">
+              <template #prepend>
+                <v-icon :icon="mdiMapMarker" size="16" />
+              </template>
+              {{ booking.listing.city }}, {{ booking.listing.address }}
+            </v-chip>
+
+            <v-chip size="small" variant="outlined" rounded="lg">
+              <template #prepend>
+                <v-icon :icon="mdiCalendarMonthOutline" size="16" />
+              </template>
+              {{ beautifyDates(booking.checkIn) }} - {{ beautifyDates(booking.checkOut) }}
+            </v-chip>
+
+            <v-chip size="small" variant="outlined" rounded="lg">
+              <template #prepend>
+                <v-icon :icon="mdiWeatherNight" size="16" />
+              </template>
+              {{ booking.nightsCount }} ночей
+            </v-chip>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+              <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Гости
+              </div>
+              <div class="mt-2 flex items-center gap-2 text-base font-semibold text-slate-900">
+                <v-icon :icon="mdiAccountGroupOutline" size="18" class="text-slate-400" />
+                {{ totalGuests(booking) }}
+              </div>
+              <div class="mt-1 text-sm text-slate-500">
+                {{ booking.adults }} взрослых<span v-if="booking.childrens > 0"
+                  >, {{ booking.childrens }} детей</span
+                >
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4">
+              <div class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                Общая цена
+              </div>
+              <div class="mt-2 flex items-center gap-2 text-base font-semibold text-slate-900">
+                <v-icon :icon="mdiCash" size="18" class="text-emerald-600" />
+                {{
+                  booking.bonusApplied
+                    ? formatPrice(booking.totalPriceWithBonus)
+                    : formatPrice(booking.totalPrice)
+                }}
+              </div>
+              <div v-if="booking.bonusApplied" class="mt-1 text-sm text-slate-500">
+                Без бонусов: {{ formatPrice(booking.totalPrice) }}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-violet-200 bg-violet-50/80 p-4">
+              <div class="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">
+                Предоплата
+              </div>
+              <div class="mt-2 flex items-center gap-2 text-base font-semibold text-slate-900">
+                <v-icon :icon="mdiCashLock" size="18" class="text-violet-600" />
+                {{
+                  booking.bonusApplied
+                    ? formatPrice(booking.prepayWithBonus)
+                    : formatPrice(booking.prepay)
+                }}
+              </div>
+              <div v-if="booking.bonusApplied" class="mt-1 text-sm text-slate-500">
+                Списано бонусов: {{ booking.bonusAppliedCount }}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+              <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Создано
+              </div>
+              <div class="mt-2 text-base font-semibold text-slate-900">
+                {{ beautifyDates(booking.createdAt) }}
+              </div>
+              <div class="mt-1 text-sm text-slate-500">ID брони: {{ booking.id }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-5">
+          <div class="flex items-start gap-4">
+            <v-avatar v-if="booking.managedBy.avatar" size="56">
+              <v-img :src="booking.managedBy.avatar" />
+            </v-avatar>
+            <v-avatar v-else color="primary" size="56">
+              {{ booking.managedBy.name[0] }}
+            </v-avatar>
+
+            <div class="min-w-0">
+              <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Ваш менеджер
+              </div>
+              <div class="mt-1 text-lg font-semibold text-slate-900">
+                {{ booking.managedBy.name }} {{ booking.managedBy.surname || '' }}
+              </div>
+              <div class="mt-2 flex items-center gap-2 text-sm text-slate-500">
+                <v-icon :icon="mdiPhoneOutline" size="16" class="text-slate-400" />
+                {{ formatManagerPhone(booking.managedBy.phone) }}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-col gap-2">
+            <v-btn
+              variant="flat"
+              color="success"
+              rounded="xl"
+              :href="whatsLink(booking)"
+              :prepend-icon="mdiWhatsapp"
+            >
+              Написать в WhatsApp
+            </v-btn>
+
+            <v-btn
+              v-if="telegramLink(booking)"
+              color="info"
+              rounded="xl"
+              :href="telegramLink(booking) || undefined"
+              :prepend-icon="mdiMessageTextOutline"
+            >
+              Написать в Telegram
+            </v-btn>
+
+            <v-btn
+              variant="text"
+              color="primary"
+              rounded="xl"
+              :href="
+                booking.listing.CID
+                  ? `/hotel/${booking.listing.CID}`
+                  : `/listing/${booking.listing.id}`
+              "
+              :append-icon="mdiChevronRight"
+            >
+              Открыть объект
+            </v-btn>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
+    </v-card>
+  </section>
 </template>
-
-<style scoped lang="scss">
-  .title {
-    color: rgb(var(--md3-onSurface));
-    font-size: 1.5rem;
-    font-weight: 600;
-    margin-bottom: 1.5rem;
-  }
-
-  .contacts {
-    display: flex;
-    gap: 16px;
-    margin-left: 24px;
-    margin-top: 8px;
-
-    .name {
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 4px;
-      color: rgb(var(--md3-onSurface));
-    }
-  }
-
-  .header {
-    flex-wrap: wrap;
-    display: flex;
-    margin-top: 24px;
-    gap: 8px;
-  }
-
-  .header__title {
-    font-weight: bold;
-    font-size: 24px;
-    margin-bottom: 4px;
-    color: rgb(var(--md3-onSurface));
-  }
-
-  .header__img {
-    width: 200px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 8px;
-  }
-
-  .header__info {
-    margin-left: 16px;
-  }
-
-  .header__name {
-    font-weight: bold;
-    font-size: 18px;
-    color: rgb(var(--md3-onSurface));
-  }
-
-  .header__dates,
-  .header__status {
-    font-size: 16px;
-    color: rgb(var(--md3-onSurfaceVariant));
-    display: flex;
-    align-items: center;
-    margin-top: 8px;
-  }
-
-  // Стили для карточек бронирований
-  .booking-card {
-    background: rgb(var(--md3-surface));
-    border: 1px solid rgb(var(--md3-outline));
-    transition: all 0.3s ease;
-
-    &:hover {
-      border-color: rgb(var(--md3-primary));
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-  }
-
-  // Стили для аватаров
-  .v-avatar {
-    border: 2px solid rgb(var(--md3-outline));
-  }
-
-  // Стили для чипов
-  .v-chip {
-    border-radius: 16px;
-
-    &.v-chip--variant-flat {
-      background: rgb(var(--md3-primaryContainer));
-      color: rgb(var(--md3-onPrimaryContainer));
-    }
-  }
-
-  // Стили для изображений
-  img {
-    border: 1px solid rgb(var(--md3-outlineVariant));
-  }
-
-  // Общие стили для текста
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    color: rgb(var(--md3-onSurface));
-  }
-
-  .text-gray-900 {
-    color: rgb(var(--md3-onSurface)) !important;
-  }
-
-  .text-gray-800 {
-    color: rgb(var(--md3-onSurface)) !important;
-  }
-
-  .text-gray-600 {
-    color: rgb(var(--md3-onSurfaceVariant)) !important;
-  }
-
-  .text-gray-500 {
-    color: rgb(var(--md3-onSurfaceVariant)) !important;
-  }
-
-  // Стили для иконок
-  .v-icon {
-    color: rgb(var(--md3-onSurfaceVariant));
-  }
-
-  // Адаптивные стили
-  @media screen and (max-width: 450px) {
-    .header__img {
-      width: 120px;
-      height: 100px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-
-    .booking-card {
-      padding: 1rem;
-    }
-  }
-
-  // Стили для состояний hover
-  .booking-card:hover {
-    .v-icon {
-      color: rgb(var(--md3-primary));
-    }
-  }
-
-  // Стили для фокуса
-  .v-chip:focus {
-    outline: 2px solid rgb(var(--md3-primary));
-    outline-offset: 2px;
-  }
-</style>

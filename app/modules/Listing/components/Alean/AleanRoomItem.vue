@@ -1,31 +1,12 @@
 <script setup lang="ts">
-  import type { RoomCategory, AleanPricePeriod } from '#shared/types/response/alean.response';
-
-  import useListing from '~/modules/Listing/composables/useListing';
-  import useGallery from '~/modules/Listing/composables/useGallery';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+  import type { RoomCategory } from '#shared/types/response/alean.response';
   import { mdiCalendar } from '@mdi/js';
-  import { getWordWithProperEnding, formatDays, getRoomString } from '~/utils/utils';
-  import FitIcon from '~/modules/Listing/icons/FitIcon.vue';
-  import RoomsIcon from '~/modules/Listing/icons/RoomsIcon.vue';
-  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
-  import useBonus from '~/modules/Listing/composables/useBonus';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
   import RoomPhotoSlider from '~/modules/Listing/components/Gallery/RoomPhotoSlider.vue';
+  import useBookingCheckoutNavigation from '~/modules/Listing/composables/useBookingCheckoutNavigation';
+  import { formatDays, getWordWithProperEnding } from '~/utils/utils';
 
-  const { aleanListing, availableRoomsWithPrices } = useListing();
-  const { openSetDateModal, openBookingModal, chosenRoomId, listingBookingConfirmModal } =
-    useListingBooking();
-  const { currentPhoto } = useGallery();
-  const { applyBonus } = useBonus();
-
-  function openGalleryModal(roomId: number, photoIndex: number) {
-    currentPhoto.value.room = { roomId, photoIndex };
-    currentPhoto.value.modal = true;
-  }
-
-  const authUser = useAuthUser();
+  const { openHotelCheckout } = useBookingCheckoutNavigation();
 
   const props = defineProps<{
     room: RoomCategory;
@@ -45,11 +26,16 @@
   }
 
   const showPrices = ref(false);
-  const priceContainer = ref(null);
+  const priceContainer = ref<HTMLElement | null>(null);
   watch(showPrices, async (newValue) => {
-    await nextTick(); // Ждём обновления DOM
+    await nextTick();
+
+    if (!priceContainer.value) {
+      return;
+    }
+
     if (newValue) {
-      priceContainer.value.style.maxHeight = priceContainer.value.scrollHeight + 'px';
+      priceContainer.value.style.maxHeight = `${priceContainer.value.scrollHeight}px`;
     } else {
       priceContainer.value.style.maxHeight = '0px';
     }
@@ -91,47 +77,8 @@
         return { price: period.price, range };
       })
       .sort((a, b) => {
-        // Сортируем по диапазону дат
         return a.range.localeCompare(b.range);
       });
-  });
-
-  // Получаем структурированный список удобств из InteriorList
-  const interiorList = computed(() => {
-    if (!props.room.InteriorList) return [];
-
-    return props.room.InteriorList.map((item) => ({
-      name: item.Name || '',
-      contentList: item.ContentList || [],
-    }));
-  });
-
-  // Плоский список удобств для обратной совместимости
-  const amenities = computed(() => {
-    if (!props.room.InteriorList) return [];
-
-    return props.room.InteriorList.flatMap((item) => {
-      const items = [];
-      if (item.Name) items.push(item.Name);
-      if (item.ContentList) {
-        item.ContentList.forEach((subItem) => {
-          if (subItem.Name) items.push(subItem.Name);
-        });
-      }
-      return items;
-    });
-  });
-
-  // Получаем фотографии номера
-  const photos = computed(() => {
-    if (!props.room.RoomImageList) return [];
-
-    return props.room.RoomImageList.map((image, index) => ({
-      id: index,
-      urlMin: image.Url,
-      url: image.Url,
-      description: image.Description || '',
-    }));
   });
 </script>
 
@@ -170,7 +117,7 @@
                 от {{ room.calculatedPrices[0]?.totalPrice?.toLocaleString('ru-RU') }} ₽
               </div>
               <span class="order__price_info"
-                >Цена за {{ formatDays(room.calculatedPrices[0]?.nightsCount) }}</span
+                >Цена за {{ formatDays(room.calculatedPrices[0]?.nightsCount ?? 0) }}</span
               >
             </div>
           </div>
@@ -186,6 +133,7 @@
         <div v-if="room.calculatedPrices" class="pb-4 px-2">
           <div
             v-for="prices of room.calculatedPrices"
+            :key="`${room.id}-${prices.packetName}-${prices.placingName}-${prices.totalPrice}`"
             class="flex flex-col md:flex-row justify-between gap-4 mt-4 md:items-center border rounded-2xl p-4 shadow-sm"
           >
             <!-- Информация о цене и размещении -->
@@ -210,7 +158,7 @@
               <BtnPrimary
                 class="order__btn z-[100] w-full md:w-auto"
                 aria-label="Оставить заявку на бронирование"
-                @click.stop="openBookingModal(room.id, prices)"
+                @click.stop="openHotelCheckout(room.id)"
               >
                 Забронировать
               </BtnPrimary>
@@ -235,7 +183,9 @@
             @click="togglePrices"
           >
             <v-fade-transition mode="out-in">
-              <span :key="showPrices">{{ showPrices ? 'Скрыть цены' : 'См. все цены' }}</span>
+              <span :key="showPrices ? 'open' : 'closed'">
+                {{ showPrices ? 'Скрыть цены' : 'См. все цены' }}
+              </span>
             </v-fade-transition>
           </v-btn>
           <v-scroll-y-transition>

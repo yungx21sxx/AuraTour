@@ -23,11 +23,7 @@
     childrenAges: [...peapleCount.value.childrenAges],
   });
 
-  const {
-    variant = 'card',
-    chipLight = true,
-    useExternalOnMobile = false,
-  } = defineProps<{
+  const { variant = 'card', useExternalOnMobile = false } = defineProps<{
     variant?: 'card' | 'chip' | 'listing' | 'card-dark';
     chipLight?: boolean;
     useExternalOnMobile?: boolean;
@@ -39,7 +35,7 @@
 
   const describedGroup = computed<string>(() => {
     // Используем основную модель для отображения в UI
-    const { adults, children, childrenAges } = peapleCount.value;
+    const { adults, childrenAges } = peapleCount.value;
     function pluralize(n: number, forms: [string, string, string]): string {
       if (n % 10 === 1 && n % 100 !== 11) {
         return forms[0];
@@ -111,12 +107,25 @@
     // Удаляем детей с возрастом 0
     const filteredChildrenAges = localPeopleCount.value.childrenAges.filter((age) => age !== 0);
 
-    // Применяем изменения к основной модели
-    peapleCount.value = {
+    const nextValue = {
       adults: localPeopleCount.value.adults,
       children: filteredChildrenAges.length,
       childrenAges: filteredChildrenAges,
     };
+
+    const currentValue = peapleCount.value;
+    const hasChanges =
+      currentValue.adults !== nextValue.adults ||
+      currentValue.children !== nextValue.children ||
+      currentValue.childrenAges.length !== nextValue.childrenAges.length ||
+      currentValue.childrenAges.some((age, index) => age !== nextValue.childrenAges[index]);
+
+    if (!hasChanges) {
+      return;
+    }
+
+    // Применяем изменения к основной модели
+    peapleCount.value = nextValue;
   }
 
   // Наблюдатель за открытием/закрытием меню
@@ -141,7 +150,7 @@
       <v-card
         v-if="variant === 'card' || variant === 'card-dark'"
         color="rgba(0,0,0,0)"
-        :theme="variant === 'card-dark' ? 'dark' : null"
+        :theme="variant === 'card-dark' ? 'dark' : undefined"
         class="input-people"
         v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
         :ripple="{ class: 'ripple-color' }"
@@ -207,7 +216,7 @@
           <!-- Список детей с выбором возраста -->
           <div v-if="localPeopleCount.childrenAges.length > 0" class="children-list">
             <div
-              v-for="(age, index) in localPeopleCount.childrenAges"
+              v-for="(_, index) in localPeopleCount.childrenAges"
               :key="index"
               class="child-item"
             >
@@ -294,7 +303,6 @@
 
   .booking-input {
     width: 100%;
-    @apply bg-md3-secondaryContainer;
     border-radius: 8px;
     box-shadow: none !important;
     padding: 1px 12px 8px 12px;

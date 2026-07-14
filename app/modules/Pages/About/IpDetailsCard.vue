@@ -17,7 +17,9 @@
           </div>
 
           <div class="grid gap-4 md:grid-cols-2">
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Фамилия, имя, отчество
               </div>
@@ -25,11 +27,15 @@
                 КАПШ ЛАУРА ВАХТАНГОВНА
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">ОГРНИП</div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">326237500064884</div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Дата регистрации
               </div>
@@ -37,11 +43,15 @@
                 11 февраля 2026 года
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">ГРНИП</div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">326237500064884</div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Регистрирующий орган
               </div>
@@ -49,7 +59,9 @@
                 Межрайонная инспекция Федеральной налоговой службы № 8 по Краснодарскому краю
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Адрес регистрирующего органа
               </div>
@@ -57,11 +69,15 @@
                 350020, Краснодар г, Коммунаров ул, д 235
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">Пол</div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">Женский</div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Гражданство
               </div>
@@ -69,7 +85,9 @@
                 гражданин Российской Федерации
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Место жительства
               </div>
@@ -77,7 +95,9 @@
                 Краснодарский край, г.о. город-курорт Сочи, г Сочи
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Адрес электронной почты
               </div>
@@ -85,13 +105,17 @@
                 LANA_2015LANA@MAIL.RU
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Количество видов деятельности
               </div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">6</div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 ОКВЭД 79.12
               </div>
@@ -99,13 +123,17 @@
                 Деятельность туроператоров (основной вид)
               </div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Причина внесения сведений
               </div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">Внесение в реестр</div>
             </div>
-            <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4">
+            <div
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+            >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Дополнительный ОКВЭД
               </div>

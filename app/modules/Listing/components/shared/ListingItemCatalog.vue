@@ -1,21 +1,19 @@
 <script setup lang="ts">
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
-  import {
-    mdiHeartOutline,
-    mdiHeart,
-    mdiMapMarker,
-    mdiBed,
-    mdiScoreboard,
-    mdiCalendar,
-    mdiComment,
-    mdiArrowRight,
-    mdiChevronLeft,
-    mdiChevronRight,
-  } from '@mdi/js';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { format } from 'date-fns';
-  import { useBookingData } from '~/modules/Booking';
+import {
+  mdiArrowRight,
+  mdiCalendar,
+  mdiChevronLeft,
+  mdiChevronRight,
+  mdiHeart,
+  mdiHeartOutline,
+  mdiMapMarker,
+  mdiScoreboard
+} from '@mdi/js';
+import { format } from 'date-fns';
+import useFavorites from '~/components/pages/Favorites/useFavorites';
+import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import { useBookingData } from '~/modules/Booking';
 
   const {
     listing,
@@ -127,6 +125,7 @@
           size="30px"
           color="white"
           :icon="mdiChevronLeft"
+          class="carousel__nav carousel__nav_prev"
           @click="props.onClick"
         ></v-icon-btn>
       </template>
@@ -135,6 +134,7 @@
           size="30px"
           color="white"
           :icon="mdiChevronRight"
+          class="carousel__nav carousel__nav_next"
           @click="props.onClick"
         ></v-icon-btn>
       </template>
@@ -161,12 +161,10 @@
 
     <div class="md:mt-4 mt-3 px-1 flex flex-col">
       <div v-if="target === 'lk'" class="mb-2">
-        <v-chip v-if="!listing.validated" variant="flat" color="yellow" class="text-black text-sm">
+        <v-chip v-if="!listing.validated" variant="flat" color="tertiary">
           Ожидает проверки
         </v-chip>
-        <v-chip v-else variant="flat" color="blue" class="text-white text-sm">
-          Объект размещен
-        </v-chip>
+        <v-chip v-else variant="flat" color="success"> Объект размещен </v-chip>
       </div>
 
       <NuxtLink
@@ -265,6 +263,8 @@
   .carousel__btn {
     position: absolute;
     z-index: 2;
+    height: 40px;
+    width: 40px;
     right: 8px;
     top: 8px;
   }
@@ -274,6 +274,11 @@
     z-index: 2;
     left: 8px;
     top: 8px;
+  }
+
+  .carousel__nav {
+    opacity: 1;
+    transition: opacity 0.2s ease;
   }
 
   .carousel__link {

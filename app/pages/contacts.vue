@@ -3,7 +3,7 @@
   import MenuMain from '~/modules/Menu/components/MenuMain.vue';
   import CallBackForm from '~/modules/Common/CallBackForm.vue';
   import PassListingBanner from '~/modules/Pages/MainPage/PassListingBanner.vue';
-import IpDetailsCard from '~/modules/Pages/About/IpDetailsCard.vue';
+  import IpDetailsCard from '~/modules/Pages/About/IpDetailsCard.vue';
 
   useSeoMeta({
     title: 'Контакты и реквизиты — свяжитесь с нами для бронирования жилья в Абхазии',
@@ -13,14 +13,12 @@ import IpDetailsCard from '~/modules/Pages/About/IpDetailsCard.vue';
 </script>
 
 <template>
-  <MenuMain class="mt-4"/>
+  <MenuMain class="mt-4" />
   <div class="wrapper contacts-page mt-8">
-     <IpDetailsCard class="mb-8" />
+    <IpDetailsCard class="mb-8" />
     <CallBackForm />
-   
 
     <PassListingBanner class="pass-listing mt-8" />
-    
   </div>
 </template>
 

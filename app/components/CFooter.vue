@@ -5,9 +5,9 @@
     mdiPhoneOutline,
     mdiWrenchCogOutline,
   } from '@mdi/js';
-  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
   import useAuthModal from '~/modules/Auth/composables/useAuthModal';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
 
   const { openAuthModal } = useAuthModal();
   const authUser = useAuthUser();
@@ -184,18 +184,29 @@
 
       <!-- Bottom section -->
       <v-divider class="mt-4 border-md3-outline" />
-      <div class="mt-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <p class="text-md3-onSurfaceVariant">© 2022-2025 Аура Тур</p>
-        <div class="flex flex-col lg:flex-row gap-4 lg:gap-6">
+      <div class="mt-4 grid gap-4 lg:grid-cols-[40%_60%] lg:items-center">
+        <div class="space-y-1">
+          <p class="text-md3-onSurfaceVariant">© 2022-2026 Аура Тур</p>
+          <p class="text-sm text-md3-onSurfaceVariant">
+            Сайт носит информационный характер. Итоговые условия бронирования и стоимость
+            подтверждаются индивидуально.
+          </p>
+        </div>
+        <div class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:justify-end lg:gap-6">
           <NuxtLink
             to="/obrabotka-personalnyh-dannyh"
             class="text-sm text-md3-onSurfaceVariant hover:text-md3-primary transition-colors duration-200"
-            >Обработка персональных данных</NuxtLink
+            >Политика обработки персональных данных</NuxtLink
           >
           <NuxtLink
             to="/polzovatelskoe-soglashenie"
             class="text-sm text-md3-onSurfaceVariant hover:text-md3-primary transition-colors duration-200"
             >Пользовательское соглашение</NuxtLink
+          >
+          <NuxtLink
+            to="/pravovaya-informaciya"
+            class="text-sm text-md3-onSurfaceVariant hover:text-md3-primary transition-colors duration-200"
+            >Правовая информация</NuxtLink
           >
         </div>
       </div>

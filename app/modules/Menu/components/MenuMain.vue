@@ -7,21 +7,19 @@
     mdiInformationOutline,
     mdiLogout,
     mdiMenu,
-  } from '@mdi/js';
-  import { useAuth } from '~/modules/Auth/composables/useAuth';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import useSearch from '~/modules/Booking/composables/useSearch';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
-  import useLandLordModal from '~/modules/Common/useLandLordModal';
-  import BurgerMenuModal from '~/modules/Menu/components/BurgerMenuModal.vue';
-  import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
-  import InstMenuIcon from '~/modules/Menu/icons/InstMenuIcon.vue';
-  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
-  import TelegaMenuIcon from '~/modules/Menu/icons/TelegaMenuIcon.vue';
-  import type { MenuVariants } from '~/modules/Menu/types/menu.types';
-  const landLordInfoModalIsOpen = useLandLordModal();
+} from '@mdi/js';
+import { useAuth } from '~/modules/Auth/composables/useAuth';
+import useAuthModal from '~/modules/Auth/composables/useAuthModal';
+import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import useSearch from '~/modules/Booking/composables/useSearch';
+import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
+import BurgerMenuModal from '~/modules/Menu/components/BurgerMenuModal.vue';
+import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
+import InstMenuIcon from '~/modules/Menu/icons/InstMenuIcon.vue';
+import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
+import TelegaMenuIcon from '~/modules/Menu/icons/TelegaMenuIcon.vue';
+import type { MenuVariants } from '~/modules/Menu/types/menu.types';
 
   const { open } = useBurgerMenu();
   const { openAuthModal } = useAuthModal();
@@ -226,7 +224,7 @@
           :prepend-icon="mdiHomeVariantOutline"
           :color="variant !== 'light' ? 'primary' : 'white'"
           class="nav__btn"
-          @click="landLordInfoModalIsOpen = true"
+          to="/sdat-zhile"
           >Сдать жилье</v-btn
         >
       </div>
@@ -261,7 +259,7 @@
       align-items: center;
     }
     &__logo {
-      height: 32px;
+      height: 28px;
       width: auto;
     }
     &__links {
@@ -279,7 +277,7 @@
       width: 1px;
 
       &_dark {
-        background: rgba(#111016ff, 0.5);
+        background: rgb(220, 220, 220);
       }
     }
     &__btn {

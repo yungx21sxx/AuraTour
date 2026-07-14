@@ -1,26 +1,23 @@
-import { LoginParams } from '~~/shared/types/server/alean.soap';
-
 import { XMLParser } from 'fast-xml-parser';
 import { XmlUtils } from '~~/server/utils/xml.utils';
-import { decode } from 'html-entities';
 import type { ReservationAbodeTable, ReservationParams } from '~~/shared/types/server/alean.soap';
 
 export class AleanService {
   private readonly authEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/IewsServer';
   private readonly apiEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/';
-  private xmlUtils: XmlUtils;
   private readonly ReservationMethod = 'ItwsReservation2Service';
+  private readonly sessionId: string | null;
 
   /**
    * Создает экземпляр SoapApi
    * @param authEndpoint Endpoint для авторизации
    * @param apiEndpoint Endpoint для API запросов
    */
-  constructor(sessionId: string) {
-    this.xmlUtils = new XmlUtils();
+  constructor(sessionId = '') {
+    this.sessionId = sessionId || null;
   }
 
-  async pingSession(sessionId: string): Promise<string> {
+  async pingSession(sessionId = this.sessionId ?? '', signal?: AbortSignal): Promise<string> {
     const xmlBody = `
             <SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
                 <SOAP-ENV:Body>
@@ -30,20 +27,17 @@ export class AleanService {
                 </SOAP-ENV:Body>
             </SOAP-ENV:Envelope>
         `;
-    try {
-      const response = await $fetch(this.authEndpoint, {
-        method: 'POST',
-        body: xmlBody,
-        headers: {
-          'Content-Type': 'text/xml; charset=utf-8',
-        },
-      });
-      return response;
-    } catch (error) {
-      console.log(error);
-    }
+    return await $fetch<string>(this.authEndpoint, {
+      method: 'POST',
+      body: xmlBody,
+      signal,
+      responseType: 'text',
+      headers: {
+        'Content-Type': 'text/xml; charset=utf-8',
+      },
+    });
   }
-  async login(): Promise<string> {
+  async login(signal?: AbortSignal): Promise<string> {
     const xmlBody = `
           <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
             <soap:Body>
@@ -57,48 +51,52 @@ export class AleanService {
           </soap:Envelope>
         `;
 
-    try {
-      // Отправка запроса
-      const response = await $fetch(this.authEndpoint, {
-        method: 'POST',
-        body: xmlBody,
-        headers: {
-          'Content-Type': 'text/xml; charset=utf-8',
-          SOAPAction: 'urn:webservice-electrasoft-ru:types-ewsServerIntf-IewsServer',
-        },
-      });
+    // Отправка запроса
+    const response = await $fetch<string>(this.authEndpoint, {
+      method: 'POST',
+      body: xmlBody,
+      signal,
+      responseType: 'text',
+      headers: {
+        'Content-Type': 'text/xml; charset=utf-8',
+        SOAPAction: 'urn:webservice-electrasoft-ru:types-ewsServerIntf-IewsServer',
+      },
+    });
 
-      // Парсинг SessionID из ответа
-      const parser = new XMLParser({
-        ignoreAttributes: false,
-        attributeNamePrefix: '',
-        parseNodeValue: true,
-        parseAttributeValue: true,
-        trimValues: true,
-      });
-      const doc = parser.parse(response);
+    // Парсинг SessionID из ответа
+    const parser = new XMLParser({
+      ignoreAttributes: false,
+      attributeNamePrefix: '',
+      parseAttributeValue: true,
+      trimValues: true,
+    });
+    const doc = parser.parse(response);
 
-      // Проверяем наличие ошибок в ответе
-      const errorElement = doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['Error'];
-      if (errorElement) {
-        throw new Error('Ошибка при авторизации');
-      }
-
-      const sessionId =
-        doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['NS1:LoginResponse']?.SessionID?.['#text'];
-
-      if (!sessionId) {
-        throw new Error('SessionID не найден в ответе');
-      }
-
-      return sessionId;
-    } catch (error) {
-      console.error(error);
+    // Проверяем наличие ошибок в ответе
+    const errorElement = doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['Error'];
+    if (errorElement) {
+      throw new Error('Ошибка при авторизации');
     }
+
+    const sessionIdNode =
+      doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['NS1:LoginResponse']?.SessionID;
+    const sessionId =
+      typeof sessionIdNode === 'string'
+        ? sessionIdNode
+        : typeof sessionIdNode?.['#text'] === 'string'
+          ? sessionIdNode['#text']
+          : null;
+
+    if (!sessionId) {
+      throw new Error('SessionID не найден в ответе');
+    }
+
+    return sessionId;
   }
   async getAvailability(
     params: ReservationParams,
-    sessionId: string,
+    sessionId = this.sessionId ?? '',
+    signal?: AbortSignal,
   ): Promise<ReservationAbodeTable> {
     const duration = Math.ceil(
       (new Date(params.checkOutDate).getTime() - new Date(params.checkInDate).getTime()) /
@@ -142,15 +140,15 @@ export class AleanService {
               </soap:Body>
             </soap:Envelope>
         `;
-    const responseText = await $fetch(this.apiEndpoint + this.ReservationMethod, {
+    const responseText = await $fetch<string>(this.apiEndpoint + this.ReservationMethod, {
       method: 'POST',
       body: xmlBody,
+      signal,
       responseType: 'text',
       headers: {
         'Content-Type': 'text/xml; charset=utf-8',
       },
     });
-
     // Парсим XML в объект
     return XmlUtils.parseXmlToObject(responseText)?.ReservationAbodeTable;
   }

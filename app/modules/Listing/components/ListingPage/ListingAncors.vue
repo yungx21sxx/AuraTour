@@ -1,10 +1,6 @@
 <template>
   <nav class="w-full overflow">
-    <v-tabs
-      v-model="activeSectionId"
-      color="primary"
-      align-tabs="start"
-    >
+    <v-tabs v-model="activeSectionId" color="primary" align-tabs="start">
       <v-tab
         v-for="(link, index) in computedLinks"
         :key="index"

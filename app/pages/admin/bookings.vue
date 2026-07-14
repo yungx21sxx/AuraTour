@@ -78,10 +78,10 @@
 
 <script lang="ts" setup>
   import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
-import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-import useSearch from '~/modules/Booking/composables/useSearch';
-import type { ICitySearchItem } from '~/modules/Booking/types/response.types';
+  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
+  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import useSearch from '~/modules/Booking/composables/useSearch';
+  import type { ICitySearchItem } from '~/modules/Booking/types/response.types';
 
   definePageMeta({
     layout: 'admin',
@@ -113,7 +113,7 @@ import type { ICitySearchItem } from '~/modules/Booking/types/response.types';
   // Состояние фильтров
   const selectedCity = ref<City | null>(null);
   const selectedManager = ref<Manager | null>(null);
-  const selectedStatus = ref<BookingStatus | null>(null);
+  const selectedStatus = ref<BookingStatus | null>('PENDING');
   const selectedSortBy = ref<string>('createdAt'); // По умолчанию сортировка по дате создания
 
   // Пагинация

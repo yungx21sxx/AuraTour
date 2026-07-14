@@ -1,7 +1,7 @@
 <template>
   <transition name="slide-fade">
     <div v-if="isMenuVisible && !disabled" class="header-wrapper">
-      <MenuMain variant="dark" />
+      <MenuMain />
     </div>
   </transition>
 </template>
@@ -56,7 +56,8 @@
     top: 0;
     left: 0;
     width: 100%;
-    @apply bg-md3-onSecondary md:py-1 shadow-2xl;
+    padding: 8px 0;
+    @apply bg-md3-onSecondary shadow-2xl;
     //box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
     z-index: 1000;
     transition: transform 0.3s ease-in-out;
