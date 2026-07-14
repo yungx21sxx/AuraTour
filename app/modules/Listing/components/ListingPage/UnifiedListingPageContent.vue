@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { format } from 'date-fns';
+  import { storeToRefs } from 'pinia';
   import UpdateScoreForm from '~/modules/Admin/Listing/components/UpdateScoreForm.vue';
   import AleanListingDescription from '~/modules/Listing/components/Alean/AleanListingDescription.vue';
   import AleanRooms from '~/modules/Listing/components/Alean/AleanRooms.vue';
@@ -16,8 +17,8 @@
   import AncorsMenuFixed from '~/modules/Listing/components/ListingPage/Menu/AncorsMenuFixed.vue';
   import SimilarListings from '~/modules/Listing/components/ListingPage/SimilarListings.vue';
   import useListing from '~/modules/Listing/composables/useListing';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
   import useListingPageInit from '~/modules/Listing/composables/useListingPageInit';
+  import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
   import MenuMain from '~/modules/Menu/components/MenuMain.vue';
 
   // Define async components based on listing type
@@ -68,7 +69,8 @@
 
   // Для Alean листингов нужна дополнительная логика
   if (listingType.value === 'ALEAN') {
-    const { listingBookingInfo: aleanBookingInfo } = useListingBooking();
+    const listingBookingStore = useListingBookingStore();
+    const { bookingInfo: aleanBookingInfo } = storeToRefs(listingBookingStore);
     const { getAleanAvailability } = useListing();
 
     onMounted(async () => {

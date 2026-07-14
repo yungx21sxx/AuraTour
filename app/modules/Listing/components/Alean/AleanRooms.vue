@@ -1,21 +1,14 @@
 <script setup lang="ts">
+  import { storeToRefs } from 'pinia';
   import AleanRoomItem from '~/modules/Listing/components/Alean/AleanRoomItem.vue';
   import useListing from '~/modules/Listing/composables/useListing';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+  import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
   import AleanAvailabilityCheckModal from '../ListingBooking/AleanAvailabilityCheckModal.vue';
 
-  const {
-    aleanListing,
-    availabilityLoading,
-    availableRoomsWithPrices,
-    availabilityLoadError,
-    hotelOptions,
-  } = useListing();
-  const { listingBookingInfo } = useListingBooking();
-
-  const hasBookingDates = computed(() => {
-    return listingBookingInfo.value.checkIn && listingBookingInfo.value.checkOut;
-  });
+  const { aleanListing, availabilityLoading, availableRoomsWithPrices, availabilityLoadError } =
+    useListing();
+  const listingBookingStore = useListingBookingStore();
+  const { hasBookingDates } = storeToRefs(listingBookingStore);
 
   const availabilityCheckModal = ref(false);
 </script>
@@ -80,10 +73,6 @@
   }
 
   .rooms {
-    h2 {
-      //padding: 16px;
-    }
-
     padding: 0 !important;
   }
 

@@ -334,7 +334,7 @@
             </v-card-text>
           </v-card>
 
-          <v-card class="rounded-3xl border border-slate-200 shadow-sm" elevation="0">
+          <v-card class="rounded-3xl" variant="outlined" elevation="0">
             <v-card-text class="p-5">
               <div class="mb-4 text-lg font-semibold text-slate-900">Параметры поездки</div>
 
@@ -411,8 +411,8 @@
                         : 'bg-white'
                     "
                   >
-                    <div class="flex items-start gap-3">
-                      <v-radio :value="offer.offerKey" class="mt-1" />
+                    <div class="flex items-start gap-2">
+                      <v-radio :value="offer.offerKey" class="offer-radio mt-1" density="compact" />
                       <div class="min-w-0 flex-1">
                         <div class="text-lg font-semibold text-slate-900">
                           {{ offer.totalPrice.toLocaleString('ru-RU') }} ₽
@@ -467,3 +467,13 @@
     </template>
   </div>
 </template>
+
+<style>
+  .offer-radio:deep(.v-selection-control) {
+    min-width: auto;
+  }
+
+  .offer-radio:deep(.v-selection-control__wrapper) {
+    margin-inline-end: 0;
+  }
+</style>

@@ -8,11 +8,12 @@
     mdiShieldCheckOutline,
   } from '@mdi/js';
   import type { H3Error } from 'h3';
+  import { storeToRefs } from 'pinia';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useBooking from '~/modules/Booking/composables/useBooking';
   import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
   import useListing from '~/modules/Listing/composables/useListing';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+  import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
 
   function formatDateToYMD(date: Date): string {
     const year = date.getFullYear();
@@ -34,10 +35,21 @@
 
   const isOpen = defineModel<boolean>();
   const authUser = useAuthUser();
-  const { dateModal, listingBookingInfo, openSetDateModal, peopleCount } = useListingBooking();
+  const listingBookingStore = useListingBookingStore();
+  const { booking, bookingInfo } = storeToRefs(listingBookingStore);
+  const bookingGuests = computed({
+    get: () => ({
+      adults: booking.value.adults,
+      children: booking.value.children,
+      childrenAges: booking.value.childrenAges,
+    }),
+    set: (guests) => {
+      listingBookingStore.setGuests(guests);
+    },
+  });
   const dates = computed(() => ({
-    checkIn: dateModal.value.checkIn,
-    checkOut: dateModal.value.checkOut,
+    checkIn: booking.value.checkIn,
+    checkOut: booking.value.checkOut,
   }));
   const { beautifyDate } = useBooking();
   const step = ref(1);
@@ -77,7 +89,7 @@
     }
 
     const { aleanListing } = useListing();
-    const { checkIn, checkOut, adults, childrenAges } = listingBookingInfo.value;
+    const { checkIn, checkOut, adults, childrenAges } = bookingInfo.value;
     if (!checkIn || !checkOut) {
       dateError.value = true;
       return;
@@ -165,7 +177,7 @@
                 <v-card
                   class="booking__input bg-md3-surfaceVariant"
                   color="surfaceVariant"
-                  @click="openSetDateModal"
+                  @click="listingBookingStore.openDatePicker()"
                 >
                   <span class="label">Даты проживания</span>
                   <div class="booking__input-body">
@@ -176,7 +188,7 @@
                     >
                   </div>
                 </v-card>
-                <SetGuestSelector v-model:peaple-count="peopleCount" variant="listing" />
+                <SetGuestSelector v-model:peaple-count="bookingGuests" variant="listing" />
               </div>
             </v-sheet>
 

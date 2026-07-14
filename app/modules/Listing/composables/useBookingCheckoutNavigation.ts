@@ -1,20 +1,22 @@
+import { storeToRefs } from 'pinia';
 import { useBookingQueryUtils } from '~/modules/Booking';
 import useListing from '~/modules/Listing/composables/useListing';
-import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
 
 export default function useBookingCheckoutNavigation() {
   const router = useRouter();
   const { formatBookingQueryForUrl } = useBookingQueryUtils();
   const { mainListingData, listingSourceType } = useListing();
-  const { dateModal, peopleCount } = useListingBooking();
+  const listingBookingStore = useListingBookingStore();
+  const { bookingInfo } = storeToRefs(listingBookingStore);
 
   function buildBaseBookingQuery() {
     return formatBookingQueryForUrl(
-      dateModal.value.checkIn,
-      dateModal.value.checkOut,
-      peopleCount.value.adults,
-      peopleCount.value.children,
-      peopleCount.value.childrenAges,
+      bookingInfo.value.checkIn,
+      bookingInfo.value.checkOut,
+      bookingInfo.value.adults,
+      bookingInfo.value.children,
+      bookingInfo.value.childrenAges,
     );
   }
 

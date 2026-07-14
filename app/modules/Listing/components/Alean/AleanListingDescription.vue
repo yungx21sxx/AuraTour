@@ -1,14 +1,5 @@
 <script setup lang="ts">
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
-  import {
-    getRoomString,
-    getWordWithProperEnding,
-  } from '~/modules/Listing/utils/stringTransformers';
   import useListing from '~/modules/Listing/composables/useListing';
-  import RoomsIcon from '~/modules/Listing/icons/RoomsIcon.vue';
-  import FitIcon from '~/modules/Listing/icons/FitIcon.vue';
-  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
-  import { mdiCalendar } from '@mdi/js';
 
   const { aleanListing } = useListing();
 

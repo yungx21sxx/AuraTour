@@ -1,14 +1,14 @@
 <script setup lang="ts">
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+  import type { PricePeriodResponse } from '#shared/types/response/listing.response';
+  import { mdiCalendar } from '@mdi/js';
+  import useListing from '~/modules/Listing/composables/useListing';
+  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
+  import FitIcon from '~/modules/Listing/icons/FitIcon.vue';
+  import RoomsIcon from '~/modules/Listing/icons/RoomsIcon.vue';
   import {
     getRoomString,
     getWordWithProperEnding,
   } from '~/modules/Listing/utils/stringTransformers';
-  import useListing from '~/modules/Listing/composables/useListing';
-  import RoomsIcon from '~/modules/Listing/icons/RoomsIcon.vue';
-  import FitIcon from '~/modules/Listing/icons/FitIcon.vue';
-  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
-  import { mdiCalendar } from '@mdi/js';
 
   const { listing } = useListing();
 
@@ -25,33 +25,45 @@
     'октября',
     'ноября',
     'декабря',
-  ];
+  ] as const;
 
-  const formattedPricePeriods = computed(() => {
-    if (listing.value.isHotelType && listing?.pricePeriods?.length === 0) return [];
+  type FormattedPricePeriod = {
+    price: number;
+    range: string;
+    startMonth: number;
+    startDay: number;
+  };
+
+  const formattedPricePeriods = computed<FormattedPricePeriod[]>(() => {
+    if (listing.value.isHotelType && listing.value.pricePeriods.length === 0) {
+      return [];
+    }
 
     const { pricePeriods } = listing.value;
     return pricePeriods
-      .map(({ price, startDay, endDay, startMonth, endMonth }) => {
+      .map(({ price, startDay, endDay, startMonth, endMonth }: PricePeriodResponse) => {
         const start = `${startDay} ${months[startMonth - 1]}`;
         const end = `${endDay} ${months[endMonth - 1]}`;
-        const range = startMonth === endMonth ? `${start} - ${end}` : `${start} - ${end}`;
-        return { price, range };
+        return {
+          price,
+          range: `${start} - ${end}`,
+          startMonth,
+          startDay,
+        };
       })
       .sort((a, b) => {
-        // Сортируем сначала по стартовому месяцу, затем по стартовому дню
-        const aStartMonth = pricePeriods.find((p) => p.price === a.price)?.startMonth || 0;
-        const bStartMonth = pricePeriods.find((p) => p.price === b.price)?.startMonth || 0;
-        const aStartDay = pricePeriods.find((p) => p.price === a.price)?.startDay || 0;
-        const bStartDay = pricePeriods.find((p) => p.price === b.price)?.startDay || 0;
-        return aStartMonth - bStartMonth || aStartDay - bStartDay;
+        return a.startMonth - b.startMonth || a.startDay - b.startDay;
       });
   });
   const showPrices = ref(false);
-  const priceContainer = ref(null);
+  const priceContainer = ref<HTMLElement | null>(null);
   const togglePrices = () => (showPrices.value = !showPrices.value);
   watch(showPrices, async (newValue) => {
     await nextTick(); // Ждём обновления DOM
+    if (!priceContainer.value) {
+      return;
+    }
+
     if (newValue) {
       priceContainer.value.style.maxHeight = priceContainer.value.scrollHeight + 'px';
     } else {
@@ -79,7 +91,7 @@
   );
 
   function checkHeight() {
-    const el = document.querySelector('#descriptionRef');
+    const el = document.querySelector<HTMLElement>('#descriptionRef');
     if (el) {
       // Условие: больше 6 строк текста (примерно 6 * line-height)
       isTruncatable.value = el.scrollHeight > 200;
@@ -159,7 +171,7 @@
     <div class="info__amenities mt-4">
       <h3 class="info__subtitle">Какие удобства вас ждут</h3>
       <v-chip-group column>
-        <v-chip v-for="(amenity, index) of listing.amenities" variant="outlined">{{
+        <v-chip v-for="amenity of listing.amenities" :key="amenity" variant="outlined">{{
           amenity
         }}</v-chip>
       </v-chip-group>
@@ -167,15 +179,19 @@
     <div v-if="listing.infrastructure.length > 0" class="info__amenities mt-4">
       <h3 class="info__subtitle">Инфраструктура</h3>
       <v-chip-group column>
-        <v-chip v-for="(infrastructure, index) of listing.infrastructure" variant="outlined">{{
-          infrastructure
-        }}</v-chip>
+        <v-chip
+          v-for="infrastructure of listing.infrastructure"
+          :key="infrastructure"
+          variant="outlined"
+        >
+          {{ infrastructure }}
+        </v-chip>
       </v-chip-group>
     </div>
     <div v-if="listing.food.length > 0" class="info__food mt-4">
       <h3 class="info__subtitle">Питание</h3>
       <v-chip-group column>
-        <v-chip v-for="(food, index) of listing.food" variant="outlined">{{ food }}</v-chip>
+        <v-chip v-for="food of listing.food" :key="food" variant="outlined">{{ food }}</v-chip>
       </v-chip-group>
       <div v-if="listing.foodDescription" class="info__text">
         <v-alert type="info" class="mt-4" color="primary" variant="tonal">
@@ -184,7 +200,7 @@
           </template>
         </v-alert>
       </div>
-      <div v-if="!listing.isHotelType && listing?.pricePeriods?.length > 0" class="mt-4 mb-6">
+      <div v-if="!listing.isHotelType && listing.pricePeriods.length > 0" class="mt-4 mb-6">
         <v-btn
           variant="tonal"
           :prepend-icon="mdiCalendar"

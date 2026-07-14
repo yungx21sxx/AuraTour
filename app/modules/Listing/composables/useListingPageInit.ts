@@ -1,5 +1,5 @@
-import useListingPage from '~/modules/Listing/composables/useListingPage';
 import useGallery from '~/modules/Listing/composables/useGallery';
+import useListingPage from '~/modules/Listing/composables/useListingPage';
 
 interface UseListingPageInitParams {
   target: 'page' | 'modal';
@@ -11,6 +11,17 @@ interface UseListingPageInitParams {
 export default function useListingPageInit(params: UseListingPageInitParams) {
   const { galleyThumbsModalIsOpen, currentPhoto } = useGallery();
   const { isMobileOrTablet } = useDevice();
+  const getErrorInfo = (value: unknown) => {
+    if (!value || typeof value !== 'object') {
+      return null;
+    }
+
+    return value as {
+      message?: string;
+      statusCode?: number;
+      status?: number;
+    };
+  };
 
   const {
     isLoading,
@@ -18,12 +29,11 @@ export default function useListingPageInit(params: UseListingPageInitParams) {
     mapLoaded,
     aleanListing,
     listing,
-    dates,
     access,
     shouldLoadAdminPanel,
     initializePage,
-    listingBookingInfo,
-    dateModal,
+    booking,
+    bookingInfo,
   } = useListingPage({
     target: params.target,
     ...(params.listingId && { listingId: params.listingId }),
@@ -37,11 +47,16 @@ export default function useListingPageInit(params: UseListingPageInitParams) {
       // Server-side initialization with error handling
       try {
         await initializePage();
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Ошибка при инициализации страницы:', err);
+        const errorInfo = getErrorInfo(err);
 
         // Проверяем тип ошибки и статус код
-        if (err.message === 'Объект не найден' || err.statusCode === 404 || err.status === 404) {
+        if (
+          errorInfo?.message === 'Объект не найден' ||
+          errorInfo?.statusCode === 404 ||
+          errorInfo?.status === 404
+        ) {
           // Просто перебрасываем ошибку, createError будет вызван в компоненте
           throw err;
         }
@@ -54,10 +69,10 @@ export default function useListingPageInit(params: UseListingPageInitParams) {
       onMounted(async () => {
         try {
           await initializePage();
-        } catch (error: any) {
-          console.error('Ошибка при инициализации страницы:', error);
+        } catch (caughtError: unknown) {
+          console.error('Ошибка при инициализации страницы:', caughtError);
           // Устанавливаем ошибку в состояние вместо выбрасывания
-          error.value = error;
+          error.value = caughtError instanceof Error ? caughtError : new Error('Ошибка загрузки');
         }
       });
     }
@@ -69,11 +84,10 @@ export default function useListingPageInit(params: UseListingPageInitParams) {
     mapLoaded,
 
     // Data
-    dates,
     access,
     shouldLoadAdminPanel,
-    listingBookingInfo,
-    dateModal,
+    booking,
+    bookingInfo,
     handlePageInit,
     // Gallery
     galleyThumbsModalIsOpen,

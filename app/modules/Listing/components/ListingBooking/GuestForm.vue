@@ -440,7 +440,6 @@
   .booking-form__contact-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 16px;
   }
 
   .booking-form__info-alert {
@@ -503,7 +502,6 @@
 
   .booking {
     &__main-info {
-      margin-bottom: 16px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;

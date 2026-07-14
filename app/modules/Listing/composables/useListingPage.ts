@@ -1,12 +1,13 @@
-import { format } from 'date-fns';
-import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import type { AleanHotelDescription } from '#shared/types/response/alean.response';
-import useListing from '~/modules/Listing/composables/useListing';
-import useBooking from '~/modules/Booking/composables/useBooking';
-import useListingBooking from '~/modules/Listing/composables/useListingBooking';
+import type { ManualListingDataResponse } from '#shared/types/response/listing.response';
+import { format } from 'date-fns';
+import { storeToRefs } from 'pinia';
 import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import { useBookingQueryUtils } from '~/modules/Booking';
+import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import useStatistics from '~/modules/Common/useStatistics';
-import { useBookingData, useBookingQueryUtils } from '~/modules/Booking';
+import useListing from '~/modules/Listing/composables/useListing';
+import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
 
 export interface UseListingPageOptions {
   target: 'page' | 'modal';
@@ -30,11 +31,9 @@ export default function useListingPage(options: UseListingPageOptions) {
     queryForGoBack,
   } = useListing();
 
-  const { dateModal, peopleCount: bookingPeopleCount } = useListingBooking();
-
   const { parseBookingRouteQuery } = useBookingQueryUtils();
-
-  const { setListingBookingInfo, listingBookingInfo, peopleCount } = useListingBooking();
+  const listingBookingStore = useListingBookingStore();
+  const { booking, bookingInfo } = storeToRefs(listingBookingStore);
   const authUser = useAuthUser();
   const { incrementStatistic } = useStatistics();
 
@@ -44,11 +43,17 @@ export default function useListingPage(options: UseListingPageOptions) {
   const mapLoaded = ref(false);
   const stopWatchers: (() => void)[] = [];
 
-  // Computed
-  const dates = computed(() => {
-    const { checkIn, checkOut } = dateModal.value;
-    return { checkIn, checkOut };
-  });
+  const normalizeError = (value: unknown) => {
+    if (!value || typeof value !== 'object') {
+      return null;
+    }
+
+    return value as {
+      statusCode?: number;
+      status?: number;
+      message?: string;
+    };
+  };
 
   const access = computed(() => {
     const fullAccess = !!(authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role));
@@ -67,15 +72,6 @@ export default function useListingPage(options: UseListingPageOptions) {
     () => !!(access.value.isListingOwner || access.value.fullAccess),
   );
 
-  // Methods
-  const createBookingInfo = (): IQueryBooking => ({
-    checkIn: dateModal.value.checkIn || null,
-    checkOut: dateModal.value.checkOut || null,
-    adults: bookingPeopleCount.value.adults,
-    children: bookingPeopleCount.value.children,
-    childrenAges: bookingPeopleCount.value.childrenAges,
-  });
-
   const incrementViewStatistic = async () => {
     if (access.value.isListingOwner || access.value.fullAccess) return;
 
@@ -90,7 +86,7 @@ export default function useListingPage(options: UseListingPageOptions) {
     }
   };
 
-  const fetchListingData = async (bookingInfo: IQueryBooking) => {
+  const fetchListingData = async () => {
     try {
       if (listingType === 'ALEAN' && listingCID) {
         const hotel = await $fetch<AleanHotelDescription>(`/api/alean/hotel/${listingCID}`);
@@ -107,15 +103,17 @@ export default function useListingPage(options: UseListingPageOptions) {
       }
 
       throw new Error('Неверные параметры для загрузки данных');
-    } catch (fetchError: any) {
+    } catch (fetchError: unknown) {
+      const normalizedError = normalizeError(fetchError);
+
       // Обрабатываем ошибки от API
-      if (fetchError.statusCode === 404 || fetchError.status === 404) {
+      if (normalizedError?.statusCode === 404 || normalizedError?.status === 404) {
         throw new Error('Объект не найден');
       }
 
       // Если это другая ошибка сети или сервера
-      if (fetchError.message) {
-        throw new Error(fetchError.message);
+      if (normalizedError?.message) {
+        throw new Error(normalizedError.message);
       }
 
       // Fallback для неизвестных ошибок
@@ -127,7 +125,7 @@ export default function useListingPage(options: UseListingPageOptions) {
     if (listingType === 'ALEAN') {
       // Alean-specific watcher
       const aleanWatcher = watch(
-        listingBookingInfo,
+        bookingInfo,
         async ({ checkIn, checkOut, adults, childrenAges }) => {
           if (!checkIn || !checkOut) return;
 
@@ -147,7 +145,7 @@ export default function useListingPage(options: UseListingPageOptions) {
                 checkIn: typeof checkIn === 'string' ? checkIn : format(checkIn, 'yyyy-MM-dd'),
                 checkOut: typeof checkOut === 'string' ? checkOut : format(checkOut, 'yyyy-MM-dd'),
                 adults: adults.toString(),
-                childrenAges: childrenAges.map((age) => age?.toString() || ''),
+                childrenAges: childrenAges.map((age: number) => age?.toString() || ''),
               },
             });
           }
@@ -158,10 +156,14 @@ export default function useListingPage(options: UseListingPageOptions) {
     } else {
       // Regular listing watcher
       const regularWatcher = watch(
-        [dates, peopleCount],
-        async ([{ checkIn, checkOut }, peopleCount]) => {
+        bookingInfo,
+        async ({ checkIn, checkOut, adults, children, childrenAges }) => {
           if (checkIn && checkOut) {
-            updateListingPrices(checkIn, checkOut, peopleCount);
+            updateListingPrices(checkIn, checkOut, {
+              adults,
+              children,
+              childrenAges,
+            });
 
             if (target === 'page') {
               const router = useRouter();
@@ -171,15 +173,14 @@ export default function useListingPage(options: UseListingPageOptions) {
                   checkIn: typeof checkIn === 'string' ? checkIn : format(checkIn, 'yyyy-MM-dd'),
                   checkOut:
                     typeof checkOut === 'string' ? checkOut : format(checkOut, 'yyyy-MM-dd'),
-                  adults: peopleCount.adults.toString(),
-                  children: peopleCount.children.toString(),
-                  childrenAges: peopleCount.childrenAges.map((age) => age?.toString() || ''),
+                  adults: adults.toString(),
+                  children: children.toString(),
+                  childrenAges: childrenAges.map((age: number) => age?.toString() || ''),
                 },
               });
             }
           }
         },
-        { deep: true },
       );
 
       stopWatchers.push(() => regularWatcher());
@@ -197,14 +198,14 @@ export default function useListingPage(options: UseListingPageOptions) {
     const bookingQuery: IQueryBooking = parseBookingRouteQuery(query);
 
     try {
-      const data = await fetchListingData(bookingQuery);
+      const data = await fetchListingData();
       if (listingType === 'ALEAN') {
         initListingData(data as AleanHotelDescription, bookingQuery, 'ALEAN');
       } else {
-        initListingData(data as any, bookingQuery);
+        initListingData(data as ManualListingDataResponse, bookingQuery, 'MANUAL');
       }
 
-      setListingBookingInfo(bookingQuery);
+      listingBookingStore.setBookingInfo(bookingQuery);
       mapLoaded.value = true;
 
       // Increment statistics after initialization
@@ -216,31 +217,6 @@ export default function useListingPage(options: UseListingPageOptions) {
 
     // Setup watchers after initialization
     setupWatchers();
-  };
-
-  const applySeoMeta = () => {
-    if (target !== 'page') return;
-
-    if (listingType === 'ALEAN' && aleanListing.value) {
-      useSeoMeta({
-        title: aleanListing.value.HotelName,
-        ogTitle: aleanListing.value.HotelName,
-        description: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
-        ogDescription: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
-        ogImage: aleanListing.value?.HotelImageList?.[0]?.Url,
-      });
-    } else if (listingType === 'REGULAR' && listing.value) {
-      // Add SEO meta for regular listings
-      useSeoMeta({
-        title: listing.value.title,
-        ogTitle: listing.value.title,
-        description:
-          listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
-        ogDescription:
-          listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
-        ogImage: listing.value.photos?.[0]?.urlFull,
-      });
-    }
   };
 
   const cleanup = () => {
@@ -265,7 +241,6 @@ export default function useListingPage(options: UseListingPageOptions) {
     isLoading,
     error,
     mapLoaded,
-    dates,
     access,
     shouldLoadAdminPanel,
 
@@ -277,7 +252,7 @@ export default function useListingPage(options: UseListingPageOptions) {
     listing,
     aleanListing,
     mainListingData,
-    listingBookingInfo,
-    dateModal,
+    booking,
+    bookingInfo,
   };
 }

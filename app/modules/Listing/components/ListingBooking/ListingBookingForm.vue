@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { mdiCalendarEditOutline, mdiCalendarMonthOutline, mdiWhatsapp } from '@mdi/js';
+  import { storeToRefs } from 'pinia';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import useBooking from '~/modules/Booking/composables/useBooking';
@@ -11,8 +12,8 @@
   import useBonus from '~/modules/Listing/composables/useBonus';
   import useBookingCheckoutNavigation from '~/modules/Listing/composables/useBookingCheckoutNavigation';
   import useListing from '~/modules/Listing/composables/useListing';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
   import TelegramIcon from '~/modules/Listing/icons/TelegramIcon.vue';
+  import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
   import { formatDays } from '~/utils/utils';
 
   const authUser = useAuthUser();
@@ -25,7 +26,18 @@
   const { listing, aleanListing, mainListingData, listingSourceType } = useListing();
   const { beautifyDate } = useBooking();
 
-  const { peopleCount, openSetDateModal, dateModal } = useListingBooking();
+  const listingBookingStore = useListingBookingStore();
+  const { booking, ui: bookingUi } = storeToRefs(listingBookingStore);
+  const bookingGuests = computed({
+    get: () => ({
+      adults: booking.value.adults,
+      children: booking.value.children,
+      childrenAges: booking.value.childrenAges,
+    }),
+    set: (guests) => {
+      listingBookingStore.setGuests(guests);
+    },
+  });
   const { openListingCheckout } = useBookingCheckoutNavigation();
 
   const manualListingData = computed(() => {
@@ -62,7 +74,7 @@
   });
 
   const dates = computed(() => {
-    const { checkIn, checkOut } = dateModal.value;
+    const { checkIn, checkOut } = booking.value;
     return { checkIn, checkOut };
   });
 
@@ -86,8 +98,7 @@
   };
 
   function handleDateSave(dates: { from: Date; to: Date }) {
-    dateModal.value.checkIn = dates.from;
-    dateModal.value.checkOut = dates.to;
+    listingBookingStore.setDates(dates.from, dates.to);
   }
 </script>
 
@@ -197,7 +208,7 @@
           color="surfaceVariant"
           class="booking__input"
           :ripple="{ class: 'ripple-color' }"
-          @click="openSetDateModal"
+          @click="listingBookingStore.openDatePicker()"
         >
           <span class="label">Заезд</span>
           <div class="booking__input-body">
@@ -210,7 +221,7 @@
           color="surfaceVariant"
           class="booking__input"
           :ripple="{ class: 'ripple-color' }"
-          @click="openSetDateModal"
+          @click="listingBookingStore.openDatePicker()"
         >
           <span class="label">Выезд</span>
           <div class="booking__input-body">
@@ -222,13 +233,17 @@
       </div>
 
       <!-- Guest Selector -->
-      <SetGuestSelector v-model:peaple-count="peopleCount" variant="listing" />
+      <SetGuestSelector v-model:peaple-count="bookingGuests" variant="listing" />
 
       <!-- Date Selection Alert -->
       <p v-if="!dates.checkIn && !dates.checkOut" class="dates-alert">Выберите даты поездки</p>
 
       <!-- Select Dates Button -->
-      <BtnPrimary v-if="!dates.checkIn && !dates.checkOut" block @click="openSetDateModal">
+      <BtnPrimary
+        v-if="!dates.checkIn && !dates.checkOut"
+        block
+        @click="listingBookingStore.openDatePicker()"
+      >
         Выбрать даты
       </BtnPrimary>
 
@@ -276,7 +291,7 @@
         <v-alert
           v-if="
             (manualListingData.places ?? 0) + (manualListingData.extraPlacesCount ?? 0) <
-            peopleCount.adults + peopleCount.childrenAges.length
+            bookingGuests.adults + bookingGuests.childrenAges.length
           "
           type="info"
           color="primary"
@@ -292,7 +307,7 @@
           "
           block
           class="mt-6"
-          @click="openSetDateModal"
+          @click="listingBookingStore.openDatePicker()"
         >
           Изменить даты
         </BtnSecondary>
@@ -329,7 +344,7 @@
           block
           class="mt-6"
           :prepend-icon="mdiCalendarEditOutline"
-          @click="openSetDateModal"
+          @click="listingBookingStore.openDatePicker()"
         >
           Изменить даты
         </BtnSecondary>
@@ -338,9 +353,9 @@
 
     <!-- Date Modal -->
     <BookingSetDateModal
-      v-model="dateModal.isOpen"
-      :date-from="dateModal.checkIn"
-      :date-to="dateModal.checkOut"
+      v-model="bookingUi.isDatePickerOpen"
+      :date-from="booking.checkIn"
+      :date-to="booking.checkOut"
       @save="handleDateSave"
     />
   </div>

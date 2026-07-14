@@ -1,23 +1,24 @@
 <script setup lang="ts">
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
-  import useListing from '~/modules/Listing/composables/useListing';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
   import {
-    mdiHeartOutline,
-    mdiHeart,
-    mdiMapMarkerOutline,
-    mdiWaves,
-    mdiShareVariant,
     mdiClock,
+    mdiHeart,
+    mdiHeartOutline,
+    mdiMapMarkerOutline,
+    mdiShareVariant,
+    mdiWaves,
   } from '@mdi/js';
-  import AncorsMenu from '~/modules/Listing/components/ListingPage/Menu/AncorsMenu.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import auth from '~/plugins/auth.server';
   import { format } from 'date-fns';
+  import { storeToRefs } from 'pinia';
+  import useFavorites from '~/components/pages/Favorites/useFavorites';
+  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import GoBackButton from '~/modules/Common/UI/GoBackButton.vue';
+  import AncorsMenu from '~/modules/Listing/components/ListingPage/Menu/AncorsMenu.vue';
+  import useListing from '~/modules/Listing/composables/useListing';
+  import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
 
   const { listing, aleanListing, listingSourceType, mainListingData } = useListing();
-  const { dateModal } = useListingBooking();
+  const listingBookingStore = useListingBookingStore();
+  const { booking } = storeToRefs(listingBookingStore);
   const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
   const inFavorite = computed(() => {
     return favoriteListingIDs.value.includes(mainListingData.value.id);
@@ -32,8 +33,8 @@
   const { isMobile } = useDevice();
   const breadcrumbs = computed(() => {
     const datesQuery =
-      dateModal.value.checkIn && dateModal.value.checkOut
-        ? `&checkIn=${format(new Date(dateModal.value.checkIn), 'yyyy-MM-dd')}&checkOut=${format(new Date(dateModal.value.checkOut), 'yyyy-MM-dd')}`
+      booking.value.checkIn && booking.value.checkOut
+        ? `&checkIn=${format(new Date(booking.value.checkIn), 'yyyy-MM-dd')}&checkOut=${format(new Date(booking.value.checkOut), 'yyyy-MM-dd')}`
         : '';
     const citySlug =
       listingSourceType.value === 'ALEAN'

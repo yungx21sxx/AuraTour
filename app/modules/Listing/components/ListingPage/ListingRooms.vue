@@ -1,13 +1,14 @@
 <script setup lang="ts">
-  import useListing from '~/modules/Listing/composables/useListing';
+  import { storeToRefs } from 'pinia';
   import ListingRoomItem from '~/modules/Listing/components/ListingPage/ListingRoomItem.vue';
+  import useListing from '~/modules/Listing/composables/useListing';
+  import { useListingBookingStore } from '~/modules/Listing/stores/useListingBookingStore';
   import { getWordWithProperEnding } from '~/modules/Listing/utils/stringTransformers';
-  import useListingBooking from '~/modules/Listing/composables/useListingBooking';
 
   const { listing } = useListing();
 
   const extraPlacesInfo = computed(() => {
-    const { extraPlacesCount, extraPlacePrice, extraPlaceFreeAge } = listing.value;
+    const { extraPlacePrice, extraPlaceFreeAge } = listing.value;
 
     // Если хотя бы одно из полей отсутствует, не отображаем информацию
     if (extraPlacePrice === null) {
@@ -26,10 +27,8 @@
 
     return result;
   });
-  const { listingBookingInfo } = useListingBooking();
-  const hasBookingDates = computed(() => {
-    return listingBookingInfo.value.checkIn && listingBookingInfo.value.checkOut;
-  });
+  const listingBookingStore = useListingBookingStore();
+  const { hasBookingDates } = storeToRefs(listingBookingStore);
 </script>
 
 <template>
