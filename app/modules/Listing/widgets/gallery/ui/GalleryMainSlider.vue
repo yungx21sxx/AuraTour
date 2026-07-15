@@ -52,7 +52,11 @@
   // Import Swiper Vue.js components
   import { Navigation, Pagination, Scrollbar, Thumbs, Virtual } from 'swiper/modules';
   import { Swiper, SwiperSlide } from 'swiper/vue';
-
+  import 'swiper/css';
+  import 'swiper/css/free-mode';
+  import 'swiper/css/navigation';
+  import 'swiper/css/thumbs';
+  import 'swiper/css/virtual';
   import { mdiImage } from '@mdi/js';
 
   import useGallery from '~/modules/Listing/entities/listing/model/useGallery';

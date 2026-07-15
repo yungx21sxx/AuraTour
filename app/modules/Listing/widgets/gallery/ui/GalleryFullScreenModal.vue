@@ -79,6 +79,12 @@
     Virtual,
     Zoom,
   } from 'swiper/modules';
+  import 'swiper/css';
+  import 'swiper/css/pagination';
+  import 'swiper/css/navigation';
+  import 'swiper/css/thumbs';
+  import 'swiper/css/zoom';
+  import 'swiper/css/virtual';
   import { Swiper, SwiperSlide } from 'swiper/vue';
   import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';

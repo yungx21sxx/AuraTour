@@ -1,11 +1,12 @@
 <script setup lang="ts">
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import { formatDate } from '~/common/lib/listing/dates';
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 
   import { mdiAccountCircle, mdiPhone, mdiWhatsapp } from '@mdi/js';
-  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
 
   definePageMeta({
     layout: 'admin',
@@ -44,9 +45,16 @@
     role: currentUser.role,
     name: currentUser.name,
     surname: currentUser.surname,
-    phone: currentUser.phone,
+    phone: currentUser.phone ?? undefined,
     email: currentUser.email,
     maxMessengerLink: currentUser.maxMessengerLink,
+  });
+
+  const userEditPhone = computed<string | undefined>({
+    get: () => userEditFromData.value.phone ?? undefined,
+    set: (value) => {
+      userEditFromData.value.phone = value;
+    },
   });
 
   const userRoles = [
@@ -153,7 +161,7 @@
       <v-text-field v-model="userEditFromData.name" label="Имя"></v-text-field>
       <v-text-field v-model="userEditFromData.surname" label="Фамилия"></v-text-field>
       <v-text-field v-model="userEditFromData.email" type="email" label="Почта"></v-text-field>
-      <PhoneInput v-model="userEditFromData.phone" label="Телефон"></PhoneInput>
+      <PhoneInput v-model="userEditPhone" label="Телефон"></PhoneInput>
       <v-text-field v-model="userEditFromData.maxMessengerLink" label="Ссылка на профиль в MAX" />
 
       <BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>

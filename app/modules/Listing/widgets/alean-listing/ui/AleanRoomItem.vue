@@ -5,6 +5,8 @@
   import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
   import { formatDays, getWordWithProperEnding } from '~/common/lib/listing/utils';
+  import InfoRow from '../../listing-page/ui/InfoRow.vue';
+  import ContentTree from './ContentTree.vue';
 
   const { openHotelCheckout } = useBookingCheckoutNavigation();
 
@@ -41,8 +43,6 @@
     }
   });
 
-  const togglePrices = () => (showPrices.value = !showPrices.value);
-
   const months = [
     'января',
     'февраля',
@@ -57,29 +57,6 @@
     'ноября',
     'декабря',
   ];
-
-  const formattedPricePeriods = computed(() => {
-    if (!props.room.pricePeriods || props.room.pricePeriods.length === 0) return [];
-
-    const { pricePeriods } = props.room;
-    return pricePeriods
-      .map((period) => {
-        const startDate = new Date(period.startDate);
-        const endDate = new Date(period.endDate);
-        const startDay = startDate.getDate();
-        const startMonth = startDate.getMonth();
-        const endDay = endDate.getDate();
-        const endMonth = endDate.getMonth();
-
-        const start = `${startDay} ${months[startMonth]}`;
-        const end = `${endDay} ${months[endMonth]}`;
-        const range = startMonth === endMonth ? `${start} - ${end}` : `${start} - ${end}`;
-        return { price: period.price, range };
-      })
-      .sort((a, b) => {
-        return a.range.localeCompare(b.range);
-      });
-  });
 </script>
 
 <template>
@@ -165,7 +142,7 @@
             </div>
           </div>
         </div>
-        <div class="w-[800px] max-[1100px]:w-full">
+        <div class="w-[800px] max-[1200px]:w-full">
           <RoomPhotoSlider
             v-if="room.RoomImageList && room.RoomImageList.length > 0"
             :alean-photos="room.RoomImageList"
@@ -175,42 +152,6 @@
         </div>
 
         <div class="p-4">
-          <v-btn
-            v-if="room.pricePeriods && room.pricePeriods.length > 0"
-            variant="tonal"
-            :prepend-icon="mdiCalendar"
-            class="mt-2"
-            @click="togglePrices"
-          >
-            <v-fade-transition mode="out-in">
-              <span :key="showPrices ? 'open' : 'closed'">
-                {{ showPrices ? 'Скрыть цены' : 'См. все цены' }}
-              </span>
-            </v-fade-transition>
-          </v-btn>
-          <v-scroll-y-transition>
-            <div
-              ref="priceContainer"
-              :class="{ expanded: showPrices }"
-              class="overflow-hidden max-h-0 transition-all duration-300 ease-in-out"
-            >
-              <v-table>
-                <thead>
-                  <tr>
-                    <th class="text-left">Дата</th>
-                    <th class="text-left">Цена</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="period of formattedPricePeriods" :key="period.range">
-                    <td>{{ period.range }}</td>
-                    <td>{{ period.price.toLocaleString('ru-RU') }} ₽</td>
-                  </tr>
-                </tbody>
-              </v-table>
-            </div>
-          </v-scroll-y-transition>
-
           <div class="mt-6">
             <div class="">
               <InfoRow label="Тип номера" :value="room.RoomTypeName" />

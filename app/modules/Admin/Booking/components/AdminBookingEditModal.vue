@@ -95,7 +95,7 @@
                 class="price"
               >
                 <span>{{ calculatedPrices.prepayWithBonus.toLocaleString() }} руб.</span>
-                <strike>{{ calculatedPrices.prepay.toLocaleString() }} руб.</strike>
+                <div class="line-through">{{ calculatedPrices.prepay.toLocaleString() }} руб.</div>
               </div>
               <span v-else class="price">{{ calculatedPrices.prepay.toLocaleString() }} руб.</span>
             </div>
@@ -106,7 +106,9 @@
                 class="price"
               >
                 <span>{{ calculatedPrices.totalPriceWithBonus.toLocaleString() }} руб.</span>
-                <strike>{{ calculatedPrices.totalPrice.toLocaleString() }} руб.</strike>
+                <div class="line-through">
+                  {{ calculatedPrices.totalPrice.toLocaleString() }} руб.
+                </div>
               </div>
               <span v-else class="price"
                 >{{ calculatedPrices.totalPrice.toLocaleString() }} руб.</span

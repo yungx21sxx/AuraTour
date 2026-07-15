@@ -2,7 +2,7 @@
   import BookingMainForm from '~/modules/Booking/components/BookingMainForm.vue';
   import useSearch from '~/modules/Booking/composables/useSearch';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-  import TelegaIcon from '~/common/ui/icons/contacts/TelegaIcon.vue';
+  import TelegaIcon from './Icons/TelegaIcon.vue';
   import VkIcon from './Icons/VkIcon.vue';
 
   const { cities } = useSearch();

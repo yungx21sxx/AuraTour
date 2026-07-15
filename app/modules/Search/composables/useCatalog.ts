@@ -31,7 +31,7 @@ export default function useCatalog() {
   // Methods
   function createBookingDTO(query: IQueryBooking, citySlug: string | null): BookingInfoDTO {
     const childrenWithExtraPlaces = query.childrenAges
-      ? query.childrenAges.reduce((acc, val) => (val > 7 ? (acc += 1) : 0), 0)
+      ? query.childrenAges.reduce((acc, val) => (val > 7 ? acc + 1 : 0), 0)
       : 0;
 
     bookingDTO.value = {

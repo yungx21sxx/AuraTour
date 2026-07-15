@@ -325,14 +325,14 @@
           </div>
           <div v-if="booking.bonusApplied" class="details__item details__item_bonus">
             <strong>Общая цена:</strong> <span>{{ booking.totalPriceWithBonus }} руб.</span
-            ><strike>{{ booking.totalPrice }} руб.</strike>
+            ><span class="line-through">{{ booking.totalPrice }} руб.</span>
           </div>
           <div v-else class="details__item">
             <strong>Общая цена:</strong> {{ booking.totalPrice }} руб.
           </div>
           <div v-if="booking.bonusApplied" class="details__item details__item_bonus">
-            <strong>Предоплата:</strong> <span>{{ booking.prepayWithBonus }} руб.</span
-            ><strike>{{ booking.prepay }} руб.</strike>
+            <strong>Предоплата:</strong> <span>{{ booking.prepayWithBonus }} руб.</span>
+            <div class="line-through">{{ booking.prepay }} руб.</div>
           </div>
           <div v-else class="details__item">
             <strong>Предоплата:</strong> {{ booking.prepay }} руб.

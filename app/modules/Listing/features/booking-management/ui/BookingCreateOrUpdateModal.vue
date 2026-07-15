@@ -86,7 +86,7 @@
               <span class="days">Предоплата:</span>
               <div v-if="chosenUser && chosenUser.bonusPoints > 0 && bonusApplied" class="price">
                 <span>{{ calculatedPrices.prepayWithBonus.toLocaleString() }} руб.</span>
-                <strike>{{ calculatedPrices.prepay.toLocaleString() }} руб.</strike>
+                <div class="line-through">{{ calculatedPrices.prepay.toLocaleString() }} руб.</div>
               </div>
               <span v-else class="price">{{ calculatedPrices.prepay.toLocaleString() }} руб.</span>
             </div>
@@ -94,7 +94,9 @@
               <span class="days">За {{ formatDays(calculatedPrices.nightsCount) }}</span>
               <div v-if="chosenUser && chosenUser.bonusPoints > 0 && bonusApplied" class="price">
                 <span>{{ calculatedPrices.totalPriceWithBonus.toLocaleString() }} руб.</span>
-                <strike>{{ calculatedPrices.totalPrice.toLocaleString() }} руб.</strike>
+                <span class="line-through"
+                  >{{ calculatedPrices.totalPrice.toLocaleString() }} руб.</span
+                >
               </div>
               <span v-else class="price">
                 {{ calculatedPrices.totalPrice.toLocaleString() }} руб.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { useTelegram } from '~/common/lib/useTelegram';
+  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
 
   const formDataDefault = {
     phone: '',

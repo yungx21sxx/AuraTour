@@ -1,39 +1,42 @@
 <template>
-  <MenuFixed />
-  <div class="main">
-    <slot />
-  </div>
-  <CFooter />
+  <div>
+    <MenuFixed />
+    <div class="main">
+      <slot />
+    </div>
+    <CFooter />
 
-  <ClientOnly>
-    <teleport to="body">
-      <v-slide-x-reverse-transition>
-        <v-sheet
-          v-if="cookieBannerVisible"
-          class="cookie-banner"
-          color="surface"
-          border
-          elevation="8"
-          rounded="xl"
-        >
-          <div class="cookie-banner__content">
-            <div class="cookie-banner__title">Файлы cookie</div>
-            <p class="cookie-banner__text">
-              Нажимая кнопку «Согласен», вы даете согласие на обработку файлов cookie и
-              пользовательских данных в соответствии с требованиями законодательства РФ, включая
-              Федеральный закон № 152-ФЗ «О персональных данных», в целях обеспечения корректной
-              работы сайта, сохранения настроек и улучшения сервиса.
-            </p>
-            <v-btn color="primary" rounded="lg" block @click="acceptCookies">Согласен</v-btn>
-          </div>
-        </v-sheet>
-      </v-slide-x-reverse-transition>
-    </teleport>
-  </ClientOnly>
+    <ClientOnly>
+      <teleport to="body">
+        <v-slide-x-reverse-transition>
+          <v-sheet
+            v-if="cookieBannerVisible"
+            class="cookie-banner"
+            color="surface"
+            border
+            elevation="8"
+            rounded="xl"
+          >
+            <div class="cookie-banner__content">
+              <div class="cookie-banner__title">Файлы cookie</div>
+              <p class="cookie-banner__text">
+                Нажимая кнопку «Согласен», вы даете согласие на обработку файлов cookie и
+                пользовательских данных в соответствии с требованиями законодательства РФ, включая
+                Федеральный закон № 152-ФЗ «О персональных данных», в целях обеспечения корректной
+                работы сайта, сохранения настроек и улучшения сервиса.
+              </p>
+              <v-btn color="primary" rounded="lg" block @click="acceptCookies">Согласен</v-btn>
+            </div>
+          </v-sheet>
+        </v-slide-x-reverse-transition>
+      </teleport>
+    </ClientOnly>
+  </div>
 </template>
 
 <script setup lang="ts">
   import MenuFixed from '~/common/ui/menu/components/MenuFixed.vue';
+  import CFooter from '~/common/ui/base/CFooter.vue';
 
   const COOKIE_BANNER_STORAGE_KEY = 'cookie-consent-state';
   const cookieBannerVisible = ref(false);

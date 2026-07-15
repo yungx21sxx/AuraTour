@@ -1,30 +1,29 @@
 import { prisma } from '#server/service/prisma.service';
 import type { CloseDatesResponse } from '#shared/types/response/booking.response';
-import { createError } from 'h3';
+import { createError, getRouterParam } from 'h3';
 
-export default defineEventHandler<Promise<CloseDatesResponse[]>>(async (event) => {
-  const listingID = event.context.params?.listingId;
+export default defineEventHandler(async (event): Promise<CloseDatesResponse[]> => {
+  const listingIdParam =
+    getRouterParam(event, 'listingId') ??
+    event.path
+      .split('/')
+      .filter(Boolean)
+      .at(-1);
 
-  if (!listingID) {
+  if (!listingIdParam) {
     throw createError({
       statusCode: 400,
-      message: 'Параметр listingId не указан',
+      statusMessage: 'Параметр listingId не указан',
     });
   }
 
-  // Проверяем, является ли listingID числом или строкой, которую можно преобразовать в число
-  let parsedListingId: number;
+  const parsedListingId = Number.parseInt(listingIdParam, 10);
 
-  if (typeof listingID === 'number') {
-    parsedListingId = listingID;
-  } else {
-    parsedListingId = parseInt(<string>listingID);
-    if (isNaN(parsedListingId)) {
-      throw createError({
-        statusCode: 400,
-        message: 'Некорректный формат listingId',
-      });
-    }
+  if (Number.isNaN(parsedListingId)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Некорректный формат listingId',
+    });
   }
 
   try {
@@ -54,7 +53,7 @@ export default defineEventHandler<Promise<CloseDatesResponse[]>>(async (event) =
     console.error('Ошибка при выполнении запроса к базе данных:', error);
     throw createError({
       statusCode: 500,
-      message: 'Внутренняя ошибка сервера',
+      statusMessage: 'Внутренняя ошибка сервера',
     });
   }
 });

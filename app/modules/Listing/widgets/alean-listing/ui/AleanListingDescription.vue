@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import ContentTree from '~/modules/Listing/widgets/alean-listing/ui/ContentTree.vue';
 
   const { aleanListing } = useListing();
 

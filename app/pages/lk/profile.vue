@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
-  import { formatDate } from '~/common/lib/listing/dates';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
-  import { useAuth } from '~/modules/Auth/composables/useAuth';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import { formatDate } from '~/common/lib/listing/dates';
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+import { useAuth } from '~/modules/Auth/composables/useAuth';
+import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 
   definePageMeta({
     layout: 'lk',
@@ -31,8 +32,15 @@
   const userEditFromData = ref({
     name: user.value.name,
     surname: user.value.surname,
-    phone: user.value.phone,
+    phone: user.value.phone ?? undefined,
     email: user.value.email,
+  });
+
+  const userEditPhone = computed<string | undefined>({
+    get: () => userEditFromData.value.phone ?? undefined,
+    set: (value) => {
+      userEditFromData.value.phone = value;
+    },
   });
 
   const snackbar = ref(false);
@@ -160,7 +168,7 @@
   <v-text-field v-model="userEditFromData.name" label="Имя"></v-text-field>
   <v-text-field v-model="userEditFromData.surname" label="Имя"></v-text-field>
   <v-text-field v-model="userEditFromData.email" type="email" label="Почта"></v-text-field>
-  <PhoneInput v-model="userEditFromData.phone" label="Телефон"></PhoneInput>
+  <PhoneInput v-model="userEditPhone" label="Телефон"></PhoneInput>
 
   <div v-if="isAdmin">
     <v-file-input v-model="avatar" label="Загрузить аватар" :show-size="1000" />

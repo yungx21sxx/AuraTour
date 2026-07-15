@@ -68,6 +68,12 @@
   // Import Swiper Vue.js components
   import { FreeMode, Mousewheel, Navigation, Pagination, Scrollbar } from 'swiper/modules';
   import { Swiper, SwiperSlide } from 'swiper/vue';
+  import 'swiper/css';
+  import 'swiper/css/free-mode';
+  import 'swiper/css/navigation';
+  import 'swiper/css/scrollbar';
+
+  import 'swiper/css/mousewheel';
 
   import { mdiArrowLeft, mdiArrowRight, mdiImage } from '@mdi/js';
 

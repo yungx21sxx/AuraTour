@@ -13,6 +13,7 @@
   import useBooking from '~/modules/Booking/composables/useBooking';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
 
   function formatDateToYMD(date: Date): string {

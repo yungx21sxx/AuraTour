@@ -390,9 +390,9 @@
                       </div>
                     </div>
 
-                    <strike v-if="booking.bonusApplied" class="text-sm text-slate-400">
+                    <div v-if="booking.bonusApplied" class="line-through text-sm text-slate-400">
                       {{ formatPrice(booking.totalPrice) }}
-                    </strike>
+                    </div>
                   </div>
                 </div>
 
@@ -412,9 +412,9 @@
                       </div>
                     </div>
 
-                    <strike v-if="booking.bonusApplied" class="text-sm text-slate-400">
+                    <div v-if="booking.bonusApplied" class="line-through text-sm text-slate-400">
                       {{ formatPrice(booking.prepay) }}
-                    </strike>
+                    </div>
                   </div>
                 </div>
 

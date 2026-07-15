@@ -26,6 +26,7 @@
   import type { H3Error } from 'h3';
   import { AuthAPI } from '~/modules/Auth/api/auth.api';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
 
   const emit = defineEmits<{
     onSuccess: [email: string];

@@ -26,16 +26,15 @@
 </script>
 
 <template>
-  <v-dialog v-model="galleyThumbsModalIsOpen" fullscreen>
-    <GalleryToolbar @on-close="galleyThumbsModalIsOpen = false" />
+  <v-dialog v-model="galleyThumbsModalIsOpen" scrollable fullscreen>
     <v-card rounded="0">
+      <GalleryToolbar class="fixed top-0" @on-close="galleyThumbsModalIsOpen = false" />
       <div class="wrapper gallery-thumbs">
-        <v-img
+        <img
           v-for="(photo, index) of photos"
           :key="index"
+          loading="lazy"
           :src="photo.url"
-          cover
-          aspect-ratio="1"
           class="gallery__img"
           @click="openGalleryModal(index)"
         />
@@ -50,19 +49,21 @@
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 16px;
     align-items: center;
+    padding: 102px 0 32px 0;
 
     @media screen and (max-width: 650px) {
+      padding: 80px 0 32px 0;
+      gap: 8px;
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   .gallery__img {
     width: 100%;
-    height: auto;
-    max-height: 267px;
-    object-position: center;
+    height: 267px;
+    object-fit: cover;
     @media screen and (max-width: 650px) {
-      max-height: 180px;
+      height: 180px;
     }
   }
 </style>
