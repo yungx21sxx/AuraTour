@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
-import { SCOPES } from '~/common/auth/scopes';
+  import { SCOPES } from '#shared/auth/scopes';
+import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
 import { useAuth } from '~/common/auth/useAuth';
 import { useAuthUser } from '~/common/auth/useAuthUser';
 import { formatDate } from '~/common/lib/listing/dates';

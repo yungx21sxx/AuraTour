@@ -1,12 +1,12 @@
 <script setup lang="ts">
-  import { formatDate } from '~/common/lib/listing/dates';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import { SCOPES } from '~/common/auth/scopes';
-  import { mdiAccountCircle, mdiPhone, mdiWhatsapp } from '@mdi/js';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
+  import { SCOPES } from '#shared/auth/scopes';
+import { mdiAccountCircle, mdiPhone, mdiWhatsapp } from '@mdi/js';
+import { useAuthUser } from '~/common/auth/useAuthUser';
+import { formatDate } from '~/common/lib/listing/dates';
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
 
   definePageMeta({
     layout: 'admin',

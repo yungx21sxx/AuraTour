@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { mdiAccountOutline, mdiEmailOutline, mdiMagnify, mdiPhoneOutline } from '@mdi/js';
-  import { computed, ref, watch } from 'vue';
-  import { SCOPES } from '~/common/auth/scopes';
-  import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
+  import { SCOPES } from '#shared/auth/scopes';
+import { mdiAccountOutline, mdiEmailOutline, mdiMagnify, mdiPhoneOutline } from '@mdi/js';
+import { computed, ref, watch } from 'vue';
+import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
 
   definePageMeta({
     layout: 'admin',

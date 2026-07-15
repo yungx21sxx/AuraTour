@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { SCOPES } from '~/common/auth/scopes';
-  import ListingUpdateForm from '~/modules/Admin/ListingCRUD/components/ListingUpdateForm.vue';
+  import { SCOPES } from '#shared/auth/scopes';
+import ListingUpdateForm from '~/modules/Admin/ListingCRUD/components/ListingUpdateForm.vue';
 
   definePageMeta({
     layout: 'lk',

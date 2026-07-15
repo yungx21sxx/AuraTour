@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import type { IListingItemResponse } from '#shared/types/response/listing.response';
-import { SCOPES } from '~/common/auth/scopes';
+  import { SCOPES } from '#shared/auth/scopes';
+import type { IListingItemResponse } from '#shared/types/response/listing.response';
 import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({

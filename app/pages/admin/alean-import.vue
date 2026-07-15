@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import type {
+  import { SCOPES } from '#shared/auth/scopes';
+import type {
   AleanImportEvent,
   AleanImportLogItem,
   AleanImportSnapshot,
@@ -12,7 +13,6 @@ import {
   mdiOpenInNew,
   mdiRefresh,
 } from '@mdi/js';
-import { SCOPES } from '~/common/auth/scopes';
 
   definePageMeta({
     layout: 'admin',

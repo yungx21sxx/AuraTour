@@ -1,17 +1,17 @@
 <script setup lang="ts">
-  import type {
-    AleanPricesEvent,
-    AleanPricesLogItem,
-    AleanPricesSnapshot,
-  } from '#shared/types/admin/alean-prices';
-  import {
-    mdiCheckCircleOutline,
-    mdiLanConnect,
-    mdiLanDisconnect,
-    mdiRefresh,
-    mdiStopCircleOutline,
-  } from '@mdi/js';
-  import { SCOPES } from '~/common/auth/scopes';
+  import { SCOPES } from '#shared/auth/scopes';
+import type {
+  AleanPricesEvent,
+  AleanPricesLogItem,
+  AleanPricesSnapshot,
+} from '#shared/types/admin/alean-prices';
+import {
+  mdiCheckCircleOutline,
+  mdiLanConnect,
+  mdiLanDisconnect,
+  mdiRefresh,
+  mdiStopCircleOutline,
+} from '@mdi/js';
 
   definePageMeta({
     layout: 'admin',
