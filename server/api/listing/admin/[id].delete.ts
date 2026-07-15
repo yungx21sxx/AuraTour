@@ -54,7 +54,7 @@ export default defineEventHandler(async (event) => {
       }
       if (listing.manualListingData.rooms && listing.manualListingData.rooms.length > 0) {
         for (const room of listing.manualListingData.rooms) {
-          for (photo of room.photos) {
+          for (const photo of room.photos) {
             const filePathFull = uploadDir + '/' + photo.urlFull.split('/')[2];
             const filePathMin = uploadDir + '/' + photo.urlMin.split('/')[2];
             if (!fs.existsSync(filePathFull) || !fs.existsSync(filePathMin)) {

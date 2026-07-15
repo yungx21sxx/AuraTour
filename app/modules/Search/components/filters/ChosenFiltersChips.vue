@@ -8,11 +8,14 @@
 
   type ChipItem = {
     type: keyof IFiltersInput;
-    id?: number | 'ALEAN' | 'MANUAL';
+    id?: number | string;
     text: string;
   };
 
-  function getNameById(list: Array<{ id: number; name: string }>, id: number): string {
+  function getNameById(
+    list: Array<{ id: number | string; name: string }>,
+    id: number | string,
+  ): string {
     const item = list.find((i) => i.id === id);
     return item ? item.name : String(id);
   }
@@ -72,12 +75,7 @@
     return items;
   });
 
-  function resetFilterType<Type extends keyof IFiltersInput>(
-    type: Type,
-    id?: number | 'ALEAN' | 'MANUAL',
-  ) {
-    const init = filtersInitData.value;
-
+  function resetFilterType<Type extends keyof IFiltersInput>(type: Type, id?: number | string) {
     if (type === 'priceRange') {
       chosenFilters.value.priceRange = null;
       return;

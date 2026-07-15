@@ -1,28 +1,5 @@
-<template>
-  <v-data-table :headers="headers" :items="rooms" item-key="id" hide-default-footer>
-    <template #item="{ item, columns }">
-      <tr>
-        <!-- Название номера -->
-        <td class="font-weight-bold text-left pa-4">
-          {{ item.name }}
-        </td>
-
-        <!-- Цены по месяцам -->
-        <td
-          v-for="column in columns.filter((c) => c.key !== 'name')"
-          :key="column.key"
-          class="text-center pa-4"
-        >
-          {{ getPriceForMonth(item, column.month) }}
-        </td>
-      </tr>
-    </template>
-  </v-data-table>
-</template>
-
 <script setup lang="ts">
   import type { PropType } from 'vue';
-  import { computed } from 'vue';
   import type { IRoomResponse } from '~/modules/Listing/entities/listing/model/response.types';
 
   const props = defineProps({
@@ -34,44 +11,25 @@
   });
 
   const currentYear = new Date().getFullYear();
-
-  const headers = computed(() => {
-    const months = [
-      'Январь',
-      'Февраль',
-      'Март',
-      'Апрель',
-      'Май',
-      'Июнь',
-      'Июль',
-      'Август',
-      'Сентябрь',
-      'Октябрь',
-      'Ноябрь',
-      'Декабрь',
-    ];
-
-    return [
-      {
-        title: 'Номер',
-        key: 'name',
-        align: 'start',
-        sortable: false,
-      },
-      ...months.map((month, index) => ({
-        title: `${month} ${currentYear}`,
-        key: `month-${index}`,
-        month: index,
-        align: 'center',
-        sortable: false,
-      })),
-    ];
-  });
+  const months = [
+    'Январь',
+    'Февраль',
+    'Март',
+    'Апрель',
+    'Май',
+    'Июнь',
+    'Июль',
+    'Август',
+    'Сентябрь',
+    'Октябрь',
+    'Ноябрь',
+    'Декабрь',
+  ];
 
   const getPriceForMonth = (room: IRoomResponse, targetMonth: number) => {
     const periods = room.pricePeriods.filter((period) => {
-      const periodStart = new Date(currentYear, period.startMonth, period.startDay);
-      const periodEnd = new Date(currentYear, period.endMonth, period.endDay);
+      const periodStart = new Date(currentYear, period.startMonth - 1, period.startDay);
+      const periodEnd = new Date(currentYear, period.endMonth - 1, period.endDay);
       const monthStart = new Date(currentYear, targetMonth, 1);
       const monthEnd = new Date(currentYear, targetMonth + 1, 0);
 
@@ -79,9 +37,37 @@
     });
 
     if (!periods.length) return '-';
-    return Math.min(...periods.map((p) => p.price)).toLocaleString();
+
+    return Math.min(...periods.map((period) => period.price)).toLocaleString('ru-RU');
   };
 </script>
+
+<template>
+  <v-table>
+    <thead>
+      <tr>
+        <th class="text-left">Номер</th>
+        <th v-for="(month, monthIndex) in months" :key="month" class="text-center">
+          {{ month }} {{ currentYear }}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="room in props.rooms" :key="room.id">
+        <td class="font-weight-bold text-left pa-4">
+          {{ room.name }}
+        </td>
+        <td
+          v-for="(month, monthIndex) in months"
+          :key="`${room.id}-${month}`"
+          class="text-center pa-4"
+        >
+          {{ getPriceForMonth(room, monthIndex) }}
+        </td>
+      </tr>
+    </tbody>
+  </v-table>
+</template>
 
 <style scoped>
   td {

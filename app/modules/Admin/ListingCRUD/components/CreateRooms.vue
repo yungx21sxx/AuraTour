@@ -11,6 +11,8 @@
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
   import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
+  import { getWordWithProperEnding } from '~/common/lib/listing/utils';
+  import { getRoomString } from '~/common/lib/listing/stringTransformers';
 
   const listingFormStore = useListingFormStore();
   const { formData } = storeToRefs(listingFormStore);

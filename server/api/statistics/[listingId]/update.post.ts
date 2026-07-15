@@ -48,7 +48,12 @@ export default defineEventHandler(async (event) => {
     return {
       data: statistic,
     };
-  } catch (error) {
-    return sendError(event, error);
+  } catch (error: unknown) {
+    return sendError(
+      event,
+      error instanceof Error
+        ? error
+        : createError({ statusCode: 500, statusMessage: 'Unknown error' }),
+    );
   }
 });

@@ -2,9 +2,7 @@ import type { H3Event } from 'h3';
 import { prisma } from '#server/service/prisma.service';
 
 export default defineEventHandler(async (event: H3Event) => {
-  const id = event.context.params.listingId;
-  const listingId = Number(event.context.params.listingId);
-  const user = event.context.user;
+  const listingId = Number(event.context.params?.listingId);
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
   });

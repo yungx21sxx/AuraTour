@@ -30,6 +30,13 @@
   const { data: user } = await useAsyncData('user-full-info', () =>
     $fetch(`/api/users/${authUser.value?.id}/main-info`),
   );
+
+  if (!user.value) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Пользователь не найден',
+    });
+  }
   const currencyFormatter = new Intl.NumberFormat('ru-RU');
 
   function formatPrice(value?: number | null) {
@@ -48,13 +55,20 @@
     }
   }
 
-  const whatsLink = (booking: any) =>
-    `https://wa.me/${booking.managedBy.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+  const whatsLink = (booking: any) => {
+    const managerPhone = booking.managedBy?.phone;
+
+    if (!managerPhone) {
+      return undefined;
+    }
+
+    return `https://wa.me/${managerPhone.replace(/\D/g, '')}?text=${encodeURIComponent(
       `Здравствуйте! Расскажите подробнее про: ${booking.listing.title}. https://aura-tour-abkhazia.ru/listing/${booking.listing.id}`,
     )}`;
+  };
 
   const telegramLink = (booking: any) =>
-    booking.managedBy.telegram
+    booking.managedBy?.telegram
       ? `https://t.me/${String(booking.managedBy.telegram).replace(/^@/, '')}`
       : null;
 
@@ -104,7 +118,13 @@
             >
               {{ getStatusText(booking.status) }}
             </v-chip>
-            <v-chip v-if="booking.roomId" size="small" variant="tonal" color="primary" rounded="lg">
+            <v-chip
+              v-if="booking.roomId && booking.room"
+              size="small"
+              variant="tonal"
+              color="primary"
+              rounded="lg"
+            >
               Номер: {{ booking.room.name }}
             </v-chip>
           </div>
@@ -121,7 +141,8 @@
               <template #prepend>
                 <v-icon :icon="mdiCalendarMonthOutline" size="16" />
               </template>
-              {{ beautifyDates(booking.checkIn) }} - {{ beautifyDates(booking.checkOut) }}
+              {{ beautifyDates(new Date(booking.checkIn)) }} -
+              {{ beautifyDates(new Date(booking.checkOut)) }}
             </v-chip>
 
             <v-chip size="small" variant="outlined" rounded="lg">
@@ -187,7 +208,7 @@
                 Создано
               </div>
               <div class="mt-2 text-base font-semibold text-slate-900">
-                {{ beautifyDates(booking.createdAt) }}
+                {{ beautifyDates(new Date(booking.createdAt)) }}
               </div>
               <div class="mt-1 text-sm text-slate-500">ID брони: {{ booking.id }}</div>
             </div>
@@ -196,10 +217,10 @@
 
         <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-5">
           <div class="flex items-start gap-4">
-            <v-avatar v-if="booking.managedBy.avatar" size="56">
+            <v-avatar v-if="booking.managedBy?.avatar" size="56">
               <v-img :src="booking.managedBy.avatar" />
             </v-avatar>
-            <v-avatar v-else color="primary" size="56">
+            <v-avatar v-else-if="booking.managedBy" color="primary" size="56">
               {{ booking.managedBy.name[0] }}
             </v-avatar>
 
@@ -208,11 +229,11 @@
                 Ваш менеджер
               </div>
               <div class="mt-1 text-lg font-semibold text-slate-900">
-                {{ booking.managedBy.name }} {{ booking.managedBy.surname || '' }}
+                {{ booking.managedBy?.name }} {{ booking.managedBy?.surname || '' }}
               </div>
               <div class="mt-2 flex items-center gap-2 text-sm text-slate-500">
                 <v-icon :icon="mdiPhoneOutline" size="16" class="text-slate-400" />
-                {{ formatManagerPhone(booking.managedBy.phone) }}
+                {{ formatManagerPhone(booking.managedBy?.phone) }}
               </div>
             </div>
           </div>
@@ -223,6 +244,7 @@
               color="success"
               rounded="xl"
               :href="whatsLink(booking)"
+              :disabled="!whatsLink(booking)"
               :prepend-icon="mdiWhatsapp"
             >
               Написать в WhatsApp

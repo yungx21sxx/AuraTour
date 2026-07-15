@@ -1,7 +1,20 @@
-import { defineEventHandler, setCookie } from 'h3';
 import { prisma } from '#server/service/prisma.service';
+import { createError, defineEventHandler, getQuery, sendRedirect, setCookie } from 'h3';
 
 import jwt from 'jsonwebtoken';
+
+interface VkTokenResponse {
+  access_token: string;
+  user_id: number;
+  email?: string;
+}
+
+interface VkUserResponse {
+  response: Array<{
+    first_name: string;
+    last_name: string;
+  }>;
+}
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
@@ -13,7 +26,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     // Обмениваем код на access_token
-    const tokenResponse = await $fetch('https://oauth.vk.com/access_token', {
+    const tokenResponse = await $fetch<VkTokenResponse>('https://oauth.vk.com/access_token', {
       query: {
         client_id: '52476950',
         client_secret: 'hjzUwhe10KrdFeQySaoe',
@@ -22,14 +35,14 @@ export default defineEventHandler(async (event) => {
       },
     });
 
-    const { access_token, user_id, email } = tokenResponse.data;
+    const { access_token, user_id, email } = tokenResponse;
 
     if (!access_token || !user_id) {
       return createError({ statusCode: 400, message: 'Failed to get access token' });
     }
 
     // Получаем информацию о пользователе
-    const userInfoResponse = await $fetch('https://api.vk.com/method/users.get', {
+    const userInfoResponse = await $fetch<VkUserResponse>('https://api.vk.com/method/users.get', {
       query: {
         uids: user_id,
         access_token,
@@ -38,6 +51,10 @@ export default defineEventHandler(async (event) => {
     });
 
     const vkUser = userInfoResponse.response[0];
+
+    if (!vkUser) {
+      throw createError({ statusCode: 400, message: 'Failed to get VK user info' });
+    }
 
     // Ищем пользователя в базе данных
     let user = await prisma.user.findUnique({

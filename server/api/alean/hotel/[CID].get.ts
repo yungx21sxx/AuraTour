@@ -1,8 +1,21 @@
 import { prisma } from '#server/service/prisma.service';
-import type { AleanHotelDescription } from '#shared/types/response/alean.response';
-import { PhotoResponse } from '#shared/types/response/listing.response';
+import type { AleanHotelDescription, ContentTreeType } from '#shared/types/response/alean.response';
 
-export default defineEventHandler<AleanHotelDescription>(async (event) => {
+function isContentTreeTypeArray(value: unknown): value is ContentTreeType[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        'Name' in item &&
+        typeof item.Name === 'string' &&
+        (!('ContentList' in item) || item.ContentList == null || Array.isArray(item.ContentList)),
+    )
+  );
+}
+
+export default defineEventHandler(async (event): Promise<AleanHotelDescription> => {
   const cid = getRouterParam(event, 'CID');
 
   if (!cid) {
@@ -69,11 +82,16 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
     // Преобразуем данные в формат, соответствующий интерфейсу AleanHotelDescription
     const aleanData = aleanListing.aleanListingData;
 
-    const mapPhoto = (photo: { id: number; Index: string; Url: string; Description?: string }) => ({
+    const mapPhoto = (photo: {
+      id: number;
+      Index: number | null;
+      Url: string;
+      Description: string | null;
+    }) => ({
       id: photo.id,
-      Index: photo.Index ? parseInt(photo.Index) : 0,
+      Index: photo.Index ?? 0,
       Url: photo.Url,
-      Description: photo.Description,
+      Description: photo.Description ?? undefined,
     });
 
     const lowestRatedListing = await prisma.listing.findFirst({
@@ -92,8 +110,8 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
     const response: AleanHotelDescription = {
       // Базовые идентификаторы из MainListingData
       score: aleanListing.score,
-      highestScore: highestRatedListing.score,
-      lowestScore: lowestRatedListing.score,
+      highestScore: highestRatedListing?.score ?? 0,
+      lowestScore: lowestRatedListing?.score ?? 0,
 
       id: aleanListing.id,
       createdAt: aleanListing.createdAt.toISOString(),
@@ -135,11 +153,11 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
       manager: aleanListing.manager
         ? {
             id: aleanListing.manager.id,
-            avatar: aleanListing.manager.avatar || '',
+            avatar: aleanListing.manager.avatar ?? null,
             name: aleanListing.manager.name,
-            phone: aleanListing.manager.phone || undefined,
-            maxMessengerLink: aleanListing.manager.maxMessengerLink || undefined,
-            telegram: aleanListing.manager.telegram || undefined,
+            phone: aleanListing.manager.phone ?? null,
+            maxMessengerLink: aleanListing.manager.maxMessengerLink ?? null,
+            telegram: aleanListing.manager.telegram ?? null,
           }
         : undefined,
 
@@ -160,36 +178,36 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
       HotelTypeCID: aleanData.HotelTypeCID,
       HotelTypeName: aleanData.HotelTypeName,
       HotelTypeShortName: aleanData.HotelTypeShortName,
-      HotelCategoryCID: aleanData.HotelCategoryCID,
-      HotelCategoryName: aleanData.HotelCategoryName,
+      HotelCategoryCID: aleanData.HotelCategoryCID ?? undefined,
+      HotelCategoryName: aleanData.HotelCategoryName ?? undefined,
       HotelName: aleanData.HotelName,
       HotelShortName: aleanData.HotelShortName,
       TownShortName: aleanData.TownShortName,
       TownName: aleanData.TownName,
-      AreaName: aleanData.AreaName,
-      RegionName: aleanData.RegionName,
+      AreaName: aleanData.AreaName ?? undefined,
+      RegionName: aleanData.RegionName ?? undefined,
       CountryName: aleanData.CountryName,
-      Level: aleanData.Level,
-      DescriptionHTML: aleanData.DescriptionHTML,
-      Announcement: aleanData.Announcement,
-      AdvantagesHTML: aleanData.AdvantagesHTML,
-      QuantitySeats: aleanData.QuantitySeats,
-      CheckInTime: aleanData.CheckInTime,
-      CheckOutTime: aleanData.CheckOutTime,
-      FirstLastService: aleanData.FirstLastService,
-      BuiltYear: aleanData.BuiltYear,
-      ReconstructionYear: aleanData.ReconstructionYear,
-      PriceIncludes: aleanData.PriceIncludesHTML,
-      ExtraCharged: aleanData.ExtraChargedHTML,
-      SpecialRequirements: aleanData.SpecialRequirements,
-      RequiredDocuments: aleanData.RequiredDocuments,
-      AnimalsAllowed: aleanData.AnimalsAllowed,
-      ChildrenCampCategory: aleanData.ChildrenCampCategory,
-      Territory: aleanData.Territory,
-      WaterSupply: aleanData.WaterSupply,
-      HowToReach: aleanData.HowToReachHTML,
-      Video: aleanData.VideoIFrame,
-      MapUrl: aleanData.MapUrl,
+      Level: aleanData.Level ?? undefined,
+      DescriptionHTML: aleanData.DescriptionHTML ?? undefined,
+      Announcement: aleanData.Announcement ?? undefined,
+      AdvantagesHTML: aleanData.AdvantagesHTML ?? undefined,
+      QuantitySeats: aleanData.QuantitySeats ?? undefined,
+      CheckInTime: aleanData.CheckInTime ?? undefined,
+      CheckOutTime: aleanData.CheckOutTime ?? undefined,
+      FirstLastService: aleanData.FirstLastService ?? undefined,
+      BuiltYear: aleanData.BuiltYear ?? undefined,
+      ReconstructionYear: aleanData.ReconstructionYear ?? undefined,
+      PriceIncludes: aleanData.PriceIncludesHTML ?? undefined,
+      ExtraCharged: aleanData.ExtraChargedHTML ?? undefined,
+      SpecialRequirements: aleanData.SpecialRequirements ?? undefined,
+      RequiredDocuments: aleanData.RequiredDocuments ?? undefined,
+      AnimalsAllowed: aleanData.AnimalsAllowed ?? undefined,
+      ChildrenCampCategory: aleanData.ChildrenCampCategory ?? undefined,
+      Territory: aleanData.Territory ?? undefined,
+      WaterSupply: aleanData.WaterSupply ?? undefined,
+      HowToReach: aleanData.HowToReachHTML ?? undefined,
+      Video: aleanData.VideoIFrame ?? undefined,
+      MapUrl: aleanData.MapUrl ?? undefined,
 
       CoordinatesLatitude: aleanData.CoordinatesLatitude || aleanListing.latitude,
       CoordinatesLongitude: aleanData.CoordinatesLongitude || aleanListing.longitude,
@@ -207,36 +225,37 @@ export default defineEventHandler<AleanHotelDescription>(async (event) => {
       RoomCategoryList: aleanData.RoomCategoryList.map((rc) => ({
         id: rc.id,
         RoomCategoryShortName: rc.RoomCategoryShortName,
-        RoomCategoryName: rc.RoomCategoryName,
-        RoomCategoryDescription: rc.RoomCategoryDescription,
-        RoomTypeCID: rc.RoomTypeCID,
+        RoomCategoryName: rc.RoomCategoryName ?? undefined,
+        RoomCategoryDescription: rc.RoomCategoryDescription ?? undefined,
+        RoomTypeCID: rc.RoomTypeCID ?? undefined,
         RoomTypeShortName: rc.RoomTypeShortName,
-        RoomTypeName: rc.RoomTypeName,
-        RoomCategoryCID: rc.RoomCategoryCID,
-        Quantity: rc.Quantity,
-        Building: rc.Building,
-        RoomArea: rc.RoomArea,
+        RoomTypeName: rc.RoomTypeName ?? undefined,
+        RoomCategoryCID: rc.RoomCategoryCID ?? undefined,
+        Quantity: rc.Quantity ?? undefined,
+        Building: rc.Building ?? undefined,
+        RoomArea: rc.RoomArea ?? undefined,
         BaseSeatQuantity: rc.BaseSeatQuantity?.toString(),
         ExtSeatQuantity: rc.ExtSeatQuantity?.toString(),
-        ExtSeatKind: rc.ExtSeatKind,
-        View: rc.View,
-        Announcement: rc.Announcement,
-        Inactive: rc.Inactive,
+        ExtSeatKind: rc.ExtSeatKind ?? undefined,
+        View: rc.View ?? undefined,
+        Announcement: rc.Announcement ?? undefined,
+        Inactive: rc.Inactive ?? undefined,
         minPrice: rc.minPrice,
-
-        InteriorList: rc.InteriorList as any,
-
+        InteriorList: isContentTreeTypeArray(rc.InteriorList) ? rc.InteriorList : undefined,
         RoomImageList: rc.RoomImageList.map(mapPhoto).sort((a, b) => a.Index - b.Index),
+        pricePeriods: rc.pricePeriods,
       })).filter((room) => !room.Inactive),
 
       MealList: aleanData.MealList.map((m) => ({
-        Period: m.Period,
-        System: m.System,
-        Kind: m.Kind,
-        Description: m.Description,
+        Period: m.Period ?? undefined,
+        System: m.System ?? undefined,
+        Kind: m.Kind ?? undefined,
+        Description: m.Description ?? undefined,
       })),
 
-      InfrastructureObjectList: aleanData.InfrastructureObjectList as string,
+      InfrastructureObjectList: isContentTreeTypeArray(aleanData.InfrastructureObjectList)
+        ? aleanData.InfrastructureObjectList
+        : undefined,
 
       HotelImageList: aleanData.HotelImageList.map(mapPhoto).sort((a, b) => a.Index - b.Index),
     };

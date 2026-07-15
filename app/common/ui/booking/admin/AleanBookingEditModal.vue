@@ -1,8 +1,5 @@
 <script setup lang="ts">
-  import type {
-    AleanBookingUpdatePaymentStatusDTO,
-    AleanBookingUpdatePaymentStatusFormData,
-  } from '#shared/types/dto/booking.dto';
+  import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booking.dto';
   import { mdiClose } from '@mdi/js';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
 
@@ -10,9 +7,25 @@
     booking: BookingItemWithListingAdminResponse;
   }>();
 
+  interface AleanBookingUpdatePaymentStatusFormState {
+    comment: string;
+    transfer: boolean;
+    transferComment: string;
+    totalPrice: number;
+    prepay: number;
+    aleanPaymentInfo: {
+      prepayDate: string;
+      mainPaymentDate: string;
+      paymentStatus: NonNullable<
+        BookingItemWithListingAdminResponse['aleanPaymentInfo']
+      >['paymentStatus'];
+      mainPaymentAmount: number;
+    };
+  }
+
   const isOpen = defineModel<boolean>('isOpen');
   const emit = defineEmits<{
-    onSave: () => void;
+    (event: 'onSave'): void;
   }>();
   const { isMobile } = useDevice();
 
@@ -26,13 +39,13 @@
   function formatDateForInput(date: Date | string | null | undefined): string {
     if (!date) return '';
     const d = new Date(date);
-    return d.toISOString().split('T')[0];
+    return d.toISOString().split('T')[0] ?? '';
   }
 
-  const formData = reactive<AleanBookingUpdatePaymentStatusFormData>({
-    comment: booking.comment,
+  const formData = reactive<AleanBookingUpdatePaymentStatusFormState>({
+    comment: booking.comment ?? '',
     transfer: booking.transfer,
-    transferComment: booking.transferComment,
+    transferComment: booking.transferComment ?? '',
     totalPrice: booking.totalPrice,
     prepay: booking.prepay,
     aleanPaymentInfo: {
@@ -96,7 +109,20 @@
         method: 'POST',
         body: {
           bookingId: booking.id,
-          ...formData,
+          comment: formData.comment,
+          transfer: formData.transfer,
+          transferComment: formData.transferComment,
+          totalPrice: formData.totalPrice,
+          prepay: formData.prepay,
+          aleanPaymentInfo: {
+            ...formData.aleanPaymentInfo,
+            prepayDate: formData.aleanPaymentInfo.prepayDate
+              ? new Date(formData.aleanPaymentInfo.prepayDate)
+              : null,
+            mainPaymentDate: formData.aleanPaymentInfo.mainPaymentDate
+              ? new Date(formData.aleanPaymentInfo.mainPaymentDate)
+              : null,
+          },
         } as AleanBookingUpdatePaymentStatusDTO,
       });
       isOpen.value = false;

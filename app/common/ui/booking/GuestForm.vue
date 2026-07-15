@@ -8,7 +8,7 @@
     mdiTextBoxOutline,
   } from '@mdi/js';
   import type { PropType } from 'vue';
-  import PhoneInput from '~/components/PhoneInput.vue';
+  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import type {
     BookingFormData,

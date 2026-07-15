@@ -11,9 +11,10 @@
     mdiScoreboard,
   } from '@mdi/js';
   import { format } from 'date-fns';
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
+  import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import { useBookingData } from '~/modules/Booking';
+  import { formatDays } from '~/common/lib/listing/utils';
 
   const {
     listing,

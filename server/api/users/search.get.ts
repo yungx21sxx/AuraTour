@@ -1,6 +1,6 @@
-import { defineEventHandler, getQuery } from 'h3';
 import { prisma } from '#server/service/prisma.service';
-import Fuse from 'fuse.js';
+import Fuse, { type IFuseOptions } from 'fuse.js';
+import { defineEventHandler, getQuery } from 'h3';
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   }));
 
   // Настройки для Fuse.js
-  const fuseOptions: Fuse.IFuseOptions<(typeof usersForSearch)[0]> = {
+  const fuseOptions: IFuseOptions<(typeof usersForSearch)[0]> = {
     keys: [
       {
         name: 'nameSurname',

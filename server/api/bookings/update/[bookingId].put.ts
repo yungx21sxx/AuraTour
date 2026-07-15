@@ -117,7 +117,11 @@ export default defineEventHandler(async (event) => {
         user: true,
         room: true,
         aleanRoom: true,
-        listing: true,
+        listing: {
+          include: {
+            manualListingData: true,
+          },
+        },
         guests: true,
       },
     });

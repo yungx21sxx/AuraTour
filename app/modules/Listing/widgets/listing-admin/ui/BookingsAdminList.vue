@@ -34,7 +34,7 @@
 
   import CreateCloseDatesModel from '~/modules/Listing/widgets/listing-admin/ui/CreateCloseDatesModel.vue';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import type { CloseDatesResponse } from '#shared/types/dto/booking.t';
+  import type { CloseDatesResponse } from '~~/shared/types/response/booking.response';
 
   const { mainListingData, listingSourceType } = useListing();
 

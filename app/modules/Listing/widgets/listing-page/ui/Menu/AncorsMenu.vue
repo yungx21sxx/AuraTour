@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiHeart, mdiHeartOutline, mdiShareVariant } from '@mdi/js';
   import ListingAncors from '~/modules/Listing/widgets/listing-page/ui/ListingAncors.vue';
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
+  import useFavorites from '~/common/stores/useFavorites';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
 
   const { isMobile } = useDevice();

@@ -8,19 +8,36 @@
     start: Date | null;
     end: Date | null;
   }
+
+  type CalendarRangeModel =
+    | {
+        start: Date;
+        end: Date;
+      }
+    | undefined;
+
   const { beautifyDate } = useBooking();
 
   const range = defineModel<IDateRange>('range', { required: true });
   const isOpen = defineModel<boolean>('isOpen', { required: true });
-  const calendarRange = computed({
-    get: () => ({
-      start: range.value.start ?? undefined,
-      end: range.value.end ?? undefined,
-    }),
-    set: (value: { start?: Date; end?: Date }) => {
+  const calendarRange = computed<CalendarRangeModel>({
+    get: () => {
+      if (!range.value.start || !range.value.end) {
+        return undefined;
+      }
+
+      return {
+        start: range.value.start,
+        end: range.value.end,
+      };
+    },
+    set: (value) => {
+      const nextRange =
+        value && typeof value === 'object' && 'start' in value && 'end' in value ? value : null;
+
       range.value = {
-        start: value.start ?? null,
-        end: value.end ?? null,
+        start: nextRange?.start ? new Date(nextRange.start) : null,
+        end: nextRange?.end ? new Date(nextRange.end) : null,
       };
     },
   });

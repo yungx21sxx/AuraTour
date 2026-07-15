@@ -2,9 +2,9 @@
   import useSearch from '~/modules/Booking/composables/useSearch';
   import CallBackForm from '~/common/ui/base/CallBackForm.vue';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-  import IpDetailsCard from '~/modules/Pages/About/IpDetailsCard.vue';
-  import MainPageServices from '~/modules/Pages/MainPage/MainPageServices.vue';
-  import PassListingBanner from '~/modules/Pages/MainPage/PassListingBanner.vue';
+  import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';
+  import MainPageServices from '~/modules/MainPage/MainPageServices.vue';
+  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
 
   const breadcrumbs = [
     {

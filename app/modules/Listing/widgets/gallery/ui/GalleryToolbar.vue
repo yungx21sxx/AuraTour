@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiChevronLeft, mdiHeart, mdiHeartOutline, mdiShareVariant } from '@mdi/js';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
+  import useFavorites from '~/common/stores/useFavorites';
   const { isMobile } = useDevice();
   const emits = defineEmits(['onClose']);
   const { listing, aleanListing, listingSourceType } = useListing();

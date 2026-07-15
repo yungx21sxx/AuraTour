@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import BonusIcon from '~/modules/Pages/MainPage/Icons/BonusIcon.vue';
+  import BonusIcon from './Icons/BonusIcon.vue';
   import { mdiChevronRight } from '@mdi/js';
-  import TransferIcon from '~/modules/Pages/MainPage/Icons/TransferIcon.vue';
+  import TransferIcon from '../AboutPage/icons/TransferIcon.vue';
   import useAuthModal from '~/modules/Auth/composables/useAuthModal';
   import ConsultSubmitModal from '~/common/ui/base/ConsultSubmitModal.vue';
-  import ConsultingIcon from '~/modules/Pages/MainPage/Icons/ConsultingIcon.vue';
+  import ConsultingIcon from './Icons/ConsultingIcon.vue';
 
   const { openAuthModal } = useAuthModal();
 

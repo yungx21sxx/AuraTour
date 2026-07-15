@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ListingBookingApi } from '~/common/api/booking/listingBookingApi';
+  import { ListingBookingApi } from '~/modules/Listing/entities/booking/api/listingBookingApi';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BookingsAdminList from '~/modules/Listing/widgets/listing-admin/ui/BookingsAdminList.vue';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';

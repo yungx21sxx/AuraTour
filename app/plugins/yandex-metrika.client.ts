@@ -1,6 +1,15 @@
 import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 
-export default defineNuxtPlugin((nuxtApp) => {
+declare global {
+  interface Window {
+    ym?: ((id: number, action: string, options?: Record<string, unknown>) => void) & {
+      a?: IArguments[];
+      l?: number;
+    };
+  }
+}
+
+export default defineNuxtPlugin(() => {
   const authUser = useAuthUser();
   if (authUser.value && ['ADMIN', 'MANAGER', 'LANDLORD'].includes(authUser.value.role)) return;
 
@@ -13,14 +22,16 @@ export default defineNuxtPlugin((nuxtApp) => {
         script.id = 'yandex-metrika';
         document.head.appendChild(script);
 
-        window.ym =
+        const ym: NonNullable<Window['ym']> =
           window.ym ||
           function () {
-            (window.ym.a = window.ym.a || []).push(arguments);
+            (ym.a = ym.a || []).push(arguments);
           };
-        window.ym.l = 1 * new Date();
+        window.ym = ym;
+        ym.a = ym.a || [];
+        ym.l = Date.now();
 
-        window.ym(96929944, 'init', {
+        ym(96929944, 'init', {
           clickmap: true,
           trackLinks: true,
           accurateTrackBounce: true,

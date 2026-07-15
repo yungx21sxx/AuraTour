@@ -62,7 +62,7 @@ export class SearchUtils {
         regionName: city.region.name,
         slug: city.slug,
         listingsCount: city._count.listings,
-        minPrice: city.listings[0].minPrice,
+        minPrice: city.listings[0]?.minPrice,
         seoPage: city.seoPages.length > 0,
       }))
       .sort((a, b) => b.listingsCount - a.listingsCount);

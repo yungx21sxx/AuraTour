@@ -46,7 +46,7 @@
   import type { ImageListType } from '#shared/types/response/alean.response';
   import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import type { IPhoto } from '#shared/types/response/response.types';
+  import type { PhotoResponse } from '#shared/types/response/listing.response';
 
   const { isMobile } = useDevice();
 
@@ -68,7 +68,7 @@
   } = defineProps<{
     sourceType?: 'ALEAN' | 'MANUAL';
     aleanPhotos?: ImageListType;
-    manualListingPhotos?: IPhoto[];
+    manualListingPhotos?: PhotoResponse[];
     roomId: number;
   }>();
 

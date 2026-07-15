@@ -180,7 +180,7 @@
   } from '~/modules/Admin/Booking/model/adminBookingEditModal';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { ListingBookingApi } from '~/common/api/booking/listingBookingApi';
+  import { ListingBookingApi } from '~/modules/Listing/entities/booking/api/listingBookingApi';
   import { calculatePrices } from '~/common/lib/listing/calculatePrices';
   import { PREPAY_PERCENT } from '~/common/lib/listing/constants';
   import { formatDate } from '~/common/lib/listing/dates';

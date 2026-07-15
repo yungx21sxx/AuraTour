@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'url';
 import * as uuid from 'uuid';
-import { MultiPartData } from 'h3';
+import type { MultiPartData } from 'h3';
 import path, { join } from 'path';
 import { writeFile, unlink } from 'fs/promises';
 import ffmpeg from 'fluent-ffmpeg';

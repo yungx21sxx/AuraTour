@@ -31,13 +31,22 @@
     $fetch(`/api/users/${route.params.userId}/bookings`),
   );
 
+  if (!user.value) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Пользователь не найден',
+    });
+  }
+
+  const currentUser = user.value;
+
   const userEditFromData = ref({
-    role: user.value.role,
-    name: user.value.name,
-    surname: user.value.surname,
-    phone: user.value.phone,
-    email: user.value.email,
-    maxMessengerLink: user.value.maxMessengerLink,
+    role: currentUser.role,
+    name: currentUser.name,
+    surname: currentUser.surname,
+    phone: currentUser.phone,
+    email: currentUser.email,
+    maxMessengerLink: currentUser.maxMessengerLink,
   });
 
   const userRoles = [
@@ -77,9 +86,10 @@
       });
       await refreshUserInfo();
       alert('Информация обновленна');
-    } catch (e) {
+    } catch (e: unknown) {
+      const apiError = e as { data?: { message?: string } };
       isError.value = true;
-      serverError.value = e.data.message;
+      serverError.value = apiError.data?.message ?? 'Ошибка обновления пользователя';
       console.log(e);
     }
   }
@@ -103,7 +113,7 @@
       return;
     }
     try {
-      await $fetch(`/api/users/${user.value.id}/bonus/${currentOperation.value}`, {
+      await $fetch(`/api/users/${currentUser.id}/bonus/${currentOperation.value}`, {
         method: 'POST',
         body: {
           amount: bonusAmount.value,
@@ -111,8 +121,9 @@
       });
       await refreshUserInfo();
       alert('Операция выполнена');
-    } catch (e) {
-      alert(e.data.message);
+    } catch (e: unknown) {
+      const apiError = e as { data?: { message?: string } };
+      alert(apiError.data?.message ?? 'Ошибка при выполнении операции');
     }
   };
 
@@ -128,7 +139,7 @@
 <template>
   <div style="padding: 16px">
     <p class="mb-6">
-      Дата регистрации: <strong>{{ formatDate(user.createdAt) }}</strong>
+      Дата регистрации: <strong>{{ formatDate(new Date(currentUser.createdAt)) }}</strong>
     </p>
 
     <div v-if="authUser && authUser.role === 'ADMIN'">
@@ -157,48 +168,54 @@
           </v-avatar>
           <div>
             <div class="text-xl font-semibold text-gray-900">
-              {{ user.name }} {{ user.surname }}
+              {{ currentUser.name }} {{ currentUser.surname }}
             </div>
             <div class="text-sm text-gray-500">
-              {{ userRoles.find((i) => i.value === user.role)?.name }}
+              {{ userRoles.find((i) => i.value === currentUser.role)?.name }}
             </div>
           </div>
         </div>
         <div class="mb-2">
           <span class="font-medium text-gray-700">Email:</span>
-          <span class="text-gray-800">{{ user.email }}</span>
-          <v-chip v-if="user.emailVerified" color="success" small class="ml-2">Подтвержден</v-chip>
+          <span class="text-gray-800">{{ currentUser.email }}</span>
+          <v-chip v-if="currentUser.emailVerified" color="success" small class="ml-2"
+            >Подтвержден</v-chip
+          >
         </div>
         <div class="mb-2">
           <span class="font-medium text-gray-700">Телефон:</span>
-          <span class="text-gray-800">{{ user.phone }}</span>
+          <span class="text-gray-800">{{ currentUser.phone }}</span>
         </div>
         <div class="mb-2">
           <span class="font-medium text-gray-700">Бонусные баллы:</span>
-          <span class="text-gray-800">{{ user.bonusPoints }}</span>
+          <span class="text-gray-800">{{ currentUser.bonusPoints }}</span>
         </div>
         <div class="mb-2">
           <span class="font-medium text-gray-700">Создан:</span>
-          <span class="text-gray-800">{{ new Date(user.createdAt).toLocaleString() }}</span>
+          <span class="text-gray-800">{{ new Date(currentUser.createdAt).toLocaleString() }}</span>
         </div>
 
         <v-btn
           :prepend-icon="mdiPhone"
           color="primary"
-          :href="`tel:${user.phone}`"
+          :href="currentUser.phone ? `tel:${currentUser.phone}` : undefined"
           target="_blank"
           class="w-full mb-4"
           elevation="2"
+          :disabled="!currentUser.phone"
         >
           Позвонить
         </v-btn>
         <v-btn
           :prepend-icon="mdiWhatsapp"
           color="success"
-          :href="`https://wa.me/${user.phone.replace('+', '')}`"
+          :href="
+            currentUser.phone ? `https://wa.me/${currentUser.phone.replace('+', '')}` : undefined
+          "
           target="_blank"
           class="w-full"
           elevation="2"
+          :disabled="!currentUser.phone"
         >
           WhatsApp
         </v-btn>
@@ -222,7 +239,7 @@
         <FullBookingItemAdmin
           v-for="booking of bookings"
           :key="booking.id"
-          :booking="booking"
+          :booking="booking as any"
           @on-update="refreshBookings"
         />
       </v-expansion-panels>

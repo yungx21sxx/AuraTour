@@ -72,6 +72,7 @@
   const roomPhotos = computed<IPhoto[]>(() => {
     return props.room.photos.map((photo, index) => ({
       id: photo.id,
+      index: photo.index,
       urlFull: photo.urlFull,
       urlMin: photo.urlMin,
       position: index,

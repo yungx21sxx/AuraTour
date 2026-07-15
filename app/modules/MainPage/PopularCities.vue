@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import useSearch from '~/modules/Booking/composables/useSearch';
   import { mdiArrowRight } from '@mdi/js';
+  import useShowListingCount from '~/common/lib/useShowListingCount';
 
   const { popularCitiesWithPhoto } = useSearch();
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { mdiMagnify } from '@mdi/js';
-  import type { H3Error } from 'h3';
+  import { H3Error } from 'h3';
   import { ref } from 'vue';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
@@ -23,14 +23,20 @@
       return;
     }
     try {
-      const { href } = await $fetch(`/api/listing/${listingId.value}/redirect`);
+      const { href } = await $fetch<{ href: string }>(`/api/listing/${listingId.value}/redirect`);
       await navigateTo(href, {
         open: {
           target: '_blank',
         },
       });
-    } catch (e: H3Error) {
-      alert(e.data.message);
+    } catch (e: unknown) {
+      if (e instanceof H3Error) {
+        alert(
+          typeof e.data === 'object' && e.data && 'message' in e.data
+            ? String(e.data.message)
+            : e.message,
+        );
+      }
     }
   };
 </script>

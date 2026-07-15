@@ -1,4 +1,3 @@
-import { defineSitemapEventHandler } from '#imports';
 import type { SitemapUrl } from '#sitemap/types';
 import { prisma } from '#server/service/prisma.service';
 
@@ -23,26 +22,26 @@ export default defineSitemapEventHandler(async () => {
       (page) =>
         ({
           loc: page.path,
-          priority: page.priority,
+          priority: page.priority as SitemapUrl['priority'],
           lastmod: page.lastModified,
-          changefreq: page.changefreq,
+          changefreq: page.changefreq as SitemapUrl['changefreq'],
         }) satisfies SitemapUrl,
     ),
-    ...listings.map(
+    ...(listings ?? []).map(
       (listing) =>
         ({
           loc: listing.sourceType === 'ALEAN' ? `/hotel/${listing?.CID}` : `/listing/${listing.id}`,
-          priority: 0.5,
+          priority: 0.5 as const,
           lastmod: listing.createdAt,
-          changefreq: 'monthly',
+          changefreq: 'monthly' as const,
         }) satisfies SitemapUrl,
     ),
     ...cities.map(
       (city) =>
         ({
           loc: `/search/city/${city.slug}`,
-          priority: 0.8,
-          changefreq: 'weekly',
+          priority: 0.8 as const,
+          changefreq: 'weekly' as const,
         }) satisfies SitemapUrl,
     ),
   ];

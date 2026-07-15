@@ -69,7 +69,7 @@ export default defineEventHandler(async (event: H3Event) => {
     if (error instanceof z.ZodError) {
       throw createError({
         statusCode: 400,
-        message: error.errors.map((err) => err.message).join(', '),
+        message: error.issues.map((issue) => issue.message).join(', '),
       });
     }
     throw error;

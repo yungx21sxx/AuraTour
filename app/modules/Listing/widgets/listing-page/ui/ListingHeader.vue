@@ -9,7 +9,7 @@
   } from '@mdi/js';
   import { format } from 'date-fns';
   import { storeToRefs } from 'pinia';
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
+  import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import GoBackButton from '~/common/ui/base/GoBackButton.vue';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';

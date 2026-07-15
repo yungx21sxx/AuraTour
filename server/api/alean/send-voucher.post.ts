@@ -1,8 +1,7 @@
 import { prisma } from '#server/service/prisma.service';
-import { sendBookingVoucherEmail } from '#server/utils/mail.utils';
 import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type';
-import nodemailer from 'nodemailer';
 import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booking.dto';
+import nodemailer from 'nodemailer';
 
 type AleanPaymentStatus =
   | 'WAITING_PREPAYMENT'
@@ -42,7 +41,11 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
   const logoSVG =
     '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" style="max-width: 200px;" />';
 
-  const formatDate = (dateStr: string | Date) => {
+  const formatDate = (dateStr: string | Date | null | undefined) => {
+    if (!dateStr) {
+      return '';
+    }
+
     return new Date(dateStr).toLocaleDateString('ru-RU', {
       year: 'numeric',
       month: 'long',
@@ -107,6 +110,8 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
   };
 
   const paymentInfo = getPaymentStatusInfo();
+  const managerName = data.booking.managedBy?.name ?? 'Ваш менеджер';
+  const managerPhone = data.booking.managedBy?.phone ?? '';
 
   const htmlContent = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6">
@@ -269,9 +274,9 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
           <!-- Manager Contact -->
           <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin: 25px 0;">
             <h3 style="margin: 0 0 15px 0; font-size: 18px;">📞 Ваш менеджер</h3>
-            <p style="margin: 5px 0; font-size: 16px;"><strong>${data.booking.managedBy.name}</strong></p>
-            <a href="tel:${data.booking.managedBy.phone}" style="color: #fff; text-decoration: none; font-size: 18px; font-weight: bold;">
-              📱 ${data.booking.managedBy.phone}
+            <p style="margin: 5px 0; font-size: 16px;"><strong>${managerName}</strong></p>
+            <a href="tel:${managerPhone}" style="color: #fff; text-decoration: none; font-size: 18px; font-weight: bold;">
+              📱 ${managerPhone}
             </a>
             <p style="margin: 10px 0 0 0; font-size: 14px; opacity: 0.9;">
               По всем вопросам бронирования обращайтесь к вашему персональному менеджеру
@@ -309,6 +314,10 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
     }
   };
 
+  if (!data.booking.userEmail) {
+    throw new Error('Отсутствует email пользователя для отправки письма');
+  }
+
   const mailOptions = {
     from: `aura.tour.abkhazia@gmail.com`,
     to: data.booking.userEmail,
@@ -330,9 +339,29 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
 
 export default defineEventHandler(async (event) => {
   const dto = await readBody<AleanBookingUpdatePaymentStatusDTO>(event, { strict: true });
+  const prepayDate = dto.aleanPaymentInfo.prepayDate
+    ? new Date(dto.aleanPaymentInfo.prepayDate)
+    : null;
+  const mainPaymentDate = dto.aleanPaymentInfo.mainPaymentDate
+    ? new Date(dto.aleanPaymentInfo.mainPaymentDate)
+    : null;
+
+  if (!prepayDate || Number.isNaN(prepayDate.getTime())) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не указана корректная дата предоплаты',
+    });
+  }
+
+  if (!mainPaymentDate || Number.isNaN(mainPaymentDate.getTime())) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не указана корректная дата основного платежа',
+    });
+  }
 
   try {
-    const booking = await prisma.booking.update({
+    await prisma.booking.update({
       where: {
         id: dto.bookingId,
       },
@@ -346,19 +375,25 @@ export default defineEventHandler(async (event) => {
         aleanPaymentInfo: {
           upsert: {
             create: {
-              prepayDate: new Date(dto.aleanPaymentInfo.prepayDate),
-              mainPaymentDate: new Date(dto.aleanPaymentInfo.mainPaymentDate),
+              prepayDate,
+              mainPaymentDate,
               mainPaymentAmount: dto.aleanPaymentInfo.mainPaymentAmount,
               paymentStatus: dto.aleanPaymentInfo.paymentStatus,
             },
             update: {
-              prepayDate: new Date(dto.aleanPaymentInfo.prepayDate),
-              mainPaymentDate: new Date(dto.aleanPaymentInfo.mainPaymentDate),
+              prepayDate,
+              mainPaymentDate,
               mainPaymentAmount: dto.aleanPaymentInfo.mainPaymentAmount,
               paymentStatus: dto.aleanPaymentInfo.paymentStatus,
             },
           },
         },
+      },
+    });
+
+    const booking: BookingWithAllRelations = await prisma.booking.findUniqueOrThrow({
+      where: {
+        id: dto.bookingId,
       },
       include: {
         managedBy: true,
@@ -367,7 +402,11 @@ export default defineEventHandler(async (event) => {
         user: true,
         room: true,
         aleanRoom: true,
-        listing: true,
+        listing: {
+          include: {
+            manualListingData: true,
+          },
+        },
         guests: true,
       },
     });

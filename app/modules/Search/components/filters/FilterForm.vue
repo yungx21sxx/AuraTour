@@ -33,14 +33,14 @@
 
   const priceInputsValues = computed<[number, number] | null>({
     get() {
-      return filtersInitData.value?.priceFrom && filtersInitData.value?.priceTo
+      return filtersInitData.value?.priceFrom !== null && filtersInitData.value?.priceTo !== null
         ? [
             chosenFilters.value.priceRange?.[0] ?? filtersInitData.value.priceFrom,
             chosenFilters.value.priceRange?.[1] ?? filtersInitData.value.priceTo,
           ]
         : null;
     },
-    set(newValue: [number, number]) {
+    set(newValue) {
       chosenFilters.value.priceRange = newValue;
     },
   });

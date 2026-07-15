@@ -6,6 +6,7 @@
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
+  import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
   const { filtersModalIsOpen } = useFilters();
   const { mapModalIsOpen } = useMapCatalog();
   const { isFiltering, listingsCount } = useCatalog();

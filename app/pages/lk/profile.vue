@@ -1,11 +1,10 @@
 <script setup lang="ts">
   import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
-  import type { H3Error } from 'h3';
+  import { formatDate } from '~/common/lib/listing/dates';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
   import { useAuth } from '~/modules/Auth/composables/useAuth';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { formatDate } from '~/common/lib/listing/dates';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   definePageMeta({
     layout: 'lk',
@@ -13,12 +12,21 @@
   });
 
   const authUser = useAuthUser();
-  const { setAuthUser, fetchProfile } = useAuth();
+  const { fetchProfile } = useAuth();
   const editDetected = ref(false);
 
   const { data: user, refresh } = await useAsyncData('user-full-info', () =>
     $fetch(`/api/users/${authUser.value?.id}/main-info`),
   );
+
+  if (!user.value) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Пользователь не найден',
+    });
+  }
+
+  const currentUser = user.value;
 
   const userEditFromData = ref({
     name: user.value.name,
@@ -70,7 +78,7 @@
     }
   }
 
-  const uploadedPhoto = ref<PhotoUploadResponse | null>();
+  const uploadedPhoto = ref<PhotoUploadResponse | null>(null);
 
   async function uploadAvatar() {
     if (!authUser.value) {
@@ -89,9 +97,14 @@
         method: 'POST',
         body: formData,
       });
-      uploadedPhoto.value = photosResponse[0];
-      authUser.value.avatar = photosResponse[0]?.urlMin ?? null;
-      adminEditData.value.avatarId = photosResponse[0]?.photoId;
+      const uploaded = photosResponse[0];
+      if (!uploaded) {
+        throw new Error('Фотография не была загружена');
+      }
+
+      uploadedPhoto.value = uploaded;
+      authUser.value.avatar = uploaded.urlMin ?? null;
+      adminEditData.value.avatarId = uploaded.photoId;
       await updateUserInfo();
       alert('Фотография загружена');
     } catch (e) {
@@ -128,9 +141,13 @@
         },
       });
 
-      uploadedPhoto.value.urlMin = `${uploadedPhoto.value.urlMin}?t=${new Date().getTime()}`;
-    } catch (e: H3Error) {
-      console.log(e.data.message);
+      if (!uploadedPhoto.value) {
+        return;
+      }
+
+      uploadedPhoto.value.urlMin = `${uploadedPhoto.value.urlMin}?t=${Date.now()}`;
+    } catch (e: unknown) {
+      console.log(e);
     }
   };
 </script>
@@ -138,7 +155,7 @@
 <template>
   <h2 class="title">Мой профиль</h2>
   <p class="mb-6">
-    Дата регистрации: <strong>{{ formatDate(user.createdAt) }}</strong>
+    Дата регистрации: <strong>{{ formatDate(new Date(currentUser.createdAt)) }}</strong>
   </p>
   <v-text-field v-model="userEditFromData.name" label="Имя"></v-text-field>
   <v-text-field v-model="userEditFromData.surname" label="Имя"></v-text-field>
@@ -184,12 +201,12 @@
   <v-alert v-if="isError" type="error">Ошибка при сохранении данных</v-alert>
   <h2 class="title mt-6">Бонусы</h2>
   <p class="mb-6">
-    Бонусов накопленно: <strong>{{ authUser.bonusPoints }}</strong>
+    Бонусов накопленно: <strong>{{ authUser?.bonusPoints ?? 0 }}</strong>
   </p>
 
   <v-list lines="two">
     <v-list-item
-      v-for="transaction of user.BonusTransaction"
+      v-for="transaction of currentUser.BonusTransaction"
       :title="transaction.description"
       :prepend-icon="mdiCashCheck"
       :subtitle="`На сумму: ${Math.abs(transaction.amount).toLocaleString()}`"

@@ -34,9 +34,7 @@
                 <div class="swiper-zoom-container">
                   <img
                     loading="lazy"
-                    :alt="
-                      listingSourceType === 'MANUAL' ? (listing?.title ?? '') : (photo.alt ?? '')
-                    "
+                    :alt="listing?.title ?? ''"
                     class="img-preview__img"
                     :src="photo.urlFull"
                     @load="onImageLoad"

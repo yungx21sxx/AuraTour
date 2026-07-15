@@ -4,6 +4,7 @@ import { calculateOccupancyCoefficientOptimized } from '#server/service/statisti
 export default defineEventHandler(async (event) => {
   const listingId = Number(event.context.params?.listingId);
   const query = getQuery(event);
+  const toDayKey = (date: Date) => date.toISOString().split('T')[0] ?? '';
 
   // Создаем даты в UTC для корректной фильтрации
   let startDate = null;
@@ -15,10 +16,10 @@ export default defineEventHandler(async (event) => {
 
     // Если даты приходят в ISO формате, извлекаем только дату
     if (startDateStr.includes('T')) {
-      startDateStr = startDateStr.split('T')[0];
+      startDateStr = startDateStr.split('T')[0] ?? '';
     }
     if (endDateStr.includes('T')) {
-      endDateStr = endDateStr.split('T')[0];
+      endDateStr = endDateStr.split('T')[0] ?? '';
     }
 
     // Проверяем, что строки не пустые
@@ -118,7 +119,7 @@ export default defineEventHandler(async (event) => {
 
       data.forEach((item) => {
         const date = new Date(item[dateField]);
-        const dayKey = date.toISOString().split('T')[0];
+        const dayKey = toDayKey(date);
 
         if (!grouped.has(dayKey)) {
           grouped.set(dayKey, []);
@@ -141,7 +142,7 @@ export default defineEventHandler(async (event) => {
       const currentDate = new Date(start);
 
       while (currentDate <= end) {
-        dates.push(currentDate.toISOString().split('T')[0]);
+        dates.push(toDayKey(currentDate));
         currentDate.setDate(currentDate.getDate() + 1);
       }
 

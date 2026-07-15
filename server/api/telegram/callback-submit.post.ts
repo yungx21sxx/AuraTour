@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
         createError({
           statusCode: 400,
           statusMessage: 'Ошибка валидации',
-          data: error.errors,
+          data: error.issues,
         }),
       );
     }

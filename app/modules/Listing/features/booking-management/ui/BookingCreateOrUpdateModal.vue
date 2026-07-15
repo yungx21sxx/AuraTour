@@ -163,7 +163,7 @@
     type BookingFormState,
     type EditableListingBooking,
   } from '~/modules/Listing/features/booking-management/model/bookingCreateOrUpdateModal';
-  import { ListingBookingApi } from '~/common/api/booking/listingBookingApi';
+  import { ListingBookingApi } from '~/modules/Listing/entities/booking/api/listingBookingApi';
   import { formatDate } from '~/common/lib/listing/dates';
   import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';

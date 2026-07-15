@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import TransferIcon from '~/modules/Pages/About/icons/TransferIcon.vue';
-  import AccessIcon from '~/modules/Pages/About/icons/AccessIcon.vue';
-  import ConsultIcon from '~/modules/Pages/About/icons/ConsultIcon.vue';
+  import TransferIcon from '../AboutPage/icons/TransferIcon.vue';
+  import AccessIcon from '../AboutPage/icons/AccessIcon.vue';
+  import ConsultingIcon from '~/modules/MainPage/Icons/ConsultingIcon.vue';
 </script>
 
 <template>

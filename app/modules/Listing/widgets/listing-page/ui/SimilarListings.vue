@@ -5,6 +5,7 @@
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
 
   const { mainListingData } = useListing();
   const route = useRoute();

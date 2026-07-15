@@ -2,7 +2,7 @@ import type { H3Event } from 'h3';
 import { prisma } from '#server/service/prisma.service';
 
 export default defineEventHandler(async (event: H3Event) => {
-  const userId = Number(event.context.params.userId);
+  const userId = Number(event.context.params?.userId);
   const bookings = await prisma.booking.findMany({
     where: { userId },
     orderBy: {

@@ -1,12 +1,12 @@
-import path from 'path';
-import * as uuid from 'uuid';
-import fs from 'fs';
-import sharp from 'sharp';
-import { fileURLToPath } from 'url';
 import { prisma } from '#server/service/prisma.service';
-import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+import fs from 'fs';
 import type { MultiPartData } from 'h3';
 import heicConvert from 'heic-convert';
+import path from 'path';
+import sharp from 'sharp';
+import { fileURLToPath } from 'url';
+import * as uuid from 'uuid';
+import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), '../../');
@@ -40,8 +40,10 @@ class PhotoService {
     }
 
     try {
-      let fileBuffer: Buffer;
-      if (file.filename.split('.')[1].toLowerCase() === 'heic') {
+      let fileBuffer: Uint8Array<ArrayBufferLike>;
+      const fileExtension = file.filename?.split('.').pop()?.toLowerCase();
+
+      if (fileExtension === 'heic') {
         fileBuffer = await heicConvert({
           buffer: file.data,
           format: 'JPEG',
@@ -56,7 +58,6 @@ class PhotoService {
 
       const isPortrait = height > width;
       let resizeOptions: sharp.ResizeOptions | null;
-      let resizeOptionsMin: sharp.ResizeOptions | null;
 
       if (isPortrait) {
         resizeOptions = height > 1080 ? { height: 1080, fit: 'inside' } : null;

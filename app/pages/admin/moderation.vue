@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
@@ -6,7 +7,19 @@
     middleware: ['admin-only'],
   });
 
-  const { data: listings } = await useFetch('/api/listings/moderation');
+  const { data: listings } = await useFetch<IListingItemResponse[]>('/api/listings/moderation', {
+    transform: (items) =>
+      items.map((listing) => ({
+        ...listing,
+        createdAt: listing.createdAt ?? new Date().toISOString(),
+        validated: listing.validated ?? false,
+        avatar: listing.avatar ?? null,
+        distanceList: listing.distanceList ?? null,
+        calculatedPrices: listing.calculatedPrices ?? null,
+        infrastructure: listing.infrastructure ?? null,
+        isHotelType: listing.isHotelType ?? false,
+      })),
+  });
 </script>
 
 <template>

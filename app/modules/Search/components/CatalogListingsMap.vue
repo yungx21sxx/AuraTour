@@ -5,7 +5,6 @@
   } from '#shared/types/response/listing.response';
   import { mdiChevronLeft } from '@mdi/js';
   import type { LngLatBounds, YMap } from '@yandex/ymaps3-types';
-  import type { YMapClusterer } from '@yandex/ymaps3-types/packages/clusterer';
   import {
     initYmaps,
     YandexMap,
@@ -36,7 +35,7 @@
     target?: 'modal' | 'catalog';
   }>();
   const map = shallowRef<null | YMap>(null);
-  const clusterer = shallowRef<YMapClusterer | null>(null);
+  const clusterer = shallowRef(null);
   const { fetchMapListingsList } = useMapCatalog();
   const trueBounds = ref<LngLatBounds>([
     [0, 0],

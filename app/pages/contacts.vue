@@ -2,8 +2,8 @@
   import { mdiInstagram, mdiMapMarkerOutline, mdiPhoneOutline } from '@mdi/js';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import CallBackForm from '~/common/ui/base/CallBackForm.vue';
-  import PassListingBanner from '~/modules/Pages/MainPage/PassListingBanner.vue';
-  import IpDetailsCard from '~/modules/Pages/About/IpDetailsCard.vue';
+  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
+  import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';
 
   useSeoMeta({
     title: 'Контакты и реквизиты — свяжитесь с нами для бронирования жилья в Абхазии',

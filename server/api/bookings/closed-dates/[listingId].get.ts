@@ -3,7 +3,7 @@ import type { CloseDatesResponse } from '#shared/types/response/booking.response
 import { createError } from 'h3';
 
 export default defineEventHandler<Promise<CloseDatesResponse[]>>(async (event) => {
-  const listingID = event.context.params?.id;
+  const listingID = event.context.params?.listingId;
 
   if (!listingID) {
     throw createError({
@@ -44,11 +44,11 @@ export default defineEventHandler<Promise<CloseDatesResponse[]>>(async (event) =
       checkIn: i.checkIn,
       checkOut: i.checkOut,
       roomName: i?.room?.name || null,
-      roomId: i.roomId,
+      roomId: i.roomId ?? undefined,
       id: i.id,
-      comment: i.comment,
+      comment: i.comment ?? undefined,
       listingId: i.listingId,
-      closedBy: i.closedBy,
+      closedBy: i.closedBy as CloseDatesResponse['closedBy'],
     }));
   } catch (error) {
     console.error('Ошибка при выполнении запроса к базе данных:', error);

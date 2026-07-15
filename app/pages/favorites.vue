@@ -1,13 +1,14 @@
 <script setup lang="ts">
+  import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import { mdiHeartPlusOutline } from '@mdi/js';
-  import useFavorites from '~/components/pages/Favorites/useFavorites';
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+  import useFavorites from '~/common/stores/useFavorites';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import type { IListingPreviewResponse } from '#shared/types/response/catalog.response';
 
   const { getLocaleStoreData } = useFavorites();
 
-  const listings = ref<IListingPreviewResponse[]>([]);
+  const listings = ref<IListingItemResponse[]>([]);
   const showEmptyMassage = ref(false);
   const clientLoaded = ref(false);
   const listingsLoaded = ref(false);
@@ -20,7 +21,7 @@
       return;
     }
 
-    const data = await $fetch('/api/listings/favorites', {
+    const data = await $fetch<IListingPreviewResponse[]>('/api/listings/favorites', {
       method: 'POST',
       body: {
         listingIDs: favoriteListingIDs,
@@ -28,7 +29,29 @@
     });
 
     if (data) {
-      listings.value = data;
+      listings.value = data.map((listing) => ({
+        CID: null,
+        createdAt: new Date().toISOString(),
+        validated: true,
+        avatar: null,
+        address: listing.address,
+        city: listing.city,
+        id: listing.id,
+        photos: listing.photos,
+        places: listing.places,
+        area: listing.area,
+        title: listing.title,
+        sourceType: listing.isHotelType ? 'ALEAN' : 'MANUAL',
+        seaDistance: listing.seaDistance,
+        distanceList: null,
+        reviewCount: listing.reviewCount,
+        averageRating: listing.averageRating,
+        minPrice: listing.minPrice,
+        calculatedPrices: null,
+        roomCount: listing.roomCount,
+        isHotelType: listing.isHotelType,
+        infrastructure: null,
+      }));
       listingsLoaded.value = true;
     } else {
       showEmptyMassage.value = true;
@@ -65,7 +88,7 @@
         </template>
       </v-alert>
       <div class="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-4">
-        <ListingItemCatalog v-for="listing of listings" :listing="listing" />
+        <ListingItemCatalog v-for="listing of listings" :key="listing.id" :listing="listing" />
       </div>
     </div>
   </div>

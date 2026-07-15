@@ -38,7 +38,7 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
   });
 
   // Используем явное форматирование даты с указанием локали и опций для предотвращения смещения даты
-  const dateOptions = {
+  const dateOptions: Intl.DateTimeFormatOptions = {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
@@ -183,6 +183,10 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
       </div>
     </div>
   `;
+
+  if (!booking.userEmail) {
+    throw new Error('У пользователя отсутствует email для отправки ваучера');
+  }
 
   const mailOptions = {
     from: 'aura.tour.abkhazia@gmail.com',

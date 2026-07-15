@@ -57,12 +57,12 @@ export default defineEventHandler(async (event) => {
 
   const mapPhoto = (photo: {
     id: number;
-    position: number;
+    position: number | null;
     urlMin: string;
     urlFull: string;
   }): PhotoResponse => ({
     id: photo.id,
-    index: photo.position,
+    index: photo.position ?? 0,
     urlMin: photo.urlMin,
     urlFull: photo.urlFull,
   });
@@ -108,6 +108,7 @@ export default defineEventHandler(async (event) => {
     address: listing.address,
     title: listing.title,
     minPrice: listing.minPrice ?? 0,
+    hotelLevel: listing.hotelLevel,
     longitude: listing.longitude,
     latitude: listing.latitude,
     manager: listing.manager
@@ -130,6 +131,7 @@ export default defineEventHandler(async (event) => {
     amenities: listing.amenities.map((a) => a.amenity.name),
     food: listing.food.map((f) => f.food.name),
     infrastructure: listing.infrastructure.map((i) => i.infrastructure.name),
+    calculatedPrices: null,
 
     description: listing.manualListingData.description,
     minDaysOrder: listing.manualListingData.minDaysOrder,
@@ -143,12 +145,14 @@ export default defineEventHandler(async (event) => {
     places: listing.manualListingData.places ?? null,
     roomCount: listing.manualListingData.roomCount ?? null,
     area: listing.manualListingData.area ?? null,
-    photos: listing.manualListingData.photos.sort((a, b) => a.position - b.position).map(mapPhoto),
+    photos: listing.manualListingData.photos
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+      .map(mapPhoto),
     videos: listing.manualListingData.videos.map((v) => ({
       id: v.id,
       url: v.url,
       title: v.title ?? '',
-      duration: typeof v.duration === 'string' ? Number.parseInt(v.duration) : v.duration,
+      duration: String(v.duration ?? ''),
       formatedDuration: v.formatedDuration,
     })),
     extraPlacePrice: listing.manualListingData.extraPlacePrice ?? null,
@@ -167,7 +171,7 @@ export default defineEventHandler(async (event) => {
       calculatedPrices: null,
       pricePeriods: room.pricePeriods.map(mapPricePeriod),
       amenities: room.amenities.map((a) => a.name),
-      photos: room.photos.sort((a, b) => a.position - b.position).map(mapPhoto),
+      photos: room.photos.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map(mapPhoto),
       includedDescription: room.includedDescription,
     })),
   };
