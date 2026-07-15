@@ -1,4 +1,4 @@
-import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
+import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
 
 type AleanPaymentStatus =
   | 'WAITING_PREPAYMENT'

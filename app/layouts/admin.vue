@@ -101,7 +101,7 @@
   import { computed, watch } from 'vue';
   import { useDisplay } from 'vuetify';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const authUser = useAuthUser();
   const { mdAndUp } = useDisplay();

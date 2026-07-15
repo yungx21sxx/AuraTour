@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-  import MenuFixed from '~/modules/Menu/components/MenuFixed.vue';
+  import MenuFixed from '~/common/ui/menu/components/MenuFixed.vue';
 
   const COOKIE_BANNER_STORAGE_KEY = 'cookie-consent-state';
   const cookieBannerVisible = ref(false);

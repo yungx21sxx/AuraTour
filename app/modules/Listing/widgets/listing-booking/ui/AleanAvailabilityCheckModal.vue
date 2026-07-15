@@ -11,7 +11,7 @@
   import { storeToRefs } from 'pinia';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useBooking from '~/modules/Booking/composables/useBooking';
-  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
+  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
 

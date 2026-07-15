@@ -8,6 +8,7 @@ dist
 uploads
 videos
 server/routes
+prisma/dev.db
 
 upload-info.md
 # Node dependencies

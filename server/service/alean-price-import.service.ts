@@ -9,7 +9,7 @@ import type {
   AleanPricesSnapshot,
   AleanPricesSummary,
 } from '#shared/types/admin/alean-prices';
-import type { ReservationAbodeTable, ReservationParams } from '#shared/types/server/alean.soap';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 
 interface MonthlyRange {
   periodStartDate: Date;

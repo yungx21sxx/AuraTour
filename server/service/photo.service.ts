@@ -6,7 +6,6 @@ import { fileURLToPath } from 'url';
 import { prisma } from '#server/service/prisma.service';
 import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
 import type { MultiPartData } from 'h3';
-//@ts-ignore
 import heicConvert from 'heic-convert';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -86,9 +85,9 @@ class PhotoService {
         photoId: photo.id,
         urlMin,
       };
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.log(e);
-      throw new Error(e);
+      throw new Error('Ошибка загрузки фотки');
     }
   }
 }

@@ -4,11 +4,11 @@
   import type { IPhoto } from '~/modules/Listing/entities/listing/model/response.types';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
   import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import BedIcon from '~/shared/ui/icons/listing/BedIcon.vue';
-  import FitIcon from '~/shared/ui/icons/listing/FitIcon.vue';
-  import RoomsIcon from '~/shared/ui/icons/listing/RoomsIcon.vue';
-  import { formatDays, getRoomString, getWordWithProperEnding } from '~/utils/utils';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
+  import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
+  import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
+  import { formatDays, getRoomString, getWordWithProperEnding } from '~/common/lib/listing/utils';
 
   const { openListingCheckout } = useBookingCheckoutNavigation();
 

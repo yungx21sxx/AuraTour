@@ -4,7 +4,7 @@ import type {
   IListingCatalogResponse,
   IListingMapResponse,
 } from '#shared/types/response/listing.response';
-import type { IListingPreviewResponse } from '~~/types/response.types';
+import type { IListingPreviewResponse } from '#shared/types/response/catalog.response';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 
 export interface ICatalogApiService {

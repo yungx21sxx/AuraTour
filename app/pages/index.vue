@@ -1,12 +1,10 @@
 <script setup lang="ts">
-  import BookingBanner from '~/modules/Pages/MainPage/BookingBanner.vue';
-  import PassListingBanner from '~/modules/Pages/MainPage/PassListingBanner.vue';
-  import CallBackForm from '~/modules/Common/CallBackForm.vue';
-  import HousingTypes from '~/modules/Pages/MainPage/HousingTypes.vue';
-  import ReviewsWidget from '~/modules/Pages/MainPage/ReviewsWidget.vue';
-  import Advantages from '~/modules/Pages/MainPage/Advantages.vue';
-  import MetaTags from '~/modules/Pages/MainPage/MetaTags.vue';
-  import MainPageServices from '~/modules/Pages/MainPage/MainPageServices.vue';
+  import BookingBanner from '~/modules/MainPage/BookingBanner.vue';
+  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
+  import CallBackForm from '~/common/ui/base/CallBackForm.vue';
+  import HousingTypes from '~/modules/MainPage/HousingTypes.vue';
+  import MetaTags from '~/modules/MainPage/MetaTags.vue';
+  import MainPageServices from '~/modules/MainPage/MainPageServices.vue';
 
   useSeoMeta({
     title:

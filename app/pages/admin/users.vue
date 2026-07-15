@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiAccountOutline, mdiEmailOutline, mdiMagnify, mdiPhoneOutline } from '@mdi/js';
   import { computed, ref, watch } from 'vue';
-  import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
+  import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
 
   definePageMeta({
     layout: 'admin',

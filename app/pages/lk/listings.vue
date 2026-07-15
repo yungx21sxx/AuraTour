@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import type { IListingCatalogResponse } from '#shared/types/response/listing.response';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
     layout: 'lk',

@@ -3,11 +3,11 @@ import type { AleanPricePeriod } from '#shared/types/response/alean.response';
 import type { PricePeriodResponse } from '#shared/types/response/listing.response';
 import { PriceUtils } from '#shared/utils/price.utils';
 import type { ListingSourceType } from '~/modules/Listing/entities/listing/model/listing.store.types';
-import { PREPAY_PERCENT } from '~/shared/lib/listing/constants';
+import { PREPAY_PERCENT } from '~/common/lib/listing/constants';
 import type {
   ListingBookingItemAdminResponse,
   ListingBookingUserResponse,
-} from '~/shared/types/booking-admin';
+} from '~/common/types/booking-admin';
 
 export type EditableListingBooking = ListingBookingItemAdminResponse & {
   roomCategory?: { id: number } | null;

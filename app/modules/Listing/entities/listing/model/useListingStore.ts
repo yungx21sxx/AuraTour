@@ -5,7 +5,7 @@ import type {
   ManualListingDataResponse,
   PhotoResponse,
 } from '#shared/types/response/listing.response';
-import type { ReservationParams } from '#shared/types/server/alean.soap';
+import type { ReservationParams } from '#server/types/alean.soap';
 import { PriceUtils } from '#shared/utils/price.utils';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import { applyManualListingPrices } from '~/modules/Listing/entities/listing/lib/applyManualListingPrices';

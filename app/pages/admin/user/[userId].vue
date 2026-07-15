@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { formatDate } from '~/shared/lib/listing/dates';
+  import { formatDate } from '~/common/lib/listing/dates';
 
   import { mdiAccountCircle, mdiPhone, mdiWhatsapp } from '@mdi/js';
   import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
     layout: 'admin',

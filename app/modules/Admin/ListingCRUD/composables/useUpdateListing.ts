@@ -1,6 +1,6 @@
 import { storeToRefs } from 'pinia';
 
-import useTelegram from '~/composables/UseTelegram';
+import { useTelegram } from '~/common/lib/useTelegram';
 import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
 import type {
   InitialDataResponse,

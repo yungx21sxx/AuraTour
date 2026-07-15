@@ -163,13 +163,13 @@
     type BookingFormState,
     type EditableListingBooking,
   } from '~/modules/Listing/features/booking-management/model/bookingCreateOrUpdateModal';
-  import { ListingBookingApi } from '~/shared/api/booking/listingBookingApi';
-  import { formatDate } from '~/shared/lib/listing/dates';
-  import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import DateRangePickModal from '~/shared/ui/base/DateRangePickModal.vue';
-  import UserSearchDialog from '~/shared/ui/booking/admin/UserSearchDialog.vue';
-  import { formatDays } from '~/utils/utils';
+  import { ListingBookingApi } from '~/common/api/booking/listingBookingApi';
+  import { formatDate } from '~/common/lib/listing/dates';
+  import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
+  import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue';
+  import { formatDays } from '~/common/lib/listing/utils';
 
   type FormValidationResult = {
     valid: boolean;

@@ -2,7 +2,7 @@
   import { mdiCalendarMonthOutline } from '@mdi/js';
   import { computed } from 'vue';
   import type { StatisticsDateRange } from '~/modules/Admin/Statistics/types/statistics.types';
-  import DateRangePickModal from '~/shared/ui/base/DateRangePickModal.vue';
+  import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
 
   const props = defineProps<{
     datePickerModal: boolean;

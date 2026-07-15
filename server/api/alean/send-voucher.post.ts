@@ -1,15 +1,8 @@
 import { prisma } from '#server/service/prisma.service';
 import { sendBookingVoucherEmail } from '#server/utils/mail.utils';
-import type { BookingWithAllRelations } from '#shared/types/server/bookingWithIncludes.type';
+import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type';
 import nodemailer from 'nodemailer';
 import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booking.dto';
-
-const aleanPaymentStatusOptions = [
-  { value: 'WAITING_PREPAYMENT', text: 'Ожидает предоплату' },
-  { value: 'PREPAID_OR_WAITING_MAIN', text: 'Внесена предоплата' },
-  { value: 'PAID_FULL', text: 'Полностью оплачено' },
-  { value: 'CANCELLED', text: 'Отменено' },
-];
 
 type AleanPaymentStatus =
   | 'WAITING_PREPAYMENT'
@@ -31,11 +24,6 @@ export interface AleanBookingUpdatePaymentStatusFormData {
   totalPrice: number;
   prepay: number;
   aleanPaymentInfo: AleanPaymentInfo;
-}
-
-export interface AleanBookingUpdatePaymentStatusDTO
-  extends AleanBookingUpdatePaymentStatusFormData {
-  bookingId: number;
 }
 
 export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
@@ -123,7 +111,7 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
   const htmlContent = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6">
       <div style="max-width: 700px; margin: 0 auto;">
-        
+
         <!-- Header -->
         <div style="text-align: center; margin-top: 16px;">
           ${logoSVG}
@@ -143,7 +131,7 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
               <span style="font-size: 24px; margin-right: 8px;">💳</span>
               ${paymentInfo.statusText}
             </h2>
-            
+
             <div style="margin-top: 15px;">
               ${
                 data.booking.aleanPaymentInfo?.prepayDate
@@ -157,7 +145,7 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
               `
                   : ''
               }
-              
+
               ${
                 data.booking.aleanPaymentInfo?.mainPaymentDate
                   ? `
@@ -257,7 +245,7 @@ export async function sendPaymentTicketEmail(booking: BookingWithAllRelations) {
             `
                 : ''
             }
-            
+
             <div>
               <div style="margin-bottom: 15px;">
                 <p style="margin: 0 0 5px 0; color: #666; font-size: 14px;">🚗 Трансфер:</p>

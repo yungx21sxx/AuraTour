@@ -12,13 +12,13 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useFilters from '~/modules/Search/composables/useFilters';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
   import type { FiltersDTO } from '~/modules/Search/types/dto.types';
-  import type { IHotelSearchItem } from '~~/types/search.types';
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   const { light } = defineProps({
     light: {

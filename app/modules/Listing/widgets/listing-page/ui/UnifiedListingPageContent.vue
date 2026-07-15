@@ -19,7 +19,7 @@
   import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
   import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
   import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   // Define async components based on listing type
   const ListingAdminPanel = defineAsyncComponent(
@@ -44,7 +44,7 @@
   // Определяем тип листинга на основе переданных props
   const listingType = computed(() => (props.listingCID ? 'ALEAN' : 'REGULAR'));
 
-  // Use the shared initialization composable
+  // Use the common initialization composable
 
   const { clearListingData } = useListing();
 
@@ -172,7 +172,7 @@
 
     <!-- Main Content -->
     <template v-else-if="currentListing">
-      <!-- Menu for page mode -->
+      <!-- menu for page mode -->
       <MenuMain class="mt-4" />
 
       <div class="wrapper">
@@ -264,7 +264,7 @@
         <SimilarListings class="mt-12" />
       </section>
 
-      <!-- Fixed Menu for page mode -->
+      <!-- Fixed menu for page mode -->
       <AncorsMenuFixed />
     </template>
   </div>

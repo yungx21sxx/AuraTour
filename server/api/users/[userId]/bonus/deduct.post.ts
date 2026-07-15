@@ -1,4 +1,4 @@
-// server/api/users/[id]/bonus/deduct.post.ts
+// types/api/users/[id]/bonus/deduct.post.ts
 
 import { defineEventHandler, readBody, createError } from 'h3';
 import { prisma } from '#server/service/prisma.service';

@@ -4,7 +4,7 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import useShowListingCount from '~/composables/useShowListingCount';
+  import useShowListingCount from '~/common/lib/useShowListingCount';
 
   interface Props {
     cities: ICitySearchItem[];

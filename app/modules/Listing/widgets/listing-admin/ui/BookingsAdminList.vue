@@ -27,14 +27,14 @@
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BookingCreateOrUpdateModal from '~/modules/Listing/features/booking-management/ui/BookingCreateOrUpdateModal.vue';
   import BookingCalendarModal from '~/modules/Listing/widgets/listing-admin/ui/BookingCalendarModal.vue';
-  import type { ListingBookingItemAdminResponse } from '~/shared/types/booking-admin';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import BtnSecondary from '~/shared/ui/base/BtnSecondary.vue';
-  import AleanBookingEditModal from '~/shared/ui/booking/admin/AleanBookingEditModal.vue';
+  import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
+  import AleanBookingEditModal from '~/common/ui/booking/admin/AleanBookingEditModal.vue';
 
   import CreateCloseDatesModel from '~/modules/Listing/widgets/listing-admin/ui/CreateCloseDatesModel.vue';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import type { CloseDatesResponse } from '~~/types/booking.types';
+  import type { CloseDatesResponse } from '#shared/types/dto/booking.t';
 
   const { mainListingData, listingSourceType } = useListing();
 

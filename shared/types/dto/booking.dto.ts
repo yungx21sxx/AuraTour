@@ -59,3 +59,17 @@ export interface AleanBookingUpdatePaymentStatusDTO
   extends AleanBookingUpdatePaymentStatusFormData {
   bookingId: number;
 }
+
+export interface CloseDatesDTO {
+  checkIn: Date;
+  checkOut: Date;
+  listingId: number;
+  closedBy: 'ADMIN' | 'LANDLORD';
+  comment?: string;
+  roomId?: number;
+}
+
+export interface CloseDatesResponse extends CloseDatesDTO {
+  id: number;
+  roomName: string | null;
+}

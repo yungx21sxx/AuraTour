@@ -1,6 +1,6 @@
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
 import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
-import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
+import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
 
 export type AdminBookingStatus = BookingItemWithListingAdminResponse['status'];
 

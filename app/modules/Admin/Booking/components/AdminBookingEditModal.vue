@@ -180,15 +180,15 @@
   } from '~/modules/Admin/Booking/model/adminBookingEditModal';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { ListingBookingApi } from '~/shared/api/booking/listingBookingApi';
-  import { calculatePrices } from '~/shared/lib/listing/calculatePrices';
-  import { PREPAY_PERCENT } from '~/shared/lib/listing/constants';
-  import { formatDate } from '~/shared/lib/listing/dates';
-  import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import DateRangePickModal from '~/shared/ui/base/DateRangePickModal.vue';
-  import UserSearchDialog from '~/shared/ui/booking/admin/UserSearchDialog.vue';
-  import { formatDays } from '~/utils/utils';
+  import { ListingBookingApi } from '~/common/api/booking/listingBookingApi';
+  import { calculatePrices } from '~/common/lib/listing/calculatePrices';
+  import { PREPAY_PERCENT } from '~/common/lib/listing/constants';
+  import { formatDate } from '~/common/lib/listing/dates';
+  import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
+  import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue';
+  import { formatDays } from '~/common/lib/listing/utils';
 
   const { isMobile } = useDevice();
 

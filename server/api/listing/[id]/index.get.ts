@@ -31,6 +31,7 @@ export default defineEventHandler(async (event) => {
       type: { select: { id: true, name: true, value: true } },
       manager: {
         select: {
+          id: true,
           name: true,
           surname: true,
           phone: true,
@@ -106,23 +107,24 @@ export default defineEventHandler(async (event) => {
     seaDistance: listing.seaDistance ?? null,
     address: listing.address,
     title: listing.title,
-    minPrice: listing.minPrice,
+    minPrice: listing.minPrice ?? 0,
     longitude: listing.longitude,
     latitude: listing.latitude,
     manager: listing.manager
       ? {
+          id: listing.manager.id,
           avatar: listing.manager.avatar,
           name: listing.manager.name,
           phone: listing.manager.phone,
           maxMessengerLink: listing.manager.maxMessengerLink,
-          telegram: listing.manager.telegram || undefined,
+          telegram: listing.manager.telegram,
         }
       : undefined,
     owner: listing.owner
       ? {
           id: listing.owner.id,
           name: listing.owner.name,
-          phone: listing.owner.phone,
+          phone: listing.owner.phone ?? '',
         }
       : undefined,
     amenities: listing.amenities.map((a) => a.amenity.name),
@@ -145,8 +147,8 @@ export default defineEventHandler(async (event) => {
     videos: listing.manualListingData.videos.map((v) => ({
       id: v.id,
       url: v.url,
-      title: v.title,
-      duration: v.duration,
+      title: v.title ?? '',
+      duration: typeof v.duration === 'string' ? Number.parseInt(v.duration) : v.duration,
       formatedDuration: v.formatedDuration,
     })),
     extraPlacePrice: listing.manualListingData.extraPlacePrice ?? null,

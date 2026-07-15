@@ -1,4 +1,4 @@
-// server/api/users/[id].patch.ts
+// types/api/users/[id].patch.ts
 
 import { defineEventHandler, readBody, createError } from 'h3';
 import { prisma } from '#server/service/prisma.service';

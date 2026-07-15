@@ -13,9 +13,9 @@
   import { Calendar } from 'v-calendar';
   import useBooking from '~/modules/Booking/composables/useBooking';
   import BookingCreateOrUpdateModal from '~/modules/Listing/features/booking-management/ui/BookingCreateOrUpdateModal.vue';
-  import type { ListingBookingItemAdminResponse } from '~/shared/types/booking-admin';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import type { CloseDatesResponse } from '~~/types/booking.types';
+  import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import type { CloseDatesResponse } from '#shared/types/dto/booking.dto';
 
   interface LocalBookingItemAdminResponse extends ListingBookingItemAdminResponse {
     type: 'BOOKING';

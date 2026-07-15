@@ -3,7 +3,7 @@ import type {
   IListingTypeSearchItem,
   IHotelSearchItem,
   IMultiSearchResponse,
-} from '~~/types/search.types';
+} from '#shared/types/response/search.response';
 import Fuse from 'fuse.js';
 
 export default defineEventHandler(async (event) => {

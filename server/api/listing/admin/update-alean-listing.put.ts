@@ -1,4 +1,4 @@
-// server/api/listing/admin/update-alean-listing.put.ts
+// types/api/listing/admin/update-alean-listing.put.ts
 import { prisma } from '#server/service/prisma.service';
 import { CacheUtils } from '#server/utils/cache.utils';
 

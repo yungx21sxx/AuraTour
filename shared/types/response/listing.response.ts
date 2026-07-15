@@ -146,10 +146,11 @@ export interface MainListingData {
   // Владельцы и менеджеры
   manager?: {
     id: number;
-    avatar: string;
+    avatar: string | null;
     name: string;
-    phone?: string;
-    maxMessengerLink?: string;
+    phone: string | null;
+    maxMessengerLink: string | null;
+    telegram: string | null;
   };
 
   // Связанные сущности

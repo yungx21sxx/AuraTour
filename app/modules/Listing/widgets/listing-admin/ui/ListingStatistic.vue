@@ -141,7 +141,7 @@
     mdiWhatsapp,
   } from '@mdi/js';
   import { computed, onMounted, ref, watch } from 'vue';
-  import DateRangePickModal from '~/shared/ui/base/DateRangePickModal.vue';
+  import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
 
   interface StatisticItem {

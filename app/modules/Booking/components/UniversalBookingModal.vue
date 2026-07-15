@@ -7,8 +7,8 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import GuestSelectorPanel from '~/modules/Common/Booking/GuestSelectorPanel.vue';
-  import type { IHotelSearchItem } from '~~/types/search.types';
+  import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   const props = defineProps<{
     modelValue: boolean;

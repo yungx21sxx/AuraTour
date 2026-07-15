@@ -2,10 +2,10 @@
   import type { PricePeriodResponse } from '#shared/types/response/listing.response';
   import { mdiCalendar } from '@mdi/js';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import BedIcon from '~/shared/ui/icons/listing/BedIcon.vue';
-  import FitIcon from '~/shared/ui/icons/listing/FitIcon.vue';
-  import RoomsIcon from '~/shared/ui/icons/listing/RoomsIcon.vue';
-  import { getRoomString, getWordWithProperEnding } from '~/shared/lib/listing/stringTransformers';
+  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
+  import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
+  import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
+  import { getRoomString, getWordWithProperEnding } from '~/common/lib/listing/stringTransformers';
 
   const { listing } = useListing();
 

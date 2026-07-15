@@ -1,7 +1,7 @@
 import filtersService from '#server/service/filters.service';
-import type { BookingInfoDTO } from '~~/types/dto.types';
+import type { FetchCatalogBookingInfoDTO } from '#shared/types/dto/catalog.dto';
 export default defineEventHandler(async (event) => {
-  const dto = await readBody<BookingInfoDTO>(event);
+  const dto = await readBody<FetchCatalogBookingInfoDTO>(event);
   try {
     const [housingTypes, { minPrice, maxPrice }, amenities, foods, infrastructure] =
       await Promise.all([

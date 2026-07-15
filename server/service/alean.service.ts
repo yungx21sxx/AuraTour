@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import { XmlUtils } from '~~/server/utils/xml.utils';
-import type { ReservationAbodeTable, ReservationParams } from '~~/shared/types/server/alean.soap';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 
 export class AleanService {
   private readonly authEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/IewsServer';

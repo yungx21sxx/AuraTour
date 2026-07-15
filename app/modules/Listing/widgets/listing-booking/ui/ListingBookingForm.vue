@@ -4,17 +4,17 @@
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import useBooking from '~/modules/Booking/composables/useBooking';
-  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import BtnSecondary from '~/shared/ui/base/BtnSecondary.vue';
-  import useStatistics from '~/modules/Common/useStatistics';
-  import { parsePhone } from '~/modules/Common/Utils/phone.utils';
+  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
+  import useStatistics from '~/common/lib/useStatistics';
+  import { parsePhone } from '~/common/lib/phoneFormater';
   import useBonus from '~/modules/Listing/entities/listing/model/useBonus';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import TelegramIcon from '~/shared/ui/icons/social/TelegramIcon.vue';
+  import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import { formatDays } from '~/utils/utils';
+  import { formatDays } from '~/common/lib/listing/utils';
 
   const authUser = useAuthUser();
   const { applyBonus } = useBonus();

@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '#server/service/prisma.service';
 
 export default defineEventHandler(async (event) => {
   const citiesWithCounts = await prisma.city.findMany({

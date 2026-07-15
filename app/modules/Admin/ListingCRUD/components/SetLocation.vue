@@ -14,7 +14,7 @@
   import { mdiHome } from '@mdi/js';
   import type { Feature, YMap } from '@yandex/ymaps3-types';
   import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   const listingFormStore = useListingFormStore();
   const { formData } = storeToRefs(listingFormStore);

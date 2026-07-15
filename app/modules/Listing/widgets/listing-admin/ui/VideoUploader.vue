@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type { VideoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   type FormValidationResult = {
     valid: boolean;

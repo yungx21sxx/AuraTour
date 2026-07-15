@@ -3,7 +3,7 @@
   import ListingRoomItem from '~/modules/Listing/widgets/listing-page/ui/ListingRoomItem.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import { getWordWithProperEnding } from '~/shared/lib/listing/stringTransformers';
+  import { getWordWithProperEnding } from '~/common/lib/listing/stringTransformers';
 
   const { listing } = useListing();
 

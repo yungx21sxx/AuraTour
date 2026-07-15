@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
       event,
       createError({
         statusCode: 500,
-        statusMessage: 'Internal server error',
+        statusMessage: 'Internal types error',
       }),
     );
   }

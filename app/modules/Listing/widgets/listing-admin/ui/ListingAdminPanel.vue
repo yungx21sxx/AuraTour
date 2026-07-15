@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { ListingBookingApi } from '~/shared/api/booking/listingBookingApi';
+  import { ListingBookingApi } from '~/common/api/booking/listingBookingApi';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BookingsAdminList from '~/modules/Listing/widgets/listing-admin/ui/BookingsAdminList.vue';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { mdiPencil, mdiDeleteForeverOutline, mdiPlus } from '@mdi/js';
   import AleanListingAdminForm from '~/modules/Listing/widgets/listing-admin/ui/AleanListingAdminForm.vue';
   import ListingStatistic from '~/modules/Listing/widgets/listing-admin/ui/ListingStatistic.vue';

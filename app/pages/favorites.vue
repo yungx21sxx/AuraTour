@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { mdiHeartPlusOutline } from '@mdi/js';
   import useFavorites from '~/components/pages/Favorites/useFavorites';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
-  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
-  import type { IListingPreviewResponse } from '~~/types/response.types';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+  import type { IListingPreviewResponse } from '#shared/types/response/catalog.response';
 
   const { getLocaleStoreData } = useFavorites();
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import type { RoomCategory } from '#shared/types/response/alean.response';
   import { mdiCalendar } from '@mdi/js';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
-  import { formatDays, getWordWithProperEnding } from '~/utils/utils';
+  import { formatDays, getWordWithProperEnding } from '~/common/lib/listing/utils';
 
   const { openHotelCheckout } = useBookingCheckoutNavigation();
 

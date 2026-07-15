@@ -1,7 +1,7 @@
 import { getAuthorizedAleanService } from '#server/service/alean-session.service';
 import { AleanService } from '#server/service/alean.service';
 import { prisma } from '#server/service/prisma.service';
-import type { ReservationAbodeTable, ReservationParams } from '#shared/types/server/alean.soap';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 
 function normalizeDate(dateValue: string) {
   return dateValue.split('T')[0] ?? dateValue;

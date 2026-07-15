@@ -2,9 +2,9 @@
   import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import { formatDate } from '~/shared/lib/listing/dates';
-  import DateRangePickModal from '~/shared/ui/base/DateRangePickModal.vue';
-  import type { CloseDatesDTO } from '~~/types/booking.types';
+  import { formatDate } from '~/common/lib/listing/dates';
+  import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
+  import type { CloseDatesDTO } from '#shared/types/dto/booking.dto';
 
   const { listing, mainListingData } = useListing();
   const authUser = useAuthUser();

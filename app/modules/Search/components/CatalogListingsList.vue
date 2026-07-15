@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiMapOutline } from '@mdi/js';
-  import ListingItemSceleton from '~/shared/ui/listing/ListingItemSceleton.vue';
-  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
+  import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
+  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
   import useAdmin from '~/modules/Auth/composables/useAdmin';

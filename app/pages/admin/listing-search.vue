@@ -2,7 +2,7 @@
   import { mdiMagnify } from '@mdi/js';
   import type { H3Error } from 'h3';
   import { ref } from 'vue';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   definePageMeta({
     layout: 'admin',

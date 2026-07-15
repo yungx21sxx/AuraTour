@@ -1,8 +1,8 @@
-import type { BookingWithAllRelations } from '#shared/types/server/bookingWithIncludes.type';
+import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type';
 import type { Context } from 'grammy';
 import { Bot } from 'grammy';
 import { parsePhoneNumber } from 'libphonenumber-js';
-import { getWordWithProperEnding } from '~/shared/lib/listing/stringTransformers';
+import { getWordWithProperEnding } from '~/common/lib/listing/stringTransformers';
 
 export class TelegramService {
   private bot: Bot<Context>;

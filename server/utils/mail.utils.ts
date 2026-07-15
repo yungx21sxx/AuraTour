@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 import { prisma } from '#server/service/prisma.service';
 import type { Booking, Listing } from '@prisma/client';
-import type { BookingWithAllRelations } from '#shared/types/server/bookingWithIncludes.type';
+import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type';
 
 const logoSVG = '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" />';
 function beautifyDate(dateInput: Date): string {

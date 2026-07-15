@@ -11,7 +11,7 @@
   import { storeToRefs } from 'pinia';
   import useFavorites from '~/components/pages/Favorites/useFavorites';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import GoBackButton from '~/shared/ui/base/GoBackButton.vue';
+  import GoBackButton from '~/common/ui/base/GoBackButton.vue';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue';

@@ -4,7 +4,7 @@ export default {
     './app/app.vue',
     './app/assets/**/*.{svg,scss,css}',
     './app/components/**/*.{vue,js,ts}',
-    './app/shared/**/*.{vue,js,ts}',
+    './app/common/**/*.{vue,js,ts}',
     './app/modules/**/*.{vue,js,ts}',
     './app/pages/**/*.{vue,js,ts}',
   ],

@@ -7,7 +7,7 @@
   } from '@mdi/js';
   import useAuthModal from '~/modules/Auth/composables/useAuthModal';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const authUser = useAuthUser();
   const { openAuthModal } = useAuthModal();

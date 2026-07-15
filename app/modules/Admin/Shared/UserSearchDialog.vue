@@ -43,7 +43,7 @@
   import { useFetch } from '#app';
   import { mdiClose } from '@mdi/js';
   import { ref, watch } from 'vue';
-  import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
+  import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
 
   const props = defineProps<{
     isOpen: boolean;

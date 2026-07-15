@@ -1,4 +1,4 @@
-import type { CloseDatesDTO } from '~~/types/booking.types';
+import type { CloseDatesDTO } from '#shared/types/dto/booking.dto';
 import { prisma } from '#server/service/prisma.service';
 
 export default defineEventHandler(async (event) => {

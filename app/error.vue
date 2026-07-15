@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type { NuxtError } from '#app';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const props = defineProps<{
     error: NuxtError;

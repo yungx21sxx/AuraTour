@@ -4,7 +4,7 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import type { IHotelSearchItem } from '~~/types/search.types';
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import BookingSearchLocation from './BookingSearchLocation.vue';
 
   interface Props {

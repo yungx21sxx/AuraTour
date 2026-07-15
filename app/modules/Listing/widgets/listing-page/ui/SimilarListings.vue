@@ -3,7 +3,7 @@
   import createEmblaCarouselVue from 'embla-carousel-vue';
   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import ListingItemSmall from '~/shared/ui/listing/ListingItemSmall.vue';
+  import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
 
   const { mainListingData } = useListing();

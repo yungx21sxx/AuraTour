@@ -7,10 +7,10 @@
   import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
   import type { RoomCreateFormData } from '~/modules/Admin/ListingCRUD/types/form-data.types';
   import { createDefaultRoomFormData } from '~/modules/Admin/ListingCRUD/utils/listingForm';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
-  import BedIcon from '~/shared/ui/icons/listing/BedIcon.vue';
-  import FitIcon from '~/shared/ui/icons/listing/FitIcon.vue';
-  import RoomsIcon from '~/shared/ui/icons/listing/RoomsIcon.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
+  import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
+  import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
 
   const listingFormStore = useListingFormStore();
   const { formData } = storeToRefs(listingFormStore);

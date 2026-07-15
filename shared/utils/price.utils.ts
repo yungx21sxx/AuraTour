@@ -57,7 +57,6 @@ export class PriceUtils {
     checkIn = new Date(checkIn);
     checkOut = new Date(checkOut);
 
-    //@ts-ignore
     const dayInMilliseconds = 24 * 60 * 60 * 1000;
 
     let totalPrice = 0;

@@ -2,7 +2,7 @@
 <script setup lang="ts">
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   const authUser = useAuthUser();
   const { mainListingData } = useListing();

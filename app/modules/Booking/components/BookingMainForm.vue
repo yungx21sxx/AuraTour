@@ -12,8 +12,8 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
-  import type { IHotelSearchItem } from '~~/types/search.types';
+  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   // Composables
   const {

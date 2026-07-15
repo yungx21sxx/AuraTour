@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia';
 import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 import { useBookingQueryUtils } from '~/modules/Booking';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-import useStatistics from '~/modules/Common/useStatistics';
+import useStatistics from '~/common/lib/useStatistics';
 import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
 import useListing from '~/modules/Listing/entities/listing/model/useListing';
 

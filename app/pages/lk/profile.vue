@@ -4,8 +4,8 @@
   import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
   import { useAuth } from '~/modules/Auth/composables/useAuth';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { formatDate } from '~/shared/lib/listing/dates';
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import { formatDate } from '~/common/lib/listing/dates';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   definePageMeta({
     layout: 'lk',

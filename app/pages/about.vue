@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import useSearch from '~/modules/Booking/composables/useSearch';
-  import CallBackForm from '~/modules/Common/CallBackForm.vue';
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
+  import CallBackForm from '~/common/ui/base/CallBackForm.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import IpDetailsCard from '~/modules/Pages/About/IpDetailsCard.vue';
   import MainPageServices from '~/modules/Pages/MainPage/MainPageServices.vue';
   import PassListingBanner from '~/modules/Pages/MainPage/PassListingBanner.vue';

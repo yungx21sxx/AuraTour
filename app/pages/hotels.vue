@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import MenuMain from '~/modules/Menu/components/MenuMain.vue';
-  import TelegaIcon from '~/modules/Pages/MainPage/Icons/TelegaIcon.vue';
-  import VkIcon from '~/modules/Pages/MainPage/Icons/VkIcon.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+  import TelegaIcon from '~/modules/MainPage/Icons/TelegaIcon.vue';
+  import VkIcon from '~/modules/MainPage/Icons/VkIcon.vue';
 
   const isLoading = ref(true);
 

@@ -46,7 +46,7 @@
   import type { ImageListType } from '#shared/types/response/alean.response';
   import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import type { IPhoto } from '~~/types/response.types';
+  import type { IPhoto } from '#shared/types/response/response.types';
 
   const { isMobile } = useDevice();
 

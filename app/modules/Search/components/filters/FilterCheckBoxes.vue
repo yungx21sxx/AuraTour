@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type { IFilterProperty } from '~/modules/Search/types/response.types';
 
-  import useShowListingCount from '~/composables/useShowListingCount';
+  import useShowListingCount from '~/common/lib/useShowListingCount';
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
   const showListingCount = useShowListingCount();
 

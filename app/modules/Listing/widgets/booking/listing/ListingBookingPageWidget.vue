@@ -2,7 +2,7 @@
   import { mdiCashCheck, mdiHomeCityOutline } from '@mdi/js';
   import { storeToRefs } from 'pinia';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import GuestForm from '~/shared/ui/booking/GuestForm.vue';
+  import GuestForm from '~/common/ui/booking/GuestForm.vue';
   import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
   import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
   import { useListingCheckoutStore } from '~/modules/Listing/entities/booking/model/useListingCheckoutStore';

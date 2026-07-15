@@ -45,7 +45,7 @@
   import useAuthStep from '~/modules/Auth/composables/useAuthStep';
   import type { IAuthUser } from '~/modules/Auth/types/user.types';
 
-  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   const maskEmail = (email: string) => {
     const [localPart, domain] = email.split('@');

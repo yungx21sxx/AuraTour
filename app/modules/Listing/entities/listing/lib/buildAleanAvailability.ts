@@ -3,8 +3,8 @@ import type {
   AleanHotelDescription,
   RoomCategory,
 } from '#shared/types/response/alean.response';
-import type { ReservationAbodeTable, ReservationParams } from '#shared/types/server/alean.soap';
-import { calculateNights } from '~/shared/lib/listing';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
+import { calculateNights } from '~/common/lib/listing';
 import type {
   HotelOption,
   HotelServiceList,

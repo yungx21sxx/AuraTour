@@ -18,7 +18,7 @@
   } from 'vue-yandex-maps';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
+  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   const { bookingDTO } = useCatalog();
 

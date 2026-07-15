@@ -22,8 +22,8 @@
     getStatusIcon,
     getStatusText,
   } from '~/modules/Admin/Booking/utils';
-  import BtnSecondary from '~/shared/ui/base/BtnSecondary.vue';
-  import AleanBookingEditModal from '~/shared/ui/booking/admin/AleanBookingEditModal.vue';
+  import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
+  import AleanBookingEditModal from '~/common/ui/booking/admin/AleanBookingEditModal.vue';
 
   const { booking } = defineProps<{
     booking: BookingItemWithListingAdminResponse;

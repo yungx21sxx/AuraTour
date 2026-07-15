@@ -4,9 +4,12 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import type { IMultiSearchResponse, IHotelSearchItem } from '~~/types/search.types';
+  import type {
+    IMultiSearchResponse,
+    IHotelSearchItem,
+  } from '#shared/types/response/search.response';
   import { useDebounce } from '~/modules/Search/composables/useDebounce';
-  import useShowListingCount from '~/composables/useShowListingCount';
+  import useShowListingCount from '~/common/lib/useShowListingCount';
   import BookingSuggestion from './BookingSuggestion.vue';
 
   interface Props {

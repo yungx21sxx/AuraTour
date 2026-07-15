@@ -1,5 +1,5 @@
 import { getAleanAvailabilityWithRetry } from '~~/server/service/alean-availability.service';
-import type { ReservationParams } from '~~/shared/types/server/alean.soap';
+import type { ReservationParams } from '#server/types/alean.soap';
 
 export default defineEventHandler(async (event) => {
   const dto = await readBody<ReservationParams>(event);
