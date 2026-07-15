@@ -1,5 +1,5 @@
 import useStatistics from '~/common/lib/useStatistics';
-import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import { useAuthUser } from '~/common/auth/useAuthUser';
 
 export default () => {
   const favoriteListingIDs = useState<number[]>('favorite', () => []);

@@ -1,4 +1,4 @@
-import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import { useAuthUser } from '~/common/auth/useAuthUser';
 
 export default (): boolean => {
   const user = useAuthUser();

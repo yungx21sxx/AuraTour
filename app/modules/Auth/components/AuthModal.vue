@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
+  import useAuthModal from '~/common/auth/useAuthModal';
   import useAuthStep from '~/modules/Auth/composables/useAuthStep';
-  import { useAuth } from '~/modules/Auth/composables/useAuth';
+  import { useAuth } from '~/common/auth/useAuth';
   import { mdiClose } from '@mdi/js';
   import RegisrationForm from '~/modules/Auth/components/RegisrationForm.vue';
   import LoginForm from '~/modules/Auth/components/LoginForm.vue';
@@ -29,9 +29,9 @@
     });
   }
 
-  function onAuthSuccess(userResponse: IAuthUser) {
-    const { setAuthUser } = useAuth();
-    setAuthUser(userResponse);
+  async function onAuthSuccess(_userResponse: IAuthUser) {
+    const { refreshAuthUser } = useAuth();
+    await refreshAuthUser();
     resetAuthStep();
     closeAuthModal();
   }

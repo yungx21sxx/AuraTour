@@ -11,6 +11,7 @@ import {
   buildListingPayload,
   type ListingUserRole,
 } from '~/modules/Admin/ListingCRUD/utils/listingForm';
+import { apiFetch } from '~/common/api/client';
 
 function scrollToErrors() {
   if (!import.meta.client) {
@@ -73,13 +74,14 @@ export default function useUpdateListing() {
     try {
       listingFormStore.isLoading = true;
 
-      const listingResponse = await $fetch<{ id: number }>('/api/listing/admin/update-listing', {
+      const listingResponse = await apiFetch<{ id: number }>('/api/listing/admin/update-listing', {
         method: 'PUT',
         body: {
           listing: payload,
           id: listingId,
           manualListingId,
         },
+        alerts: true,
       });
 
       if (['TOURIST', 'LANDLORD', 'MANAGER'].includes(userRole)) {

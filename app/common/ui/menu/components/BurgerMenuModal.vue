@@ -17,9 +17,9 @@
     mdiLogout,
     mdiMapMarker,
   } from '@mdi/js';
-  import { useAuth } from '~/modules/Auth/composables/useAuth';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuth } from '~/common/auth/useAuth';
+  import useAuthModal from '~/common/auth/useAuthModal';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
   import useSearch from '~/modules/Booking/composables/useSearch';
   import type {
@@ -84,7 +84,7 @@
       <div
         class="flex items-center justify-between px-4 py-4 bg-md3-surface border-b border-md3-outlineVariant"
       >
-        <NuxtLink to="/public" external class="flex items-center">
+        <NuxtLink to="/" external class="flex items-center">
           <MainLogo variant="dark" class="h-7 w-auto" />
         </NuxtLink>
         <v-icon :icon="mdiClose" class="burger-menu-close" @click="close"></v-icon>

@@ -10,6 +10,7 @@ import {
   buildListingPayload,
   type ListingUserRole,
 } from '~/modules/Admin/ListingCRUD/utils/listingForm';
+import { apiFetch } from '~/common/api/client';
 
 function scrollToErrors() {
   if (!import.meta.client) {
@@ -55,9 +56,10 @@ export default function useCreateListing() {
     try {
       listingFormStore.isLoading = true;
 
-      const listingResponse = await $fetch<{ id: number }>('/api/listing/admin/create', {
+      const listingResponse = await apiFetch<{ id: number }>('/api/listing/admin/create', {
         method: 'POST',
         body: payload,
+        alerts: true,
       });
 
       if (['TOURIST', 'LANDLORD', 'MANAGER'].includes(userRole)) {

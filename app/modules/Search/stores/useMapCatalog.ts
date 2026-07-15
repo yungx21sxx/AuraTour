@@ -1,4 +1,4 @@
-import useCatalog from '~/modules/Search/composables/useCatalog';
+import useCatalog from '~/modules/Search/stores/useCatalog';
 import type { IListingMapResponse } from '#shared/types/response/listing.response';
 import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
 

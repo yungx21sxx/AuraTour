@@ -5,8 +5,8 @@
     mdiPhoneOutline,
     mdiWrenchCogOutline,
   } from '@mdi/js';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import useAuthModal from '~/common/auth/useAuthModal';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import MainLogo from '~/common/ui/menu/icons/MainLogo.vue';
 
   const { openAuthModal } = useAuthModal();
@@ -29,7 +29,7 @@
         <!-- Logo and Social Links -->
         <div class="footer-section order-1 lg:order-1">
           <NuxtLink
-            to="/public"
+            to="/"
             class="inline-flex items-center gap-2 mb-4"
             aria-label="Главная страница"
           >
@@ -110,7 +110,7 @@
           <h3 class="text-md3-onSurface font-medium mb-4 lg:mb-6">Карта сайта</h3>
           <div class="flex flex-wrap gap-x-6 gap-y-4">
             <NuxtLink
-              to="/public"
+              to="/"
               class="text-md3-onSurfaceVariant hover:text-md3-primary transition-colors duration-200 cursor-pointer"
               >Главная</NuxtLink
             >

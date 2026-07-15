@@ -2,7 +2,7 @@ import type { AleanHotelDescription } from '#shared/types/response/alean.respons
 import type { ManualListingDataResponse } from '#shared/types/response/listing.response';
 import { format } from 'date-fns';
 import { storeToRefs } from 'pinia';
-import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import { useAuthUser } from '~/common/auth/useAuthUser';
 import { useBookingQueryUtils } from '~/modules/Booking';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import useStatistics from '~/common/lib/useStatistics';

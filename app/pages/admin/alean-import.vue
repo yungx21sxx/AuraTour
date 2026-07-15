@@ -1,21 +1,22 @@
 <script setup lang="ts">
   import type {
-    AleanImportEvent,
-    AleanImportLogItem,
-    AleanImportSnapshot,
-  } from '#shared/types/admin/alean-import';
-  import {
-    mdiCheckCircleOutline,
-    mdiCloudUploadOutline,
-    mdiLanConnect,
-    mdiLanDisconnect,
-    mdiOpenInNew,
-    mdiRefresh,
-  } from '@mdi/js';
+  AleanImportEvent,
+  AleanImportLogItem,
+  AleanImportSnapshot,
+} from '#shared/types/admin/alean-import';
+import {
+  mdiCheckCircleOutline,
+  mdiCloudUploadOutline,
+  mdiLanConnect,
+  mdiLanDisconnect,
+  mdiOpenInNew,
+  mdiRefresh,
+} from '@mdi/js';
+import { SCOPES } from '~/common/auth/scopes';
 
   definePageMeta({
     layout: 'admin',
-    middleware: ['admin-strict'],
+    requiredScopes: [SCOPES.ADMIN],
   });
 
   const STORAGE_KEY = 'admin:alean-import:last-snapshot';

@@ -1,104 +1,113 @@
 <template>
-  <v-container>
-    <h1 class="mb-4">Бронирования</h1>
-    <!-- Фильтры -->
-    <v-row class="mb-8">
-      <v-col cols="12" md="3">
+  <v-container class="py-6">
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h1 class="text-3xl font-semibold text-slate-900">Бронирования</h1>
+        <p class="text-sm text-slate-500">
+          Найдено: {{ totalCount }} {{ totalCount === 1 ? 'бронирование' : 'бронирований' }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <v-autocomplete
-          v-model="selectedCity"
-          :items="cities"
+          v-model="selectedCityId"
+          :items="cityOptions"
           item-title="cityName"
           item-value="id"
-          label="Выберите город"
-          return-object
+          label="Город"
           hide-details
           clearable
-        ></v-autocomplete>
-      </v-col>
+        />
 
-      <v-col cols="12" md="3">
         <v-select
-          v-model="selectedManager"
-          :items="managers"
+          v-model="selectedManagerId"
+          :items="managerOptions"
           item-title="fullName"
           item-value="id"
-          label="Выберите менеджера"
-          return-object
+          label="Менеджер"
           hide-details
           clearable
-        ></v-select>
-      </v-col>
+        />
 
-      <v-col cols="12" md="3">
         <v-select
           v-model="selectedStatus"
           :items="statusOptions"
           item-title="label"
           item-value="value"
-          label="Выберите статус"
+          label="Статус"
           hide-details
           clearable
-        ></v-select>
-      </v-col>
+        />
 
-      <v-col cols="12" md="3">
         <v-select
           v-model="selectedSortBy"
           :items="sortOptions"
           item-title="label"
           item-value="value"
+          label="Сортировка"
           hide-details
-          label="Сортировать по"
-          clearable
-        ></v-select>
-      </v-col>
-    </v-row>
-
-    <!-- Список бронирований -->
-    <div class="booking-list mb-8 mt-8">
-      <v-expansion-panels>
-        <FullBookingItemAdmin
-          v-for="booking of bookings"
-          :key="booking.id"
-          :booking="booking"
-          @on-update="onBookingsUpdate"
         />
-      </v-expansion-panels>
-
-      <!-- Индикатор загрузки -->
-      <div v-if="isLoading" class="loading-indicator">
-        <v-progress-circular indeterminate color="primary"></v-progress-circular>
       </div>
 
-      <!-- Элемент-пустышка для Intersection Observer -->
-      <div ref="observerElement"></div>
+      <v-alert v-if="bookingsErrorMessage" type="error" variant="tonal">
+        {{ bookingsErrorMessage }}
+      </v-alert>
+
+      <div v-if="isInitialLoading" class="flex justify-center py-12">
+        <v-progress-circular indeterminate color="primary" />
+      </div>
+
+      <v-alert
+        v-else-if="isEmptyState"
+        type="info"
+        variant="tonal"
+        text="По текущим фильтрам бронирования не найдены"
+      />
+
+      <v-infinite-scroll v-else mode="intersect" margin="200" color="primary" @load="onLoadMore">
+        <div class="space-y-6">
+          <v-expansion-panels>
+            <FullBookingItemAdmin
+              v-for="booking in bookings"
+              :key="booking.id"
+              :booking="booking"
+              @on-update="onBookingsUpdate"
+            />
+          </v-expansion-panels>
+        </div>
+      </v-infinite-scroll>
     </div>
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+  import type {
+    BookingAdminListItemResponse,
+    BookingAdminListResponse,
+    BookingSortField,
+    BookingStatus,
+  } from '#shared/types/response/booking.response';
+  import { computed, ref, watch } from 'vue';
+  import { apiFetch } from '~/common/api/client';
+  import { SCOPES } from '~/common/auth/scopes';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import useSearch from '~/modules/Booking/composables/useSearch';
-  import type { ICitySearchItem } from '~/modules/Booking/types/response.types';
 
   definePageMeta({
     layout: 'admin',
-    middleware: ['admin-only'],
+    requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
   });
 
-  interface City {
+  interface CityOption {
+    id: number;
     cityName: string;
-    id: number;
   }
 
-  interface Manager {
+  interface ManagerOption {
+    id: number;
     fullName: string;
-    id: number;
   }
-
-  type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
 
   interface StatusOption {
     value: BookingStatus;
@@ -106,24 +115,25 @@
   }
 
   interface SortOption {
-    value: string;
+    value: BookingSortField;
     label: string;
   }
 
-  // Состояние фильтров
-  const selectedCity = ref<City | null>(null);
-  const selectedManager = ref<Manager | null>(null);
-  const selectedStatus = ref<BookingStatus | null>('PENDING');
-  const selectedSortBy = ref<string>('createdAt'); // По умолчанию сортировка по дате создания
+  interface BookingListFilters {
+    cityId: number | null;
+    managerId: number | null;
+    status: BookingStatus | null;
+    sortBy: BookingSortField;
+  }
 
-  // Пагинация
-  const currentPage = ref(1);
-  const pageSize = ref(10);
-  const totalPages = ref(1);
+  type InfiniteScrollDoneStatus = 'ok' | 'empty' | 'loading' | 'error';
 
-  // Списки для select
-  const cities = ref<City[]>([]);
-  const managers = ref<Manager[]>([]);
+  interface InfiniteScrollLoadEvent {
+    done: (status: InfiniteScrollDoneStatus) => void;
+  }
+
+  const BOOKINGS_PAGE_SIZE = 10;
+
   const statusOptions: StatusOption[] = [
     { value: 'PENDING', label: 'Ожидает подтверждения' },
     { value: 'CONFIRMED', label: 'Подтверждено' },
@@ -132,232 +142,149 @@
   ];
 
   const sortOptions: SortOption[] = [
-    { value: 'createdAt', label: 'Дате создания' },
-    { value: 'checkIn', label: 'Дате заселения' },
+    { value: 'createdAt', label: 'По дате создания' },
+    { value: 'checkIn', label: 'По дате заселения' },
   ];
-  const search = useSearch();
-
-  // Функции-заглушки для загрузки городов и менеджеров
-  async function loadCities() {
-    const searchData = await search.loadSearchData();
-    cities.value = searchData.cities.map((city: ICitySearchItem) => ({
-      id: city.id,
-      cityName: city.cityName,
-    }));
-  }
-
-  async function loadManagers() {
-    managers.value = await $fetch('/api/users/load-managers');
-  }
-
-  // Создаём свойство fullName для отображения в v-select
-
-  // Список бронирований
-  const bookings = ref<any[]>([]);
-  const isLoading = ref(false);
-  const isAllDataLoaded = ref(false);
-
-  // Элемент для Intersection Observer
-  const observerElement = ref<HTMLElement | null>(null);
-  let observer: IntersectionObserver | null = null;
 
   const authUser = useAuthUser();
-  // Загрузка данных при монтировании компонента
-  onMounted(async () => {
-    await loadCities();
-    await loadManagers();
-    if (authUser.value && authUser.value.role === 'MANAGER' && managers.value) {
-      selectedManager.value =
-        managers.value.find((manager) => manager.id === authUser.value?.id) || null;
-    }
-    resetData();
-    await fetchBookings();
-    initIntersectionObserver();
+  const queryCache = useQueryCache();
+  const search = useSearch();
+
+  const selectedCityId = ref<number | null>(null);
+  const selectedManagerId = ref<number | null>(null);
+  const selectedStatus = ref<BookingStatus | null>('PENDING');
+  const selectedSortBy = ref<BookingSortField>('createdAt');
+
+  const cityOptions = computed<CityOption[]>(() =>
+    search.cities.value.map((city) => ({
+      id: city.id,
+      cityName: city.cityName,
+    })),
+  );
+
+  const managersQuery = useQuery<ManagerOption[]>({
+    key: () => ['admin', 'booking-filters', 'managers'],
+    query: () => apiFetch<ManagerOption[]>('/api/users/load-managers'),
+    staleTime: 1000 * 60 * 10,
   });
 
-  const onBookingsUpdate = async () => {
-    resetData();
-    await fetchBookings();
-    // Переинициализируем observer после обновления данных
-    await nextTick();
-    initIntersectionObserver();
-  };
+  const managerOptions = computed(() => managersQuery.data.value ?? []);
 
-  onBeforeUnmount(() => {
-    if (observer) {
-      observer.disconnect();
-    }
-  });
+  watch(
+    () => authUser.value,
+    (user) => {
+      if (user?.role === 'MANAGER' && selectedManagerId.value === null) {
+        selectedManagerId.value = user.id;
+      }
+    },
+    { immediate: true },
+  );
 
-  // Следим за изменениями фильтров и сбрасываем состояние
-  watch([selectedCity, selectedManager, selectedStatus, selectedSortBy], async () => {
-    resetData();
-    await fetchBookings();
-    // Переинициализируем observer после загрузки новых данных
-    await nextTick();
-    initIntersectionObserver();
-  });
+  const bookingFilters = computed<BookingListFilters>(() => ({
+    cityId: selectedCityId.value,
+    managerId: selectedManagerId.value,
+    status: selectedStatus.value,
+    sortBy: selectedSortBy.value,
+  }));
 
-  // Функция для сброса данных
-  function resetData() {
-    // Отключаем observer перед сбросом данных
-    if (observer) {
-      observer.disconnect();
-      observer = null;
-    }
+  function buildBookingListKey() {
+    const filters = bookingFilters.value;
 
-    bookings.value = [];
-    currentPage.value = 1;
-    totalPages.value = 1;
-    isAllDataLoaded.value = false;
-    isLoading.value = false;
+    return [
+      'admin',
+      'booking-list',
+      filters.cityId ?? 'ALL',
+      filters.managerId ?? 'ALL',
+      filters.status ?? 'ALL',
+      filters.sortBy,
+    ] as const;
   }
 
-  // Функция для получения списка бронирований
-  async function fetchBookings() {
-    if (isLoading.value || isAllDataLoaded.value) {
+  function buildBookingParams(page: number) {
+    const filters = bookingFilters.value;
+
+    return {
+      page,
+      pageSize: BOOKINGS_PAGE_SIZE,
+      sortBy: filters.sortBy,
+      ...(filters.cityId !== null ? { cityId: filters.cityId } : {}),
+      ...(filters.managerId !== null ? { managerId: filters.managerId } : {}),
+      ...(filters.status ? { status: filters.status } : {}),
+    };
+  }
+
+  const bookingsQuery = useInfiniteQuery<BookingAdminListResponse, Error, number>({
+    key: buildBookingListKey,
+    initialPageParam: 1,
+    query: ({ pageParam }) =>
+      apiFetch<BookingAdminListResponse>('/api/bookings/all', {
+        params: buildBookingParams(pageParam),
+      }),
+    getNextPageParam: (lastPage) =>
+      lastPage.page * lastPage.pageSize < lastPage.totalCount ? lastPage.page + 1 : null,
+    staleTime: 1000 * 30,
+  });
+
+  const bookings = computed<BookingAdminListItemResponse[]>(
+    () => bookingsQuery.data.value?.pages.flatMap((page) => page.bookings) ?? [],
+  );
+
+  const totalCount = computed(() => bookingsQuery.data.value?.pages[0]?.totalCount ?? 0);
+  const isInitialLoading = computed(
+    () => bookingsQuery.isPending.value && bookings.value.length === 0,
+  );
+  const isEmptyState = computed(
+    () => !isInitialLoading.value && !bookingsErrorMessage.value && bookings.value.length === 0,
+  );
+
+  function readErrorMessage(error: unknown) {
+    if (!error || typeof error !== 'object') {
+      return '';
+    }
+
+    const errorRecord = error as {
+      data?: { statusMessage?: string; message?: string };
+      statusMessage?: string;
+      message?: string;
+    };
+
+    return (
+      errorRecord.data?.statusMessage ||
+      errorRecord.data?.message ||
+      errorRecord.statusMessage ||
+      errorRecord.message ||
+      ''
+    );
+  }
+
+  const bookingsErrorMessage = computed(() => {
+    if (!bookingsQuery.error.value) {
+      return '';
+    }
+
+    return readErrorMessage(bookingsQuery.error.value) || 'Не удалось загрузить бронирования';
+  });
+
+  async function onLoadMore({ done }: InfiniteScrollLoadEvent) {
+    if (bookingsQuery.isLoading.value || bookingsQuery.isPending.value) {
+      done('ok');
       return;
     }
 
-    isLoading.value = true;
+    if (!bookingsQuery.hasNextPage.value) {
+      done('empty');
+      return;
+    }
 
     try {
-      const queryParams: Record<string, any> = {
-        page: currentPage.value,
-        pageSize: pageSize.value,
-        sortBy: selectedSortBy.value,
-      };
-
-      if (selectedCity.value) {
-        queryParams.cityId = selectedCity.value.id;
-      }
-
-      if (selectedManager.value) {
-        queryParams.managerId = selectedManager.value.id;
-      }
-
-      if (selectedStatus.value) {
-        queryParams.status = selectedStatus.value;
-      }
-
-      const response = await $fetch('/api/bookings/all', {
-        params: queryParams,
-      });
-
-      // Проверяем, есть ли ошибка в ответе
-      if (response && 'error' in response) {
-        console.error('Ошибка от сервера:', response.error);
-        return;
-      }
-
-      // Проверяем, что есть массив bookings
-      if (!response || !('bookings' in response) || !Array.isArray(response.bookings)) {
-        console.error('Некорректная структура данных от сервера:', response);
-        return;
-      }
-
-      // Обработка полученных данных
-      if (response.bookings.length > 0) {
-        bookings.value.push(...response.bookings);
-        totalPages.value = Math.ceil((response.totalCount || 0) / pageSize.value);
-
-        // Увеличиваем страницу только после успешной загрузки
-        currentPage.value += 1;
-
-        // Проверяем, есть ли еще данные для загрузки
-        if (currentPage.value > totalPages.value) {
-          isAllDataLoaded.value = true;
-        }
-      } else {
-        // Если данных нет, значит достигнут конец
-        isAllDataLoaded.value = true;
-      }
-    } catch (error) {
-      console.error('Ошибка при загрузке бронирований:', error);
-    } finally {
-      isLoading.value = false;
+      await bookingsQuery.loadNextPage();
+      done(bookingsQuery.hasNextPage.value ? 'ok' : 'empty');
+    } catch {
+      done('error');
     }
   }
 
-  // Инициализация Intersection Observer
-  function initIntersectionObserver() {
-    // Отключаем предыдущий observer
-    if (observer) {
-      observer.disconnect();
-      observer = null;
-    }
-
-    // Проверяем, что элемент существует
-    if (!observerElement.value) {
-      console.warn('Observer element not found, retrying...');
-      // Попробуем еще раз через небольшую задержку
-      setTimeout(() => {
-        if (observerElement.value) {
-          initIntersectionObserver();
-        }
-      }, 100);
-      return;
-    }
-
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (
-          entries.length > 0 &&
-          entries[0]?.isIntersecting &&
-          !isLoading.value &&
-          !isAllDataLoaded.value
-        ) {
-          console.log('Intersection detected, loading more bookings...');
-          fetchBookings();
-        }
-      },
-      {
-        root: null, // Весь viewport
-        rootMargin: '0px',
-        threshold: 1.0,
-      },
-    );
-
-    observer.observe(observerElement.value);
-    console.log('Intersection Observer initialized');
-  }
-
-  // Функция для форматирования даты
-  function formatDate(dateString: string) {
-    const options: Intl.DateTimeFormatOptions = {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    };
-    return new Date(dateString).toLocaleDateString('ru-RU', options);
+  async function onBookingsUpdate() {
+    await queryCache.invalidateQueries({ key: ['admin', 'booking-list'] }, 'all');
   }
 </script>
-
-<style scoped>
-  /* Адаптивный дизайн */
-  @media (max-width: 600px) {
-    .v-col {
-      max-width: 100%;
-      flex-basis: 100%;
-    }
-  }
-
-  /* Стили для списка бронирований */
-
-  .booking-item {
-    padding: 16px;
-    border-bottom: 1px solid #e0e0e0;
-  }
-
-  @media screen and (max-width: 500px) {
-    .booking-list {
-      margin: 32px -32px;
-    }
-  }
-
-  .loading-indicator {
-    display: flex;
-    justify-content: center;
-    padding: 16px;
-  }
-</style>

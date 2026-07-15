@@ -6,7 +6,7 @@
   import { mdiPencil, mdiDeleteForeverOutline, mdiPlus } from '@mdi/js';
   import AleanListingAdminForm from '~/modules/Listing/widgets/listing-admin/ui/AleanListingAdminForm.vue';
   import ListingStatistic from '~/modules/Listing/widgets/listing-admin/ui/ListingStatistic.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
 
   const authUser = useAuthUser();
   const { mainListingData, listingSourceType } = useListing();

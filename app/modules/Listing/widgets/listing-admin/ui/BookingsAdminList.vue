@@ -33,7 +33,7 @@
   import AleanBookingEditModal from '~/common/ui/booking/admin/AleanBookingEditModal.vue';
 
   import CreateCloseDatesModel from '~/modules/Listing/widgets/listing-admin/ui/CreateCloseDatesModel.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import type { CloseDatesResponse } from '~~/shared/types/response/booking.response';
 
   const { mainListingData, listingSourceType } = useListing();

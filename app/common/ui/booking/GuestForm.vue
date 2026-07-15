@@ -9,7 +9,7 @@
   } from '@mdi/js';
   import type { PropType } from 'vue';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import type {
     BookingFormData,
     BookingGuest,

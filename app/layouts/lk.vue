@@ -11,7 +11,7 @@
   } from '@mdi/js';
   import { computed, watch } from 'vue';
   import { useDisplay } from 'vuetify';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const authUser = useAuthUser();

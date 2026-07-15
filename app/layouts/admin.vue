@@ -100,9 +100,11 @@
   } from '@mdi/js';
   import { computed, watch } from 'vue';
   import { useDisplay } from 'vuetify';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuth } from '~/common/auth/useAuth';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
+  const auth = useAuth();
   const authUser = useAuthUser();
   const { mdAndUp } = useDisplay();
   const route = useRoute();
@@ -111,7 +113,7 @@
   const navigationItems = computed(() => {
     const items = [];
 
-    if (authUser.value?.role === 'ADMIN') {
+    if (auth.isAdmin) {
       items.push(
         {
           title: 'Пользователи',

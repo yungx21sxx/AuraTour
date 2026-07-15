@@ -152,7 +152,7 @@
 
 <script setup lang="ts">
   import { mdiCalendarMonthOutline, mdiClose, mdiMagnify } from '@mdi/js';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import {
     applySelectedUserToFormData,

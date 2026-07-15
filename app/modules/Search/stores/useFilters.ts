@@ -2,9 +2,9 @@ import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type { LocationQuery, LocationQueryValue } from 'vue-router';
 import { BookingService } from '~/modules/Booking';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-import useCatalog from '~/modules/Search/composables/useCatalog';
+import useCatalog from '~/modules/Search/stores/useCatalog';
 import { useDebounce } from '~/modules/Search/composables/useDebounce';
-import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
 import { FILTERS_INIT_DATA } from '~/modules/Search/data/filters';
 import {
   filtersApiService,

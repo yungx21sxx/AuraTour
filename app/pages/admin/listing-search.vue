@@ -1,12 +1,13 @@
 <script setup lang="ts">
   import { mdiMagnify } from '@mdi/js';
-  import { H3Error } from 'h3';
-  import { ref } from 'vue';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+import { H3Error } from 'h3';
+import { ref } from 'vue';
+import { SCOPES } from '~/common/auth/scopes';
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   definePageMeta({
     layout: 'admin',
-    middleware: ['admin-only'],
+    requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
   });
 
   const listingId = ref<null | number>(null);

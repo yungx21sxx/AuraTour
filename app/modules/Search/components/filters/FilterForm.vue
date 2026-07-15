@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import FilterCheckBoxes from '~/modules/Search/components/filters/FilterCheckBoxes.vue';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
-  import useFilters from '~/modules/Search/composables/useFilters';
+  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import useFilters from '~/modules/Search/stores/useFilters';
   import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes';
   import type { IFilterProperty } from '~/modules/Search/types/response.types';
 

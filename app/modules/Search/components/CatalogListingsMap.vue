@@ -15,8 +15,8 @@
     YandexMapMarker,
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
-  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   const { bookingDTO } = useCatalog();

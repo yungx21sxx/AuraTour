@@ -8,7 +8,7 @@
   import CreateRooms from '~/modules/Admin/ListingCRUD/components/CreateRooms.vue';
   import SetManager from '~/modules/Admin/ListingCRUD/components/SetManager.vue';
   import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   const authUser = useAuthUser();
   const listingFormStore = useListingFormStore();
 

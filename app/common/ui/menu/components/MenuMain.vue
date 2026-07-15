@@ -8,9 +8,9 @@
     mdiLogout,
     mdiMenu,
   } from '@mdi/js';
-  import { useAuth } from '~/modules/Auth/composables/useAuth';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuth } from '~/common/auth/useAuth';
+  import useAuthModal from '~/common/auth/useAuthModal';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import useSearch from '~/modules/Booking/composables/useSearch';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
@@ -38,7 +38,7 @@
   <nav class="nav">
     <div class="wrapper nav__body">
       <NuxtLink
-        to="/public"
+        to="/"
         external
         style="width: fit-content; display: flex; flex-direction: column; justify-content: center"
         aria-label="Главная страница"

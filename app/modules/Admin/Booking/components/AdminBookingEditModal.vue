@@ -181,7 +181,7 @@
     type AdminBookingStatus,
   } from '~/modules/Admin/Booking/model/adminBookingEditModal';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import { ListingBookingApi } from '~/modules/Listing/entities/booking/api/listingBookingApi';
   import { calculatePrices } from '~/common/lib/listing/calculatePrices';
   import { PREPAY_PERCENT } from '~/common/lib/listing/constants';

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
-  import useFilters from '~/modules/Search/composables/useFilters';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
+  import useFilters from '~/modules/Search/stores/useFilters';
+  import useCatalog from '~/modules/Search/stores/useCatalog';
   import { mdiClose } from '@mdi/js';
   import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
   const { filtersModalIsOpen, resetFilters } = useFilters();

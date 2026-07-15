@@ -8,17 +8,12 @@
   import SetManager from '~/modules/Admin/ListingCRUD/components/SetManager.vue';
   import useCreateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing';
   import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
 
   const authUser = useAuthUser();
   const listingFormStore = useListingFormStore();
 
   const isAdmin = computed(() => authUser.value?.role === 'ADMIN');
-
-  definePageMeta({
-    layout: 'admin',
-    middleware: ['admin-only'],
-  });
 
   const { formData, initialData, errorMessages, isLoading, isHotelListing } =
     storeToRefs(listingFormStore);

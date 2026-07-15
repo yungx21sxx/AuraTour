@@ -3,7 +3,7 @@ import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 import type { FiltersDTO, GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
 import { useDebounce } from '~/modules/Search/composables/useDebounce';
 import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
-import usePagination from '~/modules/Search/composables/usePagination';
+import usePagination from '~/modules/Search/stores/usePagination';
 import useSeoStore from '~/modules/Search/stores/useSeoStore';
 import useSearchNavigation from '~/modules/Search/composables/useSearchNavigation';
 import type {

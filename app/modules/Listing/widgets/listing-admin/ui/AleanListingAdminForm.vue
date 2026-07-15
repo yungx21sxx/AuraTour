@@ -1,6 +1,6 @@
 <!-- app/modules/Listing/widgets/listing-admin/ui/AleanListingAdminForm.vue -->
 <script setup lang="ts">
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 

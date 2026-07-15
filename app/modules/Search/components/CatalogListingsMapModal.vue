@@ -2,10 +2,10 @@
   import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue';
   import { mdiClose, mdiTuneVariant } from '@mdi/js';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import useFilters from '~/modules/Search/composables/useFilters';
-  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+  import useFilters from '~/modules/Search/stores/useFilters';
+  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
+  import useCatalog from '~/modules/Search/stores/useCatalog';
   import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
   const { filtersModalIsOpen } = useFilters();
   const { mapModalIsOpen } = useMapCatalog();

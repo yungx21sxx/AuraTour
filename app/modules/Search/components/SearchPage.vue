@@ -8,14 +8,14 @@
   import type { TSearchType } from '~/modules/Search/types/search.types';
   import { mdiMapOutline } from '@mdi/js';
 
-  import useSearchPageInit from '~/modules/Search/composables/useSearchPageInit';
-  import useSearchPageState from '~/modules/Search/composables/useSearchPageState';
+  import useSearchPageInit from '~/modules/Search/stores/useSearchPageInit';
+  import useSearchPageState from '~/modules/Search/stores/useSearchPageState';
   import useSearchSeo from '~/modules/Search/composables/useSearchSeo';
   import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
   import useSchemaOrg from '~/modules/Search/composables/useSchemaOrg';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
-  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import useFilters from '~/modules/Search/composables/useFilters';
+  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
+  import useFilters from '~/modules/Search/stores/useFilters';
 
   // Props
   const { searchType = 'ALL' } = defineProps<{

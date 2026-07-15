@@ -10,19 +10,20 @@
     mdiPhoneOutline,
     mdiWeatherNight,
     mdiWhatsapp,
-  } from '@mdi/js';
-  import { parsePhoneNumberFromString } from 'libphonenumber-js';
-  import {
+} from '@mdi/js';
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { SCOPES } from '~/common/auth/scopes';
+import { useAuthUser } from '~/common/auth/useAuthUser';
+import {
     beautifyDates,
     getStatusColor,
     getStatusIcon,
     getStatusText,
-  } from '~/modules/Admin/Booking/utils';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+} from '~/modules/Admin/Booking/utils';
 
   definePageMeta({
     layout: 'lk',
-    middleware: ['auth-user-only'],
+    requiredScopes: [SCOPES.AUTH],
   });
 
   const authUser = useAuthUser();

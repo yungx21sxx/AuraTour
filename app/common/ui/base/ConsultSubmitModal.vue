@@ -2,6 +2,7 @@
   import { mdiClose, mdiMapMarkerOutline, mdiPhoneOutline } from '@mdi/js';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { useTelegram } from '~/common/lib/useTelegram';
+  import PhoneInput from '../inputs/PhoneInput.vue';
 
   const isOpen = defineModel<boolean>();
   const { isMobile } = useDevice();

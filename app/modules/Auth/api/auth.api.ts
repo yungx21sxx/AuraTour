@@ -1,6 +1,7 @@
+import { apiFetch } from '~/common/api/client';
+import type { TAuthTypes } from '~/modules/Auth/types/auth.types';
 import type { LoginDTO, RegistrationDTO, VerifyAuthDTO } from '~/modules/Auth/types/dto.types';
 import type { IAuthUser } from '~/modules/Auth/types/user.types';
-import type { TAuthTypes } from '~/modules/Auth/types/auth.types';
 
 export class AuthAPI {
   static async verifyAuth(authType: TAuthTypes, dto: VerifyAuthDTO): Promise<IAuthUser> {
@@ -30,8 +31,6 @@ export class AuthAPI {
   }
 
   static async fetchProfile(): Promise<IAuthUser> {
-    return $fetch('/api/auth/profile', {
-      headers: useRequestHeaders(['cookie']) as HeadersInit,
-    });
+    return apiFetch('/api/auth/profile');
   }
 }

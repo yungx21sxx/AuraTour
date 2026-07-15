@@ -1,19 +1,20 @@
 <script setup lang="ts">
   import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
+import { SCOPES } from '~/common/auth/scopes';
+import { useAuth } from '~/common/auth/useAuth';
+import { useAuthUser } from '~/common/auth/useAuthUser';
 import { formatDate } from '~/common/lib/listing/dates';
 import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
 import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
-import { useAuth } from '~/modules/Auth/composables/useAuth';
-import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 
   definePageMeta({
     layout: 'lk',
-    middleware: ['auth-user-only'],
+    requiredScopes: [SCOPES.AUTH],
   });
 
   const authUser = useAuthUser();
-  const { fetchProfile } = useAuth();
+  const { refreshAuthUser } = useAuth();
   const editDetected = ref(false);
 
   const { data: user, refresh } = await useAsyncData('user-full-info', () =>
@@ -77,7 +78,7 @@ import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
         method: 'PUT',
         body: dto,
       });
-      await fetchProfile();
+      await refreshAuthUser();
       await refresh();
       snackbar.value = true;
     } catch (e) {

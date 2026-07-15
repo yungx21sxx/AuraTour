@@ -9,7 +9,7 @@
   } from '@mdi/js';
   import type { H3Error } from 'h3';
   import { storeToRefs } from 'pinia';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import useBooking from '~/modules/Booking/composables/useBooking';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';

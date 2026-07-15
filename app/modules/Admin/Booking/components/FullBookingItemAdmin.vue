@@ -1,29 +1,29 @@
 <script setup lang="ts">
   import {
-    mdiAccountOutline,
-    mdiBedOutline,
-    mdiCalendarMonthOutline,
-    mdiCashFast,
-    mdiCashLock,
-    mdiEmailOutline,
-    mdiMapMarker,
-    mdiPencil,
-    mdiPhoneOutline,
-    mdiStarOutline,
-    mdiTextBoxOutline,
-    mdiTransfer,
-    mdiWeatherNight,
-  } from '@mdi/js';
-  import AdminBookingEditModal from '~/modules/Admin/Booking/components/AdminBookingEditModal.vue';
-  import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
-  import {
-    beautifyDates,
-    getStatusColor,
-    getStatusIcon,
-    getStatusText,
-  } from '~/modules/Admin/Booking/utils';
-  import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
-  import AleanBookingEditModal from '~/common/ui/booking/admin/AleanBookingEditModal.vue';
+  mdiAccountOutline,
+  mdiBedOutline,
+  mdiCalendarMonthOutline,
+  mdiCashFast,
+  mdiCashLock,
+  mdiEmailOutline,
+  mdiMapMarker,
+  mdiPencil,
+  mdiPhoneOutline,
+  mdiStarOutline,
+  mdiTextBoxOutline,
+  mdiTransfer,
+  mdiWeatherNight,
+} from '@mdi/js';
+import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
+import AleanBookingEditModal from '~/common/ui/booking/admin/AleanBookingEditModal.vue';
+import AdminBookingEditModal from '~/modules/Admin/Booking/components/AdminBookingEditModal.vue';
+import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
+import {
+  beautifyDates,
+  getStatusColor,
+  getStatusIcon,
+  getStatusText,
+} from '~/modules/Admin/Booking/utils';
 
   const { booking } = defineProps<{
     booking: BookingItemWithListingAdminResponse;
@@ -110,7 +110,7 @@
         class="grid w-full grid-cols-1 gap-4 lg:grid-cols-[132px_minmax(0,1fr)_auto] lg:items-start"
       >
         <v-img
-          :src="booking.listing?.photo"
+          :src="booking.listing?.photo || undefined"
           cover
           class="h-28 w-full rounded-3xl border border-slate-200 bg-slate-100 lg:w-32"
         />

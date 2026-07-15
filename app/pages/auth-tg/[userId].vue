@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import useAuthModal from '~/common/auth/useAuthModal';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const route = useRoute();

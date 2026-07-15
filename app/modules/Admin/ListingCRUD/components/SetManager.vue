@@ -4,7 +4,7 @@
   import { mdiDelete } from '@mdi/js';
   import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
   import UserSearchDialog from '~/modules/Admin/Shared/UserSearchDialog.vue';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 

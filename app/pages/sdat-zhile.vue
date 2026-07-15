@@ -5,8 +5,8 @@
     mdiHomePlusOutline,
     mdiShieldCheckOutline,
   } from '@mdi/js';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import useAuthModal from '~/common/auth/useAuthModal';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const authUser = useAuthUser();

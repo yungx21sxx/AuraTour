@@ -1,5 +1,5 @@
 import type { TSearchType } from '~/modules/Search/types/search.types';
-import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
 
 export default function useSearchPageState(initialSearchType: TSearchType = 'ALL') {
   // State management

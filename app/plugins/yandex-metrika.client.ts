@@ -1,4 +1,4 @@
-import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+import { useAuthUser } from '~/common/auth/useAuthUser';
 
 declare global {
   interface Window {

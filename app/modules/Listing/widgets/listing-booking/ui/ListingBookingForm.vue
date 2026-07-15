@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiCalendarEditOutline, mdiCalendarMonthOutline, mdiWhatsapp } from '@mdi/js';
   import { storeToRefs } from 'pinia';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import useBooking from '~/modules/Booking/composables/useBooking';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';

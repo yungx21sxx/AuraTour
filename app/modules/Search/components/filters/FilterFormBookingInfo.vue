@@ -14,9 +14,9 @@
   } from '~/modules/Booking/types/response.types';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
-  import useFilters from '~/modules/Search/composables/useFilters';
-  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import useFilters from '~/modules/Search/stores/useFilters';
+  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import type { FiltersDTO } from '~/modules/Search/types/dto.types';
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
 

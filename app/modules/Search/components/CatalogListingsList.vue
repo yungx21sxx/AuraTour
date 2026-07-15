@@ -2,12 +2,12 @@
   import { mdiMapOutline } from '@mdi/js';
   import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-  import useCatalog from '~/modules/Search/composables/useCatalog';
-  import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
+  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import useAdmin from '~/modules/Auth/composables/useAdmin';
   import { getSortOptions } from '~/modules/Search/constants/sortOptions';
   import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
-  import useFilters from '~/modules/Search/composables/useFilters';
+  import useFilters from '~/modules/Search/stores/useFilters';
 
   const {
     listingsList,

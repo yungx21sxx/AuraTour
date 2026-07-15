@@ -10,7 +10,7 @@
   import { format } from 'date-fns';
   import { storeToRefs } from 'pinia';
   import useFavorites from '~/common/stores/useFavorites';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import GoBackButton from '~/common/ui/base/GoBackButton.vue';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';

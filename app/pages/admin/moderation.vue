@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+import { SCOPES } from '~/common/auth/scopes';
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
     layout: 'admin',
-    middleware: ['admin-only'],
+    requiredScopes: [SCOPES.ADMIN],
   });
 
   const { data: listings } = await useFetch<IListingItemResponse[]>('/api/listings/moderation', {

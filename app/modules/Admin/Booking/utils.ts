@@ -51,7 +51,7 @@ export function getStatusColor(status: string) {
   }
 }
 
-export function beautifyDates(dateInput: Date): string {
+export function beautifyDates(dateInput: Date | string): string {
   const date = new Date(dateInput);
   const now = new Date();
   const dateFormatter = new Intl.DateTimeFormat('ru-RU', {

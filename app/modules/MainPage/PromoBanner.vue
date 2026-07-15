@@ -2,7 +2,7 @@
   import BonusIcon from './Icons/BonusIcon.vue';
   import { mdiChevronRight } from '@mdi/js';
   import TransferIcon from '../AboutPage/icons/TransferIcon.vue';
-  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
+  import useAuthModal from '~/common/auth/useAuthModal';
   import ConsultSubmitModal from '~/common/ui/base/ConsultSubmitModal.vue';
   import ConsultingIcon from './Icons/ConsultingIcon.vue';
 

@@ -12,7 +12,7 @@
   } from '@mdi/js';
   import { format } from 'date-fns';
   import useFavorites from '~/common/stores/useFavorites';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import { useBookingData } from '~/modules/Booking';
   import { formatDays } from '~/common/lib/listing/utils';
 

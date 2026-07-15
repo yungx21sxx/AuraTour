@@ -1,12 +1,13 @@
 <script setup lang="ts">
   import type { IListingCatalogResponse } from '#shared/types/response/listing.response';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { SCOPES } from '~/common/auth/scopes';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
     layout: 'lk',
-    middleware: ['auth-user-only'],
+    requiredScopes: [SCOPES.AUTH],
   });
   const authUser = useAuthUser();
 

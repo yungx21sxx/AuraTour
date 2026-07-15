@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import useFilters from '~/modules/Search/composables/useFilters';
+  import useFilters from '~/modules/Search/stores/useFilters';
   import { LISTING_TYPE_OPTIONS } from '~/modules/Search/constants/listingTypes';
   import type { IFiltersInput } from '~/modules/Search/types/dto.types';
 

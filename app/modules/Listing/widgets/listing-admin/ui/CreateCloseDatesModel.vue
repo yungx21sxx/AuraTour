@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import { formatDate } from '~/common/lib/listing/dates';
   import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';

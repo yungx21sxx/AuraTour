@@ -8,10 +8,11 @@
     mdiShapeOutline,
   } from '@mdi/js';
   import { computed, ref, watch } from 'vue';
+  import { SCOPES } from '~/common/auth/scopes';
 
   definePageMeta({
     layout: 'admin',
-    middleware: ['admin-strict'],
+    requiredScopes: [SCOPES.ADMIN],
   });
 
   interface SeoPageAdminItem {

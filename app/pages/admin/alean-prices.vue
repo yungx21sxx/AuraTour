@@ -11,10 +11,11 @@
     mdiRefresh,
     mdiStopCircleOutline,
   } from '@mdi/js';
+  import { SCOPES } from '~/common/auth/scopes';
 
   definePageMeta({
     layout: 'admin',
-    middleware: ['admin-strict'],
+    requiredScopes: [SCOPES.ADMIN],
   });
 
   function createEmptySnapshot(): AleanPricesSnapshot {

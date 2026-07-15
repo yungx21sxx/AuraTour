@@ -5,8 +5,8 @@ import type { FiltersDTO } from '~/modules/Search/types/dto.types';
 import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
 import useSearch from '~/modules/Booking/composables/useSearch';
 import { BookingService } from '~/modules/Booking/services/BookingService';
-import useCatalog from '~/modules/Search/composables/useCatalog';
-import useFilters from '~/modules/Search/composables/useFilters';
+import useCatalog from '~/modules/Search/stores/useCatalog';
+import useFilters from '~/modules/Search/stores/useFilters';
 
 export default function useSearchPageInit() {
   const route = useRoute();

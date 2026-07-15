@@ -116,7 +116,7 @@
           class="gradient-card group relative overflow-hidden rounded-3xl p-8 text-center transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-2"
         >
           <div class="relative mb-6 inline-block">
-            <ConsultIcon
+            <ConsultingIcon
               class="relative z-10 h-16 w-16 transition-all duration-300 group-hover:rotate-[5deg] group-hover:scale-110"
             />
             <div
