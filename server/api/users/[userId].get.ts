@@ -2,7 +2,11 @@ import type { H3Event } from 'h3';
 import { prisma } from '#server/service/prisma.service';
 
 export default defineEventHandler(async (event: H3Event) => {
-  const id = Number(event.context.params.userId);
+  const id = Number(event.context.params?.userId);
+
+  if (Number.isNaN(id)) {
+    throw createError({ statusCode: 400, statusMessage: 'Некорректный ID пользователя' });
+  }
   const user = event.context.user; // Предполагая, что пользователь хранится в контексте
   const isAdminOrManager = user?.role === 'ADMIN' || user?.role === 'MANAGER';
 

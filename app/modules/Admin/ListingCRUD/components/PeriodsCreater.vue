@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import type { PricePeriodCreateDTO } from '~/types/dto.types';
-  import useBooking from '~/modules/Booking/composables/useBooking';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
   import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
-  const { isMobile } = useDevice();
+  import type { PricePeriodCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
   defineProps<{
     preview?: boolean;
   }>();
@@ -12,7 +10,15 @@
     required: true,
   });
 
-  const currentDatesRange = ref({
+  type PeriodDraft = {
+    startDay: number | null;
+    endDay: number | null;
+    startMonth: number | null;
+    endMonth: number | null;
+    price: number | null;
+  };
+
+  const currentDatesRange = ref<PeriodDraft>({
     startDay: null,
     endDay: null,
     startMonth: null,
@@ -36,8 +42,7 @@
   ];
 
   function isOverlapping(period1: PricePeriodCreateDTO, period2: PricePeriodCreateDTO) {
-    // Преобразуем дату в число для сравнения (количество дней с начала года)
-    const toDays = (day, month) => (month - 1) * 31 + day;
+    const toDays = (day: number, month: number) => (month - 1) * 31 + day;
 
     const p1Start = toDays(period1.startDay, period1.startMonth);
     const p1End = toDays(period1.endDay, period1.endMonth);
@@ -51,10 +56,17 @@
     );
   }
 
-  function checkOverlappingRanges(ranges) {
+  function checkOverlappingRanges(ranges: PricePeriodCreateDTO[]) {
     for (let i = 0; i < ranges.length; i++) {
       for (let j = i + 1; j < ranges.length; j++) {
-        if (isOverlapping(ranges[i], ranges[j])) {
+        const currentPeriod = ranges[i];
+        const nextPeriod = ranges[j];
+
+        if (!currentPeriod || !nextPeriod) {
+          continue;
+        }
+
+        if (isOverlapping(currentPeriod, nextPeriod)) {
           return true; // Есть пересечения
         }
       }
@@ -62,8 +74,8 @@
     return false; // Нет пересечений
   }
 
-  function isValidPeriod(period) {
-    const toDays = (day, month) => (month - 1) * 31 + day;
+  function isValidPeriod(period: PricePeriodCreateDTO) {
+    const toDays = (day: number, month: number) => (month - 1) * 31 + day;
 
     const start = toDays(period.startDay, period.startMonth);
     const end = toDays(period.endDay, period.endMonth);
@@ -86,19 +98,25 @@
       return;
     }
 
-    if (!isValidPeriod(currentDatesRange.value)) {
+    const nextPeriod: PricePeriodCreateDTO = {
+      price: currentDatesRange.value.price,
+      startDay: currentDatesRange.value.startDay,
+      endDay: currentDatesRange.value.endDay,
+      startMonth: currentDatesRange.value.startMonth,
+      endMonth: currentDatesRange.value.endMonth,
+    };
+
+    if (!isValidPeriod(nextPeriod)) {
       alert('Некорректные даты');
       return;
     }
 
-    if (checkOverlappingRanges([...pricePeriods.value, currentDatesRange.value])) {
+    if (checkOverlappingRanges([...pricePeriods.value, nextPeriod])) {
       alert('Периоды пересекаются');
       return;
     }
 
-    pricePeriods.value.push({
-      ...currentDatesRange.value,
-    });
+    pricePeriods.value.push(nextPeriod);
 
     currentDatesRange.value = {
       startDay: null,
@@ -109,7 +127,7 @@
     };
   };
 
-  function formatDate(day, month) {
+  function formatDate(day: number, month: number) {
     const months = [
       'января',
       'февраля',
@@ -138,7 +156,7 @@
   }
 
   const tab = ref(1);
-  const jsonDateInput = ref(null);
+  const jsonDateInput = ref<string | null>(null);
 
   const createPeriodsFromJson = () => {
     if (!jsonDateInput.value) {
@@ -147,12 +165,14 @@
     }
 
     try {
-      const parsed = JSON.parse(jsonDateInput.value);
+      const parsed: unknown = JSON.parse(jsonDateInput.value);
       if (!Array.isArray(parsed)) {
         throw new Error('Данные не являются массивом');
       }
       for (const period of parsed) {
         if (
+          typeof period !== 'object' ||
+          period === null ||
           typeof period.startDay !== 'number' ||
           typeof period.startMonth !== 'number' ||
           typeof period.endDay !== 'number' ||
@@ -161,19 +181,29 @@
         ) {
           throw new Error('Некорректные данные');
         }
-        if (!isValidPeriod(period)) {
+
+        const parsedPeriod: PricePeriodCreateDTO = {
+          startDay: period.startDay,
+          startMonth: period.startMonth,
+          endDay: period.endDay,
+          endMonth: period.endMonth,
+          price: period.price,
+        };
+
+        if (!isValidPeriod(parsedPeriod)) {
           throw new Error(
-            `Некорректные даты, ${formatDate(period.startDay, period.startMonth)} - ${formatDate(period.endDay, period.endMonth)}`,
+            `Некорректные даты, ${formatDate(parsedPeriod.startDay, parsedPeriod.startMonth)} - ${formatDate(parsedPeriod.endDay, parsedPeriod.endMonth)}`,
           );
         }
-        if (checkOverlappingRanges([...pricePeriods.value, period])) {
+        if (checkOverlappingRanges([...pricePeriods.value, parsedPeriod])) {
           throw new Error('Периоды пересекаются');
         }
-        pricePeriods.value.push(period);
+
+        pricePeriods.value.push(parsedPeriod);
       }
-    } catch (e) {
-      console.error(e);
-      alert(e.message);
+    } catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : 'Некорректные данные');
     }
 
     jsonDateInput.value = null;
@@ -237,7 +267,11 @@
       </v-tabs-window>
 
       <div class="prices">
-        <div v-for="(pricePeriod, index) in pricePeriods" v-if="pricePeriods" class="price-period">
+        <div
+          v-for="(pricePeriod, index) in pricePeriods"
+          :key="`${pricePeriod.startDay}-${pricePeriod.startMonth}-${index}`"
+          class="price-period"
+        >
           <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
           <div>
             <div class="date">

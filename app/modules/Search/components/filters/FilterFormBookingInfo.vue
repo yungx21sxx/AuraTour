@@ -13,7 +13,7 @@
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
   import SetGuestSelector from '~/modules/Common/Booking/SetGuestSelector.vue';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useFilters from '~/modules/Search/composables/useFilters';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';

@@ -2,13 +2,13 @@
   import { mdiCheckCircle } from '@mdi/js';
   import { ref } from 'vue';
   import PhoneInput from '~/components/PhoneInput.vue';
-  import AddressIcon from '~/modules/Common/icons/AddressIcon.vue';
-  import MailIcon from '~/modules/Common/icons/MailIcon.vue';
-  import PhoneIcon from '~/modules/Common/icons/PhoneIcon.vue';
-  import TelegaIcon from '~/modules/Common/icons/TelegaIcon.vue';
-  import WhatsIcon from '~/modules/Common/icons/WhatsIcon.vue';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import VTitle from '~/modules/Common/UI/VTitle.vue';
+  import AddressIcon from '~/shared/ui/icons/contacts/AddressIcon.vue';
+  import MailIcon from '~/shared/ui/icons/contacts/MailIcon.vue';
+  import PhoneIcon from '~/shared/ui/icons/contacts/PhoneIcon.vue';
+  import TelegaIcon from '~/shared/ui/icons/contacts/TelegaIcon.vue';
+  import WhatsIcon from '~/shared/ui/icons/contacts/WhatsIcon.vue';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import VTitle from '~/shared/ui/base/VTitle.vue';
 
   const snackbar = ref(false);
   const rule = [(v: string) => !!v || 'Поле обязательно для заполнения'];

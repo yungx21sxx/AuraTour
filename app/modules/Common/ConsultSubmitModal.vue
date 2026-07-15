@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { mdiClose, mdiMapMarkerOutline, mdiPhoneOutline } from '@mdi/js';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
 
-  const isOpen = defineModel();
+  const isOpen = defineModel<boolean>();
   const { isMobile } = useDevice();
 
   const formDataDefault = {
@@ -30,7 +30,7 @@
     if (!valid) return;
     const { phone, name } = formDataRequest;
     try {
-      await fetchForCallData(phone, name);
+      await fetchForCallData(phone, name, null);
       pending.value = false;
       formDataRequest = {
         phone: '',
@@ -44,6 +44,10 @@
   }
 
   const phone = ref('');
+
+  watch(phone, (value) => {
+    formDataRequest.phone = value;
+  });
 </script>
 
 <template>

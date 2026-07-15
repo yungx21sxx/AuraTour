@@ -7,19 +7,19 @@
     mdiInformationOutline,
     mdiLogout,
     mdiMenu,
-} from '@mdi/js';
-import { useAuth } from '~/modules/Auth/composables/useAuth';
-import useAuthModal from '~/modules/Auth/composables/useAuthModal';
-import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-import useSearch from '~/modules/Booking/composables/useSearch';
-import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
-import BurgerMenuModal from '~/modules/Menu/components/BurgerMenuModal.vue';
-import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
-import InstMenuIcon from '~/modules/Menu/icons/InstMenuIcon.vue';
-import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
-import TelegaMenuIcon from '~/modules/Menu/icons/TelegaMenuIcon.vue';
-import type { MenuVariants } from '~/modules/Menu/types/menu.types';
+  } from '@mdi/js';
+  import { useAuth } from '~/modules/Auth/composables/useAuth';
+  import useAuthModal from '~/modules/Auth/composables/useAuthModal';
+  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import useSearch from '~/modules/Booking/composables/useSearch';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BtnSecondary from '~/shared/ui/base/BtnSecondary.vue';
+  import BurgerMenuModal from '~/modules/Menu/components/BurgerMenuModal.vue';
+  import useBurgerMenu from '~/modules/Menu/composables/useBurgerMenu';
+  import InstMenuIcon from '~/modules/Menu/icons/InstMenuIcon.vue';
+  import MainLogo from '~/modules/Menu/icons/MainLogo.vue';
+  import TelegaMenuIcon from '~/modules/Menu/icons/TelegaMenuIcon.vue';
+  import type { MenuVariants } from '~/modules/Menu/types/menu.types';
 
   const { open } = useBurgerMenu();
   const { openAuthModal } = useAuthModal();

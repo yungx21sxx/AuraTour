@@ -1,4 +1,8 @@
-import type { PricePeriodCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
+import type {
+  ListingPhotoDTO,
+  ListingVideoDTO,
+  PricePeriodCreateDTO,
+} from '~/modules/Admin/ListingCRUD/types/dto.types';
 
 export interface RoomCreateFormData {
   id: number;
@@ -14,7 +18,7 @@ export interface RoomCreateFormData {
   extraPlaces: number;
   includedDescription: string | null;
   amenities: string[];
-  photos: { photoId: number; urlMin: string }[];
+  photos: ListingPhotoDTO[];
 }
 
 export interface Coords {
@@ -55,8 +59,8 @@ export interface ListingCreateFormData {
   foodOptions: number[];
   foodDescription: string | null;
   infrastructure: number[];
-  photos: { photoId: number; urlMin: string; position?: number }[];
-  videos: { videoId: number; url: string; title: string; durationFormated: string };
+  photos: Array<ListingPhotoDTO & { position?: number }>;
+  videos: ListingVideoDTO[];
   pricePeriods: PricePeriodCreateDTO[];
 
   rooms: RoomCreateFormData[];

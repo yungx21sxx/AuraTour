@@ -1,63 +1,41 @@
 <script setup lang="ts">
-  import useCreateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing';
-  import SetLocation from '~/modules/Admin/ListingCRUD/components/SetLocation.vue';
+  import { storeToRefs } from 'pinia';
+
+  import CreateRooms from '~/modules/Admin/ListingCRUD/components/CreateRooms.vue';
   import FileUploader from '~/modules/Admin/ListingCRUD/components/FileUploader.vue';
   import PeriodsCreater from '~/modules/Admin/ListingCRUD/components/PeriodsCreater.vue';
-  import CreateRooms from '~/modules/Admin/ListingCRUD/components/CreateRooms.vue';
+  import SetLocation from '~/modules/Admin/ListingCRUD/components/SetLocation.vue';
   import SetManager from '~/modules/Admin/ListingCRUD/components/SetManager.vue';
+  import useCreateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing';
+  import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
 
   const authUser = useAuthUser();
+  const listingFormStore = useListingFormStore();
 
-  const isAdmin = computed(() => ['ADMIN'].includes(authUser.value?.role));
+  const isAdmin = computed(() => authUser.value?.role === 'ADMIN');
 
   definePageMeta({
     layout: 'admin',
     middleware: ['admin-only'],
   });
 
-  const {
-    listingFormData,
-    initialData,
-    fetchInitialData,
-    createListing,
-    validationFail,
-    roomsDontAdded,
-    errorMassages,
-    isLoading,
-  } = useCreateListing();
+  const { formData, initialData, errorMessages, isLoading, isHotelListing } =
+    storeToRefs(listingFormStore);
+  const { initCreateListingForm, createListing, persistDraft, restoreDraft } = useCreateListing();
 
-  await fetchInitialData();
-
-  const isHotelType = computed<boolean>(() => {
-    return listingFormData.value.typeId ? [2, 6, 8].includes(listingFormData.value.typeId) : false;
-  });
+  await initCreateListingForm();
 
   watch(
-    listingFormData,
+    formData,
     () => {
-      localStorage.setItem('listingFormData', JSON.stringify(listingFormData.value));
+      persistDraft();
     },
     { deep: true },
   );
 
   onMounted(() => {
-    const listingFormDataJSON = localStorage.getItem('listingFormData');
-    if (!listingFormDataJSON) return;
-
-    const listingFormDataFromLocalStore = JSON.parse(listingFormDataJSON);
-
-    const { rooms, pricePeriods, ...dto } = listingFormDataFromLocalStore;
-
-    listingFormData.value = {
-      ...dto,
-      rooms: rooms.map((room) => {
-        const { pricePeriods, ...roomData } = room;
-        return { ...roomData, pricePeriods: [] };
-      }),
-      pricePeriods: [],
-    };
+    restoreDraft();
   });
 
   const submitCreateListing = async () => {
@@ -75,7 +53,7 @@
         <v-card-item>
           <h2 class="mb-4">Cоздать объект</h2>
           <v-select
-            v-model="listingFormData.typeId"
+            v-model="formData.typeId"
             variant="outlined"
             density="default"
             :items="initialData.housingTypes"
@@ -85,16 +63,16 @@
             required
           ></v-select>
           <v-text-field
-            v-model="listingFormData.title"
+            v-model="formData.title"
             variant="outlined"
             label="Заголовок"
             required
             clearable
           ></v-text-field>
-          <v-textarea v-model="listingFormData.description" auto-grow label="Введите описание" />
+          <v-textarea v-model="formData.description" auto-grow label="Введите описание" />
           <p class="mb-2">Выберите или введите название города</p>
           <v-autocomplete
-            v-model="listingFormData.cityId"
+            v-model="formData.cityId"
             variant="outlined"
             :items="initialData.cities"
             item-title="name"
@@ -108,67 +86,63 @@
       <SetManager v-if="isAdmin" />
 
       <SetLocation />
-      <FileUploader v-model="listingFormData.photos" />
+      <FileUploader v-model="formData.photos" />
       <!--				<VideoUploader v-model="listingFormData.videos"/>-->
 
       <v-alert
-        v-if="!listingFormData.typeId"
+        v-if="!formData.typeId"
         type="warning"
         class="mt-4"
         text="Выберите тип жилья, для того чтобы ввести параметры объекта."
       />
       <v-card v-else class="mt-4" title="Параметры объекта">
         <v-card-item>
-          <div v-if="!isHotelType" class="form__flex mt-2">
+          <div v-if="!isHotelListing" class="form__flex mt-2">
             <v-text-field
-              v-model.number="listingFormData.places"
+              v-model.number="formData.places"
               label="Количество спальных мест"
               type="number"
               variant="outlined"
             />
             <v-text-field
-              v-model.number="listingFormData.roomCount"
+              v-model.number="formData.roomCount"
               label="Количество комнат"
               type="number"
               variant="outlined"
             />
             <v-text-field
-              v-model.number="listingFormData.area"
+              v-model.number="formData.area"
               label="Площадь (в кв. метрах)"
               type="number"
               variant="outlined"
             />
           </div>
-          <div v-if="!isHotelType && listingFormData.typeId === 1" class="form__flex">
+          <div v-if="!isHotelListing && formData.typeId === 1" class="form__flex">
             <v-text-field
-              v-model.number="listingFormData.flatProperties.floor"
+              v-model.number="formData.flatProperties.floor"
               label="Этаж"
               type="number"
               variant="outlined"
             />
             <v-text-field
-              v-model.number="listingFormData.flatProperties.maxFloor"
+              v-model.number="formData.flatProperties.maxFloor"
               label="Всего этажей"
               type="number"
               variant="outlined"
             />
-            <v-switch
-              v-model.number="listingFormData.flatProperties.elevator"
-              color="blue"
-              label="Лифт"
-            />
+            <v-switch v-model="formData.flatProperties.elevator" color="blue" label="Лифт" />
           </div>
 
           <div class="form__flex">
             <v-text-field
-              v-model.number="listingFormData.minDaysOrder"
+              v-model.number="formData.minDaysOrder"
               label="Минимальное количество дней проживания"
               type="number"
               required
               variant="outlined"
             />
             <v-text-field
-              v-model.number="listingFormData.seaDistance"
+              v-model.number="formData.seaDistance"
               label="Расстояние до моря (в метрах)"
               type="number"
               required
@@ -178,27 +152,27 @@
           <h3 class="mb-4">Доп. места</h3>
           <div class="form__flex">
             <v-text-field
-              v-if="!isHotelType"
-              v-model.number="listingFormData.extraPlacesCount"
+              v-if="!isHotelListing"
+              v-model.number="formData.extraPlacesCount"
               label="Количество дополнительных мест"
               type="number"
               variant="outlined"
             />
             <v-text-field
-              v-model.number="listingFormData.extraPlaceFreeAge"
+              v-model.number="formData.extraPlaceFreeAge"
               label="Максимальный возраст бесплатного места"
               type="number"
               variant="outlined"
             />
             <v-text-field
-              v-model.number="listingFormData.extraPlacePrice"
+              v-model.number="formData.extraPlacePrice"
               label="Цена дополнительного места"
               type="number"
               variant="outlined"
             />
           </div>
           <v-select
-            v-model="listingFormData.amenities"
+            v-model="formData.amenities"
             chips
             :items="initialData.amenities"
             item-title="name"
@@ -210,7 +184,7 @@
           ></v-select>
           <v-label class="mb-4">Нужно указывать для корректной фильтрации жилья в каталоге</v-label>
           <v-select
-            v-model="listingFormData.foodOptions"
+            v-model="formData.foodOptions"
             chips
             :items="initialData.foodOptions"
             item-title="name"
@@ -221,13 +195,13 @@
             variant="outlined"
           ></v-select>
           <v-textarea
-            v-if="isHotelType"
-            v-model="listingFormData.foodDescription"
+            v-if="isHotelListing"
+            v-model="formData.foodDescription"
             variant="outlined"
             label="Описание питания (необязательно)"
           ></v-textarea>
           <v-select
-            v-model="listingFormData.infrastructure"
+            v-model="formData.infrastructure"
             chips
             :items="initialData.infrastructure"
             item-title="name"
@@ -239,12 +213,12 @@
         </v-card-item>
       </v-card>
 
-      <v-card v-if="!isHotelType" class="set-price-listingFormData mt-4">
+      <v-card v-if="!isHotelListing" class="set-price-listingFormData mt-4">
         <v-card-title>Цены</v-card-title>
         <v-card-text>Укажите минимальную цену, после чего добавьте периоды цен.</v-card-text>
         <v-card-item>
           <v-text-field
-            v-model.number="listingFormData.minPrice"
+            v-model.number="formData.minPrice"
             variant="outlined"
             class="mt-1"
             type="number"
@@ -256,9 +230,9 @@
           >Нужны для того, чтобы пользователь видел актуальную цену в зависимости от выбранных
           дат.</v-card-text
         >
-        <PeriodsCreater v-model="listingFormData.pricePeriods" />
+        <PeriodsCreater v-model="formData.pricePeriods" />
       </v-card>
-      <CreateRooms v-else-if="isHotelType" />
+      <CreateRooms v-else-if="isHotelListing" />
 
       <v-btn
         v-if="isAdmin"
@@ -272,8 +246,10 @@
         >Отправить на модерацию</v-btn
       >
 
-      <div v-if="errorMassages.length > 0">
-        <v-alert v-for="error of errorMassages" type="error" class="mb-4">{{ error }}</v-alert>
+      <div v-if="errorMessages.length > 0">
+        <v-alert v-for="error of errorMessages" :key="error" type="error" class="mb-4">{{
+          error
+        }}</v-alert>
       </div>
     </v-form>
   </div>

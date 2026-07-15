@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import { mdiClose } from '@mdi/js';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
   import useAuthModal from '~/modules/Auth/composables/useAuthModal';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 
-  const isOpen = defineModel();
+  const isOpen = defineModel<boolean>();
 
   const authUser = useAuthUser();
 

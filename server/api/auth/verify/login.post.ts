@@ -116,7 +116,7 @@ export default defineEventHandler(async (event) => {
     if (error instanceof z.ZodError) {
       throw createError({
         statusCode: 400,
-        message: error.map((err) => err.message).join(', '),
+        message: error.issues.map((err) => err.message).join(', '),
       });
     }
     throw error;

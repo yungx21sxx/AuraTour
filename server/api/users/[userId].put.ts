@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { userUpdateSchema } from '#server/schemas/user.schemas';
 
 export default defineEventHandler(async (event) => {
-  const userId = parseInt(event.context.params.userId, 10);
+  const userId = Number.parseInt(event.context.params?.userId ?? '', 10);
 
   if (isNaN(userId)) {
     throw createError({
@@ -75,7 +75,7 @@ export default defineEventHandler(async (event) => {
     throw createError({
       statusCode: 400,
       statusMessage: 'Validation Error',
-      data: parsedData.error.errors,
+      data: parsedData.error.issues,
     });
   }
 

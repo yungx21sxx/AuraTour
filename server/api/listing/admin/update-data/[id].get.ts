@@ -1,5 +1,6 @@
 import { prisma } from '#server/service/prisma.service';
-import type { Photo, Room } from '@prisma/client';
+import type { ListingUpdateDataResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id');
 
@@ -45,6 +46,7 @@ export default defineEventHandler(async (event) => {
       },
       owner: {
         select: {
+          id: true,
           name: true,
           surname: true,
           email: true,
@@ -75,73 +77,81 @@ export default defineEventHandler(async (event) => {
   });
 
   if (!listing) {
-    return { error: 'Listing not found' };
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Listing not found',
+    });
   }
-  const {
-    manualListingData,
-    amenities,
-    food,
-    latitude,
-    longitude,
-    infrastructure,
-    ...baseListing
-  } = listing;
+  const { manualListingData, amenities, food, latitude, longitude, infrastructure } = listing;
 
-  return {
-    ...baseListing,
-    manualListingId: manualListingData?.id,
-    extraPlacesCount: manualListingData?.extraPlacesCount,
-    extraPlacePrice: manualListingData?.extraPlacePrice,
-    extraPlaceFreeAge: manualListingData?.extraPlaceFreeAge,
-    // Данные из manualListingData
+  const owner: ListingUpdateDataResponse['owner'] = listing.owner
+    ? {
+        id: listing.owner.id,
+        name: listing.owner.name,
+        surname: listing.owner.surname ?? '',
+        email: listing.owner.email,
+      }
+    : null;
+
+  const response: ListingUpdateDataResponse = {
+    id: listing.id,
+    manualListingId: manualListingData?.id ?? null,
+    title: listing.title,
     description: manualListingData?.description ?? '',
+    minPrice: listing.minPrice ?? null,
+    extraPlacesCount: manualListingData?.extraPlacesCount ?? null,
+    extraPlacePrice: manualListingData?.extraPlacePrice ?? null,
+    extraPlaceFreeAge: manualListingData?.extraPlaceFreeAge ?? null,
+    cityId: listing.cityId ?? null,
+    typeId: listing.typeId ?? null,
+    ownerId: listing.ownerId ?? null,
+    managerId: listing.managerId ?? null,
+    address: listing.address,
+    seaDistance: listing.seaDistance ?? null,
     minDaysOrder: manualListingData?.minDaysOrder ?? 3,
     places: manualListingData?.places ?? null,
     roomCount: manualListingData?.roomCount ?? null,
     area: manualListingData?.area ?? null,
     foodDescription: manualListingData?.foodDescription ?? null,
-
     flatProperties: manualListingData?.flatProperties ?? null,
-
     pricePeriods: manualListingData?.pricePeriods ?? [],
-
     photos:
       manualListingData?.photos.map((p) => ({
         photoId: p.id,
         urlMin: p.urlMin,
-        position: p.position,
+        position: p.position ?? undefined,
       })) ?? [],
-
     videos:
       manualListingData?.videos.map((video) => ({
         videoId: video.id,
         title: video.title,
-        duration: video.duration,
         url: video.url,
         formatedDuration: video.formatedDuration,
       })) ?? [],
     coords: {
-      longitude: longitude,
-      width: latitude,
+      longitude: longitude ?? null,
+      width: latitude ?? null,
     },
     rooms:
       manualListingData?.rooms.map((room) => {
         const { amenities, photos, ...rest } = room;
         return {
           ...rest,
+          extraPlaces: rest.extraPlaces ?? 0,
           amenities: amenities.map((a) => a.name),
           photos: photos.map((p) => ({
             photoId: p.id,
             urlMin: p.urlMin,
-            position: p.position,
+            position: p.position ?? undefined,
           })),
           pricePeriods: room.pricePeriods ?? [],
         };
       }) ?? [],
-
-    // Прочие поля
     amenities: amenities.map((a) => a.amenity.id),
     foodOptions: food.map((f) => f.food.id),
     infrastructure: infrastructure.map((i) => i.infrastructure.id),
+    owner,
   };
+
+  return response;
 });

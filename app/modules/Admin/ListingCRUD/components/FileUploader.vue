@@ -1,18 +1,19 @@
 <script setup lang="ts">
-  import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
-  import { VueDraggableNext } from 'vue-draggable-next';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
   import { mdiClose, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
-  import type { H3Error } from 'h3';
+  import { VueDraggableNext } from 'vue-draggable-next';
+  import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
 
   defineProps<{
     preview?: boolean;
   }>();
 
-  const photos = defineModel<PhotoUploadResponse[]>();
+  const photos = defineModel<PhotoUploadResponse[]>({
+    required: true,
+  });
 
   const filesLoading = ref(false);
-  const files = ref([]);
+  const files = ref<File[]>([]);
 
   async function uploadPhotos() {
     const formData = new FormData();
@@ -22,6 +23,9 @@
     }
     for (let i = 0; i < files.value.length; i++) {
       const file = files.value[i];
+      if (!file) {
+        continue;
+      }
       formData.append(`photo${i}`, file);
     }
     try {
@@ -35,27 +39,11 @@
       filesLoading.value = false;
       files.value = [];
 
-      if (photos.value) {
-        photos.value.push(...photosResponse);
-      }
+      photos.value.push(...photosResponse);
     } catch (e) {
       console.log(e);
     }
   }
-
-  interface Photo {
-    urlMin: string;
-    photoId: number;
-  }
-
-  const photoRotateModalIsOpen = ref(false);
-
-  const currentRotatePhoto = ref<Photo | null>(null);
-
-  const openRotateModal = (photo: Photo) => {
-    currentRotatePhoto.value = photo;
-    photoRotateModalIsOpen.value = true;
-  };
 
   interface rotateDTO {
     target: 'left' | 'right';
@@ -73,11 +61,28 @@
       });
       const index = photos.value.findIndex((p) => p.photoId === dto.photoId);
       if (index !== -1) {
+        const targetPhoto = photos.value[index];
         // Добавляем метку времени для обновления кэшированного изображения
-        photos.value[index].urlMin = `${photos.value[index].urlMin}?t=${new Date().getTime()}`;
+        if (targetPhoto) {
+          targetPhoto.urlMin = `${targetPhoto.urlMin}?t=${new Date().getTime()}`;
+        }
       }
-    } catch (e: H3Error) {
-      console.log(e.data.message);
+    } catch (error: unknown) {
+      let message: unknown = error;
+
+      if (typeof error === 'object' && error !== null && 'data' in error) {
+        const data = (error as { data?: unknown }).data;
+
+        if (typeof data === 'object' && data !== null && 'message' in data) {
+          const errorMessage = data.message;
+
+          if (typeof errorMessage === 'string') {
+            message = errorMessage;
+          }
+        }
+      }
+
+      console.log(message);
     }
   };
 
@@ -86,7 +91,7 @@
       await $fetch(`/api/photo/${id}`, {
         method: 'DELETE',
       });
-      if (photos.value) photos.value = photos.value.filter((photo) => photo.photoId !== id);
+      photos.value = photos.value.filter((photo) => photo.photoId !== id);
     } catch (e) {
       console.log(e);
     }
@@ -94,7 +99,6 @@
 </script>
 
 <template>
-  <PhotoRotateModal v-model="photoRotateModalIsOpen" :photo="currentRotatePhoto" />
   <v-card class="mt-4">
     <v-card-title v-if="!preview">Загрузка фотографии</v-card-title>
     <v-card-text>Загрузка фотографий обязательна</v-card-text>
@@ -134,7 +138,7 @@
           <transition-group>
             <v-img
               v-for="photo of photos"
-              :key="photo.id"
+              :key="photo.photoId"
               class="pa-2"
               aspect-ratio="1"
               cover

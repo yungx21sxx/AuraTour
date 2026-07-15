@@ -1,115 +1,111 @@
 <script setup lang="ts">
-  import useCreateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing';
-  import type { RoomCreateDTO } from '~/types/dto.types';
+  import { storeToRefs } from 'pinia';
+
+  import { mdiClose } from '@mdi/js';
   import FileUploader from '~/modules/Admin/ListingCRUD/components/FileUploader.vue';
   import PeriodsCreater from '~/modules/Admin/ListingCRUD/components/PeriodsCreater.vue';
+  import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
   import type { RoomCreateFormData } from '~/modules/Admin/ListingCRUD/types/form-data.types';
-  import { mdiClose } from '@mdi/js';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import BedIcon from '~/modules/Listing/icons/BedIcon.vue';
-  import FitIcon from '~/modules/Listing/icons/FitIcon.vue';
-  import RoomsIcon from '~/modules/Listing/icons/RoomsIcon.vue';
+  import { createDefaultRoomFormData } from '~/modules/Admin/ListingCRUD/utils/listingForm';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import BedIcon from '~/shared/ui/icons/listing/BedIcon.vue';
+  import FitIcon from '~/shared/ui/icons/listing/FitIcon.vue';
+  import RoomsIcon from '~/shared/ui/icons/listing/RoomsIcon.vue';
 
-  const { listingFormData } = useCreateListing();
-
-  defineProps<{
-    edit?: boolean;
-  }>();
+  const listingFormStore = useListingFormStore();
+  const { formData } = storeToRefs(listingFormStore);
 
   const { isMobile } = useDevice();
-  const roomDefault = {
-    name: null,
-    places: null,
-    area: null,
-    roomCount: null,
-    minPrice: null,
-    extraPlaces: 0,
-    includedDescription: null,
-    pricePeriods: [],
-    amenities: [],
-    photos: [],
-  };
 
   const formRules = {
-    name: [(v: string) => !!v || 'Введите название номера.'],
-    places: [(v: number) => !!v || 'Введите количесвто мест.'],
-    area: [(v: number) => !!v || 'Введите площадь.'],
-    roomCount: [(v: number) => !!v || 'Введите количество комнат.'],
-    minPrice: [(v: number) => !!v || 'Введите минимальную цену.'],
-    amenities: [(v: string[]) => !!v || 'Укажите удобства'],
+    name: [(value: string | null) => Boolean(value) || 'Введите название номера.'],
+    places: [(value: number | null) => Boolean(value) || 'Введите количество мест.'],
+    area: [(value: number | null) => Boolean(value) || 'Введите площадь.'],
+    roomCount: [(value: number | null) => Boolean(value) || 'Введите количество комнат.'],
+    minPrice: [(value: number | null) => Boolean(value) || 'Введите минимальную цену.'],
+    amenities: [(value: string[]) => value.length > 0 || 'Укажите удобства'],
   };
 
-  const roomFormData = ref<RoomCreateFormData>({
-    ...structuredClone(roomDefault),
-    id: Math.floor(Math.random() * 1001),
-  });
-  const errors = ref([]);
+  const roomFormData = ref<RoomCreateFormData>(createDefaultRoomFormData());
+  const errors = ref<string[]>([]);
+  const roomToEditId = ref<number | null>(null);
+  const roomFormModal = ref(false);
+  const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null);
 
-  const createRoom = async () => {
-    if (formRef.value) {
-      const { valid } = await formRef.value.validate();
-      if (!valid) {
-        return;
-      }
-    } else {
-      console.error('Form ref is not defined');
+  function resetRoomForm() {
+    roomFormData.value = createDefaultRoomFormData();
+    roomToEditId.value = null;
+    errors.value = [];
+  }
+
+  function syncListingMinPrice() {
+    if (formData.value.rooms.length === 0) {
+      formData.value.minPrice = null;
       return;
     }
+
+    const minRoomPrice = formData.value.rooms.reduce<number | null>((currentMin, room) => {
+      if (room.minPrice === null) {
+        return currentMin;
+      }
+
+      if (currentMin === null || room.minPrice < currentMin) {
+        return room.minPrice;
+      }
+
+      return currentMin;
+    }, null);
+
+    formData.value.minPrice = minRoomPrice;
+  }
+
+  async function validateRoomForm() {
+    const validationResult = formRef.value ? await formRef.value.validate() : { valid: false };
+    if (!validationResult.valid) {
+      return false;
+    }
+
     if (roomFormData.value.photos.length === 0) {
       errors.value = ['Фотографии не загружены'];
-      return;
+      return false;
     }
-    listingFormData.value.rooms.push(roomFormData.value);
 
-    roomFormData.value = { ...structuredClone(roomDefault), id: Math.floor(Math.random() * 1001) };
+    if (roomFormData.value.amenities.length === 0) {
+      errors.value = ['Удобства не указаны'];
+      return false;
+    }
 
-    const minRoomPrice = Math.min.apply(
-      null,
-      listingFormData.value.rooms.map((i) => i.minPrice),
-    );
-    listingFormData.value.minPrice = minRoomPrice;
-    roomFormModal.value = false;
-  };
-
-  const roomToEdit = ref<RoomCreateFormData | null>(null);
-  const roomFormModal = ref(false);
+    errors.value = [];
+    return true;
+  }
 
   const startRoomEdit = (room: RoomCreateFormData) => {
-    roomFormData.value = room;
-    roomToEdit.value = room;
+    roomFormData.value = structuredClone(room);
+    roomToEditId.value = room.id;
+    errors.value = [];
     roomFormModal.value = true;
   };
 
-  const saveRoomChanges = async () => {
-    if (formRef.value) {
-      const { valid } = await formRef.value.validate();
-      if (!valid) {
-        return;
-      }
+  async function saveRoom() {
+    const isValid = await validateRoomForm();
+    if (!isValid) {
+      return;
+    }
+
+    const roomPayload = structuredClone(roomFormData.value);
+
+    if (roomToEditId.value === null) {
+      formData.value.rooms.push(roomPayload);
     } else {
-      console.error('Form ref is not defined');
-      return;
-    }
-    if (roomFormData.value.photos.length === 0) {
-      errors.value = ['Фотографии не загружены'];
-      return;
-    }
-    if (roomFormData.value.amenities.length === 0) {
-      errors.value = ['Удобства не указаны'];
-      return;
+      formData.value.rooms = formData.value.rooms.map((room) =>
+        room.id === roomToEditId.value ? roomPayload : room,
+      );
     }
 
-    roomFormData.value = { ...structuredClone(roomDefault), id: Math.floor(Math.random() * 1001) };
-    const minRoomPrice = Math.min.apply(
-      null,
-      listingFormData.value.rooms.map((i) => i.minPrice),
-    );
-    listingFormData.value.minPrice = minRoomPrice;
+    syncListingMinPrice();
+    resetRoomForm();
     roomFormModal.value = false;
-    roomToEdit.value = null;
-  };
-
-  const formRef = ref(null);
+  }
 
   const roomsAmenities = [
     'Кондиционер',
@@ -128,22 +124,19 @@
   ];
 
   const deleteRoom = (id: number) => {
-    listingFormData.value.rooms = listingFormData.value.rooms.filter((room) => room.id !== id);
+    formData.value.rooms = formData.value.rooms.filter((room) => room.id !== id);
+    syncListingMinPrice();
   };
 
   const onSubmit = async () => {
-    if (roomToEdit.value) {
-      await saveRoomChanges();
-    } else {
-      await createRoom();
-    }
+    await saveRoom();
   };
 </script>
 
 <template>
   <v-dialog v-model="roomFormModal" :fullscreen="isMobile" max-width="650px">
     <v-card>
-      <v-toolbar :title="roomToEdit ? 'Редактировать номер' : 'Создать номер'">
+      <v-toolbar :title="roomToEditId !== null ? 'Редактировать номер' : 'Создать номер'">
         <v-btn :icon="mdiClose" @click="roomFormModal = false" />
       </v-toolbar>
 
@@ -221,7 +214,11 @@
         <v-divider class="mt-4" />
         <BtnPrimary width="100%" class="mt-4" type="submit">Сохранить номер</BtnPrimary>
         <ul>
-          <li v-for="error of errors" style="color: red; margin-top: 16px; margin-left: 16px">
+          <li
+            v-for="error of errors"
+            :key="error"
+            style="color: red; margin-top: 16px; margin-left: 16px"
+          >
             {{ error }}
           </li>
         </ul>
@@ -240,7 +237,8 @@
   </v-card>
 
   <v-card
-    v-for="room of listingFormData.rooms"
+    v-for="room of formData.rooms"
+    :key="room.id"
     elevation="0"
     style="margin-left: 16px; margin-right: 16px"
     :class="[
@@ -259,13 +257,19 @@
         hide-delimiters
         show-arrows="hover"
       >
-        <v-carousel-item v-for="photo of room.photos" :src="photo.urlMin" cover></v-carousel-item>
+        <v-carousel-item
+          v-for="photo of room.photos"
+          :key="photo.photoId"
+          :src="photo.urlMin"
+          cover
+        ></v-carousel-item>
       </v-carousel>
       <div class="room__info">
         <h3 class="room__title">{{ room.name }}</h3>
         <div class="room__amenities">
           <span
             v-for="(amenity, index) of room.amenities"
+            :key="`${room.id}-${amenity}`"
             :class="[
               'room__amenity',
               {
@@ -279,7 +283,7 @@
           <div class="chip">
             <BedIcon />
             <span>
-              {{ getWordWithProperEnding(room.places, 'место') }}
+              {{ getWordWithProperEnding(room.places ?? 0, 'место') }}
               {{ room.extraPlaces > 0 ? `, ${room.extraPlaces} доп.` : '' }}
             </span>
           </div>
@@ -290,14 +294,14 @@
           <div class="chip">
             <RoomsIcon />
             <span>
-              {{ getRoomString(room.roomCount) }}
+              {{ getRoomString(room.roomCount ?? 0) }}
             </span>
           </div>
         </div>
         <div class="room__order order">
           <div class="order__info">
             <div class="order__price">
-              <div class="price">от {{ room.minPrice.toLocaleString('ru-RU') }} ₽</div>
+              <div class="price">от {{ (room.minPrice ?? 0).toLocaleString('ru-RU') }} ₽</div>
               <span class="order__price_info">Цена за 1 ночь</span>
             </div>
           </div>

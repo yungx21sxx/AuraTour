@@ -1,8 +1,8 @@
-import type { H3Event } from 'h3';
-import { defineEventHandler, createError } from 'h3';
-import { z } from 'zod';
-import { prisma } from '#server/service/prisma.service';
 import { reviewSchema } from '#server/schemas/reviews.schemas';
+import { prisma } from '#server/service/prisma.service';
+import type { H3Event } from 'h3';
+import { createError, defineEventHandler } from 'h3';
+import { z } from 'zod';
 
 const reviewUpdateSchema = reviewSchema.partial();
 
@@ -45,13 +45,18 @@ export default defineEventHandler(async (event: H3Event) => {
     if (error instanceof z.ZodError) {
       return {
         success: false,
-        errors: error.errors.map((e) => e.message),
+        errors: error.issues.map((e) => e.message),
       };
-    } else if (error.statusCode) {
+    } else if (
+      error &&
+      typeof error === 'object' &&
+      'statusCode' in error &&
+      typeof error.statusCode === 'number'
+    ) {
       // Обработка ошибок, созданных с помощью createError
       return {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : 'Произошла ошибка на сервере',
         statusCode: error.statusCode,
       };
     } else {

@@ -1,12 +1,12 @@
 import path from 'path';
-//@ts-ignore
 import * as uuid from 'uuid';
 import fs from 'fs';
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 import { prisma } from '#server/service/prisma.service';
-import type { PhotoUploadResponse } from '~/types/response.types';
+import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
 import type { MultiPartData } from 'h3';
+//@ts-ignore
 import heicConvert from 'heic-convert';
 
 const __filename = fileURLToPath(import.meta.url);

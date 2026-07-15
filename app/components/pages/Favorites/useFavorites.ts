@@ -1,4 +1,3 @@
-import type { IListingPreviewResponse } from '~/types/response.types';
 import useStatistics from '~/modules/Common/useStatistics';
 import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
 

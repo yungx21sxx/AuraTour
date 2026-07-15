@@ -40,10 +40,10 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, watch, computed } from 'vue';
   import { useFetch } from '#app';
   import { mdiClose } from '@mdi/js';
-  import type { ListingBookingUserResponse } from '~/modules/Admin/Listing/types/response.types';
+  import { ref, watch } from 'vue';
+  import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
 
   const props = defineProps<{
     isOpen: boolean;

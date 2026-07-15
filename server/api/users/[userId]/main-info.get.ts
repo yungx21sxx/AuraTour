@@ -1,7 +1,14 @@
 import { prisma } from '#server/service/prisma.service';
 
 export default defineEventHandler(async (event) => {
-  const userId = parseInt(event.context.params.userId);
+  const userId = Number.parseInt(event.context.params?.userId ?? '', 10);
+
+  if (Number.isNaN(userId)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Invalid user ID',
+    });
+  }
 
   const user = await prisma.user.findUnique({
     where: {
@@ -52,6 +59,13 @@ export default defineEventHandler(async (event) => {
       },
     },
   });
+
+  if (!user) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'User not found',
+    });
+  }
 
   const { userBookings, ...userInfo } = user;
 

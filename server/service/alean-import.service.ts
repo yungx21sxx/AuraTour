@@ -164,8 +164,12 @@ class AleanImportService {
   }
 
   getSummary(): AleanImportSummary {
-    const { logs: _logs, missingListings: _missingListings, createdListings: _createdListings, ...summary } =
-      this.state;
+    const {
+      logs: _logs,
+      missingListings: _missingListings,
+      createdListings: _createdListings,
+      ...summary
+    } = this.state;
     return { ...summary };
   }
 

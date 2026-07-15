@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import { mdiHeart, mdiShield, mdiStar } from '@mdi/js';
   import ConsultSubmitModal from '~/modules/Common/ConsultSubmitModal.vue';
-  import TelegramIcon from '~/modules/Listing/icons/TelegramIcon.vue';
+  import TelegramIcon from '~/shared/ui/icons/social/TelegramIcon.vue';
   import AccessIcon from '~/modules/Pages/About/icons/AccessIcon.vue';
   import ConsultIcon from '~/modules/Pages/About/icons/ConsultIcon.vue';
   import TransferIcon from '~/modules/Pages/About/icons/TransferIcon.vue';
-  import VTitle from '~/modules/Common/UI/VTitle.vue';
+  import VTitle from '~/shared/ui/base/VTitle.vue';
 
   const consultModal = ref(false);
 

@@ -3,7 +3,7 @@
     <h2 class="title">Подтвердите ваш код</h2>
     <p class="info">
       Мы отправили код подтверждения на адрес
-      <span class="text-md3-primary">{{ maskEmail(authStep.email) }}</span
+      <span class="text-md3-primary">{{ maskEmail(currentEmail) }}</span
       >. Пожалуйста, проверьте вашу почту и введите код ниже.
     </p>
     <v-otp-input
@@ -38,27 +38,30 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref, defineEmits } from 'vue';
-  import useAuthStep from '~/modules/Auth/composables/useAuthStep';
-  import { AuthAPI } from '~/modules/Auth/api/auth.api';
-  import type { VForm } from 'vuetify/components';
-  import type { IAuthUser } from '~/modules/Auth/types/user.types';
   import type { H3Error } from 'h3';
+  import { computed, ref } from 'vue';
+  import type { VForm } from 'vuetify/components';
+  import { AuthAPI } from '~/modules/Auth/api/auth.api';
+  import useAuthStep from '~/modules/Auth/composables/useAuthStep';
+  import type { IAuthUser } from '~/modules/Auth/types/user.types';
 
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
 
-  const maskEmail = (email) => {
+  const maskEmail = (email: string) => {
     const [localPart, domain] = email.split('@');
+    if (!localPart || !domain) {
+      return email;
+    }
     // Оставляем первые 2 символа локальной части и заменяем остальное на точки
     const maskedLocalPart = localPart.length > 2 ? `${localPart.substring(0, 2)}...` : localPart;
     return `${maskedLocalPart}@${domain}`;
   };
 
   const { authStep, updateAuthStep } = useAuthStep();
+  const currentEmail = computed(() => authStep.value.email ?? '');
 
   const emit = defineEmits<{
-    onSuccess: IAuthUser;
+    onSuccess: [user: IAuthUser];
   }>();
 
   const formRef = ref<InstanceType<typeof VForm>>();
@@ -93,18 +96,23 @@
   async function sendNewCode() {
     try {
       if (isResendDisabled.value) return;
+      if (!currentEmail.value) {
+        serverErrors.value = ['Не удалось определить email для повторной отправки кода'];
+        return;
+      }
 
       await $fetch('/api/auth/send-verification-code', {
         method: 'POST',
         body: {
-          email: authStep.value.email,
+          email: currentEmail.value,
         },
       });
       startResendTimer();
-    } catch (error) {
-      console.log(error);
-      if (error && error.data) {
-        serverErrors.value = [error.data.message];
+    } catch (error: unknown) {
+      const h3Error = error as H3Error<{ message?: string }>;
+      console.log(h3Error);
+      if (h3Error?.data?.message) {
+        serverErrors.value = [h3Error.data.message];
       } else {
         serverErrors.value = ['Произошла ошибка при подтверждении кода'];
       }
@@ -135,14 +143,20 @@
     serverErrors.value = [];
 
     try {
+      if (!currentEmail.value) {
+        serverErrors.value = ['Не удалось определить email для подтверждения'];
+        return;
+      }
+
       const user = await AuthAPI.verifyAuth(authStep.value.authType, {
-        email: authStep.value.email,
+        email: currentEmail.value,
         code: otpCode.value,
       });
       emit('onSuccess', user);
-    } catch (error: H3Error) {
-      if (error && error.data) {
-        serverErrors.value = [error.data.message];
+    } catch (error: unknown) {
+      const h3Error = error as H3Error<{ message?: string }>;
+      if (h3Error?.data?.message) {
+        serverErrors.value = [h3Error.data.message];
       } else {
         serverErrors.value = ['Произошла ошибка при подтверждении кода'];
       }

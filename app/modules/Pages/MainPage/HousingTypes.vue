@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import useSearch from '~/modules/Booking/composables/useSearch';
-  import VTitle from '~/modules/Common/UI/VTitle.vue';
-  import ListingsSlider from '~/modules/Listing/components/shared/ListingsSlider.vue';
+  import VTitle from '~/shared/ui/base/VTitle.vue';
+  import ListingsSlider from '~/shared/ui/listing/ListingsSlider.vue';
   import type { IListingPreviewResponse } from '~~/types/response.types';
 
   type HousingTypeListing = {

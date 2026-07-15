@@ -1,17 +1,17 @@
 <script setup lang="ts">
   import type {
-  AleanImportEvent,
-  AleanImportLogItem,
-  AleanImportSnapshot,
-} from '#shared/types/admin/alean-import';
-import {
-  mdiCheckCircleOutline,
-  mdiCloudUploadOutline,
-  mdiLanConnect,
-  mdiLanDisconnect,
-  mdiOpenInNew,
-  mdiRefresh,
-} from '@mdi/js';
+    AleanImportEvent,
+    AleanImportLogItem,
+    AleanImportSnapshot,
+  } from '#shared/types/admin/alean-import';
+  import {
+    mdiCheckCircleOutline,
+    mdiCloudUploadOutline,
+    mdiLanConnect,
+    mdiLanDisconnect,
+    mdiOpenInNew,
+    mdiRefresh,
+  } from '@mdi/js';
 
   definePageMeta({
     layout: 'admin',
@@ -124,8 +124,7 @@ import {
       persistSnapshot();
 
       if (!event.payload.isRunning && !event.payload.error && event.payload.finishedAt) {
-        successMessage.value =
-          `Синхронизация завершена. Обновлено: ${event.payload.updatedExisting}, новых: ${event.payload.created}, удалено в Alean: ${event.payload.missingInAlean}.`;
+        successMessage.value = `Синхронизация завершена. Обновлено: ${event.payload.updatedExisting}, новых: ${event.payload.created}, удалено в Alean: ${event.payload.missingInAlean}.`;
       }
 
       return;
@@ -429,12 +428,7 @@ import {
             <div class="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <v-chip
-                    :color="getLogColor(log.level)"
-                    variant="tonal"
-                    rounded="lg"
-                    size="small"
-                  >
+                  <v-chip :color="getLogColor(log.level)" variant="tonal" rounded="lg" size="small">
                     {{ log.level }}
                   </v-chip>
                   <span class="text-sm text-slate-500">{{ formatDate(log.timestamp) }}</span>
@@ -467,11 +461,11 @@ import {
       <v-card-text v-else class="p-5">
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <div class="rounded-2xl border border-slate-200 p-4">
-            <div >
+            <div>
               <div class="space-y-4">
-                       <v-chip variant="outlined" rounded="lg">
-                {{ snapshot.missingListings.length }} записей
-              </v-chip>
+                <v-chip variant="outlined" rounded="lg">
+                  {{ snapshot.missingListings.length }} записей
+                </v-chip>
                 <h2 class="text-h6 font-weight-medium">Не обновлены</h2>
                 <p class="text-sm text-slate-500 mt-1">
                   Объекты, которых больше нет в Alean и поэтому информация по ним не обновилась.
@@ -509,15 +503,14 @@ import {
           <div class="rounded-2xl border border-slate-200 p-4">
             <div class="flex items-center justify-between gap-3">
               <div class="space-y-4">
-                     <v-chip variant="outlined" rounded="lg">
-                {{ snapshot.createdListings.length }} записей
-              </v-chip>
+                <v-chip variant="outlined" rounded="lg">
+                  {{ snapshot.createdListings.length }} записей
+                </v-chip>
                 <h2 class="text-h6 font-weight-medium">Новые выгруженные</h2>
                 <p class="text-sm text-slate-500 mt-1">
                   Объекты, которые были впервые добавлены в проект во время последней синхронизации.
                 </p>
               </div>
-         
             </div>
 
             <div v-if="snapshot.createdListings.length" class="mt-4 flex flex-col gap-3">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { storeToRefs } from 'pinia';
+
   import {
     initYmaps,
     YandexMap,
@@ -9,34 +11,35 @@
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
 
-  import type { Feature, YMap } from '@yandex/ymaps3-types';
-  import debounce from 'lodash.debounce';
-  import useCreateOrUpdateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
   import { mdiHome } from '@mdi/js';
+  import type { Feature, YMap } from '@yandex/ymaps3-types';
+  import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
 
-  const { setAddress, listingFormData } = useCreateOrUpdateListing();
+  const listingFormStore = useListingFormStore();
+  const { formData } = storeToRefs(listingFormStore);
 
-  const selectedAddress = ref<Feature>();
-  const addresses = ref<Feature[] | []>([]);
+  const selectedAddress = ref<Feature | null>(null);
+  const addresses = ref<Feature[]>([]);
   const searchQuery = ref('');
   const map = shallowRef<null | YMap>(null);
 
   if (
-    listingFormData.value.coords.longitude &&
-    listingFormData.value.coords.width &&
-    listingFormData.value.address !== ''
+    formData.value.coords.longitude !== null &&
+    formData.value.coords.width !== null &&
+    formData.value.address
   ) {
     selectedAddress.value = {
-      properties: { description: '', name: listingFormData.value.address },
+      properties: { description: '', name: formData.value.address },
       geometry: {
-        coordinates: [listingFormData.value.coords.longitude, listingFormData.value.coords.width],
+        coordinates: [formData.value.coords.longitude, formData.value.coords.width],
         type: 'Point',
       },
     };
   }
   const addressInput = ref('');
   const cordsInput = ref('');
+  let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   const fetchAddresses = async (query: string) => {
     if (query.length === 0) {
@@ -50,28 +53,43 @@
     selectedAddress.value = address;
     addresses.value = [];
     searchQuery.value = '';
-    setAddress(address);
+    listingFormStore.setAddress(address);
   };
 
   const setCoords = () => {
-    const cords = cordsInput.value.split(',').map((i) => parseFloat(<string>i));
+    const coords = cordsInput.value.split(',').map((value) => Number.parseFloat(value.trim()));
+    if (coords.length < 2 || Number.isNaN(coords[0]) || Number.isNaN(coords[1])) {
+      return;
+    }
+
+    const [latitude, longitude] = coords as [number, number];
+
     const address: Feature = {
       properties: { description: '', name: addressInput.value },
       geometry: {
-        coordinates: [cords[1], cords[0]],
+        coordinates: [longitude, latitude],
         type: 'Point',
       },
     };
     selectedAddress.value = address;
-    setAddress(address);
+    listingFormStore.setAddress(address);
   };
 
-  watch(
-    searchQuery,
-    debounce(() => {
-      fetchAddresses(searchQuery.value);
-    }, 200),
-  );
+  watch(searchQuery, (value) => {
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer);
+    }
+
+    searchDebounceTimer = setTimeout(() => {
+      fetchAddresses(value);
+    }, 200);
+  });
+
+  onBeforeUnmount(() => {
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer);
+    }
+  });
   const tab = ref(1);
 </script>
 
@@ -89,10 +107,10 @@
       <v-window v-model="tab">
         <v-window-item :value="1">
           <v-text-field
+            v-model="searchQuery"
             clearable
             variant="outlined"
             class="mt-8"
-            v-model="searchQuery"
             label="Полный адрес"
           />
           <v-scroll-y-transition>
@@ -100,6 +118,7 @@
               <v-list>
                 <v-list-item
                   v-for="address of addresses"
+                  :key="`${address.properties.name}-${address.properties.description}`"
                   :title="address.properties.name"
                   :subtitle="address.properties.description"
                   @click="onAddressSelect(address)"
@@ -111,22 +130,22 @@
         <v-window-item :value="2">
           <form @submit.prevent="setCoords">
             <v-text-field
+              v-model="addressInput"
               required
               variant="outlined"
               class="mt-4"
-              v-model="addressInput"
               label="Полный адрес"
             />
             <v-text-field
+              v-model="cordsInput"
               required
               variant="outlined"
-              v-model="cordsInput"
               label="Координаты из яндекса"
             />
             <BtnPrimary class="mb-4" type="submit">Сохранить</BtnPrimary>
           </form>
         </v-window-item>
-        <div class="map listingFormData-block" v-if="selectedAddress">
+        <div v-if="selectedAddress" class="map listingFormData-block">
           <h2 class="mb-2">Жилье на карте</h2>
           <p><strong>Город, регион:</strong> {{ selectedAddress.properties.description }}</p>
           <p class="mb-4"><strong>Улица дом:</strong> {{ selectedAddress.properties.name }}</p>
@@ -148,8 +167,8 @@
               <yandex-map-zoom-control />
             </yandex-map-controls>
             <yandex-map-marker
-              position="top left-center"
               v-if="selectedAddress.geometry"
+              position="top left-center"
               :settings="{
                 coordinates: selectedAddress.geometry?.coordinates,
               }"

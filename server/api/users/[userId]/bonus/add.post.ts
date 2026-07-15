@@ -6,7 +6,7 @@ import { bonusUpdateSchema } from '#server/schemas/bonus.schemas';
 
 export default defineEventHandler(async (event) => {
   const id = event.context.params?.userId;
-  const userId = parseInt(id, 10);
+  const userId = Number.parseInt(id ?? '', 10);
 
   if (isNaN(userId)) {
     throw createError({
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
     throw createError({
       statusCode: 400,
       statusMessage: 'Validation Error',
-      data: parsedData.error.errors,
+      data: parsedData.error.issues,
     });
   }
 

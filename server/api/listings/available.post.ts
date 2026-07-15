@@ -1,5 +1,5 @@
 import listingsService from '#server/service/listings.service';
-import type { GetAvailableListingsDTO } from '#shared/types/dto/catalog.dto';
+import type { GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
 import type { IListingCatalogResponse } from '#shared/types/response/listing.response';
 
 export default defineEventHandler(async (event) => {

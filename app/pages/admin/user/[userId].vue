@@ -1,25 +1,11 @@
 <script setup lang="ts">
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
-  import { beautifyDate } from '~/modules/Common/Utils/dates.utils';
-  import { formatDate } from '~/modules/Listing/utils/dates';
+  import { formatDate } from '~/shared/lib/listing/dates';
 
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import {
-    mdiAccountCircle,
-    mdiCalendarMonthOutline,
-    mdiCashCheck,
-    mdiPhone,
-    mdiWhatsapp,
-  } from '@mdi/js';
-  import {
-    beautifyDates,
-    getStatusColor,
-    getStatusIcon,
-    getStatusText,
-  } from '~/modules/Admin/Booking/utils';
-  import { parsePhoneNumber } from 'libphonenumber-js';
-  import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
+  import { mdiAccountCircle, mdiPhone, mdiWhatsapp } from '@mdi/js';
   import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
+  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
     layout: 'admin',

@@ -2,7 +2,15 @@ import { prisma } from '#server/service/prisma.service';
 import { CacheUtils } from '#server/utils/cache.utils';
 
 export default defineEventHandler(async (event) => {
-  const listingId = parseInt(event.context.params.listingId);
+  const listingId = Number.parseInt(event.context.params?.listingId ?? '', 10);
+
+  if (Number.isNaN(listingId)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Invalid listing ID',
+    });
+  }
+
   CacheUtils.updateCache();
   return prisma.listing.update({
     where: {

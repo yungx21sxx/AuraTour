@@ -1,11 +1,7 @@
-import type { FiltersDTO, GetAvailableListingsDTO, RoomCreateDTO } from '~~/types/dto.types';
-
-import type { ListingCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
+import type { FiltersDTO } from '#shared/types/dto/filters.dto';
+import type { ListingCreateDTO, RoomCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
 
 import { prisma } from '#server/service/prisma.service';
-import type { Listing, PricePeriod, Prisma, Room } from '@prisma/client';
-import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
-import type { ListingWithAllRelations } from '#server/utils/cache.utils';
 import { CacheUtils } from '#server/utils/cache.utils';
 import type {
   IListingCatalogResponse,
@@ -15,10 +11,48 @@ import type {
 } from '#shared/types/response/listing.response';
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
 import { PriceUtils } from '#shared/utils/price.utils';
+import type { Prisma } from '@prisma/client';
+import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 
-type ListingResponse<T extends 'map' | 'list'> = T extends 'map'
-  ? IListingMapResponse
-  : IListingCatalogResponse;
+type SearchSortBy = 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'early' | 'last';
+type DistanceListItem = {
+  Distance: string;
+  Name: string;
+};
+
+type TransformableListing = {
+  CID: string | null;
+  id: number;
+  address: string;
+  title: string;
+  sourceType: 'ALEAN' | 'MANUAL';
+  seaDistance: number | null;
+  minPrice: number | null;
+  city: {
+    name: string;
+  };
+  reviews?: Array<{
+    rating: number;
+  }>;
+  manualListingData?: {
+    places?: number | null;
+    area?: number | null;
+    roomCount?: number | null;
+    rooms?: unknown[];
+    photos?: Array<{
+      position: number | null;
+      urlMin: string;
+    }>;
+  } | null;
+  aleanListingData?: {
+    HotelName?: string | null;
+    HotelImageList?: Array<{
+      Index: number | null;
+      Url: string;
+    }>;
+    DistanceList?: DistanceListItem[];
+  } | null;
+};
 
 class ListingsService {
   private priceUtils: PriceUtils;
@@ -29,12 +63,7 @@ class ListingsService {
 
   private getSeaDistanceString(
     manualSeaDistane: null | number,
-    distanceList:
-      | {
-          Distance: string;
-          Name: string;
-        }[]
-      | null,
+    distanceList: DistanceListItem[] | null,
   ) {
     if (manualSeaDistane) {
       return `${manualSeaDistane} м до моря`;
@@ -48,30 +77,53 @@ class ListingsService {
     return '';
   }
 
-  transformResponse(
-    listing: ListingWithAllRelations,
-    transformType: 'catalog' | 'listing',
-    photoLimit: number = 1,
-  ) {
+  private sortPhotosByPosition<T extends { position: number | null }>(photos: T[] = []): T[] {
+    return [...photos].sort((left, right) => (left.position ?? 0) - (right.position ?? 0));
+  }
+
+  private mapDistanceList(distanceList?: DistanceListItem[] | null): DistanceListItem[] | null {
+    return (
+      distanceList?.map((item) => ({
+        Distance: item.Distance,
+        Name: item.Name,
+      })) ?? null
+    );
+  }
+
+  private getAleanInfrastructureNames(value: unknown): string[] | null {
+    if (!Array.isArray(value)) {
+      return null;
+    }
+
+    const names = value.flatMap((item) => {
+      if (
+        typeof item === 'object' &&
+        item !== null &&
+        'Name' in item &&
+        typeof item.Name === 'string'
+      ) {
+        return [item.Name];
+      }
+
+      return [];
+    });
+
+    return names.length > 0 ? names : null;
+  }
+
+  transformResponse(listing: TransformableListing, photoLimit: number = 1) {
     const isAlean = !!listing.aleanListingData;
-    const isHotel = listing.sourceType === 'ALEAN' || listing?.manualListingData?.rooms?.length > 0;
-    // Обрабатываем фото для разных источников
+    const isHotel =
+      listing.sourceType === 'ALEAN' || (listing.manualListingData?.rooms?.length ?? 0) > 0;
     const photos = isAlean
       ? (listing.aleanListingData?.HotelImageList || [])
           .sort((a, b) => (a.Index ?? 0) - (b.Index ?? 0))
           .map((img) => img.Url)
           .slice(0, photoLimit)
-      : (listing.manualListingData?.photos || [])
-          .sort((a, b) => a.position - b.position)
+      : this.sortPhotosByPosition(listing.manualListingData?.photos)
           .map((photo) => photo.urlMin)
           .slice(0, photoLimit);
-    // Обрабатываем расстояния для Alean
-    const distanceList = isAlean
-      ? (listing.aleanListingData?.DistanceList || []).map((d) => ({
-          Name: d.Name,
-          Distance: d.Distance,
-        }))
-      : [];
+    const distanceList = this.mapDistanceList(listing.aleanListingData?.DistanceList);
 
     const reviewCount = listing.reviews?.length || 0;
     const averageRating = listing.reviews?.length
@@ -87,11 +139,11 @@ class ListingsService {
       averageRating,
       isHotel,
       places: listing.manualListingData?.places ?? null,
-      area: listing.manualListingData?.flatProperties?.area ?? null,
+      area: listing.manualListingData?.area ?? null,
       title: listing.title,
       sourceType: isAlean ? 'ALEAN' : 'MANUAL',
       seaDistance: this.getSeaDistanceString(listing.seaDistance, distanceList),
-      minPrice: listing.minPrice || 0,
+      minPrice: listing.minPrice ?? 0,
       calculatedPrices: null, // Здесь должна быть логика расчета
       roomCount: listing.manualListingData?.roomCount ?? null,
     };
@@ -127,7 +179,7 @@ class ListingsService {
       where: { typeId },
     });
     const transformedListings = listings
-      .map((listing) => this.transformResponse(listing, 'catalog'))
+      .map((listing) => this.transformResponse(listing))
       .filter((i) => i.id !== listingId);
     return {
       listings: transformedListings,
@@ -181,30 +233,21 @@ class ListingsService {
       },
     });
 
-    for (let i = 0; i < categories.length; i++) {
-      //@ts-ignore
-      categories[i].totalCount = categories[i]._count.listings;
-
-      //@ts-ignore
-      categories[i].listings = categories[i].listings
+    return categories.map((category) => ({
+      ...category,
+      totalCount: category._count.listings,
+      listings: category.listings
         .sort((a, b) => b.score - a.score)
-        .map((listing) => {
-          const reviewCount = listing.reviews.length;
-          const averageRating =
-            listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewCount || 0;
-          const dailyPrice = listing.minPrice;
-          return {
-            ...this.transformResponse(listing, 'catalog'),
-          };
-        });
-    }
-    return categories;
+        .map((listing) => ({
+          ...this.transformResponse(listing),
+        })),
+    }));
   }
 
   async searchFilteredListings<T extends IListingMapResponse | IListingCatalogResponse>(
     bookingInfo: BookingInfoDTO,
     sortFilters: FiltersDTO,
-    sortBy: GetAvailableListingsDTO['sortBy'] = 'popularity',
+    sortBy: SearchSortBy = 'popularity',
     target: 'map' | 'list',
     page: number,
     managerId: number | null,
@@ -218,7 +261,9 @@ class ListingsService {
     );
 
     if (!listings) {
-      return target === 'map' ? { count: 0, points: [] } : { listings: [], count: 0 };
+      return (target === 'map'
+        ? { count: 0, points: [] }
+        : { listings: [], count: 0 }) as unknown as T;
     }
 
     const calculatedListings = listings.map((listing) => {
@@ -226,12 +271,10 @@ class ListingsService {
       const isManual = !!listing.manualListingData;
       const aleanData = listing.aleanListingData;
       const manualData = listing.manualListingData;
-      const isHotelType = (manualData?.rooms && manualData?.rooms?.length > 0) || aleanData;
-      const calculatedMinPrice: null | number = null;
-      const infrastructure =
-        aleanData && aleanData.InfrastructureObjectList
-          ? aleanData.InfrastructureObjectList.map((i) => i.Name)
-          : null;
+      const isHotelType = Boolean((manualData?.rooms?.length ?? 0) > 0 || aleanData);
+      const infrastructure = isManual
+        ? listing.infrastructure.map((item) => item.infrastructure.name)
+        : this.getAleanInfrastructureNames(aleanData?.InfrastructureObjectList);
 
       // Общие поля
       const baseData = {
@@ -258,9 +301,9 @@ class ListingsService {
       const averageRating =
         listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
 
-      const manualPhotos =
-        manualData?.photos.sort((a, b) => a.position - b.position).map((p) => p.urlMin) || [];
-      // Обработка медиа
+      const manualPhotos = this.sortPhotosByPosition(manualData?.photos).map(
+        (photo) => photo.urlMin,
+      );
       const photos = isManual
         ? manualPhotos
         : aleanData?.HotelImageList.map((img) => img.Url) || [];
@@ -273,13 +316,8 @@ class ListingsService {
         photos,
         title: isManual ? listing.title : aleanData?.HotelName || '',
         places: isManual ? manualData?.places : null,
-        roomCount: isManual ? manualData?.roomCount : null,
-        distanceList: !isManual
-          ? aleanData?.DistanceList.map((d) => ({
-              Distance: d.Distance,
-              Name: d.Name,
-            }))
-          : [],
+        roomCount: isManual ? (manualData?.roomCount ?? null) : null,
+        distanceList: !isManual ? this.mapDistanceList(aleanData?.DistanceList) : null,
         isHotelType,
         sourceType: isManual ? 'MANUAL' : 'ALEAN',
         averageRating: parseFloat(averageRating.toFixed(2)),
@@ -289,26 +327,29 @@ class ListingsService {
     // Сортировка
     const sortedListings = calculatedListings.sort((a, b) => {
       switch (sortBy) {
-        case 'increase':
+        case 'increase': {
           // Получаем цены для сравнения, учитывая возможные null-значения
           const priceA = a.calculatedPrices?.dailyPrice ?? a.minPrice ?? 0;
           const priceB = b.calculatedPrices?.dailyPrice ?? b.minPrice ?? 0;
           return priceA - priceB;
-        case 'decrease':
+        }
+        case 'decrease': {
           // Получаем цены для сравнения, учитывая возможные null-значения
           const priceDescA = a.calculatedPrices?.dailyPrice ?? a.minPrice ?? 0;
           const priceDescB = b.calculatedPrices?.dailyPrice ?? b.minPrice ?? 0;
           return priceDescB - priceDescA;
+        }
         case 'early':
           return new Date(a.createdAt) < new Date(b.createdAt) ? -1 : 1;
         case 'last':
           return new Date(a.createdAt) > new Date(b.createdAt) ? -1 : 1;
         case 'popularity':
           return b.score - a.score;
-        case 'sea-distance':
+        case 'sea-distance': {
           const seaDistanceA = a.seaDistance || 0;
           const seaDistanceB = b.seaDistance || 0;
           return seaDistanceA - seaDistanceB;
+        }
         default:
           return 0;
       }
@@ -328,6 +369,7 @@ class ListingsService {
           places: listing.places ?? null,
           score: listing.score,
           createdAt: listing.createdAt,
+          avatar: null,
           roomCount: listing.roomCount ?? null,
           area: listing.area,
           title: listing.title,
@@ -342,7 +384,7 @@ class ListingsService {
           validated: listing.validated,
           infrastructure: listing.infrastructure,
         })),
-      } as IListingCatalogResponse;
+      } as unknown as T;
     }
 
     if (target === 'map') {
@@ -357,8 +399,10 @@ class ListingsService {
           minPrice: listing.minPrice,
           isHotelType: listing.isHotelType,
         })),
-      } as IListingMapResponse;
+      } as unknown as T;
     }
+
+    throw new Error(`Unsupported target: ${target satisfies never}`);
   }
 
   async updateListing(
@@ -376,15 +420,14 @@ class ListingsService {
       flatProperties,
       photos,
       places,
-      rooms,
+      rooms: _rooms,
       pricePeriods,
       coords,
       cityId,
       typeId,
-      videos,
+      videos: _videos,
       infrastructure,
-      description,
-      ...rest
+      description: _description,
     } = listingDto;
 
     const photosWithPosition = photos.map((photo, i) => ({
@@ -406,6 +449,10 @@ class ListingsService {
     }
 
     // Обновляем базовую запись Listing
+    if (coords.longitude === null || coords.width === null) {
+      throw new Error('Listing coordinates are required for update operation.');
+    }
+
     const updatedListing = await prisma.listing.update({
       where: { id },
       data: {
@@ -417,15 +464,15 @@ class ListingsService {
         type: { connect: { id: typeId } },
         manager: managerId ? { connect: { id: managerId } } : undefined,
         owner: ownerId ? { connect: { id: ownerId } } : { disconnect: true },
-        longitude: coords?.longitude,
-        latitude: coords?.width,
+        longitude: coords.longitude,
+        latitude: coords.width,
       },
       include: {
         manualListingData: true,
       },
     });
 
-    const normalizeField = (value: any) =>
+    const normalizeField = (value: number | null | undefined | '') =>
       value === '' || value === undefined || value === null || value === 0 ? null : value;
 
     // Обновляем ManualListingData
@@ -441,7 +488,11 @@ class ListingsService {
         roomCount: listingDto.roomCount,
         area: listingDto.area,
         foodDescription: listingDto.foodDescription,
-        flatProperties: flatProperties ? { update: flatProperties } : undefined,
+        flatProperties: flatProperties
+          ? { update: flatProperties }
+          : isHotelType
+            ? undefined
+            : { delete: true },
       },
     });
 
@@ -529,7 +580,7 @@ class ListingsService {
 
     if (existingRooms.length > 0) {
       const existingRoomIds = existingRooms.map((room) => room.id);
-      const newRoomIds = roomsDto.filter((room) => room.id).map((room) => room.id);
+      const newRoomIds = roomsDto.flatMap((room) => (room.id ? [room.id] : []));
       const roomIdsToDelete = existingRoomIds.filter((id) => !newRoomIds.includes(id));
 
       // Шаг 3: Удаление неактуальных номеров
@@ -549,17 +600,12 @@ class ListingsService {
         pricePeriods: roomPricePeriods,
         ...roomData
       } = room;
-      const photosWithPosition = [];
+      const photosWithPosition = roomPhotos.map((photo, index) => ({
+        ...photo,
+        position: index,
+      }));
 
-      for (let i = 0; i < roomPhotos.length; i++) {
-        const currentPhoto = {
-          ...roomPhotos[i],
-          position: i,
-        };
-        photosWithPosition.push(currentPhoto);
-      }
-
-      const roomCreateQuery = {
+      const roomCreateQuery: Prisma.RoomCreateInput = {
         ...roomData,
         pricePeriods: {
           create: roomPricePeriods.map((period) => ({
@@ -581,7 +627,6 @@ class ListingsService {
       };
 
       if (roomPhotos.length > 0) {
-        //@ts-ignore
         roomCreateQuery.photos = {
           connect: photosWithPosition.map((photo) => ({ id: photo.photoId })),
         };
@@ -630,8 +675,7 @@ class ListingsService {
         }
       } else {
         // Создание нового номера
-        const createdRoom = await prisma.room.create({
-          //@ts-ignore
+        await prisma.room.create({
           data: roomCreateQuery,
         });
       }
@@ -676,7 +720,7 @@ class ListingsService {
     });
     return listings.map((listing) => {
       return {
-        ...this.transformResponse(listing, 'catalog'),
+        ...this.transformResponse(listing),
         dailyPrice: listing.minPrice,
         totalPrice: null,
       };
@@ -714,7 +758,7 @@ class ListingsService {
     });
     return listings.map((listing) => {
       return {
-        ...this.transformResponse(listing, 'catalog'),
+        ...this.transformResponse(listing),
         dailyPrice: listing.minPrice,
         totalPrice: null,
       };
@@ -829,13 +873,7 @@ class ListingsService {
       }
 
       // Получаем расстояние до моря
-      const distanceList = !isManual
-        ? aleanData?.DistanceList.map((d) => ({
-            Distance: d.Distance,
-            Name: d.Name,
-          }))
-        : [];
-      const seaDistance = this.getSeaDistanceString(listing.seaDistance, distanceList);
+      const distanceList = !isManual ? this.mapDistanceList(aleanData?.DistanceList) : null;
 
       // Формирование объекта
       return {
@@ -845,9 +883,9 @@ class ListingsService {
         photos,
         title: isManual ? listing.title : aleanData?.HotelName || '',
         places: isManual ? manualData?.places : null,
-        roomCount: isManual ? manualData?.roomCount : null,
-        seaDistance,
-        distanceList: distanceList || null,
+        roomCount: isManual ? (manualData?.roomCount ?? null) : null,
+        seaDistance: listing.seaDistance,
+        distanceList,
         isHotelType,
         sourceType: isManual ? 'MANUAL' : ('ALEAN' as ListingSourceType),
         averageRating: parseFloat(averageRating.toFixed(2)),
@@ -865,7 +903,8 @@ class ListingsService {
         photos: listing.photos.slice(0, 6),
         places: listing.places ?? null,
         score: listing.score,
-        createdAt: listing.createdAt,
+        createdAt: listing.createdAt.toISOString(),
+        avatar: null,
         roomCount: listing.roomCount ?? null,
         area: listing.area,
         title: listing.title,
@@ -878,6 +917,7 @@ class ListingsService {
         sourceType: listing.sourceType,
         distanceList: listing.distanceList ?? null,
         validated: listing.validated,
+        infrastructure: null,
       })),
     } as IListingCatalogResponse;
   }
@@ -895,8 +935,7 @@ class ListingsService {
       const isManual = !!listing.manualListingData;
       const aleanData = listing.aleanListingData;
       const manualData = listing.manualListingData;
-      const isHotelType = (manualData && manualData?.rooms?.length > 0) || aleanData;
-      const calculatedMinPrice: null | number = null;
+      const isHotelType = Boolean((manualData?.rooms?.length ?? 0) > 0 || aleanData);
 
       // Общие поля
       const baseData = {
@@ -904,7 +943,7 @@ class ListingsService {
         id: listing.id,
         city: listing.city.name,
         address: listing.address,
-        area: manualData ? manualData.flatProperties?.area : null,
+        area: manualData ? manualData.area : null,
         places: manualData ? manualData.places : null,
         averageRating: 0,
         reviewCount: listing.reviews.length,
@@ -918,42 +957,43 @@ class ListingsService {
 
       // Обработка медиа
       const photos = isManual
-        ? manualData?.photos.sort((a, b) => a.position - b.position).map((p) => p.urlMin) || []
+        ? this.sortPhotosByPosition(manualData?.photos).map((photo) => photo.urlMin)
         : aleanData?.HotelImageList.map((img) => img.Url) || [];
+
+      const resolvedBookingInfo =
+        bookingInfo ??
+        ({
+          checkIn: new Date(),
+          checkOut: new Date(Date.now() + 86400000),
+          citySlug: null,
+          peoples: 2,
+        } satisfies BookingInfoDTO);
 
       // Обработка цен
       const { priceData, calculatedPrice } = CacheUtils.calculatePrices(
         listing,
-        bookingInfo,
+        resolvedBookingInfo,
         this.priceUtils,
       );
 
       // Формирование объекта
       return {
         ...baseData,
-        minPrice: calculatedMinPrice ?? listing.minPrice ?? 0,
+        minPrice: calculatedPrice ?? listing.minPrice ?? 0,
         calculatedPrices: priceData,
         photos: photos.slice(0, 6), // Ограничиваем количество фото
         title: isManual ? listing.title : aleanData?.HotelName || '',
-        roomCount: isManual ? manualData?.roomCount : null,
-        seaDistance: this.getSeaDistanceString(
-          listing.seaDistance,
-          isManual
-            ? null
-            : aleanData?.DistanceList.map((d) => ({
-                Distance: d.Distance,
-                Name: d.Name,
-              })),
-        ),
-        distanceList: !isManual
-          ? aleanData?.DistanceList.map((d) => ({
-              Distance: d.Distance,
-              Name: d.Name,
-            }))
-          : null,
+        roomCount: isManual ? (manualData?.roomCount ?? null) : null,
+        seaDistance: listing.seaDistance,
+        distanceList: !isManual ? this.mapDistanceList(aleanData?.DistanceList) : null,
         isHotelType,
         sourceType: isManual ? 'MANUAL' : ('ALEAN' as ListingSourceType),
         averageRating: parseFloat(averageRating.toFixed(2)),
+        avatar: null,
+        infrastructure: isManual
+          ? listing.infrastructure.map((item) => item.infrastructure.name)
+          : this.getAleanInfrastructureNames(aleanData?.InfrastructureObjectList),
+        createdAt: listing.createdAt.toISOString(),
       };
     });
 

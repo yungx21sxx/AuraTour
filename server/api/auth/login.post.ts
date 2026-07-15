@@ -1,6 +1,6 @@
+import { loginSchema } from '#server/schemas/auth.schemas';
 import { prisma } from '#server/service/prisma.service';
 import { generateVerificationCode, sendEmailVerificationCode } from '#server/utils/mail.utils';
-import { loginSchema } from '#server/schemas/auth.schemas';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
     if (error instanceof z.ZodError) {
       throw createError({
         statusCode: 400,
-        message: error.map((err) => err.message).join(', '),
+        message: error.issues.map((err) => err.message).join(', '),
       });
     }
     throw error;

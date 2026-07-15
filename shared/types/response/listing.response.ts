@@ -1,10 +1,9 @@
-import type { AleanHotelDescription } from '#shared/types/response/alean.response';
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
 
 export type ListingSourceType = 'MANUAL' | 'ALEAN';
 
 export interface IListingItemResponse {
-  CID: string;
+  CID: string | null;
   createdAt: string;
   validated: boolean;
   avatar: string | null;
@@ -26,7 +25,7 @@ export interface IListingItemResponse {
   reviewCount: number;
   averageRating: number;
   minPrice: number;
-  calculatedPrices: CatalogCalculatedPrices;
+  calculatedPrices: CatalogCalculatedPrices | null;
   roomCount: number | null;
   isHotelType: boolean;
   infrastructure: string[] | null;

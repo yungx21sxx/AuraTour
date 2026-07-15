@@ -1,5 +1,5 @@
 import { prisma } from '#server/service/prisma.service';
-import type { CloseDatesResponse } from '~/types/booking.types';
+import type { CloseDatesResponse } from '~~/types/booking.types';
 import { createError } from 'h3';
 
 export default defineEventHandler<Promise<CloseDatesResponse[]>>(async (event) => {

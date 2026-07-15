@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import UnifiedListingPageContent from '~/modules/Listing/components/ListingPage/UnifiedListingPageContent.vue';
+  import UnifiedListingPageContent from '~/modules/Listing/widgets/listing-page/ui/UnifiedListingPageContent.vue';
 
   const route = useRoute();
   const { CID } = route.params;

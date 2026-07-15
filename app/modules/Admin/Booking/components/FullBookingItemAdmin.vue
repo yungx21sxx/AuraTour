@@ -14,8 +14,7 @@
     mdiTransfer,
     mdiWeatherNight,
   } from '@mdi/js';
-  import AleanBookingEditModal from '~/modules/Admin/Booking/components/AleanBookingEditModal.vue';
-  import BookingEditModal from '~/modules/Admin/Booking/components/BookingEditModal.vue';
+  import AdminBookingEditModal from '~/modules/Admin/Booking/components/AdminBookingEditModal.vue';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
   import {
     beautifyDates,
@@ -23,7 +22,8 @@
     getStatusIcon,
     getStatusText,
   } from '~/modules/Admin/Booking/utils';
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
+  import BtnSecondary from '~/shared/ui/base/BtnSecondary.vue';
+  import AleanBookingEditModal from '~/shared/ui/booking/admin/AleanBookingEditModal.vue';
 
   const { booking } = defineProps<{
     booking: BookingItemWithListingAdminResponse;
@@ -94,7 +94,7 @@
 </script>
 
 <template>
-  <BookingEditModal
+  <AdminBookingEditModal
     v-model:is-open="bookingCreateOrUpdateModalOpen"
     :booking-to-update="bookingToUpdate"
     @on-save="onSaveHandler"

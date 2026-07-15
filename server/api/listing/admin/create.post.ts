@@ -1,11 +1,18 @@
 import { prisma } from '#server/service/prisma.service';
-import type { ListingCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
-import type { Listing, Prisma } from '@prisma/client';
 import { CacheUtils } from '#server/utils/cache.utils';
+import type { Prisma } from '@prisma/client';
+import type { ListingCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
 
 export default defineEventHandler(async (event) => {
   const listing = await readBody<ListingCreateDTO>(event, { strict: true });
   const user = event.context.user;
+
+  if (listing.coords.longitude === null || listing.coords.width === null) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Listing coordinates are required.',
+    });
+  }
 
   if (user.role === 'TOURIST') {
     await prisma.user.update({
@@ -21,10 +28,10 @@ export default defineEventHandler(async (event) => {
     ...photo,
     position: index,
   }));
-  const normalizeField = (value: any) =>
+  const normalizeField = (value: number | null | undefined | '') =>
     value === '' || value === undefined || value === null || value === 0 ? null : value;
 
-  const manualListingData: Prisma.ManualListingDataCreateInput = {
+  const manualListingData: Prisma.ManualListingDataCreateWithoutListingInput = {
     description: listing.description,
     minDaysOrder: listing.minDaysOrder || 3,
     foodDescription: listing.foodDescription || undefined,
@@ -46,14 +53,18 @@ export default defineEventHandler(async (event) => {
         : undefined,
     rooms: listing.rooms.length
       ? {
-          create: listing.rooms.map((room) => {
-            const { amenities, pricePeriods, photos, id, includedDescription, ...roomData } = room;
-            if (includedDescription) {
-              //@ts-ignore
-              roomData.includedDescription = includedDescription;
-            }
+          create: listing.rooms.map<Prisma.RoomCreateWithoutListingInput>((room) => {
+            const {
+              amenities,
+              pricePeriods,
+              photos,
+              id: _roomId,
+              includedDescription,
+              ...roomData
+            } = room;
             return {
               ...roomData,
+              includedDescription: includedDescription ?? undefined,
               photos: {
                 connect: photos.map((photo) => ({ id: photo.photoId })),
               },
@@ -80,7 +91,7 @@ export default defineEventHandler(async (event) => {
       connect: { id: listing.cityId },
     },
     longitude: listing.coords.longitude,
-    latitude: listing.coords.width, // вероятно, это широта, нужно уточнить на фронте
+    latitude: listing.coords.width,
     validated: !['TOURIST', 'LANDLORD', 'MANAGER'].includes(user.role),
     minPrice: listing.minPrice,
     manualListingData: {
@@ -104,9 +115,8 @@ export default defineEventHandler(async (event) => {
       connect: { id: user.id },
     };
   }
-  let createdListing: Listing | null = null;
   try {
-    createdListing = await prisma.listing.create({
+    const createdListing = await prisma.listing.create({
       data: query,
     });
 

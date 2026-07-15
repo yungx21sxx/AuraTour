@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
 
     // Обработка ошибок валидации Zod
     if (error instanceof z.ZodError) {
-      const validationErrors = error.errors.map((err) => ({
+      const validationErrors = error.issues.map((err) => ({
         field: err.path.join('.'),
         message: err.message,
       }));
@@ -43,8 +43,16 @@ export default defineEventHandler(async (event) => {
     return sendError(
       event,
       createError({
-        statusCode: error.statusCode || 500,
-        statusMessage: error.statusMessage || 'Внутренняя ошибка сервера',
+        statusCode:
+          error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number'
+            ? error.statusCode
+            : 500,
+        statusMessage:
+          error instanceof Error &&
+          'statusMessage' in error &&
+          typeof error.statusMessage === 'string'
+            ? error.statusMessage
+            : 'Внутренняя ошибка сервера',
       }),
     );
   }

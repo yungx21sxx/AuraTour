@@ -1,29 +1,35 @@
 <script setup lang="ts">
-  import useCreateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing';
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import UserSearchDialog from '~/modules/Admin/Shared/UserSearchDialog.vue';
-  import type { ListingBookingUserResponse } from '~/modules/Admin/Listing/types/response.types';
-  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import { storeToRefs } from 'pinia';
+
   import { mdiDelete } from '@mdi/js';
+  import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
+  import UserSearchDialog from '~/modules/Admin/Shared/UserSearchDialog.vue';
+  import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
+  import type { ListingBookingUserResponse } from '~/shared/types/booking-admin';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
 
   const authUser = useAuthUser();
-  const { listingFormData, initialData, ownerData } = useCreateListing();
+  const listingFormStore = useListingFormStore();
+  const { formData, initialData, ownerData } = storeToRefs(listingFormStore);
 
   if (authUser.value && authUser.value.role === 'MANAGER') {
-    listingFormData.value.managerId = authUser.value.id;
+    listingFormStore.setManagerId(authUser.value.id);
   }
 
   const userSearchModal = ref(false);
 
   const setOwner = (owner: ListingBookingUserResponse) => {
-    ownerData.value = owner;
-    listingFormData.value.ownerId = owner.id;
+    listingFormStore.setOwner({
+      id: owner.id,
+      name: owner.name,
+      surname: owner.surname,
+      email: owner.email,
+    });
     userSearchModal.value = false;
   };
 
   const deleteOwner = () => {
-    ownerData.value = null;
-    listingFormData.value.ownerId = null;
+    listingFormStore.setOwner(null);
   };
 </script>
 
@@ -32,7 +38,7 @@
     <v-card-title>Назначить менеджера</v-card-title>
     <v-card-item>
       <v-select
-        v-model="listingFormData.managerId"
+        v-model="formData.managerId"
         variant="outlined"
         :items="initialData.managers"
         item-title="fullName"
@@ -49,7 +55,7 @@
       <v-list v-if="ownerData" class="mt-4">
         <v-list-item
           :title="`${ownerData.name} ${ownerData.surname || ''}`"
-          :subtitle="ownerData.email"
+          :subtitle="ownerData.email ?? undefined"
           style="max-width: 400px"
         >
           <template #prepend>

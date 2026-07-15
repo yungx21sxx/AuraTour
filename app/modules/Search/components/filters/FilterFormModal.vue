@@ -3,7 +3,7 @@
   import useFilters from '~/modules/Search/composables/useFilters';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import { mdiClose } from '@mdi/js';
-  import { numberToVariantsString } from '~/modules/Listing/utils/stringTransformers';
+  import { numberToVariantsString } from '~/shared/lib/listing/stringTransformers';
   const { filtersModalIsOpen, resetFilters } = useFilters();
   const { isFiltering, listingsCount } = useCatalog();
   const { isMobile } = useDevice();

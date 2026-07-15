@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
 
   const formDataDefault = {
     phone: '',
@@ -27,7 +27,7 @@
     if (!valid) return;
     const { phone, name } = formDataRequest;
     try {
-      await fetchForCallData(phone, name);
+      await fetchForCallData(phone, name, null);
       pending.value = false;
       formDataRequest = {
         phone: '',

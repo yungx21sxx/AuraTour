@@ -21,13 +21,15 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref, defineEmits } from 'vue';
+  import { ref } from 'vue';
 
-  import BtnPrimary from '~/modules/Common/UI/BtnPrimary.vue';
-  import { AuthAPI } from '~/modules/Auth/api/auth.api';
   import type { H3Error } from 'h3';
+  import { AuthAPI } from '~/modules/Auth/api/auth.api';
+  import BtnPrimary from '~/shared/ui/base/BtnPrimary.vue';
 
-  const emit = defineEmits(['onSuccess']);
+  const emit = defineEmits<{
+    onSuccess: [email: string];
+  }>();
 
   const formRef = ref();
 
@@ -60,16 +62,17 @@
     isLoading.value = true;
     serverErrors.value = [];
     try {
-      const { email } = await AuthAPI.registration({
+      const response = (await AuthAPI.registration({
         email: emailInput.value.toLowerCase().trim(),
         name: firstName.value,
         surname: lastName.value,
         phone: phone.value || undefined,
-      });
-      emit('onSuccess', email);
-    } catch (error: H3Error) {
-      if (error && error.data) {
-        serverErrors.value = [error.data.message];
+      })) as { email?: string | null };
+      emit('onSuccess', response.email ?? emailInput.value.toLowerCase().trim());
+    } catch (error: unknown) {
+      const h3Error = error as H3Error<{ message?: string }>;
+      if (h3Error?.data?.message) {
+        serverErrors.value = [h3Error.data.message];
       } else {
         serverErrors.value = ['Произошла ошибка при регистрации'];
       }

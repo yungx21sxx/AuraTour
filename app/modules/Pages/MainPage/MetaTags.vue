@@ -9,8 +9,8 @@
   } from '@mdi/js';
   import { ref, onMounted, onUnmounted } from 'vue';
   import { getWordWithProperEnding } from '~/utils/utils';
-  import { numberToVariantsString } from '~/modules/Listing/utils/stringTransformers';
-  import VTitle from '~/modules/Common/UI/VTitle.vue';
+  import { numberToVariantsString } from '~/shared/lib/listing/stringTransformers';
+  import VTitle from '~/shared/ui/base/VTitle.vue';
   // Список городов с фотографиями
   const popularCitiesWithPhotoList = [
     { cityName: 'Гагра', photo: '/popular/gagra.jpg' },

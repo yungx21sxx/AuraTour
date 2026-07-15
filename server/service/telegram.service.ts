@@ -2,7 +2,7 @@ import type { BookingWithAllRelations } from '#shared/types/server/bookingWithIn
 import type { Context } from 'grammy';
 import { Bot } from 'grammy';
 import { parsePhoneNumber } from 'libphonenumber-js';
-import { getWordWithProperEnding } from '~/modules/Listing/utils/stringTransformers';
+import { getWordWithProperEnding } from '~/shared/lib/listing/stringTransformers';
 
 export class TelegramService {
   private bot: Bot<Context>;

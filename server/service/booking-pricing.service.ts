@@ -3,7 +3,7 @@ import { prisma } from '#server/service/prisma.service';
 import type { ReservationAbodeTable, ReservationParams } from '#shared/types/server/alean.soap';
 import { calculateNights } from '#shared/utils/dates.utils';
 import { PriceUtils } from '#shared/utils/price.utils';
-import { PREPAY_PERCENT } from '~/modules/Listing/constans';
+import { PREPAY_PERCENT } from '~/shared/lib/listing/constants';
 
 interface BookingGuestsInput {
   adults: number;

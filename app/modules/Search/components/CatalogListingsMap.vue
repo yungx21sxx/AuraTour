@@ -1,4 +1,8 @@
 <script setup lang="ts">
+  import type {
+    IListingItemResponse,
+    ListingMapPoint,
+  } from '#shared/types/response/listing.response';
   import { mdiChevronLeft } from '@mdi/js';
   import type { LngLatBounds, YMap } from '@yandex/ymaps3-types';
   import type { YMapClusterer } from '@yandex/ymaps3-types/packages/clusterer';
@@ -12,13 +16,9 @@
     YandexMapMarker,
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
-  import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
   import useCatalog from '~/modules/Search/composables/useCatalog';
   import useMapCatalog from '~/modules/Search/composables/useMapCatalog';
-  import type {
-    IListingItemResponse,
-    ListingMapPoint,
-  } from '#shared/types/response/listing.response';
+  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
 
   const { bookingDTO } = useCatalog();
 

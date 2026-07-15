@@ -155,7 +155,7 @@ import { aliases, mdi } from 'vuetify/iconsets/mdi-svg';
 export default defineNuxtPlugin((nuxtApp) => {
   const vuetify = createVuetify({
     components: {
-        VIconBtn,
+      VIconBtn,
       VAlert,
       VAlertTitle,
       VApp,

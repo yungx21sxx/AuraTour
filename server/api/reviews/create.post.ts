@@ -39,12 +39,12 @@ export default defineEventHandler(async (event: H3Event) => {
     if (error instanceof z.ZodError) {
       return {
         success: false,
-        errors: error.errors.map((e) => e.message),
+        errors: error.issues.map((e) => e.message),
       };
     } else {
       return {
         success: false,
-        message: error.message || 'Произошла ошибка',
+        message: error instanceof Error ? error.message : 'Произошла ошибка',
       };
     }
   }

@@ -1,6 +1,5 @@
 import { prisma } from '#server/service/prisma.service';
-import type { Prisma } from '@prisma/client';
-import { PricePeriod } from '@prisma/client';
+import type { Prisma, PricePeriod } from '@prisma/client';
 import listingsService from '#server/service/listings.service';
 import type { FiltersDTO } from '~/modules/Search/types/dto.types';
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
@@ -25,64 +24,6 @@ import { CacheUtils } from '#server/utils/cache.utils';
 // }
 //
 class FiltersService {
-  private buildFilterQuery(filters: FiltersDTO, exclude: string[] = []) {
-    const where: Prisma.ListingWhereInput = {
-      AND: [],
-    };
-
-    // Базовые условия
-    where.validated = true;
-
-    // Фильтр по цене
-    if (!exclude.includes('price')) {
-      const priceConditions = [];
-      if (filters.priceFrom) priceConditions.push({ minPrice: { gte: filters.priceFrom } });
-      if (filters.priceTo) priceConditions.push({ minPrice: { lte: filters.priceTo } });
-      if (priceConditions.length > 0) where.AND.push({ AND: priceConditions });
-    }
-
-    // Фильтр по удобствам (требуем ВСЕ выбранные аментисы)
-    if (!exclude.includes('amenitiesId') && filters.amenitiesId.length > 0) {
-      where.AND.push({
-        amenities: {
-          every: {
-            amenityId: { in: filters.amenitiesId },
-          },
-        },
-      });
-    }
-
-    // Аналогично для других M2M отношений
-    if (!exclude.includes('infrastructureId') && filters.infrastructureId.length > 0) {
-      where.AND.push({
-        infrastructure: {
-          every: {
-            infrastructureId: { in: filters.infrastructureId },
-          },
-        },
-      });
-    }
-
-    if (!exclude.includes('foodsId') && filters.foodsId.length > 0) {
-      where.AND.push({
-        food: {
-          every: {
-            foodId: { in: filters.foodsId },
-          },
-        },
-      });
-    }
-
-    // Для типов жилья
-    if (!exclude.includes('housingTypesId') && filters.housingTypesId.length > 0) {
-      where.AND.push({
-        typeId: { in: filters.housingTypesId },
-      });
-    }
-
-    return where;
-  }
-
   async loadHousingTypes(cityId: number | null) {
     try {
       // Сначала получим ID города по его названию
@@ -249,7 +190,7 @@ class FiltersService {
             } else {
               // Если номеров нет (например, квартира), используем периоды цен из самого объекта
               pricePeriods = listing.manualListingData.pricePeriods ?? [];
-              listingMinPrice = listing.manualListingData?.minPrice ?? listing.minPrice;
+              listingMinPrice = listing.minPrice;
             }
 
             calculatedPrices = priceUtils.calculateManualPrices(

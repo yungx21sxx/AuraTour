@@ -1,4 +1,4 @@
-import type { BookingCreateDTO } from '~/modules/Listing/types/dto.types';
+import type { BookingCreateDTO } from '~/modules/Listing/entities/listing/model/dto.types';
 import { parsePhone } from '~/modules/Common/Utils/phone.utils';
 import useBooking from '~/modules/Booking/composables/useBooking';
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import ListingItemCatalog from '~/modules/Listing/components/shared/ListingItemCatalog.vue';
+  import ListingItemCatalog from '~/shared/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
     layout: 'admin',

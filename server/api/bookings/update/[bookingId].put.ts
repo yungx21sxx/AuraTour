@@ -1,13 +1,13 @@
-import { PrismaClient, Prisma } from '@prisma/client';
-import { z } from 'zod';
-import { bookingUpdateSchema } from '#server/schemas/bookings.schemas';
-import { upsertListingStatistic } from '#server/service/statistics.service';
 import { prisma } from '#server/service/prisma.service';
+import { upsertListingStatistic } from '#server/service/statistics.service';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
+import { Prisma } from '@prisma/client';
+import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
   try {
-    const bookingId = parseInt(event.context.params.bookingId, 10);
+    const bookingIdParam = event.context.params?.bookingId;
+    const bookingId = Number.parseInt(bookingIdParam ?? '', 10);
 
     if (isNaN(bookingId)) {
       return createError({ statusCode: 400, statusMessage: 'Некорректный ID бронирования' });
@@ -113,6 +113,7 @@ export default defineEventHandler(async (event) => {
       include: {
         managedBy: true,
         aleanBookingPacket: true,
+        aleanPaymentInfo: true,
         user: true,
         room: true,
         aleanRoom: true,
@@ -185,7 +186,7 @@ export default defineEventHandler(async (event) => {
 
     // Обработка ошибок валидации Zod
     if (error instanceof z.ZodError) {
-      const validationErrors = error.errors.map((err) => ({
+      const validationErrors = error.issues.map((err) => ({
         field: err.path.join('.'),
         message: err.message,
       }));
@@ -213,8 +214,16 @@ export default defineEventHandler(async (event) => {
     return sendError(
       event,
       createError({
-        statusCode: error.statusCode || 500,
-        statusMessage: error.statusMessage || 'Внутренняя ошибка сервера',
+        statusCode:
+          error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number'
+            ? error.statusCode
+            : 500,
+        statusMessage:
+          error instanceof Error &&
+          'statusMessage' in error &&
+          typeof error.statusMessage === 'string'
+            ? error.statusMessage
+            : 'Внутренняя ошибка сервера',
       }),
     );
   }

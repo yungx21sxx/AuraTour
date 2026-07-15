@@ -1,4 +1,4 @@
-import type { IListingItemResponse } from '~/modules/Listing/types/response.types';
+import type { IListingItemResponse } from '~/modules/Listing/entities/listing/model/response.types';
 
 export interface IFilterProperty {
   id: number | string;

@@ -1,7 +1,21 @@
 export interface PricePeriodCreateDTO {
   price: number;
-  startDate: Date;
-  endDate: Date;
+  startDay: number;
+  endDay: number;
+  startMonth: number;
+  endMonth: number;
+}
+
+export interface ListingPhotoDTO {
+  photoId: number;
+  urlMin: string;
+}
+
+export interface ListingVideoDTO {
+  videoId: number;
+  url: string;
+  title: string;
+  formatedDuration: string;
 }
 
 export interface RoomCreateDTO {
@@ -11,10 +25,11 @@ export interface RoomCreateDTO {
   area: number;
   roomCount: number;
   minPrice: number;
+  extraPlaces: number;
   pricePeriods: PricePeriodCreateDTO[];
   amenities: string[];
   includedDescription: string | null;
-  photos: { photoId: number; urlMin: string }[];
+  photos: ListingPhotoDTO[];
 }
 
 export interface Coords {
@@ -32,15 +47,15 @@ export interface ListingCreateDTO {
   extraPlaceFreeAge: number | null;
   extraPlacesCount: number | null;
 
-  cityId: number | null;
-  typeId: number | null;
+  cityId: number;
+  typeId: number;
 
   ownerId: number | null;
   managerId: number | null;
 
   address: string;
-  places: number;
-  roomCount: number;
+  places: number | null;
+  roomCount: number | null;
   minDaysOrder: number;
 
   //только если
@@ -48,7 +63,7 @@ export interface ListingCreateDTO {
     elevator: boolean;
     floor: number;
     maxFloor: number;
-  };
+  } | null;
 
   seaDistance: number;
   area: number | null;
@@ -58,8 +73,8 @@ export interface ListingCreateDTO {
   infrastructure: number[];
   foodDescription: string | null;
 
-  photos: { photoId: number; urlMin: string }[];
-  videos: { videoId: number }[];
+  photos: ListingPhotoDTO[];
+  videos: ListingVideoDTO[];
   pricePeriods: PricePeriodCreateDTO[];
 
   rooms: RoomCreateDTO[];

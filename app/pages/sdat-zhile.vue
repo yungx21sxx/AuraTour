@@ -1,5 +1,10 @@
 <script setup lang="ts">
-  import { mdiArrowRight, mdiCheckCircleOutline, mdiHomePlusOutline, mdiShieldCheckOutline } from '@mdi/js';
+  import {
+    mdiArrowRight,
+    mdiCheckCircleOutline,
+    mdiHomePlusOutline,
+    mdiShieldCheckOutline,
+  } from '@mdi/js';
   import useAuthModal from '~/modules/Auth/composables/useAuthModal';
   import { useAuthUser } from '~/modules/Auth/composables/useAuthUser';
   import MenuMain from '~/modules/Menu/components/MenuMain.vue';
@@ -258,8 +263,8 @@
         <div>
           <h2 class="section-title mb-2">Коротко о процессе</h2>
           <p class="cta__text">
-            Зарегистрируйтесь, откройте личный кабинет, загрузите объект, отправьте его на
-            модерацию и после одобрения он будет размещен на сайте.
+            Зарегистрируйтесь, откройте личный кабинет, загрузите объект, отправьте его на модерацию
+            и после одобрения он будет размещен на сайте.
           </p>
         </div>
         <div class="cta__actions">

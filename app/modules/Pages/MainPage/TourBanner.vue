@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import BtnSecondary from '~/modules/Common/UI/BtnSecondary.vue';
-  import TelegramIcon from '~/modules/Listing/icons/TelegramIcon.vue';
+  import BtnSecondary from '~/shared/ui/base/BtnSecondary.vue';
+  import TelegramIcon from '~/shared/ui/icons/social/TelegramIcon.vue';
 </script>
 
 <template>

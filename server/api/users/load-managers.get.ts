@@ -1,6 +1,7 @@
 import { prisma } from '#server/service/prisma.service';
+import type { ManagerOption } from '~/modules/Admin/ListingCRUD/types/response.types';
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (): Promise<ManagerOption[]> => {
   const managers = await prisma.user.findMany({
     where: {
       role: {

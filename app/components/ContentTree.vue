@@ -13,8 +13,8 @@
 
 <script setup lang="ts">
   import type { ContentTreeType } from '#shared/types/response/alean.response';
-import type { PropType, VNode } from 'vue';
-import { defineComponent, h } from 'vue';
+  import type { PropType, VNode } from 'vue';
+  import { defineComponent, h } from 'vue';
 
   defineProps<{ list: ContentTreeType[] }>();
 

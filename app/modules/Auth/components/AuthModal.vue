@@ -37,7 +37,7 @@
   }
 
   function loadVKIDScript() {
-    return new Promise((resolve, reject) => {
+    return new Promise<VKIDLike | undefined>((resolve, reject) => {
       if (window.VKIDSDK) {
         // Скрипт уже загружен
         resolve(window.VKIDSDK);
