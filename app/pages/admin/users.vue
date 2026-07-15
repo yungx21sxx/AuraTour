@@ -43,8 +43,8 @@
   const searchResults = ref<ListingBookingUserResponse[]>([]);
   const isLoading = ref(false);
 
-  const selectedOption = computed(
-    () => searchTypeOptions.find((option) => option.value === selectedSearchType.value)!,
+  const selectedOption = computed(() =>
+    searchTypeOptions.find((option) => option.value === selectedSearchType.value)!,
   );
 
   let searchTimeout: ReturnType<typeof setTimeout> | undefined;

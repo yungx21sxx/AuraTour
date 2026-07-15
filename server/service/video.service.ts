@@ -1,7 +1,6 @@
 import { fileURLToPath } from 'url';
 import * as uuid from 'uuid';
-import type { MultiPartData } from 'h3';
-import path, { join } from 'path';
+import path from 'path';
 import { writeFile, unlink } from 'fs/promises';
 import ffmpeg from 'fluent-ffmpeg';
 import fs from 'fs';
@@ -171,7 +170,7 @@ class VideoService {
       };
     } catch (e: any) {
       console.log(e);
-      throw new Error(e);
+      throw new Error(e, { cause: e });
     }
   }
 }

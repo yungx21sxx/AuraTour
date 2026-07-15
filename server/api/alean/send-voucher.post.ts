@@ -4,10 +4,7 @@ import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booki
 import nodemailer from 'nodemailer';
 
 type AleanPaymentStatus =
-  | 'WAITING_PREPAYMENT'
-  | 'PREPAID_OR_WAITING_MAIN'
-  | 'PAID_FULL'
-  | 'CANCELLED';
+  'WAITING_PREPAYMENT' | 'PREPAID_OR_WAITING_MAIN' | 'PAID_FULL' | 'CANCELLED';
 
 interface AleanPaymentInfo {
   prepayDate: Date | null;

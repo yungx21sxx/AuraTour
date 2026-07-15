@@ -8,8 +8,6 @@
     external?: boolean;
   }>();
 
-  const emit = defineEmits(['open-modal']);
-  const { isMobile } = useDevice();
   const route = useRoute();
 
   const linkPath =

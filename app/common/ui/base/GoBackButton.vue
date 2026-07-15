@@ -3,7 +3,6 @@
   import { ref, onMounted } from 'vue';
   import { mdiArrowLeft } from '@mdi/js';
 
-  const router = useRouter();
   const canGoBack = ref(false);
 
   onMounted(() => {

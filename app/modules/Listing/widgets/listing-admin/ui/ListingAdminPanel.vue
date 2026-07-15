@@ -28,13 +28,13 @@
     );
     const isListingOwner = Boolean(
       authUser.value &&
-        listingData.value?.owner &&
-        authUser.value.id === listingData.value.owner.id,
+      listingData.value?.owner &&
+      authUser.value.id === listingData.value.owner.id,
     );
     const isListingManager = Boolean(
       authUser.value &&
-        listingData.value?.manager &&
-        authUser.value.id === listingData.value.manager.id,
+      listingData.value?.manager &&
+      authUser.value.id === listingData.value.manager.id,
     );
 
     return {

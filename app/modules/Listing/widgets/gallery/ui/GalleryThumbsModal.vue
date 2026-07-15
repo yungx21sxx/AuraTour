@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import { mdiChevronLeft, mdiHeartOutline, mdiShareVariant } from '@mdi/js';
   import GalleryToolbar from '~/modules/Listing/widgets/gallery/ui/GalleryToolbar.vue';
   const { currentPhoto, galleyThumbsModalIsOpen } = useGallery();
   const { listing, aleanListing, listingSourceType } = useListing();

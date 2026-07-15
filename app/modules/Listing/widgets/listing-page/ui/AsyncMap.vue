@@ -10,7 +10,6 @@
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
   import { mdiHome } from '@mdi/js';
-  import type { IListingResponse } from '~/modules/Listing/entities/listing/model/response.types';
   import type { ManualListingDataResponse } from '#shared/types/response/listing.response';
   import type { AleanHotelDescription } from '#shared/types/response/alean.response';
 

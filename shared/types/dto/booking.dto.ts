@@ -34,10 +34,7 @@ export interface BookingCreateDTO {
 }
 
 type AleanPaymentStatus =
-  | 'WAITING_PREPAYMENT'
-  | 'PREPAID_OR_WAITING_MAIN'
-  | 'PAID_FULL'
-  | 'CANCELLED';
+  'WAITING_PREPAYMENT' | 'PREPAID_OR_WAITING_MAIN' | 'PAID_FULL' | 'CANCELLED';
 
 interface AleanPaymentInfo {
   prepayDate: Date | null;
@@ -55,8 +52,7 @@ export interface AleanBookingUpdatePaymentStatusFormData {
   aleanPaymentInfo: AleanPaymentInfo;
 }
 
-export interface AleanBookingUpdatePaymentStatusDTO
-  extends AleanBookingUpdatePaymentStatusFormData {
+export interface AleanBookingUpdatePaymentStatusDTO extends AleanBookingUpdatePaymentStatusFormData {
   bookingId: number;
 }
 

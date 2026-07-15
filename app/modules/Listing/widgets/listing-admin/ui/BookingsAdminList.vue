@@ -114,8 +114,8 @@
     );
     const isListingOwner = Boolean(
       authUser.value &&
-        mainListingData.value?.owner &&
-        authUser.value.id === mainListingData.value.owner.id,
+      mainListingData.value?.owner &&
+      authUser.value.id === mainListingData.value.owner.id,
     );
 
     return {

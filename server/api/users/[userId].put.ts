@@ -2,7 +2,6 @@
 
 import { defineEventHandler, readBody, createError } from 'h3';
 import { prisma } from '#server/service/prisma.service';
-import { z } from 'zod';
 import { userUpdateSchema } from '#server/schemas/user.schemas';
 
 export default defineEventHandler(async (event) => {
@@ -98,10 +97,6 @@ export default defineEventHandler(async (event) => {
       }
     }
   }
-
-  // Обработка изменения электронной почты
-  const emailVerificationRequired = false;
-  const newEmail: string | undefined = undefined;
 
   if (data.email && data.email !== user.email) {
     if (isEditingOwnAccount) {

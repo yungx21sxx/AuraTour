@@ -7,8 +7,6 @@ export default () => {
   const saveChanges = (listings: number[]) =>
     localStorage.setItem('favorites', JSON.stringify(listings));
 
-  const authUser = useAuthUser();
-
   const addToFavorites = (listingId: number) => {
     favoriteListingIDs.value.push(listingId);
     saveChanges(favoriteListingIDs.value);
