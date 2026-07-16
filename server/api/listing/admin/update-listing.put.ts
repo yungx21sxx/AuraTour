@@ -1,6 +1,6 @@
 import listingsService from '#server/service/listings.service';
 import { CacheUtils } from '#server/utils/cache.utils';
-import type { ListingCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
+import type { ListingCreateDTO } from '#shared/types/dto/listing-create.dto';
 
 interface UpdateListingBody {
   listing: ListingCreateDTO;

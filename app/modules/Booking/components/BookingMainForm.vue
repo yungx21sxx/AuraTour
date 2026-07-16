@@ -6,7 +6,7 @@
   import { useBookingData } from '~/modules/Booking/composables/useBookingData';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
   import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
-  import useSearch from '~/modules/Booking/composables/useSearch';
+  import useSearch from '~/common/stores/useSearchInitData';
   import { BookingService } from '~/modules/Booking/services/BookingService';
   import type {
     ICitySearchItem,

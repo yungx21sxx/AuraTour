@@ -1,4 +1,9 @@
-import type { Coords, ListingPhotoDTO, ListingVideoDTO, PricePeriodCreateDTO } from './dto.types';
+import type {
+  Coords,
+  ListingPhotoDTO,
+  ListingVideoDTO,
+  PricePeriodCreateDTO,
+} from '#shared/types/dto/listing-create.dto';
 
 export interface ListingOption {
   id: number;

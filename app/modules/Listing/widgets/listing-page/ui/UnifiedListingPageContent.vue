@@ -1,25 +1,21 @@
 <script setup lang="ts">
-  import { format } from 'date-fns';
-  import { storeToRefs } from 'pinia';
-  import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue';
-  import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue';
-  import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue';
-  import GalleryFullScreenModal from '~/modules/Listing/widgets/gallery/ui/GalleryFullScreenModal.vue';
-  import GalleryMainSlider from '~/modules/Listing/widgets/gallery/ui/GalleryMainSlider.vue';
-  import GalleryThumbsModal from '~/modules/Listing/widgets/gallery/ui/GalleryThumbsModal.vue';
-  import UpdateScoreForm from '~/modules/Listing/widgets/listing-admin/ui/UpdateScoreForm.vue';
-  import ListingBookingForm from '~/modules/Listing/widgets/listing-booking/ui/ListingBookingForm.vue';
-  import useListingPageInit from '~/modules/Listing/widgets/listing-page/model/useListingPageInit';
-  import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue';
-  import ListingHeader from '~/modules/Listing/widgets/listing-page/ui/ListingHeader.vue';
-  import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms.vue';
-  import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
-  import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
-  import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
-  import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue';
+import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue';
+import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue';
+import GalleryFullScreenModal from '~/modules/Listing/widgets/gallery/ui/GalleryFullScreenModal.vue';
+import GalleryMainSlider from '~/modules/Listing/widgets/gallery/ui/GalleryMainSlider.vue';
+import GalleryThumbsModal from '~/modules/Listing/widgets/gallery/ui/GalleryThumbsModal.vue';
+import UpdateScoreForm from '~/modules/Listing/widgets/listing-admin/ui/UpdateScoreForm.vue';
+import ListingBookingForm from '~/modules/Listing/widgets/listing-booking/ui/ListingBookingForm.vue';
+import useListingPage from '~/modules/Listing/widgets/listing-page/model/useListingPage';
+import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue';
+import ListingHeader from '~/modules/Listing/widgets/listing-page/ui/ListingHeader.vue';
+import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms.vue';
+import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
+import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
+import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
+import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
 
   // Define async components based on listing type
   const ListingAdminPanel = defineAsyncComponent(
@@ -41,12 +37,7 @@
 
   const props = defineProps<Props>();
 
-  // Определяем тип листинга на основе переданных props
   const listingType = computed(() => (props.listingCID ? 'ALEAN' : 'REGULAR'));
-
-  // Use the common initialization composable
-
-  const { clearListingData } = useListing();
 
   const {
     isLoading,
@@ -59,37 +50,15 @@
     galleyThumbsModalIsOpen,
     isMobileOrTablet,
     handlePageInit,
-  } = useListingPageInit({
+  } = useListingPage({
     ...(props.listingId && { listingId: props.listingId }),
     ...(props.listingCID && { listingCID: props.listingCID }),
     listingType: listingType.value,
   });
 
-  // Для Alean листингов нужна дополнительная логика
-  if (listingType.value === 'ALEAN') {
-    const listingBookingStore = useListingBookingStore();
-    const { bookingInfo: aleanBookingInfo } = storeToRefs(listingBookingStore);
-    const { getAleanAvailability } = useListing();
-
-    onMounted(async () => {
-      const { checkIn, checkOut, adults, childrenAges } = aleanBookingInfo.value;
-
-      if (checkIn && checkOut && aleanListing?.value?.CID) {
-        await getAleanAvailability({
-          hotelCIDs: [aleanListing.value.CID],
-          checkInDate: format(new Date(checkIn), 'yyyy-MM-dd'),
-          checkOutDate: format(new Date(checkOut), 'yyyy-MM-dd'),
-          adults,
-          childrenAges,
-        });
-      }
-    });
-  }
-
-  // Получаем текущий листинг в зависимости от типа
-  const currentListing = computed(() => {
-    return listingType.value === 'ALEAN' ? aleanListing?.value : listing?.value;
-  });
+  const currentListing = computed(() =>
+    listingType.value === 'ALEAN' ? aleanListing?.value : listing?.value,
+  );
 
   try {
     await handlePageInit();
@@ -143,10 +112,6 @@
       ogImage: listing.value.photos?.[0]?.urlFull,
     });
   }
-
-  onUnmounted(() => {
-    clearListingData();
-  });
 </script>
 
 <template>
@@ -177,9 +142,11 @@
 
       <div class="wrapper">
         <!-- Admin Panel -->
-        <Suspense>
-          <ListingAdminPanel v-if="shouldLoadAdminPanel" />
-        </Suspense>
+        <client-only>
+          <Suspense>
+            <ListingAdminPanel v-if="shouldLoadAdminPanel" />
+          </Suspense>
+        </client-only>
 
         <!-- Listing Header -->
         <ListingHeader />

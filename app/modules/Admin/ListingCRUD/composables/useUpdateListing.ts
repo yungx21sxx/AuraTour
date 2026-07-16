@@ -6,7 +6,7 @@ import type {
   InitialDataResponse,
   ListingUpdateDataResponse,
   ManagerOption,
-} from '~/modules/Admin/ListingCRUD/types/response.types';
+} from '#shared/types/response/listing-update-data.response';
 import {
   buildListingPayload,
   type ListingUserRole,

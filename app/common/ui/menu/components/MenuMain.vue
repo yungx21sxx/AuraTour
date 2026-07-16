@@ -11,7 +11,7 @@
   import { useAuth } from '~/common/auth/useAuth';
   import useAuthModal from '~/common/auth/useAuthModal';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import useSearch from '~/modules/Booking/composables/useSearch';
+  import useSearch from '~/common/stores/useSearchInitData';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
   import BurgerMenuModal from '~/common/ui/menu/components/BurgerMenuModal.vue';

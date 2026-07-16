@@ -5,7 +5,7 @@ import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListi
 import type {
   InitialDataResponse,
   ManagerOption,
-} from '~/modules/Admin/ListingCRUD/types/response.types';
+} from '#shared/types/response/listing-update-data.response';
 import {
   buildListingPayload,
   type ListingUserRole,

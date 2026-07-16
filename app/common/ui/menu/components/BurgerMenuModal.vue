@@ -21,7 +21,7 @@
   import useAuthModal from '~/common/auth/useAuthModal';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch';
+  import useSearch from '~/common/stores/useSearchInitData';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,

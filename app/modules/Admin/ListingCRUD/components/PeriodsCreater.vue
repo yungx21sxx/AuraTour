@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
-  import type { PricePeriodCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
+  import type { PricePeriodCreateDTO } from '#shared/types/dto/listing-create.dto';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   defineProps<{
     preview?: boolean;

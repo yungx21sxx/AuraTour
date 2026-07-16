@@ -3,7 +3,7 @@ import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import type { FiltersDTO } from '~/modules/Search/types/dto.types';
 
 import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-import useSearch from '~/modules/Booking/composables/useSearch';
+import useSearch from '~/common/stores/useSearchInitData';
 import { BookingService } from '~/modules/Booking/services/BookingService';
 import useCatalog from '~/modules/Search/stores/useCatalog';
 import useFilters from '~/modules/Search/stores/useFilters';

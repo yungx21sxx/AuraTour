@@ -5,12 +5,11 @@ import type {
   ManualListingDataResponse,
   PhotoResponse,
 } from '#shared/types/response/listing.response';
-import type { ReservationParams } from '#server/types/alean.soap';
 import { PriceUtils } from '#shared/utils/price.utils';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import { applyManualListingPrices } from '~/modules/Listing/entities/listing/lib/applyManualListingPrices';
 import {
-  buildAleanAvailabilityState,
+  type AleanAvailabilityState,
   resetAleanRoomCalculatedPrices,
 } from '~/modules/Listing/entities/listing/lib/buildAleanAvailability';
 import type {
@@ -58,8 +57,6 @@ export const useListingStore = defineStore('listing-store', () => {
   const listingSourceType = ref<ListingSourceType>('MANUAL');
   const queryForGoBack = ref<Record<string, unknown> | null>(null);
   const availableRoomsWithPrices = ref<RoomCIDWithOffers[]>([]);
-  const availabilityLoadError = ref(false);
-  const availabilityLoading = ref(false);
   const hotelAvailableServices = ref<HotelServiceList>([]);
   const hotelOptions = ref<HotelOption[] | null>(null);
 
@@ -93,6 +90,7 @@ export const useListingStore = defineStore('listing-store', () => {
     if (sourceType === 'ALEAN') {
       aleanListing.value = listingResponse as AleanHotelDescription;
       listingSourceType.value = 'ALEAN';
+      resetAleanAvailability();
       return;
     }
 
@@ -107,62 +105,30 @@ export const useListingStore = defineStore('listing-store', () => {
     updateListingPrices(checkIn, checkOut, peopleCount);
   }
 
-  async function getAleanAvailability(reservationParams: ReservationParams) {
-    if (!aleanListing.value?.RoomCategoryList?.length) {
-      availableRoomsWithPrices.value = [];
-      hotelAvailableServices.value = [];
-      hotelOptions.value = null;
-      return;
-    }
+  function resetAleanAvailability() {
+    availableRoomsWithPrices.value = [];
+    hotelAvailableServices.value = [];
+    hotelOptions.value = null;
+    aleanListing.value = {
+      ...aleanListing.value,
+      RoomCategoryList: resetAleanRoomCalculatedPrices(aleanListing.value),
+    };
+  }
 
-    try {
-      availabilityLoading.value = true;
-      availabilityLoadError.value = false;
-
-      const availableRooms = await $fetch('/api/alean/availability', {
-        method: 'POST',
-        body: reservationParams,
-      });
-
-      if (!availableRooms) {
-        availabilityLoadError.value = true;
-        availableRoomsWithPrices.value = [];
-        hotelAvailableServices.value = [];
-        hotelOptions.value = null;
-        resetAleanRoomCalculatedPrices(aleanListing.value);
-        return;
-      }
-
-      const nextAvailabilityState = buildAleanAvailabilityState(
-        aleanListing.value,
-        availableRooms,
-        reservationParams,
-      );
-
-      hotelOptions.value = nextAvailabilityState.hotelOptions;
-      hotelAvailableServices.value = nextAvailabilityState.hotelAvailableServices;
-      availableRoomsWithPrices.value = nextAvailabilityState.availableRoomsWithPrices;
-      aleanListing.value.RoomCategoryList = nextAvailabilityState.roomCategoryList;
-    } catch (error) {
-      console.error('Ошибка загрузки доступности Alean:', error);
-      availabilityLoadError.value = true;
-      availableRoomsWithPrices.value = [];
-      hotelAvailableServices.value = [];
-      hotelOptions.value = null;
-      resetAleanRoomCalculatedPrices(aleanListing.value);
-    } finally {
-      availabilityLoading.value = false;
-    }
+  function setAleanAvailabilityState(nextAvailabilityState: AleanAvailabilityState) {
+    hotelOptions.value = nextAvailabilityState.hotelOptions;
+    hotelAvailableServices.value = nextAvailabilityState.hotelAvailableServices;
+    availableRoomsWithPrices.value = nextAvailabilityState.availableRoomsWithPrices;
+    aleanListing.value = {
+      ...aleanListing.value,
+      RoomCategoryList: nextAvailabilityState.roomCategoryList,
+    };
   }
 
   function clearListingData() {
     listing.value = createEmptyManualListing();
     aleanListing.value = createEmptyAleanListing();
-    availableRoomsWithPrices.value = [];
-    hotelAvailableServices.value = [];
-    hotelOptions.value = null;
-    availabilityLoadError.value = false;
-    availabilityLoading.value = false;
+    resetAleanAvailability();
     queryForGoBack.value = null;
     listingSourceType.value = 'MANUAL';
   }
@@ -176,12 +142,11 @@ export const useListingStore = defineStore('listing-store', () => {
     availableRoomsWithPrices,
     mainListingData,
     listingPhotos,
-    availabilityLoadError,
-    availabilityLoading,
     queryForGoBack,
     initListingData,
     updateListingPrices,
-    getAleanAvailability,
+    setAleanAvailabilityState,
+    resetAleanAvailability,
     clearListingData,
   };
 });

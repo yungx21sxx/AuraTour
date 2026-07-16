@@ -3,9 +3,8 @@
   import ConsultSubmitModal from '~/common/ui/base/ConsultSubmitModal.vue';
   import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue';
   import AccessIcon from '../AboutPage/icons/AccessIcon.vue';
-  import ConsultingIcon from '~/modules/MainPage/Icons/ConsultingIcon.vue';
+  import ConsultIcon from '~/modules/AboutPage/icons/ConsultIcon.vue';
   import TransferIcon from '../AboutPage/icons/TransferIcon.vue';
-  import VTitle from '~/common/ui/base/VTitle.vue';
 
   const consultModal = ref(false);
 
@@ -116,7 +115,7 @@
           class="gradient-card group relative overflow-hidden rounded-3xl p-8 text-center transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-2"
         >
           <div class="relative mb-6 inline-block">
-            <ConsultingIcon
+            <ConsultIcon
               class="relative z-10 h-16 w-16 transition-all duration-300 group-hover:rotate-[5deg] group-hover:scale-110"
             />
             <div

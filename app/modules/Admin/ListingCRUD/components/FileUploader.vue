@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiClose, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
   import { VueDraggableNext } from 'vue-draggable-next';
-  import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+  import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   defineProps<{

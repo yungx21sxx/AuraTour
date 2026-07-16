@@ -82,17 +82,17 @@
 
 <script lang="ts" setup>
   import { SCOPES } from '#shared/auth/scopes';
-import type {
-  BookingAdminListItemResponse,
-  BookingAdminListResponse,
-  BookingSortField,
-  BookingStatus,
-} from '#shared/types/response/booking.response';
-import { computed, ref, watch } from 'vue';
-import { apiFetch } from '~/common/api/client';
-import { useAuthUser } from '~/common/auth/useAuthUser';
-import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
-import useSearch from '~/modules/Booking/composables/useSearch';
+  import type {
+    BookingAdminListItemResponse,
+    BookingAdminListResponse,
+    BookingSortField,
+    BookingStatus,
+  } from '#shared/types/response/booking.response';
+  import { computed, ref, watch } from 'vue';
+  import { apiFetch } from '~/common/api/client';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
+  import useSearch from '~/common/stores/useSearchInitData';
 
   definePageMeta({
     layout: 'admin',

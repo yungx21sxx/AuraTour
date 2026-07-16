@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import useSearch from '~/modules/Booking/composables/useSearch';
+  import useSearch from '~/common/stores/useSearchInitData';
   import { mdiArrowRight } from '@mdi/js';
   import useShowListingCount from '~/common/lib/useShowListingCount';
 

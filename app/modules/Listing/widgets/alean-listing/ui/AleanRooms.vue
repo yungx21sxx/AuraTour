@@ -1,36 +1,51 @@
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
+  import useAleanAvailabilityQuery from '~/modules/Listing/entities/listing/model/useAleanAvailabilityQuery';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import AleanRoomItem from '~/modules/Listing/widgets/alean-listing/ui/AleanRoomItem.vue';
   import AleanAvailabilityCheckModal from '~/modules/Listing/widgets/listing-booking/ui/AleanAvailabilityCheckModal.vue';
 
-  const { aleanListing, availabilityLoading, availableRoomsWithPrices, availabilityLoadError } =
-    useListing();
+  const { aleanListing, availableRoomsWithPrices } = useListing();
   const listingBookingStore = useListingBookingStore();
-  const { hasBookingDates } = storeToRefs(listingBookingStore);
-
+  const { bookingInfo, hasBookingDates } = storeToRefs(listingBookingStore);
+  const { isAvailabilityLoading, hasAvailabilityResolved, hasAvailabilityError } =
+    useAleanAvailabilityQuery({
+      bookingInfo,
+      hotelCID: computed(() => aleanListing.value?.CID),
+    });
   const availabilityCheckModal = ref(false);
+  const showChooseDatesAlert = computed(() => !hasBookingDates.value);
+  const showAvailabilityLoading = computed(
+    () => hasBookingDates.value && isAvailabilityLoading.value,
+  );
+  const showAvailabilityFallback = computed(
+    () =>
+      hasBookingDates.value &&
+      hasAvailabilityResolved.value &&
+      (hasAvailabilityError.value || availableRoomsWithPrices.value.length === 0),
+  );
 </script>
 
 <template>
   <div v-if="aleanListing && aleanListing.RoomCategoryList?.length" class="rooms">
     <h2 class="rooms__title">Номера и цены</h2>
     <v-alert
-      v-if="!hasBookingDates"
+      v-if="showChooseDatesAlert"
       class="mb-4"
       type="info"
       color="primary"
       text="Выберите даты"
     />
-    <v-alert v-else-if="availabilityLoading" class="mb-4" type="info" color="primary">
+
+    <v-alert v-else-if="showAvailabilityLoading" class="mb-4" type="info" color="primary">
       <template #text>
         <h3 class="mb-4 text-md3-onPrimary">Загрузка цен</h3>
         <v-progress-linear indeterminate color="white" />
       </template>
     </v-alert>
     <v-alert
-      v-else-if="availabilityLoadError || availableRoomsWithPrices.length === 0"
+      v-else-if="showAvailabilityFallback"
       color="primary"
       variant="tonal"
       type="info"

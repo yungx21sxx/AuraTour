@@ -6,7 +6,7 @@ import path from 'path';
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 import * as uuid from 'uuid';
-import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), '../../');

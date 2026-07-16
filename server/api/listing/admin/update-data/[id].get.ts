@@ -1,5 +1,5 @@
 import { prisma } from '#server/service/prisma.service';
-import type { ListingUpdateDataResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+import type { ListingUpdateDataResponse } from '#shared/types/response/listing-update-data.response';
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id');

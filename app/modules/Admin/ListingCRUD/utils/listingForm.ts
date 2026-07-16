@@ -5,7 +5,7 @@ import type {
   ListingPhotoDTO,
   PricePeriodCreateDTO,
   RoomCreateDTO,
-} from '~/modules/Admin/ListingCRUD/types/dto.types';
+} from '#shared/types/dto/listing-create.dto';
 import type {
   ListingCreateFormData,
   RoomCreateFormData,
@@ -15,7 +15,7 @@ import type {
   ListingFormInitialData,
   ListingOwnerData,
   ListingUpdateDataResponse,
-} from '~/modules/Admin/ListingCRUD/types/response.types';
+} from '#shared/types/response/listing-update-data.response';
 
 export type ListingUserRole = 'TOURIST' | 'LANDLORD' | 'MANAGER' | 'ADMIN';
 

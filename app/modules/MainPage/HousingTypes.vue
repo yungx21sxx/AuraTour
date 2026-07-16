@@ -3,7 +3,7 @@
   import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
   import VTitle from '~/common/ui/base/VTitle.vue';
   import ListingsSlider from '~/common/ui/listing/ListingsSlider.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch';
+  import useSearch from '~/common/stores/useSearchInitData';
 
   type HousingTypeListing = {
     id: number;

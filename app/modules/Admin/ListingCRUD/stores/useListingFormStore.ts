@@ -9,7 +9,7 @@ import type {
   ListingOwnerData,
   ListingUpdateDataResponse,
   ManagerOption,
-} from '~/modules/Admin/ListingCRUD/types/response.types';
+} from '#shared/types/response/listing-update-data.response';
 import {
   clearListingFormDataStorage,
   createDefaultInitialData,

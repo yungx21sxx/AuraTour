@@ -1,4 +1,4 @@
-import useSearch from '~/modules/Booking/composables/useSearch';
+import useSearch from '~/common/stores/useSearchInitData';
 import { SEO_LISTING_TYPES } from '~/modules/Search/constants/listingTypes';
 import useSeoStore from '~/modules/Search/stores/useSeoStore';
 

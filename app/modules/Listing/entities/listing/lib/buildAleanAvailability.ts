@@ -1,15 +1,22 @@
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 import type {
   AleanCalculatedPrice,
   AleanHotelDescription,
   RoomCategory,
 } from '#shared/types/response/alean.response';
-import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 import { calculateNights } from '~/common/lib/listing';
 import type {
   HotelOption,
   HotelServiceList,
   RoomCIDWithOffers,
 } from '~/modules/Listing/entities/listing/model/listing.store.types';
+
+export interface AleanAvailabilityState {
+  hotelOptions: HotelOption[] | null;
+  hotelAvailableServices: HotelServiceList;
+  availableRoomsWithPrices: RoomCIDWithOffers[];
+  roomCategoryList: RoomCategory[];
+}
 
 function sortRoomCategoriesByPrice(roomCategories: RoomCategory[]) {
   return roomCategories.sort((firstRoom, secondRoom) => {
@@ -34,19 +41,29 @@ function sortRoomCategoriesByPrice(roomCategories: RoomCategory[]) {
 
 export function resetAleanRoomCalculatedPrices(hotel: AleanHotelDescription | null) {
   if (!hotel?.RoomCategoryList) {
-    return;
+    return [];
   }
 
-  hotel.RoomCategoryList.forEach((room) => {
-    room.calculatedPrices = null;
-  });
+  return hotel.RoomCategoryList.map((room) => ({
+    ...room,
+    calculatedPrices: null,
+  }));
 }
 
 export function buildAleanAvailabilityState(
   hotel: AleanHotelDescription,
-  availableRooms: ReservationAbodeTable,
+  availableRooms: ReservationAbodeTable | null | undefined,
   reservationParams: ReservationParams,
-) {
+): AleanAvailabilityState {
+  if (!availableRooms) {
+    return {
+      hotelOptions: null,
+      hotelAvailableServices: [],
+      availableRoomsWithPrices: [],
+      roomCategoryList: resetAleanRoomCalculatedPrices(hotel),
+    };
+  }
+
   const hotelOptions: HotelOption[] | null = availableRooms.HotelOptionList?.HotelOption ?? null;
   const hotelAvailableServices: HotelServiceList = availableRooms.ServiceList?.Service ?? [];
 

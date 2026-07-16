@@ -1,5 +1,5 @@
 import { prisma } from '#server/service/prisma.service';
-import type { ManagerOption } from '~/modules/Admin/ListingCRUD/types/response.types';
+import type { ManagerOption } from '#shared/types/response/listing-update-data.response';
 
 export default defineEventHandler(async (): Promise<ManagerOption[]> => {
   const managers = await prisma.user.findMany({

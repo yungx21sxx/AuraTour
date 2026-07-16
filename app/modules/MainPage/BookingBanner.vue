@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import BookingMainForm from '~/modules/Booking/components/BookingMainForm.vue';
-  import useSearch from '~/modules/Booking/composables/useSearch';
+  import useSearch from '~/common/stores/useSearchInitData';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import TelegaIcon from './Icons/TelegaIcon.vue';
   import VkIcon from './Icons/VkIcon.vue';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { VideoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+  import type { VideoUploadResponse } from '#shared/types/response/listing-update-data.response';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 

@@ -1,5 +1,5 @@
 import { prisma } from '#server/service/prisma.service';
-import type { InitialDataResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+import type { InitialDataResponse } from '#shared/types/response/listing-update-data.response';
 export default defineEventHandler(async (): Promise<InitialDataResponse> => {
   // Получение данных из базы данных
   const cities = await prisma.city.findMany({

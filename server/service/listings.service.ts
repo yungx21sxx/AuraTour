@@ -1,5 +1,5 @@
 import type { FiltersDTO } from '#shared/types/dto/filters.dto';
-import type { ListingCreateDTO, RoomCreateDTO } from '~/modules/Admin/ListingCRUD/types/dto.types';
+import type { ListingCreateDTO, RoomCreateDTO } from '#shared/types/dto/listing-create.dto';
 
 import { prisma } from '#server/service/prisma.service';
 import { CacheUtils } from '#server/utils/cache.utils';

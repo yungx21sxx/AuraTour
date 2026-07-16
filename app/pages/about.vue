@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import useSearch from '~/modules/Booking/composables/useSearch';
+  import useSearch from '~/common/stores/useSearchInitData';
   import CallBackForm from '~/common/ui/base/CallBackForm.vue';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';

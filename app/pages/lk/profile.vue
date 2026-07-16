@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
-import { useAuth } from '~/common/auth/useAuth';
-import { useAuthUser } from '~/common/auth/useAuthUser';
-import { formatDate } from '~/common/lib/listing/dates';
-import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-import type { PhotoUploadResponse } from '~/modules/Admin/ListingCRUD/types/response.types';
+  import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
+  import { useAuth } from '~/common/auth/useAuth';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import { formatDate } from '~/common/lib/listing/dates';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+  import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
 
   definePageMeta({
     layout: 'lk',

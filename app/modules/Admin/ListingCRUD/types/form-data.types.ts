@@ -2,7 +2,7 @@ import type {
   ListingPhotoDTO,
   ListingVideoDTO,
   PricePeriodCreateDTO,
-} from '~/modules/Admin/ListingCRUD/types/dto.types';
+} from '#shared/types/dto/listing-create.dto';
 
 export interface RoomCreateFormData {
   id: number;
