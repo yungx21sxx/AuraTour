@@ -15,7 +15,7 @@ interface IBookingDates {
   to: Date | null;
 }
 
-export function useBookingData() {
+export const useBookingData = defineStore('bookingData', () => {
   const peopleCountDefault = {
     adults: 2,
     children: 0,
@@ -97,4 +97,4 @@ export function useBookingData() {
     setBookingDates,
     resetBookingData,
   };
-}
+});

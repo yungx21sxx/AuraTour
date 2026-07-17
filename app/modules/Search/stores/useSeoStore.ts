@@ -1,10 +1,10 @@
 import type { ISeoPage } from '~/modules/Search/types/response.types';
 import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
 
-export default function useSeoStore() {
-  const seoPage = useState<ISeoPage | null>('seoPage', () => null);
-  const listingTypeSEOPage = useState<boolean>('listingTypeSEOPage', () => false);
-  const cityListingTypeSEOPage = useState<boolean>('cityListingTypeSEOPage', () => false);
+export const useSeoStore = defineStore('seo', () => {
+  const seoPage = ref<ISeoPage | null>(null);
+  const listingTypeSEOPage = ref<boolean>(false);
+  const cityListingTypeSEOPage = ref<boolean>(false);
 
   const fetchSeoPage = async (
     citySlug: string | null,
@@ -50,4 +50,4 @@ export default function useSeoStore() {
     resetSeoFlags,
     resetSeoPage,
   };
-}
+})

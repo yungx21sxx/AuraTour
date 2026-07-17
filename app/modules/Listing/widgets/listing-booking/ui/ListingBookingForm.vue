@@ -14,7 +14,7 @@
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import { formatDays } from '~/common/lib/listing/utils';
+  import { formatDays } from '~/common/lib/wordForms';
 
   const authUser = useAuthUser();
   const { applyBonus } = useBonus();

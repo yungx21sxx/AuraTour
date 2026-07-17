@@ -1,6 +1,6 @@
 import useSearch from '~/common/stores/useSearchInitData';
 import { SEO_LISTING_TYPES } from '~/modules/Search/constants/listingTypes';
-import useSeoStore from '~/modules/Search/stores/useSeoStore';
+import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
 import type { TSearchType } from '~/modules/Search/types/search.types';
 import { getDefaultSeoTemplates } from '~/modules/Search/utils/getDefaultSeoTemplates';
 
@@ -120,15 +120,15 @@ export default function useSearchSeo() {
     const cityName = getCityName(citySlug);
     const typeName = getTypeName(typeSlug);
 
-    if (seoStore.seoPage.value) {
+    if (seoStore.seoPage) {
       return {
         source: 'seo-page',
         meta: {
-          title: seoStore.seoPage.value.title,
-          description: seoStore.seoPage.value.description,
-          ogTitle: seoStore.seoPage.value.title,
-          ogDescription: seoStore.seoPage.value.description,
-          ogImage: 'https://aura-tour-abkhazia.ru' + seoStore.seoPage.value.photoUrl,
+          title: seoStore.seoPage.title,
+          description: seoStore.seoPage.description,
+          ogTitle: seoStore.seoPage.title,
+          ogDescription: seoStore.seoPage.description,
+          ogImage: 'https://aura-tour-abkhazia.ru' + seoStore.seoPage.photoUrl,
         },
       };
     }

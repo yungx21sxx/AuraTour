@@ -22,7 +22,6 @@
 </script>
 
 <template>
-  <MenuMain class="mt-2" />
   <div class="help wrapper">
     <v-breadcrumbs :items="breadcrumbs" class="mb-4"></v-breadcrumbs>
     <v-card class="mb-4">

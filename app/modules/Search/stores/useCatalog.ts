@@ -3,25 +3,43 @@ import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 import type { FiltersDTO, GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
 import { useDebounce } from '~/modules/Search/composables/useDebounce';
 import { catalogApiService } from '~/modules/Search/services/CatalogApiService';
-import usePagination from '~/modules/Search/stores/usePagination';
-import useSeoStore from '~/modules/Search/stores/useSeoStore';
+import { usePagination } from '~/modules/Search/stores/usePagination';
+import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
 import useSearchNavigation from '~/modules/Search/composables/useSearchNavigation';
 import type {
   IListingItemResponse,
   IListingCatalogResponse,
 } from '#shared/types/response/listing.response';
 
-export default function useCatalog() {
+const defaultBookingDTO = {
+  citySlug: null,
+  checkIn: null,
+  checkOut: null,
+  peoples: 2,
+};
+
+const defaultFiltersDTO = {
+  priceFrom: null,
+  priceTo: null,
+  amenitiesId: [],
+  foodsId: [],
+  housingTypesId: [],
+  minRoomCount: null,
+  infrastructureId: [],
+  listingTypes: [],
+};
+
+export const useCatalog = defineStore('catalog', () => {
   // State management
-  const bookingDTO = useState<BookingInfoDTO>('booking-dto');
-  const filtersDTO = useState<FiltersDTO>('filtersDTO');
-  const selectedManagerId = useState<number | null>('selected-manager-id', () => null);
-  const loadingError = useState<string | null>('loadingError', () => null);
-  const listingsList = useState<IListingItemResponse[]>('listings-list', () => shallowRef([]));
-  const listingsCount = useState<number>('listings-count', () => 0);
-  const sortBy = useState<
-    'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early'
-  >('sort-by', () => 'popularity');
+  const bookingDTO = ref<BookingInfoDTO>(defaultBookingDTO);
+  const filtersDTO = ref<FiltersDTO>(defaultFiltersDTO);
+  const selectedManagerId = ref<number | null>(null);
+  const loadingError = ref<string | null>(null);
+  const listingsList = ref<IListingItemResponse[]>([]);
+  const listingsCount = ref<number>(0);
+  const sortBy = ref<'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early'>(
+    'popularity',
+  );
 
   // Composed functionality
   const pagination = usePagination();
@@ -60,14 +78,14 @@ export default function useCatalog() {
       filters: filtersDTO.value,
       sortBy: sortBy.value,
       managerId: selectedManagerId.value,
-      page: pagination.currentPage.value,
+      page: pagination.currentPage,
     };
 
     return catalogApiService.fetchAvailableListings(params);
   }
 
   async function loadListings(): Promise<void> {
-    if (!pagination.shouldLoadMore.value) return;
+    if (!pagination.shouldLoadMore) return;
 
     pagination.setLoading(true);
 
@@ -128,7 +146,7 @@ export default function useCatalog() {
 
   // Computed values
   const listingsCountText = computed(() => {
-    if (pagination.isLoading.value || pagination.isFiltering.value) {
+    if (pagination.isLoading || pagination.isFiltering) {
       return 'Загрузка вариантов жилья...';
     } else {
       return `Найдено ${listingsCount.value} вариантов жилья`;
@@ -173,4 +191,4 @@ export default function useCatalog() {
     refreshListingList,
     debouncedRefreshListingList,
   };
-}
+});

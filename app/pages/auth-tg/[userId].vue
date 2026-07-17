@@ -51,24 +51,21 @@
   });
 </script>
 <template>
-  <template>
-    <MenuMain />
-    <div class="wrapper">
-      <h2 class="title mb-4 mt-8">Авторизация</h2>
+  <div class="wrapper">
+    <h2 class="title mb-4 mt-8">Авторизация</h2>
 
-      <v-alert v-if="status === 'done'" type="success" class="mb-4">
-        {{ message }}
-      </v-alert>
+    <v-alert v-if="status === 'done'" type="success" class="mb-4">
+      {{ message }}
+    </v-alert>
 
-      <v-alert v-else-if="status === 'error'" type="error" class="mb-4">
-        {{ message }}
-      </v-alert>
+    <v-alert v-else-if="status === 'error'" type="error" class="mb-4">
+      {{ message }}
+    </v-alert>
 
-      <v-card v-else>
-        <v-skeleton-loader type="article" />
-      </v-card>
-    </div>
-  </template>
+    <v-card v-else>
+      <v-skeleton-loader type="article" />
+    </v-card>
+  </div>
 </template>
 
 <style scoped lang="scss"></style>

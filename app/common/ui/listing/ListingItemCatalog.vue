@@ -14,7 +14,7 @@
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { useBookingData } from '~/modules/Booking';
-  import { formatDays } from '~/common/lib/listing/utils';
+  import { formatDays } from '~/common/lib/wordForms';
 
   const {
     listing,
@@ -33,7 +33,7 @@
   const authUser = useAuthUser();
 
   const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
-  const { bookingDates, peopleCount } = useBookingData();
+  const { bookingDates, peopleCount } = storeToRefs(useBookingData());
 
   const inFavorite = computed(() => {
     return listing.id ? favoriteListingIDs.value.includes(listing.id) : false;

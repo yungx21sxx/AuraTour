@@ -8,14 +8,14 @@
   import type { TSearchType } from '~/modules/Search/types/search.types';
   import { mdiMapOutline } from '@mdi/js';
 
-  import useSearchPageInit from '~/modules/Search/stores/useSearchPageInit';
+  import useSearchPageInit from '~/modules/Search/composables/useSearchPageInit';
   import useSearchPageState from '~/modules/Search/stores/useSearchPageState';
   import useSearchSeo from '~/modules/Search/composables/useSearchSeo';
   import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
   import useSchemaOrg from '~/modules/Search/composables/useSchemaOrg';
-  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
   import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
-  import useFilters from '~/modules/Search/stores/useFilters';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
 
   // Props
   const { searchType = 'ALL' } = defineProps<{
@@ -29,8 +29,8 @@
   const { breadcrumbs } = useSeoBreadcrumbs();
   const { buildDefaultSchema, buildSeoPageSchema } = useSchemaOrg();
   const { mapModalIsOpen } = useMapCatalog();
-  const { listingsCount } = useCatalog();
-  const { resetFilters } = useFilters();
+  const catalog = useCatalog();
+  const filters = useFilters();
 
   callOnce(() => pageState.setLoading(true));
 
@@ -45,9 +45,9 @@
   );
 
   const schema = computed(() => {
-    if (searchSeo.seoPage.value) {
+    if (searchSeo.seoPage) {
       return buildSeoPageSchema({
-        seoPage: searchSeo.seoPage.value,
+        seoPage: searchSeo.seoPage,
         breadcrumbs: breadcrumbs.value,
       });
     }
@@ -76,7 +76,7 @@
   // Initialize page on mount
   onMounted(async () => {
     try {
-      if (pageInit.canLoadData.value && listingsCount.value === 0) {
+      if (pageInit.canLoadData.value && catalog.listingsCount === 0) {
         await pageInit.loadInitialData();
       }
     } catch (error) {
@@ -134,7 +134,7 @@
       <aside class="catalog__sidebar relative bg-md3-surfaceBright rounded-xl px-6 pt-4 pb-6">
         <div class="flex justify-between items-center mb-6">
           <h3 class="font-bold">Фильтры</h3>
-          <button class="bg-none" @click="resetFilters">Сбросить</button>
+          <button class="bg-none" @click="filters.resetFilters">Сбросить</button>
         </div>
         <!-- Map Button -->
         <div

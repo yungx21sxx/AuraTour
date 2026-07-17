@@ -15,11 +15,11 @@
     YandexMapMarker,
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
-  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
   import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
-  const { bookingDTO } = useCatalog();
+  const catalog = useCatalog();
 
   type Coordinates = [number, number];
 
@@ -112,7 +112,7 @@
         method: 'POST',
         body: {
           IDs: ids,
-          booking: bookingDTO.value,
+          booking: catalog.bookingDTO,
         },
       });
 

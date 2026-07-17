@@ -1,10 +1,9 @@
 <script setup lang="ts">
   import type { RoomCategory } from '#shared/types/response/alean.response';
-  import { mdiCalendar } from '@mdi/js';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
-  import { formatDays, getWordWithProperEnding } from '~/common/lib/listing/utils';
+  import { formatDays, getPlacesString } from '~/common/lib/wordForms';
   import InfoRow from '../../listing-page/ui/InfoRow.vue';
   import ContentTree from './ContentTree.vue';
 
@@ -80,7 +79,7 @@
           class="room__title-info flex gap-4 text-md3-onSurfaceVariant text-sm"
         >
           <span v-if="room.BaseSeatQuantity">{{
-            getWordWithProperEnding(parseInt(room.BaseSeatQuantity), 'место')
+            getPlacesString(parseInt(room.BaseSeatQuantity))
           }}</span>
           <span v-if="room.RoomArea">{{ room.RoomArea }} м<sup>2</sup></span>
         </div>

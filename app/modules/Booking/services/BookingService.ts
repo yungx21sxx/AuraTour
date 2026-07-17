@@ -8,7 +8,7 @@ export class BookingService {
 
   async goToCatalog(): Promise<void> {
     const { selectedCity, selectedListingType, selectedHotel, bookingDates, peopleCount } =
-      this.bookingData;
+      storeToRefs(this.bookingData);
 
     // Если выбран отель, переходим на его страницу
     if (selectedHotel.value) {
@@ -43,11 +43,11 @@ export class BookingService {
     const { formatBookingQueryForUrl } = this.queryUtils;
 
     const query = formatBookingQueryForUrl(
-      bookingDates.value.from,
-      bookingDates.value.to,
-      peopleCount.value.adults,
-      peopleCount.value.children,
-      peopleCount.value.childrenAges,
+      bookingDates.from,
+      bookingDates.to,
+      peopleCount.adults,
+      peopleCount.children,
+      peopleCount.childrenAges,
     );
 
     const url = hotel.sourceType === 'MANUAL' ? `/listing/${hotel.id}` : `/hotel/${hotel.CID}`;
@@ -63,11 +63,11 @@ export class BookingService {
     const { formatBookingQueryForUrl } = this.queryUtils;
 
     return formatBookingQueryForUrl(
-      bookingDates.value.from,
-      bookingDates.value.to,
-      peopleCount.value.adults,
-      peopleCount.value.children,
-      peopleCount.value.childrenAges,
+      bookingDates.from,
+      bookingDates.to,
+      peopleCount.adults,
+      peopleCount.children,
+      peopleCount.childrenAges,
     );
   }
 
@@ -87,7 +87,7 @@ export class BookingService {
   }
 
   getSearchPath(firstLoad = false): string {
-    const { selectedCity, selectedListingType } = this.bookingData;
+    const { selectedCity, selectedListingType } = storeToRefs(this.bookingData);
     const { buildSearchPath } = this.queryUtils;
 
     return buildSearchPath(

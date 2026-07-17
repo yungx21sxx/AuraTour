@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import useFilters from '~/modules/Search/stores/useFilters';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
   import { LISTING_TYPE_OPTIONS } from '~/modules/Search/constants/listingTypes';
   import type { IFiltersInput } from '~/modules/Search/types/dto.types';
 
-  const { chosenFilters, filtersInitData, resetFilters } = useFilters();
+  const filters = useFilters();
 
   type ChipItem = {
     type: keyof IFiltersInput;
@@ -23,50 +23,50 @@
   const chips = computed<ChipItem[]>(() => {
     const items: ChipItem[] = [];
 
-    const filters = chosenFilters.value;
-    const init = filtersInitData.value;
+    const chosenFilters = filters.chosenFilters;
+    const init = filters.filtersInitData;
 
-    if (filters.priceRange && init) {
+    if (chosenFilters.priceRange && init) {
       const defFrom = init.priceFrom ?? 0;
       const defTo = init.priceTo ?? 10000;
-      if (filters.priceRange[0] !== defFrom || filters.priceRange[1] !== defTo) {
+      if (chosenFilters.priceRange[0] !== defFrom || chosenFilters.priceRange[1] !== defTo) {
         items.push({
           type: 'priceRange',
-          text: `Цена: ${filters.priceRange[0]} – ${filters.priceRange[1]} ₽`,
+          text: `Цена: ${chosenFilters.priceRange[0]} – ${chosenFilters.priceRange[1]} ₽`,
         });
       }
     }
 
-    if (filters.minRoomCount !== null && filters.minRoomCount !== 1) {
-      items.push({ type: 'minRoomCount', text: `Комнат: ${filters.minRoomCount}` });
+    if (chosenFilters.minRoomCount !== null && chosenFilters.minRoomCount !== 1) {
+      items.push({ type: 'minRoomCount', text: `Комнат: ${chosenFilters.minRoomCount}` });
     }
 
-    if (filters.housingTypesId.length > 0 && init) {
-      filters.housingTypesId.forEach((id) =>
+    if (chosenFilters.housingTypesId.length > 0 && init) {
+      chosenFilters.housingTypesId.forEach((id) =>
         items.push({ type: 'housingTypesId', id, text: getNameById(init.housingTypes, id) }),
       );
     }
 
-    if (filters.amenitiesId.length > 0 && init) {
-      filters.amenitiesId.forEach((id) =>
+    if (chosenFilters.amenitiesId.length > 0 && init) {
+      chosenFilters.amenitiesId.forEach((id) =>
         items.push({ type: 'amenitiesId', id, text: getNameById(init.amenities, id) }),
       );
     }
 
-    if (filters.foodsId.length > 0 && init) {
-      filters.foodsId.forEach((id) =>
+    if (chosenFilters.foodsId.length > 0 && init) {
+      chosenFilters.foodsId.forEach((id) =>
         items.push({ type: 'foodsId', id, text: getNameById(init.foods, id) }),
       );
     }
 
-    if (filters.infrastructureId.length > 0 && init) {
-      filters.infrastructureId.forEach((id) =>
+    if (chosenFilters.infrastructureId.length > 0 && init) {
+      chosenFilters.infrastructureId.forEach((id) =>
         items.push({ type: 'infrastructureId', id, text: getNameById(init.infrastructure, id) }),
       );
     }
 
-    if (filters.listingTypes.length > 0) {
-      filters.listingTypes.forEach((t) => {
+    if (chosenFilters.listingTypes.length > 0) {
+      chosenFilters.listingTypes.forEach((t) => {
         const name = LISTING_TYPE_OPTIONS.find((o) => o.value === t)?.name || t;
         items.push({ type: 'listingTypes', id: t, text: name });
       });
@@ -77,22 +77,22 @@
 
   function resetFilterType<Type extends keyof IFiltersInput>(type: Type, id?: number | string) {
     if (type === 'priceRange') {
-      chosenFilters.value.priceRange = null;
+      filters.chosenFilters.priceRange = null;
       return;
     }
 
     if (type === 'minRoomCount') {
-      chosenFilters.value.minRoomCount = null;
+      filters.chosenFilters.minRoomCount = null;
       return;
     }
 
     if (type === 'listingTypes') {
-      chosenFilters.value.listingTypes = chosenFilters.value.listingTypes.filter((v) => v !== id);
+      filters.chosenFilters.listingTypes = filters.chosenFilters.listingTypes.filter((v) => v !== id);
       return;
     }
 
     const key = type as 'amenitiesId' | 'foodsId' | 'housingTypesId' | 'infrastructureId';
-    chosenFilters.value[key] = chosenFilters.value[key].filter((v) => v !== id);
+    filters.chosenFilters[key] = filters.chosenFilters[key].filter((v) => v !== id);
   }
 </script>
 

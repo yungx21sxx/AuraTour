@@ -6,9 +6,11 @@ import type { IAuthUser } from '~/modules/Auth/types/user.types';
 export class AuthAPI {
   static async verifyAuth(authType: TAuthTypes, dto: VerifyAuthDTO): Promise<IAuthUser> {
     const url = authType === 'LOGIN' ? '/api/auth/verify/login' : '/api/auth/verify/register';
-    return $fetch(url, {
+    return apiFetch(url, {
       method: 'POST',
       body: dto,
+      alerts: true,
+      successMessege: 'Вы успешно вошли в свой аккаунт',
     });
   }
 

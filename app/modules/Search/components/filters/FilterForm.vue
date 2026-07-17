@@ -2,13 +2,14 @@
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import FilterCheckBoxes from '~/modules/Search/components/filters/FilterCheckBoxes.vue';
-  import useCatalog from '~/modules/Search/stores/useCatalog';
-  import useFilters from '~/modules/Search/stores/useFilters';
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
   import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes';
   import type { IFilterProperty } from '~/modules/Search/types/response.types';
 
-  const { isFiltering } = useCatalog();
-  const { chosenFilters, filtersInitData, debouncedPerformNavigation } = useFilters();
+  const catalog = useCatalog();
+  const filters = useFilters();
+  const { chosenFilters, filtersInitData } = storeToRefs(filters);
 
   const authUser = useAuthUser();
 
@@ -17,8 +18,8 @@
   watch(
     chosenFilters,
     async () => {
-      isFiltering.value = true;
-      debouncedPerformNavigation();
+      catalog.isFiltering = true;
+      filters.debouncedPerformNavigation();
     },
     {
       deep: true,

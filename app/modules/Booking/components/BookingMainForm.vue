@@ -3,9 +3,9 @@
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import UniversalBookingModal from '~/modules/Booking/components/UniversalBookingModal.vue';
-  import { useBookingData } from '~/modules/Booking/composables/useBookingData';
+  import { useBookingData } from '~/modules/Booking/stores/useBookingData';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
+  import { useBookingUI } from '~/modules/Booking/stores/useBookingUI';
   import useSearch from '~/common/stores/useSearchInitData';
   import { BookingService } from '~/modules/Booking/services/BookingService';
   import type {
@@ -16,17 +16,7 @@
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   // Composables
-  const {
-    peopleCount,
-    selectedCity,
-    selectedListingType,
-    selectedHotel,
-    bookingDates,
-    setSelectedCity,
-    setSelectedListingType,
-    setSelectedHotel,
-    setBookingDates,
-  } = useBookingData();
+  const bookingData = useBookingData();
 
   const { bookingModals } = useBookingUI();
 
@@ -79,19 +69,19 @@
 
   // Обработчики для модальных окон
   function handleCitySelect(city: ICitySearchItem) {
-    setSelectedCity(city);
+    bookingData.setSelectedCity(city);
   }
 
   function handleListingTypeSelect(listingType: IListingTypeSearchItem) {
-    setSelectedListingType(listingType);
+    bookingData.setSelectedListingType(listingType);
   }
 
   function handleHotelSelect(hotel: IHotelSearchItem) {
-    setSelectedHotel(hotel);
+    bookingData.setSelectedHotel(hotel);
   }
 
   function handleDateSave(dates: { from: Date; to: Date }) {
-    setBookingDates(dates.from, dates.to);
+    bookingData.setBookingDates(dates.from, dates.to);
   }
 
   function openGuestsUniversal() {
@@ -119,16 +109,23 @@
         @click="openLocationModal"
       >
         <v-icon :icon="mdiMagnify" />
-        <span v-if="!selectedCity && !selectedListingType && !selectedHotel">Город или отель</span>
+        <span
+          v-if="
+            !bookingData.selectedCity &&
+            !bookingData.selectedListingType &&
+            !bookingData.selectedHotel
+          "
+          >Город или отель</span
+        >
         <div v-else class="flex flex-col gap-0.5">
-          <div v-if="selectedHotel" class="flex flex-col gap-0.5">
-            <span class="font-medium text-sm">{{ selectedHotel.name }}</span>
+          <div v-if="bookingData.selectedHotel" class="flex flex-col gap-0.5">
+            <span class="font-medium text-sm">{{ bookingData.selectedHotel.name }}</span>
           </div>
-          <div v-else-if="selectedListingType" class="flex flex-col gap-0.5">
-            <span class="font-medium text-sm">{{ selectedListingType.name }}</span>
+          <div v-else-if="bookingData.selectedListingType" class="flex flex-col gap-0.5">
+            <span class="font-medium text-sm">{{ bookingData.selectedListingType.name }}</span>
           </div>
-          <div v-else-if="selectedCity" class="flex flex-col gap-0.5">
-            <span class="font-medium text-sm">{{ selectedCity.cityName }}</span>
+          <div v-else-if="bookingData.selectedCity" class="flex flex-col gap-0.5">
+            <span class="font-medium text-sm">{{ bookingData.selectedCity.cityName }}</span>
           </div>
         </div>
       </v-card>
@@ -147,8 +144,9 @@
           @click="openDateModal"
         >
           <v-icon :icon="mdiCalendarMonthOutline" />
-          <span v-if="!bookingDates.from">Заезд</span>
-          <span v-else>{{ beautifyDate(bookingDates.from) }}</span>
+          <span v-if="!bookingData.bookingDates.from">Заезд</span>
+          <span v-else>{{ beautifyDate(bookingData.bookingDates.from) }}</span
+          >§
         </v-card>
         <v-card
           color="surfaceVariant"
@@ -157,13 +155,13 @@
           @click="openDateModal"
         >
           <v-icon :icon="mdiCalendarMonthOutline" />
-          <span v-if="!bookingDates.to">Выезд</span>
-          <span v-else>{{ beautifyDate(bookingDates.to) }}</span>
+          <span v-if="!bookingData.bookingDates.to">Выезд</span>
+          <span v-else>{{ beautifyDate(bookingData.bookingDates.to) }}</span>
         </v-card>
       </div>
 
       <SetGuestSelector
-        v-model:peaple-count="peopleCount"
+        v-model:peaple-count="bookingData.peopleCount"
         :use-external-on-mobile="true"
         @open-external="openGuestsUniversal"
       >
@@ -185,11 +183,11 @@
   <!-- Модальные окна -->
   <UniversalBookingModal
     v-model="isUniversalModalOpen"
-    v-model:peaple-count="peopleCount"
+    v-model:peaple-count="bookingData.peopleCount"
     :cities="searchCities"
     :listing-types="searchListingTypes"
-    :date-from="bookingDates.from"
-    :date-to="bookingDates.to"
+    :date-from="bookingData.bookingDates.from"
+    :date-to="bookingData.bookingDates.to"
     :start-step="universalStartStep"
     :single-step="universalSingleStep"
     :submit="onSubmit"
@@ -211,8 +209,8 @@
 
   <BookingSetDateModal
     v-model="isDateModalOpen"
-    :date-from="bookingDates.from"
-    :date-to="bookingDates.to"
+    :date-from="bookingData.bookingDates.from"
+    :date-to="bookingData.bookingDates.to"
     @save="handleDateSave"
   />
 </template>

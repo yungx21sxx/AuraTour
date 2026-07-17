@@ -13,7 +13,6 @@
 </script>
 
 <template>
-  <MenuMain class="mt-4" />
   <div class="wrapper contacts-page mt-8">
     <IpDetailsCard class="mb-8" />
     <CallBackForm />

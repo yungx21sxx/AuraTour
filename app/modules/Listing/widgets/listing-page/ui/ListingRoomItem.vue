@@ -8,7 +8,7 @@
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
   import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
-  import { formatDays, getRoomString, getWordWithProperEnding } from '~/common/lib/listing/utils';
+  import { formatDays, getRoomString, getPlacesString } from '~/common/lib/wordForms';
 
   const { openListingCheckout } = useBookingCheckoutNavigation();
 
@@ -89,7 +89,7 @@
           <div class="chip">
             <BedIcon />
             <span>
-              {{ getWordWithProperEnding(room.places, 'место') }}
+              {{ getPlacesString(room.places) }}
               {{ (room.extraPlaces ?? 0) > 0 ? `, ${room.extraPlaces} доп.` : '' }}
             </span>
           </div>

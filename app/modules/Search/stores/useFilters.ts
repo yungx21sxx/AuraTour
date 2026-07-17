@@ -2,7 +2,7 @@ import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type { LocationQuery, LocationQueryValue } from 'vue-router';
 import { BookingService } from '~/modules/Booking';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-import useCatalog from '~/modules/Search/stores/useCatalog';
+import { useCatalog } from '~/modules/Search/stores/useCatalog';
 import { useDebounce } from '~/modules/Search/composables/useDebounce';
 import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
 import { FILTERS_INIT_DATA } from '~/modules/Search/data/filters';
@@ -23,13 +23,13 @@ const getDefaultsFilters = () => ({
   listingTypes: [],
 });
 
-export default function useFilters() {
+export const useFilters = defineStore('filters', () => {
   // State management
-  const filtersInitData = useState<IFiltersResponse>('filters-init-data', () => FILTERS_INIT_DATA);
+  const filtersInitData = ref<IFiltersResponse>(FILTERS_INIT_DATA);
 
-  const chosenFilters = useState<IFiltersInput>('chosen-filters', () => getDefaultsFilters());
+  const chosenFilters = ref<IFiltersInput>(getDefaultsFilters());
 
-  const filtersModalIsOpen = useState<boolean>('filters-modal-open', () => false);
+  const filtersModalIsOpen = ref<boolean>(false);
 
   function parseQueryParams(query: LocationQuery): FiltersDTO {
     const parseArrayParam = (
@@ -142,13 +142,13 @@ export default function useFilters() {
 
     try {
       const { count, listings } = await catalog.fetchCatalog();
-      catalog.listingsList.value = listings;
-      catalog.listingsCount.value = count;
-      catalog.currentPage.value = 2;
+      catalog.listingsList = listings;
+      catalog.listingsCount = count;
+      catalog.currentPage = 2;
     } catch (error) {
       console.error('Ошибка при загрузке данных:', error);
     } finally {
-      catalog.isFiltering.value = false;
+      catalog.isFiltering = false;
     }
 
     // Refresh map data if needed
@@ -197,4 +197,4 @@ export default function useFilters() {
     performNavigation,
     debouncedPerformNavigation,
   };
-}
+})

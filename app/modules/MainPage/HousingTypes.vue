@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
+  import { numberToVariantsString } from '~/common/lib/wordForms';
   import VTitle from '~/common/ui/base/VTitle.vue';
   import ListingsSlider from '~/common/ui/listing/ListingsSlider.vue';
   import useSearch from '~/common/stores/useSearchInitData';

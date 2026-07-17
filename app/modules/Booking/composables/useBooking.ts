@@ -1,8 +1,8 @@
 // Временный файл для обратной совместимости
 // TODO: Удалить после обновления всех компонентов
 
-import { useBookingData } from './useBookingData';
-import { useBookingUI } from './useBookingUI';
+import { useBookingData } from '../stores/useBookingData';
+import { useBookingUI } from '../stores/useBookingUI';
 import { useBookingQueryUtils } from './useBookingQueryUtils';
 import { BookingService } from '../services/BookingService';
 

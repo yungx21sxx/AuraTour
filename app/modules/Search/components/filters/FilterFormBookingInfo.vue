@@ -2,9 +2,9 @@
   import { mdiCalendarMonthOutline, mdiMagnify, mdiTuneVariant } from '@mdi/js';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import { useBookingData } from '~/modules/Booking/composables/useBookingData';
+  import { useBookingData } from '~/modules/Booking/stores/useBookingData';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import { useBookingUI } from '~/modules/Booking/composables/useBookingUI';
+  import { useBookingUI } from '~/modules/Booking/stores/useBookingUI';
   import useSearch from '~/common/stores/useSearchInitData';
   import { BookingService } from '~/modules/Booking/services/BookingService';
   import type { IQueryBooking } from '~/modules/Booking/types/query.types';
@@ -14,8 +14,8 @@
   } from '~/modules/Booking/types/response.types';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import useCatalog from '~/modules/Search/stores/useCatalog';
-  import useFilters from '~/modules/Search/stores/useFilters';
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
   import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import type { FiltersDTO } from '~/modules/Search/types/dto.types';
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
@@ -35,7 +35,7 @@
   const attrs = useAttrs();
 
   // Booking composables
-  const { peopleCount, ...bookingData } = useBookingData();
+  const bookingData = useBookingData();
 
   const {
     isLocationModalOpen,
@@ -53,30 +53,31 @@
   // Search data
   const { cities, listingTypes } = useSearch();
   const catalog = useCatalog();
-  const { parseQueryParams, filtersModalIsOpen, chosenFilters } = useFilters();
+  const filters = useFilters();
+  const { filtersModalIsOpen, chosenFilters } = storeToRefs(filters);
 
   const route = useRoute();
 
   // Computed properties
   const dates = computed(() => ({
-    from: bookingData.bookingDates.value.from,
-    to: bookingData.bookingDates.value.to,
+    from: bookingData.bookingDates.from,
+    to: bookingData.bookingDates.to,
   }));
 
   const selectedLocation = computed(() => {
-    if (bookingData.selectedHotel.value) {
-      return bookingData.selectedHotel.value.name;
+    if (bookingData.selectedHotel) {
+      return bookingData.selectedHotel.name;
     }
-    if (bookingData.selectedListingType.value) {
-      return bookingData.selectedListingType.value.name;
+    if (bookingData.selectedListingType) {
+      return bookingData.selectedListingType.name;
     }
-    if (bookingData.selectedCity.value) {
-      return bookingData.selectedCity.value.cityName;
+    if (bookingData.selectedCity) {
+      return bookingData.selectedCity.cityName;
     }
     return null;
   });
 
-  const citySlug = computed(() => bookingData.selectedCity.value?.slug ?? null);
+  const citySlug = computed(() => bookingData.selectedCity?.slug ?? null);
 
   // Computed property for booking query parameters
   const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
@@ -92,7 +93,7 @@
   watch(citySlug, async (newCitySlug, oldCitySlug) => {
     // Prevent navigation if citySlug hasn't actually changed or is initial load
     if (!newCitySlug || newCitySlug === oldCitySlug) return;
-    const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(parseQueryParams(route.query));
+    const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(filters.parseQueryParams(route.query));
     await navigateTo(
       {
         path: catalog.getRedirectPath(citySlug.value),
@@ -114,7 +115,7 @@
 
     debounceTimer = setTimeout(async () => {
       const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(
-        parseQueryParams(route.query),
+        filters.parseQueryParams(route.query),
       );
       await navigateTo({
         path: catalog.getRedirectPath(),
@@ -135,7 +136,7 @@
     }, 300);
   };
 
-  watch(bookingQueryParams, debouncedBookingParamsWatch, {
+  watch([bookingData.bookingDates, bookingData.peopleCount], debouncedBookingParamsWatch, {
     deep: true,
   });
 
@@ -213,7 +214,7 @@
             Выбрать даты
           </v-btn>
           <SetGuestSelector
-            v-model:peaple-count="peopleCount"
+            v-model:peaple-count="bookingData.peopleCount"
             class="max-[420px]:w-full"
             variant="chip"
             :chip-light="light"
@@ -272,7 +273,7 @@
           <span v-else>{{ beautifyDate(dates.to) }}</span>
         </v-card>
       </div>
-      <SetGuestSelector v-model:peaple-count="peopleCount" />
+      <SetGuestSelector v-model:peaple-count="bookingData.peopleCount" />
       <div class="booking__submit">
         <v-btn
           aria-label="show listings"

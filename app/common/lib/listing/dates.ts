@@ -1,7 +1,6 @@
-export function formatDate(date: Date) {
-  return new Date(date).toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
+export {
+  formatDate,
+  getNightsBetweenCount,
+  getNightsBetweenWord,
+  getNightsWord,
+} from '~/common/lib/dateUtils';

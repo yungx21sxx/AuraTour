@@ -1,8 +1,8 @@
-export default function usePagination() {
-  const currentPage = useState<number>('current-page', () => 1);
-  const hasMore = useState<boolean>('has-more-listings', () => true);
-  const isLoading = useState<boolean>('isLoading', () => false);
-  const isFiltering = useState<boolean>('filtering', () => false);
+export const usePagination = defineStore('pagination', () => {
+  const currentPage = ref<number>(1);
+  const hasMore = ref<boolean>(true);
+  const isLoading = ref<boolean>(false);
+  const isFiltering = ref<boolean>(false);
 
   const nextPage = () => {
     currentPage.value += 1;
@@ -42,4 +42,4 @@ export default function usePagination() {
     setFiltering,
     setHasMore,
   };
-}
+})

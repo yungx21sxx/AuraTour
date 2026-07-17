@@ -125,22 +125,24 @@
 </script>
 
 <template>
-  <BookingBanner />
-  <main class="wrapper">
-    <MainPageServices />
-    <!--    <Advantages hydrate-never class="mt-12 mb-12" />-->
-    <!--    <ReviewsWidget class="mb-12" />-->
+  <div>
+    <BookingBanner />
+    <main class="wrapper">
+      <MainPageServices />
+      <!--    <Advantages hydrate-never class="mt-12 mb-12" />-->
+      <!--    <ReviewsWidget class="mb-12" />-->
 
-    <CallBackForm />
-    <HousingTypes />
+      <CallBackForm />
+      <HousingTypes />
 
-    <!--     <PopularCities class="mt-12" />-->
+      <!--     <PopularCities class="mt-12" />-->
 
-    <!--     <PromoBanner/>-->
-    <!--     <TourBanner/>-->
-    <MetaTags hydrate-never class="mb-12" />
-    <PassListingBanner hydrate-never />
-  </main>
+      <!--     <PromoBanner/>-->
+      <!--     <TourBanner/>-->
+      <MetaTags hydrate-never class="mb-12" />
+      <PassListingBanner hydrate-never />
+    </main>
+  </div>
 </template>
 
 <style scoped lang="scss">

@@ -1,12 +1,12 @@
-import { useBookingData } from '~/modules/Booking/composables/useBookingData';
+import { useBookingData } from '~/modules/Booking/stores/useBookingData';
 import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import type { FiltersDTO } from '~/modules/Search/types/dto.types';
 
 import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
 import useSearch from '~/common/stores/useSearchInitData';
 import { BookingService } from '~/modules/Booking/services/BookingService';
-import useCatalog from '~/modules/Search/stores/useCatalog';
-import useFilters from '~/modules/Search/stores/useFilters';
+import { useCatalog } from '~/modules/Search/stores/useCatalog';
+import { useFilters } from '~/modules/Search/stores/useFilters';
 
 export default function useSearchPageInit() {
   const route = useRoute();
@@ -98,7 +98,7 @@ export default function useSearchPageInit() {
       // Fetch booking filters
       await filters.fetchBookingFilters(
         bookingParameters.value,
-        bookingData.selectedCity.value ? bookingData.selectedCity.value.id : null,
+        bookingData.selectedCity ? bookingData.selectedCity.id : null,
       );
 
       // Fetch initial catalog data
@@ -106,15 +106,15 @@ export default function useSearchPageInit() {
 
       // Initialize listings if data exists
       if (initialData && initialData.listings.length > 0) {
-        catalog.listingsList.value = initialData.listings;
-        catalog.listingsCount.value = initialData.count;
-        catalog.currentPage.value = 2;
+        catalog.listingsList = initialData.listings;
+        catalog.listingsCount = initialData.count;
+        catalog.currentPage = 2;
       }
     } catch (error) {
       console.error('Ошибка при загрузке начальных данных:', error);
       throw error;
     } finally {
-      catalog.isFiltering.value = false;
+      catalog.isFiltering = false;
     }
   }
 

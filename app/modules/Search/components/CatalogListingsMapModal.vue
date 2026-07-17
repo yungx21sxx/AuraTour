@@ -2,14 +2,15 @@
   import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue';
   import { mdiClose, mdiTuneVariant } from '@mdi/js';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import useFilters from '~/modules/Search/stores/useFilters';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
   import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
-  import useCatalog from '~/modules/Search/stores/useCatalog';
-  import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
-  const { filtersModalIsOpen } = useFilters();
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
+  import { numberToVariantsString } from '~/common/lib/wordForms';
+
+  const { filtersModalIsOpen } = storeToRefs(useFilters());
   const { mapModalIsOpen } = useMapCatalog();
-  const { isFiltering, listingsCount } = useCatalog();
+  const catalog = useCatalog();
 
   const { isMobile } = useDevice();
 </script>
@@ -30,9 +31,11 @@
           <div
             class="sticky bottom-0 py-2 h-[40px] px-4 text-white bg-md3-primary rounded-xl text-center w-full flex items-center justify-center transition-all"
           >
-            <v-progress-linear v-if="isFiltering" indeterminate></v-progress-linear>
+            <v-progress-linear v-if="catalog.isFiltering" indeterminate></v-progress-linear>
             <span v-else>{{
-              listingsCount > 0 ? `${numberToVariantsString(listingsCount)}` : 'Жилье не найдено'
+              catalog.listingsCount > 0
+                ? `${numberToVariantsString(catalog.listingsCount)}`
+                : 'Жилье не найдено'
             }}</span>
           </div>
         </div>

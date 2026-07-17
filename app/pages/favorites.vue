@@ -73,7 +73,6 @@
 </script>
 
 <template>
-  <MenuMain />
   <div class="wrapper">
     <v-breadcrumbs class="mb-2 mt-8" :items="breadcrumbs"></v-breadcrumbs>
     <h1 class="mb-4">Избранное жилье</h1>

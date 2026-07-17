@@ -11,8 +11,7 @@
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
   import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
-  import { getWordWithProperEnding } from '~/common/lib/listing/utils';
-  import { getRoomString } from '~/common/lib/listing/stringTransformers';
+  import { getPlacesString, getRoomString } from '~/common/lib/wordForms';
 
   const listingFormStore = useListingFormStore();
   const { formData } = storeToRefs(listingFormStore);
@@ -285,7 +284,7 @@
           <div class="chip">
             <BedIcon />
             <span>
-              {{ getWordWithProperEnding(room.places ?? 0, 'место') }}
+              {{ getPlacesString(room.places ?? 0) }}
               {{ room.extraPlaces > 0 ? `, ${room.extraPlaces} доп.` : '' }}
             </span>
           </div>

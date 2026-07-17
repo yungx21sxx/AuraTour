@@ -1,6 +1,6 @@
 import useSearch from '~/common/stores/useSearchInitData';
 import { SEO_LISTING_TYPES } from '~/modules/Search/constants/listingTypes';
-import useSeoStore from '~/modules/Search/stores/useSeoStore';
+import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
 
 type BreadcrumbItem = {
   title: string;
@@ -9,7 +9,7 @@ type BreadcrumbItem = {
 };
 
 export default function useSeoBreadcrumbs() {
-  const { seoPage } = useSeoStore();
+  const { seoPage } = storeToRefs(useSeoStore());
   const { getCityBySlug } = useSearch();
 
   const route = useRoute();

@@ -2,37 +2,25 @@
   import { mdiMapOutline } from '@mdi/js';
   import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
   import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import useAdmin from '~/modules/Auth/composables/useAdmin';
   import { getSortOptions } from '~/modules/Search/constants/sortOptions';
   import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
-  import useFilters from '~/modules/Search/stores/useFilters';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
 
-  const {
-    listingsList,
-    listingsCount,
-    sortBy,
-    selectedManagerId,
-    isLoading,
-    isFiltering,
-    debouncedRefreshListingList,
-    hasMore,
-    loadListings,
-    loadingError,
-    listingsCountText,
-  } = useCatalog();
+  const catalog = useCatalog();
 
   const isAdmin = useAdmin();
-  const { isAnyFilterSelected, resetFilters } = useFilters();
+  const filters = useFilters();
 
   const { data: managers, pending } = useLazyFetch('/api/users/load-managers');
 
   const sortSelect = computed(() => getSortOptions(isAdmin));
 
-  watch([sortBy, selectedManagerId], async () => {
-    isFiltering.value = true;
-    debouncedRefreshListingList();
+  watch([catalog.sortBy, catalog.selectedManagerId], async () => {
+    catalog.isFiltering = true;
+    catalog.debouncedRefreshListingList();
   });
 
   const observer = ref(null);
@@ -43,7 +31,7 @@
     intersectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          loadListings();
+          catalog.loadListings();
         }
       });
     });
@@ -81,19 +69,19 @@
 
   function onFiltersReset() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    resetFilters();
+    filters.resetFilters();
   }
 </script>
 
 <template>
   <div class="catalog__content">
-    <ChosenFiltersChips v-if="isAnyFilterSelected" class="mb-4" />
+    <ChosenFiltersChips v-if="filters.isAnyFilterSelected" class="mb-4" />
     <div class="catalog__filters">
       <div id="listings" class="catalog__title">
-        {{ listingsCountText }}
+        {{ catalog.listingsCountText }}
       </div>
       <VSelect
-        v-model="sortBy"
+        v-model="catalog.sortBy"
         hide-details
         class="catalog__select"
         :items="sortSelect"
@@ -102,10 +90,10 @@
         variant="outlined"
       />
     </div>
-    <div v-if="listingsCount > 0">
+    <div v-if="catalog.listingsCount > 0">
       <v-select
         v-if="isAdmin && !pending"
-        v-model="selectedManagerId"
+        v-model="catalog.selectedManagerId"
         clearable
         :items="managers"
         item-title="fullName"
@@ -131,7 +119,7 @@
         </v-btn>
       </div>
 
-      <div v-if="isFiltering">
+      <div v-if="catalog.isFiltering">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
           <ListingItemSceleton v-for="n in 5" :key="n" />
         </div>
@@ -139,28 +127,33 @@
 
       <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
         <ListingItemCatalog
-          v-for="listing in listingsList"
+          v-for="listing in catalog.listingsList"
           :key="listing.id"
           itemtype="https://schema.org/LodgingBusiness"
           :listing="listing"
           :modal="true"
         />
       </div>
-      <div v-if="hasMore && !isFiltering && !loadingError" class="loading-indicator">
+      <div
+        v-if="catalog.hasMore && !catalog.isFiltering && !catalog.loadingError"
+        class="loading-indicator"
+      >
         <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
       </div>
       <div
-        v-if="hasMore && !isFiltering && !isLoading && !loadingError"
+        v-if="
+          catalog.hasMore && !catalog.isFiltering && !catalog.isLoading && !catalog.loadingError
+        "
         ref="observer"
         class="observer"
       ></div>
-      <v-alert v-if="loadingError" type="error" title="Ошибка загрузки каталога!" />
+      <v-alert v-if="catalog.loadingError" type="error" title="Ошибка загрузки каталога!" />
       <!-- Элемент-наблюдатель для Intersection Observer -->
 
       <!-- Сообщение об окончании списка -->
-      <div v-else-if="!hasMore && !isFiltering" class="mt-8">
+      <div v-else-if="!catalog.hasMore && !catalog.isFiltering" class="mt-8">
         <v-alert
-          v-if="isAnyFilterSelected && listingsCount < 10"
+          v-if="filters.isAnyFilterSelected && catalog.listingsCount < 10"
           type="warning"
           color="secondaryContainer"
           title="У вас есть активные фильтры!"

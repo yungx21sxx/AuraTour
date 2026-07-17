@@ -1,15 +1,7 @@
 <script setup lang="ts">
-  import {
-    mdiMapMarker,
-    mdiTrendingUp,
-    mdiHomeCity,
-    mdiAccountGroup,
-    mdiArrowRight,
-    mdiStar,
-  } from '@mdi/js';
+  import { mdiArrowRight } from '@mdi/js';
   import { ref, onMounted, onUnmounted } from 'vue';
-  import { getWordWithProperEnding } from '~/common/lib/listing/utils';
-  import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
+  import { numberToVariantsString } from '~/common/lib/wordForms';
   import VTitle from '~/common/ui/base/VTitle.vue';
   // Список городов с фотографиями
   const popularCitiesWithPhotoList = [

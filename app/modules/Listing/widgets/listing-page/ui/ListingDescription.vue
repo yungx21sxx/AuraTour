@@ -5,7 +5,7 @@
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
   import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
-  import { getRoomString, getWordWithProperEnding } from '~/common/lib/listing/stringTransformers';
+  import { getRoomString, getWordWithProperEnding } from '~/common/lib/wordForms';
 
   const { listing } = useListing();
 

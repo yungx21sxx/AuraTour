@@ -1,21 +1,21 @@
 <script setup lang="ts">
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue';
-import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue';
-import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue';
-import GalleryFullScreenModal from '~/modules/Listing/widgets/gallery/ui/GalleryFullScreenModal.vue';
-import GalleryMainSlider from '~/modules/Listing/widgets/gallery/ui/GalleryMainSlider.vue';
-import GalleryThumbsModal from '~/modules/Listing/widgets/gallery/ui/GalleryThumbsModal.vue';
-import UpdateScoreForm from '~/modules/Listing/widgets/listing-admin/ui/UpdateScoreForm.vue';
-import ListingBookingForm from '~/modules/Listing/widgets/listing-booking/ui/ListingBookingForm.vue';
-import useListingPage from '~/modules/Listing/widgets/listing-page/model/useListingPage';
-import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue';
-import ListingHeader from '~/modules/Listing/widgets/listing-page/ui/ListingHeader.vue';
-import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms.vue';
-import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
-import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
-import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
-import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
+  import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue';
+  import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue';
+  import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue';
+  import GalleryFullScreenModal from '~/modules/Listing/widgets/gallery/ui/GalleryFullScreenModal.vue';
+  import GalleryMainSlider from '~/modules/Listing/widgets/gallery/ui/GalleryMainSlider.vue';
+  import GalleryThumbsModal from '~/modules/Listing/widgets/gallery/ui/GalleryThumbsModal.vue';
+  import UpdateScoreForm from '~/modules/Listing/widgets/listing-admin/ui/UpdateScoreForm.vue';
+  import ListingBookingForm from '~/modules/Listing/widgets/listing-booking/ui/ListingBookingForm.vue';
+  import useListingPage from '~/modules/Listing/widgets/listing-page/model/useListingPage';
+  import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue';
+  import ListingHeader from '~/modules/Listing/widgets/listing-page/ui/ListingHeader.vue';
+  import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms.vue';
+  import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
+  import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
+  import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
+  import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
 
   // Define async components based on listing type
   const ListingAdminPanel = defineAsyncComponent(
@@ -137,9 +137,6 @@ import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarLi
 
     <!-- Main Content -->
     <template v-else-if="currentListing">
-      <!-- menu for page mode -->
-      <MenuMain class="mt-4" />
-
       <div class="wrapper">
         <!-- Admin Panel -->
         <client-only>

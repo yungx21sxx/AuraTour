@@ -1,45 +1,46 @@
 <script setup lang="ts">
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
-  import useFilters from '~/modules/Search/stores/useFilters';
-  import useCatalog from '~/modules/Search/stores/useCatalog';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
   import { mdiClose } from '@mdi/js';
-  import { numberToVariantsString } from '~/common/lib/listing/stringTransformers';
-  const { filtersModalIsOpen, resetFilters } = useFilters();
-  const { isFiltering, listingsCount } = useCatalog();
+  import { numberToVariantsString } from '~/common/lib/wordForms';
+
+  const filters = useFilters();
+  const catalog = useCatalog();
   const { isMobile } = useDevice();
 
   const onFiltersSave = async () => {
-    filtersModalIsOpen.value = false;
+    filters.filtersModalIsOpen = false;
   };
 </script>
 
 <template>
   <v-dialog
-    v-model="filtersModalIsOpen"
+    v-model="filters.filtersModalIsOpen"
     transition="dialog-bottom-transition"
     max-width="600"
     :fullscreen="isMobile"
   >
     <v-card>
       <v-toolbar>
-        <v-btn :icon="mdiClose" @click="filtersModalIsOpen = false"></v-btn>
+        <v-btn :icon="mdiClose" @click="filters.filtersModalIsOpen = false"></v-btn>
 
         <v-toolbar-title>Фильтры</v-toolbar-title>
 
         <v-spacer></v-spacer>
 
         <v-toolbar-items>
-          <v-btn text="Сбросить" variant="text" @click="resetFilters"></v-btn>
+          <v-btn text="Сбросить" variant="text" @click="filters.resetFilters"></v-btn>
         </v-toolbar-items>
       </v-toolbar>
       <v-card-item class="filters-modal">
         <FilterForm class="mb-12" />
       </v-card-item>
       <div class="fixed-btn">
-        <v-btn width="100%" :loading="isFiltering" @click="onFiltersSave">
+        <v-btn width="100%" :loading="catalog.isFiltering" @click="onFiltersSave">
           {{
-            listingsCount > 0
-              ? `Показать ${numberToVariantsString(listingsCount)}`
+            catalog.listingsCount > 0
+              ? `Показать ${numberToVariantsString(catalog.listingsCount)}`
               : 'Жилье не найдено'
           }}
         </v-btn>

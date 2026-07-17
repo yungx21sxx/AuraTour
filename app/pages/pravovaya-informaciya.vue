@@ -20,7 +20,6 @@
 </script>
 
 <template>
-  <MenuMain class="mt-2" />
   <div class="wrapper">
     <v-breadcrumbs :items="links" class="mt-12 mb-6" />
 

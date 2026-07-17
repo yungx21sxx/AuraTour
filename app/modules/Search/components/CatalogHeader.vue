@@ -1,15 +1,13 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue';
   import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
-  import useSeoStore from '~/modules/Search/stores/useSeoStore';
+  import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
 
   const { breadcrumbs, cityName } = useSeoBreadcrumbs();
-  const { seoPage } = useSeoStore();
+  const { seoPage } = storeToRefs(useSeoStore());
 </script>
 
 <template>
-  <MenuMain class="mt-4" />
   <header class="flex flex-col justify-center">
     <div class="wrapper">
       <v-breadcrumbs :items="breadcrumbs" class="mb-3 mt-10 max-[950px]:mb-3 max-[950px]:mt-6" />

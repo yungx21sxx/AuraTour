@@ -1,5 +1,8 @@
 <template>
   <div>
+    <div v-if="!disableMenu" class="pt-2 md:pt-4">
+      <MenuMain />
+    </div>
     <MenuFixed />
     <div class="main">
       <slot />
@@ -37,9 +40,11 @@
 <script setup lang="ts">
   import MenuFixed from '~/common/ui/menu/components/MenuFixed.vue';
   import CFooter from '~/common/ui/base/CFooter.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const COOKIE_BANNER_STORAGE_KEY = 'cookie-consent-state';
   const cookieBannerVisible = ref(false);
+  const route = useRoute();
 
   onMounted(() => {
     const storedValue = localStorage.getItem(COOKIE_BANNER_STORAGE_KEY);
@@ -50,6 +55,12 @@
     }
 
     cookieBannerVisible.value = false;
+  });
+
+  const disableMenu = computed(() => {
+    return ['/', '/about', '/booking/hotel', '/booking/listing', '/sdat-zhile'].includes(
+      route.path,
+    );
   });
 
   function acceptCookies() {
