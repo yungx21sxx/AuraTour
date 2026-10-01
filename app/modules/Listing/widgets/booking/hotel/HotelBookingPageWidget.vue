@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { mdiBedOutline, mdiCheckCircleOutline } from '@mdi/js';
-  import { storeToRefs } from 'pinia';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import GuestForm from '~/common/ui/booking/GuestForm.vue';
-  import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
-  import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
-  import { useHotelCheckoutStore } from '~/modules/Listing/entities/booking/model/useHotelCheckoutStore';
-  import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
+import { storeToRefs } from 'pinia';
+import GuestForm from '~/common/ui/booking/GuestForm.vue';
+import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
+import { useHotelCheckoutStore } from '~/modules/Listing/entities/booking/model/useHotelCheckoutStore';
+import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
+import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
+import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
 
   const route = useRoute();
   const hotelCheckoutStore = useHotelCheckoutStore();
@@ -45,7 +45,7 @@
 </script>
 
 <template>
-  <div>
+  <div class="bg-surface -mb-12 border-0 border-b-[1px] border-solid border-[#E5E5E5]">
     <div v-if="hotelError" class="mx-auto max-w-6xl px-4 py-6 md:px-6">
       <v-alert
         type="error"

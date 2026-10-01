@@ -57,6 +57,9 @@
     left: 0;
     width: 100%;
     padding: 8px 0;
+    @media screen and (max-width: 730px) {
+      padding: 4px 0;
+    }
     @apply bg-md3-onSecondary shadow-2xl;
     //box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
     z-index: 1000;

@@ -1,13 +1,13 @@
 <script setup lang="ts">
   import { mdiMapOutline } from '@mdi/js';
-  import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-  import { useCatalog } from '~/modules/Search/stores/useCatalog';
-  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
-  import useAdmin from '~/modules/Auth/composables/useAdmin';
-  import { getSortOptions } from '~/modules/Search/constants/sortOptions';
-  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
-  import { useFilters } from '~/modules/Search/stores/useFilters';
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
+import useAdmin from '~/modules/Auth/composables/useAdmin';
+import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
+import { getSortOptions } from '~/modules/Search/constants/sortOptions';
+import { useCatalog } from '~/modules/Search/stores/useCatalog';
+import { useFilters } from '~/modules/Search/stores/useFilters';
+import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
 
   const catalog = useCatalog();
 
@@ -18,7 +18,7 @@
 
   const sortSelect = computed(() => getSortOptions(isAdmin));
 
-  watch([catalog.sortBy, catalog.selectedManagerId], async () => {
+  watch([() => catalog.sortBy, () => catalog.selectedManagerId], () => {
     catalog.isFiltering = true;
     catalog.debouncedRefreshListingList();
   });

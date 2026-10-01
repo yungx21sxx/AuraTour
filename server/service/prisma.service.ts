@@ -53,9 +53,14 @@ const globalForPrisma = globalThis as typeof globalThis & {
 
 const adapter =
   globalForPrisma.prismaAdapter ??
-  new PrismaBetterSqlite3({
-    url: databaseUrl,
-  });
+  new PrismaBetterSqlite3(
+    {
+      url: databaseUrl,
+    },
+    {
+      timestampFormat: 'unixepoch-ms',
+    },
+  );
 
 export const prisma =
   globalForPrisma.prisma ??

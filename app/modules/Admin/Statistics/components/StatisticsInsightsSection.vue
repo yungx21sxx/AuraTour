@@ -38,7 +38,7 @@
     return `${percentFormatter.format(value)}%`;
   }
 
-  function getMonthDelta<T extends keyof StatisticsMetrics>(
+  function getPeriodDelta<T extends keyof StatisticsMetrics>(
     points: StatisticsMonthlyPoint[],
     key: T,
   ) {
@@ -67,8 +67,8 @@
     const topDemandCity = [...props.cities].sort(
       (a, b) => b.metrics.submits - a.metrics.submits,
     )[0];
-    const bestRevenueMonth = [...props.summaryCharts].sort((a, b) => b.revenue - a.revenue)[0];
-    const strongestWhatsAppMonth = [...props.summaryCharts].sort(
+    const bestRevenuePeriod = [...props.summaryCharts].sort((a, b) => b.revenue - a.revenue)[0];
+    const strongestWhatsAppPeriod = [...props.summaryCharts].sort(
       (a, b) => b.whatsup - a.whatsup,
     )[0];
 
@@ -106,19 +106,19 @@
         iconClass: 'bg-emerald-100 text-emerald-700',
       },
       {
-        title: 'Лучший месяц по прибыли',
-        value: bestRevenueMonth?.label ?? 'Нет данных',
-        description: bestRevenueMonth
-          ? `${formatCurrency(bestRevenueMonth.revenue)} и ${getMonthDelta(props.summaryCharts, 'revenue')}`
+        title: 'Лучший период по прибыли',
+        value: bestRevenuePeriod?.label ?? 'Нет данных',
+        description: bestRevenuePeriod
+          ? `${formatCurrency(bestRevenuePeriod.revenue)} и ${getPeriodDelta(props.summaryCharts, 'revenue')}`
           : 'Нет данных за выбранный период',
         icon: mdiCalendarStar,
         iconClass: 'bg-rose-100 text-rose-700',
       },
       {
         title: 'Пик звонков или мессенджеров',
-        value: strongestWhatsAppMonth?.label ?? 'Нет данных',
-        description: strongestWhatsAppMonth
-          ? `${strongestWhatsAppMonth.whatsup} переходов, ${getMonthDelta(props.summaryCharts, 'whatsup')}`
+        value: strongestWhatsAppPeriod?.label ?? 'Нет данных',
+        description: strongestWhatsAppPeriod
+          ? `${strongestWhatsAppPeriod.whatsup} переходов, ${getPeriodDelta(props.summaryCharts, 'whatsup')}`
           : 'Нет данных за выбранный период',
         icon: mdiChartTimelineVariant,
         iconClass: 'bg-cyan-100 text-cyan-700',
@@ -132,7 +132,7 @@
     <div class="mb-4">
       <h3 class="text-2xl font-bold text-slate-900">Выжимки</h3>
       <p class="mt-1 text-sm text-slate-500">
-        Короткие выводы по периоду на основе общей статистики, городов и месячной динамики
+        Короткие выводы по периоду на основе общей статистики, городов и динамики
       </p>
     </div>
 

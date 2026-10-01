@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import ListingUpdateForm from '~/modules/Admin/ListingCRUD/components/ListingUpdateForm.vue';
+  import ListingForm from '~/modules/Admin/ListingCRUD/components/ListingForm.vue';
 
   definePageMeta({
     layout: 'lk',
@@ -10,8 +10,6 @@ import ListingUpdateForm from '~/modules/Admin/ListingCRUD/components/ListingUpd
 
 <template>
   <client-only>
-    <ListingUpdateForm />
+    <ListingForm mode="update" />
   </client-only>
 </template>
-
-<style scoped lang="scss"></style>

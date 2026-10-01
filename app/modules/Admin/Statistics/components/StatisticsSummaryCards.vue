@@ -1,12 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiArrowDown,
-    mdiArrowUp,
-    mdiCalendarCheck,
-    mdiCurrencyRub,
-    mdiFileDocumentOutline,
-    mdiWhatsapp,
-  } from '@mdi/js';
+  import { mdiCalendarCheck, mdiCurrencyRub, mdiFileDocumentOutline, mdiWhatsapp } from '@mdi/js';
   import type {
     StatisticsMetrics,
     StatisticsMonthlyPoint,
@@ -23,14 +16,21 @@
     value: string;
     icon: string;
     color: string;
-    gradient: [string, string];
     cardClass: string;
     iconClass: string;
-    series: number[];
+    chartData: Array<{
+      label: string;
+      axisLabel: string;
+      value: number;
+    }>;
     peakLabel: string;
-    months: string[];
-    trends: Array<'up' | 'down'>;
-    chartWidth: number;
+    xTicks: number[];
+    categories: {
+      value: {
+        name: string;
+        color: string;
+      };
+    };
   }
 
   const currencyFormatter = new Intl.NumberFormat('ru-RU', {
@@ -43,17 +43,38 @@
     return key === 'revenue' ? currencyFormatter.format(value) : String(value);
   }
 
-  function getTrendValues(points: StatisticsMonthlyPoint[], key: SummaryChartItem['key']) {
-    return points.map((point, index) => {
-      if (index === 0) {
-        return 'up' as const;
+  function groupChartPoints(points: StatisticsMonthlyPoint[], groupsCount = 10) {
+    if (points.length <= groupsCount) {
+      return points;
+    }
+
+    const groupedPoints: StatisticsMonthlyPoint[] = [];
+
+    for (let groupIndex = 0; groupIndex < groupsCount; groupIndex += 1) {
+      const startIndex = Math.floor((groupIndex * points.length) / groupsCount);
+      const endIndex = Math.floor(((groupIndex + 1) * points.length) / groupsCount);
+      const chunk = points.slice(startIndex, endIndex);
+      const firstPoint = chunk[0];
+      const lastPoint = chunk[chunk.length - 1];
+
+      if (!firstPoint || !lastPoint) {
+        continue;
       }
 
-      const previousPoint = points[index - 1];
-      return previousPoint && point[key] >= previousPoint[key]
-        ? ('up' as const)
-        : ('down' as const);
-    });
+      groupedPoints.push({
+        month: firstPoint.month,
+        label:
+          firstPoint.label === lastPoint.label
+            ? firstPoint.label
+            : `${firstPoint.label} - ${lastPoint.label}`,
+        submits: chunk.reduce((sum, point) => sum + point.submits, 0),
+        bookings: chunk.reduce((sum, point) => sum + point.bookings, 0),
+        whatsup: chunk.reduce((sum, point) => sum + point.whatsup, 0),
+        revenue: Math.round(chunk.reduce((sum, point) => sum + point.revenue, 0) * 100) / 100,
+      });
+    }
+
+    return groupedPoints;
   }
 
   const summaryChartItems = computed<SummaryChartItem[]>(() => {
@@ -110,24 +131,32 @@
     ];
 
     return metricsMap.map((item) => {
-      const points = props.summaryCharts;
+      const points = groupChartPoints(props.summaryCharts);
       const peakPoint = [...points].sort((a, b) => b[item.key] - a[item.key])[0];
       const series = points.length > 0 ? points.map((point) => point[item.key]) : [0];
-      const months = points.length > 0 ? points.map((point) => point.label) : ['Нет данных'];
-      const trends =
-        points.length > 0 ? getTrendValues(points, item.key) : (['up'] as Array<'up' | 'down'>);
-      const chartWidth = Math.max(420, series.length * 64 * 2);
+      const labels = points.length > 0 ? points.map((point) => point.label) : ['Нет данных'];
 
       return {
         ...item,
         value: formatMetricValue(item.key, item.total),
-        series,
-        months,
-        trends,
+        chartData: series.map((value, index) => ({
+          label: labels[index] ?? 'Нет данных',
+          axisLabel:
+            points[index]?.month.length === 10
+              ? (labels[index]?.split('–')[0] ?? 'Нет данных')
+              : (labels[index] ?? 'Нет данных'),
+          value,
+        })),
         peakLabel: peakPoint
           ? `${peakPoint.label}: ${formatMetricValue(item.key, peakPoint[item.key])}`
           : 'Нет данных',
-        chartWidth,
+        xTicks: Array.from({ length: Math.max(labels.length, 1) }, (_, index) => index),
+        categories: {
+          value: {
+            name: item.title,
+            color: item.color,
+          },
+        },
       };
     });
   });
@@ -137,10 +166,10 @@
   <div class="mb-8">
     <div class="mb-4 text-center">
       <h3 class="text-2xl font-bold text-slate-900">Общая статистика</h3>
-      <p class="mt-1 text-sm text-slate-500">Помесячная динамика с группировкой до 7 интервалов</p>
+      <p class="mt-1 text-sm text-slate-500">Динамика по дням или месяцам, до 10 интервалов</p>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <div v-for="item in summaryChartItems" :key="item.key">
         <v-card
           :class="[
@@ -150,7 +179,7 @@
           elevation="0"
         >
           <v-card-text class="p-6">
-            <div class="d-flex align-center justify-space-between mb-4">
+            <div class="flex align-center justify-between mb-4">
               <div>
                 <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
                   {{ item.title }}
@@ -163,51 +192,24 @@
               </v-avatar>
             </div>
 
-            <div class="relative mt-4 overflow-x-auto pb-2">
-              <v-sparkline
-                :gradient="item.gradient"
-                :model-value="item.series"
-                :tooltip="{
-                  class: 'rounded-2xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur',
-                }"
-                :color="item.color"
-                :width="item.chartWidth"
-                class="mb-n1"
-                height="350"
-                line-width="1"
-                marker-size="10"
-                marker-stroke="#ffffff"
-                min="0"
-                auto-draw
-                fill
-                inset
-                interactive
-                show-markers
-                smooth
-              >
-                <template #tooltip="{ index, value }">
-                  <v-list-item density="compact" lines="two" class="min-w-[220px] px-0">
-                    <template #prepend>
-                      <v-avatar
-                        :color="item.trends[index] === 'up' ? 'success' : 'warning'"
-                        variant="tonal"
-                        size="36"
-                      >
-                        <v-icon
-                          :icon="item.trends[index] === 'up' ? mdiArrowUp : mdiArrowDown"
-                        ></v-icon>
-                      </v-avatar>
-                    </template>
-
-                    <div class="text-xs font-medium uppercase tracking-wide text-slate-500">
-                      {{ item.months[index] }}
-                    </div>
-                    <div class="text-base font-semibold text-slate-900">
-                      {{ formatMetricValue(item.key, Number(value || 0)) }}
-                    </div>
-                  </v-list-item>
-                </template>
-              </v-sparkline>
+            <div class="relative mt-4 pb-2">
+              <LineChart
+                :data="item.chartData"
+                :categories="item.categories"
+                :height="300"
+                :hide-legend="true"
+                :x-explicit-ticks="item.xTicks"
+                x-label="Период"
+                :y-label="item.title"
+                :x-formatter="
+                  (_tick: number | Date, index?: number) =>
+                    item.chartData[index ?? 0]?.axisLabel ?? ''
+                "
+                :y-formatter="
+                  (value: number | Date) => formatMetricValue(item.key, Number(value || 0))
+                "
+                :tooltip-title-formatter="(point) => point.label"
+              />
             </div>
           </v-card-text>
         </v-card>

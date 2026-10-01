@@ -59,8 +59,8 @@
       </v-sheet>
     </v-navigation-drawer>
 
-    <v-main>
-      <v-container class="py-6 px-4 px-md-6" fluid>
+    <v-main class="admin-main">
+      <v-container class="min-h-full py-6 px-4 px-md-6" fluid>
         <div class="admin-content mx-auto">
           <div class="pa-4 pa-md-6">
             <slot />
@@ -189,17 +189,24 @@
 
 <style scoped>
   .admin-layout {
-    min-height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .admin-main {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .admin-content {
     max-width: 1280px;
-    min-height: calc(100vh - 96px);
+    min-height: calc(100dvh - 96px);
   }
 
   @media (max-width: 960px) {
     .admin-content {
-      min-height: calc(100vh - 88px);
+      min-height: calc(100dvh - 88px);
     }
   }
 </style>

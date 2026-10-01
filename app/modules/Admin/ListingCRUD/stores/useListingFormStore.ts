@@ -14,7 +14,8 @@ import {
   clearListingFormDataStorage,
   createDefaultInitialData,
   createDefaultListingFormData,
-  isHotelType,
+  isRoomsListing,
+  isWithOptionalRooms,
   mapUpdateDataToFormData,
   persistListingFormDataToStorage,
   restoreListingFormDataFromStorage,
@@ -30,7 +31,10 @@ export const useListingFormStore = defineStore('admin-listing-form', () => {
   const listingToUpdateId = ref<number | null>(null);
   const manualListingId = ref<number | null>(null);
 
-  const isHotelListing = computed(() => isHotelType(formData.value.typeId));
+  const isHotelListing = computed(() =>
+    isRoomsListing(formData.value.typeId, formData.value.hasRooms),
+  );
+  const canChooseRooms = computed(() => isWithOptionalRooms(formData.value.typeId));
 
   function resetState() {
     formData.value = createDefaultListingFormData();
@@ -106,6 +110,7 @@ export const useListingFormStore = defineStore('admin-listing-form', () => {
     listingToUpdateId,
     manualListingId,
     isHotelListing,
+    canChooseRooms,
     resetState,
     setInitialData,
     applyUpdateData,

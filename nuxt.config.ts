@@ -1,10 +1,19 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from 'url';
 import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
-const ONE_DAY = 60 * 60 * 24 * 1000;
-const ONE_WEEK = ONE_DAY * 7;
 const UI_ONLY_ENABLED = ['1', 'true'].includes((process.env.UI_ONLY || '').toLowerCase());
 const UI_ONLY_API_BASE = process.env.UI_ONLY_API_BASE || 'https://aura-tour-abkhazia.ru';
+const SITE_URL = 'https://aura-tour-abkhazia.ru';
+const SITE_NAME = 'Аура Тур';
+const SITE_DESCRIPTION =
+  'Бронирование жилья в Абхазии: квартиры, гостевые дома, отели и коттеджи с персональным сопровождением.';
+const RESOLVED_SEO_BUILD_IMPORTS = [
+  '#nuxtseo/h3',
+  '#nuxtseo/nitro',
+  '#og-image-virtual/tw4-theme.mjs',
+  'nuxt-site-config/urls',
+];
+
 export default defineNuxtConfig({
   // ssr: process.env.NODE_ENV === "production",
   devtools: {
@@ -16,9 +25,6 @@ export default defineNuxtConfig({
   build: {
     transpile: ['vuetify'],
   },
-  future: {
-    compatibilityVersion: 4,
-  },
   dir: {
     app: 'app',
   },
@@ -26,11 +32,11 @@ export default defineNuxtConfig({
     '#server': fileURLToPath(new URL('./server', import.meta.url)),
   },
   css: [
-    './app/assets/css/md3.css',
-    './app/assets/css/reset.css',
-    './app/assets/css/globals.scss',
-    './app/assets/scss/main.scss',
-    './app/assets/scss/icons.scss',
+    '~/assets/css/md3.css',
+    '~/assets/css/reset.css',
+    '~/assets/css/globals.scss',
+    '~/assets/scss/main.scss',
+    '~/assets/scss/icons.scss',
   ],
   sourcemap: {
     server: process.env.NODE_ENV !== 'production',
@@ -58,7 +64,12 @@ export default defineNuxtConfig({
     '@nuxtjs/seo',
     '@nuxtjs/tailwindcss',
     '@nuxt/eslint',
+    'nuxt-charts',
   ],
+  nuxtChartsLegacy: {
+    global: false,
+    include: ['LineChart'],
+  },
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',
     editorSupport: true,
@@ -70,8 +81,28 @@ export default defineNuxtConfig({
   },
   sitemap: {
     xsl: false,
+    minify: true,
+    credits: false,
+    autoLastmod: false,
     cacheMaxAgeSeconds: 3600,
     sources: ['/api/__sitemap__/urls'],
+  },
+  robots: {
+    credits: false,
+    blockNonSeoBots: true,
+    disallow: ['/admin/**', '/api/**', '/auth-tg/**', '/favorites', '/lk/**'],
+  },
+  seo: {
+    automaticDefaults: true,
+    automaticOgAndTwitterTags: true,
+    canonicalLowercase: true,
+    meta: {
+      ogDescription: SITE_DESCRIPTION,
+      ogImage: '/seo/gagra.webp',
+      ogImageAlt: 'Отдых и жильё в Абхазии',
+      ogLocale: 'ru_RU',
+      twitterCard: 'summary_large_image',
+    },
   },
   yandexMaps: {
     apikey: '3f9c10df-563a-4f31-9dc7-32dab70c1e14',
@@ -122,7 +153,11 @@ export default defineNuxtConfig({
           },
   },
   site: {
-    url: 'https://aura-tour-abkhazia.ru/',
+    url: SITE_URL,
+    name: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    defaultLocale: 'ru',
+    indexable: process.env.NODE_ENV === 'production',
   },
   vue: {
     propsDestructure: true,
@@ -145,7 +180,6 @@ export default defineNuxtConfig({
       sitemap: {
         priority: 1,
         changefreq: 'monthly',
-        lastmod: new Date().toISOString(),
       },
     },
     '/admin/**': { sitemap: false, robots: false },
@@ -153,7 +187,6 @@ export default defineNuxtConfig({
       sitemap: {
         priority: 0.5,
         changefreq: 'monthly',
-        lastmod: new Date().toISOString(),
       },
     },
     '/lk/**': { sitemap: false, robots: false },
@@ -161,14 +194,12 @@ export default defineNuxtConfig({
       sitemap: {
         priority: 0.1,
         changefreq: 'yearly',
-        lastmod: new Date().toISOString(),
       },
     },
     '/polzovatelskoe-soglashenie': {
       sitemap: {
         priority: 0.1,
         changefreq: 'yearly',
-        lastmod: new Date().toISOString(),
       },
     },
     '/favorites': { sitemap: false, robots: false },
@@ -176,21 +207,18 @@ export default defineNuxtConfig({
       sitemap: {
         priority: 0.2,
         changefreq: 'yearly',
-        lastmod: new Date().toISOString(),
       },
     },
     '/contacts': {
       sitemap: {
         priority: 0.2,
         changefreq: 'never',
-        lastmod: new Date().toISOString(),
       },
     },
     '/help': {
       sitemap: {
         priority: 0.1,
         changefreq: 'yearly',
-        lastmod: new Date().toISOString(),
       },
     },
   },
@@ -201,6 +229,22 @@ export default defineNuxtConfig({
   nitro: {
     minify: true,
     serveStatic: false,
+    rollupConfig: {
+      onwarn(warning, warn) {
+        if (RESOLVED_SEO_BUILD_IMPORTS.some((id) => warning.message.includes(id))) {
+          return;
+        }
+
+        if (
+          ['CIRCULAR_DEPENDENCY', 'EVAL'].includes(warning.code ?? '') ||
+          warning.message.includes('Unsupported source map comment')
+        ) {
+          return;
+        }
+
+        warn(warning);
+      },
+    },
     compressPublicAssets: {
       brotli: true,
       gzip: true,
@@ -213,10 +257,35 @@ export default defineNuxtConfig({
     inlineStyles: false,
   },
   schemaOrg: {
-    defaults: false,
+    defaults: true,
+    identity: {
+      '@type': 'TravelAgency',
+      name: SITE_NAME,
+      alternateName: 'Аура Тур Абхазия',
+      description: SITE_DESCRIPTION,
+      url: SITE_URL,
+      logo: `${SITE_URL}/android-chrome-256x256.png`,
+      image: `${SITE_URL}/seo/gagra.webp`,
+      telephone: '+7 (940) 997-67-02',
+      email: 'lana.2015lana@mail.ru',
+      priceRange: '₽₽',
+      areaServed: 'Абхазия',
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: 'Абхазия',
+        addressLocality: 'Гудаута',
+        streetAddress: 'ул. Очамчирская, 90',
+      },
+      sameAs: [
+        'https://www.instagram.com/aura_tur_abkhazia',
+        'https://vk.com/aura_tourr',
+        'https://t.me/laura_tour',
+      ],
+    },
   },
   app: {
     head: {
+      title: `${SITE_NAME} — жильё и отдых в Абхазии`,
       htmlAttrs: {
         lang: 'ru',
       },
@@ -232,8 +301,6 @@ export default defineNuxtConfig({
       meta: [
         { name: 'msapplication-TileColor', content: '#ffffff' },
         { name: 'theme-color', content: '#ffffff' },
-        { charset: 'utf-16' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'format-detection', content: 'telephone=no' },
       ],
     },

@@ -164,11 +164,11 @@ export const useCatalog = defineStore('catalog', () => {
     listingsCountText,
 
     // Pagination state and methods
-    currentPage: pagination.currentPage,
-    hasMore: pagination.hasMore,
-    isLoading: pagination.isLoading,
-    isFiltering: pagination.isFiltering,
-    shouldLoadMore: pagination.shouldLoadMore,
+    currentPage: toRef(pagination, 'currentPage'),
+    hasMore: toRef(pagination, 'hasMore'),
+    isLoading: toRef(pagination, 'isLoading'),
+    isFiltering: toRef(pagination, 'isFiltering'),
+    shouldLoadMore: toRef(pagination, 'shouldLoadMore'),
 
     // SEO state and methods
     seoPage: seo.seoPage,

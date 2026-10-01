@@ -357,7 +357,7 @@
         v-for="booking of paginatedBookings"
         :key="booking.id"
         elevation="0"
-        class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+        class="overflow-hidden rounded-3xl border border-slate-200 shadow-sm"
       >
         <template #title>
           <div

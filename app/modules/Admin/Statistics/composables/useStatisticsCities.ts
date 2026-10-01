@@ -1,4 +1,5 @@
-import { ref } from 'vue';
+import { useQuery } from '@pinia/colada';
+import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 import type {
   StatisticsCitiesResponse,
   StatisticsCity,
@@ -16,49 +17,50 @@ const emptyStatistics: StatisticsMetrics = {
   revenue: 0,
 };
 
-export default function useStatisticsCities() {
-  const citiesData = ref<StatisticsCity[]>([]);
-  const allStatistics = ref<StatisticsMetrics>({ ...emptyStatistics });
-  const summaryCharts = ref<StatisticsMonthlyPoint[]>([]);
-  const citiesLoading = ref(false);
+export default function useStatisticsCities(
+  dateRangeBody: MaybeRefOrGetter<StatisticsDateRangeRequest>,
+) {
+  const citiesQuery = useQuery({
+    key: () => {
+      const requestDateRange = toValue(dateRangeBody);
 
-  async function fetchCitiesStatistics(dateRangeBody: StatisticsDateRangeRequest = {}) {
-    citiesLoading.value = true;
-
-    try {
+      return [
+        'statistics',
+        'cities-summary',
+        requestDateRange.startDate ?? null,
+        requestDateRange.endDate ?? null,
+      ];
+    },
+    query: async () => {
+      const requestDateRange = toValue(dateRangeBody);
       const [citiesResponse, summaryResponse, chartsResponse] = await Promise.all([
         $fetch<StatisticsCitiesResponse>('/api/statistics/cities', {
           method: 'POST',
-          body: dateRangeBody,
+          body: requestDateRange,
         }),
         $fetch<StatisticsSummaryResponse>('/api/statistics/summary', {
           method: 'POST',
-          body: dateRangeBody,
+          body: requestDateRange,
         }),
         $fetch<StatisticsSummaryChartsResponse>('/api/statistics/summary-chart', {
           method: 'POST',
-          body: dateRangeBody,
+          body: requestDateRange,
         }),
       ]);
 
-      citiesData.value = citiesResponse.cities;
-      allStatistics.value = summaryResponse.allStatistics;
-      summaryCharts.value = chartsResponse.charts;
-    } catch (error) {
-      console.error('Ошибка при загрузке статистики по городам:', error);
-      citiesData.value = [];
-      allStatistics.value = { ...emptyStatistics };
-      summaryCharts.value = [];
-    } finally {
-      citiesLoading.value = false;
-    }
-  }
+      return {
+        cities: citiesResponse.cities,
+        allStatistics: summaryResponse.allStatistics,
+        charts: chartsResponse.charts,
+      };
+    },
+  });
 
   return {
-    allStatistics,
-    citiesData,
-    citiesLoading,
-    fetchCitiesStatistics,
-    summaryCharts,
+    allStatistics: computed(() => citiesQuery.data.value?.allStatistics ?? { ...emptyStatistics }),
+    citiesData: computed<StatisticsCity[]>(() => citiesQuery.data.value?.cities ?? []),
+    citiesLoading: citiesQuery.isPending,
+    refreshCitiesStatistics: citiesQuery.refetch,
+    summaryCharts: computed<StatisticsMonthlyPoint[]>(() => citiesQuery.data.value?.charts ?? []),
   };
 }

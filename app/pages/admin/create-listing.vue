@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import ListingCreateForm from '~/modules/Admin/ListingCRUD/components/ListingCreateForm.vue';
+  import ListingForm from '~/modules/Admin/ListingCRUD/components/ListingForm.vue';
 
   definePageMeta({
     layout: 'admin',
@@ -10,16 +10,6 @@ import ListingCreateForm from '~/modules/Admin/ListingCRUD/components/ListingCre
 
 <template>
   <client-only>
-    <ListingCreateForm />
+    <ListingForm mode="create" />
   </client-only>
 </template>
-
-<style scoped lang="scss">
-  .form__flex {
-    display: flex;
-    gap: 16px;
-    @media screen and (max-width: 500px) {
-      flex-direction: column;
-    }
-  }
-</style>

@@ -30,6 +30,16 @@
     get: () => dateRangeModel.value as never,
     set: (value) => emit('update:dateRange', value as StatisticsDateRange),
   });
+
+  const normalizedDateRange = computed(() => {
+    const { start, end } = dateRangeModel.value;
+
+    if (!start || !end) {
+      return dateRangeModel.value;
+    }
+
+    return start <= end ? dateRangeModel.value : { start: end, end: start };
+  });
 </script>
 
 <template>
@@ -50,10 +60,10 @@
           Период статистики
         </div>
         <div
-          v-if="dateRange.start && dateRange.end"
+          v-if="normalizedDateRange.start && normalizedDateRange.end"
           class="mt-1 truncate text-base font-semibold text-slate-900"
         >
-          {{ formatDate(dateRange.start) }} - {{ formatDate(dateRange.end) }}
+          {{ formatDate(normalizedDateRange.start) }} - {{ formatDate(normalizedDateRange.end) }}
         </div>
         <div v-else class="mt-1 text-base font-semibold text-slate-900">Выберите диапазон</div>
       </div>

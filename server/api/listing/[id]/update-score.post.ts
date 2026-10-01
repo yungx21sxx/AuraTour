@@ -1,15 +1,24 @@
-import { prisma } from '#server/service/prisma.service';
+import { updateListingPosition } from '#server/service/listing-position.service';
+import { CacheUtils } from '#server/utils/cache.utils';
 
 export default defineEventHandler(async (event) => {
-  const listingID = getRouterParam(event, 'id');
-  const { score } = await readBody<{ score: number }>(event, { strict: true });
-  return prisma.listing.update({
-    where: {
-      id: parseInt(<string>listingID),
-    },
-    data: {
-      score,
-      fixScore: true,
-    },
-  });
+  const user = event.context.user;
+  if (!user || user.role !== 'ADMIN') {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Forbidden',
+    });
+  }
+
+  const listingId = Number(getRouterParam(event, 'id'));
+  if (!Number.isInteger(listingId)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Некорректный идентификатор объекта',
+    });
+  }
+
+  const { position } = await readBody<{ position: number }>(event, { strict: true });
+  await CacheUtils.updateCache();
+  return updateListingPosition(listingId, position);
 });

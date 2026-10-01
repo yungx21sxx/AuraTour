@@ -30,13 +30,24 @@
 <template>
   <div v-if="aleanListing && aleanListing.RoomCategoryList?.length" class="rooms">
     <h2 class="rooms__title">Номера и цены</h2>
-    <v-alert
-      v-if="showChooseDatesAlert"
-      class="mb-4"
-      type="info"
-      color="primary"
-      text="Выберите даты"
-    />
+    <v-alert v-if="showChooseDatesAlert" class="mb-4" type="info" color="primary" variant="tonal">
+      <template #text>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-semibold text-slate-900">Выберите даты проживания</p>
+            <p class="mt-1 text-sm text-slate-600">Чтобы посмотреть доступность и цены номеров</p>
+          </div>
+          <v-btn
+            color="primary"
+            variant="flat"
+            class="w-full shrink-0 sm:w-auto"
+            @click="listingBookingStore.openDatePicker()"
+          >
+            Выбрать даты
+          </v-btn>
+        </div>
+      </template>
+    </v-alert>
 
     <v-alert v-else-if="showAvailabilityLoading" class="mb-4" type="info" color="primary">
       <template #text>

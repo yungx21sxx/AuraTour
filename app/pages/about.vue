@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import useSearch from '~/common/stores/useSearchInitData';
-import CallBackForm from '~/common/ui/base/CallBackForm.vue';
-import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';
-import MainPageServices from '~/modules/MainPage/MainPageServices.vue';
-import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
+  import CallBackForm from '~/common/ui/base/CallBackForm.vue';
+  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+  import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';
+  import MainPageServices from '~/modules/MainPage/MainPageServices.vue';
+  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
 
   const breadcrumbs = [
     {
@@ -31,7 +31,9 @@ import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
 <template>
   <header class="relative flex h-[100svh] flex-col justify-center py-20 lg:h-[800px]">
     <!-- Background -->
-    <div class="absolute inset-0 z-0 bg-[url('/main-page/banner.webp')] bg-cover bg-center bg-no-repeat">
+    <div
+      class="absolute inset-0 z-0 bg-[url('/main-page/banner.webp')] bg-cover bg-center bg-no-repeat"
+    >
       <div class="absolute inset-0 bg-[#0C101F]/40"></div>
     </div>
 
@@ -39,17 +41,23 @@ import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
 
     <div class="wrapper relative z-10 mt-12 md:mt-0">
       <div class="max-w-3xl">
-        <v-breadcrumbs :items="breadcrumbs" class="mb-4 px-0 [&_a]:!text-white/80 [&_li]:!text-white/60 hover:[&_a]:!text-white" />
+        <v-breadcrumbs
+          :items="breadcrumbs"
+          class="mb-4 px-0 [&_a]:!text-white/80 [&_li]:!text-white/60 hover:[&_a]:!text-white"
+        />
         <h1 class="text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-[56px]">
           Ваш идеальный отдых в Абхазии <br class="hidden sm:block" />
           <span class="text-md3-tertiaryFixed">без лишних забот</span>
         </h1>
         <p class="mt-6 max-w-2xl text-lg text-white/90 sm:text-xl">
-          Мы берем на себя всю организацию: от подбора уютного жилья до комфортного трансфера и авторских экскурсий. Просто наслаждайтесь морем и горами.
+          Мы берем на себя всю организацию: от подбора уютного жилья до комфортного трансфера и
+          авторских экскурсий. Просто наслаждайтесь морем и горами.
         </p>
 
         <div class="mt-10">
-          <div class="mb-4 text-sm font-medium uppercase tracking-wider text-white/50">Найти жилье</div>
+          <div class="mb-4 text-sm font-medium uppercase tracking-wider text-white">
+            Найти жилье
+          </div>
           <v-chip-group class="text-white" show-arrow>
             <v-chip
               v-for="type of listingTypes"
@@ -72,56 +80,79 @@ import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
         <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <!-- Left side -->
           <div>
-            <div class="inline-flex items-center gap-2 rounded-full bg-md3-primaryContainer/50 py-2 text-sm font-medium text-md3-primary">
+            <div
+              class="inline-flex items-center gap-2 rounded-full bg-md3-primaryContainer/50 py-2 text-sm font-medium text-md3-primary"
+            >
               <span class="relative flex h-2 w-2">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-md3-primary opacity-75"></span>
+                <span
+                  class="absolute inline-flex h-full w-full animate-ping rounded-full bg-md3-primary opacity-75"
+                ></span>
                 <span class="relative inline-flex h-2 w-2 rounded-full bg-md3-primary"></span>
               </span>
               Создаем впечатления с 2015 года
             </div>
-            <h2 class="text-3xl font-bold leading-tight tracking-tight text-md3-onSurface sm:text-4xl">
+            <h2
+              class="text-3xl font-bold leading-tight tracking-tight text-md3-onSurface sm:text-4xl"
+            >
               Мы знаем об Абхазии всё, <br />
               чтобы ваша поездка <span class="text-md3-primary">прошла безупречно</span>
             </h2>
             <p class="mt-6 text-lg leading-relaxed text-md3-onSurfaceVariant">
-              «Аура Тур» — это команда местных экспертов, влюбленных в свой край. Мы лично проверяем объекты размещения, выстраиваем логистику и всегда остаемся на связи.
+              «Аура Тур» — это команда местных экспертов, влюбленных в свой край. Мы лично проверяем
+              объекты размещения, выстраиваем логистику и всегда остаемся на связи.
             </p>
 
             <div class="mt-10 grid gap-6 sm:grid-cols-2">
               <div class="flex gap-4">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary">
+                <div
+                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary"
+                >
                   🎯
                 </div>
                 <div>
                   <div class="font-semibold text-md3-onSurface">Точный подбор</div>
-                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">Варианты, на 100% соответствующие бюджету и ожиданиям.</div>
+                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">
+                    Варианты, на 100% соответствующие бюджету и ожиданиям.
+                  </div>
                 </div>
               </div>
               <div class="flex gap-4">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary">
+                <div
+                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary"
+                >
                   🤝
                 </div>
                 <div>
                   <div class="font-semibold text-md3-onSurface">Поддержка 24/7</div>
-                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">Быстро решаем любые вопросы на каждом этапе отдыха.</div>
+                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">
+                    Быстро решаем любые вопросы на каждом этапе отдыха.
+                  </div>
                 </div>
               </div>
               <div class="flex gap-4">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary">
+                <div
+                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary"
+                >
                   💎
                 </div>
                 <div>
                   <div class="font-semibold text-md3-onSurface">Честные цены</div>
-                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">Лучшее соотношение цены и качества без переплат.</div>
+                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">
+                    Лучшее соотношение цены и качества без переплат.
+                  </div>
                 </div>
               </div>
               <div class="flex gap-4">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary">
+                <div
+                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-xl text-md3-primary"
+                >
                   🚗
                 </div>
                 <div>
                   <div class="font-semibold text-md3-onSurface">Всё под ключ</div>
-                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">Трансферы от границы и авторские маршруты.</div>
+                  <div class="mt-1 text-sm text-md3-onSurfaceVariant">
+                    Трансферы от границы и авторские маршруты.
+                  </div>
                 </div>
               </div>
             </div>
@@ -130,12 +161,25 @@ import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
           <!-- Right side -->
           <div class="grid gap-4 sm:gap-6">
             <div class="rounded-[32px] bg-md3-surfaceVariant/30 p-8">
-              <div class="text-sm font-semibold uppercase tracking-wider text-md3-onSurfaceVariant">Бронирование жилья</div>
-              <div class="mt-2 text-3xl font-bold text-md3-onSurface">от 1000 ₽ <span class="text-lg font-medium text-md3-onSurfaceVariant">/ сутки</span></div>
+              <div class="text-sm font-semibold uppercase tracking-wider text-md3-onSurfaceVariant">
+                Бронирование жилья
+              </div>
+              <div class="mt-2 text-3xl font-bold text-md3-onSurface">
+                от 1000 ₽ <span class="text-lg font-medium text-md3-onSurfaceVariant">/ сутки</span>
+              </div>
               <div class="mt-6 flex flex-wrap gap-2">
-                <span class="rounded-xl bg-md3-surface px-4 py-2 text-sm font-medium text-md3-onSurface shadow-sm">Квартиры</span>
-                <span class="rounded-xl bg-md3-surface px-4 py-2 text-sm font-medium text-md3-onSurface shadow-sm">Отели</span>
-                <span class="rounded-xl bg-md3-surface px-4 py-2 text-sm font-medium text-md3-onSurface shadow-sm">Гостевые дома</span>
+                <span
+                  class="rounded-xl bg-md3-surface px-4 py-2 text-sm font-medium text-md3-onSurface shadow-sm"
+                  >Квартиры</span
+                >
+                <span
+                  class="rounded-xl bg-md3-surface px-4 py-2 text-sm font-medium text-md3-onSurface shadow-sm"
+                  >Отели</span
+                >
+                <span
+                  class="rounded-xl bg-md3-surface px-4 py-2 text-sm font-medium text-md3-onSurface shadow-sm"
+                  >Гостевые дома</span
+                >
               </div>
             </div>
 
@@ -143,12 +187,16 @@ import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
               <div class="rounded-[32px] bg-md3-primaryContainer/30 p-6">
                 <div class="mb-4 text-3xl">🚐</div>
                 <div class="text-lg font-semibold text-md3-onSurface">Трансферы</div>
-                <p class="mt-2 text-sm leading-relaxed text-md3-onSurfaceVariant">Встретим в Адлере или Сочи и с комфортом довезем до дверей.</p>
+                <p class="mt-2 text-sm leading-relaxed text-md3-onSurfaceVariant">
+                  Встретим в Адлере или Сочи и с комфортом довезем до дверей.
+                </p>
               </div>
               <div class="rounded-[32px] bg-md3-surfaceVariant/30 p-6">
                 <div class="mb-4 text-3xl">🏔️</div>
                 <div class="text-lg font-semibold text-md3-onSurface">Экскурсии</div>
-                <p class="mt-2 text-sm leading-relaxed text-md3-onSurfaceVariant">Покажем нетуристические локации Абхазии в вашем темпе.</p>
+                <p class="mt-2 text-sm leading-relaxed text-md3-onSurfaceVariant">
+                  Покажем нетуристические локации Абхазии в вашем темпе.
+                </p>
               </div>
             </div>
           </div>

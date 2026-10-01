@@ -1,12 +1,13 @@
 <script setup lang="ts">
+  import { mdiDeleteForeverOutline, mdiPencil, mdiPlus } from '@mdi/js';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { ListingBookingApi } from '~/modules/Listing/entities/booking/api/listingBookingApi';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import BookingsAdminList from '~/modules/Listing/widgets/listing-admin/ui/BookingsAdminList.vue';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import { mdiPencil, mdiDeleteForeverOutline, mdiPlus } from '@mdi/js';
   import AleanListingAdminForm from '~/modules/Listing/widgets/listing-admin/ui/AleanListingAdminForm.vue';
+  import BookingsAdminList from '~/modules/Listing/widgets/listing-admin/ui/BookingsAdminList.vue';
   import ListingStatistic from '~/modules/Listing/widgets/listing-admin/ui/ListingStatistic.vue';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import UpdateScoreForm from './UpdateScoreForm.vue';
 
   const authUser = useAuthUser();
   const { mainListingData, listingSourceType } = useListing();
@@ -36,11 +37,13 @@
       listingData.value?.manager &&
       authUser.value.id === listingData.value.manager.id,
     );
+    const isAdmin = Boolean(authUser.value && authUser.value.role === 'ADMIN');
 
     return {
       isListingManager,
       fullAccess,
       isListingOwner,
+      isAdmin,
     };
   });
 
@@ -59,6 +62,11 @@
       value: 3,
       name: 'Статистика',
       disabled: false,
+    },
+    {
+      value: 4,
+      name: 'Рейтинг',
+      disabled: !access.value.isAdmin,
     },
   ];
 
@@ -116,8 +124,15 @@
   const listingDeleteSnackBar = ref(false);
 
   const managers = await $fetch<ManagerOption[]>('/api/users/load-managers');
-  const selectedManagerId = ref<number | null>(null);
+  const selectedManagerId = ref<number | null>(listingData.value?.manager?.id ?? null);
   const errorMassage = ref<string | null>(null);
+
+  watch(
+    () => listingData.value?.manager?.id,
+    (managerId) => {
+      selectedManagerId.value = managerId ?? null;
+    },
+  );
 
   const setManager = async () => {
     if (!selectedManagerId.value || !listingId.value) {
@@ -175,7 +190,9 @@
         item-title="fullName"
         label="Выберите менеджера"
       />
-      <BtnPrimary @click="setManager">Назначить</BtnPrimary>
+      <BtnPrimary @click="setManager">
+        {{ mainListingData.manager ? 'Сменить менеджера' : 'Назначить менеджера' }}
+      </BtnPrimary>
 
       <h3 class="mt-8 mb-4">Настройка отеля (Alean)</h3>
       <AleanListingAdminForm />
@@ -258,6 +275,9 @@
       </v-tabs-window-item>
       <v-tabs-window-item :value="3">
         <ListingStatistic />
+      </v-tabs-window-item>
+      <v-tabs-window-item :value="4">
+        <UpdateScoreForm />
       </v-tabs-window-item>
     </v-tabs-window>
   </div>

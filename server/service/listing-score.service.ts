@@ -1,5 +1,3 @@
-import { differenceInDays } from 'date-fns';
-
 import { prisma } from '#server/service/prisma.service';
 
 interface DistanceItem {
@@ -13,17 +11,13 @@ export interface UpdateListingScoresSummary {
   skippedListings: number;
 }
 
-function calculateFreshnessBonus(
-  createdAt: Date,
+function calculateBaseScore(
   minPrice: number,
   type: 'ALEAN' | 'MANUAL',
   distanceList?: DistanceItem[],
 ): number {
-  const now = new Date();
-  const daysOld = Math.abs(differenceInDays(now, createdAt));
-
   if (type !== 'ALEAN') {
-    return Math.round(1500 * Math.pow(0.95, daysOld));
+    return 2000;
   }
 
   if (distanceList && distanceList.length > 0) {
@@ -47,14 +41,14 @@ function calculateFreshnessBonus(
     }
   }
 
-  if (minPrice < 3700) {
+  if (minPrice < 3000) {
     return 900;
   }
 
-  const min = 3700;
+  const min = 3000;
   const max = 20_000;
   const t = Math.min(1, Math.max(0, (minPrice - min) / (max - min)));
-  const rating = 1500 - t * (1500 - 700);
+  const rating = 1500 - t * (1500 - 900);
 
   return Math.round(rating);
 }
@@ -93,12 +87,7 @@ export async function updateListingScores(): Promise<UpdateListingScoresSummary>
         ? listing.aleanListingData.DistanceList
         : undefined;
 
-    const freshnessBonus = calculateFreshnessBonus(
-      listing.createdAt,
-      listing.minPrice || 0,
-      listing.sourceType,
-      distanceList,
-    );
+    const baseScore = calculateBaseScore(listing.minPrice || 0, listing.sourceType, distanceList);
 
     let totalViews = 0;
 
@@ -106,7 +95,7 @@ export async function updateListingScores(): Promise<UpdateListingScoresSummary>
       totalViews += stat.views;
     }
 
-    const score = freshnessBonus + listing._count.bookings * 200 + totalViews;
+    const score = baseScore + listing._count.bookings * 200 + totalViews;
 
     await prisma.listing.update({
       where: { id: listing.id },

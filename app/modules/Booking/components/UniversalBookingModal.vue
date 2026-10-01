@@ -1,14 +1,14 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/UniversalBookingModal.vue -->
 <script setup lang="ts">
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import { mdiChevronLeft, mdiClose } from '@mdi/js';
   import { useBookingQueryUtils } from '~/modules/Booking';
   import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+  import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
-  import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   const props = defineProps<{
     modelValue: boolean;
@@ -49,6 +49,14 @@
 
   type Step = 'location' | 'dates' | 'guests';
   const currentTab = ref<Step>(props.startStep ?? 'location');
+  const stepTitle = computed(
+    () =>
+      ({
+        location: 'Куда едем',
+        dates: 'Даты поездки',
+        guests: 'Гости',
+      })[currentTab.value],
+  );
   const range = ref<{ start: Date | null; end: Date | null }>({
     start: props.dateFrom ?? null,
     end: props.dateTo ?? null,
@@ -137,32 +145,63 @@
     :fullscreen="isMobileOrTablet"
     width="640px"
   >
-    <v-toolbar fixed class="sticky top-0 z-50">
-      <template #prepend>
+    <div class="sticky top-0 z-50 border-b border-md3-outlineVariant bg-md3-surface">
+      <header class="grid min-h-14 grid-cols-[40px_1fr_40px] items-center gap-2 px-3 py-2">
+        <div class="flex justify-start">
+          <v-btn
+            v-if="!props.singleStep"
+            :icon="mdiChevronLeft"
+            variant="text"
+            color="onSurfaceVariant"
+            aria-label="Назад"
+            @click="back"
+          />
+        </div>
+
+        <h2 class="text-center text-base font-semibold leading-tight text-md3-onSurface">
+          {{ stepTitle }}
+        </h2>
+
         <v-btn
-          v-if="!props.singleStep"
-          variant="tonal"
-          color="primary"
-          :prepend-icon="mdiChevronLeft"
-          @click="back"
-          >Назад</v-btn
+          :icon="mdiClose"
+          variant="text"
+          color="onSurfaceVariant"
+          aria-label="Закрыть"
+          @click="close"
+        />
+      </header>
+
+      <div v-if="!props.singleStep" class="px-4 pb-3 pt-2">
+        <v-tabs
+          v-model="currentTab"
+          grow
+          hide-slider
+          class="rounded-xl bg-md3-surfaceContainerLow"
         >
-      </template>
-      <template #append>
-        <v-btn color="red" :prepend-icon="mdiClose" @click="close">Закрыть</v-btn>
-      </template>
-      <template v-if="!props.singleStep" #extension>
-        <v-tabs v-model="currentTab" align-tabs="center" color="primary" class="mb-2 w-full mt-4">
-          <v-tab v-if="!props.singleStep || props.startStep === 'location'" value="location"
-            >Направление</v-tab
+          <v-tab
+            value="location"
+            selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"
+            class="min-w-0 rounded-lg text-sm normal-case"
           >
-          <v-tab v-if="!props.singleStep || props.startStep === 'dates'" value="dates">Даты</v-tab>
-          <v-tab v-if="!props.singleStep || props.startStep === 'guests'" value="guests"
-            >Гости</v-tab
+            Направление
+          </v-tab>
+          <v-tab
+            value="dates"
+            selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"
+            class="min-w-0 rounded-lg text-sm normal-case"
           >
+            Даты
+          </v-tab>
+          <v-tab
+            value="guests"
+            selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"
+            class="min-w-0 rounded-lg text-sm normal-case"
+          >
+            Гости
+          </v-tab>
         </v-tabs>
-      </template>
-    </v-toolbar>
+      </div>
+    </div>
     <div class="bg-md3-surface overflow-y-auto p-4 h-full">
       <v-tabs-window v-model="currentTab">
         <v-tabs-window-item

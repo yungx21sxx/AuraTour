@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import { numberToVariantsString } from '~/common/lib/wordForms';
+  import useSearch from '~/common/stores/useSearchInitData';
   import VTitle from '~/common/ui/base/VTitle.vue';
   import ListingsSlider from '~/common/ui/listing/ListingsSlider.vue';
-  import useSearch from '~/common/stores/useSearchInitData';
 
   type HousingTypeListing = {
     id: number;
@@ -14,12 +14,41 @@
   };
 
   const EMPTY_HOUSING_TYPES: HousingTypeListing[] = [];
+  const sectionRef = ref<HTMLElement | null>(null);
+  const shouldLoad = ref(false);
+  let observer: IntersectionObserver | null = null;
 
   const housingTypesQuery = useQuery<HousingTypeListing[]>({
     key: () => ['listings', 'all-types'],
     query: () => $fetch<HousingTypeListing[]>('/api/listings/all-types'),
+    enabled: () => import.meta.client && shouldLoad.value,
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 30,
+  });
+
+  onMounted(() => {
+    if (!sectionRef.value) return;
+
+    if (!('IntersectionObserver' in window)) {
+      shouldLoad.value = true;
+      return;
+    }
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          shouldLoad.value = true;
+          observer?.disconnect();
+          observer = null;
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    observer.observe(sectionRef.value);
+  });
+
+  onBeforeUnmount(() => {
+    observer?.disconnect();
   });
 
   const { listingTypes } = useSearch();
@@ -32,7 +61,7 @@
 </script>
 
 <template>
-  <div class="types mt-14">
+  <div ref="sectionRef" class="types mt-14">
     <div class="types__catalog">
       <!-- Отображаем каждый тип жилья как отдельную секцию -->
       <div v-for="housingType of listingTypes" :key="housingType.id" class="types__section">

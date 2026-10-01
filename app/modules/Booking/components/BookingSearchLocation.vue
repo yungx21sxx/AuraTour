@@ -1,15 +1,15 @@
 <script setup lang="ts">
-  import { mdiMagnify, mdiCityVariantOutline, mdiHomeOutline, mdiBed } from '@mdi/js';
+  import type {
+    IHotelSearchItem,
+    IMultiSearchResponse,
+  } from '#shared/types/response/search.response';
+  import { mdiBed, mdiCityVariantOutline, mdiHomeOutline, mdiMagnify } from '@mdi/js';
+  import useShowListingCount from '~/common/lib/useShowListingCount';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import type {
-    IMultiSearchResponse,
-    IHotelSearchItem,
-  } from '#shared/types/response/search.response';
   import { useDebounce } from '~/modules/Search/composables/useDebounce';
-  import useShowListingCount from '~/common/lib/useShowListingCount';
   import BookingSuggestion from './BookingSuggestion.vue';
 
   interface Props {
@@ -26,7 +26,7 @@
     (e: 'active'): void;
   }
 
-  const props = defineProps<Props>();
+  defineProps<Props>();
   const emit = defineEmits<Emits>();
 
   const searchQuery = ref<string>('');
@@ -96,7 +96,7 @@
       <v-text-field
         v-model="searchQuery"
         :clearable="true"
-        placeholder="Найти город или отель"
+        placeholder="Найти город, тип жилья или отель"
         :prepend-inner-icon="mdiMagnify"
         variant="outlined"
         hide-details

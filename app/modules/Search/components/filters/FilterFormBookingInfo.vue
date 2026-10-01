@@ -1,24 +1,23 @@
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline, mdiMagnify, mdiTuneVariant } from '@mdi/js';
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
+  import { mdiAccountOutline, mdiCalendarMonthOutline, mdiMagnify, mdiTuneVariant } from '@mdi/js';
+  import useSearch from '~/common/stores/useSearchInitData';
+  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import { useBookingData } from '~/modules/Booking/stores/useBookingData';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import { useBookingUI } from '~/modules/Booking/stores/useBookingUI';
-  import useSearch from '~/common/stores/useSearchInitData';
   import { BookingService } from '~/modules/Booking/services/BookingService';
+  import { useBookingData } from '~/modules/Booking/stores/useBookingData';
+  import { useBookingUI } from '~/modules/Booking/stores/useBookingUI';
   import type { IQueryBooking } from '~/modules/Booking/types/query.types';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { useCatalog } from '~/modules/Search/stores/useCatalog';
   import { useFilters } from '~/modules/Search/stores/useFilters';
   import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import type { FiltersDTO } from '~/modules/Search/types/dto.types';
-  import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   const { light } = defineProps({
     light: {
@@ -93,7 +92,9 @@
   watch(citySlug, async (newCitySlug, oldCitySlug) => {
     // Prevent navigation if citySlug hasn't actually changed or is initial load
     if (!newCitySlug || newCitySlug === oldCitySlug) return;
-    const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(filters.parseQueryParams(route.query));
+    const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(
+      filters.parseQueryParams(route.query),
+    );
     await navigateTo(
       {
         path: catalog.getRedirectPath(citySlug.value),
@@ -173,73 +174,76 @@
     ]"
     v-bind="$attrs"
   >
-    <div class="booking__mobile">
-      <div class="search__bar">
+    <div
+      class="hidden overflow-hidden rounded-2xl border-[1px] border-solid border-[rgba(106,109,117,0.3)] bg-md3-surface text-md3-onSurface shadow-sm max-[950px]:block"
+    >
+      <v-card
+        color="surface"
+        class="flex h-[65px] w-full items-center gap-2 rounded-none bg-transparent pl-4 text-md3-onSurface shadow-none"
+        :ripple="{ class: 'ripple-color' }"
+        aria-label="Выберите курорт"
+        @click="openLocationModal"
+      >
+        <v-icon :icon="mdiMagnify" />
+        <span class="min-w-0 truncate">{{ selectedLocation || 'Город или отель' }}</span>
+      </v-card>
+
+      <div class="relative grid grid-cols-2">
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-[15px] left-1/2 z-10 w-[2px] bg-[#d9d9d9]"
+        />
         <v-card
-          class="booking__location"
+          color="surface"
+          class="flex h-[65px] min-w-0 items-center gap-2 rounded-none bg-transparent pl-4 text-md3-onSurface shadow-none"
           :ripple="{ class: 'ripple-color' }"
-          aria-label="Выберите курорт"
-          @click="openLocationModal"
+          aria-label="Выберите дату заезда"
+          @click="openDateModal"
         >
-          <v-icon :icon="mdiMagnify"></v-icon>
-          <span v-if="!selectedLocation">Выберите курорт</span>
-          <div v-else>
-            <span>{{ selectedLocation }}</span>
-          </div>
+          <v-icon :icon="mdiCalendarMonthOutline" />
+          <span class="min-w-0 truncate">{{
+            dates.from ? beautifyDate(dates.from) : 'Заезд'
+          }}</span>
+        </v-card>
+        <v-card
+          color="surface"
+          class="flex h-[65px] min-w-0 items-center gap-2 rounded-none bg-transparent pl-4 text-md3-onSurface shadow-none"
+          :ripple="{ class: 'ripple-color' }"
+          aria-label="Выберите дату выезда"
+          @click="openDateModal"
+        >
+          <v-icon :icon="mdiCalendarMonthOutline" />
+          <span class="min-w-0 truncate">{{ dates.to ? beautifyDate(dates.to) : 'Выезд' }}</span>
         </v-card>
       </div>
-      <div class="search__chips">
-        <div class="search__chips-wrapper">
-          <v-btn
-            v-if="dates.from && dates.to"
-            aria-label="Выберите dates"
-            variant="tonal"
-            class="max-[420px]:w-full"
-            size="large"
-            :prepend-icon="mdiCalendarMonthOutline"
-            @click="openDateModal"
+
+      <SetGuestSelector v-model:peaple-count="bookingData.peopleCount">
+        <template #activator="{ activatorProps, describedGroup }">
+          <v-card
+            color="surface"
+            class="flex h-[65px] w-full items-center gap-2 rounded-none bg-transparent pl-4 text-md3-onSurface shadow-none"
+            aria-label="Выберите количество гостей"
+            :ripple="{ class: 'ripple-color' }"
+            v-bind="activatorProps"
           >
-            {{ beautifyDate(dates.from) }} -
-            {{ beautifyDate(dates.to) }}
-          </v-btn>
-          <v-btn
-            v-else
-            aria-label="Выберите dates"
-            variant="tonal"
-            class="max-[420px]:w-full"
-            size="large"
-            :prepend-icon="mdiCalendarMonthOutline"
-            @click="openDateModal"
-          >
-            Выбрать даты
-          </v-btn>
-          <SetGuestSelector
-            v-model:peaple-count="bookingData.peopleCount"
-            class="max-[420px]:w-full"
-            variant="chip"
-            :chip-light="light"
-          />
-          <v-btn
-            aria-label="filters"
-            color="primary"
-            size="large"
-            variant="flat"
-            :prepend-icon="mdiTuneVariant"
-            class="search__filter-chip"
-            @click="filtersModalIsOpen = true"
-            >Фильтры
-          </v-btn>
-        </div>
-        <BtnPrimary
+            <v-icon :icon="mdiAccountOutline" />
+            <span class="min-w-0 truncate">{{ describedGroup }}</span>
+          </v-card>
+        </template>
+      </SetGuestSelector>
+
+      <div class="px-4 pb-4">
+        <v-btn
+          block
           :prepend-icon="mdiTuneVariant"
-          class="search__filter-btn"
           @click="filtersModalIsOpen = true"
+                    class="booking__submit_btn btn-primary"
         >
           Фильтры жилья
-        </BtnPrimary>
+        </v-btn>
       </div>
     </div>
-    <div class="booking__desktop bg-md3-surface">
+    <div class="booking__desktop bg-md3-surface max-[950px]:hidden">
       <v-card
         aria-label="Выберите локацию"
         class="booking__input booking__input_first booking__location"
@@ -273,7 +277,19 @@
           <span v-else>{{ beautifyDate(dates.to) }}</span>
         </v-card>
       </div>
-      <SetGuestSelector v-model:peaple-count="bookingData.peopleCount" />
+      <SetGuestSelector v-model:peaple-count="bookingData.peopleCount">
+        <template #activator="{ activatorProps, describedGroup }">
+          <v-card
+            aria-label="Выберите количество гостей"
+            class="booking__input"
+            :ripple="{ class: 'ripple-color' }"
+            v-bind="activatorProps"
+          >
+            <v-icon :icon="mdiAccountOutline"></v-icon>
+            <span>{{ describedGroup }}</span>
+          </v-card>
+        </template>
+      </SetGuestSelector>
       <div class="booking__submit">
         <v-btn
           aria-label="show listings"
@@ -303,76 +319,9 @@
 </template>
 
 <style scoped lang="scss">
-  .search__chips-wrapper {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    //margin-top: 24px;
-    margin-bottom: 24px;
-  }
-
   @media screen and (max-width: 950px) {
     .booking__desktop {
       display: none !important;
-    }
-    .booking__mobile {
-      display: block !important;
-    }
-
-    .search__filter-btn {
-      display: none;
-    }
-  }
-
-  @media screen and (max-width: 450px) {
-    .search__submit-btn {
-      display: none !important;
-    }
-    .search__filter-chip {
-      display: none;
-    }
-    .search__filter-btn {
-      display: flex !important;
-      width: 100%;
-    }
-  }
-
-  .booking__mobile {
-    display: none;
-
-    .booking__input {
-      height: 40px;
-      padding-left: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-
-      box-shadow: none;
-    }
-
-    .booking__location {
-      padding-left: 16px;
-      width: 100%;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      height: 50px;
-
-      box-shadow: none !important;
-      border: 1px solid #d9d9d9;
-      border-radius: 16px;
-    }
-
-    .search__bar {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      margin-bottom: 16px;
-
-      .booking__input {
-        margin-bottom: 0 !important;
-      }
     }
   }
 

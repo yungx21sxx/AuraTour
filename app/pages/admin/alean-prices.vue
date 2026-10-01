@@ -244,9 +244,10 @@ import {
 
 <template>
   <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="flex flex-col gap-4">
       <div>
         <h1 class="text-h4 font-weight-medium mb-2">Выгрузка цен Alean</h1>
+        <v-alert type="error" class="mb-4">Запускать редко! Желательно раз в месяц, чтобы отображались актуальные цены в каталоге. Процесс очень долгий!</v-alert>
         <p class="text-medium-emphasis">
           Обновляет ценовые периоды по объектам Alean в выбранном диапазоне дат.
         </p>

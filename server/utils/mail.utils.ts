@@ -198,7 +198,7 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
   try {
     await transporter.sendMail(mailOptions);
   } catch (error) {
-    throw new Error('Не удалось отправить ваучер бронирования');
+    throw new Error('Не удалось отправить ваучер бронирования', { cause: error });
   }
 }
 
@@ -218,12 +218,13 @@ function translateStatus(status: string): string {
 }
 
 export async function sendEmailVerificationCode(email: string, code: string) {
+  const smtpUser = 'aura.tour.abkhazia@gmail.com';
   const transporter = nodemailer.createTransport({
-    service: 'gmail',
     host: 'smtp.gmail.com',
+    secure: true,
     port: 465,
     auth: {
-      user: 'aura.tour.abkhazia@gmail.com',
+      user: smtpUser,
       pass: 'opyc advt eszx arql',
     },
   });
@@ -257,9 +258,10 @@ export async function sendEmailVerificationCode(email: string, code: string) {
         </div>
   `;
   const mailOptions = {
-    from: `aura.tour.abkhazia@gmail.com`,
+    from: `"Аура тур" <${smtpUser}>`,
     to: email,
     subject: 'Код подтверждения электронной почты',
+    text: `Ваш код подтверждения: ${code}`,
     html: htmlContent,
   };
 

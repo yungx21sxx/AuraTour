@@ -1,7 +1,7 @@
 <script setup lang="ts">
+  import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
   import { mdiClose, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
   import { VueDraggableNext } from 'vue-draggable-next';
-  import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   defineProps<{
@@ -99,10 +99,10 @@
 </script>
 
 <template>
-  <v-card class="mt-4">
-    <v-card-title v-if="!preview">Загрузка фотографии</v-card-title>
-    <v-card-text>Загрузка фотографий обязательна</v-card-text>
-    <v-card-item>
+  <section class="file-uploader mt-4">
+    <h3 v-if="!preview" class="file-uploader__title">Загрузка фотографии</h3>
+    <p class="file-uploader__description">Загрузка фотографий обязательна</p>
+    <div class="file-uploader__content">
       <v-file-input
         v-if="!preview"
         v-model="files"
@@ -126,15 +126,14 @@
         v-if="!preview"
         :loading="filesLoading"
         :disabled="filesLoading"
-        class="mb-4"
         @click="uploadPhotos()"
       >
         Загрузить
       </BtnPrimary>
-      <div v-if="photos && photos.length > 0" class="overflow mt-4">
-        <v-card-title>Загруженные фотки</v-card-title>
-        <p>Фотографии можно менять местами и переворачивать.</p>
-        <VueDraggableNext v-model="photos" class="gallery-img mt-4">
+      <div v-if="photos && photos.length > 0" class="overflow">
+        <h3 class="file-uploader__title mt-4 mb-2">Загруженные фотки</h3>
+        <p class="mb-6">Фотографии можно менять местами и переворачивать.</p>
+        <VueDraggableNext v-model="photos" class="gallery-img">
           <transition-group>
             <v-img
               v-for="photo of photos"
@@ -173,11 +172,41 @@
           </transition-group>
         </VueDraggableNext>
       </div>
-    </v-card-item>
-  </v-card>
+    </div>
+  </section>
 </template>
 
 <style scoped lang="scss">
+  .file-uploader {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+    background: #f7f8fc;
+    border-radius: 24px;
+
+    &__title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    &__description {
+      color: #6a6d81;
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    :deep(.v-input__details) {
+      min-height: 12px;
+      padding-top: 2px;
+    }
+  }
+
   .hint {
     color: #6a6d81;
   }

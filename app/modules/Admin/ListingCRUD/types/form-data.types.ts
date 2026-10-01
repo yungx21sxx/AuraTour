@@ -36,6 +36,7 @@ export interface ListingCreateFormData {
 
   cityId: number | null;
   typeId: number | null;
+  hasRooms: boolean;
 
   ownerId: number | null;
   managerId: number | null;

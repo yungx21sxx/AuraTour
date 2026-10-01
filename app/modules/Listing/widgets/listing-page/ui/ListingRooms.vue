@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
-  import ListingRoomItem from '~/modules/Listing/widgets/listing-page/ui/ListingRoomItem.vue';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
   import { getWordWithProperEnding } from '~/common/lib/wordForms';
+  import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
+  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import ListingRoomItem from '~/modules/Listing/widgets/listing-page/ui/ListingRoomItem.vue';
 
   const { listing } = useListing();
 
@@ -34,13 +34,24 @@
 <template>
   <div v-if="listing.rooms.length > 0" class="rooms mt-8">
     <h2 class="rooms__title">Номера и цены</h2>
-    <v-alert
-      v-if="!hasBookingDates"
-      class="mb-4"
-      type="info"
-      color="primary"
-      text="Выберите даты"
-    />
+    <v-alert v-if="!hasBookingDates" class="mb-4" type="info" color="primary" variant="tonal">
+      <template #text>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-semibold text-slate-900">Выберите даты проживания</p>
+            <p class="mt-1 text-sm text-slate-600">Чтобы посмотреть доступность и цены номеров</p>
+          </div>
+          <v-btn
+            color="primary"
+            variant="flat"
+            class="w-full shrink-0 sm:w-auto"
+            @click="listingBookingStore.openDatePicker()"
+          >
+            Выбрать даты
+          </v-btn>
+        </div>
+      </template>
+    </v-alert>
     <v-alert
       v-if="extraPlacesInfo"
       class="mb-6"

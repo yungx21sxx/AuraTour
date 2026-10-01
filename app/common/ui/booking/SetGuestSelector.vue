@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { mdiAccountOutline, mdiMinus, mdiPlus } from '@mdi/js';
+  import { mdiMinus, mdiPlus } from '@mdi/js';
   import { computed, ref, watch } from 'vue';
 
   interface IPeopleCount {
@@ -23,15 +23,15 @@
     childrenAges: [...peapleCount.value.childrenAges],
   });
 
-  const { variant = 'card', useExternalOnMobile = false } = defineProps<{
-    variant?: 'card' | 'chip' | 'listing' | 'card-dark';
-    chipLight?: boolean;
+  const { useExternalOnMobile = false } = defineProps<{
     useExternalOnMobile?: boolean;
   }>();
 
   const menuIsOpen = ref(false);
   const { isMobileOrTablet } = useDevice();
-  const emit = defineEmits(['open-external']);
+  const emit = defineEmits<{
+    (event: 'open-external'): void;
+  }>();
 
   const describedGroup = computed<string>(() => {
     // Используем основную модель для отображения в UI
@@ -102,6 +102,15 @@
     }
   }
 
+  function openMenu() {
+    if (isMobileOrTablet && useExternalOnMobile) {
+      emit('open-external');
+      return;
+    }
+
+    menuIsOpen.value = true;
+  }
+
   // Функция для применения изменений к основной модели
   function applyChanges() {
     // Удаляем детей с возрастом 0
@@ -147,44 +156,18 @@
 <template>
   <v-menu v-model="menuIsOpen" :close-on-content-click="false">
     <template #activator="{ props }">
-      <v-card
-        v-if="variant === 'card' || variant === 'card-dark'"
-        color="rgba(0,0,0,0)"
-        :theme="variant === 'card-dark' ? 'dark' : undefined"
-        class="input-people"
-        v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
-        :ripple="{ class: 'ripple-color' }"
-        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null"
-      >
-        <v-icon :icon="mdiAccountOutline" />
-        <span>{{ describedGroup }}</span>
-      </v-card>
-      <v-btn
-        v-else-if="variant === 'chip'"
-        aria-label="Выберите количесвто гостей"
-        variant="tonal"
-        class="max-[420px]:w-full"
-        size="large"
-        :prepend-icon="mdiAccountOutline"
-        v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
-        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null"
-      >
-        {{ describedGroup }}
-      </v-btn>
-      <v-card
-        v-else
-        color="surfaceVariant"
-        v-bind="isMobileOrTablet && useExternalOnMobile ? {} : props"
-        class="booking-input"
-        :ripple="{ class: 'ripple-color' }"
-        @click="isMobileOrTablet && useExternalOnMobile ? emit('open-external') : null"
-      >
-        <span class="label">Кол-во гостей</span>
-        <div class="booking-input-body">
-          <v-icon :icon="mdiAccountOutline"></v-icon>
-          <span>{{ describedGroup }}</span>
-        </div>
-      </v-card>
+      <slot
+        name="activator"
+        :activator-props="
+          isMobileOrTablet && useExternalOnMobile
+            ? { onClick: openMenu }
+            : { ...props, onClick: openMenu }
+        "
+        :described-group="describedGroup"
+        :is-open="menuIsOpen"
+        :open-menu="openMenu"
+        :close-menu="closeMenu"
+      />
     </template>
     <v-card min-width="300" elevation="2">
       <v-card-item>
@@ -269,56 +252,6 @@
 </template>
 
 <style scoped lang="scss">
-  .input-people {
-    padding-left: 24px;
-    width: 100%;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    height: 65px;
-    border-radius: 0;
-    box-shadow: none;
-
-    &.error span {
-      color: #ff7878;
-    }
-
-    &:not(&_first)::before {
-      background: #d9d9d9;
-      bottom: 15px;
-      content: '';
-      left: -1px;
-      position: absolute;
-      top: 15px;
-      transition: opacity 0.2s ease;
-      width: 2px;
-    }
-
-    @media screen and (max-width: 750px) {
-      &:not(&_first)::before {
-        display: none;
-      }
-    }
-  }
-
-  .booking-input {
-    width: 100%;
-    border-radius: 8px;
-    box-shadow: none !important;
-    padding: 1px 12px 8px 12px;
-
-    .label {
-      font-size: 12px;
-    }
-
-    &-body {
-      display: flex;
-      font-size: 14px;
-      gap: 8px;
-      //margin-top: 4px;
-    }
-  }
-
   .amount {
     display: flex;
     justify-content: space-between;

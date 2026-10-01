@@ -315,18 +315,13 @@
 <template>
   <!-- Блок городов -->
   <section ref="citiesRef">
-    <VTitle
-      title="Популярные города Абхазии"
-      text="Откройте для себя лучшие курорты с широким выбором жилья"
-      font-size="xl"
-    />
+    <VTitle title="Популярные напривления" font-size="xl" align="left" />
     <div class="cities-grid">
       <v-card v-for="city in popularCities" :key="city.slug" class="city-card" elevation="0">
         <!-- Фоновое изображение города -->
         <div class="city-image" :style="{ backgroundImage: `url(${city.photo})` }">
           <div class="city-overlay"></div>
           <div class="city-header">
-            <div class="city-icon">{{ city.icon }}</div>
             <div class="city-main-info">
               <h3 class="city-name">{{ city.name }}</h3>
               <p class="city-count">
@@ -335,41 +330,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Типы жилья в городе -->
-        <v-card-text class="city-types">
-          <div class="types-list">
-            <NuxtLink
-              v-for="cityType in city.types.slice(0, 4)"
-              :key="cityType.slug"
-              :to="cityType.path"
-              class="city-type-chip"
-              external
-            >
-              <span class="type-emoji">{{ cityType.emoji }}</span>
-              <span class="type-name">{{ cityType.name }}</span>
-              <v-chip size="small" class="type-count" variant="tonal" color="primary">
-                {{ cityType.listingCount }}
-              </v-chip>
-            </NuxtLink>
-          </div>
-
-          <v-divider class="mt-4 mb-3" />
-
-          <div class="city-actions">
-            <NuxtLink :to="city.path" external class="view-all-btn">
-              <v-btn
-                variant="tonal"
-                color="primary"
-                block
-                :append-icon="mdiArrowRight"
-                class="text-none"
-              >
-                Смотреть все в {{ city.name }}
-              </v-btn>
-            </NuxtLink>
-          </div>
-        </v-card-text>
       </v-card>
     </div>
   </section>

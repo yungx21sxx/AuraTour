@@ -1,7 +1,7 @@
 import type {
   ICitySearchItem,
-  IListingTypeSearchItem,
   IHotelSearchItem,
+  IListingTypeSearchItem,
   IMultiSearchResponse,
 } from '#shared/types/response/search.response';
 import Fuse from 'fuse.js';
@@ -75,22 +75,107 @@ export default defineEventHandler(async (event) => {
   });
 
   // === HOTEL/OBJECT SEARCH ===
-  // Проверяем что listings не null перед использованием
-  const validListings = listings || [];
+  function normalizeHotelSearch(value: string): string {
+    const transliteration: Readonly<Record<string, string>> = {
+      а: 'a',
+      б: 'b',
+      в: 'v',
+      г: 'g',
+      д: 'd',
+      е: 'e',
+      ё: 'e',
+      ж: 'zh',
+      з: 'z',
+      и: 'i',
+      й: 'y',
+      к: 'k',
+      л: 'l',
+      м: 'm',
+      н: 'n',
+      о: 'o',
+      п: 'p',
+      р: 'r',
+      с: 's',
+      т: 't',
+      у: 'u',
+      ф: 'f',
+      х: 'kh',
+      ц: 'ts',
+      ч: 'ch',
+      ш: 'sh',
+      щ: 'shch',
+      ъ: '',
+      ы: 'y',
+      ь: '',
+      э: 'e',
+      ю: 'yu',
+      я: 'ya',
+    };
+
+    return value
+      .toLowerCase()
+      .normalize('NFC')
+      .replace(/[а-яё]/g, (letter) => transliteration[letter] ?? letter)
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .replace(/x/g, 'ks')
+      .replace(/['’‘ʼ`´]/gu, '')
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  const validListings = listings ?? [];
+  const searchRecords = validListings.map((original) => ({
+    original,
+    searchTitle: normalizeHotelSearch(original.title),
+  }));
+  const originalQuery = query.trim().toLowerCase();
+  const normalizedQuery = normalizeHotelSearch(query);
   const listingFuse = new Fuse(validListings, {
     ...fuseOptions,
-    threshold: 0.2, // Более строгий порог для названий отелей
+    threshold: 0.2,
     keys: ['title'],
   });
-  const hotelResults = listingFuse.search(query).slice(0, 10);
-  const matchedHotels = hotelResults.map((result) => {
-    const l = result.item;
+  const normalizedFuse = new Fuse(searchRecords, {
+    ...fuseOptions,
+    threshold: 0.2,
+    keys: ['searchTitle'],
+  });
+  const originalResults = /[\p{L}\p{N}]/u.test(query) ? listingFuse.search(query) : [];
+  const normalizedResults = normalizedQuery ? normalizedFuse.search(normalizedQuery) : [];
+
+  // Both indexes preserve the cache array order; IDs may overlap across sources.
+  const bestScores = new Map<number, number>();
+  for (const result of [...originalResults, ...normalizedResults]) {
+    bestScores.set(
+      result.refIndex,
+      Math.min(bestScores.get(result.refIndex) ?? Infinity, result.score ?? Infinity),
+    );
+  }
+
+  const hotelResults = Array.from(bestScores, ([index, score]) => {
+    const record = searchRecords[index]!;
+    const priority =
+      record.original.title.trim().toLowerCase() === originalQuery
+        ? 0
+        : normalizedQuery && record.searchTitle === normalizedQuery
+          ? 1
+          : 2;
+
+    return { record, index, score, priority };
+  })
+    .sort((a, b) => a.priority - b.priority || a.score - b.score || a.index - b.index)
+    .slice(0, 10);
+
+  const matchedHotels: IHotelSearchItem[] = hotelResults.map(({ record }) => {
+    const l = record.original;
     return {
       id: l.id,
       CID: l.CID,
       name: l.title,
       sourceType: l.sourceType,
-    } as IHotelSearchItem;
+    };
   });
 
   return {

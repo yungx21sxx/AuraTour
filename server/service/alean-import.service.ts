@@ -852,7 +852,7 @@ class AleanImportService {
           typeId: listingType.id,
           managerId: 1,
           freshnessOverrideStart: new Date(),
-          score: 1000,
+          score: 2000,
         },
       });
 

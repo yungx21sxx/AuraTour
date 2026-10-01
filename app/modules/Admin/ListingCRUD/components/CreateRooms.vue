@@ -2,16 +2,16 @@
   import { storeToRefs } from 'pinia';
 
   import { mdiClose } from '@mdi/js';
+  import { getPlacesString, getRoomString } from '~/common/lib/wordForms';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
+  import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
+  import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
   import FileUploader from '~/modules/Admin/ListingCRUD/components/FileUploader.vue';
   import PeriodsCreater from '~/modules/Admin/ListingCRUD/components/PeriodsCreater.vue';
   import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
   import type { RoomCreateFormData } from '~/modules/Admin/ListingCRUD/types/form-data.types';
   import { createDefaultRoomFormData } from '~/modules/Admin/ListingCRUD/utils/listingForm';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
-  import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
-  import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
-  import { getPlacesString, getRoomString } from '~/common/lib/wordForms';
 
   const listingFormStore = useListingFormStore();
   const { formData } = storeToRefs(listingFormStore);
@@ -32,6 +32,15 @@
   const roomToEditId = ref<number | null>(null);
   const roomFormModal = ref(false);
   const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null);
+
+  function copyRoom(room: RoomCreateFormData): RoomCreateFormData {
+    return {
+      ...room,
+      amenities: [...room.amenities],
+      photos: room.photos.map((photo) => ({ ...photo })),
+      pricePeriods: room.pricePeriods.map((period) => ({ ...period })),
+    };
+  }
 
   function resetRoomForm() {
     roomFormData.value = createDefaultRoomFormData();
@@ -81,7 +90,7 @@
   }
 
   const startRoomEdit = (room: RoomCreateFormData) => {
-    roomFormData.value = structuredClone(room);
+    roomFormData.value = copyRoom(room);
     roomToEditId.value = room.id;
     errors.value = [];
     roomFormModal.value = true;
@@ -93,7 +102,7 @@
       return;
     }
 
-    const roomPayload = structuredClone(roomFormData.value);
+    const roomPayload = copyRoom(roomFormData.value);
 
     if (roomToEditId.value === null) {
       formData.value.rooms.push(roomPayload);
@@ -135,125 +144,132 @@
 </script>
 
 <template>
-  <v-dialog v-model="roomFormModal" :fullscreen="isMobile" max-width="650px">
-    <v-card>
+  <v-dialog v-model="roomFormModal" :fullscreen="isMobile" max-width="850px">
+    <v-card
+      :class="[
+        'flex flex-col overflow-hidden bg-white',
+        isMobile ? 'h-full max-h-screen rounded-none' : 'max-h-[90vh] rounded-3xl',
+      ]"
+    >
       <v-toolbar :title="roomToEditId !== null ? 'Редактировать номер' : 'Создать номер'">
         <v-btn :icon="mdiClose" @click="roomFormModal = false" />
       </v-toolbar>
 
-      <v-form ref="formRef" class="room-create-form" @submit.prevent="onSubmit">
-        <v-text-field
-          v-model="roomFormData.name"
-          :rules="formRules.name"
-          variant="outlined"
-          class="mt-4"
-          label="Название номера"
-        />
-        <div class="form__flex">
+      <v-card-text class="min-h-0 flex-1 overflow-y-auto !p-0">
+        <v-form
+          ref="formRef"
+          class="flex flex-col gap-3 p-5 [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
+          @submit.prevent="onSubmit"
+        >
+          <v-text-field
+            v-model="roomFormData.name"
+            :rules="formRules.name"
+            variant="outlined"
+            label="Название номера"
+          />
+          <div class="flex flex-col gap-2 min-[501px]:flex-row min-[501px]:gap-3">
+            <v-number-input
+              v-model.number="roomFormData.places"
+              label="Количество мест"
+              type="number"
+              variant="outlined"
+              :rules="formRules.places"
+            />
+            <v-number-input
+              v-model.number="roomFormData.roomCount"
+              label="Количество комнат"
+              type="number"
+              variant="outlined"
+              :rules="formRules.roomCount"
+            />
+          </div>
           <v-number-input
-            v-model.number="roomFormData.places"
-            label="Количество мест"
+            v-model.number="roomFormData.extraPlaces"
+            label="Количество дополнительных мест"
             type="number"
             variant="outlined"
-            :rules="formRules.places"
           />
+          <v-text-field
+            v-model="roomFormData.includedDescription"
+            variant="outlined"
+            label="Включено в стоимость (опционально)"
+          ></v-text-field>
           <v-number-input
-            v-model.number="roomFormData.roomCount"
-            label="Количество комнат"
+            v-model.number="roomFormData.area"
+            label="Площадь (в кв. метрах)"
             type="number"
             variant="outlined"
-            :rules="formRules.roomCount"
+            :rules="formRules.area"
           />
-        </div>
-        <v-number-input
-          v-model.number="roomFormData.extraPlaces"
-          label="Количество дополнительных мест"
-          type="number"
-          variant="outlined"
-        />
-        <v-text-field
-          v-model="roomFormData.includedDescription"
-          variant="outlined"
-          label="Включено в стоимость (опционально)"
-        ></v-text-field>
-        <v-number-input
-          v-model.number="roomFormData.area"
-          label="Площадь (в кв. метрах)"
-          type="number"
-          variant="outlined"
-          :rules="formRules.area"
-        />
-        <v-autocomplete
-          v-model="roomFormData.amenities"
-          variant="outlined"
-          :items="roomsAmenities"
-          label="Удобства"
-          chips
-          multiple
-          clearable
-          :rules="formRules.amenities"
-        ></v-autocomplete>
-        <v-divider />
-        <FileUploader v-model="roomFormData.photos" class="mb-4" />
-        <v-divider />
-        <p class="hint mt-4">В котологе будет отображаться цена за самый дешевый номер.</p>
-        <h3>Цены</h3>
-        <p>Укажите минимальную цену, после чего добавьте периоды цен.</p>
-        <v-text-field
-          v-model.number="roomFormData.minPrice"
-          :rules="formRules.minPrice"
-          variant="outlined"
-          class="mt-4"
-          type="number"
-          label="Минимальная цена"
-        />
-        <h3>Периоды цен</h3>
-        <p>
-          Нужны для того, чтобы пользователь видел актуальную цену в зависимости от выбранных дат.
-        </p>
-        <PeriodsCreater v-model="roomFormData.pricePeriods" />
-        <v-divider class="mt-4" />
-        <BtnPrimary width="100%" class="mt-4" type="submit">Сохранить номер</BtnPrimary>
-        <ul>
-          <li
-            v-for="error of errors"
-            :key="error"
-            style="color: red; margin-top: 16px; margin-left: 16px"
-          >
-            {{ error }}
-          </li>
-        </ul>
-      </v-form>
+          <v-autocomplete
+            v-model="roomFormData.amenities"
+            variant="outlined"
+            :items="roomsAmenities"
+            label="Удобства"
+            chips
+            multiple
+            clearable
+            :rules="formRules.amenities"
+          ></v-autocomplete>
+          <v-divider />
+          <FileUploader v-model="roomFormData.photos" />
+          <v-divider />
+          <p class="m-0 text-center text-[#6a6d81]">
+            В котологе будет отображаться цена за самый дешевый номер.
+          </p>
+          <h3>Цены</h3>
+          <p>Укажите минимальную цену, после чего добавьте периоды цен.</p>
+          <v-text-field
+            v-model.number="roomFormData.minPrice"
+            :rules="formRules.minPrice"
+            variant="outlined"
+            type="number"
+            label="Минимальная цена"
+          />
+          <h3>Периоды цен</h3>
+          <p>
+            Нужны для того, чтобы пользователь видел актуальную цену в зависимости от выбранных дат.
+          </p>
+          <PeriodsCreater v-model="roomFormData.pricePeriods" />
+          <v-divider />
+          <BtnPrimary width="100%" type="submit">Сохранить номер</BtnPrimary>
+          <ul>
+            <li v-for="error of errors" :key="error" class="ml-4 mt-4 text-red-600">
+              {{ error }}
+            </li>
+          </ul>
+        </v-form>
+      </v-card-text>
     </v-card>
   </v-dialog>
 
-  <v-card
-    title="Создание номеров"
-    text="Загрузка номеров и заполнение всех полей обязательны"
-    class="mt-4"
-  >
-    <v-card-item>
+  <section class="mt-4 flex flex-col gap-3 rounded-3xl bg-[#f7f8fc] p-6">
+    <h3 class="m-0 text-2xl font-bold leading-tight">Создание номеров</h3>
+    <p class="m-0 text-[#6a6d81]">Загрузка номеров и заполнение всех полей обязательны</p>
+    <div class="flex flex-col gap-3">
       <BtnPrimary @click="roomFormModal = true">Добавить номер</BtnPrimary>
-    </v-card-item>
-  </v-card>
+    </div>
+  </section>
 
-  <v-card
+  <div
     v-for="room of formData.rooms"
     :key="room.id"
-    elevation="0"
-    style="margin-left: 16px; margin-right: 16px"
     :class="[
-      'room mt-8 ml-4',
+      'mt-8 rounded-3xl bg-[#f7f8fc] p-5 mx-4',
       {
-        'no-photos': room.photos.length === 0,
+        block: room.photos.length === 0,
       },
     ]"
-    max-width="900px"
   >
-    <div class="room__main">
+    <div
+      :class="[
+        'grid gap-4',
+        room.photos.length === 0 ? 'block' : 'grid-cols-[250px_1fr] max-[640px]:grid-cols-1',
+      ]"
+    >
       <v-carousel
         v-if="room.photos.length > 0"
-        class="room__carousel"
+        class="overflow-hidden rounded-[7px]"
         height="200px"
         hide-delimiters
         show-arrows="hover"
@@ -265,149 +281,60 @@
           cover
         ></v-carousel-item>
       </v-carousel>
-      <div class="room__info">
-        <h3 class="room__title">{{ room.name }}</h3>
-        <div class="room__amenities">
+      <div>
+        <h3 class="mb-2">{{ room.name }}</h3>
+        <div class="mb-4 flex flex-wrap">
           <span
             v-for="(amenity, index) of room.amenities"
             :key="`${room.id}-${amenity}`"
-            :class="[
-              'room__amenity',
-              {
-                room__amenity_last: index === room.amenities.length - 1,
-              },
-            ]"
-            >{{ amenity }}</span
+            :class="
+              index !== room.amenities.length - 1
+                ? `flex items-center text-sm text-[#6a6d81] after:mx-[2px] after:flex after:h-[14px] after:w-[14px] after:items-center after:justify-center after:text-[20px] after:content-['·']`
+                : 'flex items-center text-sm text-[#6a6d81]'
+            "
           >
+            {{ amenity }}
+          </span>
         </div>
-        <div class="listing-chips">
-          <div class="chip">
+        <div class="flex flex-wrap gap-2">
+          <div
+            class="flex items-center gap-2 rounded-full bg-[#f1f3f9] px-3 py-[3px] text-sm text-[#626262]"
+          >
             <BedIcon />
             <span>
               {{ getPlacesString(room.places ?? 0) }}
               {{ room.extraPlaces > 0 ? `, ${room.extraPlaces} доп.` : '' }}
             </span>
           </div>
-          <div class="chip">
+          <div
+            class="flex items-center gap-2 rounded-full bg-[#f1f3f9] px-3 py-[3px] text-sm text-[#626262]"
+          >
             <FitIcon />
             <span> {{ room.area }} м<sup>2</sup> </span>
           </div>
-          <div class="chip">
+          <div
+            class="flex items-center gap-2 rounded-full bg-[#f1f3f9] px-3 py-[3px] text-sm text-[#626262]"
+          >
             <RoomsIcon />
             <span>
               {{ getRoomString(room.roomCount ?? 0) }}
             </span>
           </div>
         </div>
-        <div class="room__order order">
-          <div class="order__info">
-            <div class="order__price">
-              <div class="price">от {{ (room.minPrice ?? 0).toLocaleString('ru-RU') }} ₽</div>
-              <span class="order__price_info">Цена за 1 ночь</span>
+        <div class="mt-4 flex items-center justify-between">
+          <div>
+            <div class="text-[20px] font-bold">
+              от {{ (room.minPrice ?? 0).toLocaleString('ru-RU') }} ₽
             </div>
+            <span>Цена за 1 ночь</span>
           </div>
         </div>
         <p class="mt-2">{{ room.includedDescription }}</p>
-        <div class="btns mt-4">
+        <div class="mt-4 flex flex-wrap gap-3">
           <BtnPrimary @click="startRoomEdit(room)"> Редактировать </BtnPrimary>
           <BtnPrimary color="red" @click="deleteRoom(room.id)"> Удалить </BtnPrimary>
         </div>
       </div>
     </div>
-  </v-card>
+  </div>
 </template>
-
-<style scoped lang="scss">
-  .hint {
-    text-align: center;
-    color: #6a6d81;
-  }
-
-  .form__flex {
-    display: flex;
-    gap: 16px;
-    @media screen and (max-width: 500px) {
-      flex-direction: column;
-    }
-  }
-
-  .room-create-form {
-    padding: 16px;
-  }
-
-  @media screen and (max-width: 640px) {
-    .room {
-      &__main {
-        grid-template-columns: 1fr !important;
-      }
-    }
-  }
-
-  .chip {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    border-radius: 999px;
-    color: #626262;
-    background: #f1f3f9;
-    padding: 3px 12px;
-  }
-
-  .rooms__title {
-    margin-bottom: 16px;
-  }
-
-  .room {
-    &.no-photos &__main {
-      display: block !important;
-    }
-
-    &__main {
-      display: grid;
-      grid-template-columns: 250px 1fr;
-      gap: 16px;
-    }
-    &__title {
-      margin-bottom: 8px;
-    }
-
-    &__carousel {
-      height: 200px;
-      border-radius: 7px;
-    }
-    &__amenities {
-      display: flex;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    &__amenity {
-      color: #6a6d81;
-      //margin-right: 8px;
-      display: flex;
-      align-items: center;
-      font-size: 14px;
-      &:not(&_last)::after {
-        align-items: center;
-        content: '·';
-        display: flex;
-        height: 14px;
-        font-size: 20px;
-        justify-content: center;
-        left: -14px;
-        width: 14px;
-      }
-    }
-  }
-
-  .order {
-    display: flex;
-    margin-top: 16px;
-    justify-content: space-between;
-    align-items: center;
-    .price {
-      font-weight: bold;
-      font-size: 20px;
-    }
-  }
-</style>

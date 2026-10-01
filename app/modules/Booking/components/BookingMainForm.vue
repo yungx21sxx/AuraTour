@@ -1,26 +1,28 @@
 <script setup lang="ts">
-  import { mdiArrowRightCircleOutline, mdiCalendarMonthOutline, mdiMagnify } from '@mdi/js';
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
+  import {
+    mdiAccountOutline,
+    mdiArrowRightCircleOutline,
+    mdiCalendarMonthOutline,
+    mdiMagnify,
+  } from '@mdi/js';
+  import useSearch from '~/common/stores/useSearchInitData';
+  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import UniversalBookingModal from '~/modules/Booking/components/UniversalBookingModal.vue';
-  import { useBookingData } from '~/modules/Booking/stores/useBookingData';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import { useBookingUI } from '~/modules/Booking/stores/useBookingUI';
-  import useSearch from '~/common/stores/useSearchInitData';
   import { BookingService } from '~/modules/Booking/services/BookingService';
+  import { useBookingData } from '~/modules/Booking/stores/useBookingData';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
-  import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   // Composables
   const bookingData = useBookingData();
 
-  const { bookingModals } = useBookingUI();
-
-  const { beautifyDate, describePeopleGroup } = useBookingQueryUtils();
+  const { beautifyDate } = useBookingQueryUtils();
 
   const { cities, listingTypes } = useSearch();
   const { isMobileOrTablet } = useDevice();
@@ -31,8 +33,6 @@
   const emit = defineEmits(['submit']);
 
   const dateInputError = ref(false);
-  const locationInputError = ref(false);
-
   // Локальные состояния для модальных окон
   const isLocationModalOpen = ref(false);
   const isDateModalOpen = ref(false);
@@ -98,12 +98,12 @@
 </script>
 
 <template>
-  <div class="bg-md3-surfaceVariant rounded-2xl text-md3-onSurfaceVariant">
+  <div class="bg-md3-surface rounded-2xl text-md3-onSurface">
     <div
       class="relative grid grid-cols-[270px_1fr_0.7fr_170px] items-center rounded-2xl pr-4 booking"
     >
       <v-card
-        color="surfaceVariant"
+        color="surface"
         class="bg-transparent pl-4 w-full h-[65px] text-md3-onSurface rounded-none shadow-none booking__input booking__input_first"
         :ripple="{ class: 'ripple-color' }"
         @click="openLocationModal"
@@ -138,18 +138,17 @@
         ]"
       >
         <v-card
-          color="surfaceVariant"
+          color="surface"
           class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-md3-onSurface rounded-none shadow-none booking__input"
           :ripple="{ class: 'ripple-color' }"
           @click="openDateModal"
         >
           <v-icon :icon="mdiCalendarMonthOutline" />
           <span v-if="!bookingData.bookingDates.from">Заезд</span>
-          <span v-else>{{ beautifyDate(bookingData.bookingDates.from) }}</span
-          >§
+          <span v-else>{{ beautifyDate(bookingData.bookingDates.from) }}</span>
         </v-card>
         <v-card
-          color="surfaceVariant"
+          color="surface"
           class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-md3-onSurface rounded-none shadow-none booking__input"
           :ripple="{ class: 'ripple-color' }"
           @click="openDateModal"
@@ -165,6 +164,17 @@
         :use-external-on-mobile="true"
         @open-external="openGuestsUniversal"
       >
+        <template #activator="{ activatorProps, describedGroup }">
+          <v-card
+            color="surface"
+            class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-md3-onSurface rounded-none shadow-none booking__input"
+            :ripple="{ class: 'ripple-color' }"
+            v-bind="activatorProps"
+          >
+            <v-icon :icon="mdiAccountOutline" />
+            <span>{{ describedGroup }}</span>
+          </v-card>
+        </template>
       </SetGuestSelector>
 
       <div class="booking__submit">

@@ -13,8 +13,8 @@
 
   import { mdiHome } from '@mdi/js';
   import type { Feature, YMap } from '@yandex/ymaps3-types';
-  import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
 
   const listingFormStore = useListingFormStore();
   const { formData } = storeToRefs(listingFormStore);
@@ -94,27 +94,22 @@
 </script>
 
 <template>
-  <v-card
-    class="address mt-4"
-    title="Рассположение"
-    text="Введите полный адрес, затем выберите его в выпадающем меню. Если объект не имеет адреса/номера дома, то введите приблизительный и укажите   координаты."
-  >
-    <v-card-item>
+  <section class="address mt-4">
+    <h3 class="address__title">Рассположение</h3>
+    <p class="address__description">
+      Введите полный адрес, затем выберите его в выпадающем меню. Если объект не имеет адреса/номера
+      дома, то введите приблизительный и укажите координаты.
+    </p>
+    <div class="address__content">
       <v-tabs v-model="tab" color="#7059FF">
         <v-tab :value="1">По улице</v-tab>
         <v-tab :value="2">По координатам</v-tab>
       </v-tabs>
       <v-window v-model="tab">
         <v-window-item :value="1">
-          <v-text-field
-            v-model="searchQuery"
-            clearable
-            variant="outlined"
-            class="mt-8"
-            label="Полный адрес"
-          />
+          <v-text-field v-model="searchQuery" clearable variant="outlined" label="Полный адрес" />
           <v-scroll-y-transition>
-            <v-card v-if="addresses.length > 0">
+            <div v-if="addresses.length > 0" class="address__search-results">
               <v-list>
                 <v-list-item
                   v-for="address of addresses"
@@ -124,25 +119,19 @@
                   @click="onAddressSelect(address)"
                 />
               </v-list>
-            </v-card>
+            </div>
           </v-scroll-y-transition>
         </v-window-item>
         <v-window-item :value="2">
-          <form @submit.prevent="setCoords">
-            <v-text-field
-              v-model="addressInput"
-              required
-              variant="outlined"
-              class="mt-4"
-              label="Полный адрес"
-            />
+          <form class="address__coords-form" @submit.prevent="setCoords">
+            <v-text-field v-model="addressInput" required variant="outlined" label="Полный адрес" />
             <v-text-field
               v-model="cordsInput"
               required
               variant="outlined"
               label="Координаты из яндекса"
             />
-            <BtnPrimary class="mb-4" type="submit">Сохранить</BtnPrimary>
+            <BtnPrimary type="submit">Сохранить</BtnPrimary>
           </form>
         </v-window-item>
         <div v-if="selectedAddress" class="map listingFormData-block">
@@ -180,11 +169,55 @@
           </yandex-map>
         </div>
       </v-window>
-    </v-card-item>
-  </v-card>
+    </div>
+  </section>
 </template>
 
 <style scoped lang="scss">
+  .address {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+    background: #f7f8fc;
+    border-radius: 24px;
+
+    &__title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    &__description {
+      color: #6a6d81;
+      margin: 0;
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    &__search-results {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    &__coords-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    :deep(.v-input__details) {
+      min-height: 12px;
+      padding-top: 2px;
+    }
+  }
+
   .marker {
     top: 50%;
     left: 100%;

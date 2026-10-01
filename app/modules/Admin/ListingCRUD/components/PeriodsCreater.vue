@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
   import type { PricePeriodCreateDTO } from '#shared/types/dto/listing-create.dto';
+  import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   defineProps<{
     preview?: boolean;
@@ -40,6 +40,13 @@
     { index: 11, label: 'Ноябрь' },
     { index: 12, label: 'Декабрь' },
   ];
+
+  const wholeMonth = ref(false);
+  const selectedMonth = ref<number | null>(null);
+
+  function getDaysInMonth(month: number) {
+    return new Date(new Date().getFullYear(), month, 0).getDate();
+  }
 
   function isOverlapping(period1: PricePeriodCreateDTO, period2: PricePeriodCreateDTO) {
     const toDays = (day: number, month: number) => (month - 1) * 31 + day;
@@ -88,23 +95,40 @@
       return;
     }
 
-    if (
-      !currentDatesRange.value.startDay ||
-      !currentDatesRange.value.startMonth ||
-      !currentDatesRange.value.endDay ||
-      !currentDatesRange.value.endMonth
-    ) {
-      alert('Выберите даты');
-      return;
-    }
+    let nextPeriod: PricePeriodCreateDTO;
 
-    const nextPeriod: PricePeriodCreateDTO = {
-      price: currentDatesRange.value.price,
-      startDay: currentDatesRange.value.startDay,
-      endDay: currentDatesRange.value.endDay,
-      startMonth: currentDatesRange.value.startMonth,
-      endMonth: currentDatesRange.value.endMonth,
-    };
+    if (wholeMonth.value) {
+      if (!selectedMonth.value) {
+        alert('Выберите месяц');
+        return;
+      }
+
+      nextPeriod = {
+        price: currentDatesRange.value.price,
+        startDay: 1,
+        endDay: getDaysInMonth(selectedMonth.value),
+        startMonth: selectedMonth.value,
+        endMonth: selectedMonth.value,
+      };
+    } else {
+      if (
+        !currentDatesRange.value.startDay ||
+        !currentDatesRange.value.startMonth ||
+        !currentDatesRange.value.endDay ||
+        !currentDatesRange.value.endMonth
+      ) {
+        alert('Выберите даты');
+        return;
+      }
+
+      nextPeriod = {
+        price: currentDatesRange.value.price,
+        startDay: currentDatesRange.value.startDay,
+        endDay: currentDatesRange.value.endDay,
+        startMonth: currentDatesRange.value.startMonth,
+        endMonth: currentDatesRange.value.endMonth,
+      };
+    }
 
     if (!isValidPeriod(nextPeriod)) {
       alert('Некорректные даты');
@@ -125,6 +149,7 @@
       endMonth: null,
       price: null,
     };
+    selectedMonth.value = null;
   };
 
   function formatDate(day: number, month: number) {
@@ -211,15 +236,33 @@
 </script>
 
 <template>
-  <v-card elevation="0">
-    <v-card-item>
-      <v-tabs v-model="tab">
-        <v-tab :value="1">Ручной ввод</v-tab>
-        <v-tab :value="2">JSON</v-tab>
-      </v-tabs>
+  <section class="periods-creator">
+    <v-tabs v-model="tab">
+      <v-tab :value="1">Ручной ввод</v-tab>
+      <v-tab :value="2">JSON</v-tab>
+    </v-tabs>
 
-      <v-tabs-window v-model="tab">
-        <v-tabs-window-item :value="1">
+    <v-tabs-window v-model="tab">
+      <v-tabs-window-item :value="1">
+        <v-switch
+          v-model="wholeMonth"
+          class="mt-4"
+          color="primary"
+          label="Весь месяц"
+          hide-details
+        />
+        <template v-if="wholeMonth">
+          <v-select
+            v-model="selectedMonth"
+            class="mt-4"
+            variant="outlined"
+            :items="months"
+            label="Месяц"
+            item-title="label"
+            item-value="index"
+          />
+        </template>
+        <template v-else>
           <div class="date-input mt-4">
             <div class="date-input__title">Начало</div>
             <div class="date-input__inputs">
@@ -252,48 +295,62 @@
               />
             </div>
           </div>
-          <v-number-input v-model="currentDatesRange.price" label="Цена" variant="outlined" />
-          <BtnPrimary @click="createPricePeriod">Добавить период</BtnPrimary>
-        </v-tabs-window-item>
-        <v-tabs-window-item :value="2">
-          <p class="mt-4">Тип данных:</p>
-          <code class="mt-4 mb-4">
-            PricePeriod { startDay: number, endDay: number, startMonth: number, endMonth: number,
-            price: number }
-          </code>
-          <v-textarea v-model="jsonDateInput"></v-textarea>
-          <v-btn @click="createPeriodsFromJson">Создать периоды</v-btn>
-        </v-tabs-window-item>
-      </v-tabs-window>
+        </template>
+        <v-number-input v-model="currentDatesRange.price" label="Цена" variant="outlined" />
+        <BtnPrimary @click="createPricePeriod">Добавить период</BtnPrimary>
+      </v-tabs-window-item>
+      <v-tabs-window-item :value="2">
+        <p class="mt-4">Тип данных:</p>
+        <code class="mt-4 mb-4">
+          PricePeriod { startDay: number, endDay: number, startMonth: number, endMonth: number,
+          price: number }
+        </code>
+        <v-textarea v-model="jsonDateInput"></v-textarea>
+        <v-btn @click="createPeriodsFromJson">Создать периоды</v-btn>
+      </v-tabs-window-item>
+    </v-tabs-window>
 
-      <div class="prices">
-        <div
-          v-for="(pricePeriod, index) in pricePeriods"
-          :key="`${pricePeriod.startDay}-${pricePeriod.startMonth}-${index}`"
-          class="price-period"
-        >
-          <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
-          <div>
-            <div class="date">
-              {{ formatDate(pricePeriod.startDay, pricePeriod.startMonth) }} -
-              {{ formatDate(pricePeriod.endDay, pricePeriod.endMonth) }}
-            </div>
-            <div class="price">{{ pricePeriod.price.toLocaleString() }} руб. за ночь</div>
+    <div class="prices">
+      <div
+        v-for="(pricePeriod, index) in pricePeriods"
+        :key="`${pricePeriod.startDay}-${pricePeriod.startMonth}-${index}`"
+        class="price-period"
+      >
+        <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
+        <div>
+          <div class="date">
+            {{ formatDate(pricePeriod.startDay, pricePeriod.startMonth) }} -
+            {{ formatDate(pricePeriod.endDay, pricePeriod.endMonth) }}
           </div>
-          <v-btn
-            class="mr-4"
-            :icon="mdiClose"
-            variant="text"
-            density="compact"
-            @click="pricePeriods.splice(index, 1)"
-          />
+          <div class="price">{{ pricePeriod.price.toLocaleString() }} руб. за ночь</div>
         </div>
+        <v-btn
+          class="mr-4"
+          :icon="mdiClose"
+          variant="text"
+          density="compact"
+          @click="pricePeriods.splice(index, 1)"
+        />
       </div>
-    </v-card-item>
-  </v-card>
+    </div>
+  </section>
 </template>
 
 <style scoped lang="scss">
+  .periods-creator {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 20px;
+  }
+
+  .periods-creator :deep(.v-input__details) {
+    min-height: 12px;
+    padding-top: 2px;
+  }
+
   .prices {
     display: flex;
     flex-wrap: wrap;

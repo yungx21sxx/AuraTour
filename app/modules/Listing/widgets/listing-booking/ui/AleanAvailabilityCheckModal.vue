@@ -189,7 +189,21 @@
                     >
                   </div>
                 </v-card>
-                <SetGuestSelector v-model:peaple-count="bookingGuests" variant="listing" />
+                <SetGuestSelector v-model:peaple-count="bookingGuests">
+                  <template #activator="{ activatorProps, describedGroup }">
+                    <v-card
+                      class="booking__input bg-md3-surfaceVariant"
+                      color="surfaceVariant"
+                      v-bind="activatorProps"
+                    >
+                      <span class="label">Кол-во гостей</span>
+                      <div class="booking__input-body">
+                        <v-icon :icon="mdiAccountOutline"></v-icon>
+                        <span>{{ describedGroup }}</span>
+                      </div>
+                    </v-card>
+                  </template>
+                </SetGuestSelector>
               </div>
             </v-sheet>
 

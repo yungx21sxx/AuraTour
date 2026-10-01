@@ -1,4 +1,5 @@
-import { ref } from 'vue';
+import { useQuery } from '@pinia/colada';
+import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue';
 import type {
   StatisticsDateRangeRequest,
   StatisticsListingsItem,
@@ -14,11 +15,10 @@ const defaultTableOptions: StatisticsTableOptions = {
   sortBy: [],
 };
 
-export default function useStatisticsListings() {
+export default function useStatisticsListings(
+  dateRangeBody: MaybeRefOrGetter<StatisticsDateRangeRequest>,
+) {
   const itemsPerPage = ref(defaultTableOptions.itemsPerPage);
-  const serverItems = ref<StatisticsListingsItem[]>([]);
-  const totalItems = ref(0);
-  const loading = ref(false);
   const tableOptions = ref<StatisticsTableOptions>({ ...defaultTableOptions });
 
   const headers = ref<StatisticsTableHeader[]>([
@@ -49,57 +49,54 @@ export default function useStatisticsListings() {
     };
   }
 
-  async function fetchListings(
-    options: StatisticsTableOptions,
-    dateRangeBody: StatisticsDateRangeRequest = {},
-  ) {
-    loading.value = true;
+  const listingsQuery = useQuery({
+    key: () => {
+      const requestDateRange = toValue(dateRangeBody);
+      const firstSort = tableOptions.value.sortBy[0];
+
+      return [
+        'statistics',
+        'listings',
+        requestDateRange.startDate ?? null,
+        requestDateRange.endDate ?? null,
+        tableOptions.value.page,
+        tableOptions.value.itemsPerPage,
+        firstSort?.key ?? 'revenue',
+        firstSort?.order === 'asc' ? 'asc' : 'desc',
+      ];
+    },
+    query: async () => {
+      const requestDateRange = toValue(dateRangeBody);
+      const sortingPayload = getSortingPayload(tableOptions.value.sortBy);
+
+      return await $fetch<StatisticsListingsResponse>('/api/statistics/listings', {
+        method: 'POST',
+        body: {
+          page: tableOptions.value.page,
+          itemsPerPage: tableOptions.value.itemsPerPage,
+          ...sortingPayload,
+          ...requestDateRange,
+        },
+      });
+    },
+  });
+
+  function loadItems(options: StatisticsTableOptions) {
     itemsPerPage.value = options.itemsPerPage;
     tableOptions.value = {
       page: options.page,
       itemsPerPage: options.itemsPerPage,
       sortBy: options.sortBy ?? [],
     };
-
-    try {
-      const sortingPayload = getSortingPayload(tableOptions.value.sortBy);
-      const response = await $fetch<StatisticsListingsResponse>('/api/statistics/listings', {
-        method: 'POST',
-        body: {
-          page: tableOptions.value.page,
-          itemsPerPage: tableOptions.value.itemsPerPage,
-          ...sortingPayload,
-          ...dateRangeBody,
-        },
-      });
-
-      serverItems.value = response.data;
-      totalItems.value = response.pagination.totalItems;
-    } catch (error) {
-      console.error('Ошибка при загрузке статистики по объектам:', error);
-      serverItems.value = [];
-      totalItems.value = 0;
-    } finally {
-      loading.value = false;
-    }
   }
 
-  async function loadItems(
-    options: StatisticsTableOptions,
-    dateRangeBody: StatisticsDateRangeRequest = {},
-  ) {
-    await fetchListings(options, dateRangeBody);
-  }
-
-  async function reload(dateRangeBody: StatisticsDateRangeRequest = {}) {
-    await fetchListings(
-      {
-        ...tableOptions.value,
-        page: 1,
-        itemsPerPage: itemsPerPage.value,
-      },
-      dateRangeBody,
-    );
+  function setItemsPerPage(value: number) {
+    itemsPerPage.value = value;
+    tableOptions.value = {
+      ...tableOptions.value,
+      itemsPerPage: value,
+      page: 1,
+    };
   }
 
   async function openListing(id: number | string) {
@@ -120,11 +117,12 @@ export default function useStatisticsListings() {
     headers,
     itemsPerPage,
     loadItems,
-    loading,
+    loading: listingsQuery.isPending,
     openListing,
-    reload,
-    serverItems,
+    refreshListingsStatistics: listingsQuery.refetch,
+    serverItems: computed<StatisticsListingsItem[]>(() => listingsQuery.data.value?.data ?? []),
+    setItemsPerPage,
     tableOptions,
-    totalItems,
+    totalItems: computed(() => listingsQuery.data.value?.pagination.totalItems ?? 0),
   };
 }

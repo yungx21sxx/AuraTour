@@ -236,6 +236,42 @@ function buildMonthRange(start: Date, end: Date) {
   return months;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_DAILY_RANGE_DAYS = 90;
+const MAX_CHART_POINTS = 10;
+
+function buildDailyBuckets(start: Date, end: Date) {
+  const startDay = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
+  const endDay = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+  const days = Math.round((endDay - startDay) / DAY_MS) + 1;
+  const count = Math.min(days, MAX_CHART_POINTS);
+  const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'UTC',
+  });
+
+  return Array.from({ length: count }, (_, index) => {
+    const firstDay = new Date(startDay + Math.floor((index * days) / count) * DAY_MS);
+    const lastDay = new Date(startDay + (Math.floor(((index + 1) * days) / count) - 1) * DAY_MS);
+    const endExclusive = new Date(lastDay.getTime() + DAY_MS);
+    const firstLabel = dateFormatter.format(firstDay);
+    const lastLabel = dateFormatter.format(lastDay);
+
+    return {
+      endExclusive,
+      point: {
+        month: firstDay.toISOString().slice(0, 10),
+        label: firstLabel === lastLabel ? firstLabel : `${firstLabel}–${lastLabel}`,
+        submits: 0,
+        bookings: 0,
+        whatsup: 0,
+        revenue: 0,
+      } satisfies StatisticsMonthlyPoint,
+    };
+  });
+}
+
 export async function getSummaryMonthlyStatistics(body: StatisticsRequestBody) {
   const { dateFilter, statisticsDateFilter } = createStatisticsDateFilters(body);
 
@@ -257,9 +293,30 @@ export async function getSummaryMonthlyStatistics(body: StatisticsRequestBody) {
     }),
   ]);
 
+  const selectedStart = dateFilter.createdAt?.gte;
+  const selectedEnd = dateFilter.createdAt?.lte;
+  const dailyBuckets =
+    selectedStart &&
+    selectedEnd &&
+    Math.round(
+      (Date.UTC(selectedEnd.getUTCFullYear(), selectedEnd.getUTCMonth(), selectedEnd.getUTCDate()) -
+        Date.UTC(
+          selectedStart.getUTCFullYear(),
+          selectedStart.getUTCMonth(),
+          selectedStart.getUTCDate(),
+        )) /
+        DAY_MS,
+    ) < MAX_DAILY_RANGE_DAYS
+      ? buildDailyBuckets(selectedStart, selectedEnd)
+      : null;
+
   const monthMap = new Map<string, StatisticsMonthlyPoint>();
 
-  const ensureMonth = (date: Date) => {
+  const ensurePoint = (date: Date) => {
+    if (dailyBuckets) {
+      return dailyBuckets.find((bucket) => date < bucket.endExclusive)!.point;
+    }
+
     const monthStart = getMonthStart(date);
     const monthKey = getMonthKey(monthStart);
 
@@ -278,7 +335,7 @@ export async function getSummaryMonthlyStatistics(body: StatisticsRequestBody) {
   };
 
   bookings.forEach((booking) => {
-    const monthEntry = ensureMonth(booking.createdAt);
+    const monthEntry = ensurePoint(booking.createdAt);
     monthEntry.submits += 1;
 
     if (booking.status === 'CONFIRMED' || booking.status === 'COMPLETED') {
@@ -289,11 +346,15 @@ export async function getSummaryMonthlyStatistics(body: StatisticsRequestBody) {
   });
 
   listingStatistics.forEach((stat) => {
-    const monthEntry = ensureMonth(stat.date);
+    const monthEntry = ensurePoint(stat.date);
     monthEntry.whatsup += stat.whatsup;
   });
 
-  let monthRange: Date[] = [];
+  if (dailyBuckets) {
+    return dailyBuckets.map((bucket) => bucket.point);
+  }
+
+  let monthRange: Date[];
 
   if (body.startDate && body.endDate) {
     monthRange = buildMonthRange(

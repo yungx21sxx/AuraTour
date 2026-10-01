@@ -1,10 +1,10 @@
 <script setup lang="ts">
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import { mdiArrowLeftCircleOutline } from '@mdi/js';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import BookingSearchLocation from './BookingSearchLocation.vue';
 
   interface Props {
@@ -63,7 +63,12 @@
             variant="tonal"
             @click="localModelValue = false"
           />
-          <h3>Выберите направление</h3>
+          <div>
+            <h3>Поиск жилья</h3>
+            <p class="text-sm text-md3-onSurfaceVariant">
+              Города, типы жилья и отели в одном месте
+            </p>
+          </div>
         </div>
 
         <div class="modal__content">

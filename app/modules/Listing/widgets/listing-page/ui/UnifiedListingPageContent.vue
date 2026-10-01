@@ -163,9 +163,6 @@
           <GalleryFullScreenModal />
           <GalleryThumbsModal v-if="galleyThumbsModalIsOpen" />
         </section>
-
-        <!-- Update Score Form -->
-        <UpdateScoreForm v-if="access.fullAccess" class="mb-4" />
       </div>
 
       <!-- Main Content Grid -->

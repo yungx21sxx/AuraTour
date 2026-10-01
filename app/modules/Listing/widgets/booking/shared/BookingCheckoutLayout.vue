@@ -17,7 +17,7 @@
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 py-6 md:px-6">
+  <div class="mx-auto max-w-6xl px-4 py-6 md:px-6 min-h-[calc(100vh-328px)]">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
         <div class="text-sm text-slate-500">{{ pageLabel }}</div>
@@ -29,7 +29,7 @@
       </v-btn>
     </div>
 
-    <div v-if="submitSuccess" class="mx-auto max-w-2xl">
+    <div v-if="submitSuccess" class="mx-auto mt-20 max-w-2xl">
       <div class="rounded-3xl border border-slate-200 bg-white px-6 py-8 text-center shadow-sm">
         <div class="text-2xl font-semibold text-slate-900">{{ successTitle }}</div>
         <p class="mt-3 text-slate-500">{{ successText }}</p>
@@ -46,7 +46,7 @@
         <slot name="form" />
       </section>
 
-      <aside>
+      <aside class="order-first lg:order-none">
         <slot name="sidebar" />
       </aside>
     </div>

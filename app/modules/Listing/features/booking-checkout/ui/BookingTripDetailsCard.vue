@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline } from '@mdi/js';
+  import { mdiAccountOutline, mdiCalendarMonthOutline } from '@mdi/js';
   import { useBookingQueryUtils } from '~/modules/Booking';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import type {
@@ -48,7 +48,21 @@
           </div>
         </button>
 
-        <SetGuestSelector v-model:peaple-count="bookingGuests" variant="listing" />
+        <SetGuestSelector v-model:peaple-count="bookingGuests">
+          <template #activator="{ activatorProps, describedGroup }">
+            <button
+              type="button"
+              class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-slate-300"
+              v-bind="activatorProps"
+            >
+              <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Гости</div>
+              <div class="mt-2 flex items-center gap-2 text-sm text-slate-900">
+                <v-icon :icon="mdiAccountOutline" size="18" />
+                <span>{{ describedGroup }}</span>
+              </div>
+            </button>
+          </template>
+        </SetGuestSelector>
       </div>
     </div>
   </div>

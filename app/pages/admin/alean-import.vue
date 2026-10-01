@@ -262,7 +262,7 @@ import {
 
 <template>
   <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="flex flex-col gap-4">
       <div>
         <h1 class="text-h4 font-weight-medium mb-2">Импорт новых объектов Alean</h1>
         <p class="text-medium-emphasis">

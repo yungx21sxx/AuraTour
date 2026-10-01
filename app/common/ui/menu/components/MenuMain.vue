@@ -1,11 +1,12 @@
 <script setup lang="ts">
+  import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import {
     mdiAccountCircleOutline,
-    mdiChevronDown,
     mdiHeartOutline,
     mdiHomeVariantOutline,
     mdiInformationOutline,
     mdiLogout,
+    mdiMagnify,
     mdiMenu,
   } from '@mdi/js';
   import { useAuth } from '~/common/auth/useAuth';
@@ -20,6 +21,11 @@
   import MainLogo from '~/common/ui/menu/icons/MainLogo.vue';
   import TelegaMenuIcon from '~/common/ui/menu/icons/TelegaMenuIcon.vue';
   import type { MenuVariants } from '~/common/ui/menu/types/menu.types';
+  import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
+  import type {
+    ICitySearchItem,
+    IListingTypeSearchItem,
+  } from '~/modules/Booking/types/response.types';
 
   const { open } = useBurgerMenu();
   const { openAuthModal } = useAuthModal();
@@ -32,6 +38,25 @@
 
   const { cities, listingTypes } = useSearch();
   const color = computed(() => (variant === 'light' ? '#fff' : 'onSurface'));
+  const isSearchModalOpen = ref(false);
+
+  async function onCitySelect(city: ICitySearchItem) {
+    await navigateTo(`/search/city/${city.slug}`);
+    isSearchModalOpen.value = false;
+  }
+
+  async function onListingTypeSelect(type: IListingTypeSearchItem) {
+    await navigateTo(`/search/type/${type.slug}`);
+    isSearchModalOpen.value = false;
+  }
+
+  async function onHotelSelect(hotel: IHotelSearchItem) {
+    await navigateTo(
+      hotel.sourceType === 'ALEAN' ? `/hotel/${hotel.CID}` : `/listing/${hotel.id}`,
+      { external: true },
+    );
+    isSearchModalOpen.value = false;
+  }
 </script>
 
 <template>
@@ -46,43 +71,15 @@
         <MainLogo class="nav__logo" :variant="variant" />
       </NuxtLink>
       <div class="nav__links">
-        <v-menu open-on-click transition="scale-transition" class="nav__cities">
-          <template #activator="{ props }">
-            <v-btn
-              class="nav__search"
-              variant="tonal"
-              :color="variant !== 'light' ? 'primary' : 'white'"
-              :append-icon="mdiChevronDown"
-              v-bind="props"
-            >
-              Направления
-            </v-btn>
-          </template>
-          <v-card max-width="350" elevation="1">
-            <v-card-item>
-              <h4 class="mt-2 mb-4 text-md3-onSurfaceVariant">Популярные направления</h4>
-              <div style="display: flex; flex-wrap: wrap; gap: 12px">
-                <v-chip
-                  v-for="city of cities.slice(0, 8)"
-                  :key="city.id"
-                  variant="outlined"
-                  :href="`/search/city/${city.slug}`"
-                  >{{ city.cityName }}</v-chip
-                >
-              </div>
-              <h4 class="mt-8 mb-4 text-md3-onSurfaceVariant">Типы жилья</h4>
-              <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px">
-                <v-chip
-                  v-for="type of listingTypes.slice(0, 5)"
-                  :key="type.id"
-                  variant="outlined"
-                  :href="`/search/type/${type.slug}`"
-                  >{{ type.name }}</v-chip
-                >
-              </div>
-            </v-card-item>
-          </v-card>
-        </v-menu>
+        <v-btn
+          class="nav__search"
+          variant="outlined"
+          :color="variant !== 'light' ? 'primary' : 'white'"
+          :prepend-icon="mdiMagnify"
+          @click="isSearchModalOpen = true"
+        >
+          Поиск жилья
+        </v-btn>
         <v-btn
           class="nav__link"
           :color="color"
@@ -239,6 +236,14 @@
       >
       </v-btn>
     </div>
+    <BookingSearchLocationModal
+      v-model="isSearchModalOpen"
+      :cities="cities"
+      :listing-types="listingTypes"
+      @select-city="onCitySelect"
+      @select-listing-type="onListingTypeSelect"
+      @select-hotel="onHotelSelect"
+    />
     <BurgerMenuModal />
   </nav>
 </template>
@@ -308,7 +313,7 @@
         display: none;
       }
       &__logo {
-        height: 27px;
+        height: 30px;
         width: auto;
       }
     }

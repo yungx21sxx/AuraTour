@@ -1,20 +1,26 @@
 <script setup lang="ts">
-  import { mdiCalendarEditOutline, mdiCalendarMonthOutline, mdiWhatsapp } from '@mdi/js';
+  import {
+    mdiAccountOutline,
+    mdiCalendarEditOutline,
+    mdiCalendarMonthOutline,
+    mdiWhatsapp,
+    mdiCalendarCheckOutline,
+  } from '@mdi/js';
   import { storeToRefs } from 'pinia';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import useBooking from '~/modules/Booking/composables/useBooking';
-  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
+  import { parsePhone } from '~/common/lib/phoneFormater';
+  import useStatistics from '~/common/lib/useStatistics';
+  import { formatDays } from '~/common/lib/wordForms';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
-  import useStatistics from '~/common/lib/useStatistics';
-  import { parsePhone } from '~/common/lib/phoneFormater';
-  import useBonus from '~/modules/Listing/entities/listing/model/useBonus';
-  import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue';
+  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
+  import useBooking from '~/modules/Booking/composables/useBooking';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import { formatDays } from '~/common/lib/wordForms';
+  import useBonus from '~/modules/Listing/entities/listing/model/useBonus';
+  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
 
   const authUser = useAuthUser();
   const { applyBonus } = useBonus();
@@ -233,7 +239,22 @@
       </div>
 
       <!-- Guest Selector -->
-      <SetGuestSelector v-model:peaple-count="bookingGuests" variant="listing" />
+      <SetGuestSelector v-model:peaple-count="bookingGuests">
+        <template #activator="{ activatorProps, describedGroup }">
+          <v-card
+            color="surfaceVariant"
+            class="booking__input"
+            :ripple="{ class: 'ripple-color' }"
+            v-bind="activatorProps"
+          >
+            <span class="label">Кол-во гостей</span>
+            <div class="booking__input-body">
+              <v-icon :icon="mdiAccountOutline"></v-icon>
+              <span>{{ describedGroup }}</span>
+            </div>
+          </v-card>
+        </template>
+      </SetGuestSelector>
 
       <!-- Date Selection Alert -->
       <p v-if="!dates.checkIn && !dates.checkOut" class="dates-alert">Выберите даты поездки</p>
@@ -318,8 +339,9 @@
           block
           class="mt-6"
           @click="openListingCheckout()"
+          :append-icon="mdiCalendarCheckOutline"
         >
-          Оставить заявку
+          Забронировать
         </BtnPrimary>
       </div>
 
