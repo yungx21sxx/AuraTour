@@ -1,74 +1,74 @@
-import { existsSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { existsSync } from 'node:fs'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
-import { PrismaClient } from '@prisma/client';
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { PrismaClient } from '../../prisma/generated/client'
 
-const defaultDatabaseUrl = 'file:./prisma/dev.db';
+const defaultDatabaseUrl = 'file:./prisma/dev.db'
+const moduleDirectory = dirname(fileURLToPath(import.meta.url))
 
 function resolveProjectRoot(startDirectory: string) {
-  let currentDirectory = startDirectory;
+  let currentDirectory = startDirectory
 
   while (true) {
     if (
-      existsSync(join(currentDirectory, 'package.json')) &&
-      existsSync(join(currentDirectory, 'prisma'))
+      existsSync(join(currentDirectory, 'package.json'))
+      && existsSync(join(currentDirectory, 'prisma'))
     ) {
-      return currentDirectory;
+      return currentDirectory
     }
 
-    const parentDirectory = dirname(currentDirectory);
+    const parentDirectory = dirname(currentDirectory)
 
     if (parentDirectory === currentDirectory) {
-      return startDirectory;
+      return null
     }
 
-    currentDirectory = parentDirectory;
+    currentDirectory = parentDirectory
   }
 }
 
 /** Нормализует SQLite DATABASE_URL и делает относительный путь абсолютным от корня проекта. */
 function resolveDatabaseUrl(databaseUrl: string) {
   if (!databaseUrl.startsWith('file:')) {
-    return databaseUrl;
+    databaseUrl = defaultDatabaseUrl
   }
 
-  const sqlitePath = databaseUrl.slice('file:'.length);
+  const sqlitePath = databaseUrl.slice('file:'.length)
 
   if (sqlitePath === ':memory:' || isAbsolute(sqlitePath)) {
-    return databaseUrl;
+    return databaseUrl
   }
 
-  const projectRoot = resolveProjectRoot(process.cwd());
+  const projectRoot
+    = resolveProjectRoot(process.cwd())
+      ?? resolveProjectRoot(moduleDirectory)
+      ?? resolve(moduleDirectory, '../..')
 
-  return `file:${resolve(projectRoot, sqlitePath)}`;
+  return `file:${resolve(projectRoot, sqlitePath)}`
 }
 
-const databaseUrl = resolveDatabaseUrl(process.env.DATABASE_URL ?? defaultDatabaseUrl);
+const databaseUrl = resolveDatabaseUrl(defaultDatabaseUrl)
 
 const globalForPrisma = globalThis as typeof globalThis & {
-  prisma?: PrismaClient;
-  prismaAdapter?: PrismaBetterSqlite3;
-};
+  prisma?: PrismaClient
+  prismaAdapter?: PrismaBetterSqlite3
+}
 
-const adapter =
-  globalForPrisma.prismaAdapter ??
-  new PrismaBetterSqlite3(
-    {
-      url: databaseUrl,
-    },
-    {
-      timestampFormat: 'unixepoch-ms',
-    },
-  );
+const adapter
+  = globalForPrisma.prismaAdapter
+    ?? new PrismaBetterSqlite3({
+      url: databaseUrl
+    })
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    adapter,
-  });
+export const prisma
+  = globalForPrisma.prisma
+    ?? new PrismaClient({
+      adapter
+    })
 
 if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prismaAdapter = adapter;
-  globalForPrisma.prisma = prisma;
+  globalForPrisma.prismaAdapter = adapter
+  globalForPrisma.prisma = prisma
 }
