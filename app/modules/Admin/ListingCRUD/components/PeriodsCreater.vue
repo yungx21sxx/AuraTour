@@ -236,7 +236,7 @@
 </script>
 
 <template>
-  <section class="periods-creator">
+  <section class="flex flex-col gap-3 [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5">
     <v-tabs v-model="tab">
       <v-tab :value="1">Ручной ввод</v-tab>
       <v-tab :value="2">JSON</v-tab>
@@ -263,9 +263,11 @@
           />
         </template>
         <template v-else>
-          <div class="date-input mt-4">
-            <div class="date-input__title">Начало</div>
-            <div class="date-input__inputs">
+          <div class="mt-4">
+            <div class="mb-4 text-lg font-semibold leading-tight">Начало</div>
+            <div
+              class="flex gap-4 max-[500px]:flex-col max-[500px]:gap-0 [&_.v-input]:min-w-[150px]"
+            >
               <v-number-input
                 v-model="currentDatesRange.startDay"
                 label="Число"
@@ -281,9 +283,11 @@
               />
             </div>
           </div>
-          <div class="date-input">
-            <div class="date-input__title">Конец</div>
-            <div class="date-input__inputs">
+          <div>
+            <div class="mb-4 text-lg font-semibold leading-tight">Конец</div>
+            <div
+              class="flex gap-4 max-[500px]:flex-col max-[500px]:gap-0 [&_.v-input]:min-w-[150px]"
+            >
               <v-number-input v-model="currentDatesRange.endDay" label="Число" variant="outlined" />
               <v-select
                 v-model="currentDatesRange.endMonth"
@@ -310,19 +314,21 @@
       </v-tabs-window-item>
     </v-tabs-window>
 
-    <div class="prices">
+    <div class="mt-6 flex w-full flex-wrap gap-4">
       <div
         v-for="(pricePeriod, index) in pricePeriods"
         :key="`${pricePeriod.startDay}-${pricePeriod.startMonth}-${index}`"
-        class="price-period"
+        class="flex items-center gap-4 py-2"
       >
         <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
         <div>
-          <div class="date">
+          <div class="mb-1 text-lg font-semibold leading-tight">
             {{ formatDate(pricePeriod.startDay, pricePeriod.startMonth) }} -
             {{ formatDate(pricePeriod.endDay, pricePeriod.endMonth) }}
           </div>
-          <div class="price">{{ pricePeriod.price.toLocaleString() }} руб. за ночь</div>
+          <div class="text-sm text-[#6a6d81]">
+            {{ pricePeriod.price.toLocaleString() }} руб. за ночь
+          </div>
         </div>
         <v-btn
           class="mr-4"
@@ -335,66 +341,3 @@
     </div>
   </section>
 </template>
-
-<style scoped lang="scss">
-  .periods-creator {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 20px;
-    background: #fff;
-    border-radius: 20px;
-  }
-
-  .periods-creator :deep(.v-input__details) {
-    min-height: 12px;
-    padding-top: 2px;
-  }
-
-  .prices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 24px;
-    width: 100%;
-  }
-
-  .price-period {
-    background: #f1f3f9;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 8px 0 8px 16px;
-    border-radius: 8px;
-
-    .date {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-  }
-
-  .date-input__title {
-    font-weight: 600;
-    margin-bottom: 16px;
-    font-size: 18px;
-  }
-
-  .date-input__inputs {
-    display: flex;
-    gap: 16px;
-
-    @media screen and (max-width: 500px) {
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .v-select {
-      min-width: 150px;
-    }
-
-    .v-input {
-      min-width: 150px;
-    }
-  }
-</style>

@@ -24,7 +24,7 @@ import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 </script>
 
 <template>
-  <div v-if="listings" class="wrapper">
+  <div v-if="listings">
     <h2 class="mb-4">Объекты на модерации</h2>
     <v-alert v-if="listings.length === 0" class="mb-4" type="info">Пока нет объектов</v-alert>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

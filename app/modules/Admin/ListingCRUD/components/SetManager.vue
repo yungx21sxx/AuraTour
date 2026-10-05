@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
 
-  import { mdiDelete } from '@mdi/js';
+  import { mdiAccountOutline, mdiAccountTieOutline, mdiDelete } from '@mdi/js';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
@@ -34,9 +34,20 @@
 </script>
 
 <template>
-  <section class="manager-section mt-4 mb-4">
-    <h3 class="manager-section__title">Назначить менеджера</h3>
-    <div class="manager-section__content">
+  <section
+    class="mt-6 flex flex-col gap-3 [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
+  >
+    <div class="mb-2 flex items-center gap-3">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+      >
+        <v-icon :icon="mdiAccountTieOutline" size="21" />
+      </span>
+      <h3 class="m-0 text-[22px] font-semibold leading-tight max-[500px]:text-xl">
+        Назначить менеджера
+      </h3>
+    </div>
+    <div class="flex flex-col gap-3">
       <v-select
         v-model="formData.managerId"
         variant="outlined"
@@ -45,9 +56,12 @@
         item-value="id"
       />
     </div>
-    <h3 class="manager-section__title">Аккаунт владельца</h3>
-    <p class="manager-section__description">Его указывать не обязательно</p>
-    <div class="manager-section__content">
+    <h4 class="mb-0 mt-3 flex items-center gap-2 text-lg font-semibold leading-tight">
+      <v-icon :icon="mdiAccountOutline" size="20" class="text-md3-primary" />
+      Аккаунт владельца
+    </h4>
+    <p class="mb-0 text-sm leading-relaxed text-[#6a6d81]">Его указывать не обязательно</p>
+    <div class="flex flex-col gap-3">
       <BtnPrimary @click="userSearchModal = true">{{
         ownerData ? 'Изменить владельца' : 'Поиск пользователей'
       }}</BtnPrimary>
@@ -56,7 +70,7 @@
         <v-list-item
           :title="`${ownerData.name} ${ownerData.surname || ''}`"
           :subtitle="ownerData.email ?? undefined"
-          style="max-width: 400px"
+          class="max-w-[400px]"
         >
           <template #prepend>
             <v-avatar color="#7059FF">{{ ownerData.name[0] }}</v-avatar>
@@ -69,37 +83,3 @@
     </div>
   </section>
 </template>
-
-<style scoped lang="scss">
-  .manager-section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 24px;
-    background: #f7f8fc;
-    border-radius: 24px;
-
-    &__title {
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.2;
-      margin: 0;
-    }
-
-    &__description {
-      color: #6a6d81;
-      margin: -8px 0 0;
-    }
-
-    &__content {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    :deep(.v-input__details) {
-      min-height: 12px;
-      padding-top: 2px;
-    }
-  }
-</style>

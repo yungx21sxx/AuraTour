@@ -182,14 +182,14 @@ export default defineNuxtConfig({
         changefreq: 'monthly',
       },
     },
-    '/admin/**': { sitemap: false, robots: false },
+    '/admin/**': { sitemap: false, robots: false, ssr: false },
     '/search': {
       sitemap: {
         priority: 0.5,
         changefreq: 'monthly',
       },
     },
-    '/lk/**': { sitemap: false, robots: false },
+    '/lk/**': { sitemap: false, robots: false, ssr: false },
     '/obrabotka-personalnyh-dannyh': {
       sitemap: {
         priority: 0.1,

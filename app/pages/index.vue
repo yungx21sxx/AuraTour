@@ -1,24 +1,21 @@
 <script setup lang="ts">
-  import BookingBanner from '~/modules/MainPage/BookingBanner.vue';
-  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
   import CallBackForm from '~/common/ui/base/CallBackForm.vue';
+  import BookingBanner from '~/modules/MainPage/BookingBanner.vue';
   import HousingTypes from '~/modules/MainPage/HousingTypes.vue';
-  import MetaTags from '~/modules/MainPage/MetaTags.vue';
   import MainPageServices from '~/modules/MainPage/MainPageServices.vue';
+  import MetaTags from '~/modules/MainPage/MetaTags.vue';
+  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
 
   useSeoMeta({
-    title:
-      'Жильё в Абхазии посуточно у моря — цены 2026 | Аура Тур',
-    ogTitle:
-      'Жильё в Абхазии посуточно у моря — цены 2026 | Аура Тур',
+    title: 'Жильё в Абхазии посуточно у моря — цены 2026 | Аура Тур',
+    ogTitle: 'Жильё в Абхазии посуточно у моря — цены 2026 | Аура Тур',
     description:
       'Аура Тур — подбор жилья в Абхазии у моря: квартиры, гостевые дома, отели и коттеджи. Бронирование на ваши даты, трансфер из Адлера и Сочи, экскурсии.',
     ogDescription:
       'Аура Тур — подбор жилья в Абхазии у моря: квартиры, гостевые дома, отели и коттеджи. Бронирование на ваши даты, трансфер из Адлера и Сочи, экскурсии.',
     ogImage: 'https://aura-tour-abkhazia.ru/seo/gagra.webp',
     ogImageSecureUrl: 'https://aura-tour-abkhazia.ru/seo/gagra.webp',
-    ogImageAlt:
-      'Жильё в Абхазии посуточно у моря — цены 2026 | Аура Тур',
+    ogImageAlt: 'Жильё в Абхазии посуточно у моря — цены 2026 | Аура Тур',
     ogUrl: 'https://aura-tour-abkhazia.ru',
     ogType: 'website',
   });
@@ -129,13 +126,14 @@
     <BookingBanner />
     <main class="wrapper">
       <MainPageServices />
-      <CallBackForm />
       <!--    <Advantages hydrate-never class="mt-12 mb-12" />-->
       <!--    <ReviewsWidget class="mb-12" />-->
 
       <HousingTypes />
-
       <MetaTags hydrate-never class="mb-12" />
+      <div id="submit" class="scroll-mt-24">
+        <CallBackForm />
+      </div>
 
       <!--     <PopularCities class="mt-12" />-->
 

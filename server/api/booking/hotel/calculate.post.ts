@@ -22,5 +22,13 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  return await calculateHotelBookingOffers(parsed.data);
+  try {
+    return await calculateHotelBookingOffers(parsed.data);
+  } catch (error) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Отель не доступен на выбранные даты',
+      data: error,
+    });
+  }
 });

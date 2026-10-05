@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
-  import { mdiClose, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
+  import { mdiClose, mdiImageMultipleOutline, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
   import { VueDraggableNext } from 'vue-draggable-next';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
@@ -99,10 +99,21 @@
 </script>
 
 <template>
-  <section class="file-uploader mt-4">
-    <h3 v-if="!preview" class="file-uploader__title">Загрузка фотографии</h3>
-    <p class="file-uploader__description">Загрузка фотографий обязательна</p>
-    <div class="file-uploader__content">
+  <section
+    class="mt-6 flex flex-col gap-3 [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
+  >
+    <div v-if="!preview" class="mb-2 flex items-center gap-3">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+      >
+        <v-icon :icon="mdiImageMultipleOutline" size="21" />
+      </span>
+      <h3 class="m-0 text-[22px] font-semibold leading-tight max-[500px]:text-xl">
+        Загрузка фотографий
+      </h3>
+    </div>
+    <p class="mb-0 text-sm leading-relaxed text-[#6a6d81]">Загрузка фотографий обязательна</p>
+    <div class="flex flex-col gap-3">
       <v-file-input
         v-if="!preview"
         v-model="files"
@@ -130,37 +141,39 @@
       >
         Загрузить
       </BtnPrimary>
-      <div v-if="photos && photos.length > 0" class="overflow">
-        <h3 class="file-uploader__title mt-4 mb-2">Загруженные фотки</h3>
-        <p class="mb-6">Фотографии можно менять местами и переворачивать.</p>
-        <VueDraggableNext v-model="photos" class="gallery-img">
+      <div v-if="photos && photos.length > 0" class="min-w-0">
+        <h3 class="mb-2 mt-4 text-lg font-semibold leading-tight">Загруженные фотографии</h3>
+        <p class="mb-6 text-sm leading-relaxed text-[#6a6d81]">
+          Фотографии можно менять местами и переворачивать.
+        </p>
+        <VueDraggableNext
+          v-model="photos"
+          class="grid w-full max-w-full grid-cols-[repeat(auto-fit,minmax(120px,200px))] gap-2 max-[700px]:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]"
+        >
           <transition-group>
             <v-img
               v-for="photo of photos"
               :key="photo.photoId"
-              class="pa-2"
+              class="p-2"
               aspect-ratio="1"
               cover
               :src="photo.urlMin"
             >
-              <div class="image-control">
+              <div class="flex h-full w-full flex-col justify-between">
                 <v-btn
-                  class="delete-btn"
                   color="red"
                   :icon="mdiClose"
                   density="compact"
                   @click="deletePhoto(photo.photoId)"
                 ></v-btn>
-                <div class="rotate-btns">
+                <div class="flex justify-between">
                   <v-btn
-                    class="delete-btn"
                     :icon="mdiRotateLeft"
                     density="compact"
                     color="#fff"
                     @click="rotate({ target: 'left', photoId: photo.photoId })"
                   ></v-btn>
                   <v-btn
-                    class="delete-btn"
                     :icon="mdiRotateRight"
                     density="compact"
                     color="#fff"
@@ -175,64 +188,3 @@
     </div>
   </section>
 </template>
-
-<style scoped lang="scss">
-  .file-uploader {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 24px;
-    background: #f7f8fc;
-    border-radius: 24px;
-
-    &__title {
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    &__description {
-      color: #6a6d81;
-    }
-
-    &__content {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    :deep(.v-input__details) {
-      min-height: 12px;
-      padding-top: 2px;
-    }
-  }
-
-  .hint {
-    color: #6a6d81;
-  }
-
-  .image-control {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    width: 100%;
-    justify-content: space-between;
-    .rotate-btns {
-      display: flex;
-      justify-content: space-between;
-    }
-  }
-
-  .gallery-img {
-    display: grid;
-
-    width: 100%;
-    max-width: 100% !important;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 200px));
-    gap: 8px;
-
-    @media screen and (max-width: 700px) {
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    }
-  }
-</style>

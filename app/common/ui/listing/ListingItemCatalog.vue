@@ -238,10 +238,10 @@
             </p>
           </div>
           <div v-else>
-            <div class="text-lg text-md3-primary font-semibold" v-if="listing.minPrice">
+            <div v-if="listing.minPrice" class="text-lg text-md3-primary font-semibold">
               от {{ listing.minPrice?.toLocaleString('ru-RU') }} ₽
             </div>
-            <div class="text-lg text-md3-primary font-semibold" v-else>
+            <div v-else class="text-lg text-md3-primary font-semibold">
               По запросу
             </div>
             <div class="text-sm text-md3-onSurfaceVariant">за ночь</div>

@@ -10,11 +10,11 @@
   import type { H3Error } from 'h3';
   import { storeToRefs } from 'pinia';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import useBooking from '~/modules/Booking/composables/useBooking';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+  import useBooking from '~/modules/Booking/composables/useBooking';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
+  import useListing from '~/modules/Listing/entities/listing/model/useListing';
 
   function formatDateToYMD(date: Date): string {
     const year = date.getFullYear();
@@ -153,79 +153,93 @@
 
 <template>
   <v-dialog v-model="isOpen" width="750px" :fullscreen="isMobileOrTablet" scrollable>
-    <v-card class="availability-modal">
-      <v-toolbar class="availability-modal__toolbar">
-        <v-btn :icon="mdiClose" @click="isOpen = false"></v-btn>
-        <v-toolbar-title>Заявка на бронирование</v-toolbar-title>
+    <div
+      class="flex max-h-full min-h-0 flex-col overflow-hidden bg-white text-slate-900"
+      :class="isMobileOrTablet ? 'h-full' : 'rounded-3xl'"
+    >
+      <v-toolbar class="shrink-0 !bg-white px-2">
+        <v-toolbar-title>
+          <h2 class="m-0 whitespace-normal text-lg font-semibold leading-tight">
+            Заявка на бронирование
+          </h2>
+        </v-toolbar-title>
+        <v-btn :icon="mdiClose" aria-label="Закрыть" @click="isOpen = false" />
       </v-toolbar>
-      <v-window v-model="step">
-        <v-window-item :value="1" style="overflow-y: scroll">
-          <div class="availability-modal__body">
-            <v-sheet rounded="xl" border class="section-card section-card--hero">
-              <div class="section-head">
-                <div class="section-icon section-icon--primary">
+      <v-window v-model="step" class="min-h-0 flex-1 !overflow-y-auto">
+        <v-window-item :value="1">
+          <div
+            class="flex flex-col gap-8 p-4 sm:p-6 [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-1"
+          >
+            <section>
+              <div class="mb-4 flex items-start gap-3">
+                <div
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+                >
                   <v-icon :icon="mdiCalendarMonthOutline" size="22" />
                 </div>
                 <div>
-                  <h3 class="section-title">Параметры поездки</h3>
-                  <p class="section-subtitle">
+                  <h3 class="m-0 text-lg font-semibold leading-6">Параметры поездки</h3>
+                  <p class="mb-0 mt-1 text-sm leading-6 text-slate-500">
                     Выберите даты проживания и состав гостей, чтобы отправить заявку менеджеру.
                   </p>
                 </div>
               </div>
 
-              <div class="availability-grid">
-                <v-card
-                  class="booking__input bg-md3-surfaceVariant"
-                  color="surfaceVariant"
+              <div class="grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  class="w-full min-w-0 cursor-pointer rounded-xl border-0 bg-md3-surface px-4 py-3 text-left text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-md3-primary"
                   @click="listingBookingStore.openDatePicker()"
                 >
-                  <span class="label">Даты проживания</span>
-                  <div class="booking__input-body">
-                    <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
+                  <span class="block text-xs text-slate-500">Даты проживания</span>
+                  <span class="mt-1 flex items-center gap-2 text-sm">
+                    <v-icon :icon="mdiCalendarMonthOutline" size="20" class="text-md3-primary" />
                     <span v-if="!dates.checkIn">Дата</span>
                     <span v-else
                       >{{ beautifyDate(dates.checkIn) }} - {{ beautifyDate(dates.checkOut) }}</span
                     >
-                  </div>
-                </v-card>
+                  </span>
+                </button>
                 <SetGuestSelector v-model:peaple-count="bookingGuests">
                   <template #activator="{ activatorProps, describedGroup }">
-                    <v-card
-                      class="booking__input bg-md3-surfaceVariant"
-                      color="surfaceVariant"
+                    <button
+                      type="button"
+                      class="w-full min-w-0 cursor-pointer rounded-xl border-0 bg-md3-surface px-4 py-3 text-left text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-md3-primary"
                       v-bind="activatorProps"
                     >
-                      <span class="label">Кол-во гостей</span>
-                      <div class="booking__input-body">
-                        <v-icon :icon="mdiAccountOutline"></v-icon>
+                      <span class="block text-xs text-slate-500">Кол-во гостей</span>
+                      <span class="mt-1 flex items-center gap-2 text-sm">
+                        <v-icon :icon="mdiAccountOutline" size="20" class="text-md3-primary" />
                         <span>{{ describedGroup }}</span>
-                      </div>
-                    </v-card>
+                      </span>
+                    </button>
                   </template>
                 </SetGuestSelector>
               </div>
-            </v-sheet>
+            </section>
 
-            <v-form ref="formRef" class="availability-form" @submit.prevent="handleFormSubmit">
-              <v-sheet rounded="xl" border class="section-card">
-                <div class="section-head">
-                  <div class="section-icon section-icon--info">
+            <v-form ref="formRef" class="flex flex-col gap-8" @submit.prevent="handleFormSubmit">
+              <section>
+                <div class="mb-4 flex items-start gap-3">
+                  <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+                  >
                     <v-icon :icon="mdiAccountOutline" size="22" />
                   </div>
                   <div>
-                    <h3 class="section-title">Контактные данные</h3>
-                    <p class="section-subtitle">
+                    <h3 class="m-0 text-lg font-semibold leading-6">Контактные данные</h3>
+                    <p class="mb-0 mt-1 text-sm leading-6 text-slate-500">
                       Оставьте контакты, чтобы мы могли уточнить наличие и подтвердить бронь.
                     </p>
                   </div>
                 </div>
 
-                <div class="form-grid">
+                <div class="grid gap-0 sm:gap-3 sm:grid-cols-2">
                   <v-text-field
                     v-model="submitFormData.userName"
                     label="Имя"
-                    variant="outlined"
+                    variant="solo"
+                    flat
                     rounded="xl"
                     density="comfortable"
                     :rules="nameRules"
@@ -234,23 +248,26 @@
                   <PhoneInput
                     v-model="submitFormData.userPhone"
                     label="Телефон"
-                    variant="outlined"
+                    variant="solo"
+                    flat
                     rounded="xl"
                     density="comfortable"
                     :rules="phoneRules"
                     required
                   />
                 </div>
-              </v-sheet>
+              </section>
 
-              <v-sheet rounded="xl" border class="section-card">
-                <div class="section-head">
-                  <div class="section-icon section-icon--neutral">
+              <section>
+                <div class="mb-4 flex items-start gap-3">
+                  <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+                  >
                     <v-icon :icon="mdiCommentTextOutline" size="22" />
                   </div>
                   <div>
-                    <h3 class="section-title">Комментарий к заявке</h3>
-                    <p class="section-subtitle">
+                    <h3 class="m-0 text-lg font-semibold leading-6">Комментарий к заявке</h3>
+                    <p class="mb-0 mt-1 text-sm leading-6 text-slate-500">
                       Укажите пожелания по размещению, времени заезда или другую важную информацию.
                     </p>
                   </div>
@@ -259,22 +276,25 @@
                 <v-textarea
                   v-model="submitFormData.comment"
                   label="Комментарий"
-                  variant="outlined"
+                  variant="solo"
+                  flat
                   rounded="xl"
                   rows="4"
                   auto-grow
                   placeholder="Например: нужен ранний заезд, важен вид из окна, едем с детьми"
                 />
-              </v-sheet>
+              </section>
 
-              <v-sheet rounded="xl" border class="section-card">
-                <div class="section-head">
-                  <div class="section-icon section-icon--success">
+              <section>
+                <div class="mb-4 flex items-start gap-3">
+                  <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+                  >
                     <v-icon :icon="mdiShieldCheckOutline" size="22" />
                   </div>
                   <div>
-                    <h3 class="section-title">Подтверждение</h3>
-                    <p class="section-subtitle">
+                    <h3 class="m-0 text-lg font-semibold leading-6">Подтверждение</h3>
+                    <p class="mb-0 mt-1 text-sm leading-6 text-slate-500">
                       Перед отправкой подтвердите согласие на обработку персональных данных.
                     </p>
                   </div>
@@ -323,165 +343,21 @@
                 >
                   Отправить заявку
                 </v-btn>
-              </v-sheet>
+              </section>
             </v-form>
           </div>
         </v-window-item>
         <v-window-item :value="2">
-          <v-sheet
-            max-width="600"
-            rounded="lg"
-            width="100%"
-            style="padding: 16px; text-align: center; margin: 0 auto"
-          >
+          <div class="mx-auto w-full max-w-[600px] box-border px-6 py-10 text-center">
             <v-icon class="mb-5" color="success" :icon="mdiCheckCircle" size="112"></v-icon>
-            <h2 class="text-h5 mb-4">Заявка успешно отправлена</h2>
-            <p class="mb-6 text-medium-emphasis text-body-2">
+            <h2 class="mb-4 text-2xl font-semibold">Заявка успешно отправлена</h2>
+            <p class="mb-6 text-sm leading-6 text-slate-500">
               Дождитесь пока вам перезвонит владелец жилья, чтобы уточнить данные.
             </p>
             <v-btn @click="goBack">Вернуться назад</v-btn>
-          </v-sheet>
+          </div>
         </v-window-item>
       </v-window>
-    </v-card>
+    </div>
   </v-dialog>
 </template>
-
-<style lang="scss" scoped>
-  .availability-modal {
-    background: linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(255, 255, 255, 1));
-  }
-
-  .availability-modal__toolbar {
-    background: transparent;
-  }
-
-  .availability-modal__body {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .availability-form {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .section-card {
-    padding: 20px;
-    background: rgb(var(--v-theme-surface));
-    border-color: rgba(148, 163, 184, 0.18) !important;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.06);
-  }
-
-  .section-card--hero {
-    background: linear-gradient(180deg, rgba(248, 250, 252, 0.95), rgba(255, 255, 255, 1));
-  }
-
-  .section-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-
-  .section-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 16px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .section-icon--primary {
-    background: rgba(59, 130, 246, 0.12);
-    color: rgb(var(--v-theme-primary));
-  }
-
-  .section-icon--info {
-    background: rgba(14, 165, 233, 0.12);
-    color: rgb(var(--v-theme-info));
-  }
-
-  .section-icon--neutral {
-    background: rgba(100, 116, 139, 0.12);
-    color: rgb(var(--v-theme-onSurface));
-  }
-
-  .section-icon--success {
-    background: rgba(16, 185, 129, 0.12);
-    color: rgb(var(--v-theme-success));
-  }
-
-  .section-title {
-    margin: 0 0 4px;
-    font-size: 20px;
-    line-height: 28px;
-    font-weight: 600;
-    color: rgb(var(--v-theme-onSurface));
-  }
-
-  .section-subtitle {
-    margin: 0;
-    font-size: 14px;
-    line-height: 22px;
-    color: rgb(var(--v-theme-onSurfaceVariant));
-  }
-
-  .availability-grid,
-  .form-grid {
-    display: grid;
-    gap: 16px;
-  }
-
-  .booking__input {
-    width: 100%;
-    @apply bg-md3-surfaceVariant;
-    border-radius: 8px;
-    box-shadow: none !important;
-    padding: 1px 12px 8px 12px;
-    @apply text-md3-onSurface;
-
-    .label {
-      font-size: 12px;
-    }
-
-    &-body {
-      display: flex;
-      font-size: 14px;
-      gap: 8px;
-      //margin-top: 4px;
-    }
-  }
-
-  @media screen and (min-width: 760px) {
-    .availability-grid,
-    .form-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  @media screen and (max-width: 760px) {
-    .availability-modal__body {
-      padding: 16px;
-    }
-
-    .section-card {
-      padding: 16px;
-    }
-
-    .section-head {
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 18px;
-      line-height: 26px;
-    }
-  }
-</style>

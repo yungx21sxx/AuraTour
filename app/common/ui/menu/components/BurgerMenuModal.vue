@@ -270,7 +270,7 @@
                   <NuxtLink
                     v-if="['MANAGER', 'ADMIN'].includes(authUser.role)"
                     :prepend-icon="mdiAccountLockOpen"
-                    href="/admin/bookings"
+                    href="/admin"
                     class="flex items-center gap-3 py-2 px-0 rounded-none no-underline text-md3-onSurface bg-transparent border-none transition-all duration-200 cursor-pointer hover:bg-transparent hover:text-md3-primary"
                   >
                     <div

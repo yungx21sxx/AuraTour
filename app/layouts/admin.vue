@@ -8,6 +8,9 @@
       ></v-app-bar-nav-icon>
 
       <v-toolbar-title class="font-weight-medium">Админка</v-toolbar-title>
+      <v-btn text to="/" :prepend-icon="mdiLogout">
+        <span class="hidden md:block">На главную</span>
+      </v-btn>
     </v-app-bar>
 
     <v-navigation-drawer
@@ -84,22 +87,10 @@
 </template>
 
 <script setup lang="ts">
-  import {
-    mdiAccountRemoveOutline,
-    mdiAccountSearchOutline,
-    mdiChartBoxOutline,
-    mdiClipboardTextClockOutline,
-    mdiCloudUploadOutline,
-    mdiCurrencyUsd,
-    mdiFileDocumentOutline,
-    mdiHomeOutline,
-    mdiMapSearchOutline,
-    mdiMenu,
-    mdiPlusCircleOutline,
-    mdiShieldStarOutline,
-  } from '@mdi/js';
+  import { mdiAccountRemoveOutline, mdiHomeOutline, mdiLogout, mdiMenu } from '@mdi/js';
   import { computed, watch } from 'vue';
   import { useDisplay } from 'vuetify';
+  import { getAdminNavigationItems } from '~/common/admin/navigation';
   import { useAuth } from '~/common/auth/useAuth';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
@@ -110,64 +101,7 @@
   const route = useRoute();
   const drawer = ref(false);
 
-  const navigationItems = computed(() => {
-    const items = [];
-
-    if (auth.isAdmin) {
-      items.push(
-        {
-          title: 'Пользователи',
-          to: '/admin/users',
-          icon: mdiAccountSearchOutline,
-        },
-        {
-          title: 'Статистика',
-          to: '/admin/statistics',
-          icon: mdiChartBoxOutline,
-        },
-        {
-          title: 'SEO-страницы',
-          to: '/admin/seo-pages',
-          icon: mdiFileDocumentOutline,
-        },
-        {
-          title: 'Импорт объектов Alean',
-          to: '/admin/alean-import',
-          icon: mdiCloudUploadOutline,
-        },
-        {
-          title: 'Цены Alean',
-          to: '/admin/alean-prices',
-          icon: mdiCurrencyUsd,
-        },
-        {
-          title: 'Объекты на модерации',
-          to: '/admin/moderation',
-          icon: mdiShieldStarOutline,
-        },
-      );
-    }
-
-    items.push(
-      {
-        title: 'Бронирования',
-        to: '/admin/bookings',
-        icon: mdiClipboardTextClockOutline,
-      },
-      {
-        title: 'Создать объект',
-        to: '/admin/create-listing',
-        icon: mdiPlusCircleOutline,
-      },
-      {
-        title: 'Найти объект',
-        to: '/admin/listing-search',
-        icon: mdiMapSearchOutline,
-      },
-    );
-
-    return items;
-  });
+  const navigationItems = computed(() => getAdminNavigationItems(auth.role));
 
   watch(
     mdAndUp,

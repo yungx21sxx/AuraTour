@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { mdiArrowRight, mdiCalendarSearch } from '@mdi/js';
   import { storeToRefs } from 'pinia';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
   import useAleanAvailabilityQuery from '~/modules/Listing/entities/listing/model/useAleanAvailabilityQuery';
@@ -55,23 +56,35 @@
         <v-progress-linear indeterminate color="white" />
       </template>
     </v-alert>
-    <v-alert
+    <div
       v-else-if="showAvailabilityFallback"
-      color="primary"
-      variant="tonal"
-      type="info"
-      class="mb-4"
-      title="Уточнить доступность номеров"
+      class="mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-4 rounded-2xl bg-[#f5f4fb] p-5 sm:gap-x-4 sm:p-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6"
     >
-      <template #text>
-        <div class="mb-4 mt-2">
-          Отправьте заявку, и мы проверим наличие номеров на выбранные даты и сообщим вам доступные
-          варианты и цены.
-        </div>
-
-        <v-btn color="primary" @click="availabilityCheckModal = true"> Отправить заявку</v-btn>
-      </template>
-    </v-alert>
+      <div
+        class="flex h-11 w-11 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-primary sm:h-12 sm:w-12"
+        aria-hidden="true"
+      >
+        <v-icon :icon="mdiCalendarSearch" size="24" />
+      </div>
+      <div role="status">
+        <h3 class="m-0 text-lg font-semibold leading-6 text-slate-900">
+          Уточним наличие номеров для вас
+        </h3>
+        <p class="mb-0 mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+          Оставьте заявку: менеджер проверит доступность на ваши даты и свяжется с вами, чтобы
+          предложить варианты и уточнить цены.
+        </p>
+      </div>
+      <v-btn
+        color="primary"
+        variant="flat"
+        :append-icon="mdiArrowRight"
+        class="col-span-2 !h-12 !rounded-xl !px-5 !text-sm !font-semibold !normal-case sm:col-span-1 sm:col-start-2 sm:justify-self-start lg:col-start-3 lg:row-start-1"
+        @click="availabilityCheckModal = true"
+      >
+        Отправить заявку
+      </v-btn>
+    </div>
     <AleanAvailabilityCheckModal v-model="availabilityCheckModal" />
     <div
       v-if="aleanListing.SpecialRequirements"

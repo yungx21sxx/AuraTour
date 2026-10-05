@@ -161,7 +161,7 @@
                   <BtnPrimary
                     v-if="['MANAGER', 'ADMIN'].includes(authUser.role)"
                     :prepend-icon="mdiAccountCircleOutline"
-                    href="/admin/bookings"
+                    href="/admin"
                     block
                     class="mb-2"
                     >Админка</BtnPrimary

@@ -338,8 +338,8 @@
           v-if="manualListingData.calculatedPrices"
           block
           class="mt-6"
-          @click="openListingCheckout()"
           :append-icon="mdiCalendarCheckOutline"
+          @click="openListingCheckout()"
         >
           Забронировать
         </BtnPrimary>

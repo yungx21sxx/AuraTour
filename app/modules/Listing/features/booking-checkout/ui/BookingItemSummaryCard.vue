@@ -22,8 +22,8 @@
 </script>
 
 <template>
-  <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <div class="p-5">
+
+   
       <div class="flex items-start gap-4">
         <div v-if="imageUrl" class="h-24 w-32 shrink-0 overflow-hidden rounded-2xl bg-slate-100">
           <img :src="imageUrl" :alt="imageAlt || title" class="h-full w-full object-cover" />
@@ -47,6 +47,5 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+   
 </template>

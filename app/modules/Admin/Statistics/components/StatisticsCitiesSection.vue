@@ -112,12 +112,12 @@
         </v-chip>
       </div>
 
-      <v-expansion-panels variant="accordion" multiple class="space-y-4">
+      <v-expansion-panels variant="accordion" multiple>
         <v-expansion-panel
           v-for="city in props.cities"
           :key="city.cityName"
           elevation="0"
-          class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+          class="overflow-hidden border border-slate-200 shadow-sm"
         >
           <v-expansion-panel-title class="px-5 py-5">
             <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

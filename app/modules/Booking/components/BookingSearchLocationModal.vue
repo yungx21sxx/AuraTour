@@ -64,7 +64,7 @@
             @click="localModelValue = false"
           />
           <div>
-            <h3>Поиск жилья</h3>
+            <h3 class="font-bold">Поиск жилья</h3>
             <p class="text-sm text-md3-onSurfaceVariant">
               Города, типы жилья и отели в одном месте
             </p>

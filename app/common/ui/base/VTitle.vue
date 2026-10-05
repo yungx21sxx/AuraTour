@@ -23,10 +23,10 @@
 <template>
   <div :class="[`text-${align}`, fontSize === 'xl' ? 'mt-14 mb-10' : 'mt-10 mb-6']">
     <svg
+      v-if="decoration"
       viewBox="0 0 64 8"
       fill="none"
       aria-hidden="true"
-      v-if="decoration"
       :class="[
         'mb-2 h-2 w-16',
         align === 'center' ? 'mx-auto' : '',
@@ -42,7 +42,7 @@
       <path
         d="M1 4C6 0 10 0 15 4S24 8 29 4 38 0 43 4s9 4 14 0 6-4 6-4"
         :stroke="`url(#${gradientId})`"
-        stroke-width="2"
+        stroke-width="3"
         stroke-linecap="round"
       />
     </svg>

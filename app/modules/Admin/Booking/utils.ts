@@ -51,6 +51,21 @@ export function getStatusColor(status: string) {
   }
 }
 
+export function getAleanPaymentStatusText(status: string) {
+  switch (status) {
+    case 'WAITING_PREPAYMENT':
+      return 'Ожидает предоплату';
+    case 'PREPAID_OR_WAITING_MAIN':
+      return 'Внесена предоплата';
+    case 'PAID_FULL':
+      return 'Полностью оплачено';
+    case 'CANCELLED':
+      return 'Отменено';
+    default:
+      return '';
+  }
+}
+
 export function beautifyDates(dateInput: Date | string): string {
   const date = new Date(dateInput);
   const now = new Date();

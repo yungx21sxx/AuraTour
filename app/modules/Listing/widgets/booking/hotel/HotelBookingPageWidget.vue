@@ -45,7 +45,7 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
 </script>
 
 <template>
-  <div class="bg-surface -mb-12 border-0 border-b-[1px] border-solid border-[#E5E5E5]">
+  <div class="border-0 border-b-[1px] border-solid border-[#E5E5E5]">
     <div v-if="hotelError" class="mx-auto max-w-6xl px-4 py-6 md:px-6">
       <v-alert
         type="error"
@@ -68,19 +68,13 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
     >
       <template #summary>
         <BookingItemSummaryCard
-          :title="hotelData.HotelName"
-          :address="hotelData.address"
-          :image-url="selectedRoomPhoto"
-          :image-alt="
+          :title="
             selectedRoom?.RoomCategoryName ||
             selectedRoom?.RoomCategoryShortName ||
-            hotelData.HotelName
+            'Номер'
           "
-          :badge-text="
-            selectedRoom
-              ? selectedRoom.RoomCategoryName || selectedRoom.RoomCategoryShortName
-              : null
-          "
+          :address="hotelData.address"
+          :image-url="selectedRoomPhoto"
           :fallback-icon="mdiBedOutline"
         />
       </template>
@@ -105,8 +99,8 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
       </template>
 
       <template #sidebar>
-        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-20">
-          <div class="p-5">
+        <div class="lg:sticky lg:top-20">
+          <div>
             <div class="mb-4 flex items-center gap-3">
               <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50">
                 <v-icon :icon="mdiCheckCircleOutline" class="text-sky-600" />
@@ -122,7 +116,7 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
             <v-alert
               v-else-if="offersError"
               type="warning"
-              variant="tonal"
+              variant="outlined"
               rounded="xl"
               :text="offersError"
             />
@@ -138,7 +132,7 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
                   "
                 >
                   <div class="flex items-start gap-2">
-                    <v-radio :value="offer.offerKey" class="mt-1" density="compact" />
+                    <v-radio :value="offer.offerKey" class="mt-1 !flex-none" density="compact" />
                     <div class="min-w-0 flex-1">
                       <div class="text-lg font-semibold text-slate-900">
                         {{ offer.totalPrice.toLocaleString('ru-RU') }} ₽
@@ -158,7 +152,7 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
 
               <div v-if="selectedOffer" class="flex items-center justify-between">
                 <span class="text-base font-semibold text-slate-900">Выбранный тариф</span>
-                <span class="text-2xl font-semibold text-slate-900">
+                <span class="text-xl font-semibold text-slate-900">
                   {{ selectedOffer.totalPrice.toLocaleString('ru-RU') }} ₽
                 </span>
               </div>
@@ -166,8 +160,9 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
 
             <v-alert
               v-else-if="calculation && calculation.offers.length === 0"
-              type="info"
-              variant="tonal"
+              variant="outlined"
+              type="warning"
+              color="primary"
               rounded="xl"
               text="На выбранные даты и состав гостей вариантов размещения нет."
             />

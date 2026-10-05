@@ -15,7 +15,7 @@
 
 <script lang="ts" setup>
   import { onBeforeUnmount, onMounted, ref } from 'vue';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+import useListing from '~/modules/Listing/entities/listing/model/useListing';
 
   const { listing, listingSourceType } = useListing();
 

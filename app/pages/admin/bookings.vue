@@ -1,5 +1,5 @@
 <template>
-  <v-container class="py-6">
+  <div>
     <div class="flex flex-col gap-6">
       <div class="flex flex-col gap-2">
         <h1 class="text-3xl font-semibold text-slate-900">Бронирования</h1>
@@ -65,19 +65,17 @@
       />
 
       <v-infinite-scroll v-else mode="intersect" margin="200" color="primary" @load="onLoadMore">
-        <div class="space-y-6">
-          <v-expansion-panels>
-            <FullBookingItemAdmin
-              v-for="booking in bookings"
-              :key="booking.id"
-              :booking="booking"
-              @on-update="onBookingsUpdate"
-            />
-          </v-expansion-panels>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <FullBookingItemAdmin
+            v-for="booking in bookings"
+            :key="booking.id"
+            :booking="booking"
+            @on-update="onBookingsUpdate"
+          />
         </div>
       </v-infinite-scroll>
     </div>
-  </v-container>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -91,8 +89,8 @@
   import { computed, ref, watch } from 'vue';
   import { apiFetch } from '~/common/api/client';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
   import useSearch from '~/common/stores/useSearchInitData';
+  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
 
   definePageMeta({
     layout: 'admin',

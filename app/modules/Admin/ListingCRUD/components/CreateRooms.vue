@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
 
-  import { mdiClose } from '@mdi/js';
+  import { mdiBedOutline, mdiClose } from '@mdi/js';
   import { getPlacesString, getRoomString } from '~/common/lib/wordForms';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
@@ -244,7 +244,16 @@
   </v-dialog>
 
   <section class="mt-4 flex flex-col gap-3 rounded-3xl bg-[#f7f8fc] p-6">
-    <h3 class="m-0 text-2xl font-bold leading-tight">Создание номеров</h3>
+    <div class="flex items-center gap-3">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+      >
+        <v-icon :icon="mdiBedOutline" size="21" />
+      </span>
+      <h3 class="m-0 text-[22px] font-semibold leading-tight max-[500px]:text-xl">
+        Создание номеров
+      </h3>
+    </div>
     <p class="m-0 text-[#6a6d81]">Загрузка номеров и заполнение всех полей обязательны</p>
     <div class="flex flex-col gap-3">
       <BtnPrimary @click="roomFormModal = true">Добавить номер</BtnPrimary>

@@ -191,7 +191,7 @@
         <v-chip v-for="food of listing.food" :key="food" variant="outlined">{{ food }}</v-chip>
       </v-chip-group>
       <div v-if="listing.foodDescription" class="info__text">
-        <v-alert type="info" class="mt-4" color="primary" variant="tonal">
+        <v-alert type="info" class="mt-4" color="primary" variant="outlined">
           <template #text>
             <p style="white-space: pre-wrap">{{ listing.foodDescription }}</p>
           </template>

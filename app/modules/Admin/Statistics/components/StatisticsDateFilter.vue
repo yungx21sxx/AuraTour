@@ -46,15 +46,10 @@
   <div class="statistics-date-filter mt-8">
     <button
       type="button"
-      class="flex w-full items-center gap-4 rounded-3xl border border-slate-200 bg-white px-4 py-4 text-left shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
+      class="flex w-full items-center gap-4 rounded-3xl border border-slate-200 bg-surface px-4 py-4 text-left shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
       @click="datePickerModalModel = true"
     >
-      <div
-        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
-      >
-        <v-icon :icon="mdiCalendarMonthOutline" size="22"></v-icon>
-      </div>
-
+    <v-icon :icon="mdiCalendarMonthOutline" size="22"></v-icon>  
       <div class="min-w-0 flex-1">
         <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
           Период статистики
@@ -75,7 +70,7 @@
 
     <DateRangePickModal v-model:range="calendarRange" v-model:is-open="datePickerModalModel" />
 
-    <v-btn variant="text" color="secondary" @click="emit('reset')">Сбросить даты</v-btn>
+    <v-btn variant="outlined" color="secondary" @click="emit('reset')">Сбросить даты</v-btn>
   </div>
 </template>
 

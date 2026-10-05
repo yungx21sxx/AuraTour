@@ -4,8 +4,7 @@ import type {
   BookingAdminListResponse,
   BookingSortField,
 } from '#shared/types/response/booking.response';
-import type { BookingStatus as PrismaBookingStatus } from '@prisma/client';
-import { Prisma } from '@prisma/client';
+import type { BookingStatus as PrismaBookingStatus, Prisma  } from '@prisma/client';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 10;

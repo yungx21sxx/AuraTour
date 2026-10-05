@@ -134,7 +134,7 @@
 
 <template>
   <v-form ref="formRef" class="space-y-5" @submit.prevent="submitForm">
-    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div>
       <div class="mb-5 flex items-start gap-4">
         <div
           class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-primary"
@@ -149,7 +149,7 @@
         </div>
       </div>
 
-      <div class="grid gap-4 md:grid-cols-2">
+      <div class="grid gap-0 md:gap-4 md:grid-cols-2">
         <v-text-field
           v-model="formData.userName"
           variant="outlined"
@@ -169,27 +169,25 @@
           :rules="formRules.surname"
         />
       </div>
-
-      <div class="mt-4 grid gap-4">
-        <PhoneInput
-          v-model="formData.userPhone"
-          variant="outlined"
-          density="comfortable"
-          rounded="xl"
-          required
-          :rules="formRules.phone"
-        />
-        <v-text-field
-          v-model="formData.userEmail"
-          variant="outlined"
-          density="comfortable"
-          rounded="xl"
-          required
-          label="Email"
-          :prepend-inner-icon="mdiEmailOutline"
-          :rules="formRules.email"
-        />
-      </div>
+     
+      <PhoneInput
+        v-model="formData.userPhone"
+        variant="outlined"
+        density="comfortable"
+        rounded="xl"
+        required
+        :rules="formRules.phone"
+      />
+      <v-text-field
+        v-model="formData.userEmail"
+        variant="outlined"
+        density="comfortable"
+        rounded="xl"
+        required
+        label="Email"
+        :prepend-inner-icon="mdiEmailOutline"
+        :rules="formRules.email"
+      />
 
       <v-alert class="mt-4" type="info" color="primary" variant="outlined" rounded="xl">
         Мы отправим ваучер с деталями бронирования на почту сразу после подтверждения. После
@@ -199,7 +197,6 @@
 
     <div
       v-if="isAlean && additionalGuestsCount > 0"
-      class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
     >
       <div class="mb-5 flex items-start gap-4">
         <div
@@ -219,14 +216,13 @@
         <div
           v-for="(guest, index) in formData.guests"
           :key="index"
-          class="rounded-2xl border border-slate-200 bg-slate-50 p-4"
         >
           <div class="mb-4">
             <div class="text-base font-semibold text-slate-900">Гость {{ index + 2 }}</div>
             <div class="text-sm text-slate-500">Дополнительный участник поездки</div>
           </div>
 
-          <div class="grid gap-4 md:grid-cols-2">
+          <div class="grid gap-0 md:gap-4 md:grid-cols-2">
             <v-text-field
               v-model="guest.name"
               variant="outlined"
@@ -250,7 +246,7 @@
       </div>
     </div>
 
-    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div>
       <div class="mb-5 flex items-start gap-4">
         <div
           class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
@@ -275,7 +271,7 @@
         label="Комментарий"
       />
 
-      <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div>
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="inline-flex items-center gap-3 text-sm font-medium text-slate-900">
             <v-icon :icon="mdiCarOutline" size="20" />
@@ -298,7 +294,7 @@
       </div>
     </div>
 
-    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div>
       <div class="mb-5 flex items-start gap-4">
         <div
           class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600"
@@ -331,7 +327,6 @@
 
       <div class="mt-4 flex justify-center">
         <v-btn
-          max-width="520px"
           width="100%"
           rounded="xl"
           size="large"

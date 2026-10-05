@@ -149,7 +149,7 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
 
               <div class="flex items-center justify-between">
                 <span class="text-base font-semibold text-slate-900">Итого</span>
-                <span class="text-2xl font-semibold text-slate-900">
+                <span class="text-xl md:text-2xl font-semibold text-slate-900">
                   {{ priceResult.price.totalPrice.toLocaleString('ru-RU') }} ₽
                 </span>
               </div>

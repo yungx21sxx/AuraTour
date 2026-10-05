@@ -19,6 +19,11 @@
   );
 
   const handleScroll = () => {
+    // Vuetify fixes the document while a dialog is open, temporarily resetting scrollY.
+    if (document.documentElement.classList.contains('v-overlay-scroll-blocked')) {
+      return;
+    }
+
     const currentScrollY = window.scrollY;
 
     // Показываем меню, если скроллим вниз и скрываем только при старте страницы

@@ -13,17 +13,6 @@ import {
 } from '~/modules/Admin/ListingCRUD/utils/listingForm';
 import { apiFetch } from '~/common/api/client';
 
-function scrollToErrors() {
-  if (!import.meta.client) {
-    return;
-  }
-
-  window.scrollTo({
-    top: document.body.scrollHeight,
-    behavior: 'smooth',
-  });
-}
-
 export default function useUpdateListing() {
   const listingFormStore = useListingFormStore();
   const { sendListingValidationMassage } = useTelegram();
@@ -67,7 +56,6 @@ export default function useUpdateListing() {
 
     if (errors.length > 0 || !payload) {
       listingFormStore.setErrorMessages(errors);
-      scrollToErrors();
       return null;
     }
 
@@ -100,7 +88,6 @@ export default function useUpdateListing() {
     } catch (error) {
       console.error('Failed to update listing', error);
       listingFormStore.setErrorMessages(['Что-то пошло не так']);
-      scrollToErrors();
       return null;
     } finally {
       listingFormStore.isLoading = false;

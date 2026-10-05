@@ -243,14 +243,14 @@ import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBooking
     </div>
     <div v-if="bookings && bookings.length > 0">
       <h2 class="title mt-6 mb-4">Бронирования</h2>
-      <v-expansion-panels>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <FullBookingItemAdmin
           v-for="booking of bookings"
           :key="booking.id"
           :booking="booking as any"
           @on-update="refreshBookings"
         />
-      </v-expansion-panels>
+      </div>
     </div>
 
     <!--		-->

@@ -1,4 +1,11 @@
 <script setup lang="ts">
+  import {
+    mdiBedOutline,
+    mdiCalendarMonthOutline,
+    mdiCurrencyRub,
+    mdiHomeOutline,
+    mdiTuneVariant,
+  } from '@mdi/js';
   import { storeToRefs } from 'pinia';
 
   import { useAuthUser } from '~/common/auth/useAuthUser';
@@ -23,6 +30,7 @@
 
   const isCreateMode = computed(() => props.mode === 'create');
   const isAdmin = computed(() => authUser.value?.role === 'ADMIN');
+  const errorsRef = ref<HTMLDivElement | null>(null);
 
   const { formData, initialData, errorMessages, isLoading, isHotelListing, canChooseRooms } =
     storeToRefs(listingFormStore);
@@ -45,6 +53,16 @@
       persistDraft();
     },
     { deep: true },
+  );
+
+  watch(
+    errorMessages,
+    (messages) => {
+      if (messages.length > 0) {
+        errorsRef.value?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }
+    },
+    { flush: 'post' },
   );
 
   onMounted(() => {
@@ -70,16 +88,24 @@
 </script>
 
 <template>
-  <div class="create mt-8">
+  <div>
     <v-form ref="form">
-      <section class="listing-form__section">
-        <h2 class="listing-form__title mb-6">
-          {{ isCreateMode ? 'Cоздать объект' : 'Редактировать объект' }}
-        </h2>
+      <section
+        class="flex flex-col rounded-3xl [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
+      >
+        <div class="mb-8 flex items-center gap-3">
+          <span
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+          >
+            <v-icon :icon="mdiHomeOutline" size="23" />
+          </span>
+          <h2 class="m-0 text-[30px] font-bold leading-tight max-[500px]:text-[24px]">
+            {{ isCreateMode ? 'Cоздать объект' : 'Редактировать объект' }}
+          </h2>
+        </div>
         <v-select
           v-model="formData.typeId"
           variant="outlined"
-          density="default"
           :items="initialData.housingTypes"
           item-title="name"
           item-value="id"
@@ -103,10 +129,10 @@
         <v-textarea
           v-model="formData.description"
           auto-grow
-          :variant="isCreateMode ? undefined : 'outlined'"
+          variant="outlined"
           label="Введите описание"
         />
-        <p class="listing-form__hint">Выберите или введите название города</p>
+        <p class="m-0 text-[#6a6d81]">Выберите или введите название города</p>
         <v-autocomplete
           v-model="formData.cityId"
           variant="outlined"
@@ -117,22 +143,35 @@
           required
         ></v-autocomplete>
       </section>
-
+      <v-divider class="mt-6" />
       <SetManager v-if="isAdmin" />
-
+      <v-divider v-if="isAdmin" class="mt-6" />
       <SetLocation />
+      <v-divider class="mt-6" />
       <FileUploader v-model="formData.photos" />
-
+      <v-divider class="my-6" />
       <v-alert
         v-if="!formData.typeId"
         type="warning"
-        class="mt-4"
+        variant="outlined"
         text="Выберите тип жилья, для того чтобы ввести параметры объекта."
       />
-      <section v-else class="listing-form__section mt-4">
-        <h3 class="listing-form__subtitle">Параметры объекта</h3>
-        <div class="listing-form__content">
-          <div v-if="!isHotelListing" class="form__flex">
+      <section
+        v-else
+        class="flex flex-col gap-3 rounded-3xl max-[500px]:p-[18px] [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
+      >
+        <div class="mb-2 flex items-center gap-3">
+          <span
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+          >
+            <v-icon :icon="mdiTuneVariant" size="21" />
+          </span>
+          <h3 class="m-0 text-[22px] font-semibold leading-tight max-[500px]:text-xl">
+            Параметры объекта
+          </h3>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div v-if="!isHotelListing" class="flex gap-3 max-[500px]:flex-col max-[500px]:gap-2">
             <v-text-field
               v-model.number="formData.places"
               label="Количество спальных мест"
@@ -152,7 +191,10 @@
               variant="outlined"
             />
           </div>
-          <div v-if="!isHotelListing && formData.typeId === 1" class="form__flex">
+          <div
+            v-if="!isHotelListing && formData.typeId === 1"
+            class="flex gap-3 max-[500px]:flex-col max-[500px]:gap-2"
+          >
             <v-text-field
               v-model.number="formData.flatProperties.floor"
               label="Этаж"
@@ -168,7 +210,7 @@
             <v-switch v-model="formData.flatProperties.elevator" color="blue" label="Лифт" />
           </div>
 
-          <div class="form__flex">
+          <div class="flex gap-3 max-[500px]:flex-col max-[500px]:gap-2">
             <v-text-field
               v-model.number="formData.minDaysOrder"
               label="Минимальное количество дней проживания"
@@ -184,8 +226,11 @@
               variant="outlined"
             />
           </div>
-          <h3 class="listing-form__subtitle listing-form__subtitle_small">Доп. места</h3>
-          <div class="form__flex">
+          <h4 class="mb-0 mt-2 flex items-center gap-2 text-lg font-semibold leading-tight">
+            <v-icon :icon="mdiBedOutline" size="20" class="text-md3-primary" />
+            Доп. места
+          </h4>
+          <div class="flex gap-3 max-[500px]:flex-col max-[500px]:gap-2">
             <v-text-field
               v-if="!isHotelListing"
               v-model.number="formData.extraPlacesCount"
@@ -217,7 +262,7 @@
             required
             variant="outlined"
           ></v-select>
-          <v-label class="listing-form__label">
+          <v-label class="m-0 text-[#6a6d81]">
             Нужно указывать для корректной фильтрации жилья в каталоге
           </v-label>
           <v-select
@@ -249,13 +294,23 @@
           ></v-select>
         </div>
       </section>
-
-      <section v-if="!isHotelListing" class="listing-form__section set-price-listingFormData mt-4">
-        <h3 class="listing-form__subtitle">Цены</h3>
-        <p class="listing-form__description">
+      <v-divider class="my-6" />
+      <section
+        v-if="!isHotelListing"
+        class="flex flex-col gap-3 rounded-3xl max-[500px]:p-[18px] [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
+      >
+        <div class="mb-2 flex items-center gap-3">
+          <span
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+          >
+            <v-icon :icon="mdiCurrencyRub" size="21" />
+          </span>
+          <h3 class="m-0 text-[22px] font-semibold leading-tight max-[500px]:text-xl">Цены</h3>
+        </div>
+        <p class="mb-0 text-[#6a6d81]">
           Укажите минимальную цену, после чего добавьте периоды цен.
         </p>
-        <div class="listing-form__content">
+        <div class="flex flex-col gap-3">
           <v-text-field
             v-model.number="formData.minPrice"
             variant="outlined"
@@ -263,8 +318,11 @@
             label="Минимальная цена"
           />
         </div>
-        <h3 class="listing-form__subtitle listing-form__subtitle_spaced">Периоды цен</h3>
-        <p class="listing-form__description">
+        <h4 class="mb-0 mt-2 flex items-center gap-2 text-lg font-semibold leading-tight">
+          <v-icon :icon="mdiCalendarMonthOutline" size="20" class="text-md3-primary" />
+          Периоды цен
+        </h4>
+        <p class="mb-0 text-[#6a6d81]">
           Нужны для того, чтобы пользователь видел актуальную цену в зависимости от выбранных дат.
         </p>
         <PeriodsCreater v-model="formData.pricePeriods" />
@@ -283,105 +341,17 @@
         >Отправить на модерацию</v-btn
       >
 
-      <div v-if="errorMessages.length > 0">
-        <template v-if="isCreateMode">
-          <v-alert v-for="error of errorMessages" :key="error" type="error" class="mb-4">{{
-            error
-          }}</v-alert>
-        </template>
-        <template v-else>
-          <h4 class="mb-2 mt-4">Не заполенны следующие поля:</h4>
-          <ul class="mb-8">
-            <li v-for="error of errorMessages" :key="error">{{ error }}</li>
-          </ul>
-        </template>
+      <div v-if="errorMessages.length > 0" ref="errorsRef" class="mt-6">
+        <v-alert
+          v-for="error of errorMessages"
+          :key="error"
+          variant="outlined"
+          type="error"
+          class="mb-4"
+        >
+          {{ error }}
+        </v-alert>
       </div>
     </v-form>
   </div>
 </template>
-
-<style scoped lang="scss">
-  .listing-form {
-    &__section {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 24px;
-      background: #f7f8fc;
-      border-radius: 24px;
-    }
-
-    &__title,
-    &__subtitle {
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    &__title {
-      font-size: 32px;
-    }
-
-    &__subtitle {
-      font-size: 24px;
-      margin-bottom: 0;
-    }
-
-    &__subtitle_small {
-      font-size: 18px;
-    }
-
-    &__subtitle_spaced {
-      margin-top: 8px;
-    }
-
-    &__description {
-      color: #6a6d81;
-      margin-bottom: 0;
-    }
-
-    &__content {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    &__hint,
-    &__label {
-      color: #6a6d81;
-      margin: 0;
-    }
-
-    &__section :deep(.v-input__details) {
-      min-height: 12px;
-      padding-top: 2px;
-    }
-  }
-
-  .form__flex {
-    display: flex;
-    gap: 12px;
-  }
-
-  @media screen and (max-width: 500px) {
-    .form__flex {
-      flex-direction: column;
-      gap: 8px;
-    }
-  }
-
-  @media screen and (max-width: 500px) {
-    .listing-form {
-      &__title {
-        font-size: 26px;
-      }
-
-      &__subtitle {
-        font-size: 20px;
-      }
-
-      &__section {
-        padding: 18px;
-      }
-    }
-  }
-</style>

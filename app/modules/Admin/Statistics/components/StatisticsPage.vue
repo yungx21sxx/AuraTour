@@ -25,8 +25,6 @@
 
 <template>
   <div class="statistics-page">
-    <h1 class="text-center">Статистика</h1>
-
     <section class="statistics-page__module">
       <StatisticsDateFilter
         :date-picker-modal="datePickerModal"

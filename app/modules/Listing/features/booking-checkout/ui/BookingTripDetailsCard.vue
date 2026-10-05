@@ -27,14 +27,14 @@
 </script>
 
 <template>
-  <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <div class="p-5">
+
+    <div>
       <div class="mb-4 text-lg font-semibold text-slate-900">Параметры поездки</div>
 
       <div class="grid gap-4 md:grid-cols-2">
         <button
           type="button"
-          class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-slate-300"
+          class="rounded-2xl border border-slate-200 bg-slate-50 p-2 md:p-4 text-left transition hover:border-slate-300"
           @click="emit('open-date-modal')"
         >
           <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Даты</div>
@@ -52,7 +52,7 @@
           <template #activator="{ activatorProps, describedGroup }">
             <button
               type="button"
-              class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-slate-300"
+              class="rounded-2xl border border-slate-200 bg-slate-50 p-2 md:p-4 text-left transition hover:border-slate-300"
               v-bind="activatorProps"
             >
               <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Гости</div>
@@ -65,5 +65,5 @@
         </SetGuestSelector>
       </div>
     </div>
-  </div>
+
 </template>

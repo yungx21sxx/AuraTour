@@ -58,7 +58,7 @@
   });
 
   const disableMenu = computed(() => {
-    return ['/', '/about', '/booking/hotel', '/booking/listing', '/sdat-zhile'].includes(
+    return ['/', '/about', '/sdat-zhile'].includes(
       route.path,
     );
   });

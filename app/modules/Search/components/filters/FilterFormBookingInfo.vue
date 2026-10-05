@@ -236,8 +236,8 @@
         <v-btn
           block
           :prepend-icon="mdiTuneVariant"
-          @click="filtersModalIsOpen = true"
-                    class="booking__submit_btn btn-primary"
+          class="booking__submit_btn btn-primary"
+                    @click="filtersModalIsOpen = true"
         >
           Фильтры жилья
         </v-btn>
