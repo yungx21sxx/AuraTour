@@ -2,10 +2,10 @@ import { prisma } from '#server/service/prisma.service';
 import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
 import { PriceUtils } from '#shared/utils/price.utils';
-import { Prisma } from '@prisma/client';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
+import type { Prisma } from '~~/prisma/generated/client';
 
-const listingWithIncludes = Prisma.validator<Prisma.ListingDefaultArgs>()({
+const listingWithIncludes = {
   include: {
     manualListingData: {
       include: {
@@ -35,7 +35,7 @@ const listingWithIncludes = Prisma.validator<Prisma.ListingDefaultArgs>()({
     city: { include: { region: true } },
     reviews: { select: { rating: true } },
   },
-});
+} satisfies Prisma.ListingDefaultArgs;
 
 export type ListingWithAllRelations = Prisma.ListingGetPayload<typeof listingWithIncludes> & {
   calculatedPrices: CatalogCalculatedPrices | null;

@@ -57,7 +57,7 @@ class PhotoService {
       if (!width || !height) return null;
 
       const isPortrait = height > width;
-      let resizeOptions: sharp.ResizeOptions | null;
+      let resizeOptions: { width?: number; height?: number; fit: 'inside' } | null;
 
       if (isPortrait) {
         resizeOptions = height > 1080 ? { height: 1080, fit: 'inside' } : null;

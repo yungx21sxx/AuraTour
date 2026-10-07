@@ -3,7 +3,7 @@ import { upsertListingStatistic } from '#server/service/statistics.service';
 import { telegramService } from '#server/service/telegram.service';
 import { sendBookingVoucherEmail } from '#server/utils/mail.utils';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '~~/prisma/generated/client';
 import { v1 } from 'uuid';
 
 interface EventActor {

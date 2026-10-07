@@ -11,8 +11,8 @@ import type {
 } from '#shared/types/response/listing.response';
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
 import { PriceUtils } from '#shared/utils/price.utils';
-import type { Prisma } from '@prisma/client';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
+import type { Prisma } from '~~/prisma/generated/client';
 
 type SearchSortBy = 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'early' | 'last';
 type DistanceListItem = {
@@ -79,6 +79,10 @@ class ListingsService {
 
   private sortPhotosByPosition<T extends { position: number | null }>(photos: T[] = []): T[] {
     return [...photos].sort((left, right) => (left.position ?? 0) - (right.position ?? 0));
+  }
+
+  private serializeDate(value: Date | string | number): string {
+    return (value instanceof Date ? value : new Date(value)).toISOString();
   }
 
   private mapDistanceList(distanceList?: DistanceListItem[] | null): DistanceListItem[] | null {
@@ -903,7 +907,7 @@ class ListingsService {
         photos: listing.photos.slice(0, 6),
         places: listing.places ?? null,
         score: listing.score,
-        createdAt: listing.createdAt.toISOString(),
+        createdAt: this.serializeDate(listing.createdAt),
         avatar: null,
         roomCount: listing.roomCount ?? null,
         area: listing.area,
@@ -993,7 +997,7 @@ class ListingsService {
         infrastructure: isManual
           ? listing.infrastructure.map((item) => item.infrastructure.name)
           : this.getAleanInfrastructureNames(aleanData?.InfrastructureObjectList),
-        createdAt: listing.createdAt.toISOString(),
+        createdAt: this.serializeDate(listing.createdAt),
       };
     });
 

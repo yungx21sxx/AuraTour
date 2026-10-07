@@ -1,14 +1,14 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/UniversalBookingModal.vue -->
 <script setup lang="ts">
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
-  import { mdiChevronLeft, mdiClose } from '@mdi/js';
-  import { useBookingQueryUtils } from '~/modules/Booking';
-  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
-  import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
-  import type {
-    ICitySearchItem,
-    IListingTypeSearchItem,
-  } from '~/modules/Booking/types/response.types';
+import { mdiChevronLeft, mdiClose } from '@mdi/js';
+import { useBookingQueryUtils } from '~/modules/Booking';
+import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
+import type {
+  ICitySearchItem,
+  IListingTypeSearchItem,
+} from '~/modules/Booking/types/response.types';
 
   const props = defineProps<{
     modelValue: boolean;
@@ -39,7 +39,7 @@
     childrenAges: (number | null)[];
   }
   const peapleCount = defineModel<IPeopleCount>('peaple-count', {
-    default: { adults: 2, children: 0, childrenAges: [] },
+    default: () => ({ adults: 2, children: 0, childrenAges: [] }),
   });
 
   const localModelValue = computed({

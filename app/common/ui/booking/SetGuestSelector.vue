@@ -9,11 +9,11 @@
   }
 
   const peapleCount = defineModel<IPeopleCount>('peaple-count', {
-    default: {
+    default: () => ({
       adults: 2,
       children: 0,
       childrenAges: [],
-    },
+    }),
   });
 
   // Локальная копия данных для работы внутри компонента

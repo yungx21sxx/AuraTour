@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '~~/prisma/generated/client';
 
 import { prisma } from '#server/service/prisma.service';
 import { CacheUtils } from '#server/utils/cache.utils';

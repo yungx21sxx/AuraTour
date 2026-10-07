@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '~~/prisma/generated/client';
 
 import { aleanFiltersComposer } from '#server/service/alean-filters-composer.service';
 import {

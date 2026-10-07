@@ -1,12 +1,12 @@
 <script setup lang="ts">
-  import { mdiCashCheck, mdiHomeCityOutline } from '@mdi/js';
-import { storeToRefs } from 'pinia';
-import GuestForm from '~/common/ui/booking/GuestForm.vue';
-import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-import { useListingCheckoutStore } from '~/modules/Listing/entities/booking/model/useListingCheckoutStore';
-import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
-import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
-import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
+  import { mdiBedOutline, mdiCashCheck } from '@mdi/js';
+  import { storeToRefs } from 'pinia';
+  import GuestForm from '~/common/ui/booking/GuestForm.vue';
+  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
+  import { useListingCheckoutStore } from '~/modules/Listing/entities/booking/model/useListingCheckoutStore';
+  import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
+  import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
+  import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
 
   const route = useRoute();
   const listingCheckoutStore = useListingCheckoutStore();
@@ -26,6 +26,11 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
     selectedRoom,
     backLink,
   } = storeToRefs(listingCheckoutStore);
+
+  const selectedRoomPhoto = computed(() => {
+    const photo = [...(selectedRoom.value?.photos ?? [])].sort((a, b) => a.index - b.index)[0];
+    return photo?.urlMin || photo?.urlFull || null;
+  });
 
   await listingCheckoutStore.initialize(route.query);
   await listingCheckoutStore.loadPrice();
@@ -48,7 +53,7 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
 </script>
 
 <template>
-  <div class="bg-surface -mb-12 border-0 border-b-[1px] border-solid border-[#E5E5E5]">
+  <div>
     <div v-if="listingError" class="mx-auto max-w-6xl px-4 py-6 md:px-6">
       <v-alert
         type="error"
@@ -71,10 +76,12 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
     >
       <template #summary>
         <BookingItemSummaryCard
-          :title="listingData.title"
+          v-if="listingData.isHotelType"
+          :title="selectedRoom?.name || 'Номер не выбран'"
           :address="listingData.address"
-          :badge-text="selectedRoom ? `Выбранный номер: ${selectedRoom.name}` : null"
-          :fallback-icon="mdiHomeCityOutline"
+          :image-url="selectedRoomPhoto"
+          :image-alt="selectedRoom?.name"
+          :fallback-icon="mdiBedOutline"
         />
       </template>
 
@@ -97,7 +104,9 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
       </template>
 
       <template #sidebar>
-        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-20">
+        <div
+          class="rounded-3xl border border-slate-200 bg-md3-surface shadow-sm lg:sticky lg:top-20"
+        >
           <div class="p-5">
             <div class="mb-4 flex items-center gap-3">
               <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50">

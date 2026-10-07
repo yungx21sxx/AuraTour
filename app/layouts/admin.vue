@@ -88,12 +88,12 @@
 
 <script setup lang="ts">
   import { mdiAccountRemoveOutline, mdiHomeOutline, mdiLogout, mdiMenu } from '@mdi/js';
-  import { computed, watch } from 'vue';
-  import { useDisplay } from 'vuetify';
-  import { getAdminNavigationItems } from '~/common/admin/navigation';
-  import { useAuth } from '~/common/auth/useAuth';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+import { computed, watch } from 'vue';
+import { useDisplay } from 'vuetify';
+import { getAdminNavigationItems } from '~/common/admin/navigation';
+import { useAuth } from '~/common/auth/useAuth';
+import { useAuthUser } from '~/common/auth/useAuthUser';
+import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
   const auth = useAuth();
   const authUser = useAuthUser();

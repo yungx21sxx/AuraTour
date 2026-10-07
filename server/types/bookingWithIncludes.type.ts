@@ -1,6 +1,6 @@
-import { Prisma } from '@prisma/client';
+import type { Prisma } from '~~/prisma/generated/client';
 
-const bookingsWithIncludes = Prisma.validator<Prisma.BookingDefaultArgs>()({
+const bookingsWithIncludes = {
   include: {
     managedBy: true,
     aleanBookingPacket: true,
@@ -15,6 +15,6 @@ const bookingsWithIncludes = Prisma.validator<Prisma.BookingDefaultArgs>()({
     },
     guests: true,
   },
-});
+} satisfies Prisma.BookingDefaultArgs;
 
 export type BookingWithAllRelations = Prisma.BookingGetPayload<typeof bookingsWithIncludes>;

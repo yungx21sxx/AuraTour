@@ -132,7 +132,7 @@
           variant="outlined"
           label="Введите описание"
         />
-        <p class="m-0 text-[#6a6d81]">Выберите или введите название города</p>
+        <p class="mb-4 text-[#6a6d81]">Выберите или введите название города</p>
         <v-autocomplete
           v-model="formData.cityId"
           variant="outlined"
@@ -158,9 +158,9 @@
       />
       <section
         v-else
-        class="flex flex-col gap-3 rounded-3xl max-[500px]:p-[18px] [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
+        class="flex flex-col [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
       >
-        <div class="mb-2 flex items-center gap-3">
+        <div class="mb-6 flex items-center gap-3">
           <span
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
           >
@@ -171,7 +171,7 @@
           </h3>
         </div>
         <div class="flex flex-col gap-3">
-          <div v-if="!isHotelListing" class="flex gap-3 max-[500px]:flex-col max-[500px]:gap-2">
+          <div v-if="!isHotelListing" class="flex gap-3 max-[500px]:flex-col">
             <v-text-field
               v-model.number="formData.places"
               label="Количество спальных мест"

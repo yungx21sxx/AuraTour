@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '~~/prisma/generated/client';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
 import { createBookingFromDto } from '#server/service/booking-create.service';
 

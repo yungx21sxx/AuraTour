@@ -1,5 +1,5 @@
 import { prisma } from '#server/service/prisma.service';
-import type { Prisma, PricePeriod } from '@prisma/client';
+import type { Prisma, PricePeriod } from '~~/prisma/generated/client';
 import listingsService from '#server/service/listings.service';
 import type { FiltersDTO } from '~/modules/Search/types/dto.types';
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';

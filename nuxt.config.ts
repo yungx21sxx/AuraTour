@@ -15,7 +15,6 @@ const RESOLVED_SEO_BUILD_IMPORTS = [
 ];
 
 export default defineNuxtConfig({
-  // ssr: process.env.NODE_ENV === "production",
   devtools: {
     enabled: true,
     timeline: {

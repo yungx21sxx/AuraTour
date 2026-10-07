@@ -8,7 +8,7 @@
     childrenAges: (number | null)[];
   }
   const peapleCount = defineModel<IPeopleCount>('peaple-count', {
-    default: { adults: 2, children: 0, childrenAges: [] },
+    default: () => ({ adults: 2, children: 0, childrenAges: [] }),
   });
 
   const localPeopleCount = ref<IPeopleCount>({

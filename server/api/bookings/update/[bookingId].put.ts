@@ -1,7 +1,7 @@
 import { prisma } from '#server/service/prisma.service';
 import { upsertListingStatistic } from '#server/service/statistics.service';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '~~/prisma/generated/client';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
