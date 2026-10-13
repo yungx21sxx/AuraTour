@@ -62,7 +62,6 @@ export default defineEventHandler(async (event): Promise<AleanHotelDescription> 
             RoomCategoryList: {
               include: {
                 RoomImageList: true,
-                pricePeriods: true,
               },
             },
             HotelImageList: true,
@@ -243,7 +242,6 @@ export default defineEventHandler(async (event): Promise<AleanHotelDescription> 
         minPrice: rc.minPrice,
         InteriorList: isContentTreeTypeArray(rc.InteriorList) ? rc.InteriorList : undefined,
         RoomImageList: rc.RoomImageList.map(mapPhoto).sort((a, b) => a.Index - b.Index),
-        pricePeriods: rc.pricePeriods,
       })).filter((room) => !room.Inactive),
 
       MealList: aleanData.MealList.map((m) => ({

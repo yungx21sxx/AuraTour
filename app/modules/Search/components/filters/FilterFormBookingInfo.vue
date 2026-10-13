@@ -137,7 +137,7 @@
     }, 300);
   };
 
-  watch([bookingData.bookingDates, bookingData.peopleCount], debouncedBookingParamsWatch, {
+  watch(() => [bookingData.bookingDates, bookingData.peopleCount], debouncedBookingParamsWatch, {
     deep: true,
   });
 
@@ -237,7 +237,7 @@
           block
           :prepend-icon="mdiTuneVariant"
           class="booking__submit_btn btn-primary"
-                    @click="filtersModalIsOpen = true"
+          @click="filtersModalIsOpen = true"
         >
           Фильтры жилья
         </v-btn>

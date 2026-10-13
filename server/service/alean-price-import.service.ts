@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { getAleanAvailabilityWithRetry } from '#server/service/alean-availability.service';
 import { prisma } from '#server/service/prisma.service';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 import type {
   AleanPricesEvent,
   AleanPricesLogItem,
@@ -9,7 +10,6 @@ import type {
   AleanPricesSnapshot,
   AleanPricesSummary,
 } from '#shared/types/admin/alean-prices';
-import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 
 interface MonthlyRange {
   periodStartDate: Date;
@@ -140,24 +140,20 @@ function buildMonthlyRanges(startDate: Date, endDate: Date): MonthlyRange[] {
   const endYear = normalizedEndDate.getUTCFullYear();
   const endMonth = normalizedEndDate.getUTCMonth();
 
-  const pushRange = (
-    periodStartDate: Date,
-    periodEndDate: Date,
-    checkInDate: Date,
-    checkOutDate: Date,
-  ) => {
-    const normalizedCheckInDate = toUtcStartOfDay(checkInDate);
-    const normalizedCheckOutDate = toUtcStartOfDay(checkOutDate);
-
-    if (normalizedCheckInDate > normalizedCheckOutDate) {
+  const pushRange = (periodStartDate: Date, periodEndDate: Date) => {
+    if (periodStartDate > periodEndDate) {
       return;
     }
+
+    // Период включает последний день, а дата выезда не входит в оплаченные ночи.
+    const checkOutDate = new Date(periodEndDate);
+    checkOutDate.setUTCDate(checkOutDate.getUTCDate() + 1);
 
     ranges.push({
       periodStartDate,
       periodEndDate,
-      checkInDate: formatDateUTC(normalizedCheckInDate),
-      checkOutDate: formatDateUTC(normalizedCheckOutDate),
+      checkInDate: formatDateUTC(periodStartDate),
+      checkOutDate: formatDateUTC(checkOutDate),
     });
   };
 
@@ -182,16 +178,12 @@ function buildMonthlyRanges(startDate: Date, endDate: Date): MonthlyRange[] {
       if (periodStartDate.getUTCDate() <= 15) {
         pushRange(
           periodStartDate,
-          periodEndDate,
-          periodStartDate,
           firstHalfEndDate < periodEndDate ? firstHalfEndDate : periodEndDate,
         );
       }
 
       if (periodEndDate >= secondHalfStartDate) {
         pushRange(
-          periodStartDate,
-          periodEndDate,
           periodStartDate > secondHalfStartDate ? periodStartDate : secondHalfStartDate,
           periodEndDate,
         );
@@ -428,6 +420,13 @@ class AleanPriceImportService {
         `Старт выгрузки цен Alean: объектов ${listings.length}, диапазон ${normalizedStartDate} - ${normalizedEndDate}`,
       );
 
+      throwIfAborted(signal);
+      const deletedPeriods = await prisma.aleanPricePeriod.deleteMany();
+      this.emitLog(
+        'info',
+        `Удалены все периоды цен Alean: ${deletedPeriods.count}. minPrice сохранены до получения новых цен`,
+      );
+
       for (const listing of listings) {
         try {
           throwIfAborted(signal);
@@ -522,42 +521,15 @@ class AleanPriceImportService {
             this.broadcastSummary();
             this.emitLog(
               'error',
-              `Не удалось получить ни одного периода цен для ${hotelCID}, старые данные не изменены`,
+              `Не удалось получить ни одного периода цен для ${hotelCID}, minPrice не изменены`,
             );
             continue;
           }
 
-          const successfulPeriodRanges = [
-            ...new Map(
-              periodsToCreate.map((period) => [
-                `${period.startDate.toISOString()}_${period.endDate.toISOString()}`,
-                {
-                  startDate: period.startDate,
-                  endDate: period.endDate,
-                },
-              ]),
-            ).values(),
-          ];
           const listingMinPrice = Math.min(...Array.from(roomMinByCategory.values()));
           throwIfAborted(signal);
 
           await prisma.$transaction(async (tx) => {
-            await tx.aleanPricePeriod.deleteMany({
-              where: {
-                roomCategoryCID: {
-                  in: roomCategoryCIDs,
-                },
-                OR: successfulPeriodRanges.map((periodRange) => ({
-                  startDate: {
-                    lte: periodRange.endDate,
-                  },
-                  endDate: {
-                    gte: periodRange.startDate,
-                  },
-                })),
-              },
-            });
-
             await tx.aleanPricePeriod.createMany({
               data: periodsToCreate,
             });

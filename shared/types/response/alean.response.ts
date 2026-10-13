@@ -211,8 +211,6 @@ export interface RoomCategory {
   InteriorList?: ContentTreeType[];
   /** Изображения номеров */
   RoomImageList?: ImageListType;
-
-  pricePeriods: AleanPricePeriod[];
 }
 
 export interface AleanPricePeriod {

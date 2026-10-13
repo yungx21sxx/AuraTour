@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import useSearch from '~/common/stores/useSearchInitData';
+import useSearch from '~/common/stores/useSearchInitData';
 import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 import BookingMainForm from '~/modules/Booking/components/BookingMainForm.vue';
 import TelegaIcon from './Icons/TelegaIcon.vue';
 import VkIcon from './Icons/VkIcon.vue';
 
-  const { cities } = useSearch();
+const { cities } = useSearch();
 </script>
 
 <template>
@@ -36,7 +36,7 @@ import VkIcon from './Icons/VkIcon.vue';
         Жилье в Абхазии <br />
         <span
           class="inline-block bg-gradient-to-r from-[#a5f3e2] via-[#c0ddff] to-[#dfc6ff] bg-clip-text pb-2 text-transparent"
-          >посуточно</span
+        >посуточно</span
         >
       </h1>
 
@@ -76,7 +76,7 @@ import VkIcon from './Icons/VkIcon.vue';
           class="inline-flex min-h-8 items-center rounded-full border border-solid border-white/15 bg-white/[0.05] px-4 py-2 text-white/90 no-underline transition-colors hover:border-white/35 hover:bg-white/[0.15] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           :aria-label="`Искать жильё в ${city.cityName}`"
           :to="`/search/city/${city.slug}`"
-          >{{ city.cityName }}</NuxtLink
+        >{{ city.cityName }}</NuxtLink
         >
       </div>
     </div>
