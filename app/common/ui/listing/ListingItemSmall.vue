@@ -32,9 +32,9 @@
       :src="listing.photos[0]"
     />
 
-    <div class="mt-3">
+    <div class="mt-2">
       <!-- Название объекта -->
-      <div class="text-base mb-3 overflow-hidden whitespace-nowrap text-ellipsis">
+      <div class="text-base font-semibold mb-2 overflow-hidden whitespace-nowrap text-ellipsis">
         {{ listing.title }}
       </div>
 

@@ -29,15 +29,15 @@
 </script>
 
 <template>
-  <header class="relative flex h-[100svh] flex-col justify-center py-20 lg:h-[800px]">
+  <header class="relative flex h-[100svh] flex-col justify-center lg:h-[700px]">
     <!-- Background -->
     <div
       class="absolute inset-0 z-0 bg-[url('/main-page/banner.webp')] bg-cover bg-center bg-no-repeat"
     >
-      <div class="absolute inset-0 bg-[#0C101F]/40"></div>
+      <div class="absolute inset-0 bg-[#0C101F]/50"></div>
     </div>
 
-    <MenuMain variant="light" class="absolute left-0 right-0 top-4 z-20" />
+    <MenuMain variant="light" class="absolute left-0 right-0 top-2 z-20" />
 
     <div class="wrapper relative z-10 mt-12 md:mt-0">
       <div class="max-w-3xl">
@@ -45,8 +45,8 @@
           :items="breadcrumbs"
           class="mb-4 px-0 [&_a]:!text-white/80 [&_li]:!text-white/60 hover:[&_a]:!text-white"
         />
-        <h1 class="text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-[56px]">
-          Ваш идеальный отдых в Абхазии <br class="hidden sm:block" />
+        <h1 class="text-4xl font-extrabold leading-tight text-white max-w-[500px] sm:text-5xl lg:text-[46px]">
+          Ваш идеальный отдых в Абхазии
           <span class="text-md3-tertiaryFixed">без лишних забот</span>
         </h1>
         <p class="mt-6 max-w-2xl text-lg text-white/90 sm:text-xl">

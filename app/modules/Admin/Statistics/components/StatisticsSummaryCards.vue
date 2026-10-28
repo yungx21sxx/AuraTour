@@ -18,7 +18,6 @@
     value: string;
     icon: string;
     color: string;
-    cardClass: string;
     iconClass: string;
     chartData: Array<{
       label: string;
@@ -100,7 +99,6 @@
       icon: string;
       color: string;
       gradient: [string, string];
-      cardClass: string;
       iconClass: string;
       total: number;
     }> = [
@@ -110,7 +108,6 @@
         icon: mdiFileDocumentOutline,
         color: '#f59e0b',
         gradient: ['#f59e0b88', '#f59e0b12'],
-        cardClass: 'min-[960px]:border-amber-200 min-[960px]:bg-amber-50/80',
         iconClass: 'bg-amber-100 text-amber-700',
         total: props.metrics.submits,
       },
@@ -120,7 +117,6 @@
         icon: mdiCalendarCheck,
         color: '#10b981',
         gradient: ['#10b98188', '#10b98112'],
-        cardClass: 'min-[960px]:border-emerald-200 min-[960px]:bg-emerald-50/80',
         iconClass: 'bg-emerald-100 text-emerald-700',
         total: props.metrics.bookings,
       },
@@ -130,7 +126,6 @@
         icon: mdiWhatsapp,
         color: '#0ea5e9',
         gradient: ['#0ea5e988', '#0ea5e912'],
-        cardClass: 'min-[960px]:border-sky-200 min-[960px]:bg-sky-50/80',
         iconClass: 'bg-sky-100 text-sky-700',
         total: props.metrics.whatsup,
       },
@@ -140,7 +135,6 @@
         icon: mdiCurrencyRub,
         color: '#8b5cf6',
         gradient: ['#8b5cf688', '#8b5cf612'],
-        cardClass: 'min-[960px]:border-violet-200 min-[960px]:bg-violet-50/80',
         iconClass: 'bg-violet-100 text-violet-700',
         total: props.metrics.revenue,
       },
@@ -182,15 +176,8 @@
       <p class="mt-1 text-sm text-slate-500">Динамика по дням или месяцам, до 10 интервалов</p>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-      <div
-        v-for="item in summaryChartItems"
-        :key="item.key"
-        :class="[
-          'min-[960px]:rounded-3xl min-[960px]:border-[1px] min-[960px]:border-solid min-[960px]:p-6 min-[960px]:shadow-sm min-[960px]:transition-all min-[960px]:duration-300 min-[960px]:hover:-translate-y-1 min-[960px]:hover:shadow-lg',
-          item.cardClass,
-        ]"
-      >
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div v-for="item in summaryChartItems" :key="item.key">
         <div class="flex align-center justify-between mb-4">
           <div>
             <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
@@ -204,11 +191,12 @@
           </v-avatar>
         </div>
 
-        <div class="relative mt-4 pb-2">
-          <LineChart
+        <div class="relative mt-4 overflow-hidden pb-2">
+          <AreaChart
             :data="item.chartData"
             :categories="item.categories"
             :height="300"
+            :padding="{ top: 12, right: 24, bottom: 36, left: 8 }"
             :hide-legend="true"
             :x-explicit-ticks="item.xTicks"
             x-label="Период"

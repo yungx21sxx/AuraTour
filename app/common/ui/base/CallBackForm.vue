@@ -76,7 +76,7 @@
             title="Служба бронирования"
             text="Расскажем о всех доступных предложениях и подберем самое лучшее для вашего идеального отдыха"
             align="left"
-            font-size="md"
+            font-size="xl"
           />
         </header>
 
@@ -85,11 +85,9 @@
             class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
           >
             <div class="flex gap-4">
-              <div
-                class="flex h-12 w-12 items-center justify-center rounded-xl bg-md3-surfaceContainer"
-              >
-                <PhoneIcon class="h-6 w-6 text-md3-primary" />
-              </div>
+
+                <PhoneIcon class="h-12 w-12 text-md3-tertiary" />
+
               <div class="space-y-2">
                 <div class="text-xs mb-2 font-semibold uppercase tracking-wide text-md3-primary/90">
                   Телефон
@@ -98,7 +96,7 @@
                   external
                   target="_blank"
                   href="tel://+79409976702"
-                  class="text-lg font-medium text-md3-onSurface transition-colors hover:text-md3-primary"
+                  class="text-lg font-semibold text-md3-onSurface transition-colors hover:text-md3-primary"
                 >
                   +7 (940) 997-67-02
                 </NuxtLink>
@@ -132,17 +130,15 @@
             class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
           >
             <div class="flex gap-4">
-              <div
-                class="flex h-12 w-12 items-center justify-center rounded-xl bg-md3-surfaceContainer"
-              >
-                <AddressIcon class="h-6 w-6 text-md3-primary" />
-              </div>
+
+              <AddressIcon class="h-12 w-12 text-md3-primary" />
+
               <div class="space-y-2">
                 <div class="text-xs mb-2 font-semibold uppercase tracking-wide text-md3-primary/90">
                   Адрес
                 </div>
                 <div
-                  class="text-lg font-medium text-md3-onSurface transition-colors hover:text-md3-primary"
+                  class="text-lg font-semibold text-md3-onSurface transition-colors hover:text-md3-primary"
                 >
                   г. Гудаута, Очамчирская 89
                 </div>
@@ -154,11 +150,9 @@
             class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
           >
             <div class="flex gap-4">
-              <div
-                class="flex h-12 w-12 items-center justify-center rounded-xl bg-md3-surfaceContainer"
-              >
-                <MailIcon class="h-6 w-6 text-md3-primary" />
-              </div>
+
+              <MailIcon class="h-12 w-12 text-md3-primary" />
+
               <div class="space-y-2">
                 <div class="text-xs mb-2 font-semibold uppercase tracking-wide text-md3-primary/90">
                   Почта
@@ -167,7 +161,7 @@
                   to="mailto:lana.2015lana@mail.ru"
                   external
                   target="_blank"
-                  class="text-lg font-medium text-md3-onSurface transition-colors hover:text-md3-primary"
+                  class="text-lg font-semibold text-md3-onSurface transition-colors hover:text-md3-primary"
                 >
                   lana.2015lana@mail.ru
                 </NuxtLink>

@@ -120,12 +120,12 @@ import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
       </div>
 
       <div v-if="catalog.isFiltering">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
           <ListingItemSceleton v-for="n in 5" :key="n" />
         </div>
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-4 md:gap-y-6">
         <ListingItemCatalog
           v-for="listing in catalog.listingsList"
           :key="listing.id"

@@ -109,7 +109,7 @@ export default function useAleanAvailabilityQuery(options: UseAleanAvailabilityQ
       }
     },
     enabled: hasAvailabilityParams,
-    staleTime: 1000 * 60,
+    staleTime: 1000 * 60 * 15,
   });
 
   const isAvailabilityLoading = computed(

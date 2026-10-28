@@ -67,7 +67,7 @@ export default defineNuxtConfig({
   ],
   nuxtChartsLegacy: {
     global: false,
-    include: ['LineChart'],
+    include: ['AreaChart', 'DonutChart'],
   },
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',

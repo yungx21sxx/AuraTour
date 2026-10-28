@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue';
   import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue';
   import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue';
@@ -163,6 +162,9 @@
           <GalleryFullScreenModal />
           <GalleryThumbsModal v-if="galleyThumbsModalIsOpen" />
         </section>
+
+        <!-- Update Score Form -->
+        <UpdateScoreForm v-if="access.fullAccess" class="mb-4" />
       </div>
 
       <!-- Main Content Grid -->

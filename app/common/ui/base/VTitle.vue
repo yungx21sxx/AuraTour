@@ -28,7 +28,7 @@
       fill="none"
       aria-hidden="true"
       :class="[
-        'mb-2 h-2 w-16',
+        'h-2 w-16',
         align === 'center' ? 'mx-auto' : '',
         align === 'right' ? 'ml-auto' : '',
       ]"
@@ -49,7 +49,7 @@
     <h2
       :class="[
         'mb-4 font-semibold',
-        fontSize === 'xl' ? 'text-[30px] md:text-[32px]' : 'text-[24px] md:text-[32px]',
+        fontSize === 'xl' ? 'text-[28px] md:text-[32px]' : 'text-[22px] md:text-[24px]',
       ]"
     >
       {{ title }}

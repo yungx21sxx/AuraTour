@@ -65,7 +65,7 @@
       <NuxtLink
         to="/"
         external
-        style="width: fit-content; display: flex; flex-direction: column; justify-content: center"
+        style="width: fit-content; display: flex; flex-direction: column; justify-content: center; padding-top: 2px;"
         aria-label="Главная страница"
       >
         <MainLogo class="nav__logo" :variant="variant" />
@@ -313,7 +313,7 @@
         display: none;
       }
       &__logo {
-        height: 30px;
+        height: 27px;
         width: auto;
       }
     }

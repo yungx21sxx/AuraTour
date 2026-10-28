@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import {
-    mdiArrowRight,
     mdiCalendar,
     mdiChevronLeft,
     mdiChevronRight,
+    mdiCircleSmall,
     mdiHeart,
     mdiHeartOutline,
     mdiMapMarker,
@@ -13,8 +13,8 @@
   import { format } from 'date-fns';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import { useBookingData } from '~/modules/Booking';
   import { formatDays } from '~/common/lib/wordForms';
+  import { useBookingData } from '~/modules/Booking';
 
   const {
     listing,
@@ -103,16 +103,30 @@
     }
     return '';
   });
+
+  const dailyPriceLabel = computed(() => {
+    if (listing.calculatedPrices?.dailyPrice != null) {
+      const prefix = listing.isHotelType ? 'от ' : '';
+      return `${prefix}${listing.calculatedPrices.dailyPrice.toLocaleString('ru-RU')} ₽`;
+    }
+
+    if (listing.minPrice) {
+      return `от ${listing.minPrice.toLocaleString('ru-RU')} ₽`;
+    }
+
+    return '';
+  });
 </script>
 
 <template>
-  <article class="w-full rounded-lg overflow-hidden" v-bind="$attrs" itemscope color="#fff">
-    <v-carousel hide-delimiter-background hide-delimiters class="listing__carousel" height="190px">
+  <article class="w-full text-md3-onSurface" v-bind="$attrs" itemscope>
+    <div class="listing__photos">
       <v-icon-btn
         :icon="inFavorite ? mdiHeart : mdiHeartOutline"
         aria-label="like"
+        size="30px"
         density="comfortable"
-        class="carousel__btn"
+        class="listing__favorite"
         @click="
           listing.id
             ? inFavorite
@@ -121,46 +135,72 @@
             : undefined
         "
       ></v-icon-btn>
-      <template #prev="{ props }">
-        <v-icon-btn
-          size="30px"
-          color="white"
-          :icon="mdiChevronLeft"
-          class="carousel__nav carousel__nav_prev"
-          @click="props.onClick"
-        ></v-icon-btn>
-      </template>
-      <template #next="{ props }">
-        <v-icon-btn
-          size="30px"
-          color="white"
-          :icon="mdiChevronRight"
-          class="carousel__nav carousel__nav_next"
-          @click="props.onClick"
-        ></v-icon-btn>
-      </template>
+      <v-carousel
+        v-if="!isMobileOrTablet"
+        hide-delimiter-background
+        hide-delimiters
+        class="listing__carousel"
+        height="150"
+      >
+        <template #prev="{ props }">
+          <v-icon-btn
+            size="30px"
+            color="white"
+            :icon="mdiChevronLeft"
+            class="listing__nav"
+            @click="props.onClick"
+          ></v-icon-btn>
+        </template>
+        <template #next="{ props }">
+          <v-icon-btn
+            size="30px"
+            color="white"
+            :icon="mdiChevronRight"
+            class="listing__nav"
+            @click="props.onClick"
+          ></v-icon-btn>
+        </template>
+        <v-carousel-item v-for="(photo, index) in listing.photos" :key="`${photo}-${index}`">
+          <NuxtLink
+            :to="listingLink"
+            class="block h-full"
+            :target="openBlank ? '_blank' : null"
+            :rel="!listing.isHotelType ? 'nofollow' : null"
+            @click.stop
+          >
+            <img
+              :src="photo"
+              :alt="listing.title"
+              class="listing__img"
+              loading="lazy"
+              itemprop="image"
+            />
+          </NuxtLink>
+        </v-carousel-item>
+      </v-carousel>
 
-      <v-carousel-item v-for="photo in listing.photos" :key="photo">
+      <v-slide-group v-else class="listing__slides">
         <NuxtLink
+          v-for="(photo, index) in listing.photos"
+          :key="`${photo}-${index}`"
           :to="listingLink"
-          class="block h-full"
+          class="listing__slide"
           :target="openBlank ? '_blank' : null"
           :rel="!listing.isHotelType ? 'nofollow' : null"
           @click.stop
         >
           <img
             :src="photo"
-            style="object-fit: cover"
             :alt="listing.title"
-            class="carousel__img"
+            class="listing__img"
             loading="lazy"
             itemprop="image"
           />
         </NuxtLink>
-      </v-carousel-item>
-    </v-carousel>
+      </v-slide-group>
+    </div>
 
-    <div class="md:mt-4 mt-3 px-1 flex flex-col">
+    <div class="mt-3">
       <div v-if="target === 'lk'" class="mb-2">
         <v-chip v-if="!listing.validated" variant="flat" color="tertiary">
           Ожидает проверки
@@ -173,20 +213,44 @@
         :target="openBlank ? '_blank' : null"
         :rel="!listing.isHotelType ? 'nofollow' : null"
       >
-        <h3
-          class="md:text-[20px] text-[18px] font-semibold text-md3-onSurfaceVariant mb-2 truncate"
-        >
+        <h3 class="mb-2 overflow-hidden text-ellipsis whitespace-nowrap text-base font-semibold">
           {{ listing.title }}
         </h3>
       </NuxtLink>
-      <div>
-        <div class="flex mt-1 items-center gap-1 text-sm text-md3-secondary -ml-1">
-          <v-icon color="primary" :icon="mdiMapMarker"></v-icon>
-          <div>{{ listing.city }}, {{ seaDistance }}</div>
-        </div>
+
+      <div class="-ml-1 mb-3 mt-1 flex items-center gap-1 text-sm text-md3-secondary">
+        <v-icon color="primary" :icon="mdiMapMarker"></v-icon>
+        <div>{{ listing.city }}{{ seaDistance ? `, ${seaDistance}` : '' }}</div>
       </div>
+
+      <div class="mb-2">
+        <div class="flex gap-0.5">
+          <span
+            v-if="dailyPriceLabel"
+            itemprop="price"
+            class="font-semibold text-md3-onSurfaceVariant"
+          >
+            {{ dailyPriceLabel }}
+          </span>
+          <span v-else class="font-semibold text-md3-onSurfaceVariant">По запросу</span>
+          <template v-if="dailyPriceLabel">
+            <v-icon :icon="mdiCircleSmall" color="onSurfaceVariant" />
+            <span class="flex items-center font-normal leading-6 text-md3-onSurfaceVariant"
+              >за ночь</span
+            >
+          </template>
+        </div>
+        <p v-if="listing.calculatedPrices" class="mt-1 text-sm text-md3-onSurfaceVariant">
+          {{ formatDays(listing.calculatedPrices.nightsCount) }}:
+          <span itemprop="priceRange" class="font-semibold text-md3-onSurface">
+            {{ listing.isHotelType ? 'от ' : ''
+            }}{{ listing.calculatedPrices.totalPrice?.toLocaleString('ru-RU') }} ₽
+          </span>
+        </p>
+      </div>
+
       <div v-if="authUser && authUser.role === 'ADMIN'">
-        <v-chip-group class="mt-2">
+        <div class="flex flex-wrap gap-2">
           <v-chip :color="listing.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
             {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
           </v-chip>
@@ -206,103 +270,60 @@
               })
             }}
           </v-chip>
-        </v-chip-group>
-        <v-chip
-          v-if="listing.calculatedPrices && !listing.calculatedPrices.hasPricePeriods"
-          variant="flat"
-          color="blue"
-          class="text-white text-sm"
-        >
-          Без периодов цен
-        </v-chip>
-      </div>
-
-      <div class="flex justify-between items-center pb-2 md:mt-4 mt-3">
-        <div>
-          <div v-if="listing.calculatedPrices">
-            <div class="md:text-lg text-base text-md3-primary">
-              <span itemprop="price" class="font-semibold">
-                {{ listing.isHotelType ? 'от ' : '' }}
-                {{ listing.calculatedPrices.dailyPrice?.toLocaleString('ru-RU') }} ₽
-              </span>
-              <span class="text-sm text-md3-onSurfaceVariant">за ночь</span>
-            </div>
-            <p class="text-sm text-md3-onSurface mt-1">
-              <span class="text-sm text-md3-onSurfaceVariant"
-                >{{ formatDays(listing.calculatedPrices.nightsCount) }}:
-              </span>
-              <span itemprop="priceRange">
-                {{ listing.isHotelType ? 'от ' : '' }}
-                {{ listing.calculatedPrices.totalPrice?.toLocaleString('ru-RU') }} ₽
-              </span>
-            </p>
-          </div>
-          <div v-else>
-            <div v-if="listing.minPrice" class="text-lg text-md3-primary font-semibold">
-              от {{ listing.minPrice?.toLocaleString('ru-RU') }} ₽
-            </div>
-            <div v-else class="text-lg text-md3-primary font-semibold">
-              По запросу
-            </div>
-            <div class="text-sm text-md3-onSurfaceVariant">за ночь</div>
-          </div>
+          <v-chip
+            v-if="listing.calculatedPrices && !listing.calculatedPrices.hasPricePeriods"
+            variant="flat"
+            color="blue"
+            class="text-sm text-white"
+          >
+            Без периодов цен
+          </v-chip>
         </div>
-        <v-btn
-          :append-icon="mdiArrowRight"
-          :rel="!listing.isHotelType ? 'nofollow' : null"
-          :to="listingLink"
-          density="compact"
-          class="ml-4"
-          :target="openBlank ? '_blank' : null"
-          variant="tonal"
-        >
-          Подробнее
-        </v-btn>
+
       </div>
     </div>
   </article>
 </template>
 
 <style scoped lang="scss">
-  .carousel__btn {
+  .listing__photos {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .listing__favorite {
     position: absolute;
     z-index: 2;
-    height: 40px;
-    width: 40px;
-    right: 8px;
+    right: 16px;
     top: 8px;
   }
 
-  .carousel__reviews {
-    position: absolute;
-    z-index: 2;
-    left: 8px;
-    top: 8px;
+  .listing__carousel {
+    height: 170px !important;
+    overflow: hidden;
+    border-radius: 16px;
   }
 
-  .carousel__nav {
-    opacity: 1;
-    transition: opacity 0.2s ease;
+  .listing__slide {
+    flex: 0 0 auto;
+    width: auto;
+    height: 170px;
+    margin-right: 8px;
+    overflow: hidden;
+    border-radius: 16px;
+    aspect-ratio: 5 / 3;
+
+    &:last-child {
+      margin-right: 0;
+    }
   }
 
-  .carousel__link {
+  .listing__img {
     display: block;
-    height: 100%;
-  }
-
-  .carousel__img {
-    height: 100%;
     width: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: center;
   }
 
-  .listing__carousel {
-    height: 190px !important;
-    border-radius: 16px;
-
-    @media screen and (max-width: 700px) {
-      height: 170px !important;
-    }
-  }
 </style>

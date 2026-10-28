@@ -315,7 +315,7 @@
 <template>
   <!-- Блок городов -->
   <section ref="citiesRef">
-    <VTitle title="Популярные напривления" font-size="xl" align="left" />
+    <VTitle title="Популярные направления" font-size="xl" align="left" />
     <div class="cities-grid">
       <v-card v-for="city in popularCities" :key="city.slug" class="city-card" elevation="0">
         <!-- Фоновое изображение города -->

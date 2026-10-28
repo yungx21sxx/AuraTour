@@ -44,8 +44,6 @@ async function resolveSessionUser(event: H3Event, shouldThrowOnAuthError: boolea
   try {
     return await getUserFromToken(token);
   } catch (error) {
-    console.error('Authentication error:', error);
-
     if (shouldThrowOnAuthError) {
       throw error;
     }

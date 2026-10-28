@@ -1,7 +1,7 @@
 <template>
   <transition name="slide-fade">
     <div v-if="isMenuVisible && !disabled" class="header-wrapper">
-      <MenuMain />
+      <MenuMain variant="light" />
     </div>
   </transition>
 </template>
@@ -44,8 +44,8 @@
     window.removeEventListener('scroll', handleScroll);
   });
 
-  const defaultThemeColor = '#ffffff'; // или цвет вашей темы по умолчанию
-  const menuThemeColor = '#375586'; // нужный цвет, когда меню открыто
+  const defaultThemeColor = '#ffffff';
+  const menuThemeColor = '#535a92';
 
   watch(isMenuVisible, (visible) => {
     const metaTag = document.querySelector('meta[name="theme-color"]');
@@ -63,9 +63,9 @@
     width: 100%;
     padding: 8px 0;
     @media screen and (max-width: 730px) {
-      padding: 4px 0;
+      padding: 2px 0;
     }
-    @apply bg-md3-onSecondary shadow-2xl;
+    @apply bg-md3-primary shadow-2xl;
     //box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
     z-index: 1000;
     transition: transform 0.3s ease-in-out;

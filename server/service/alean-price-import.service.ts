@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { getAleanAvailabilityWithRetry } from '#server/service/alean-availability.service';
 import { prisma } from '#server/service/prisma.service';
+import { CacheUtils } from '#server/utils/cache.utils';
 import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
 import type {
   AleanPricesEvent,
@@ -589,6 +590,11 @@ class AleanPriceImportService {
             `Ошибка при выгрузке цен для listing ${listing.CID}: ${getErrorMessage(error)}`,
           );
         }
+      }
+
+      if (this.state.updatedListings > 0) {
+        await CacheUtils.updateCache();
+        this.emitLog('success', 'Кэш каталога обновлен');
       }
 
       this.emitLog(

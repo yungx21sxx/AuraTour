@@ -65,7 +65,7 @@ import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
         </template>
       </v-breadcrumbs>
 
-      <div class="mb-6 mt-4 md:mt-6 text-left">
+      <div class="mb-6 mt-4 text-left">
         <h1 class="mb-4 text-[24px] font-semibold md:text-[32px]">
           {{ seoPage?.smallTitle ?? (cityName ? `${cityName}: поиск жилья` : 'Поиск жилья в Абхазии') }}
         </h1>

@@ -7,6 +7,7 @@
     mdiWhatsapp,
   } from '@mdi/js';
   import StatisticsInsightsSection from '~/modules/Admin/Statistics/components/StatisticsInsightsSection.vue';
+  import StatisticsRevenueCharts from '~/modules/Admin/Statistics/components/StatisticsRevenueCharts.vue';
   import StatisticsSummaryCards from '~/modules/Admin/Statistics/components/StatisticsSummaryCards.vue';
   import type {
     StatisticsCity,
@@ -91,6 +92,7 @@
     </div>
 
     <StatisticsSummaryCards v-if="!loading" :metrics="metrics" :summary-charts="summaryCharts" />
+    <StatisticsRevenueCharts v-if="!loading" :cities="cities" />
     <StatisticsInsightsSection
       v-if="!loading"
       :cities="cities"
