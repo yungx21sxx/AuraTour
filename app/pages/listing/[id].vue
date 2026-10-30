@@ -3,7 +3,11 @@
 
   const route = useRoute();
   const { id } = route.params;
-  const listingId = parseInt(id as string);
+const listingId = parseInt(id as string);
+
+definePageMeta({
+  scrollToTop: true,
+})
 </script>
 
 <template>
