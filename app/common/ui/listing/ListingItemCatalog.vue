@@ -213,7 +213,7 @@
         :target="openBlank ? '_blank' : null"
         :rel="!listing.isHotelType ? 'nofollow' : null"
       >
-        <h3 class="mb-2 overflow-hidden text-ellipsis whitespace-nowrap text-base font-semibold">
+        <h3 class="mb-2 overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold">
           {{ listing.title }}
         </h3>
       </NuxtLink>
@@ -303,14 +303,28 @@
     border-radius: 16px;
   }
 
+  .listing__slides {
+    --listing-slide-height: 170px;
+
+    // iOS Safari grows a flex child inside overflow-x and keeps adding
+    // scrollable space to the left. Size the track to its content instead.
+    :deep(.v-slide-group__container) {
+      min-width: 0;
+    }
+
+    :deep(.v-slide-group__content) {
+      flex: none;
+      width: max-content;
+    }
+  }
+
   .listing__slide {
     flex: 0 0 auto;
-    width: auto;
-    height: 170px;
+    width: calc(var(--listing-slide-height) * 5 / 3);
+    height: var(--listing-slide-height);
     margin-right: 8px;
     overflow: hidden;
     border-radius: 16px;
-    aspect-ratio: 5 / 3;
 
     &:last-child {
       margin-right: 0;

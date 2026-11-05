@@ -317,7 +317,13 @@
   <section ref="citiesRef">
     <VTitle title="Популярные направления" font-size="xl" align="left" />
     <div class="cities-grid">
-      <v-card v-for="city in popularCities" :to="`/search/city/${city.slug}`" :key="city.slug" class="city-card" elevation="0">
+      <v-card
+        v-for="city in popularCities"
+        :key="city.slug"
+        :to="`/search/city/${city.slug}`"
+        class="city-card"
+        elevation="0"
+      >
         <!-- Фоновое изображение города -->
         <div class="city-image" :style="{ backgroundImage: `url(${city.photo})` }">
           <div class="city-overlay"></div>

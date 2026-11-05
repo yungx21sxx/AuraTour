@@ -125,7 +125,7 @@
         </div>
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-4 md:gap-y-6">
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
         <ListingItemCatalog
           v-for="listing in catalog.listingsList"
           :key="listing.id"
@@ -206,9 +206,11 @@
     @media screen and (max-width: 500px) {
       padding: 16px;
       display: none;
+
       &__btn-mobile {
         display: flex;
       }
+
       p {
         font-size: 14px;
       }
@@ -252,20 +254,24 @@
         display: block !important;
         margin-bottom: 0 !important;
       }
+
       &__title {
         font-size: 18px;
       }
+
       &__select {
         max-width: 500px !important;
         width: 100%;
         margin-top: 16px;
         margin-bottom: 16px;
       }
+
       h3 {
         font-weight: 600;
         font-size: 16px;
       }
     }
+
     @media screen and (max-width: 450px) {
       &__filters {
         margin-top: 8px;

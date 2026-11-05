@@ -14,8 +14,7 @@
   import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
   import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
   import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
-import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
-
+  import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
 
   // Define async components based on listing type
   const ListingAdminPanel = defineAsyncComponent(
@@ -113,7 +112,7 @@ import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarLi
     });
   }
 
-  onMounted(() => window.scrollTo(0, 0))
+  onMounted(() => window.scrollTo(0, 0));
 </script>
 
 <template>
@@ -172,7 +171,10 @@ import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarLi
         <!-- Left Column -->
         <div class="content-main">
           <!-- Video Player (только для обычных листингов) -->
-          <section v-if="listingType === 'REGULAR' && listing.videos && listing.videos.length > 0" class="section video-section">
+          <section
+            v-if="listingType === 'REGULAR' && listing.videos && listing.videos.length > 0"
+            class="section video-section"
+          >
             <client-only>
               <Suspense>
                 <ListingVideoPlayer v-if="listing && listing.videos && listing.videos.length > 0" />
@@ -331,5 +333,4 @@ import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarLi
     border-radius: 12px;
     border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   }
-
 </style>
