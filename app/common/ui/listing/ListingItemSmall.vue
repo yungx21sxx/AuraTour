@@ -22,12 +22,13 @@
 </script>
 
 <template>
-  <NuxtLink class="w-[280px] text-md3-onSurface cursor-pointer" :to="link" :external="external">
+  <NuxtLink class="w-[280px] text-md3-onSurface cursor-pointer" :href="link">
     <!-- Фото -->
-    <img
+    <v-img
       v-if="listing.photos.length"
       class="h-[170px] rounded-2xl object-cover w-full"
       loading="lazy"
+      cover
       :alt="listing.title"
       :src="listing.photos[0]"
     />

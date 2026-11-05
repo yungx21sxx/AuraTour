@@ -89,7 +89,6 @@ export default function useListingPage(options: UseListingPageOptions) {
     aleanListing,
     mainListingData,
     updateListingPrices,
-    clearListingData,
     listing,
     queryForGoBack,
   } = useListing();
@@ -295,15 +294,6 @@ export default function useListingPage(options: UseListingPageOptions) {
     }
   }
 
-  function cleanup() {
-    isPageInitialized.value = false;
-    clearListingData();
-  }
-
-  onBeforeUnmount(() => {
-    cleanup();
-  });
-
   return {
     isLoading,
     error,
@@ -312,7 +302,6 @@ export default function useListingPage(options: UseListingPageOptions) {
     shouldLoadAdminPanel,
     handlePageInit,
     initializePage,
-    cleanup,
     listing,
     aleanListing,
     mainListingData,

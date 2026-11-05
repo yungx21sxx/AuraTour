@@ -14,7 +14,8 @@
   import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
   import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
   import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
-  import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
+import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
+
 
   // Define async components based on listing type
   const ListingAdminPanel = defineAsyncComponent(
@@ -111,6 +112,8 @@
       ogImage: listing.value.photos?.[0]?.urlFull,
     });
   }
+
+  onMounted(() => window.scrollTo(0, 0))
 </script>
 
 <template>
@@ -162,9 +165,6 @@
           <GalleryFullScreenModal />
           <GalleryThumbsModal v-if="galleyThumbsModalIsOpen" />
         </section>
-
-        <!-- Update Score Form -->
-        <UpdateScoreForm v-if="access.fullAccess" class="mb-4" />
       </div>
 
       <!-- Main Content Grid -->
@@ -172,7 +172,7 @@
         <!-- Left Column -->
         <div class="content-main">
           <!-- Video Player (только для обычных листингов) -->
-          <section v-if="listingType === 'REGULAR'" class="section video-section">
+          <section v-if="listingType === 'REGULAR' && listing.videos && listing.videos.length > 0" class="section video-section">
             <client-only>
               <Suspense>
                 <ListingVideoPlayer v-if="listing && listing.videos && listing.videos.length > 0" />
@@ -332,19 +332,4 @@
     border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   }
 
-  // Animation for content appearance
-  .content-grid {
-    animation: fadeIn 0.3s ease-in-out;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
 </style>
