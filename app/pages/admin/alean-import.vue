@@ -1,18 +1,18 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import type {
-  AleanImportEvent,
-  AleanImportLogItem,
-  AleanImportSnapshot,
-} from '#shared/types/admin/alean-import';
-import {
-  mdiCheckCircleOutline,
-  mdiCloudUploadOutline,
-  mdiLanConnect,
-  mdiLanDisconnect,
-  mdiOpenInNew,
-  mdiRefresh,
-} from '@mdi/js';
+  import type {
+    AleanImportEvent,
+    AleanImportLogItem,
+    AleanImportSnapshot,
+  } from '#shared/types/admin/alean-import';
+  import {
+    mdiCheckCircleOutline,
+    mdiCloudUploadOutline,
+    mdiLanConnect,
+    mdiLanDisconnect,
+    mdiOpenInNew,
+    mdiRefresh,
+  } from '@mdi/js';
 
   definePageMeta({
     layout: 'admin',

@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import {
-  mdiContentSaveOutline,
-  mdiFileDocumentOutline,
-  mdiMagnify,
-  mdiMapMarkerOutline,
-  mdiRefresh,
-  mdiShapeOutline,
-} from '@mdi/js';
-import { computed, ref, watch } from 'vue';
+  import {
+    mdiContentSaveOutline,
+    mdiFileDocumentOutline,
+    mdiMagnify,
+    mdiMapMarkerOutline,
+    mdiRefresh,
+    mdiShapeOutline,
+  } from '@mdi/js';
+  import { computed, ref, watch } from 'vue';
 
   definePageMeta({
     layout: 'admin',

@@ -45,7 +45,9 @@
           :items="breadcrumbs"
           class="mb-4 px-0 [&_a]:!text-white/80 [&_li]:!text-white/60 hover:[&_a]:!text-white"
         />
-        <h1 class="text-4xl font-extrabold leading-tight text-white max-w-[500px] sm:text-5xl lg:text-[46px]">
+        <h1
+          class="text-4xl font-extrabold leading-tight text-white max-w-[500px] sm:text-5xl lg:text-[46px]"
+        >
           Ваш идеальный отдых в Абхазии
           <span class="text-md3-tertiaryFixed">без лишних забот</span>
         </h1>

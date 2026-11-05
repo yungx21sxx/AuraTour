@@ -87,7 +87,9 @@
     }
 
     if (type === 'listingTypes') {
-      filters.chosenFilters.listingTypes = filters.chosenFilters.listingTypes.filter((v) => v !== id);
+      filters.chosenFilters.listingTypes = filters.chosenFilters.listingTypes.filter(
+        (v) => v !== id,
+      );
       return;
     }
 

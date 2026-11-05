@@ -6,14 +6,14 @@ export const ListingBookingApi = {
   fetchBookings(listingId: number): Promise<{
     bookings: ListingBookingItemAdminResponse[];
   }> {
-    return apiFetch(`/api/bookings/listing/${listingId}`, {alerts: {error: true}});
+    return apiFetch(`/api/bookings/listing/${listingId}`, { alerts: { error: true } });
   },
 
   createBooking(dto: BookingCreateDTO) {
     return apiFetch('/api/bookings/create', {
       method: 'POST',
       body: dto,
-      alerts: true
+      alerts: true,
     });
   },
 
@@ -21,7 +21,7 @@ export const ListingBookingApi = {
     return apiFetch(`/api/bookings/update/${bookingId}`, {
       method: 'PUT',
       body: dto,
-      alerts: true
+      alerts: true,
     });
   },
 };

@@ -27,11 +27,7 @@
       viewBox="0 0 64 8"
       fill="none"
       aria-hidden="true"
-      :class="[
-        'h-2 w-16',
-        align === 'center' ? 'mx-auto' : '',
-        align === 'right' ? 'ml-auto' : '',
-      ]"
+      :class="['h-2 w-16', align === 'center' ? 'mx-auto' : '', align === 'right' ? 'ml-auto' : '']"
     >
       <defs>
         <linearGradient :id="gradientId" x1="0" y1="0" x2="64" y2="0">

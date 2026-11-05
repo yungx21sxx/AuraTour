@@ -125,9 +125,10 @@
           :height="280"
           :arc-width="42"
           :pad-angle="2"
-
-          :tooltip-title-formatter="(point: { name: string; value: number }) =>
-            `${point.name}: ${currencyFormatter.format(point.value)}`"
+          :tooltip-title-formatter="
+            (point: { name: string; value: number }) =>
+              `${point.name}: ${currencyFormatter.format(point.value)}`
+          "
         />
         <p v-else class="text-sm text-slate-500">Нет выручки за выбранный период</p>
       </div>

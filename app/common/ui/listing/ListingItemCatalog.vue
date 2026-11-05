@@ -279,7 +279,6 @@
             Без периодов цен
           </v-chip>
         </div>
-
       </div>
     </div>
   </article>
@@ -325,5 +324,4 @@
     object-fit: cover;
     object-position: center;
   }
-
 </style>

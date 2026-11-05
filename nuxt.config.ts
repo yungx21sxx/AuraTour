@@ -137,13 +137,6 @@ export default defineNuxtConfig({
             watch: {
               ignored: ['**/node_modules/**', '**/.git/**'],
             },
-            proxy: {
-              '/uploads': {
-                target: 'https://aura-tour-abkhazia.ru',
-                changeOrigin: true,
-                rewrite: (path) => path.replace(/^\/uploads/, '/uploads'),
-              },
-            },
           }
         : {
             watch: {

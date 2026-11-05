@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { mdiArrowLeft, mdiCalendarCheckOutline } from '@mdi/js';
-import type { RouteLocationRaw } from 'vue-router';
+  import type { RouteLocationRaw } from 'vue-router';
 
   interface Props {
     pageLabel: string;
@@ -48,7 +48,6 @@ import type { RouteLocationRaw } from 'vue-router';
       </div>
     </header>
     <v-divider class="mb-6" />
-
 
     <div v-if="submitSuccess" class="mx-auto mt-20 max-w-2xl">
       <div class="rounded-3xl border border-slate-200 bg-white px-6 py-8 text-center shadow-sm">

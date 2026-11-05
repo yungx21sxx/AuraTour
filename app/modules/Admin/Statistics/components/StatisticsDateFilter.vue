@@ -49,7 +49,7 @@
       class="flex w-full items-center gap-4 rounded-3xl border border-slate-200 bg-surface px-4 py-4 text-left shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
       @click="datePickerModalModel = true"
     >
-    <v-icon :icon="mdiCalendarMonthOutline" size="22"></v-icon>  
+      <v-icon :icon="mdiCalendarMonthOutline" size="22"></v-icon>
       <div class="min-w-0 flex-1">
         <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
           Период статистики

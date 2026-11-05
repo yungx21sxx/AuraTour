@@ -165,7 +165,9 @@
         </span>
         <span class="mt-1 block text-xs text-slate-500">
           Предоплата
-          {{ priceFormatter.format(booking.bonusApplied ? booking.prepayWithBonus : booking.prepay) }}
+          {{
+            priceFormatter.format(booking.bonusApplied ? booking.prepayWithBonus : booking.prepay)
+          }}
           ₽
         </span>
       </span>
@@ -251,7 +253,9 @@
           <div class="flex flex-col gap-2 lg:min-w-[210px]">
             <div v-if="!booking.aleanPaymentInfo" class="flex justify-start lg:justify-end">
               <v-chip
-                :prepend-icon="getStatusIcon(booking.isLandlordCreated ? 'CONFIRMED' : booking.status)"
+                :prepend-icon="
+                  getStatusIcon(booking.isLandlordCreated ? 'CONFIRMED' : booking.status)
+                "
                 :color="statusColor"
                 rounded="lg"
               >
@@ -270,7 +274,11 @@
                   Общая цена
                 </div>
                 <div class="mt-2 text-sm font-bold text-slate-900">
-                  {{ formatPrice(booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice) }}
+                  {{
+                    formatPrice(
+                      booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice,
+                    )
+                  }}
                 </div>
               </div>
               <div class="rounded-2xl border border-violet-200 bg-violet-50/80 p-3">
@@ -289,11 +297,15 @@
           <div class="grid grid-cols-1 gap-4 xl:grid-cols-4">
             <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
               <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+                >
                   <v-icon :icon="mdiAccountOutline" />
                 </div>
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Гости</div>
+                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Гости
+                  </div>
                   <div class="mt-1 text-base font-semibold text-slate-900">
                     {{ booking.adults }} взрослых<span v-if="booking.childrens > 0"
                       >, {{ booking.childrens }} детей</span
@@ -305,11 +317,15 @@
 
             <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
               <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+                >
                   <v-icon :icon="mdiBedOutline" />
                 </div>
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Номер</div>
+                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Номер
+                  </div>
                   <div class="mt-1 text-base font-semibold text-slate-900">{{ roomName }}</div>
                 </div>
               </div>
@@ -317,11 +333,15 @@
 
             <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
               <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+                >
                   <v-icon :icon="mdiPhoneOutline" />
                 </div>
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Телефон</div>
+                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Телефон
+                  </div>
                   <div class="mt-1 text-base font-semibold text-slate-900">
                     {{ booking.userPhone || 'Не указан' }}
                   </div>
@@ -331,11 +351,15 @@
 
             <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-4">
               <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
+                >
                   <v-icon :icon="mdiStarOutline" />
                 </div>
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Бонусы</div>
+                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Бонусы
+                  </div>
                   <div class="mt-1 text-base font-semibold text-slate-900">
                     {{
                       booking.bonusApplied
@@ -399,10 +423,15 @@
                     <template #prepend>
                       <v-icon :icon="mdiTextBoxOutline" class="text-slate-400" />
                     </template>
-                    <v-list-item-title class="whitespace-normal">{{ booking.comment }}</v-list-item-title>
+                    <v-list-item-title class="whitespace-normal">{{
+                      booking.comment
+                    }}</v-list-item-title>
                     <v-list-item-subtitle>Комментарий</v-list-item-subtitle>
                   </v-list-item>
-                  <v-list-item v-if="booking.transfer && booking.transferComment" class="rounded-2xl">
+                  <v-list-item
+                    v-if="booking.transfer && booking.transferComment"
+                    class="rounded-2xl"
+                  >
                     <template #prepend>
                       <v-icon :icon="mdiTransfer" class="text-slate-400" />
                     </template>
@@ -426,7 +455,13 @@
                         <div>
                           <div class="text-sm text-slate-500">Общая цена</div>
                           <div class="text-lg font-semibold text-slate-900">
-                            {{ formatPrice(booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice) }}
+                            {{
+                              formatPrice(
+                                booking.bonusApplied
+                                  ? booking.totalPriceWithBonus
+                                  : booking.totalPrice,
+                              )
+                            }}
                           </div>
                         </div>
                       </div>
@@ -442,7 +477,11 @@
                         <div>
                           <div class="text-sm text-slate-500">Предоплата</div>
                           <div class="text-lg font-semibold text-slate-900">
-                            {{ formatPrice(booking.bonusApplied ? booking.prepayWithBonus : booking.prepay) }}
+                            {{
+                              formatPrice(
+                                booking.bonusApplied ? booking.prepayWithBonus : booking.prepay,
+                              )
+                            }}
                           </div>
                         </div>
                       </div>
@@ -471,7 +510,9 @@
             elevation="0"
           >
             <v-card-text class="p-5">
-              <div class="mb-4 text-base font-semibold text-slate-900">Информация о пользователе</div>
+              <div class="mb-4 text-base font-semibold text-slate-900">
+                Информация о пользователе
+              </div>
               <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div class="rounded-2xl bg-slate-50 p-4">
                   <div class="text-sm text-slate-500">Пользователь</div>
@@ -481,15 +522,21 @@
                 </div>
                 <div class="rounded-2xl bg-slate-50 p-4">
                   <div class="text-sm text-slate-500">Телефон</div>
-                  <div class="mt-1 font-semibold text-slate-900">{{ booking.user.phone || 'Не указан' }}</div>
+                  <div class="mt-1 font-semibold text-slate-900">
+                    {{ booking.user.phone || 'Не указан' }}
+                  </div>
                 </div>
                 <div class="rounded-2xl bg-slate-50 p-4">
                   <div class="text-sm text-slate-500">Email</div>
-                  <div class="mt-1 font-semibold text-slate-900">{{ booking.user.email || 'Не указан' }}</div>
+                  <div class="mt-1 font-semibold text-slate-900">
+                    {{ booking.user.email || 'Не указан' }}
+                  </div>
                 </div>
                 <div class="rounded-2xl bg-slate-50 p-4">
                   <div class="text-sm text-slate-500">Бонусные баллы</div>
-                  <div class="mt-1 font-semibold text-slate-900">{{ booking.user.bonusPoints }}</div>
+                  <div class="mt-1 font-semibold text-slate-900">
+                    {{ booking.user.bonusPoints }}
+                  </div>
                 </div>
               </div>
               <BtnPrimary v-if="canOpenUser" :href="`/admin/user/${booking.user.id}`" class="mt-4">

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline, mdiChevronLeft, mdiChevronRight, mdiClose, mdiFilterVariant, mdiPlus } from '@mdi/js';
+  import {
+    mdiCalendarMonthOutline,
+    mdiChevronLeft,
+    mdiChevronRight,
+    mdiClose,
+    mdiFilterVariant,
+    mdiPlus,
+  } from '@mdi/js';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BookingCreateOrUpdateModal from '~/modules/Listing/features/booking-management/ui/BookingCreateOrUpdateModal.vue';
   import BookingCalendarModal from '~/modules/Listing/widgets/listing-admin/ui/BookingCalendarModal.vue';
@@ -143,7 +150,6 @@
       }
     },
   );
-
 </script>
 
 <template>

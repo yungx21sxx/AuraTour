@@ -4,11 +4,7 @@ import { createError, getRouterParam } from 'h3';
 
 export default defineEventHandler(async (event): Promise<CloseDatesResponse[]> => {
   const listingIdParam =
-    getRouterParam(event, 'listingId') ??
-    event.path
-      .split('/')
-      .filter(Boolean)
-      .at(-1);
+    getRouterParam(event, 'listingId') ?? event.path.split('/').filter(Boolean).at(-1);
 
   if (!listingIdParam) {
     throw createError({

@@ -1,17 +1,17 @@
-import { readFileSync } from "node:fs";
-import { z } from "zod";
-import { prisma } from "./prisma.service";
+import { readFileSync } from 'node:fs';
+import { z } from 'zod';
+import { prisma } from './prisma.service';
 
 const seoPagesSchema = z.array(
   z.object({
     id: z.number().int().positive(),
     title: z.string().min(1),
     description: z.string().min(1),
-  })
+  }),
 );
 
 async function main() {
-  const seoPagesJSON = readFileSync("./seo.json", "utf8");
+  const seoPagesJSON = readFileSync('./seo.json', 'utf8');
   const seoPages = seoPagesSchema.parse(JSON.parse(seoPagesJSON));
 
   await prisma.$transaction(
@@ -23,8 +23,8 @@ async function main() {
           description: page.description,
           lastModified: new Date(),
         },
-      })
-    )
+      }),
+    ),
   );
 
   console.log(`Обновлено страниц: ${seoPages.length}`);

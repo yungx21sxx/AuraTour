@@ -1,13 +1,13 @@
 <script setup lang="ts">
   import { mdiMapOutline } from '@mdi/js';
-import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
-import useAdmin from '~/modules/Auth/composables/useAdmin';
-import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
-import { getSortOptions } from '~/modules/Search/constants/sortOptions';
-import { useCatalog } from '~/modules/Search/stores/useCatalog';
-import { useFilters } from '~/modules/Search/stores/useFilters';
-import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
+  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+  import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
+  import useAdmin from '~/modules/Auth/composables/useAdmin';
+  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
+  import { getSortOptions } from '~/modules/Search/constants/sortOptions';
+  import { useCatalog } from '~/modules/Search/stores/useCatalog';
+  import { useFilters } from '~/modules/Search/stores/useFilters';
+  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
 
   const catalog = useCatalog();
 

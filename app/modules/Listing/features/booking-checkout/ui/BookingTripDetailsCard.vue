@@ -27,43 +27,41 @@
 </script>
 
 <template>
+  <div>
+    <div class="mb-4 text-lg font-semibold text-slate-900">Параметры поездки</div>
 
-    <div>
-      <div class="mb-4 text-lg font-semibold text-slate-900">Параметры поездки</div>
+    <div class="grid gap-4 md:grid-cols-2">
+      <button
+        type="button"
+        class="rounded-2xl border border-slate-200 bg-md3-surface p-2 md:p-4 text-left transition hover:border-slate-300"
+        @click="emit('open-date-modal')"
+      >
+        <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Даты</div>
+        <div class="mt-2 flex items-center gap-2 text-sm text-slate-900">
+          <v-icon :icon="mdiCalendarMonthOutline" size="18" />
+          <span v-if="bookingDates.checkIn && bookingDates.checkOut">
+            {{ beautifyDate(bookingDates.checkIn) }} -
+            {{ beautifyDate(bookingDates.checkOut) }}
+          </span>
+          <span v-else>Выберите даты проживания</span>
+        </div>
+      </button>
 
-      <div class="grid gap-4 md:grid-cols-2">
-        <button
-          type="button"
-          class="rounded-2xl border border-slate-200 bg-md3-surface p-2 md:p-4 text-left transition hover:border-slate-300"
-          @click="emit('open-date-modal')"
-        >
-          <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Даты</div>
-          <div class="mt-2 flex items-center gap-2 text-sm text-slate-900">
-            <v-icon :icon="mdiCalendarMonthOutline" size="18" />
-            <span v-if="bookingDates.checkIn && bookingDates.checkOut">
-              {{ beautifyDate(bookingDates.checkIn) }} -
-              {{ beautifyDate(bookingDates.checkOut) }}
-            </span>
-            <span v-else>Выберите даты проживания</span>
-          </div>
-        </button>
-
-        <SetGuestSelector v-model:peaple-count="bookingGuests">
-          <template #activator="{ activatorProps, describedGroup }">
-            <button
-              type="button"
-              class="rounded-2xl border border-slate-200 bg-md3-surface p-2 md:p-4 text-left transition hover:border-slate-300"
-              v-bind="activatorProps"
-            >
-              <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Гости</div>
-              <div class="mt-2 flex items-center gap-2 text-sm text-slate-900">
-                <v-icon :icon="mdiAccountOutline" size="18" />
-                <span>{{ describedGroup }}</span>
-              </div>
-            </button>
-          </template>
-        </SetGuestSelector>
-      </div>
+      <SetGuestSelector v-model:peaple-count="bookingGuests">
+        <template #activator="{ activatorProps, describedGroup }">
+          <button
+            type="button"
+            class="rounded-2xl border border-slate-200 bg-md3-surface p-2 md:p-4 text-left transition hover:border-slate-300"
+            v-bind="activatorProps"
+          >
+            <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Гости</div>
+            <div class="mt-2 flex items-center gap-2 text-sm text-slate-900">
+              <v-icon :icon="mdiAccountOutline" size="18" />
+              <span>{{ describedGroup }}</span>
+            </div>
+          </button>
+        </template>
+      </SetGuestSelector>
     </div>
-
+  </div>
 </template>

@@ -50,4 +50,4 @@ export const useSeoStore = defineStore('seo', () => {
     resetSeoFlags,
     resetSeoPage,
   };
-})
+});

@@ -197,4 +197,4 @@ export const useFilters = defineStore('filters', () => {
     performNavigation,
     debouncedPerformNavigation,
   };
-})
+});

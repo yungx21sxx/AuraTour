@@ -58,9 +58,7 @@
   });
 
   const disableMenu = computed(() => {
-    return ['/', '/about', '/sdat-zhile'].includes(
-      route.path,
-    );
+    return ['/', '/about', '/sdat-zhile'].includes(route.path);
   });
 
   function acceptCookies() {

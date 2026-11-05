@@ -42,4 +42,4 @@ export const usePagination = defineStore('pagination', () => {
     setFiltering,
     setHasMore,
   };
-})
+});

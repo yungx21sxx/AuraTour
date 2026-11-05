@@ -1,14 +1,14 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/UniversalBookingModal.vue -->
 <script setup lang="ts">
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
-import { mdiChevronLeft, mdiClose } from '@mdi/js';
-import { useBookingQueryUtils } from '~/modules/Booking';
-import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
-import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
-import type {
-  ICitySearchItem,
-  IListingTypeSearchItem,
-} from '~/modules/Booking/types/response.types';
+  import { mdiChevronLeft, mdiClose } from '@mdi/js';
+  import { useBookingQueryUtils } from '~/modules/Booking';
+  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+  import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
+  import type {
+    ICitySearchItem,
+    IListingTypeSearchItem,
+  } from '~/modules/Booking/types/response.types';
 
   const props = defineProps<{
     modelValue: boolean;
@@ -172,12 +172,7 @@ import type {
       </header>
 
       <div v-if="!props.singleStep" class="px-4 pb-3 pt-2">
-        <v-tabs
-          v-model="currentTab"
-          grow
-          hide-slider
-          class="rounded-xl bg-md3-surfaceContainerLow"
-        >
+        <v-tabs v-model="currentTab" grow hide-slider class="rounded-xl bg-md3-surfaceContainerLow">
           <v-tab
             value="location"
             selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"

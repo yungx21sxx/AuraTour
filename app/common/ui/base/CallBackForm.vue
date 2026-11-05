@@ -85,8 +85,7 @@
             class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
           >
             <div class="flex gap-4">
-
-                <PhoneIcon class="h-12 w-12 text-md3-tertiary" />
+              <PhoneIcon class="h-12 w-12 text-md3-tertiary" />
 
               <div class="space-y-2">
                 <div class="text-xs mb-2 font-semibold uppercase tracking-wide text-md3-primary/90">
@@ -130,7 +129,6 @@
             class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
           >
             <div class="flex gap-4">
-
               <AddressIcon class="h-12 w-12 text-md3-primary" />
 
               <div class="space-y-2">
@@ -150,7 +148,6 @@
             class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
           >
             <div class="flex gap-4">
-
               <MailIcon class="h-12 w-12 text-md3-primary" />
 
               <div class="space-y-2">

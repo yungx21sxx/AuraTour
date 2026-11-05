@@ -169,7 +169,7 @@
           :rules="formRules.surname"
         />
       </div>
-     
+
       <PhoneInput
         v-model="formData.userPhone"
         variant="outlined"
@@ -195,9 +195,7 @@
       </v-alert>
     </div>
 
-    <div
-      v-if="isAlean && additionalGuestsCount > 0"
-    >
+    <div v-if="isAlean && additionalGuestsCount > 0">
       <div class="mb-5 flex items-start gap-4">
         <div
           class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600"
@@ -213,10 +211,7 @@
       </div>
 
       <div class="space-y-4">
-        <div
-          v-for="(guest, index) in formData.guests"
-          :key="index"
-        >
+        <div v-for="(guest, index) in formData.guests" :key="index">
           <div class="mb-4">
             <div class="text-base font-semibold text-slate-900">Гость {{ index + 2 }}</div>
             <div class="text-sm text-slate-500">Дополнительный участник поездки</div>

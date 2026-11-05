@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { mdiBedOutline, mdiCheckCircleOutline } from '@mdi/js';
-import { storeToRefs } from 'pinia';
-import GuestForm from '~/common/ui/booking/GuestForm.vue';
-import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-import { useHotelCheckoutStore } from '~/modules/Listing/entities/booking/model/useHotelCheckoutStore';
-import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
-import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
-import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
+  import { storeToRefs } from 'pinia';
+  import GuestForm from '~/common/ui/booking/GuestForm.vue';
+  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
+  import { useHotelCheckoutStore } from '~/modules/Listing/entities/booking/model/useHotelCheckoutStore';
+  import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
+  import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
+  import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
 
   const route = useRoute();
   const hotelCheckoutStore = useHotelCheckoutStore();
@@ -68,11 +68,7 @@ import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/Book
     >
       <template #summary>
         <BookingItemSummaryCard
-          :title="
-            selectedRoom?.RoomCategoryName ||
-            selectedRoom?.RoomCategoryShortName ||
-            'Номер'
-          "
+          :title="selectedRoom?.RoomCategoryName || selectedRoom?.RoomCategoryShortName || 'Номер'"
           :address="hotelData.address"
           :image-url="selectedRoomPhoto"
           :fallback-icon="mdiBedOutline"

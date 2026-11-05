@@ -1,25 +1,25 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import {
-  mdiAccountGroupOutline,
-  mdiCalendarMonthOutline,
-  mdiCash,
-  mdiCashLock,
-  mdiChevronRight,
-  mdiMapMarker,
-  mdiMessageTextOutline,
-  mdiPhoneOutline,
-  mdiWeatherNight,
-  mdiWhatsapp,
-} from '@mdi/js';
-import { parsePhoneNumberFromString } from 'libphonenumber-js';
-import { useAuthUser } from '~/common/auth/useAuthUser';
-import {
-  beautifyDates,
-  getStatusColor,
-  getStatusIcon,
-  getStatusText,
-} from '~/modules/Admin/Booking/utils';
+  import {
+    mdiAccountGroupOutline,
+    mdiCalendarMonthOutline,
+    mdiCash,
+    mdiCashLock,
+    mdiChevronRight,
+    mdiMapMarker,
+    mdiMessageTextOutline,
+    mdiPhoneOutline,
+    mdiWeatherNight,
+    mdiWhatsapp,
+  } from '@mdi/js';
+  import { parsePhoneNumberFromString } from 'libphonenumber-js';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import {
+    beautifyDates,
+    getStatusColor,
+    getStatusIcon,
+    getStatusText,
+  } from '~/modules/Admin/Booking/utils';
 
   definePageMeta({
     layout: 'lk',

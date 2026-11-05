@@ -11,7 +11,12 @@
     </g>
     <defs>
       <clipPath id="clip0_1890_2263-744720">
-        <rect width="25.6" height="25.6"  class="fill-md3-primary" transform="translate(15.2 16.1172)" />
+        <rect
+          width="25.6"
+          height="25.6"
+          class="fill-md3-primary"
+          transform="translate(15.2 16.1172)"
+        />
       </clipPath>
     </defs>
   </svg>

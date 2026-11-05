@@ -1,15 +1,15 @@
 <script setup lang="ts">
   import {
-  mdiBedOutline,
-  mdiChevronRight,
-  mdiHomeOutline,
-  mdiMagnify,
-  mdiMapMarkerOutline,
-} from '@mdi/js';
+    mdiBedOutline,
+    mdiChevronRight,
+    mdiHomeOutline,
+    mdiMagnify,
+    mdiMapMarkerOutline,
+  } from '@mdi/js';
 
   import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue';
-import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
-import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
+  import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
+  import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
 
   const { breadcrumbs, cityName } = useSeoBreadcrumbs();
   const { seoPage } = storeToRefs(useSeoStore());
@@ -67,7 +67,9 @@ import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
 
       <div class="mb-6 mt-4 text-left">
         <h1 class="mb-4 text-[24px] font-semibold md:text-[32px]">
-          {{ seoPage?.smallTitle ?? (cityName ? `${cityName}: поиск жилья` : 'Поиск жилья в Абхазии') }}
+          {{
+            seoPage?.smallTitle ?? (cityName ? `${cityName}: поиск жилья` : 'Поиск жилья в Абхазии')
+          }}
         </h1>
         <p
           v-if="seoPage?.description"

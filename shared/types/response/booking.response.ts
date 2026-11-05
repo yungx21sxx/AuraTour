@@ -8,10 +8,7 @@ export type BookingSourceType = 'MANUAL' | 'ALEAN';
 export type BookingSortField = 'createdAt' | 'checkIn';
 
 export type AleanPaymentStatus =
-  | 'WAITING_PREPAYMENT'
-  | 'PREPAID_OR_WAITING_MAIN'
-  | 'PAID_FULL'
-  | 'CANCELLED';
+  'WAITING_PREPAYMENT' | 'PREPAID_OR_WAITING_MAIN' | 'PAID_FULL' | 'CANCELLED';
 
 export interface BookingAdminUserResponse {
   id: number;

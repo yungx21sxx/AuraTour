@@ -65,7 +65,13 @@
       <NuxtLink
         to="/"
         external
-        style="width: fit-content; display: flex; flex-direction: column; justify-content: center; padding-top: 2px;"
+        style="
+          width: fit-content;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          padding-top: 2px;
+        "
         aria-label="Главная страница"
       >
         <MainLogo class="nav__logo" :variant="variant" />

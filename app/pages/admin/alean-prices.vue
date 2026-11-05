@@ -1,17 +1,17 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import type {
-  AleanPricesEvent,
-  AleanPricesLogItem,
-  AleanPricesSnapshot,
-} from '#shared/types/admin/alean-prices';
-import {
-  mdiCheckCircleOutline,
-  mdiLanConnect,
-  mdiLanDisconnect,
-  mdiRefresh,
-  mdiStopCircleOutline,
-} from '@mdi/js';
+  import type {
+    AleanPricesEvent,
+    AleanPricesLogItem,
+    AleanPricesSnapshot,
+  } from '#shared/types/admin/alean-prices';
+  import {
+    mdiCheckCircleOutline,
+    mdiLanConnect,
+    mdiLanDisconnect,
+    mdiRefresh,
+    mdiStopCircleOutline,
+  } from '@mdi/js';
 
   definePageMeta({
     layout: 'admin',
@@ -247,7 +247,10 @@ import {
     <div class="flex flex-col gap-4">
       <div>
         <h1 class="text-h4 font-weight-medium mb-2">Выгрузка цен Alean</h1>
-        <v-alert type="error" class="mb-4">Запускать редко! Желательно раз в месяц, чтобы отображались актуальные цены в каталоге. Процесс очень долгий!</v-alert>
+        <v-alert type="error" class="mb-4"
+          >Запускать редко! Желательно раз в месяц, чтобы отображались актуальные цены в каталоге.
+          Процесс очень долгий!</v-alert
+        >
         <p class="text-medium-emphasis">
           Обновляет ценовые периоды по объектам Alean в выбранном диапазоне дат.
         </p>

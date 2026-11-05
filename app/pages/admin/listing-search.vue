@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
-import { mdiMagnify } from '@mdi/js';
-import { H3Error } from 'h3';
-import { ref } from 'vue';
-import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import { mdiMagnify } from '@mdi/js';
+  import { H3Error } from 'h3';
+  import { ref } from 'vue';
+  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   definePageMeta({
     layout: 'admin',
