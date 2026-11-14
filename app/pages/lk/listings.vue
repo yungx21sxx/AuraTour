@@ -4,6 +4,7 @@
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+  import { apiFetch } from '~/common/api/client';
 
   definePageMeta({
     layout: 'lk',
@@ -12,7 +13,7 @@
   const authUser = useAuthUser();
 
   const { data: listingsList, refresh } = await useAsyncData('user-listings', () =>
-    $fetch<IListingCatalogResponse>(`/api/users/${authUser.value?.id}/listings`),
+    apiFetch<IListingCatalogResponse>(`/api/users/${authUser.value?.id}/listings`),
   );
 </script>
 

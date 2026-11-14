@@ -1,6 +1,6 @@
 import { setResponseStatus } from 'h3';
 
-import { aleanPriceImportService } from '#server/service/alean-price-import.service';
+import { aleanPriceImportService } from '#server/modules/alean';
 
 interface UpdateAleanPricesBody {
   startDate: string;

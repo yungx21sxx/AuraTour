@@ -7,21 +7,18 @@
     mdiCommentTextOutline,
     mdiShieldCheckOutline,
   } from '@mdi/js';
-  import type { H3Error } from 'h3';
   import { storeToRefs } from 'pinia';
+  import { apiFetch, readApiErrorMessages } from '~/common/api/client';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import useBooking from '~/modules/Booking/composables/useBooking';
+  import { formatLocalDate } from '#shared/booking/stayQuery';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
 
-  function formatDateToYMD(date: Date): string {
-    const year = date.getFullYear();
-    const month = `${date.getMonth() + 1}`.padStart(2, '0'); // Месяцы с 0!
-    const day = `${date.getDate()}`.padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
+  const { openDatePicker } = useListingPageContext();
 
   interface SubmitCreateDTO {
     userName: string;
@@ -100,8 +97,8 @@
       listingId: aleanListing.value?.id as number,
       userName: submitFormData.value.userName,
       userPhone: submitFormData.value.userPhone,
-      checkIn: formatDateToYMD(checkIn),
-      checkOut: formatDateToYMD(checkOut),
+      checkIn: formatLocalDate(checkIn),
+      checkOut: formatLocalDate(checkOut),
       adults,
       childrenAges,
       comment: submitFormData.value.comment,
@@ -109,7 +106,7 @@
     console.log(dto);
     try {
       pending.value = true;
-      await $fetch('/api/alean/availability-submit', {
+      await apiFetch('/api/alean/availability-submit', {
         method: 'POST',
         body: dto,
       });
@@ -122,20 +119,7 @@
       personalDataConsent.value = false;
     } catch (error: unknown) {
       submitError.value = true;
-      const apiError = error as H3Error;
-      let messageText: string | undefined;
-      if (apiError && typeof apiError === 'object' && 'data' in apiError) {
-        const data = (apiError as { data?: unknown }).data;
-        if (data && typeof data === 'object' && 'message' in data) {
-          const msg = (data as { message?: string }).message;
-          if (typeof msg === 'string') messageText = msg;
-        }
-      }
-      if (messageText) {
-        serverErrors.value = [messageText];
-      } else {
-        serverErrors.value = ['Не удалось отправить заявку'];
-      }
+      serverErrors.value = readApiErrorMessages(error, 'Не удалось отправить заявку');
     } finally {
       pending.value = false;
     }
@@ -189,7 +173,7 @@
                 <button
                   type="button"
                   class="w-full min-w-0 cursor-pointer rounded-xl border-0 bg-md3-surface px-4 py-3 text-left text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-md3-primary"
-                  @click="listingBookingStore.openDatePicker()"
+                  @click="openDatePicker()"
                 >
                   <span class="block text-xs text-slate-500">Даты проживания</span>
                   <span class="mt-1 flex items-center gap-2 text-sm">

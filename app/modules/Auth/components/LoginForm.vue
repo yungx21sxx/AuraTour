@@ -25,8 +25,8 @@
 </template>
 
 <script lang="ts" setup>
-  import type { H3Error } from 'h3';
   import { ref } from 'vue';
+  import { readApiErrorMessages } from '~/common/api/client';
   import { AuthAPI } from '~/modules/Auth/api/auth.api';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
@@ -65,12 +65,7 @@
       })) as { email?: string | null };
       emit('onSuccess', response.email ?? emailInput.value.toLowerCase().trim());
     } catch (error: unknown) {
-      const h3Error = error as H3Error<{ message?: string }>;
-      if (h3Error?.data?.message) {
-        serverErrors.value = [h3Error.data.message];
-      } else {
-        serverErrors.value = ['Произошла ошибка при входе в аккаунт'];
-      }
+      serverErrors.value = readApiErrorMessages(error, 'Произошла ошибка при входе в аккаунт');
     } finally {
       isLoading.value = false;
     }

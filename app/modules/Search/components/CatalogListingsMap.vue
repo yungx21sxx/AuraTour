@@ -15,11 +15,11 @@
     YandexMapMarker,
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
-  import { useCatalog } from '~/modules/Search/stores/useCatalog';
-  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+  import { fetchListingsFromPoint } from '~/modules/Search/services/CatalogApiService';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
 
-  const catalog = useCatalog();
+  const search = useSearchStore();
 
   type Coordinates = [number, number];
 
@@ -36,14 +36,13 @@
   }>();
   const map = shallowRef<null | YMap>(null);
   const clusterer = shallowRef(null);
-  const { fetchMapListingsList } = useMapCatalog();
   const trueBounds = ref<LngLatBounds>([
     [0, 0],
     [0, 0],
   ]);
 
   const { data: mapListingsList } = await useAsyncData('map-listings-list', () =>
-    fetchMapListingsList(),
+    search.fetchMapListings(),
   );
   function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormatted[] {
     const map = new Map<string, ListingMapPointFormatted>();
@@ -108,13 +107,7 @@
     listingsLoading.value = true;
 
     try {
-      const listings = await $fetch<IListingItemResponse[]>(`/api/listings/listings-from-point`, {
-        method: 'POST',
-        body: {
-          IDs: ids,
-          booking: catalog.bookingDTO,
-        },
-      });
+      const listings = await fetchListingsFromPoint(ids, search.booking);
 
       currentListings.value = listings.sort((a, b) => {
         if (a.calculatedPrices && b.calculatedPrices) {

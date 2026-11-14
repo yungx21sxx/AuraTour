@@ -3,6 +3,7 @@
   import { mdiClose, mdiImageMultipleOutline, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
   import { VueDraggableNext } from 'vue-draggable-next';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
 
   defineProps<{
     preview?: boolean;
@@ -31,7 +32,7 @@
     try {
       filesLoading.value = true;
 
-      const photosResponse = await $fetch<PhotoUploadResponse[]>(`/api/photo/upload-photos`, {
+      const photosResponse = await apiFetch<PhotoUploadResponse[]>(`/api/photo/upload-photos`, {
         method: 'POST',
         body: formData,
       });
@@ -52,7 +53,7 @@
 
   const rotate = async (dto: rotateDTO) => {
     try {
-      await $fetch('/api/photo/rotate', {
+      await apiFetch('/api/photo/rotate', {
         method: 'POST',
         body: {
           target: dto.target,
@@ -68,27 +69,13 @@
         }
       }
     } catch (error: unknown) {
-      let message: unknown = error;
-
-      if (typeof error === 'object' && error !== null && 'data' in error) {
-        const data = (error as { data?: unknown }).data;
-
-        if (typeof data === 'object' && data !== null && 'message' in data) {
-          const errorMessage = data.message;
-
-          if (typeof errorMessage === 'string') {
-            message = errorMessage;
-          }
-        }
-      }
-
-      console.log(message);
+      console.log(readApiErrorMessage(error, 'Не удалось повернуть фотографию'));
     }
   };
 
   const deletePhoto = async (id: number) => {
     try {
-      await $fetch(`/api/photo/${id}`, {
+      await apiFetch(`/api/photo/${id}`, {
         method: 'DELETE',
       });
       photos.value = photos.value.filter((photo) => photo.photoId !== id);

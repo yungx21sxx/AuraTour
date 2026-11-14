@@ -3,6 +3,7 @@
   import { mdiAccountOutline, mdiEmailOutline, mdiMagnify, mdiPhoneOutline } from '@mdi/js';
   import { computed, ref, watch } from 'vue';
   import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
+  import { apiFetch } from '~/common/api/client';
 
   definePageMeta({
     layout: 'admin',
@@ -63,7 +64,7 @@
         [selectedSearchType.value]: searchQuery.value.trim(),
       };
 
-      searchResults.value = await $fetch<ListingBookingUserResponse[]>('/api/users/search', {
+      searchResults.value = await apiFetch<ListingBookingUserResponse[]>('/api/users/search', {
         query,
       });
     } catch (error) {

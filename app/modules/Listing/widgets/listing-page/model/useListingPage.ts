@@ -1,15 +1,25 @@
+// Сборка страницы объекта: загрузка документа, Stay из query, quote для виджетов.
+// provide вызывается до await, иначе дочерние виджеты не увидят контекст.
+// 404 пробрасывается кодом ответа, без сравнения текста ошибки.
+
 import type { AleanHotelDescription } from '#shared/types/response/alean.response';
 import type { ManualListingDataResponse } from '#shared/types/response/listing.response';
-import { storeToRefs } from 'pinia';
+import { formatLocalDate, formatStayQuery, parseStayQuery } from '#shared/booking/stayQuery';
+import { PriceUtils } from '#shared/utils/price.utils';
 import type { LocationQuery, LocationQueryValue } from 'vue-router';
-import { apiFetch } from '~/common/api/client';
+import { ApiError, apiFetch } from '~/common/api/client';
 import { useAuthUser } from '~/common/auth/useAuthUser';
 import useStatistics from '~/common/lib/useStatistics';
-import { useBookingQueryUtils } from '~/modules/Booking';
-import type { IQueryBooking } from '~/modules/Booking/types/query.types';
 import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
+import { quoteAleanStay } from '~/modules/Listing/entities/listing/lib/quoteAleanStay';
+import { quoteManualStay } from '~/modules/Listing/entities/listing/lib/quoteManualStay';
+import useAleanAvailabilityQuery from '~/modules/Listing/entities/listing/model/useAleanAvailabilityQuery';
 import useListing from '~/modules/Listing/entities/listing/model/useListing';
+import { provideListingGallery } from '~/modules/Listing/features/listing-gallery';
+import {
+  provideListingPageContext,
+  type ListingPageQuote,
+} from '~/modules/Listing/features/listing-session';
 
 export interface UseListingPageOptions {
   listingId?: number;
@@ -17,21 +27,24 @@ export interface UseListingPageOptions {
   listingType?: 'REGULAR' | 'ALEAN';
 }
 
-type ListingPageErrorInfo = {
-  statusCode?: number;
-  status?: number;
-  message?: string;
-};
+const BOOKING_QUERY_KEYS = ['checkIn', 'checkOut', 'adults', 'children', 'childrenAges'] as const;
 
-function normalizeError(value: unknown) {
-  if (!value || typeof value !== 'object') {
-    return null;
+function readStatusCode(value: unknown) {
+  if (value instanceof ApiError) {
+    return value.statusCode;
   }
 
-  return value as ListingPageErrorInfo;
-}
+  if (
+    value &&
+    typeof value === 'object' &&
+    'statusCode' in value &&
+    typeof value.statusCode === 'number'
+  ) {
+    return value.statusCode || 500;
+  }
 
-const BOOKING_QUERY_KEYS = ['checkIn', 'checkOut', 'adults', 'children', 'childrenAges'] as const;
+  return 500;
+}
 
 function normalizeQueryValue(value: LocationQueryValue | LocationQueryValue[] | undefined) {
   if (Array.isArray(value)) {
@@ -47,27 +60,30 @@ function normalizeQueryValue(value: LocationQueryValue | LocationQueryValue[] | 
 
 function areQueryValuesEqual(
   left: LocationQueryValue | LocationQueryValue[] | undefined,
-  right: string | string[] | undefined,
+  right: string | string[] | number | number[] | undefined,
 ) {
   const normalizedLeft = normalizeQueryValue(left);
+  const normalizedRight = Array.isArray(right)
+    ? right.map((item) => String(item))
+    : right == null
+      ? undefined
+      : String(right);
 
-  if (Array.isArray(normalizedLeft) || Array.isArray(right)) {
-    if (!Array.isArray(normalizedLeft) || !Array.isArray(right)) {
+  if (Array.isArray(normalizedLeft) || Array.isArray(normalizedRight)) {
+    if (!Array.isArray(normalizedLeft) || !Array.isArray(normalizedRight)) {
       return false;
     }
 
     return (
-      normalizedLeft.length === right.length &&
-      normalizedLeft.every((value, index) => value === right[index])
+      normalizedLeft.length === normalizedRight.length &&
+      normalizedLeft.every((value, index) => value === normalizedRight[index])
     );
   }
 
-  return normalizedLeft === right;
+  return normalizedLeft === normalizedRight;
 }
 
-function removeBookingQueryParams(
-  query: LocationQuery,
-): Record<string, LocationQueryValue | LocationQueryValue[]> {
+function removeBookingQueryParams(query: LocationQuery) {
   const nextQuery = { ...query };
 
   for (const key of BOOKING_QUERY_KEYS) {
@@ -77,52 +93,96 @@ function removeBookingQueryParams(
   return nextQuery;
 }
 
-export default function useListingPage(options: UseListingPageOptions) {
+export default async function useListingPage(options: UseListingPageOptions) {
   const { listingId, listingCID, listingType = 'REGULAR' } = options;
+  const sourceType = listingType === 'ALEAN' ? 'ALEAN' : 'MANUAL';
   const route = useRoute();
   const router = useRouter();
-  const { galleyThumbsModalIsOpen } = useGallery();
+  const gallery = provideListingGallery();
   const { isMobileOrTablet } = useDevice();
-
-  const {
-    initListingData,
-    aleanListing,
-    mainListingData,
-    updateListingPrices,
-    listing,
-    queryForGoBack,
-  } = useListing();
-
-  const { parseBookingRouteQuery, formatBookingQueryForUrl } = useBookingQueryUtils();
+  const { initListingData, document, aleanListing, listing } = useListing();
   const listingBookingStore = useListingBookingStore();
-  const { booking, bookingInfo } = storeToRefs(listingBookingStore);
+  const { bookingInfo } = storeToRefs(listingBookingStore);
   const authUser = useAuthUser();
   const { incrementStatistic } = useStatistics();
+  const priceUtils = new PriceUtils();
+  const datePickerOpen = ref(false);
+  const routeSyncReady = ref(false);
 
-  const isLoading = ref(false);
-  const error = ref<Error | null>(null);
-  const mapLoaded = ref(false);
-  const isPageInitialized = ref(false);
+  function openDatePicker() {
+    datePickerOpen.value = true;
+  }
+
+  const listingRequest = useAsyncData(
+    sourceType === 'ALEAN' ? `hotel:${listingCID}` : `listing:${listingId}`,
+    async () => {
+      if (sourceType === 'ALEAN' && listingCID) {
+        const hotel = await apiFetch<AleanHotelDescription>(`/api/alean/hotel/${listingCID}`);
+        if (!hotel) {
+          throw createError({ statusCode: 404, statusMessage: 'Отель не найден' });
+        }
+
+        return hotel;
+      }
+
+      if (sourceType === 'MANUAL' && listingId) {
+        const manualListing = await apiFetch<ManualListingDataResponse>(
+          `/api/listing/${listingId}`,
+        );
+        if (!manualListing) {
+          throw createError({ statusCode: 404, statusMessage: 'Объект не найден' });
+        }
+
+        return manualListing;
+      }
+
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Неверные параметры для загрузки данных',
+      });
+    },
+  );
+
+  const availability = useAleanAvailabilityQuery({
+    stay: bookingInfo,
+    hotelCID: computed(() => aleanListing.value?.CID),
+    hasRooms: computed(() => (aleanListing.value?.RoomCategoryList.length ?? 0) > 0),
+  });
+
+  // Производная цена. Документ остаётся ответом API.
+  const quote = computed<ListingPageQuote | null>(() => {
+    const currentDocument = document.value;
+    if (!currentDocument) {
+      return null;
+    }
+
+    if (currentDocument.source === 'MANUAL') {
+      return {
+        source: 'MANUAL',
+        ...quoteManualStay(currentDocument.listing, bookingInfo.value, priceUtils),
+      };
+    }
+
+    return {
+      source: 'ALEAN',
+      ...quoteAleanStay(
+        currentDocument.listing,
+        availability.availabilityTable.value,
+        bookingInfo.value.checkIn ? formatLocalDate(bookingInfo.value.checkIn) : null,
+        bookingInfo.value.checkOut ? formatLocalDate(bookingInfo.value.checkOut) : null,
+      ),
+    };
+  });
 
   const access = computed(() => {
     const fullAccess = Boolean(
       authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role),
     );
-    const isManual = listingType === 'REGULAR';
-
-    const isListingOwner = isManual
-      ? Boolean(
-          authUser.value && listing.value?.owner && authUser.value.id === listing.value.owner.id,
-        )
-      : Boolean(
-          authUser.value &&
-          mainListingData.value?.owner &&
-          authUser.value.id === mainListingData.value.owner.id,
-        );
+    const ownerId = document.value?.listing.owner?.id;
 
     return {
       fullAccess,
-      isListingOwner,
+      isListingOwner: Boolean(authUser.value && ownerId && authUser.value.id === ownerId),
     };
   });
 
@@ -130,108 +190,36 @@ export default function useListingPage(options: UseListingPageOptions) {
     return access.value.fullAccess || access.value.isListingOwner;
   });
 
-  async function incrementViewStatistic() {
-    if (access.value.fullAccess || access.value.isListingOwner) {
-      return;
-    }
+  const isLoading = computed(() => listingRequest.status.value === 'pending');
+  const mapLoaded = computed(() => document.value !== null);
 
-    const targetId = listingType === 'ALEAN' ? aleanListing.value?.id : listing.value?.id;
-    if (!targetId) {
-      return;
-    }
+  provideListingPageContext({
+    document,
+    stay: bookingInfo,
+    quote,
+    access,
+    openDatePicker,
+    datePickerOpen,
+    availability: {
+      isLoading: availability.isAvailabilityLoading,
+      hasResolved: availability.hasAvailabilityResolved,
+      hasError: availability.hasAvailabilityError,
+    },
+  });
 
-    try {
-      await incrementStatistic('views', targetId);
-    } catch (statisticsError) {
-      console.error('Не удалось обновить статистику просмотра:', statisticsError);
-    }
-  }
-
-  async function fetchListingData() {
-    try {
-      if (listingType === 'ALEAN' && listingCID) {
-        const hotel = await apiFetch<AleanHotelDescription>(`/api/alean/hotel/${listingCID}`);
-        if (!hotel) {
-          throw new Error('Отель не найден');
-        }
-
-        return hotel;
-      }
-
-      if (listingType === 'REGULAR' && listingId) {
-        const manualListing = await apiFetch<ManualListingDataResponse>(
-          `/api/listing/${listingId}`,
-        );
-        if (!manualListing) {
-          throw new Error('Объект не найден');
-        }
-
-        return manualListing;
-      }
-
-      throw new Error('Неверные параметры для загрузки данных');
-    } catch (fetchError) {
-      const parsedError = normalizeError(fetchError);
-
-      if (parsedError?.statusCode === 404 || parsedError?.status === 404) {
-        throw new Error('Объект не найден');
-      }
-
-      if (parsedError?.message) {
-        throw new Error(parsedError.message);
-      }
-
-      throw new Error('Ошибка при загрузке данных объекта');
-    }
-  }
-
-  function syncManualListingStateByBooking(currentBookingInfo: IQueryBooking) {
-    if (!isPageInitialized.value) {
-      return;
-    }
-
-    if (listingType === 'ALEAN') {
-      return;
-    }
-
-    const { checkIn, checkOut, adults, children, childrenAges } = currentBookingInfo;
-    if (!checkIn || !checkOut || !listing.value?.id) {
-      return;
-    }
-
-    updateListingPrices(checkIn, checkOut, {
-      adults,
-      children,
-      childrenAges,
-    });
-  }
-
-  watch(bookingInfo, syncManualListingStateByBooking);
-
+  // Stay — источник правды. Query обновляется следом и только на клиенте,
+  // чтобы первый разбор адреса не заменял сам себя.
   watch(
     bookingInfo,
-    async (currentBookingInfo) => {
-      if (!import.meta.client || !isPageInitialized.value) {
+    async (currentStay) => {
+      if (!import.meta.client || !routeSyncReady.value) {
         return;
       }
 
-      const nextBookingQuery = formatBookingQueryForUrl(
-        currentBookingInfo.checkIn,
-        currentBookingInfo.checkOut,
-        currentBookingInfo.adults,
-        currentBookingInfo.children,
-        currentBookingInfo.childrenAges,
-      ) as Record<string, string | string[] | number>;
-
+      const nextBookingQuery = formatStayQuery(currentStay);
       const hasBookingQueryChanges = BOOKING_QUERY_KEYS.some((key) => {
         const nextValue = key in nextBookingQuery ? nextBookingQuery[key] : undefined;
-        const normalizedNextValue = Array.isArray(nextValue)
-          ? nextValue.map((value) => String(value))
-          : nextValue == null
-            ? undefined
-            : String(nextValue);
-
-        return !areQueryValuesEqual(route.query[key], normalizedNextValue);
+        return !areQueryValuesEqual(route.query[key], nextValue);
       });
 
       if (!hasBookingQueryChanges) {
@@ -248,66 +236,52 @@ export default function useListingPage(options: UseListingPageOptions) {
     { deep: true },
   );
 
-  async function initializePage() {
-    const routeQuery = { ...route.query };
-    isPageInitialized.value = false;
+  onMounted(() => {
+    window.scrollTo(0, 0);
 
-    if (listingType === 'REGULAR') {
-      queryForGoBack.value = routeQuery;
+    if (access.value.fullAccess || access.value.isListingOwner) {
+      return;
     }
 
-    const bookingQuery: IQueryBooking = parseBookingRouteQuery(routeQuery);
-
-    isLoading.value = true;
-    error.value = null;
-
-    try {
-      const data = await fetchListingData();
-
-      if (listingType === 'ALEAN') {
-        initListingData(data as AleanHotelDescription, bookingQuery, 'ALEAN');
-      } else {
-        initListingData(data as ManualListingDataResponse, bookingQuery, 'MANUAL');
-      }
-
-      listingBookingStore.setBookingInfo(bookingQuery);
-      mapLoaded.value = true;
-      isPageInitialized.value = true;
-
-      await incrementViewStatistic();
-      syncManualListingStateByBooking(bookingInfo.value);
-    } catch (caughtError) {
-      error.value =
-        caughtError instanceof Error ? caughtError : new Error('Ошибка загрузки страницы');
-      throw error.value;
-    } finally {
-      isLoading.value = false;
+    const targetId = document.value?.listing.id;
+    if (!targetId) {
+      return;
     }
+
+    void incrementStatistic('views', targetId).catch((statisticsError) => {
+      console.error('Не удалось обновить статистику просмотра:', statisticsError);
+    });
+  });
+
+  const { data, error } = await listingRequest;
+
+  if (error.value || !data.value) {
+    const statusCode = readStatusCode(error.value);
+    throw createError({
+      statusCode,
+      statusMessage:
+        statusCode === 404
+          ? sourceType === 'ALEAN'
+            ? 'Отель не найден'
+            : 'Объект не найден'
+          : 'Ошибка сервера',
+    });
   }
 
-  async function handlePageInit() {
-    try {
-      await initializePage();
-    } catch (err: unknown) {
-      console.error('Ошибка при инициализации страницы:', err);
-      throw err;
-    }
-  }
+  initListingData(data.value, sourceType);
+  listingBookingStore.setStay(parseStayQuery(route.query));
+  routeSyncReady.value = true;
 
   return {
     isLoading,
-    error,
     mapLoaded,
     access,
     shouldLoadAdminPanel,
-    handlePageInit,
-    initializePage,
+    document,
     listing,
     aleanListing,
-    mainListingData,
-    booking,
-    bookingInfo,
-    galleyThumbsModalIsOpen,
+    quote,
+    galleyThumbsModalIsOpen: gallery.galleyThumbsModalIsOpen,
     isMobileOrTablet,
   };
 }

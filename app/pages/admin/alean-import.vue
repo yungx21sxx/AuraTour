@@ -13,6 +13,7 @@
     mdiOpenInNew,
     mdiRefresh,
   } from '@mdi/js';
+  import { apiFetch } from '~/common/api/client';
 
   definePageMeta({
     layout: 'admin',
@@ -180,7 +181,7 @@
     activeTab.value = 'logs';
 
     try {
-      const response = await $fetch<{ started: boolean; snapshot: AleanImportSnapshot }>(
+      const response = await apiFetch<{ started: boolean; snapshot: AleanImportSnapshot }>(
         '/api/admin/alean-import',
         {
           method: 'POST',

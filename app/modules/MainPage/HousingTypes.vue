@@ -1,9 +1,10 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { numberToVariantsString } from '~/common/lib/wordForms';
+  import { numberToVariantsString } from '#shared/utils/wordForms';
   import useSearch from '~/common/stores/useSearchInitData';
   import VTitle from '~/common/ui/base/VTitle.vue';
   import ListingsSlider from '~/common/ui/listing/ListingsSlider.vue';
+  import { apiFetch } from '~/common/api/client';
 
   type HousingTypeListing = {
     id: number;
@@ -20,7 +21,7 @@
 
   const housingTypesQuery = useQuery<HousingTypeListing[]>({
     key: () => ['listings', 'all-types'],
-    query: () => $fetch<HousingTypeListing[]>('/api/listings/all-types'),
+    query: () => apiFetch<HousingTypeListing[]>('/api/listings/all-types'),
     enabled: () => import.meta.client && shouldLoad.value,
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 30,

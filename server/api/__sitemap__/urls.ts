@@ -1,5 +1,5 @@
 import type { SitemapUrl } from '#sitemap/types';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 
 export default defineSitemapEventHandler(async () => {
   const [pages, listings, cities] = await Promise.all([

@@ -1,6 +1,6 @@
-import { getNightsWord } from '~/common/lib/wordForms';
+import { getNightsWord } from '#shared/utils/wordForms';
 
-export { getNightsWord } from '~/common/lib/wordForms';
+export { getNightsWord } from '#shared/utils/wordForms';
 
 export function formatDate(date: Date) {
   return new Date(date).toLocaleDateString('ru-RU', {

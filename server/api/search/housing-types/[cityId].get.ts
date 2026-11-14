@@ -1,6 +1,6 @@
-import filtersService from '#server/service/filters.service';
+import { loadHousingTypes } from '#server/modules/filters';
 
 export default defineEventHandler(async (event) => {
   const cityId = getRouterParam(event, 'cityId');
-  return filtersService.loadHousingTypes(parseInt(<string>cityId));
+  return loadHousingTypes(parseInt(<string>cityId));
 });

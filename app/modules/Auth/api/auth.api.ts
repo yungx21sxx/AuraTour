@@ -15,21 +15,21 @@ export class AuthAPI {
   }
 
   static async login(dto: LoginDTO) {
-    return $fetch('/api/auth/login', {
+    return apiFetch('/api/auth/login', {
       method: 'POST',
       body: dto,
     });
   }
 
   static async registration(dto: RegistrationDTO) {
-    return $fetch('/api/auth/register', {
+    return apiFetch('/api/auth/register', {
       method: 'POST',
       body: dto,
     });
   }
 
   static async logout() {
-    return $fetch('/api/auth/logout');
+    return apiFetch('/api/auth/logout');
   }
 
   static async fetchProfile(): Promise<IAuthUser> {

@@ -1,6 +1,6 @@
 import { defineEventHandler, readBody } from 'h3';
-import { telegramService } from '#server/service/telegram.service';
-import { prisma } from '#server/service/prisma.service';
+import { telegramService } from '#server/modules/telegram';
+import { prisma } from '#server/db/prisma';
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<{ telegramId: number }>(event);

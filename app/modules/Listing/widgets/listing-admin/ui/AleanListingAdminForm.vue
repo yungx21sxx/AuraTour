@@ -3,6 +3,7 @@
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
 
   const authUser = useAuthUser();
   const { mainListingData } = useListing();
@@ -36,7 +37,7 @@
     return options.filter((o) => namesSet.has(o.name)).map((o) => o.id);
   }
 
-  const data = await $fetch('/api/listing/admin/create-initial-data');
+  const data = await apiFetch('/api/listing/admin/create-initial-data');
   initialData.value = {
     amenities: data.amenities,
     foodOptions: data.foodOptions,
@@ -73,7 +74,7 @@
     success.value = false;
 
     try {
-      await $fetch('/api/listing/admin/update-alean-listing', {
+      await apiFetch('/api/listing/admin/update-alean-listing', {
         method: 'PUT',
         body: {
           listingCID: listingData.value.CID,
@@ -86,18 +87,7 @@
       });
       success.value = true;
     } catch (caughtError: unknown) {
-      const errorMessage =
-        typeof caughtError === 'object' &&
-        caughtError !== null &&
-        'data' in caughtError &&
-        typeof caughtError.data === 'object' &&
-        caughtError.data !== null &&
-        'message' in caughtError.data &&
-        typeof caughtError.data.message === 'string'
-          ? caughtError.data.message
-          : 'Ошибка сохранения';
-
-      error.value = errorMessage;
+      error.value = readApiErrorMessage(caughtError, 'Ошибка сохранения');
     } finally {
       loading.value = false;
     }

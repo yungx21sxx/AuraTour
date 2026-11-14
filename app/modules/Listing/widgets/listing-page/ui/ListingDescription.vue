@@ -5,9 +5,17 @@
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
   import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
-  import { getRoomString, getWordWithProperEnding } from '~/common/lib/wordForms';
+  import { getRoomString, getWordWithProperEnding } from '#shared/utils/wordForms';
 
-  const { listing } = useListing();
+  const { listing: listingState } = useListing();
+  const listing = computed(() => {
+    const currentListing = listingState.value;
+    if (!currentListing) {
+      throw new Error('Описание объекта недоступно');
+    }
+
+    return currentListing;
+  });
 
   const months = [
     'января',

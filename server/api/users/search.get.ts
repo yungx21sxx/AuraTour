@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import Fuse, { type IFuseOptions } from 'fuse.js';
 import { defineEventHandler, getQuery } from 'h3';
 

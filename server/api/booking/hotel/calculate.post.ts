@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { calculateHotelBookingOffers } from '#server/service/booking-pricing.service';
+import { calculateHotelBookingOffers } from '#server/modules/booking';
 
 const calculateHotelBookingSchema = z.object({
   cid: z.string().trim().min(1),

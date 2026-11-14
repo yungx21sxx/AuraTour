@@ -3,7 +3,7 @@
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
-  import { formatDays, getPlacesString } from '~/common/lib/wordForms';
+  import { formatDays, getPlacesString } from '#shared/utils/wordForms';
   import InfoRow from '../../listing-page/ui/InfoRow.vue';
   import ContentTree from './ContentTree.vue';
 
@@ -24,6 +24,48 @@
         .replace(/\s+/g, ' ')
         .trim()
     );
+  }
+
+  const selectedOfferKey = ref<string | null>(null);
+
+  function offerKey(price: { packetId: string; roomPlacingId: string }) {
+    return `${price.packetId}:${price.roomPlacingId}`;
+  }
+
+  const selectedOffer = computed(() => {
+    const prices = props.room.calculatedPrices;
+    if (!prices?.length) {
+      return null;
+    }
+
+    return prices.find((price) => offerKey(price) === selectedOfferKey.value) ?? prices[0] ?? null;
+  });
+
+  watch(
+    () => props.room.calculatedPrices,
+    (prices) => {
+      if (!prices?.length) {
+        selectedOfferKey.value = null;
+        return;
+      }
+
+      const stillAvailable = prices.some((price) => offerKey(price) === selectedOfferKey.value);
+      if (!stillAvailable) {
+        selectedOfferKey.value = offerKey(prices[0]!);
+      }
+    },
+    { immediate: true },
+  );
+
+  function bookSelectedOffer() {
+    if (!selectedOffer.value) {
+      return;
+    }
+
+    void openHotelCheckout(props.room.id, {
+      packetId: selectedOffer.value.packetId,
+      roomPlacingId: selectedOffer.value.roomPlacingId,
+    });
   }
 
   const showPrices = ref(false);
@@ -106,40 +148,48 @@
 
     <v-expansion-panel-text class="room-content">
       <div class="room__main">
-        <div v-if="room.calculatedPrices" class="pb-4 px-2">
-          <div
-            v-for="prices of room.calculatedPrices"
-            :key="`${room.id}-${prices.packetName}-${prices.placingName}-${prices.totalPrice}`"
-            class="flex flex-col md:flex-row justify-between gap-4 mt-4 md:items-center border rounded-2xl p-4 shadow-sm"
+        <div v-if="room.calculatedPrices?.length" class="room-offers" @click.stop>
+          <p class="room-offers__title">Вариант проживания</p>
+          <v-radio-group
+            v-model="selectedOfferKey"
+            class="room-offers__group"
+            hide-details
+            color="primary"
           >
-            <!-- Информация о цене и размещении -->
-            <div class="flex flex-col gap-2">
-              <div class="text-xl font-bold text-md3-primary">
-                {{ prices.totalPrice.toLocaleString('ru-RU') }} ₽
-              </div>
-              <span class="text-sm text-md3-onSurfaceVariant">
-                Цена за {{ formatDays(prices.nightsCount) }}
-              </span>
-              <p class="text-base text-md3-onSurfaceVariant">
-                {{ prices.packetName }}
-              </p>
-              <p class="text-base text-md3-onSurfaceVariant">
-                <strong class="mr-1">Вариант размещения:</strong>
-                {{ formatAccommodationString(prices.placingName) }}
-              </p>
-            </div>
-
-            <!-- Кнопка действия -->
-            <div class="flex-shrink-0">
-              <BtnPrimary
-                class="order__btn z-[100] w-full md:w-auto"
-                aria-label="Оставить заявку на бронирование"
-                @click.stop="openHotelCheckout(room.id)"
-              >
-                Забронировать
-              </BtnPrimary>
-            </div>
-          </div>
+            <v-radio
+              v-for="prices of room.calculatedPrices"
+              :key="`${room.id}-${prices.packetId}-${prices.roomPlacingId}`"
+              :value="offerKey(prices)"
+              class="room-offer"
+              :class="{ 'room-offer--selected': selectedOfferKey === offerKey(prices) }"
+              density="comfortable"
+            >
+              <template #label>
+                <span class="room-offer__content">
+                  <span class="room-offer__main">
+                    <span class="room-offer__packet">{{ prices.packetName }}</span>
+                    <span class="room-offer__placing">
+                      {{ formatAccommodationString(prices.placingName) }}
+                    </span>
+                  </span>
+                  <span class="room-offer__price-block">
+                    <span class="room-offer__price">
+                      {{ prices.totalPrice.toLocaleString('ru-RU') }} ₽
+                    </span>
+                    <span class="room-offer__nights">за {{ formatDays(prices.nightsCount) }}</span>
+                  </span>
+                </span>
+              </template>
+            </v-radio>
+          </v-radio-group>
+          <BtnPrimary
+            class="order__btn room-offers__book"
+            aria-label="Оставить заявку на бронирование"
+            :disabled="!selectedOffer"
+            @click.stop="bookSelectedOffer"
+          >
+            Забронировать
+          </BtnPrimary>
         </div>
         <div class="w-[800px] max-[1200px]:w-full">
           <RoomPhotoSlider
@@ -169,6 +219,103 @@
 </template>
 
 <style scoped lang="scss">
+  .room-offers {
+    padding: 4px 8px 16px;
+
+    &__title {
+      margin: 4px 0 0;
+      color: rgb(var(--md3-onSurface));
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    &__book {
+      margin-top: 16px;
+    }
+
+    :deep(.room-offers__group) {
+      margin-top: 4px;
+    }
+
+    :deep(.room-offer.v-selection-control) {
+      align-items: flex-start;
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1px solid rgba(106, 109, 117, 0.35);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    :deep(.room-offer--selected.v-selection-control) {
+      border-color: rgb(var(--v-theme-primary));
+      background: rgba(var(--v-theme-primary), 0.06);
+    }
+
+    :deep(.room-offer .v-label) {
+      width: 100%;
+      height: auto;
+      opacity: 1;
+      white-space: normal;
+    }
+  }
+
+  .room-offer__content {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .room-offer__main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .room-offer__packet {
+    color: rgb(var(--md3-onSurface));
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .room-offer__placing,
+  .room-offer__nights {
+    color: rgb(var(--md3-onSurfaceVariant));
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .room-offer__price-block {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .room-offer__price {
+    color: rgb(var(--md3-primary));
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .room-offer__content {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .room-offer__price-block {
+      align-items: flex-start;
+    }
+  }
+
   .room-panels {
     margin-bottom: 16px;
 

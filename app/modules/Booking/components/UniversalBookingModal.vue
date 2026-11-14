@@ -3,7 +3,7 @@
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import { mdiChevronLeft, mdiClose } from '@mdi/js';
   import { useBookingQueryUtils } from '~/modules/Booking';
-  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+  import BookingSearchLocation from '~/common/ui/booking/BookingSearchLocation.vue';
   import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
   import type {
     ICitySearchItem,

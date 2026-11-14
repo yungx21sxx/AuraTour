@@ -1,5 +1,5 @@
 import { loginSchema } from '#server/schemas/auth.schemas';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { generateVerificationCode, sendEmailVerificationCode } from '#server/utils/mail.utils';
 import { z } from 'zod';
 

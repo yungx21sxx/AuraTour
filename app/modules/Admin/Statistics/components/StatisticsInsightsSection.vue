@@ -8,11 +8,14 @@
     mdiTrendingUp,
   } from '@mdi/js';
   import { computed } from 'vue';
+  import { useDisplay } from 'vuetify';
   import type {
     StatisticsCity,
     StatisticsMetrics,
     StatisticsMonthlyPoint,
   } from '~/modules/Admin/Statistics/types/statistics.types';
+
+  const { smAndDown } = useDisplay();
 
   const props = defineProps<{
     cities: StatisticsCity[];
@@ -130,8 +133,8 @@
 <template>
   <section class="mt-8">
     <div class="mb-4">
-      <h3 class="text-2xl font-bold text-slate-900">Выжимки</h3>
-      <p class="mt-1 text-sm text-slate-500">
+      <h3 class="text-lg font-bold text-slate-900 sm:text-2xl">Выжимки</h3>
+      <p class="mt-1 text-xs text-slate-500 sm:text-sm">
         Короткие выводы по периоду на основе общей статистики, городов и динамики
       </p>
     </div>
@@ -143,20 +146,22 @@
         class="rounded-3xl border border-slate-200 bg-white/90 shadow-sm"
         elevation="0"
       >
-        <v-card-text class="p-5">
-          <div class="flex items-start gap-4">
-            <v-avatar :class="['shrink-0', item.iconClass]" size="44">
+        <v-card-text class="p-4 sm:p-5">
+          <div class="flex items-start gap-3 sm:gap-4">
+            <v-avatar :class="['shrink-0', item.iconClass]" :size="smAndDown ? 36 : 44">
               <v-icon :icon="item.icon"></v-icon>
             </v-avatar>
 
             <div class="min-w-0">
-              <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+              <div
+                class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
+              >
                 {{ item.title }}
               </div>
-              <div class="mt-2 text-xl font-bold text-slate-900 break-words">
+              <div class="mt-1 break-words text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
                 {{ item.value }}
               </div>
-              <p class="mt-2 text-sm leading-6 text-slate-500">
+              <p class="mt-1 text-xs leading-5 text-slate-500 sm:mt-2 sm:text-sm sm:leading-6">
                 {{ item.description }}
               </p>
             </div>

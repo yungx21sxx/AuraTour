@@ -1,8 +1,9 @@
+import { apiFetch } from '~/common/api/client';
 import type {
   ICitySearchItem,
   IListingTypeSearchItem,
   ISearchInitResponse,
-} from '~/modules/Booking/types/response.types';
+} from '#shared/types/response/search.response';
 
 interface IPopularCityWithPhoto extends ICitySearchItem {
   photo: string;
@@ -41,7 +42,7 @@ function mergeCityData(
 export default () => {
   const searchQuery = useQuery<ISearchInitResponse>({
     key: () => ['search', 'init'],
-    query: () => $fetch<ISearchInitResponse>('/api/search/init'),
+    query: () => apiFetch<ISearchInitResponse>('/api/search/init'),
     placeholderData: EMPTY_SEARCH_DATA,
     staleTime: 1000 * 60 * 10,
   });

@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { Booking, Listing } from '~~/prisma/generated/client';
 import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type';
 

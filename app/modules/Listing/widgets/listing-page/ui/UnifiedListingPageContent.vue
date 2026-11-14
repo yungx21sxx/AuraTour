@@ -5,7 +5,6 @@
   import GalleryFullScreenModal from '~/modules/Listing/widgets/gallery/ui/GalleryFullScreenModal.vue';
   import GalleryMainSlider from '~/modules/Listing/widgets/gallery/ui/GalleryMainSlider.vue';
   import GalleryThumbsModal from '~/modules/Listing/widgets/gallery/ui/GalleryThumbsModal.vue';
-  import UpdateScoreForm from '~/modules/Listing/widgets/listing-admin/ui/UpdateScoreForm.vue';
   import ListingBookingForm from '~/modules/Listing/widgets/listing-booking/ui/ListingBookingForm.vue';
   import useListingPage from '~/modules/Listing/widgets/listing-page/model/useListingPage';
   import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue';
@@ -40,79 +39,48 @@
 
   const {
     isLoading,
-    error,
     mapLoaded,
     access,
     shouldLoadAdminPanel,
-    listing,
-    aleanListing,
+    document,
     galleyThumbsModalIsOpen,
     isMobileOrTablet,
-    handlePageInit,
-  } = useListingPage({
+  } = await useListingPage({
     ...(props.listingId && { listingId: props.listingId }),
     ...(props.listingCID && { listingCID: props.listingCID }),
     listingType: listingType.value,
   });
 
-  const currentListing = computed(() =>
-    listingType.value === 'ALEAN' ? aleanListing?.value : listing?.value,
+  const listing = computed(() =>
+    document.value?.source === 'MANUAL' ? document.value.listing : null,
   );
+  const aleanListing = computed(() =>
+    document.value?.source === 'ALEAN' ? document.value.listing : null,
+  );
+  const currentListing = computed(() => document.value?.listing ?? null);
 
-  try {
-    await handlePageInit();
-  } catch (err: unknown) {
-    console.error('Error during page initialization:', err);
-
-    const error = err as {
-      statusCode?: number;
-      status?: number;
-      message?: string;
-    };
-
-    // Handle 404 errors
-    if (
-      error.statusCode === 404 ||
-      error.status === 404 ||
-      error.message?.includes('Object not found')
-    ) {
-      throw createError({
-        statusCode: 404,
-        statusMessage: listingType.value === 'ALEAN' ? 'Отель не найден' : 'Объект не найден',
-      });
-    }
-
-    // Handle other errors
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Ошибка сервера',
-      message: error.message,
-    });
-  }
-
-  // SEO мета в зависимости от типа листинга
-
-  if (listingType.value === 'ALEAN' && aleanListing?.value) {
+  if (document.value?.source === 'ALEAN') {
+    const hotel = document.value.listing;
     useSeoMeta({
-      title: aleanListing.value.HotelName,
-      ogTitle: aleanListing.value.HotelName,
-      description: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
-      ogDescription: `Онлайн-бронирование ${aleanListing.value.HotelName} в Абхазии, ${aleanListing.value.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
-      ogImage: aleanListing.value?.HotelImageList?.[0]?.Url,
+      title: hotel.HotelName,
+      ogTitle: hotel.HotelName,
+      description: `Онлайн-бронирование ${hotel.HotelName} в Абхазии, ${hotel.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+      ogDescription: `Онлайн-бронирование ${hotel.HotelName} в Абхазии, ${hotel.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+      ogImage: hotel.HotelImageList?.[0]?.Url,
     });
-  } else if (listingType.value === 'REGULAR' && listing?.value) {
+  } else if (document.value?.source === 'MANUAL') {
+    const manualListing = document.value.listing;
     useSeoMeta({
-      title: listing.value.title,
-      ogTitle: listing.value.title,
+      title: manualListing.title,
+      ogTitle: manualListing.title,
       description:
-        listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
+        manualListing.description || `${manualListing.title} - бронирование жилья в Абхазии`,
       ogDescription:
-        listing.value.description || `${listing.value.title} - бронирование жилья в Абхазии`,
-      ogImage: listing.value.photos?.[0]?.urlFull,
+        manualListing.description || `${manualListing.title} - бронирование жилья в Абхазии`,
+      ogImage: manualListing.photos?.[0]?.urlFull,
     });
   }
 
-  onMounted(() => window.scrollTo(0, 0));
 </script>
 
 <template>
@@ -129,11 +97,6 @@
           }}
         </p>
       </div>
-    </div>
-
-    <!-- Error State -->
-    <div v-else-if="error" class="error-container">
-      <v-alert type="error" :title="'Ошибка загрузки'" :text="error.message" class="mb-4" />
     </div>
 
     <!-- Main Content -->
@@ -172,7 +135,7 @@
         <div class="content-main">
           <!-- Video Player (только для обычных листингов) -->
           <section
-            v-if="listingType === 'REGULAR' && listing.videos && listing.videos.length > 0"
+            v-if="listingType === 'REGULAR' && listing?.videos && listing.videos.length > 0"
             class="section video-section"
           >
             <client-only>
@@ -220,7 +183,7 @@
         <!-- Right Column - Booking Form -->
         <div class="content-sidebar">
           <div class="booking-form-sticky">
-            <ListingBookingForm target="sidebar" />
+            <ListingBookingForm />
           </div>
         </div>
       </div>

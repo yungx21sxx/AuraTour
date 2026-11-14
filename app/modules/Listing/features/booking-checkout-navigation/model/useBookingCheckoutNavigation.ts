@@ -1,13 +1,15 @@
 import { storeToRefs } from 'pinia';
 
-import { useBookingQueryUtils } from '~/modules/Booking';
+import { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils';
 import useListing from '~/modules/Listing/entities/listing/model/useListing';
 import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
 
+// Перенос Stay со страницы объекта в query чекаута.
+// Дальше чекаут живёт отдельно и страничный стор не читает.
 export default function useBookingCheckoutNavigation() {
   const router = useRouter();
   const { formatBookingQueryForUrl } = useBookingQueryUtils();
-  const { mainListingData, listingSourceType } = useListing();
+  const { mainListingData } = useListing();
   const listingBookingStore = useListingBookingStore();
   const { bookingInfo } = storeToRefs(listingBookingStore);
 
@@ -37,7 +39,10 @@ export default function useBookingCheckoutNavigation() {
     });
   }
 
-  async function openHotelCheckout(roomId: number) {
+  async function openHotelCheckout(
+    roomId: number,
+    offer?: { packetId: string; roomPlacingId: string },
+  ) {
     const cid = mainListingData.value?.CID;
     if (!cid) {
       return;
@@ -48,26 +53,18 @@ export default function useBookingCheckoutNavigation() {
       query: {
         cid,
         roomId: String(roomId),
+        ...(offer
+          ? {
+              packetId: offer.packetId,
+              roomPlacingId: offer.roomPlacingId,
+            }
+          : {}),
         ...buildBaseBookingQuery(),
       },
     });
   }
 
-  async function openCheckout(roomId?: number) {
-    if (listingSourceType.value === 'ALEAN') {
-      if (!roomId) {
-        return;
-      }
-
-      await openHotelCheckout(roomId);
-      return;
-    }
-
-    await openListingCheckout(roomId);
-  }
-
   return {
-    openCheckout,
     openHotelCheckout,
     openListingCheckout,
   };

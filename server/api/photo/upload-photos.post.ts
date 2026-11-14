@@ -2,7 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import type { H3Event, MultiPartData } from 'h3';
-import photoService from '#server/service/photo.service';
+import { writePhoto } from '#server/modules/media';
 
 export default defineEventHandler(async (event: H3Event) => {
   const files: MultiPartData[] | undefined = await readMultipartFormData(event);
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event: H3Event) => {
       });
     }
     try {
-      const photo = await photoService.writePhoto(file);
+      const photo = await writePhoto(file);
       uploadedImages.push(photo);
     } catch (e) {
       console.log(e);

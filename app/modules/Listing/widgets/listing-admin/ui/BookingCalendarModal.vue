@@ -16,6 +16,7 @@
   import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import type { CloseDatesResponse } from '#shared/types/dto/booking.dto';
+  import { apiFetch } from '~/common/api/client';
 
   interface LocalBookingItemAdminResponse extends ListingBookingItemAdminResponse {
     type: 'BOOKING';
@@ -155,7 +156,7 @@
   }
 
   const deleteClosedDates = async (closedDate: CloseDatesResponse) => {
-    await $fetch(`/api/bookings/closed-dates/${closedDate.id}`, {
+    await apiFetch(`/api/bookings/closed-dates/${closedDate.id}`, {
       method: 'DELETE',
     });
     await refreshNuxtData('closed-dates');

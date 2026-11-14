@@ -5,6 +5,7 @@
   import { formatDate } from '~/common/lib/listing/dates';
   import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
   import type { CloseDatesDTO } from '#shared/types/dto/booking.dto';
+  import { apiFetch } from '~/common/api/client';
 
   const { listing, mainListingData } = useListing();
   const authUser = useAuthUser();
@@ -36,7 +37,7 @@
     };
     try {
       isLoading.value = true;
-      await $fetch('/api/bookings/closed-dates/create', {
+      await apiFetch('/api/bookings/closed-dates/create', {
         method: 'POST',
         body: closeDatesDTO,
       });

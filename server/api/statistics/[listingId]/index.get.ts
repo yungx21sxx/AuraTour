@@ -1,5 +1,5 @@
-import { prisma } from '#server/service/prisma.service';
-import { calculateOccupancyCoefficientOptimized } from '#server/service/statistics.service';
+import { prisma } from '#server/db/prisma';
+import { calculateOccupancyCoefficientOptimized } from '#server/modules/statistics';
 
 export default defineEventHandler(async (event) => {
   const listingId = Number(event.context.params?.listingId);

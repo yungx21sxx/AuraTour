@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { useFilters } from '~/modules/Search/stores/useFilters';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
   import { LISTING_TYPE_OPTIONS } from '~/modules/Search/constants/listingTypes';
   import type { IFiltersInput } from '~/modules/Search/types/dto.types';
 
-  const filters = useFilters();
+  const search = useSearchStore();
 
   type ChipItem = {
     type: keyof IFiltersInput;
@@ -23,8 +23,8 @@
   const chips = computed<ChipItem[]>(() => {
     const items: ChipItem[] = [];
 
-    const chosenFilters = filters.chosenFilters;
-    const init = filters.filtersInitData;
+    const chosenFilters = search.chosenFilters;
+    const init = search.filterOptions;
 
     if (chosenFilters.priceRange && init) {
       const defFrom = init.priceFrom ?? 0;
@@ -77,24 +77,22 @@
 
   function resetFilterType<Type extends keyof IFiltersInput>(type: Type, id?: number | string) {
     if (type === 'priceRange') {
-      filters.chosenFilters.priceRange = null;
+      search.chosenFilters.priceRange = null;
       return;
     }
 
     if (type === 'minRoomCount') {
-      filters.chosenFilters.minRoomCount = null;
+      search.chosenFilters.minRoomCount = null;
       return;
     }
 
     if (type === 'listingTypes') {
-      filters.chosenFilters.listingTypes = filters.chosenFilters.listingTypes.filter(
-        (v) => v !== id,
-      );
+      search.chosenFilters.listingTypes = search.chosenFilters.listingTypes.filter((v) => v !== id);
       return;
     }
 
     const key = type as 'amenitiesId' | 'foodsId' | 'housingTypesId' | 'infrastructureId';
-    filters.chosenFilters[key] = filters.chosenFilters[key].filter((v) => v !== id);
+    search.chosenFilters[key] = search.chosenFilters[key].filter((v) => v !== id);
   }
 </script>
 

@@ -1,7 +1,7 @@
-import { prisma } from '#server/service/prisma.service';
-import { telegramService } from '#server/service/telegram.service';
+import { prisma } from '#server/db/prisma';
+import { telegramService } from '#server/modules/telegram';
 import { createError, defineEventHandler, readBody, sendError } from 'h3';
-import { upsertListingStatistic } from '#server/service/statistics.service';
+import { upsertListingStatistic } from '#server/modules/statistics';
 
 import { z } from 'zod';
 

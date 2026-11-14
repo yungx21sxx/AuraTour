@@ -1,3 +1,5 @@
+import { ApiError } from '~/common/api/client';
+
 type SeoListing = {
   description?: string | null;
   city?: {
@@ -149,19 +151,20 @@ export function createBookingQuery(params: {
  * Generates error message for listing fetch failures
  */
 export function getListingErrorMessage(error: unknown): string {
-  const parsedError =
-    error && typeof error === 'object'
-      ? (error as { statusCode?: number; message?: string })
-      : null;
+  if (!(error instanceof ApiError)) {
+    return error instanceof Error && error.message
+      ? error.message
+      : 'Произошла ошибка при загрузке объекта';
+  }
 
-  if (parsedError?.statusCode === 404) {
+  if (error.statusCode === 404) {
     return 'Объект не найден';
   }
-  if (parsedError?.statusCode === 403) {
+  if (error.statusCode === 403) {
     return 'Нет доступа к объекту';
   }
-  if ((parsedError?.statusCode ?? 0) >= 500) {
+  if (error.statusCode >= 500) {
     return 'Ошибка сервера. Попробуйте позже';
   }
-  return parsedError?.message || 'Произошла ошибка при загрузке объекта';
+  return error.message || 'Произошла ошибка при загрузке объекта';
 }

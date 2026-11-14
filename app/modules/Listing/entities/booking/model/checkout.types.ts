@@ -25,15 +25,6 @@ export interface BookingPeopleCount {
   childrenAges: number[];
 }
 
-export interface RequestErrorPayload {
-  message?: string;
-}
-
-export interface RequestErrorLike {
-  data?: RequestErrorPayload;
-  statusMessage?: string;
-}
-
 export interface HotelBookingOffer {
   offerKey: string;
   totalPrice: number;

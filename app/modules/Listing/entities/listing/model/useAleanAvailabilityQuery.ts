@@ -1,65 +1,49 @@
+// Запрос живых тарифов Alean. В документ отеля результат не записывается:
+// страница сама строит quote, когда есть успешный ответ.
+// До гидрации запрос выключен, чтобы SSR и первый клиентский рендер совпали.
+
 import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
-import { format } from 'date-fns';
-import type { MaybeRefOrGetter } from 'vue';
+import { formatLocalDate } from '#shared/booking/stayQuery';
+import type { Stay } from '#shared/booking/stayQuery';
 import { apiFetch } from '~/common/api/client';
-import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-import { buildAleanAvailabilityState } from '~/modules/Listing/entities/listing/lib/buildAleanAvailability';
-import useListing from '~/modules/Listing/entities/listing/model/useListing';
+import type { MaybeRefOrGetter } from 'vue';
 
-function buildAleanAvailabilityParams(
-  bookingInfo: IQueryBooking,
-  hotelCID?: string,
-): ReservationParams | null {
-  const { checkIn, checkOut, adults, childrenAges } = bookingInfo;
-
-  if (!checkIn || !checkOut || !hotelCID) {
+function buildAleanAvailabilityParams(stay: Stay, hotelCID?: string): ReservationParams | null {
+  if (!stay.checkIn || !stay.checkOut || !hotelCID) {
     return null;
   }
 
   return {
     hotelCIDs: [hotelCID],
-    checkInDate: format(new Date(checkIn), 'yyyy-MM-dd'),
-    checkOutDate: format(new Date(checkOut), 'yyyy-MM-dd'),
-    adults,
-    childrenAges,
+    checkInDate: formatLocalDate(stay.checkIn),
+    checkOutDate: formatLocalDate(stay.checkOut),
+    adults: stay.adults,
+    childrenAges: stay.childrenAges,
   };
 }
 
 interface UseAleanAvailabilityQueryOptions {
-  bookingInfo: MaybeRefOrGetter<IQueryBooking>;
+  stay: MaybeRefOrGetter<Stay>;
   hotelCID: MaybeRefOrGetter<string | null | undefined>;
+  hasRooms: MaybeRefOrGetter<boolean>;
 }
 
 export default function useAleanAvailabilityQuery(options: UseAleanAvailabilityQueryOptions) {
   const isClient = import.meta.client;
   const isHydrated = ref(false);
-  const bookingInfo = computed(() => toValue(options.bookingInfo));
+  const stay = computed(() => toValue(options.stay));
   const hotelCID = computed(() => toValue(options.hotelCID));
-  const { aleanListing, setAleanAvailabilityState, resetAleanAvailability } = useListing();
+  const hasRooms = computed(() => toValue(options.hasRooms));
   const availabilityParams = computed(() =>
-    buildAleanAvailabilityParams(bookingInfo.value, hotelCID.value ?? undefined),
+    buildAleanAvailabilityParams(stay.value, hotelCID.value ?? undefined),
   );
   const hasAvailabilityParams = computed(
-    () =>
-      isClient &&
-      isHydrated.value &&
-      Boolean(availabilityParams.value) &&
-      !!aleanListing.value?.RoomCategoryList?.length,
+    () => isClient && isHydrated.value && Boolean(availabilityParams.value) && hasRooms.value,
   );
 
   onMounted(() => {
     isHydrated.value = true;
   });
-
-  watch(
-    availabilityParams,
-    (params) => {
-      if (!params) {
-        resetAleanAvailability();
-      }
-    },
-    { immediate: true },
-  );
 
   const availabilityQuery = useQuery<ReservationAbodeTable>({
     key: () => {
@@ -77,36 +61,21 @@ export default function useAleanAvailabilityQuery(options: UseAleanAvailabilityQ
     },
     query: async () => {
       const params = availabilityParams.value;
-      resetAleanAvailability();
-      if (!params || !aleanListing.value?.RoomCategoryList?.length) {
+
+      if (!params) {
         throw new Error('Alean availability query started without required params');
       }
 
-      try {
-        const availableRooms = await apiFetch<ReservationAbodeTable>('/api/alean/availability', {
-          method: 'POST',
-          body: params,
-        });
+      const availableRooms = await apiFetch<ReservationAbodeTable>('/api/alean/availability', {
+        method: 'POST',
+        body: params,
+      });
 
-        if (!availableRooms) {
-          console.error('Alean availability returned empty response:', params);
-          resetAleanAvailability();
-          throw new Error('Alean availability returned empty response');
-        }
-
-        const nextAvailabilityState = buildAleanAvailabilityState(
-          aleanListing.value,
-          availableRooms,
-          params,
-        );
-
-        setAleanAvailabilityState(nextAvailabilityState);
-        return availableRooms;
-      } catch (queryError) {
-        console.error('Не удалось загрузить доступность Alean:', queryError);
-        resetAleanAvailability();
-        throw queryError;
+      if (!availableRooms) {
+        throw new Error('Alean availability returned empty response');
       }
+
+      return availableRooms;
     },
     enabled: hasAvailabilityParams,
     staleTime: 1000 * 60 * 15,
@@ -129,18 +98,18 @@ export default function useAleanAvailabilityQuery(options: UseAleanAvailabilityQ
     () => hasAvailabilityResolved.value && availabilityQuery.status.value === 'error',
   );
 
-  async function refreshAvailability(force = true) {
-    if (!isClient || !hasAvailabilityParams.value) {
-      return;
+  const availabilityTable = computed(() => {
+    if (!hasAvailabilityResolved.value || hasAvailabilityError.value) {
+      return null;
     }
 
-    await availabilityQuery.refetch(force);
-  }
+    return availabilityQuery.data.value ?? null;
+  });
 
   return {
+    availabilityTable,
     isAvailabilityLoading,
     hasAvailabilityResolved,
     hasAvailabilityError,
-    refreshAvailability,
   };
 }

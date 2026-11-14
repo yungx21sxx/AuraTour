@@ -9,10 +9,10 @@
 
   import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue';
   import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
-  import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
 
   const { breadcrumbs, cityName } = useSeoBreadcrumbs();
-  const { seoPage } = storeToRefs(useSeoStore());
+  const { seoPage } = storeToRefs(useSearchStore());
 
   function getBreadcrumbIcon(title: string, index: number) {
     if (title === 'Главная') {

@@ -1,9 +1,10 @@
+import { formatLocalDate } from '#shared/booking/stayQuery';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import type { AleanPricePeriod } from '#shared/types/response/alean.response';
 import type { PricePeriodResponse } from '#shared/types/response/listing.response';
 import { PriceUtils } from '#shared/utils/price.utils';
-import type { ListingSourceType } from '~/modules/Listing/entities/listing/model/listing.store.types';
+import { readApiErrorMessages } from '~/common/api/client';
 import { PREPAY_PERCENT } from '~/common/lib/listing/constants';
+import type { ListingSourceType } from '~/modules/Listing/entities/listing/model/listing.store.types';
 import type {
   ListingBookingItemAdminResponse,
   ListingBookingUserResponse,
@@ -59,7 +60,6 @@ type ManualBookingPriceSource = {
 
 type AleanBookingPriceSource = {
   sourceType: 'ALEAN';
-  pricePeriods: AleanPricePeriod[];
   minPrice: number | null;
 };
 
@@ -149,31 +149,29 @@ export function createBookingFormState(
   };
 }
 
-export function calculateBookingPrices(params: {
-  bookingToUpdate: EditableListingBooking | null;
-  dateRange: BookingDateRange;
-  priceSource: BookingPriceSource | null;
+// Редактирование показывает суммы, которые уже лежат в брони.
+// Новые даты в форме их не пересчитывают.
+function storedBookingPrices(bookingToUpdate: EditableListingBooking): BookingCalculatedPrices {
+  return {
+    totalPrice: bookingToUpdate.totalPrice,
+    prepay: bookingToUpdate.prepay,
+    bonusApplied: bookingToUpdate.bonusApplied,
+    bonusAppliedCount: bookingToUpdate.bonusAppliedCount,
+    totalPriceWithBonus: bookingToUpdate.totalPriceWithBonus,
+    prepayWithBonus: bookingToUpdate.prepayWithBonus,
+    nightsCount: bookingToUpdate.nightsCount,
+  };
+}
+
+// Создание считает периоды заново. Доп. место сюда не входит:
+// админская форма исторически считает только ночной тариф.
+function calculatePeriodBookingPrices(params: {
+  dateRange: { start: Date; end: Date };
+  priceSource: BookingPriceSource;
   bonusApplied: boolean;
   chosenUser: ListingBookingUserResponse | null;
 }): BookingCalculatedPrices | null {
-  const { bookingToUpdate, dateRange, priceSource, bonusApplied, chosenUser } = params;
-
-  if (!dateRange.start || !dateRange.end || !priceSource) {
-    return null;
-  }
-
-  if (bookingToUpdate) {
-    return {
-      totalPrice: bookingToUpdate.totalPrice,
-      prepay: bookingToUpdate.prepay,
-      bonusApplied: bookingToUpdate.bonusApplied,
-      bonusAppliedCount: bookingToUpdate.bonusAppliedCount,
-      totalPriceWithBonus: bookingToUpdate.totalPriceWithBonus,
-      prepayWithBonus: bookingToUpdate.prepayWithBonus,
-      nightsCount: bookingToUpdate.nightsCount,
-    };
-  }
-
+  const { dateRange, priceSource, bonusApplied, chosenUser } = params;
   const priceUtils = new PriceUtils();
   const calculationResult =
     priceSource.sourceType === 'MANUAL'
@@ -184,7 +182,7 @@ export function calculateBookingPrices(params: {
           dateRange.end,
         )
       : priceUtils.calculateAleanPrices(
-          priceSource.pricePeriods,
+          [],
           priceSource.minPrice,
           dateRange.start,
           dateRange.end,
@@ -213,6 +211,34 @@ export function calculateBookingPrices(params: {
   };
 }
 
+export function calculateBookingPrices(params: {
+  bookingToUpdate: EditableListingBooking | null;
+  dateRange: BookingDateRange;
+  priceSource: BookingPriceSource | null;
+  bonusApplied: boolean;
+  chosenUser: ListingBookingUserResponse | null;
+}): BookingCalculatedPrices | null {
+  const { bookingToUpdate, dateRange, priceSource, bonusApplied, chosenUser } = params;
+
+  if (!dateRange.start || !dateRange.end || !priceSource) {
+    return null;
+  }
+
+  if (bookingToUpdate) {
+    return storedBookingPrices(bookingToUpdate);
+  }
+
+  return calculatePeriodBookingPrices({
+    dateRange: {
+      start: dateRange.start,
+      end: dateRange.end,
+    },
+    priceSource,
+    bonusApplied,
+    chosenUser,
+  });
+}
+
 export function buildBookingCreateDto(params: {
   formData: BookingFormData;
   dateRange: {
@@ -229,8 +255,8 @@ export function buildBookingCreateDto(params: {
 }): BookingCreateDTO {
   const dto: BookingCreateDTO = {
     ...params.formData,
-    checkIn: formatDateToYMD(params.dateRange.start) as unknown as Date,
-    checkOut: formatDateToYMD(params.dateRange.end) as unknown as Date,
+    checkIn: formatLocalDate(params.dateRange.start) as unknown as Date,
+    checkOut: formatLocalDate(params.dateRange.end) as unknown as Date,
     userId: params.chosenUserId,
     isUserCreated: false,
     childrenAges: [],
@@ -269,40 +295,5 @@ export function applySelectedUserToFormData(
 }
 
 export function extractBookingErrorMessages(error: unknown): string[] {
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'data' in error &&
-    Array.isArray(error.data) &&
-    error.data.every(
-      (item) =>
-        typeof item === 'object' &&
-        item !== null &&
-        'message' in item &&
-        typeof item.message === 'string',
-    )
-  ) {
-    return error.data.map((item) => item.message);
-  }
-
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'data' in error &&
-    typeof error.data === 'object' &&
-    error.data !== null &&
-    'message' in error.data &&
-    typeof error.data.message === 'string'
-  ) {
-    return [error.data.message];
-  }
-
-  return ['Не удалось сохранить бронирование'];
-}
-
-function formatDateToYMD(date: Date): string {
-  const year = date.getFullYear();
-  const month = `${date.getMonth() + 1}`.padStart(2, '0');
-  const day = `${date.getDate()}`.padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return readApiErrorMessages(error, 'Не удалось сохранить бронирование');
 }

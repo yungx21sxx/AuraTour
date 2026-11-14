@@ -190,7 +190,7 @@
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
   import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue';
-  import { formatDays } from '~/common/lib/wordForms';
+  import { formatDays } from '#shared/utils/wordForms';
 
   const { isMobile } = useDevice();
 

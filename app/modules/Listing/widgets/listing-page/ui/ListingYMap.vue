@@ -1,9 +1,11 @@
 <script setup lang="tsx">
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import { hydrateOnVisible } from 'vue';
   import { VProgressCircular } from 'vuetify/components';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
 
-  const { mainListingData, listingSourceType } = useListing();
+  const { document } = useListingPageContext();
+  const listingSourceType = computed(() => document.value?.source ?? 'MANUAL');
+  const mainListingData = computed(() => document.value?.listing ?? null);
 
   const LazyAsyncMap = defineAsyncComponent({
     loader: () => import('./AsyncMap.vue'),
@@ -27,12 +29,17 @@
 <template>
   <div class="map mt-8">
     <h2 class="mb-2">Жилье на карте</h2>
-    <p v-if="listingSourceType === 'MANUAL'" class="mb-6">
+    <p v-if="mainListingData && listingSourceType === 'MANUAL'" class="mb-6">
       {{ mainListingData.city.name }}, {{ mainListingData.address }}
     </p>
-    <p v-else class="mb-6">{{ mainListingData.address }}</p>
+    <p v-else-if="mainListingData" class="mb-6">{{ mainListingData.address }}</p>
 
-    <LazyAsyncMap :listing="mainListingData" hydrate-on-visible :hydrate-after="2000" />
+    <LazyAsyncMap
+      v-if="mainListingData"
+      :listing="mainListingData"
+      hydrate-on-visible
+      :hydrate-after="2000"
+    />
   </div>
 </template>
 

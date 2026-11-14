@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id');

@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { createError, defineEventHandler, getQuery, sendRedirect, setCookie } from 'h3';
 
 import jwt from 'jsonwebtoken';

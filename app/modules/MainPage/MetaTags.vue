@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { mdiArrowRight } from '@mdi/js';
   import { ref, onMounted, onUnmounted } from 'vue';
-  import { numberToVariantsString } from '~/common/lib/wordForms';
+  import { numberToVariantsString } from '#shared/utils/wordForms';
   import VTitle from '~/common/ui/base/VTitle.vue';
   // Список городов с фотографиями
   const popularCitiesWithPhotoList = [

@@ -7,6 +7,7 @@
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
+  import { apiFetch } from '~/common/api/client';
 
   definePageMeta({
     layout: 'lk',
@@ -18,7 +19,7 @@
   const editDetected = ref(false);
 
   const { data: user, refresh } = await useAsyncData('user-full-info', () =>
-    $fetch(`/api/users/${authUser.value?.id}/main-info`),
+    apiFetch(`/api/users/${authUser.value?.id}/main-info`),
   );
 
   if (!user.value) {
@@ -74,7 +75,7 @@
       if (adminEditData.value.maxMessengerLink) {
         dto.maxMessengerLink = adminEditData.value.maxMessengerLink;
       }
-      await $fetch(`/api/users/${authUser.value?.id}`, {
+      await apiFetch(`/api/users/${authUser.value?.id}`, {
         method: 'PUT',
         body: dto,
       });
@@ -102,7 +103,7 @@
     formData.append('photo1', avatar.value);
     try {
       fileLoading.value = true;
-      const photosResponse = await $fetch<PhotoUploadResponse[]>(`/api/photo/upload-photos`, {
+      const photosResponse = await apiFetch<PhotoUploadResponse[]>(`/api/photo/upload-photos`, {
         method: 'POST',
         body: formData,
       });
@@ -142,7 +143,7 @@
 
   const rotate = async (dto: rotateDTO) => {
     try {
-      await $fetch('/api/photo/rotate', {
+      await apiFetch('/api/photo/rotate', {
         method: 'POST',
         body: {
           target: dto.target,

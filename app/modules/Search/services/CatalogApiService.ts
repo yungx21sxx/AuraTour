@@ -1,71 +1,62 @@
-import type { GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
-import type { ISeoPage } from '~/modules/Search/types/response.types';
 import type {
   IListingCatalogResponse,
+  IListingItemResponse,
   IListingMapResponse,
 } from '#shared/types/response/listing.response';
-import type { IListingPreviewResponse } from '#shared/types/response/catalog.response';
+import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
+import type { GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
+import type { ISeoPage } from '~/modules/Search/types/response.types';
+import { apiFetch } from '~/common/api/client';
 
-export interface ICatalogApiService {
-  fetchAvailableListings(
-    params: GetAvailableListingsDTO & { page: number },
-  ): Promise<IListingCatalogResponse>;
-  fetchSeoPage(citySlug: string | null, typeSlug: string | null): Promise<ISeoPage>;
-  fetchMapListings(booking: BookingInfoDTO, filters: any): Promise<IListingMapResponse>;
-  fetchListingsFromPoint(
-    IDs: number[],
-    booking: BookingInfoDTO,
-  ): Promise<IListingPreviewResponse[]>;
+export function fetchAvailableListings(
+  params: GetAvailableListingsDTO & { page: number },
+): Promise<IListingCatalogResponse> {
+  const { page, ...body } = params;
+
+  return apiFetch<IListingCatalogResponse>(`/api/listings/available?page=${page}`, {
+    method: 'POST',
+    body,
+  });
 }
 
-export class CatalogApiService implements ICatalogApiService {
-  async fetchAvailableListings(
-    params: GetAvailableListingsDTO & { page: number },
-  ): Promise<IListingCatalogResponse> {
-    const { page, ...body } = params;
+export async function fetchSeoPage(
+  citySlug: string | null,
+  typeSlug: string | null,
+): Promise<ISeoPage> {
+  const response = await apiFetch<{ seoPage: ISeoPage }>('/api/listings/seo-page', {
+    method: 'GET',
+    query: {
+      citySlug,
+      typeSlug,
+    },
+  });
 
-    return $fetch<IListingCatalogResponse>(`/api/listings/available?page=${page}`, {
-      method: 'POST',
-      body,
-    });
-  }
-
-  async fetchSeoPage(citySlug: string | null, typeSlug: string | null): Promise<ISeoPage> {
-    const response = await $fetch<{ seoPage: ISeoPage }>('/api/listings/seo-page', {
-      method: 'GET',
-      query: {
-        citySlug,
-        typeSlug,
-      },
-    });
-
-    return response.seoPage;
-  }
-
-  async fetchMapListings(booking: BookingInfoDTO, filters: any): Promise<IListingMapResponse> {
-    return $fetch<IListingMapResponse>('/api/listings/map', {
-      method: 'POST',
-      body: {
-        booking,
-        filters,
-      },
-    });
-  }
-
-  async fetchListingsFromPoint(
-    IDs: number[],
-    booking: BookingInfoDTO,
-  ): Promise<IListingPreviewResponse[]> {
-    return $fetch(`/api/listings/listings-from-point`, {
-      method: 'POST',
-      body: {
-        IDs,
-        booking,
-      },
-    });
-  }
+  return response.seoPage;
 }
 
-// Singleton instance
-export const catalogApiService = new CatalogApiService();
+export function fetchMapListings(
+  booking: BookingInfoDTO,
+  filters: FiltersDTO,
+): Promise<IListingMapResponse> {
+  return apiFetch<IListingMapResponse>('/api/listings/map', {
+    method: 'POST',
+    body: {
+      booking,
+      filters,
+    },
+  });
+}
+
+export function fetchListingsFromPoint(
+  ids: number[],
+  booking: BookingInfoDTO,
+): Promise<IListingItemResponse[]> {
+  return apiFetch('/api/listings/listings-from-point', {
+    method: 'POST',
+    body: {
+      IDs: ids,
+      booking,
+    },
+  });
+}

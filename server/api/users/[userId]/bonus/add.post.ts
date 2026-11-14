@@ -1,7 +1,7 @@
 // types/api/users/[id]/bonus/add.post.ts
 
 import { defineEventHandler, readBody, createError } from 'h3';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { bonusUpdateSchema } from '#server/schemas/bonus.schemas';
 
 export default defineEventHandler(async (event) => {

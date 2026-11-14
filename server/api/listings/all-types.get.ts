@@ -1,6 +1,6 @@
-import { prisma } from '#server/service/prisma.service';
-import listingsService from '#server/service/listings.service';
+import { prisma } from '#server/db/prisma';
+import { getListingsTypes } from '#server/modules/listing';
 
 export default defineEventHandler(async (event) => {
-  return listingsService.getListingsTypes();
+  return getListingsTypes();
 });

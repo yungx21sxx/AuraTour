@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
   import { mdiMagnify } from '@mdi/js';
-  import { H3Error } from 'h3';
   import { ref } from 'vue';
+  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
 
   definePageMeta({
@@ -24,20 +24,14 @@
       return;
     }
     try {
-      const { href } = await $fetch<{ href: string }>(`/api/listing/${listingId.value}/redirect`);
+      const { href } = await apiFetch<{ href: string }>(`/api/listing/${listingId.value}/redirect`);
       await navigateTo(href, {
         open: {
           target: '_blank',
         },
       });
-    } catch (e: unknown) {
-      if (e instanceof H3Error) {
-        alert(
-          typeof e.data === 'object' && e.data && 'message' in e.data
-            ? String(e.data.message)
-            : e.message,
-        );
-      }
+    } catch (error: unknown) {
+      alert(readApiErrorMessage(error, 'Не удалось открыть объект'));
     }
   };
 </script>

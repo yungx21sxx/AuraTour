@@ -4,7 +4,7 @@
 import { useBookingData } from '../stores/useBookingData';
 import { useBookingUI } from '../stores/useBookingUI';
 import { useBookingQueryUtils } from './useBookingQueryUtils';
-import { BookingService } from '../services/BookingService';
+import { BookingService } from '~/common/services/BookingService';
 
 export function useBooking() {
   const bookingData = useBookingData();

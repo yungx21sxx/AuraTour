@@ -4,10 +4,12 @@
   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import { numberToVariantsString } from '~/common/lib/wordForms';
+  import { numberToVariantsString } from '#shared/utils/wordForms';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
+  import { apiFetch } from '~/common/api/client';
 
-  const { mainListingData } = useListing();
+  const { document } = useListingPageContext();
+  const mainListingData = computed(() => document.value?.listing ?? null);
   const route = useRoute();
 
   const loaded = ref(false);
@@ -22,7 +24,7 @@
 
     try {
       pending.value = true;
-      const response = await $fetch<{ listings: IListingItemResponse[]; totalCount: number }>(
+      const response = await apiFetch<{ listings: IListingItemResponse[]; totalCount: number }>(
         '/api/listings/similar',
         {
           method: 'POST',

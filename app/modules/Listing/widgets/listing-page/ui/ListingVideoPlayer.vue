@@ -23,7 +23,7 @@
   <div class="listing-block">
     <h2 class="info__title mb-4">Видео объекта</h2>
     <v-expansion-panels>
-      <v-expansion-panel v-for="video of listing.videos" :key="video.id" elevation="0">
+      <v-expansion-panel v-for="video of listing?.videos ?? []" :key="video.id" elevation="0">
         <v-expansion-panel-title>
           <div>
             <div class="mb-2 text-xl font-500">{{ video.title }}</div>

@@ -1,8 +1,8 @@
 import useSearch from '~/common/stores/useSearchInitData';
-import { SEO_LISTING_TYPES } from '~/modules/Search/constants/listingTypes';
-import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
 import type { TSearchType } from '~/modules/Search/types/search.types';
 import { getDefaultSeoTemplates } from '~/modules/Search/utils/getDefaultSeoTemplates';
+import { getSearchPlaceNames } from '~/modules/Search/utils/getSearchPlaceNames';
 
 export type SeoMeta = {
   title: string;
@@ -18,40 +18,14 @@ export type SeoPayload = {
 };
 
 export default function useSearchSeo() {
-  const seoStore = useSeoStore();
+  const search = useSearchStore();
   const { getCityBySlug, loadSearchData } = useSearch();
   const templates = getDefaultSeoTemplates();
 
-  const setSeoFlags = (citySlug: string | null, typeSlug: string | null) => {
-    if (typeSlug && !citySlug) {
-      seoStore.setListingTypeSEOPage(true);
-      seoStore.setCityListingTypeSEOPage(false);
-      return;
-    }
-
-    if (typeSlug && citySlug) {
-      seoStore.setListingTypeSEOPage(false);
-      seoStore.setCityListingTypeSEOPage(true);
-      return;
-    }
-
-    seoStore.resetSeoFlags();
-  };
-
   const fetchSeoPage = async (citySlug: string | null, typeSlug: string | null) => {
-    setSeoFlags(citySlug, typeSlug);
+    const nuxtApp = useNuxtApp();
     await loadSearchData();
-    return seoStore.fetchSeoPage(citySlug, typeSlug);
-  };
-
-  const getCityName = (citySlug: string | null): string | undefined => {
-    if (!citySlug) return undefined;
-    return getCityBySlug(citySlug)?.cityName;
-  };
-
-  const getTypeName = (typeSlug: string | null): string | undefined => {
-    if (!typeSlug) return undefined;
-    return SEO_LISTING_TYPES.find((type) => type.slug === typeSlug)?.name;
+    return nuxtApp.runWithContext(() => search.loadSeoPage(citySlug, typeSlug));
   };
 
   const getDefaultTitle = (
@@ -117,18 +91,17 @@ export default function useSearchSeo() {
     citySlug: string | null;
     typeSlug: string | null;
   }): SeoPayload => {
-    const cityName = getCityName(citySlug);
-    const typeName = getTypeName(typeSlug);
+    const { cityName, typeName } = getSearchPlaceNames(citySlug, typeSlug, getCityBySlug);
 
-    if (seoStore.seoPage) {
+    if (search.seoPage) {
       return {
         source: 'seo-page',
         meta: {
-          title: seoStore.seoPage.title,
-          description: seoStore.seoPage.description,
-          ogTitle: seoStore.seoPage.title,
-          ogDescription: seoStore.seoPage.description,
-          ogImage: 'https://aura-tour-abkhazia.ru' + seoStore.seoPage.photoUrl,
+          title: search.seoPage.title,
+          description: search.seoPage.description,
+          ogTitle: search.seoPage.title,
+          ogDescription: search.seoPage.description,
+          ogImage: 'https://aura-tour-abkhazia.ru' + search.seoPage.photoUrl,
         },
       };
     }
@@ -148,15 +121,8 @@ export default function useSearchSeo() {
   };
 
   return {
-    // State
-    seoPage: seoStore.seoPage,
-    listingTypeSEOPage: seoStore.listingTypeSEOPage,
-    cityListingTypeSEOPage: seoStore.cityListingTypeSEOPage,
-
-    // Methods
+    seoPage: computed(() => search.seoPage),
     fetchSeoPage,
     buildSeoPayload,
-    getCityName,
-    getTypeName,
   };
 }

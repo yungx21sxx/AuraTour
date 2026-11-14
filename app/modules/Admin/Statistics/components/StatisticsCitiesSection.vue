@@ -103,8 +103,8 @@
     <section v-if="!loading && cities.length > 0" class="mt-6">
       <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h3 class="text-2xl font-bold text-slate-900">Статистика по городам</h3>
-          <p class="mt-1 text-sm text-slate-500">
+          <h3 class="text-lg font-bold text-slate-900 sm:text-2xl">Статистика по городам</h3>
+          <p class="mt-1 text-xs text-slate-500 sm:text-sm">
             Сводка по каждому городу и детализация по типам жилья
           </p>
         </div>
@@ -121,7 +121,7 @@
           elevation="0"
           class="overflow-hidden border border-slate-200 shadow-sm"
         >
-          <v-expansion-panel-title class="px-5 py-5">
+          <v-expansion-panel-title class="px-3 py-3 sm:px-5 sm:py-5">
             <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div class="flex min-w-0 items-center gap-4">
                 <div
@@ -131,8 +131,10 @@
                 </div>
 
                 <div class="min-w-0">
-                  <div class="truncate text-lg font-bold text-slate-900">{{ city.cityName }}</div>
-                  <div class="mt-1 text-sm text-slate-500">
+                  <div class="truncate text-base font-bold text-slate-900 sm:text-lg">
+                    {{ city.cityName }}
+                  </div>
+                  <div class="mt-1 text-xs text-slate-500 sm:text-sm">
                     {{ city.listingTypes.length }} типов жилья,
                     {{ getListingTypeActivity(city) }} активностей
                   </div>
@@ -178,11 +180,11 @@
                     <div class="flex items-start justify-between gap-3">
                       <div>
                         <div
-                          class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500"
+                          class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
                         >
                           {{ metricCard.title }}
                         </div>
-                        <div class="mt-3 text-2xl font-bold text-slate-900">
+                        <div class="mt-2 text-xl font-bold text-slate-900 sm:mt-3 sm:text-2xl">
                           {{ formatMetricValue(metricCard.key, city.metrics[metricCard.key]) }}
                         </div>
                       </div>
@@ -220,10 +222,10 @@
                         class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
                       >
                         <div>
-                          <div class="text-base font-semibold text-slate-900">
+                          <div class="text-sm font-semibold text-slate-900 sm:text-base">
                             {{ listingType.listingType }}
                           </div>
-                          <div class="mt-1 text-sm text-slate-500">
+                          <div class="mt-1 text-xs text-slate-500 sm:text-sm">
                             {{
                               listingType.metrics.submits +
                               listingType.metrics.bookings +
@@ -243,7 +245,9 @@
                           <div class="text-xs font-medium uppercase tracking-wide text-amber-700">
                             Заявки
                           </div>
-                          <div class="mt-2 text-lg font-semibold text-slate-900">
+                          <div
+                            class="mt-1 text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
+                          >
                             {{ listingType.metrics.submits }}
                           </div>
                         </div>
@@ -252,7 +256,9 @@
                           <div class="text-xs font-medium uppercase tracking-wide text-emerald-700">
                             Брони
                           </div>
-                          <div class="mt-2 text-lg font-semibold text-slate-900">
+                          <div
+                            class="mt-1 text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
+                          >
                             {{ listingType.metrics.bookings }}
                           </div>
                         </div>
@@ -261,7 +267,9 @@
                           <div class="text-xs font-medium uppercase tracking-wide text-sky-700">
                             Коммуникации
                           </div>
-                          <div class="mt-2 text-lg font-semibold text-slate-900">
+                          <div
+                            class="mt-1 text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
+                          >
                             {{ listingType.metrics.whatsup }}
                           </div>
                         </div>
@@ -270,7 +278,9 @@
                           <div class="text-xs font-medium uppercase tracking-wide text-violet-700">
                             Прибыль
                           </div>
-                          <div class="mt-2 text-lg font-semibold text-slate-900">
+                          <div
+                            class="mt-1 break-words text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
+                          >
                             {{ formatMetricValue('revenue', listingType.metrics.revenue) }}
                           </div>
                         </div>

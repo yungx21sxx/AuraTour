@@ -1,16 +1,19 @@
 <script setup lang="ts">
-  import { storeToRefs } from 'pinia';
-  import { getWordWithProperEnding } from '~/common/lib/wordForms';
-  import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { getWordWithProperEnding } from '#shared/utils/wordForms';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
   import ListingRoomItem from '~/modules/Listing/widgets/listing-page/ui/ListingRoomItem.vue';
 
-  const { listing } = useListing();
+  const { document, stay, quote, openDatePicker } = useListingPageContext();
+  const listing = computed(() =>
+    document.value?.source === 'MANUAL' ? document.value.listing : null,
+  );
+  const rooms = computed(() => (quote.value?.source === 'MANUAL' ? quote.value.rooms : []));
+  const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut));
 
   const extraPlacesInfo = computed(() => {
-    const { extraPlacePrice, extraPlaceFreeAge } = listing.value;
+    const extraPlacePrice = listing.value?.extraPlacePrice ?? null;
+    const extraPlaceFreeAge = listing.value?.extraPlaceFreeAge ?? null;
 
-    // Если хотя бы одно из полей отсутствует, не отображаем информацию
     if (extraPlacePrice === null) {
       return null;
     }
@@ -27,12 +30,10 @@
 
     return result;
   });
-  const listingBookingStore = useListingBookingStore();
-  const { hasBookingDates } = storeToRefs(listingBookingStore);
 </script>
 
 <template>
-  <div v-if="listing.rooms.length > 0" class="rooms mt-8">
+  <div v-if="rooms.length > 0" class="rooms mt-8">
     <h2 class="rooms__title">Номера и цены</h2>
     <v-alert v-if="!hasBookingDates" class="mb-4" type="info" color="primary" variant="tonal">
       <template #text>
@@ -45,7 +46,7 @@
             color="primary"
             variant="flat"
             class="w-full shrink-0 sm:w-auto"
-            @click="listingBookingStore.openDatePicker()"
+            @click="openDatePicker()"
           >
             Выбрать даты
           </v-btn>
@@ -60,7 +61,7 @@
       :text="extraPlacesInfo"
     ></v-alert>
     <v-expansion-panels multiple>
-      <ListingRoomItem v-for="room of listing.rooms" :key="room.id" :room="room" />
+      <ListingRoomItem v-for="room of rooms" :key="room.id" :room="room" />
     </v-expansion-panels>
   </div>
 </template>

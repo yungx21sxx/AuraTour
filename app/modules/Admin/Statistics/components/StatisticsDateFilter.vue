@@ -51,16 +51,20 @@
     >
       <v-icon :icon="mdiCalendarMonthOutline" size="22"></v-icon>
       <div class="min-w-0 flex-1">
-        <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <div
+          class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
+        >
           Период статистики
         </div>
         <div
           v-if="normalizedDateRange.start && normalizedDateRange.end"
-          class="mt-1 truncate text-base font-semibold text-slate-900"
+          class="mt-1 truncate text-sm font-semibold text-slate-900 sm:text-base"
         >
           {{ formatDate(normalizedDateRange.start) }} - {{ formatDate(normalizedDateRange.end) }}
         </div>
-        <div v-else class="mt-1 text-base font-semibold text-slate-900">Выберите диапазон</div>
+        <div v-else class="mt-1 text-sm font-semibold text-slate-900 sm:text-base">
+          Выберите диапазон
+        </div>
       </div>
 
       <v-chip size="small" variant="tonal" color="primary" class="hidden sm:inline-flex">

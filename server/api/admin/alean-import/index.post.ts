@@ -1,6 +1,6 @@
 import { setResponseStatus } from 'h3';
 
-import { aleanImportService } from '#server/service/alean-import.service';
+import { aleanImportService } from '#server/modules/alean';
 
 export default defineEventHandler((event) => {
   const user = event.context.user;

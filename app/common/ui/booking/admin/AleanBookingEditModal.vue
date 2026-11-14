@@ -2,6 +2,7 @@
   import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booking.dto';
   import { mdiClose } from '@mdi/js';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
+  import { apiFetch } from '~/common/api/client';
 
   const { booking } = defineProps<{
     booking: BookingItemWithListingAdminResponse;
@@ -105,7 +106,7 @@
     try {
       error.value = false;
       loading.value = true;
-      await $fetch(`/api/alean/send-voucher`, {
+      await apiFetch(`/api/alean/send-voucher`, {
         method: 'POST',
         body: {
           bookingId: booking.id,

@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { CacheUtils } from '#server/utils/cache.utils';
 import type { Prisma } from '~~/prisma/generated/client';
 import type { ListingCreateDTO } from '#shared/types/dto/listing-create.dto';

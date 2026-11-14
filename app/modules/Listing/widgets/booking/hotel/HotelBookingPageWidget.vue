@@ -3,7 +3,10 @@
   import { storeToRefs } from 'pinia';
   import GuestForm from '~/common/ui/booking/GuestForm.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import { useHotelCheckoutStore } from '~/modules/Listing/entities/booking/model/useHotelCheckoutStore';
+  import {
+    useHotelCheckoutStore,
+    watchCheckoutInput,
+  } from '~/modules/Listing/features/booking-checkout';
   import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
   import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
   import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
@@ -32,16 +35,22 @@
   await hotelCheckoutStore.initialize(route.query);
   await hotelCheckoutStore.loadOffers();
 
-  watch(
-    [bookingDates, peopleCount],
-    async () => {
-      await hotelCheckoutStore.syncRouteQuery();
-      await hotelCheckoutStore.loadOffers();
-    },
-    {
-      deep: true,
-    },
-  );
+  watchCheckoutInput([bookingDates, peopleCount], () => {
+    void hotelCheckoutStore.loadOffers().then(() => hotelCheckoutStore.syncRouteQuery());
+  });
+
+  watch(selectedOfferKey, (offerKey, previousOfferKey) => {
+    if (!offerKey || offerKey === previousOfferKey) {
+      return;
+    }
+
+    const offer = calculation.value?.offers.find((item) => item.offerKey === offerKey);
+    if (offer) {
+      hotelCheckoutStore.rememberOffer(offer.packetId, offer.roomPlacingId);
+    }
+
+    void hotelCheckoutStore.syncRouteQuery();
+  });
 </script>
 
 <template>

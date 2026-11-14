@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { ManagerOption } from '#shared/types/response/listing-update-data.response';
 
 export default defineEventHandler(async (): Promise<ManagerOption[]> => {

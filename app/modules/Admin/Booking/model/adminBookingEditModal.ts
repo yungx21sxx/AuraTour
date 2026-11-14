@@ -1,4 +1,5 @@
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
+import { readApiErrorMessages } from '~/common/api/client';
 import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
 import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
 
@@ -127,35 +128,7 @@ export function buildAdminBookingDto(params: {
 }
 
 export function extractAdminBookingErrorMessages(error: unknown): string[] {
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'data' in error &&
-    Array.isArray(error.data) &&
-    error.data.every(
-      (item) =>
-        typeof item === 'object' &&
-        item !== null &&
-        'message' in item &&
-        typeof item.message === 'string',
-    )
-  ) {
-    return error.data.map((item) => item.message);
-  }
-
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'data' in error &&
-    typeof error.data === 'object' &&
-    error.data !== null &&
-    'message' in error.data &&
-    typeof error.data.message === 'string'
-  ) {
-    return [error.data.message];
-  }
-
-  return ['Не удалось сохранить бронирование'];
+  return readApiErrorMessages(error, 'Не удалось сохранить бронирование');
 }
 
 function formatDateToYMD(date: Date): string {

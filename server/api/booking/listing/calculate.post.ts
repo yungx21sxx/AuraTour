@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { calculateManualBookingPrice } from '#server/service/booking-pricing.service';
+import { calculateManualBookingPrice } from '#server/modules/booking';
 
 const calculateListingBookingSchema = z.object({
   listingId: z.number().int().positive(),

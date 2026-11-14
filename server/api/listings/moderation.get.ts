@@ -1,5 +1,5 @@
-import ListingsService from '#server/service/listings.service';
+import { getListingsForModeration } from '#server/modules/listing';
 
 export default defineEventHandler(async (event) => {
-  return ListingsService.getListingsForModeration();
+  return getListingsForModeration();
 });

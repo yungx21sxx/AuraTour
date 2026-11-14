@@ -34,7 +34,7 @@
                 <div class="swiper-zoom-container">
                   <img
                     loading="lazy"
-                    :alt="listing?.title ?? ''"
+                    :alt="title"
                     class="img-preview__img"
                     :src="photo.urlFull"
                     @load="onImageLoad"
@@ -86,8 +86,7 @@
   import 'swiper/css/zoom';
   import 'swiper/css/virtual';
   import { Swiper, SwiperSlide } from 'swiper/vue';
-  import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
   import GalleryToolbar from '~/modules/Listing/widgets/gallery/ui/GalleryToolbar.vue';
 
   type SwiperInstance = {
@@ -95,8 +94,7 @@
     activeIndex: number;
   };
 
-  const { currentPhoto } = useGallery();
-  const { listing, aleanListing, listingSourceType } = useListing();
+  const { currentPhoto, fullscreenPhotos: photos, title } = useListingGallery();
 
   const swiperController = ref<SwiperInstance | null>(null);
   const thumbsSwiper = ref<SwiperInstance | null>(null);
@@ -152,46 +150,6 @@
     currentPhoto.value.room = null;
     currentPhoto.value.modal = false;
   };
-
-  const photos = computed(() => {
-    const isManual = listingSourceType.value === 'MANUAL';
-
-    if (!currentPhoto.value) return [];
-
-    if (isManual) {
-      if (currentPhoto.value.room && listing.value?.rooms) {
-        const room = listing.value.rooms.find(
-          (room) => room.id === currentPhoto.value.room?.roomId,
-        );
-        return room?.photos || [];
-      }
-      return listing.value?.photos || [];
-    } else {
-      if (currentPhoto.value.room && aleanListing.value?.RoomCategoryList) {
-        const room = aleanListing.value.RoomCategoryList.find(
-          (room) => room.id === currentPhoto.value.room?.roomId,
-        );
-        return (
-          room?.RoomImageList?.map((photo) => ({
-            id: photo.Index,
-            urlFull: photo.Url,
-            urlMin: photo.Url,
-            index: photo.Index,
-            alt: aleanListing.value?.HotelName || '',
-          })) || []
-        );
-      }
-      return (
-        aleanListing.value?.HotelImageList?.map((photo) => ({
-          id: photo.Index,
-          urlFull: photo.Url,
-          urlMin: photo.Url,
-          index: photo.Index,
-          alt: aleanListing.value?.HotelName || '',
-        })) || []
-      );
-    }
-  });
 
   // Отслеживаем изменения currentPhoto только для навигации по слайдам
   watch(

@@ -1,23 +1,14 @@
 <script setup lang="ts">
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import { mdiAccountOutline, mdiCalendarMonthOutline, mdiMagnify, mdiTuneVariant } from '@mdi/js';
-  import useSearch from '~/common/stores/useSearchInitData';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
+  import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import { BookingService } from '~/modules/Booking/services/BookingService';
-  import { useBookingData } from '~/modules/Booking/stores/useBookingData';
+  import { BookingService } from '~/common/services/BookingService';
   import { useBookingUI } from '~/modules/Booking/stores/useBookingUI';
-  import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-  import type {
-    ICitySearchItem,
-    IListingTypeSearchItem,
-  } from '~/modules/Booking/types/response.types';
-  import { useCatalog } from '~/modules/Search/stores/useCatalog';
-  import { useFilters } from '~/modules/Search/stores/useFilters';
-  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
-  import type { FiltersDTO } from '~/modules/Search/types/dto.types';
+  import type { IListingTypeSearchItem } from '#shared/types/response/search.response';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
 
   const { light } = defineProps({
     light: {
@@ -33,8 +24,16 @@
 
   const attrs = useAttrs();
 
-  // Booking composables
-  const bookingData = useBookingData();
+  const {
+    bookingData,
+    dates,
+    selectedLocation,
+    searchCities,
+    searchListingTypes,
+    beautifyDate,
+    handleCitySelect,
+    handleDateSave,
+  } = useBookingSearchFields();
 
   const {
     isLocationModalOpen,
@@ -44,107 +43,8 @@
     closeLocationModal,
   } = useBookingUI();
 
-  const { parseBookingRouteQuery, beautifyDate } = useBookingQueryUtils();
-
-  // Booking service
-  const bookingService = new BookingService();
-
-  // Search data
-  const { cities, listingTypes } = useSearch();
-  const catalog = useCatalog();
-  const filters = useFilters();
-  const { filtersModalIsOpen, chosenFilters } = storeToRefs(filters);
-
-  const route = useRoute();
-
-  // Computed properties
-  const dates = computed(() => ({
-    from: bookingData.bookingDates.from,
-    to: bookingData.bookingDates.to,
-  }));
-
-  const selectedLocation = computed(() => {
-    if (bookingData.selectedHotel) {
-      return bookingData.selectedHotel.name;
-    }
-    if (bookingData.selectedListingType) {
-      return bookingData.selectedListingType.name;
-    }
-    if (bookingData.selectedCity) {
-      return bookingData.selectedCity.cityName;
-    }
-    return null;
-  });
-
-  const citySlug = computed(() => bookingData.selectedCity?.slug ?? null);
-
-  // Computed property for booking query parameters
-  const bookingQueryParams = computed(() => bookingService.getBookingQueryLinkParameters());
-  const searchCities = computed<ICitySearchItem[]>(() => cities.value);
-  const searchListingTypes = computed<IListingTypeSearchItem[]>(() => listingTypes.value);
-
-  function cleanObject<T extends object>(obj: T): Partial<T> {
-    const entries = Object.entries(obj) as [keyof T, T[keyof T]][];
-
-    return Object.fromEntries(entries.filter(([_, value]) => value != null)) as Partial<T>;
-  }
-
-  watch(citySlug, async (newCitySlug, oldCitySlug) => {
-    // Prevent navigation if citySlug hasn't actually changed or is initial load
-    if (!newCitySlug || newCitySlug === oldCitySlug) return;
-    const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(
-      filters.parseQueryParams(route.query),
-    );
-    await navigateTo(
-      {
-        path: catalog.getRedirectPath(citySlug.value),
-        query: {
-          ...bookingQueryParams.value,
-          ...filtersQueryParameters,
-        },
-      },
-      { external: true },
-    );
-  });
-
-  let debounceTimer: NodeJS.Timeout | null = null;
-
-  const debouncedBookingParamsWatch = async () => {
-    if (debounceTimer) {
-      clearTimeout(debounceTimer);
-    }
-
-    debounceTimer = setTimeout(async () => {
-      const filtersQueryParameters: Partial<FiltersDTO> = cleanObject(
-        filters.parseQueryParams(route.query),
-      );
-      await navigateTo({
-        path: catalog.getRedirectPath(),
-        query: {
-          ...bookingQueryParams.value,
-          ...filtersQueryParameters,
-        },
-      });
-      const query = { ...route.query };
-      const bookingParameters: IQueryBooking = parseBookingRouteQuery(query);
-      const citySlug = (route.params.citySlug as string) || null;
-      catalog.createBookingDTO(bookingParameters, citySlug);
-      catalog.debouncedRefreshListingList();
-      const { mapModalIsOpen } = useMapCatalog();
-      if (mapModalIsOpen.value) {
-        await refreshNuxtData('map-listings-list');
-      }
-    }, 300);
-  };
-
-  watch(() => [bookingData.bookingDates, bookingData.peopleCount], debouncedBookingParamsWatch, {
-    deep: true,
-  });
-
-  // Event handlers for booking components
-  const handleCitySelect = (city: ICitySearchItem) => {
-    bookingData.setSelectedCity(city);
-  };
+  const search = useSearchStore();
+  const { filtersModalOpen, chosenFilters } = storeToRefs(search);
 
   const handleListingTypeSelect = (listingType: IListingTypeSearchItem) => {
     chosenFilters.value.housingTypesId = [listingType.id];
@@ -155,10 +55,6 @@
     bookingData.setSelectedHotel(hotel);
     const bookingService = new BookingService();
     await bookingService.goToHotel(hotel);
-  };
-
-  const handleDateSave = (dates: { from: Date; to: Date }) => {
-    bookingData.setBookingDates(dates.from, dates.to);
   };
 </script>
 
@@ -237,7 +133,7 @@
           block
           :prepend-icon="mdiTuneVariant"
           class="booking__submit_btn btn-primary"
-          @click="filtersModalIsOpen = true"
+          @click="filtersModalOpen = true"
         >
           Фильтры жилья
         </v-btn>

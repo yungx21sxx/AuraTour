@@ -10,5 +10,5 @@
 </script>
 
 <template>
-  <UnifiedListingPageContent :key="CID as string" target="page" :listing-c-i-d="CID as string" />
+  <UnifiedListingPageContent :key="CID as string" :listing-c-i-d="CID as string" />
 </template>

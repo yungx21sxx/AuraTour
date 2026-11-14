@@ -1,4 +1,4 @@
-import listingsService from '#server/service/listings.service';
+import { updateListing, updateRooms } from '#server/modules/listing';
 import { CacheUtils } from '#server/utils/cache.utils';
 import type { ListingCreateDTO } from '#shared/types/dto/listing-create.dto';
 
@@ -13,14 +13,14 @@ export default defineEventHandler(async (event) => {
     strict: true,
   });
 
-  const updatedListing = await listingsService.updateListing(
+  const updatedListing = await updateListing(
     listing,
     id,
     manualListingId,
     listing.rooms.length > 0,
     event.context.user.role,
   );
-  await listingsService.updateRooms(listing.rooms, manualListingId);
+  await updateRooms(listing.rooms, manualListingId);
   CacheUtils.updateCache().then(() => console.log('Listing and cache updated: ' + new Date()));
   return updatedListing;
 });

@@ -11,5 +11,5 @@
 </script>
 
 <template>
-  <UnifiedListingPageContent :key="listingId" :listing-id="listingId" target="page" />
+  <UnifiedListingPageContent :key="listingId" :listing-id="listingId" />
 </template>

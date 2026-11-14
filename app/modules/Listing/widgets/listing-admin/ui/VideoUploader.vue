@@ -2,6 +2,7 @@
   import type { VideoUploadResponse } from '#shared/types/response/listing-update-data.response';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
 
   type FormValidationResult = {
     valid: boolean;
@@ -37,7 +38,7 @@
       return;
     }
 
-    const updatedListing = await $fetch(`/api/listing/${listing.value.id}`);
+    const updatedListing = await apiFetch(`/api/listing/${listing.value.id}`);
     initListingData(updatedListing);
   }
 
@@ -95,15 +96,7 @@
       alert('Видео успешно загружено и обработано.');
     } catch (error: unknown) {
       const message =
-        typeof error === 'object' &&
-        error !== null &&
-        'data' in error &&
-        typeof error.data === 'object' &&
-        error.data !== null &&
-        'message' in error.data &&
-        typeof error.data.message === 'string'
-          ? error.data.message
-          : 'Ошибка загрузки видео.';
+        error instanceof Error && error.message ? error.message : 'Ошибка загрузки видео.';
 
       alert(message);
     } finally {
@@ -122,23 +115,12 @@
 
     try {
       deleteLoading.value = true;
-      await $fetch(`/api/video/${videoId}`, {
+      await apiFetch(`/api/video/${videoId}`, {
         method: 'DELETE',
       });
       await reloadListing();
-    } catch (error) {
-      const message =
-        typeof error === 'object' &&
-        error !== null &&
-        'data' in error &&
-        typeof error.data === 'object' &&
-        error.data !== null &&
-        'message' in error.data &&
-        typeof error.data.message === 'string'
-          ? error.data.message
-          : 'Ошибка удаления видео.';
-
-      alert(message);
+    } catch (error: unknown) {
+      alert(readApiErrorMessage(error, 'Ошибка удаления видео.'));
     } finally {
       deleteLoading.value = false;
     }

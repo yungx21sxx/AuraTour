@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { InitialDataResponse } from '#shared/types/response/listing-update-data.response';
 export default defineEventHandler(async (): Promise<InitialDataResponse> => {
   // Получение данных из базы данных

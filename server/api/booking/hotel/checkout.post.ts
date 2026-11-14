@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { createBookingFromDto } from '#server/service/booking-create.service';
-import { calculateHotelBookingOffers } from '#server/service/booking-pricing.service';
+import { calculateHotelBookingOffers, createBookingFromDto } from '#server/modules/booking';
 
 const guestSchema = z.object({
   name: z.string().trim().min(1),

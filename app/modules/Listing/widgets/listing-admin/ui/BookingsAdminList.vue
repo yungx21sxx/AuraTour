@@ -17,6 +17,7 @@
   import CreateCloseDatesModel from '~/modules/Listing/widgets/listing-admin/ui/CreateCloseDatesModel.vue';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import type { CloseDatesResponse } from '~~/shared/types/response/booking.response';
+  import { apiFetch } from '~/common/api/client';
 
   const { mainListingData, listingSourceType } = useListing();
 
@@ -136,7 +137,7 @@
         // Убедимся, что id передается как строка
         const listingId = String(mainListingData.value.id);
         const closedDatesUrl = `/api/bookings/closed-dates/${listingId}` as string;
-        return await $fetch<CloseDatesResponse[]>(closedDatesUrl);
+        return await apiFetch<CloseDatesResponse[]>(closedDatesUrl);
       } catch (error) {
         console.error('Ошибка при получении закрытых дат:', error);
         // Добавляем более подробную информацию об ошибке

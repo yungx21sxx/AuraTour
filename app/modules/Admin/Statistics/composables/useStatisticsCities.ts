@@ -1,5 +1,6 @@
 import { useQuery } from '@pinia/colada';
 import { computed, type MaybeRefOrGetter, toValue } from 'vue';
+import { apiFetch } from '~/common/api/client';
 import type {
   StatisticsCitiesResponse,
   StatisticsCity,
@@ -34,15 +35,15 @@ export default function useStatisticsCities(
     query: async () => {
       const requestDateRange = toValue(dateRangeBody);
       const [citiesResponse, summaryResponse, chartsResponse] = await Promise.all([
-        $fetch<StatisticsCitiesResponse>('/api/statistics/cities', {
+        apiFetch<StatisticsCitiesResponse>('/api/statistics/cities', {
           method: 'POST',
           body: requestDateRange,
         }),
-        $fetch<StatisticsSummaryResponse>('/api/statistics/summary', {
+        apiFetch<StatisticsSummaryResponse>('/api/statistics/summary', {
           method: 'POST',
           body: requestDateRange,
         }),
-        $fetch<StatisticsSummaryChartsResponse>('/api/statistics/summary-chart', {
+        apiFetch<StatisticsSummaryChartsResponse>('/api/statistics/summary-chart', {
           method: 'POST',
           body: requestDateRange,
         }),

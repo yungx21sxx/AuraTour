@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3';
 import { createError } from 'h3';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 
 export default defineEventHandler(async (event: H3Event) => {
   const id = Number(event.context.params?.reviewId);

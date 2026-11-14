@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
 import { PriceUtils } from '#shared/utils/price.utils';

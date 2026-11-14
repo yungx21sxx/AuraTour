@@ -44,21 +44,18 @@
   import { Swiper, SwiperSlide } from 'swiper/vue';
 
   import type { ImageListType } from '#shared/types/response/alean.response';
-  import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
   import type { PhotoResponse } from '#shared/types/response/listing.response';
 
   const { isMobile } = useDevice();
 
-  const { currentPhoto, galleyThumbsModalIsOpen } = useGallery();
+  const { currentPhoto, title } = useListingGallery();
   const modules = [Pagination, Navigation, Scrollbar, FreeMode, Scrollbar, Mousewheel];
 
   function openGalleryModal(roomId: number, photoIndex: number) {
     currentPhoto.value.room = { roomId, photoIndex };
     currentPhoto.value.modal = true;
   }
-
-  const { listing, listingSourceType, aleanListing } = useListing();
 
   const {
     aleanPhotos = null,
@@ -78,12 +75,12 @@
     if (isManual) {
       return (manualListingPhotos ?? []).map((photo) => ({
         url: photo.urlFull,
-        alt: listing.value.title,
+        alt: title.value,
       }));
     } else {
       return (aleanPhotos ?? []).map((photo) => ({
         url: photo.Url,
-        alt: aleanListing.value.HotelName,
+        alt: title.value,
       }));
     }
   });

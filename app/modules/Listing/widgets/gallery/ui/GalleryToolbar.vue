@@ -1,15 +1,10 @@
 <script setup lang="ts">
   import { mdiChevronLeft, mdiHeart, mdiHeartOutline, mdiShareVariant } from '@mdi/js';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import useFavorites from '~/common/stores/useFavorites';
+  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
   const { isMobile } = useDevice();
   const emits = defineEmits(['onClose']);
-  const { listing, aleanListing, listingSourceType } = useListing();
-
-  const listingId = computed(() => {
-    const isManual = listingSourceType.value === 'MANUAL';
-    return isManual ? listing.value.id : aleanListing.value.id;
-  });
+  const { listingId } = useListingGallery();
 
   const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
   const inFavorite = computed(() => {

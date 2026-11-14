@@ -1,5 +1,5 @@
-import { prisma } from '#server/service/prisma.service';
-import { telegramService } from '#server/service/telegram.service';
+import { prisma } from '#server/db/prisma';
+import { telegramService } from '#server/modules/telegram';
 import { createError, defineEventHandler, readBody, sendError } from 'h3';
 import { z } from 'zod';
 

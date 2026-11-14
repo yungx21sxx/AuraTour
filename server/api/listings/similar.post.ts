@@ -1,9 +1,9 @@
 import type { FetchSimilarListingsDTO } from '#shared/types/dto/catalog.dto';
-import ListingsService from '#server/service/listings.service';
+import { getSimilarListings } from '#server/modules/listing';
 
 export default defineEventHandler(async (event) => {
   const { typeId, listingId } = await readBody<FetchSimilarListingsDTO>(event, {
     strict: true,
   });
-  return ListingsService.getSimilarListings(typeId, listingId);
+  return getSimilarListings(typeId, listingId);
 });

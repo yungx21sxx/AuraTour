@@ -1,4 +1,4 @@
-import { previewListingPosition } from '#server/service/listing-position.service';
+import { previewListingPosition } from '#server/modules/listing';
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user;

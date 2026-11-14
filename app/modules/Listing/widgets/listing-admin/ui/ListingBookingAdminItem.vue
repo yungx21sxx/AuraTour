@@ -30,6 +30,7 @@
     getStatusText,
   } from '~/modules/Admin/Booking/utils';
   import BookingCreateOrUpdateModal from '~/modules/Listing/features/booking-management/ui/BookingCreateOrUpdateModal.vue';
+  import { apiFetch } from '~/common/api/client';
 
   const { booking, listingSourceType, canManage, canOpenUser } = defineProps<{
     booking: ListingBookingItemAdminResponse;
@@ -94,7 +95,7 @@
 
   async function deleteBooking() {
     deleteConfirmOpen.value = false;
-    await $fetch(`/api/bookings/${booking.id}`, {
+    await apiFetch(`/api/bookings/${booking.id}`, {
       method: 'DELETE',
     });
     detailsOpen.value = false;

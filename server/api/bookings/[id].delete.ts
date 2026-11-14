@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 
 export default defineEventHandler(async (event) => {
   const bookingId = Number.parseInt(event.context.params?.id ?? '', 10);

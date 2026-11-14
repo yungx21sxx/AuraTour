@@ -38,9 +38,9 @@
 </template>
 
 <script lang="ts" setup>
-  import type { H3Error } from 'h3';
   import { computed, ref } from 'vue';
   import type { VForm } from 'vuetify/components';
+  import { ApiError, apiFetch, readApiErrorMessages } from '~/common/api/client';
   import { AuthAPI } from '~/modules/Auth/api/auth.api';
   import useAuthStep from '~/modules/Auth/composables/useAuthStep';
   import type { IAuthUser } from '~/modules/Auth/types/user.types';
@@ -101,7 +101,7 @@
         return;
       }
 
-      await $fetch('/api/auth/send-verification-code', {
+      await apiFetch('/api/auth/send-verification-code', {
         method: 'POST',
         body: {
           email: currentEmail.value,
@@ -109,13 +109,7 @@
       });
       startResendTimer();
     } catch (error: unknown) {
-      const h3Error = error as H3Error<{ message?: string }>;
-      console.log(h3Error);
-      if (h3Error?.data?.message) {
-        serverErrors.value = [h3Error.data.message];
-      } else {
-        serverErrors.value = ['Произошла ошибка при подтверждении кода'];
-      }
+      serverErrors.value = readApiErrorMessages(error, 'Произошла ошибка при подтверждении кода');
     }
   }
 
@@ -154,9 +148,8 @@
       });
       emit('onSuccess', user);
     } catch (error: unknown) {
-      const h3Error = error as H3Error<{ message?: string }>;
-      if (h3Error?.data?.message) {
-        serverErrors.value = [h3Error.data.message];
+      if (error instanceof ApiError) {
+        serverErrors.value = [error.message || error.statusMessage];
       } else {
         serverErrors.value = ['Произошла ошибка при подтверждении кода'];
       }

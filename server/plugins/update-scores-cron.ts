@@ -1,4 +1,4 @@
-import { updateListingScores } from '#server/service/listing-score.service';
+import { updateListingScores } from '#server/modules/listing';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const RUN_HOUR_UTC = 3;

@@ -68,32 +68,44 @@
   <section class="statistics-listings mt-10">
     <div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <h2 class="text-2xl font-bold text-slate-900">Статистика по объектам</h2>
-        <p class="mt-1 text-sm text-slate-500">
+        <h2 class="text-lg font-bold text-slate-900 sm:text-2xl">Статистика по объектам</h2>
+        <p class="mt-1 text-xs text-slate-500 sm:text-sm">
           Таблица по просмотрам, заявкам, броням и доходности каждого объекта
         </p>
       </div>
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <div
+            class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
+          >
             Объектов
           </div>
-          <div class="mt-2 text-xl font-bold text-slate-900">{{ formatNumber(totalItems) }}</div>
+          <div class="mt-1 text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
+            {{ formatNumber(totalItems) }}
+          </div>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <div
+            class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
+          >
             Прибыль на странице
           </div>
-          <div class="mt-2 text-xl font-bold text-slate-900">{{ formatCurrency(pageRevenue) }}</div>
+          <div class="mt-1 break-words text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
+            {{ formatCurrency(pageRevenue) }}
+          </div>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <div
+            class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
+          >
             На странице
           </div>
-          <div class="mt-2 text-xl font-bold text-slate-900">{{ formatNumber(items.length) }}</div>
+          <div class="mt-1 text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
+            {{ formatNumber(items.length) }}
+          </div>
         </div>
       </div>
     </div>

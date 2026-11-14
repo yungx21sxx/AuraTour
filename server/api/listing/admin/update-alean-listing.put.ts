@@ -1,5 +1,5 @@
 // types/api/listing/admin/update-alean-listing.put.ts
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { CacheUtils } from '#server/utils/cache.utils';
 
 interface UpdateAleanListingDTO {

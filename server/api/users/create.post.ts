@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { userCreateSchema } from '#server/schemas/user.schemas';
 import { z } from 'zod';
 

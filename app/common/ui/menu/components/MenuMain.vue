@@ -25,7 +25,7 @@
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
-  } from '~/modules/Booking/types/response.types';
+  } from '#shared/types/response/search.response';
 
   const { open } = useBurgerMenu();
   const { openAuthModal } = useAuthModal();

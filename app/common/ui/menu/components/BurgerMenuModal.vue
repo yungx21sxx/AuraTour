@@ -20,15 +20,15 @@
   import { useAuth } from '~/common/auth/useAuth';
   import useAuthModal from '~/common/auth/useAuthModal';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import BookingSearchLocation from '~/modules/Booking/components/BookingSearchLocation.vue';
+  import BookingSearchLocation from '~/common/ui/booking/BookingSearchLocation.vue';
   import useSearch from '~/common/stores/useSearchInitData';
   import type {
     ICitySearchItem,
+    IHotelSearchItem,
     IListingTypeSearchItem,
-  } from '~/modules/Booking/types/response.types';
+  } from '#shared/types/response/search.response';
   import useBurgerMenu from '~/common/ui/menu/composables/useBurgerMenu';
   import MainLogo from '~/common/ui/menu/icons/MainLogo.vue';
-  import type { IHotelSearchItem } from '#shared/types/response/search.response';
 
   const { cities, listingTypes } = useSearch();
   const authUser = useAuthUser();

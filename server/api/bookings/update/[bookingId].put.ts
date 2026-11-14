@@ -1,5 +1,5 @@
-import { prisma } from '#server/service/prisma.service';
-import { upsertListingStatistic } from '#server/service/statistics.service';
+import { prisma } from '#server/db/prisma';
+import { upsertListingStatistic } from '#server/modules/statistics';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
 import { Prisma } from '~~/prisma/generated/client';
 import { z } from 'zod';

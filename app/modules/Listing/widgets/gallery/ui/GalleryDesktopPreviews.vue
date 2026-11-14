@@ -77,12 +77,11 @@
 
   import { mdiArrowLeft, mdiArrowRight, mdiImage } from '@mdi/js';
 
-  import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
 
   const { isMobile } = useDevice();
 
-  const { currentPhoto, galleyThumbsModalIsOpen } = useGallery();
+  const { currentPhoto, galleyThumbsModalIsOpen, previewPhotos: photos } = useListingGallery();
   const modules = [Pagination, Navigation, Scrollbar, FreeMode, Scrollbar, Mousewheel];
 
   function openGalleryModal(index: number) {
@@ -90,21 +89,6 @@
     currentPhoto.value.room = null;
     currentPhoto.value.modal = true;
   }
-
-  const { listing, listingSourceType, aleanListing } = useListing();
-
-  const photos = computed(() => {
-    const isManual = listingSourceType.value === 'MANUAL';
-    return isManual
-      ? listing.value.photos.map((photo) => ({
-          url: photo.urlFull,
-          alt: listing.value.title,
-        }))
-      : aleanListing.value.HotelImageList?.map((photo) => ({
-          url: photo.Url,
-          alt: aleanListing.value.HotelName,
-        }));
-  });
 
   const swiperController = ref();
   const getSwiperInstance = (swiper: {

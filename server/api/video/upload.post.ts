@@ -2,7 +2,7 @@ import type { H3Event } from 'h3';
 import { defineEventHandler, readMultipartFormData } from 'h3';
 import path, { join } from 'path';
 import { fileURLToPath } from 'url';
-import videoService from '#server/service/video.service';
+import { writeVideo } from '#server/modules/media';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), '../../');
@@ -26,5 +26,5 @@ export default defineEventHandler(async (event: H3Event) => {
       statusCode: 415,
     });
   }
-  return videoService.writeVideo(video, title, parseInt(listingId));
+  return writeVideo(video, title, parseInt(listingId));
 });

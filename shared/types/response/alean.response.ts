@@ -168,6 +168,8 @@ export interface AleanCalculatedPrice {
   dailyPrice: number;
   placingName: string;
   packetName: string;
+  packetId: string;
+  roomPlacingId: string;
 }
 
 export interface RoomCategory {

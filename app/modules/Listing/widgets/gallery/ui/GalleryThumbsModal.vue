@@ -1,23 +1,7 @@
 <script setup lang="ts">
-  import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
   import GalleryToolbar from '~/modules/Listing/widgets/gallery/ui/GalleryToolbar.vue';
-  const { currentPhoto, galleyThumbsModalIsOpen } = useGallery();
-  const { listing, aleanListing, listingSourceType } = useListing();
-
-  const photos = computed(() => {
-    if (listingSourceType.value === 'MANUAL') {
-      return listing.value.photos.map((photo) => ({
-        url: photo.urlFull,
-        alt: listing.value.title,
-      }));
-    } else {
-      return aleanListing.value.HotelImageList?.map((photo) => ({
-        url: photo.Url,
-        alt: aleanListing.value.HotelName,
-      }));
-    }
-  });
+  const { currentPhoto, galleyThumbsModalIsOpen, previewPhotos: photos } = useListingGallery();
 
   function openGalleryModal(index: number) {
     currentPhoto.value.index = index;

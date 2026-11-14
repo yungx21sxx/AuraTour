@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <SearchPage search-type="ALL" />
+  <SearchPage />
 </template>

@@ -87,7 +87,7 @@
     BookingStatus,
   } from '#shared/types/response/booking.response';
   import { computed, ref, watch } from 'vue';
-  import { apiFetch } from '~/common/api/client';
+  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import useSearch from '~/common/stores/useSearchInitData';
   import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
@@ -236,23 +236,7 @@
   );
 
   function readErrorMessage(error: unknown) {
-    if (!error || typeof error !== 'object') {
-      return '';
-    }
-
-    const errorRecord = error as {
-      data?: { statusMessage?: string; message?: string };
-      statusMessage?: string;
-      message?: string;
-    };
-
-    return (
-      errorRecord.data?.statusMessage ||
-      errorRecord.data?.message ||
-      errorRecord.statusMessage ||
-      errorRecord.message ||
-      ''
-    );
+    return readApiErrorMessage(error, '');
   }
 
   const bookingsErrorMessage = computed(() => {

@@ -10,7 +10,7 @@
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { parsePhone } from '~/common/lib/phoneFormater';
   import useStatistics from '~/common/lib/useStatistics';
-  import { formatDays } from '~/common/lib/wordForms';
+  import { formatDays } from '#shared/utils/wordForms';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
@@ -18,22 +18,24 @@
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import useBooking from '~/modules/Booking/composables/useBooking';
   import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import useBonus from '~/modules/Listing/entities/listing/model/useBonus';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
 
   const authUser = useAuthUser();
-  const { applyBonus } = useBonus();
-
-  defineProps<{
-    target: 'sidebar' | 'modal';
-  }>();
-
-  const { listing, aleanListing, mainListingData, listingSourceType } = useListing();
+  const { document, quote, openDatePicker, datePickerOpen } = useListingPageContext();
+  const listing = computed(() =>
+    document.value?.source === 'MANUAL' ? document.value.listing : null,
+  );
+  const aleanListing = computed(() =>
+    document.value?.source === 'ALEAN' ? document.value.listing : null,
+  );
+  const mainListingData = computed(() => document.value?.listing ?? null);
+  const listingSourceType = computed(() => document.value?.source ?? 'MANUAL');
+  const manualQuote = computed(() => (quote.value?.source === 'MANUAL' ? quote.value : null));
   const { beautifyDate } = useBooking();
 
   const listingBookingStore = useListingBookingStore();
-  const { booking, ui: bookingUi } = storeToRefs(listingBookingStore);
+  const { booking } = storeToRefs(listingBookingStore);
   const bookingGuests = computed({
     get: () => ({
       adults: booking.value.adults,
@@ -63,7 +65,7 @@
   });
 
   const whatsLink = computed(() => {
-    if (!manager.value) {
+    if (!manager.value || !mainListingData.value) {
       return '';
     }
 
@@ -72,7 +74,7 @@
     const url =
       listingSourceType.value === 'MANUAL'
         ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}`
-        : `https://aura-tour-abkhazia.ru/hotel/${aleanListing.value.CID}`;
+        : `https://aura-tour-abkhazia.ru/hotel/${aleanListing.value?.CID ?? ''}`;
 
     const message = `Здравствуйте! Расскажите подробнее про: ${title}. ${url}`;
 
@@ -99,8 +101,13 @@
   });
 
   const whatsStatUpdate = () => {
+    const listingId = mainListingData.value?.id;
+    if (!listingId) {
+      return;
+    }
+
     const { incrementStatistic } = useStatistics();
-    incrementStatistic('whatsup', mainListingData.value?.id);
+    incrementStatistic('whatsup', listingId);
   };
 
   function handleDateSave(dates: { from: Date; to: Date }) {
@@ -126,14 +133,14 @@
           color="onTertiaryContainer"
           block
           variant="outlined"
-          :href="`https://wa.me/${manualListingData.owner.phone?.replace('+', '')}`"
+          :href="`https://wa.me/${manualListingData?.owner?.phone?.replace('+', '')}`"
           :prepend-icon="mdiWhatsapp"
         >
           WhatsApp
         </v-btn>
         <v-btn
           color="onTertiaryContainer"
-          :to="`/admin/user/${manualListingData.owner.id}`"
+          :to="`/admin/user/${manualListingData?.owner?.id}`"
           block
           class="contacts__btn"
         >
@@ -155,7 +162,7 @@
       </div>
       <a class="text-lg mb-4 text-md3-onTertiaryContainer">{{ managerPhone }}</a>
       <div class="mt-4 mb-4 text-md3-onTertiaryContainer">
-        Номер объявления: №{{ mainListingData.id }}
+        Номер объявления: №{{ mainListingData?.id }}
       </div>
       <div class="flex gap-2 justify-center flex-wrap mt-6">
         <v-btn
@@ -185,12 +192,12 @@
         </v-btn>
       </div>
       <v-btn
-        v-if="manager.maxMessengerLink"
+        v-if="manager?.maxMessengerLink"
         class="mt-4"
         block
         rel="noopener"
         target="_blank"
-        :href="manager.maxMessengerLink"
+        :href="manager?.maxMessengerLink"
         color="onTertiaryContainer"
         @click="whatsStatUpdate"
       >
@@ -214,7 +221,7 @@
           color="surfaceVariant"
           class="booking__input"
           :ripple="{ class: 'ripple-color' }"
-          @click="listingBookingStore.openDatePicker()"
+          @click="openDatePicker()"
         >
           <span class="label">Заезд</span>
           <div class="booking__input-body">
@@ -227,7 +234,7 @@
           color="surfaceVariant"
           class="booking__input"
           :ripple="{ class: 'ripple-color' }"
-          @click="listingBookingStore.openDatePicker()"
+          @click="openDatePicker()"
         >
           <span class="label">Выезд</span>
           <div class="booking__input-body">
@@ -263,7 +270,7 @@
       <BtnPrimary
         v-if="!dates.checkIn && !dates.checkOut"
         block
-        @click="listingBookingStore.openDatePicker()"
+        @click="openDatePicker()"
       >
         Выбрать даты
       </BtnPrimary>
@@ -275,8 +282,8 @@
           <span class="days">За сутки</span>
           <span class="price">
             {{
-              manualListingData.calculatedPrices
-                ? manualListingData.calculatedPrices.dailyPrice.toLocaleString()
+              manualQuote?.calculatedPrices
+                ? manualQuote.calculatedPrices.dailyPrice.toLocaleString()
                 : manualListingData.minPrice.toLocaleString()
             }}
             ₽
@@ -284,36 +291,18 @@
         </div>
 
         <!-- Total Price -->
-        <div v-if="manualListingData.calculatedPrices">
+        <div v-if="manualQuote?.calculatedPrices">
           <div class="price-block">
-            <span class="days"
-              >За {{ formatDays(manualListingData.calculatedPrices.nightsCount) }}</span
-            >
-            <div v-if="authUser && authUser.bonusPoints > 0 && applyBonus" class="price">
-              <span
-                >{{
-                  (
-                    manualListingData.calculatedPrices.totalPrice - authUser.bonusPoints
-                  ).toLocaleString()
-                }}
-                ₽</span
-              >
-              <span class="price-strikethrough">
-                {{ manualListingData.calculatedPrices.totalPrice.toLocaleString() }} ₽
-              </span>
-            </div>
-            <span v-else class="price">
-              {{ manualListingData.calculatedPrices.totalPrice.toLocaleString() }} ₽
+            <span class="days">За {{ formatDays(manualQuote.calculatedPrices.nightsCount) }}</span>
+            <span class="price">
+              {{ manualQuote.calculatedPrices.totalPrice.toLocaleString() }} ₽
             </span>
           </div>
         </div>
 
         <!-- Capacity Alert -->
         <v-alert
-          v-if="
-            (manualListingData.places ?? 0) + (manualListingData.extraPlacesCount ?? 0) <
-            bookingGuests.adults + bookingGuests.childrenAges.length
-          "
+          v-if="manualQuote?.unavailable"
           type="info"
           color="primary"
           variant="tonal"
@@ -324,18 +313,18 @@
         <!-- Change Dates Button (Minimum Days) -->
         <BtnSecondary
           v-if="
-            manualListingData.minDaysOrder > (manualListingData.calculatedPrices?.nightsCount ?? 0)
+            manualListingData.minDaysOrder > (manualQuote?.calculatedPrices?.nightsCount ?? 0)
           "
           block
           class="mt-6"
-          @click="listingBookingStore.openDatePicker()"
+          @click="openDatePicker()"
         >
           Изменить даты
         </BtnSecondary>
 
         <!-- Submit Booking Button -->
         <BtnPrimary
-          v-if="manualListingData.calculatedPrices"
+          v-if="manualQuote?.calculatedPrices"
           block
           class="mt-6"
           :append-icon="mdiCalendarCheckOutline"
@@ -350,8 +339,8 @@
         v-if="
           manualListingData &&
           !manualListingData.isHotelType &&
-          manualListingData.calculatedPrices &&
-          manualListingData.minDaysOrder > (manualListingData.calculatedPrices?.nightsCount ?? 0)
+          manualQuote?.calculatedPrices &&
+          manualListingData.minDaysOrder > manualQuote.calculatedPrices.nightsCount
         "
         type="info"
         variant="tonal"
@@ -366,7 +355,7 @@
           block
           class="mt-6"
           :prepend-icon="mdiCalendarEditOutline"
-          @click="listingBookingStore.openDatePicker()"
+          @click="openDatePicker()"
         >
           Изменить даты
         </BtnSecondary>
@@ -375,7 +364,7 @@
 
     <!-- Date Modal -->
     <BookingSetDateModal
-      v-model="bookingUi.isDatePickerOpen"
+      v-model="datePickerOpen"
       :date-from="booking.checkIn"
       :date-to="booking.checkOut"
       @save="handleDateSave"

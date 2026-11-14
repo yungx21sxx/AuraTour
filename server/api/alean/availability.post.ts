@@ -1,4 +1,4 @@
-import { getAleanAvailabilityWithRetry } from '~~/server/service/alean-availability.service';
+import { getAleanAvailabilityWithRetry } from '#server/modules/alean';
 import type { ReservationParams } from '#server/types/alean.soap';
 
 export default defineEventHandler(async (event) => {

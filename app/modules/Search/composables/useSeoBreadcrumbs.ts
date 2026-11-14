@@ -1,6 +1,6 @@
 import useSearch from '~/common/stores/useSearchInitData';
-import { SEO_LISTING_TYPES } from '~/modules/Search/constants/listingTypes';
-import { useSeoStore } from '~/modules/Search/stores/useSeoStore';
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
+import { getSearchPlaceNames } from '~/modules/Search/utils/getSearchPlaceNames';
 
 type BreadcrumbItem = {
   title: string;
@@ -9,21 +9,22 @@ type BreadcrumbItem = {
 };
 
 export default function useSeoBreadcrumbs() {
-  const { seoPage } = storeToRefs(useSeoStore());
+  const search = useSearchStore();
   const { getCityBySlug } = useSearch();
 
   const route = useRoute();
   const citySlug = computed(() => (route.params.citySlug as string) || null);
   const typeSlug = computed(() => (route.params.typeSlug as string) || null);
-
-  const cityName = computed(() => getCityBySlug(citySlug.value)?.cityName);
-
-  const listingTypeName = computed(
-    () => SEO_LISTING_TYPES.find((type) => type.slug === typeSlug.value)?.name,
+  const placeNames = computed(() =>
+    getSearchPlaceNames(citySlug.value, typeSlug.value, getCityBySlug),
   );
+  const cityName = computed(() => placeNames.value.cityName);
+  const listingTypeName = computed(() => placeNames.value.typeName);
 
   const breadcrumbs = computed<BreadcrumbItem[]>(() => {
-    if (seoPage.value) {
+    const seoPage = search.seoPage;
+
+    if (seoPage) {
       const crumbs: BreadcrumbItem[] = [
         {
           title: 'Поиск',
@@ -32,34 +33,34 @@ export default function useSeoBreadcrumbs() {
         },
       ];
 
-      if (seoPage.value.ListingType) {
-        if (seoPage.value.city) {
+      if (seoPage.ListingType) {
+        if (seoPage.city) {
           crumbs.push({
-            title: seoPage.value.city.name,
+            title: seoPage.city.name,
             disabled: false,
-            href: `/search/city/${seoPage.value.city.slug}`,
+            href: `/search/city/${seoPage.city.slug}`,
           });
           crumbs.push({
-            title: seoPage.value.ListingType.name,
+            title: seoPage.ListingType.name,
             disabled: true,
-            href: `/search/city/${seoPage.value.city.slug}/${seoPage.value.ListingType.value}`,
+            href: `/search/city/${seoPage.city.slug}/${seoPage.ListingType.value}`,
           });
         } else {
           crumbs.push({
-            title: seoPage.value.ListingType.name,
+            title: seoPage.ListingType.name,
             disabled: true,
-            href: `/search/type/${seoPage.value.ListingType.value}`,
+            href: `/search/type/${seoPage.ListingType.value}`,
           });
         }
 
         return crumbs;
       }
 
-      if (seoPage.value.city) {
+      if (seoPage.city) {
         crumbs.push({
-          title: seoPage.value.city.name,
+          title: seoPage.city.name,
           disabled: true,
-          href: `/search/city/${seoPage.value.city.slug}`,
+          href: `/search/city/${seoPage.city.slug}`,
         });
       }
 

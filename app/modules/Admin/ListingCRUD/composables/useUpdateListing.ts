@@ -19,15 +19,15 @@ export default function useUpdateListing() {
 
   async function fetchInitialData() {
     const [listingProperties, managers] = await Promise.all([
-      $fetch<InitialDataResponse>('/api/listing/admin/create-initial-data'),
-      $fetch<ManagerOption[]>('/api/users/load-managers'),
+      apiFetch<InitialDataResponse>('/api/listing/admin/create-initial-data'),
+      apiFetch<ManagerOption[]>('/api/users/load-managers'),
     ]);
 
     listingFormStore.setInitialData(listingProperties, managers);
   }
 
   async function fetchListingUpdateData(listingId: number) {
-    const listingData = await $fetch<ListingUpdateDataResponse>(
+    const listingData = await apiFetch<ListingUpdateDataResponse>(
       `/api/listing/admin/update-data/${listingId}`,
     );
 

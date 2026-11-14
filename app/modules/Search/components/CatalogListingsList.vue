@@ -5,23 +5,16 @@
   import useAdmin from '~/modules/Auth/composables/useAdmin';
   import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
   import { getSortOptions } from '~/modules/Search/constants/sortOptions';
-  import { useCatalog } from '~/modules/Search/stores/useCatalog';
-  import { useFilters } from '~/modules/Search/stores/useFilters';
-  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
 
-  const catalog = useCatalog();
+  const search = useSearchStore();
+  const lodgingBusinessItemType = 'https://schema.org/LodgingBusiness';
 
   const isAdmin = useAdmin();
-  const filters = useFilters();
 
   const { data: managers, pending } = useLazyFetch('/api/users/load-managers');
 
   const sortSelect = computed(() => getSortOptions(isAdmin));
-
-  watch([() => catalog.sortBy, () => catalog.selectedManagerId], () => {
-    catalog.isFiltering = true;
-    catalog.debouncedRefreshListingList();
-  });
 
   const observer = ref(null);
   let intersectionObserver: IntersectionObserver;
@@ -31,7 +24,7 @@
     intersectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          catalog.loadListings();
+          search.loadMore();
         }
       });
     });
@@ -65,23 +58,21 @@
     }
   });
 
-  const { mapModalIsOpen } = useMapCatalog();
-
   function onFiltersReset() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    filters.resetFilters();
+    search.resetFilters();
   }
 </script>
 
 <template>
   <div class="catalog__content">
-    <ChosenFiltersChips v-if="filters.isAnyFilterSelected" class="mb-4" />
+    <ChosenFiltersChips v-if="search.isAnyFilterSelected" class="mb-4" />
     <div class="catalog__filters">
       <div id="listings" class="catalog__title">
-        {{ catalog.listingsCountText }}
+        {{ search.listingsCountText }}
       </div>
       <VSelect
-        v-model="catalog.sortBy"
+        v-model="search.sortBy"
         hide-details
         class="catalog__select"
         :items="sortSelect"
@@ -90,10 +81,10 @@
         variant="outlined"
       />
     </div>
-    <div v-if="catalog.listingsCount > 0">
+    <div v-if="search.listingsCount > 0">
       <v-select
         v-if="isAdmin && !pending"
-        v-model="catalog.selectedManagerId"
+        v-model="search.selectedManagerId"
         clearable
         :items="managers"
         item-title="fullName"
@@ -114,12 +105,12 @@
           :prepend-icon="mdiMapOutline"
           color="tertiaryContainer"
           block
-          @click="mapModalIsOpen = true"
+          @click="search.mapOpen = true"
           >Показать на карте
         </v-btn>
       </div>
 
-      <div v-if="catalog.isFiltering">
+      <div v-if="search.filtering">
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
           <ListingItemSceleton v-for="n in 5" :key="n" />
         </div>
@@ -127,33 +118,31 @@
 
       <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
         <ListingItemCatalog
-          v-for="listing in catalog.listingsList"
+          v-for="listing in search.listings"
           :key="listing.id"
-          itemtype="https://schema.org/LodgingBusiness"
+          :itemtype="lodgingBusinessItemType"
           :listing="listing"
           :modal="true"
         />
       </div>
       <div
-        v-if="catalog.hasMore && !catalog.isFiltering && !catalog.loadingError"
+        v-if="search.hasMore && !search.filtering && !search.listError"
         class="loading-indicator"
       >
         <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
       </div>
       <div
-        v-if="
-          catalog.hasMore && !catalog.isFiltering && !catalog.isLoading && !catalog.loadingError
-        "
+        v-if="search.hasMore && !search.filtering && !search.listLoading && !search.listError"
         ref="observer"
         class="observer"
       ></div>
-      <v-alert v-if="catalog.loadingError" type="error" title="Ошибка загрузки каталога!" />
+      <v-alert v-if="search.listError" type="error" title="Ошибка загрузки каталога!" />
       <!-- Элемент-наблюдатель для Intersection Observer -->
 
       <!-- Сообщение об окончании списка -->
-      <div v-else-if="!catalog.hasMore && !catalog.isFiltering" class="mt-8">
+      <div v-else-if="!search.hasMore && !search.filtering" class="mt-8">
         <v-alert
-          v-if="filters.isAnyFilterSelected && catalog.listingsCount < 10"
+          v-if="search.isAnyFilterSelected && search.listingsCount < 10"
           type="warning"
           color="secondaryContainer"
           title="У вас есть активные фильтры!"

@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3';
 import { defineEventHandler, createError } from 'h3';
 import { reviewSchema } from '#server/schemas/reviews.schemas';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event: H3Event) => {

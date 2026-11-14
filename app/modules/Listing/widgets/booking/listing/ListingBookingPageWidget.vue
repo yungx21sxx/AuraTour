@@ -3,7 +3,10 @@
   import { storeToRefs } from 'pinia';
   import GuestForm from '~/common/ui/booking/GuestForm.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import { useListingCheckoutStore } from '~/modules/Listing/entities/booking/model/useListingCheckoutStore';
+  import {
+    useListingCheckoutStore,
+    watchCheckoutInput,
+  } from '~/modules/Listing/features/booking-checkout';
   import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
   import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
   import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
@@ -35,20 +38,8 @@
   await listingCheckoutStore.initialize(route.query);
   await listingCheckoutStore.loadPrice();
 
-  watch(
-    [bookingDates, peopleCount],
-    async () => {
-      await listingCheckoutStore.syncRouteQuery();
-      await listingCheckoutStore.loadPrice();
-    },
-    {
-      deep: true,
-    },
-  );
-
-  watch(roomId, async () => {
-    await listingCheckoutStore.syncRouteQuery();
-    await listingCheckoutStore.loadPrice();
+  watchCheckoutInput([bookingDates, peopleCount, roomId], () => {
+    void listingCheckoutStore.syncRouteQuery().then(() => listingCheckoutStore.loadPrice());
   });
 </script>
 

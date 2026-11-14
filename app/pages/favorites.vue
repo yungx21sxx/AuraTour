@@ -5,6 +5,7 @@
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import type { IListingPreviewResponse } from '#shared/types/response/catalog.response';
+  import { apiFetch } from '~/common/api/client';
 
   const { getLocaleStoreData } = useFavorites();
 
@@ -21,7 +22,7 @@
       return;
     }
 
-    const data = await $fetch<IListingPreviewResponse[]>('/api/listings/favorites', {
+    const data = await apiFetch<IListingPreviewResponse[]>('/api/listings/favorites', {
       method: 'POST',
       body: {
         listingIDs: favoriteListingIDs,

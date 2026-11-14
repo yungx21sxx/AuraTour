@@ -1,4 +1,4 @@
-import ListingsService from '#server/service/listings.service';
+import { getUserListings } from '#server/modules/listing';
 
 export default defineEventHandler(async (event) => {
   const userId = Number.parseInt(event.context.params?.userId ?? '', 10);
@@ -10,5 +10,5 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  return ListingsService.getUserListings(userId);
+  return getUserListings(userId);
 });

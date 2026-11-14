@@ -2,29 +2,16 @@
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import FilterCheckBoxes from '~/modules/Search/components/filters/FilterCheckBoxes.vue';
-  import { useCatalog } from '~/modules/Search/stores/useCatalog';
-  import { useFilters } from '~/modules/Search/stores/useFilters';
   import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
   import type { IFilterProperty } from '~/modules/Search/types/response.types';
 
-  const catalog = useCatalog();
-  const filters = useFilters();
-  const { chosenFilters, filtersInitData } = storeToRefs(filters);
+  const search = useSearchStore();
+  const { chosenFilters, filterOptions } = storeToRefs(search);
 
   const authUser = useAuthUser();
 
   const isAdmin = computed(() => authUser.value && authUser.value.role === 'ADMIN');
-
-  watch(
-    chosenFilters,
-    async () => {
-      catalog.isFiltering = true;
-      filters.debouncedPerformNavigation();
-    },
-    {
-      deep: true,
-    },
-  );
 
   const showRoomCountFilters = ref(true);
 
@@ -34,12 +21,15 @@
 
   const priceInputsValues = computed<[number, number] | null>({
     get() {
-      return filtersInitData.value?.priceFrom !== null && filtersInitData.value?.priceTo !== null
-        ? [
-            chosenFilters.value.priceRange?.[0] ?? filtersInitData.value.priceFrom,
-            chosenFilters.value.priceRange?.[1] ?? filtersInitData.value.priceTo,
-          ]
-        : null;
+      const options = filterOptions.value;
+      if (!options || options.priceFrom === null || options.priceTo === null) {
+        return null;
+      }
+
+      return [
+        chosenFilters.value.priceRange?.[0] ?? options.priceFrom,
+        chosenFilters.value.priceRange?.[1] ?? options.priceTo,
+      ];
     },
     set(newValue) {
       chosenFilters.value.priceRange = newValue;
@@ -63,7 +53,7 @@
 </script>
 
 <template>
-  <form class="filters" aria-label="Фильтры">
+  <form v-if="filterOptions" class="filters" aria-label="Фильтры">
     <div class="filters__price filter">
       <span class="filter__title text-md3-primary">Цена за ночь, руб</span>
       <div v-if="priceInputsValues">
@@ -89,8 +79,8 @@
         </div>
         <v-range-slider
           v-model="priceInputsValues"
-          :max="filtersInitData.priceTo as number"
-          :min="filtersInitData.priceFrom as number"
+          :max="filterOptions.priceTo as number"
+          :min="filterOptions.priceFrom as number"
           :step="1"
           hide-details
           color="primary"
@@ -107,34 +97,34 @@
       </div>
     </div>
     <FilterCheckBoxes
-      v-if="filtersInitData && isAdmin"
+      v-if="filterOptions && isAdmin"
       v-model="chosenFilters.listingTypes"
       title="Источник"
       :variants="listingTypes"
     />
     <FilterCheckBoxes
-      v-if="filtersInitData"
+      v-if="filterOptions"
       v-model="chosenFilters.housingTypesId"
       title="Типы жилья"
-      :variants="filtersInitData.housingTypes"
+      :variants="filterOptions.housingTypes"
     />
     <FilterCheckBoxes
-      v-if="filtersInitData"
+      v-if="filterOptions"
       v-model="chosenFilters.foodsId"
       title="Питание"
-      :variants="filtersInitData.foods"
+      :variants="filterOptions.foods"
     />
     <FilterCheckBoxes
-      v-if="filtersInitData"
+      v-if="filterOptions"
       v-model="chosenFilters.infrastructureId"
       title="Инфраструктура"
-      :variants="filtersInitData.infrastructure"
+      :variants="filterOptions.infrastructure"
     />
     <FilterCheckBoxes
-      v-if="filtersInitData"
+      v-if="filterOptions"
       v-model="chosenFilters.amenitiesId"
       title="Удобства"
-      :variants="filtersInitData.amenities"
+      :variants="filterOptions.amenities"
     />
     <div class="filters__title">
       <span>Количество комнат</span>

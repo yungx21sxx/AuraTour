@@ -1,5 +1,6 @@
 import { useQuery } from '@pinia/colada';
 import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue';
+import { apiFetch } from '~/common/api/client';
 import type {
   StatisticsDateRangeRequest,
   StatisticsListingsItem,
@@ -69,7 +70,7 @@ export default function useStatisticsListings(
       const requestDateRange = toValue(dateRangeBody);
       const sortingPayload = getSortingPayload(tableOptions.value.sortBy);
 
-      return await $fetch<StatisticsListingsResponse>('/api/statistics/listings', {
+      return await apiFetch<StatisticsListingsResponse>('/api/statistics/listings', {
         method: 'POST',
         body: {
           page: tableOptions.value.page,

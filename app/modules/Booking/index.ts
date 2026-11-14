@@ -4,7 +4,7 @@ export { useBookingUI } from './stores/useBookingUI';
 export { useBookingQueryUtils } from './composables/useBookingQueryUtils';
 
 // Services
-export { BookingService } from './services/BookingService';
+export { BookingService } from '~/common/services/BookingService';
 
 // Types
 export type * from './types/dto.types';

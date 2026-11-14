@@ -168,6 +168,7 @@
 
   import type { ListingPositionResponse } from '#shared/types/response/listing-position.response';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { apiFetch } from '~/common/api/client';
 
   const { mainListingData } = useListing();
 
@@ -178,19 +179,31 @@
   let previewTimer: ReturnType<typeof setTimeout> | null = null;
 
   const previewMutation = useMutation({
-    mutation: (requestedPosition: number | null) =>
-      $fetch<ListingPositionResponse>(`/api/listing/${mainListingData.value.id}/listing-position`, {
+    mutation: (requestedPosition: number | null) => {
+      const listingId = mainListingData.value?.id;
+      if (!listingId) {
+        return Promise.reject(new Error('Объект не загружен'));
+      }
+
+      return apiFetch<ListingPositionResponse>(`/api/listing/${listingId}/listing-position`, {
         method: 'POST',
         body: requestedPosition === null ? {} : { position: requestedPosition },
-      }),
+      });
+    },
   });
 
   const saveMutation = useMutation({
-    mutation: (requestedPosition: number) =>
-      $fetch<ListingPositionResponse>(`/api/listing/${mainListingData.value.id}/update-score`, {
+    mutation: (requestedPosition: number) => {
+      const listingId = mainListingData.value?.id;
+      if (!listingId) {
+        return Promise.reject(new Error('Объект не загружен'));
+      }
+
+      return apiFetch<ListingPositionResponse>(`/api/listing/${listingId}/update-score`, {
         method: 'POST',
         body: { position: requestedPosition },
-      }),
+      });
+    },
   });
 
   const positionPreview = computed(() => previewMutation.data.value);
@@ -250,7 +263,9 @@
       const result = await saveMutation.mutateAsync(position.value);
       currentPosition.value = result.position;
       position.value = result.position;
-      mainListingData.value.score = result.score;
+      if (mainListingData.value) {
+        mainListingData.value.score = result.score;
+      }
       await loadPositionPreview(result.position);
       successSnackbar.value = true;
     } catch (error) {

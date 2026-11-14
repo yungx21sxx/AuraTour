@@ -1,4 +1,4 @@
-import { telegramService } from '#server/service/telegram.service';
+import { telegramService } from '#server/modules/telegram';
 
 export default defineNitroPlugin(() => {
   telegramService.start().catch((err) => {

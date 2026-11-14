@@ -3,7 +3,5 @@
 </script>
 
 <template>
-  <SearchPage search-type="CITY-LISTING-TYPE" />
+  <SearchPage />
 </template>
-
-<style scoped lang="scss"></style>

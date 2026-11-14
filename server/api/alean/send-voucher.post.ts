@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type';
 import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booking.dto';
 import nodemailer from 'nodemailer';

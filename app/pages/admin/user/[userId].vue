@@ -7,6 +7,7 @@
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
   import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
+  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
 
   definePageMeta({
     layout: 'admin',
@@ -23,13 +24,13 @@
     error,
     refresh: refreshUserInfo,
   } = await useAsyncData('user-full-info', () =>
-    $fetch(`/api/users/${route.params.userId}/main-info`),
+    apiFetch(`/api/users/${route.params.userId}/main-info`),
   );
   const { data: listings, error: errorListings } = await useAsyncData('user-listings', () =>
-    $fetch(`/api/users/${route.params.userId}/listings`),
+    apiFetch(`/api/users/${route.params.userId}/listings`),
   );
   const { data: bookings, refresh: refreshBookings } = await useAsyncData('user-bookings', () =>
-    $fetch(`/api/users/${route.params.userId}/bookings`),
+    apiFetch(`/api/users/${route.params.userId}/bookings`),
   );
 
   if (!user.value) {
@@ -88,17 +89,16 @@
       const dto: Record<string, any> = {
         ...mainData,
       };
-      await $fetch(`/api/users/${route.params.userId}`, {
+      await apiFetch(`/api/users/${route.params.userId}`, {
         method: 'PUT',
         body: dto,
       });
       await refreshUserInfo();
       alert('Информация обновленна');
-    } catch (e: unknown) {
-      const apiError = e as { data?: { message?: string } };
+    } catch (error: unknown) {
       isError.value = true;
-      serverError.value = apiError.data?.message ?? 'Ошибка обновления пользователя';
-      console.log(e);
+      serverError.value = readApiErrorMessage(error, 'Ошибка обновления пользователя');
+      console.log(error);
     }
   }
 
@@ -121,7 +121,7 @@
       return;
     }
     try {
-      await $fetch(`/api/users/${currentUser.id}/bonus/${currentOperation.value}`, {
+      await apiFetch(`/api/users/${currentUser.id}/bonus/${currentOperation.value}`, {
         method: 'POST',
         body: {
           amount: bonusAmount.value,
@@ -129,9 +129,8 @@
       });
       await refreshUserInfo();
       alert('Операция выполнена');
-    } catch (e: unknown) {
-      const apiError = e as { data?: { message?: string } };
-      alert(apiError.data?.message ?? 'Ошибка при выполнении операции');
+    } catch (error: unknown) {
+      alert(readApiErrorMessage(error, 'Ошибка при выполнении операции'));
     }
   };
 

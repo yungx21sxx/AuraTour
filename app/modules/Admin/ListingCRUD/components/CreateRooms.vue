@@ -2,7 +2,7 @@
   import { storeToRefs } from 'pinia';
 
   import { mdiBedOutline, mdiClose } from '@mdi/js';
-  import { getPlacesString, getRoomString } from '~/common/lib/wordForms';
+  import { getPlacesString, getRoomString } from '#shared/utils/wordForms';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';

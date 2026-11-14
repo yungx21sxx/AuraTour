@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Prisma } from '~~/prisma/generated/client';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { createBookingFromDto } from '#server/service/booking-create.service';
+import { createBookingFromDto } from '#server/modules/booking';
 
 export default defineEventHandler(async (event) => {
   try {

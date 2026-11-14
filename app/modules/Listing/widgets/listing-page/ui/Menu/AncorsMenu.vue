@@ -5,11 +5,11 @@
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
 
   const { isMobile } = useDevice();
-  const { listing, listingSourceType, aleanListing } = useListing();
+  const { mainListingData } = useListing();
   const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
+  const listingId = computed(() => mainListingData.value?.id ?? 0);
   const inFavorite = computed(() => {
-    const isManual = listingSourceType.value === 'MANUAL';
-    return favoriteListingIDs.value.includes(isManual ? listing.value.id : aleanListing.value.id);
+    return listingId.value > 0 && favoriteListingIDs.value.includes(listingId.value);
   });
 
   async function copyToClipboard() {
@@ -30,10 +30,10 @@
         v-if="!inFavorite"
         variant="text"
         :prepend-icon="mdiHeartOutline"
-        @click="addToFavorites(listing.id)"
+        @click="addToFavorites(listingId)"
         >Сохранить</v-btn
       >
-      <v-btn v-else variant="text" :prepend-icon="mdiHeart" @click="removeFromFavorites(listing.id)"
+      <v-btn v-else variant="text" :prepend-icon="mdiHeart" @click="removeFromFavorites(listingId)"
         >Сохранено</v-btn
       >
       <v-menu>

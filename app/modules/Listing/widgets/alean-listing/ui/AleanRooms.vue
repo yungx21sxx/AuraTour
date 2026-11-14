@@ -1,20 +1,19 @@
 <script setup lang="ts">
   import { mdiArrowRight, mdiCalendarSearch } from '@mdi/js';
-  import { storeToRefs } from 'pinia';
-  import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import useAleanAvailabilityQuery from '~/modules/Listing/entities/listing/model/useAleanAvailabilityQuery';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
   import AleanRoomItem from '~/modules/Listing/widgets/alean-listing/ui/AleanRoomItem.vue';
   import AleanAvailabilityCheckModal from '~/modules/Listing/widgets/listing-booking/ui/AleanAvailabilityCheckModal.vue';
 
-  const { aleanListing, availableRoomsWithPrices } = useListing();
-  const listingBookingStore = useListingBookingStore();
-  const { bookingInfo, hasBookingDates } = storeToRefs(listingBookingStore);
-  const { isAvailabilityLoading, hasAvailabilityResolved, hasAvailabilityError } =
-    useAleanAvailabilityQuery({
-      bookingInfo,
-      hotelCID: computed(() => aleanListing.value?.CID),
-    });
+  const { document, stay, quote, openDatePicker, availability } = useListingPageContext();
+  const aleanListing = computed(() =>
+    document.value?.source === 'ALEAN' ? document.value.listing : null,
+  );
+  const rooms = computed(() => (quote.value?.source === 'ALEAN' ? quote.value.rooms : []));
+  const hasOffers = computed(() => quote.value?.source === 'ALEAN' && quote.value.hasOffers);
+  const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut));
+  const isAvailabilityLoading = availability.isLoading;
+  const hasAvailabilityResolved = availability.hasResolved;
+  const hasAvailabilityError = availability.hasError;
   const availabilityCheckModal = ref(false);
   const showChooseDatesAlert = computed(() => !hasBookingDates.value);
   const showAvailabilityLoading = computed(
@@ -24,7 +23,7 @@
     () =>
       hasBookingDates.value &&
       hasAvailabilityResolved.value &&
-      (hasAvailabilityError.value || availableRoomsWithPrices.value.length === 0),
+      (hasAvailabilityError.value || !hasOffers.value),
   );
 </script>
 
@@ -42,7 +41,7 @@
             color="primary"
             variant="flat"
             class="w-full shrink-0 sm:w-auto"
-            @click="listingBookingStore.openDatePicker()"
+            @click="openDatePicker()"
           >
             Выбрать даты
           </v-btn>
@@ -93,7 +92,7 @@
     />
     <div class="rooms__wrapper">
       <v-expansion-panels multiple class="room-panels">
-        <AleanRoomItem v-for="room of aleanListing.RoomCategoryList" :key="room.id" :room="room" />
+        <AleanRoomItem v-for="room of rooms" :key="room.id" :room="room" />
       </v-expansion-panels>
     </div>
   </div>

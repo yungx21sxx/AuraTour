@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { createError } from 'h3';
 
 export interface StatisticsRequestBody {

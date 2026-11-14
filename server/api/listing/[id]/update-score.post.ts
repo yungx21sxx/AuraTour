@@ -1,4 +1,4 @@
-import { updateListingPosition } from '#server/service/listing-position.service';
+import { updateListingPosition } from '#server/modules/listing';
 import { CacheUtils } from '#server/utils/cache.utils';
 
 export default defineEventHandler(async (event) => {

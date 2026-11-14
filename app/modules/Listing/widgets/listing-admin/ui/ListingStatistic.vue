@@ -143,6 +143,7 @@
   import { computed, onMounted, ref, watch } from 'vue';
   import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { apiFetch } from '~/common/api/client';
 
   interface StatisticItem {
     date: string;
@@ -363,7 +364,11 @@
         queryParams.endDate = formatDate(dateRange.value.end);
       }
 
-      const response = await $fetch<StatisticResponse>(
+      if (!mainListingData.value) {
+        return;
+      }
+
+      const response = await apiFetch<StatisticResponse>(
         `/api/statistics/${mainListingData.value.id}`,
         {
           query: queryParams,

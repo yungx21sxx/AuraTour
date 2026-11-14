@@ -1,5 +1,5 @@
 import type { AleanPricesEvent } from '#shared/types/admin/alean-prices';
-import { aleanPriceImportService } from '#server/service/alean-price-import.service';
+import { aleanPriceImportService } from '#server/modules/alean';
 
 export default defineEventHandler((event) => {
   const user = event.context.user;

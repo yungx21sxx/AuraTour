@@ -5,7 +5,7 @@
     ICitySearchItem,
     IListingTypeSearchItem,
   } from '~/modules/Booking/types/response.types';
-  import BookingSearchLocation from './BookingSearchLocation.vue';
+  import BookingSearchLocation from '~/common/ui/booking/BookingSearchLocation.vue';
 
   interface Props {
     modelValue: boolean;

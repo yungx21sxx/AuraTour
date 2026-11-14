@@ -2,21 +2,17 @@
   import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue';
   import { mdiClose, mdiTuneVariant } from '@mdi/js';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import { useFilters } from '~/modules/Search/stores/useFilters';
-  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
-  import { useCatalog } from '~/modules/Search/stores/useCatalog';
-  import { numberToVariantsString } from '~/common/lib/wordForms';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
+  import { numberToVariantsString } from '#shared/utils/wordForms';
 
-  const { filtersModalIsOpen } = storeToRefs(useFilters());
-  const { mapModalIsOpen } = useMapCatalog();
-  const catalog = useCatalog();
+  const search = useSearchStore();
 
   const { isMobile } = useDevice();
 </script>
 
 <template>
-  <v-dialog v-model="mapModalIsOpen" fullscreen>
+  <v-dialog v-model="search.mapOpen" fullscreen>
     <v-card>
       <div
         :class="[
@@ -31,10 +27,10 @@
           <div
             class="sticky bottom-0 py-2 h-[40px] px-4 text-white bg-md3-primary rounded-xl text-center w-full flex items-center justify-center transition-all"
           >
-            <v-progress-linear v-if="catalog.isFiltering" indeterminate></v-progress-linear>
+            <v-progress-linear v-if="search.filtering" indeterminate></v-progress-linear>
             <span v-else>{{
-              catalog.listingsCount > 0
-                ? `${numberToVariantsString(catalog.listingsCount)}`
+              search.listingsCount > 0
+                ? `${numberToVariantsString(search.listingsCount)}`
                 : 'Жилье не найдено'
             }}</span>
           </div>
@@ -45,14 +41,14 @@
               v-if="isMobile"
               class="btn-filter"
               :prepend-icon="mdiTuneVariant"
-              @click="filtersModalIsOpen = true"
+              @click="search.filtersModalOpen = true"
               >Фильтры жилья</BtnPrimary
             >
             <v-btn
               color="tertiary"
               :elevation="4"
               :prepend-icon="mdiClose"
-              @click="mapModalIsOpen = false"
+              @click="search.mapOpen = false"
               >Закрыть</v-btn
             >
           </div>

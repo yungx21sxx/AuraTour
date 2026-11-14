@@ -8,9 +8,6 @@ export default function useListing() {
   return {
     ...storeToRefs(listingStore),
     initListingData: listingStore.initListingData,
-    updateListingPrices: listingStore.updateListingPrices,
-    setAleanAvailabilityState: listingStore.setAleanAvailabilityState,
-    resetAleanAvailability: listingStore.resetAleanAvailability,
     clearListingData: listingStore.clearListingData,
   };
 }

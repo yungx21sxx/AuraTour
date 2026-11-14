@@ -34,7 +34,7 @@
     {
       name: 'Номера',
       id: 'rooms',
-      enable: listingSourceType.value === 'MANUAL' ? listing.value.isHotelType : true,
+      enable: listingSourceType.value === 'ALEAN' || Boolean(listing.value?.isHotelType),
     },
     {
       name: 'Описание',

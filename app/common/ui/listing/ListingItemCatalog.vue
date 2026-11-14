@@ -13,8 +13,8 @@
   import { format } from 'date-fns';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import { formatDays } from '~/common/lib/wordForms';
-  import { useBookingData } from '~/modules/Booking';
+  import { formatDays } from '#shared/utils/wordForms';
+  import { useBookingData } from '~/common/stores/useBookingData';
 
   const {
     listing,

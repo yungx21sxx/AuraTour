@@ -106,7 +106,11 @@
   .statistics-page {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 16px;
+
+    @media (min-width: 640px) {
+      gap: 24px;
+    }
 
     h1,
     h2,

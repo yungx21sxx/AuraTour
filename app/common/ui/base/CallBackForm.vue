@@ -9,6 +9,7 @@
   import WhatsIcon from '~/common/ui/icons/contacts/WhatsIcon.vue';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import VTitle from '~/common/ui/base/VTitle.vue';
+  import { apiFetch } from '~/common/api/client';
 
   const snackbar = ref(false);
   const rule = [(v: string) => !!v || 'Поле обязательно для заполнения'];
@@ -36,7 +37,7 @@
     isLoading.value = true;
 
     try {
-      await $fetch('/api/telegram/callback-submit', {
+      await apiFetch('/api/telegram/callback-submit', {
         method: 'POST',
         body: {
           phone: String(formData.value.phone || ''),

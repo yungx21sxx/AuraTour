@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 
 export const getUserFromToken = async (token: string) => {
   try {

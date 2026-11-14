@@ -29,3 +29,8 @@ export interface IMultiSearchResponse {
   listingTypes: IListingTypeSearchItem[];
   hotels: IHotelSearchItem[];
 }
+
+export interface ISearchInitResponse {
+  cities: ICitySearchItem[];
+  listingTypes: IListingTypeSearchItem[];
+}

@@ -23,7 +23,7 @@
 <script lang="ts" setup>
   import { ref } from 'vue';
 
-  import type { H3Error } from 'h3';
+  import { readApiErrorMessages } from '~/common/api/client';
   import { AuthAPI } from '~/modules/Auth/api/auth.api';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
@@ -71,12 +71,7 @@
       })) as { email?: string | null };
       emit('onSuccess', response.email ?? emailInput.value.toLowerCase().trim());
     } catch (error: unknown) {
-      const h3Error = error as H3Error<{ message?: string }>;
-      if (h3Error?.data?.message) {
-        serverErrors.value = [h3Error.data.message];
-      } else {
-        serverErrors.value = ['Произошла ошибка при регистрации'];
-      }
+      serverErrors.value = readApiErrorMessages(error, 'Произошла ошибка при регистрации');
     } finally {
       isLoading.value = false;
     }

@@ -1,5 +1,5 @@
 import type { CloseDatesDTO } from '#shared/types/dto/booking.dto';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 
 export default defineEventHandler(async (event) => {
   const { checkIn, checkOut, closedBy, comment, listingId, roomId } =

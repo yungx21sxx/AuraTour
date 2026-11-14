@@ -9,6 +9,7 @@
     mdiShapeOutline,
   } from '@mdi/js';
   import { computed, ref, watch } from 'vue';
+  import { apiFetch } from '~/common/api/client';
 
   definePageMeta({
     layout: 'admin',
@@ -48,10 +49,8 @@
   const originalValues = ref<Record<number, { title: string; description: string }>>({});
   const seoPages = ref<EditableSeoPage[]>([]);
 
-  const requestFetch = useRequestFetch();
-
   const { data, error, status, refresh } = await useAsyncData('admin-seo-pages', () =>
-    requestFetch<SeoPagesResponse>('/api/admin/seo-pages'),
+    apiFetch<SeoPagesResponse>('/api/admin/seo-pages'),
   );
 
   watch(
@@ -126,13 +125,16 @@
     errorMessage.value = '';
 
     try {
-      const response = await $fetch<{ item: SeoPageAdminItem }>(`/api/admin/seo-pages/${page.id}`, {
-        method: 'PUT',
-        body: {
-          title: page.title,
-          description: page.description,
+      const response = await apiFetch<{ item: SeoPageAdminItem }>(
+        `/api/admin/seo-pages/${page.id}`,
+        {
+          method: 'PUT',
+          body: {
+            title: page.title,
+            description: page.description,
+          },
         },
-      });
+      );
 
       page.title = response.item.title;
       page.description = response.item.description;

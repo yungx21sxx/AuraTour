@@ -171,20 +171,28 @@
 
 <template>
   <div class="mb-8">
-    <div class="mb-8 text-center">
-      <h3 class="text-2xl font-bold text-slate-900">Общая статистика</h3>
-      <p class="mt-1 text-sm text-slate-500">Динамика по дням или месяцам, до 10 интервалов</p>
+    <div class="mb-5 text-center sm:mb-8">
+      <h3 class="text-lg font-bold text-slate-900 sm:text-2xl">Общая статистика</h3>
+      <p class="mt-1 text-xs text-slate-500 sm:text-sm">
+        Динамика по дням или месяцам, до 10 интервалов
+      </p>
     </div>
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <div v-for="item in summaryChartItems" :key="item.key">
         <div class="flex align-center justify-between mb-4">
           <div>
-            <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+            <div
+              class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
+            >
               {{ item.title }}
             </div>
-            <div class="mt-2 text-3xl font-bold text-slate-900">{{ item.value }}</div>
-            <div class="mt-1 text-sm text-slate-500">Пиковый период: {{ item.peakLabel }}</div>
+            <div class="mt-1 text-xl font-bold text-slate-900 sm:mt-2 sm:text-3xl">
+              {{ item.value }}
+            </div>
+            <div class="mt-1 text-xs text-slate-500 sm:text-sm">
+              Пиковый период: {{ item.peakLabel }}
+            </div>
           </div>
           <v-avatar :class="['shrink-0', item.iconClass]" size="48">
             <v-icon :icon="item.icon"></v-icon>
@@ -195,7 +203,7 @@
           <AreaChart
             :data="item.chartData"
             :categories="item.categories"
-            :height="300"
+            :height="smAndDown ? 200 : 300"
             :padding="{ top: 12, right: 24, bottom: 36, left: 8 }"
             :hide-legend="true"
             :x-explicit-ticks="item.xTicks"

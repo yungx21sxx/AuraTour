@@ -65,7 +65,7 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     'nuxt-charts',
   ],
-  nuxtChartsLegacy: {
+  nuxtCharts: {
     global: false,
     include: ['AreaChart', 'DonutChart'],
   },

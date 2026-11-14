@@ -8,7 +8,7 @@
   import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
   import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
-  import { formatDays, getRoomString, getPlacesString } from '~/common/lib/wordForms';
+  import { formatDays, getRoomString, getPlacesString } from '#shared/utils/wordForms';
 
   const { openListingCheckout } = useBookingCheckoutNavigation();
 

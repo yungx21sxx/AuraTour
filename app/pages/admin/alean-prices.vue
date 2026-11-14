@@ -12,6 +12,7 @@
     mdiRefresh,
     mdiStopCircleOutline,
   } from '@mdi/js';
+  import { apiFetch } from '~/common/api/client';
 
   definePageMeta({
     layout: 'admin',
@@ -145,7 +146,7 @@
     pricesSuccess.value = '';
 
     try {
-      const response = await $fetch<{ started: boolean; snapshot: AleanPricesSnapshot }>(
+      const response = await apiFetch<{ started: boolean; snapshot: AleanPricesSnapshot }>(
         '/api/admin/alean-prices',
         {
           method: 'POST',
@@ -179,7 +180,7 @@
     pricesError.value = '';
 
     try {
-      const response = await $fetch<{ stopped: boolean; snapshot: AleanPricesSnapshot }>(
+      const response = await apiFetch<{ stopped: boolean; snapshot: AleanPricesSnapshot }>(
         '/api/admin/alean-prices/stop',
         {
           method: 'POST',

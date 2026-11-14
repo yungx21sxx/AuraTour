@@ -13,6 +13,7 @@
     mdiWhatsapp,
   } from '@mdi/js';
   import { parsePhoneNumberFromString } from 'libphonenumber-js';
+  import { apiFetch } from '~/common/api/client';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import {
     beautifyDates,
@@ -29,7 +30,7 @@
   const authUser = useAuthUser();
 
   const { data: user } = await useAsyncData('user-full-info', () =>
-    $fetch(`/api/users/${authUser.value?.id}/main-info`),
+    apiFetch(`/api/users/${authUser.value?.id}/main-info`),
   );
 
   if (!user.value) {

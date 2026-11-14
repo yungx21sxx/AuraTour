@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3';
 import { verifySchema } from '#server/schemas/auth.schemas';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event: H3Event) => {

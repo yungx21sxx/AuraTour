@@ -2,6 +2,7 @@
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import useAuthModal from '~/common/auth/useAuthModal';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+  import { apiFetch } from '~/common/api/client';
 
   const route = useRoute();
   const { openAuthModal } = useAuthModal();
@@ -13,7 +14,7 @@
   // функция, которую вызываем после входа
   const submitAuthTelegram = async () => {
     try {
-      const response = await $fetch(`/api/telegram/auth-success`, {
+      const response = await apiFetch(`/api/telegram/auth-success`, {
         method: 'POST',
         body: {
           telegramId: parseInt(route.params.userId as string),

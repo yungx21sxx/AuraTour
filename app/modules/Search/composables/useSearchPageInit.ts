@@ -1,43 +1,27 @@
-import { useBookingData } from '~/modules/Booking/stores/useBookingData';
-import type { IQueryBooking } from '~/modules/Booking/types/query.types';
-import type { FiltersDTO } from '~/modules/Search/types/dto.types';
-
-import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
+import { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils';
 import useSearch from '~/common/stores/useSearchInitData';
-import { BookingService } from '~/modules/Booking/services/BookingService';
-import { useCatalog } from '~/modules/Search/stores/useCatalog';
-import { useFilters } from '~/modules/Search/stores/useFilters';
+import { useBookingData } from '~/common/stores/useBookingData';
+import { BookingService } from '~/common/services/BookingService';
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
+import { parseFiltersQuery } from '~/modules/Search/utils/parseFiltersQuery';
 
 export default function useSearchPageInit() {
   const route = useRoute();
+  const search = useSearchStore();
   const bookingData = useBookingData();
-  const catalog = useCatalog();
-  const filters = useFilters();
   const bookingService = new BookingService();
   const { getCityBySlug, getListingTypeBySlug, loadSearchData } = useSearch();
   const { parseBookingRouteQuery } = useBookingQueryUtils();
 
-  // State
-  const isInitialized = useState<boolean>('search-page-initialized', () => false);
-  const initError = useState<string | null>('search-page-init-error', () => null);
+  const isInitialized = ref(false);
+  const initError = ref<string | null>(null);
 
-  // Route parameters
   const citySlug = computed(() => (route.params.citySlug as string) || null);
   const typeSlug = computed(() => (route.params.typeSlug as string) || null);
 
-  // Parsed parameters
-  const bookingParameters = useState<IQueryBooking | null>('booking-parameters', () => null);
-  const parsedFilterParams = useState<FiltersDTO | null>('parsed-filter-params', () => null);
-
-  // Helper function to set city by slug
   function setChosenCityBySlug(slug: string | null) {
     if (!slug) return;
-
     bookingData.setSelectedCity(getCityBySlug(slug));
-  }
-
-  function getChosenTypeBySlug(slug: string) {
-    return getListingTypeBySlug(slug);
   }
 
   async function initializeSearchPage() {
@@ -46,32 +30,25 @@ export default function useSearchPageInit() {
       initError.value = null;
       await loadSearchData();
 
-      // Parse route query
       const query = { ...route.query };
-      bookingParameters.value = parseBookingRouteQuery(query);
-      parsedFilterParams.value = filters.parseQueryParams(query);
+      const bookingParameters = parseBookingRouteQuery(query);
+      const filters = parseFiltersQuery(query);
+
       if (typeSlug.value) {
-        const selectedListingType = getChosenTypeBySlug(typeSlug.value);
+        const selectedListingType = getListingTypeBySlug(typeSlug.value);
         if (selectedListingType) {
           bookingData.setSelectedListingType(selectedListingType);
-          parsedFilterParams.value.housingTypesId = [selectedListingType.id];
+          filters.housingTypesId = [selectedListingType.id];
         }
       }
 
-      // Set chosen city
       setChosenCityBySlug(citySlug.value);
-
-      // Set booking query using BookingService
       bookingService.setBookingFromQuery(query);
-
-      // Create booking DTO
-      catalog.createBookingDTO(bookingParameters.value, citySlug.value);
-
-      // Set up type-specific filters
-      handleTypeSlugFilters();
-
-      catalog.setFiltersDTO(parsedFilterParams.value);
-      filters.setFiltersFromQuery(parsedFilterParams.value);
+      search.init({
+        bookingQuery: bookingParameters,
+        citySlug: citySlug.value,
+        filters,
+      });
 
       isInitialized.value = true;
     } catch (error) {
@@ -80,61 +57,20 @@ export default function useSearchPageInit() {
     }
   }
 
-  function handleTypeSlugFilters(): void {
-    if (typeSlug.value && parsedFilterParams.value) {
-      const searchedType = getChosenTypeBySlug(typeSlug.value);
-      if (searchedType) {
-        parsedFilterParams.value.housingTypesId = [searchedType.id];
-      }
-    }
-  }
-
-  async function loadInitialData(): Promise<void> {
-    if (!parsedFilterParams.value || !bookingParameters.value) {
+  async function loadInitialData() {
+    if (!search.bookingQuery) {
       throw new Error('Параметры не инициализированы');
     }
 
-    try {
-      // Fetch booking filters
-      await filters.fetchBookingFilters(
-        bookingParameters.value,
-        bookingData.selectedCity ? bookingData.selectedCity.id : null,
-      );
-
-      // Fetch initial catalog data
-      const initialData = await catalog.fetchCatalog();
-
-      // Initialize listings if data exists
-      if (initialData && initialData.listings.length > 0) {
-        catalog.listingsList = initialData.listings;
-        catalog.listingsCount = initialData.count;
-        catalog.currentPage = 2;
-      }
-    } catch (error) {
-      console.error('Ошибка при загрузке начальных данных:', error);
-      throw error;
-    } finally {
-      catalog.isFiltering = false;
-    }
+    await search.loadFilterOptions(bookingData.selectedCity ? bookingData.selectedCity.id : null);
+    await search.loadFirstPage();
   }
 
-  // Computed properties
-  const canLoadData = computed(
-    () =>
-      isInitialized.value && parsedFilterParams.value !== null && bookingParameters.value !== null,
-  );
-
   return {
-    // State
-    isInitialized: readonly(isInitialized),
-    initError: readonly(initError),
+    isInitialized,
+    initError,
     citySlug,
     typeSlug,
-    bookingParameters: readonly(bookingParameters),
-    parsedFilterParams: readonly(parsedFilterParams),
-    canLoadData,
-
-    // Methods
     initializeSearchPage,
     loadInitialData,
   };

@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { CloseDatesResponse } from '#shared/types/response/booking.response';
 import { createError, getRouterParam } from 'h3';
 

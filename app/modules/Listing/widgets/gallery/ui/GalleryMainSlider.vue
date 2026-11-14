@@ -59,38 +59,15 @@
   import 'swiper/css/virtual';
   import { mdiImage } from '@mdi/js';
 
-  import useGallery from '~/modules/Listing/entities/listing/model/useGallery';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
 
-  const { currentPhoto, galleyThumbsModalIsOpen } = useGallery();
+  const { currentPhoto, galleyThumbsModalIsOpen, previewPhotos: photos } = useListingGallery();
 
   function openGalleryModal(index: number) {
     currentPhoto.value.index = index;
     currentPhoto.value.room = null;
     currentPhoto.value.modal = true;
   }
-
-  const { listing, listingSourceType, aleanListing } = useListing();
-
-  const photos = computed(() => {
-    const isManual = listingSourceType.value === 'MANUAL';
-
-    if (isManual) {
-      return (
-        listing.value?.photos.map((photo) => ({
-          url: photo.urlFull,
-          alt: listing.value?.title ?? '',
-        })) ?? []
-      );
-    }
-
-    return isManual
-      ? []
-      : (aleanListing.value?.HotelImageList?.map((photo) => ({
-          url: photo.Url,
-          alt: aleanListing.value?.HotelName ?? '',
-        })) ?? []);
-  });
 
   const swiperController = ref<{ slideTo: (index: number) => void } | null>(null);
 

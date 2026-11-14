@@ -5,95 +5,47 @@
   import CatalogListingsList from '~/modules/Search/components/CatalogListingsList.vue';
   import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue';
 
-  import type { TSearchType } from '~/modules/Search/types/search.types';
   import { mdiMapOutline } from '@mdi/js';
 
+  import useSearchBookingSync from '~/modules/Search/composables/useSearchBookingSync';
+  import useSearchHead from '~/modules/Search/composables/useSearchHead';
   import useSearchPageInit from '~/modules/Search/composables/useSearchPageInit';
-  import useSearchPageState from '~/modules/Search/stores/useSearchPageState';
-  import useSearchSeo from '~/modules/Search/composables/useSearchSeo';
-  import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
-  import useSchemaOrg from '~/modules/Search/composables/useSchemaOrg';
-  import { useCatalog } from '~/modules/Search/stores/useCatalog';
-  import useMapCatalog from '~/modules/Search/stores/useMapCatalog';
-  import { useFilters } from '~/modules/Search/stores/useFilters';
+  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
+  import { getSearchType } from '~/modules/Search/utils/getSearchType';
 
-  // Props
-  const { searchType = 'ALL' } = defineProps<{
-    searchType?: TSearchType;
-  }>();
+  const route = useRoute();
+  const citySlug = computed(() => (route.params.citySlug as string) || null);
+  const typeSlug = computed(() => (route.params.typeSlug as string) || null);
+  const searchType = computed(() => getSearchType(citySlug.value, typeSlug.value));
 
-  // Composables
+  const search = useSearchStore();
   const pageInit = useSearchPageInit();
-  const pageState = useSearchPageState(searchType);
-  const searchSeo = useSearchSeo();
-  const { breadcrumbs } = useSeoBreadcrumbs();
-  const { buildDefaultSchema, buildSeoPageSchema } = useSchemaOrg();
-  const { mapModalIsOpen } = useMapCatalog();
-  const catalog = useCatalog();
-  const filters = useFilters();
+  const pageLoading = ref(true);
+  const pageError = ref<string | null>(null);
 
-  callOnce(() => pageState.setLoading(true));
-
-  await searchSeo.fetchSeoPage(pageInit.citySlug.value, pageInit.typeSlug.value);
-
-  const seoPayload = computed(() =>
-    searchSeo.buildSeoPayload({
-      searchType,
-      citySlug: pageInit.citySlug.value,
-      typeSlug: pageInit.typeSlug.value,
-    }),
-  );
-
-  const schema = computed(() => {
-    if (searchSeo.seoPage) {
-      return buildSeoPageSchema({
-        seoPage: searchSeo.seoPage,
-        breadcrumbs: breadcrumbs.value,
-      });
-    }
-
-    return buildDefaultSchema({
-      title: seoPayload.value.meta.title,
-      description: seoPayload.value.meta.description,
-      breadcrumbs: breadcrumbs.value,
-      canonicalUrl: import.meta.client ? window.location.href : undefined,
-    });
-  });
-
-  useSeoMeta(seoPayload.value.meta);
-
-  useHead({
-    script: [
-      {
-        type: 'application/ld+json',
-        innerHTML: JSON.stringify(schema.value),
-      },
-    ],
-  });
-
+  await useSearchHead({ searchType, citySlug, typeSlug });
   await pageInit.initializeSearchPage();
+  useSearchBookingSync();
 
-  // Initialize page on mount
   onMounted(async () => {
     try {
-      if (pageInit.canLoadData.value && catalog.listingsCount === 0) {
+      if (pageInit.isInitialized.value && search.listingsCount === 0) {
         await pageInit.loadInitialData();
       }
     } catch (error) {
       console.error('Ошибка инициализации страницы:', error);
-      pageState.setError(
-        error instanceof Error ? error.message : 'Произошла ошибка при загрузке страницы',
-      );
+      pageError.value =
+        error instanceof Error ? error.message : 'Произошла ошибка при загрузке страницы';
     } finally {
-      pageState.setLoading(false);
+      pageLoading.value = false;
+      search.listen();
     }
   });
 
-  // Error handling
-  const hasInitError = computed(() => pageInit.initError.value || pageState.error.value);
+  const hasInitError = computed(() => pageInit.initError.value || pageError.value);
 
   const errorMessage = computed(
-    () => pageInit.initError.value || pageState.error.value || 'Неизвестная ошибка',
+    () => pageInit.initError.value || pageError.value || 'Неизвестная ошибка',
   );
 
   // Reload function
@@ -107,7 +59,7 @@
 <template>
   <CatalogHeader />
   <!-- Loading State -->
-  <div v-if="pageState.isLoading.value" class="loading-container">
+  <div v-if="pageLoading" class="loading-container">
     <div class="wrapper">
       <div class="loading-content">
         <v-progress-circular color="primary" indeterminate size="64" />
@@ -125,7 +77,7 @@
   </div>
 
   <!-- Main Content -->
-  <template v-else-if="pageState.canShowContent">
+  <template v-else>
     <!-- Header -->
 
     <!-- Main Layout -->
@@ -134,7 +86,7 @@
       <aside class="catalog__sidebar relative bg-md3-surfaceBright rounded-xl px-4 pt-4 pb-6">
         <div class="flex justify-between items-center mb-6">
           <h3 class="font-bold">Фильтры</h3>
-          <button class="bg-none" @click="filters.resetFilters">Сбросить</button>
+          <button class="bg-none" @click="search.resetFilters">Сбросить</button>
         </div>
         <!-- Map Button -->
         <div
@@ -151,7 +103,7 @@
             :prepend-icon="mdiMapOutline"
             color="tertiaryContainer"
             block
-            @click="mapModalIsOpen = true"
+            @click="search.mapOpen = true"
           >
             Показать на карте
           </v-btn>

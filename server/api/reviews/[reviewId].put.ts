@@ -1,5 +1,5 @@
 import { reviewSchema } from '#server/schemas/reviews.schemas';
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { H3Event } from 'h3';
 import { createError, defineEventHandler } from 'h3';
 import { z } from 'zod';

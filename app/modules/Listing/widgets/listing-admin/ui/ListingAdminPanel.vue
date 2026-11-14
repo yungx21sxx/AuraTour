@@ -8,6 +8,7 @@
   import BookingsAdminList from '~/modules/Listing/widgets/listing-admin/ui/BookingsAdminList.vue';
   import ListingStatistic from '~/modules/Listing/widgets/listing-admin/ui/ListingStatistic.vue';
   import UpdateScoreForm from './UpdateScoreForm.vue';
+  import { apiFetch } from '~/common/api/client';
 
   const authUser = useAuthUser();
   const { mainListingData, listingSourceType } = useListing();
@@ -47,32 +48,33 @@
     };
   });
 
-  const tabsList = [
-    {
-      value: 1,
-      name: 'Броинрования',
-      disabled: false,
-    },
-    {
-      value: 2,
-      name: 'Заметки',
-      disabled: access.value.isListingOwner && !access.value.fullAccess,
-    },
-    {
-      value: 3,
-      name: 'Статистика',
-      disabled: false,
-    },
-    {
-      value: 4,
-      name: 'Рейтинг',
-      disabled: !access.value.isAdmin,
-    },
-  ];
+  const statisticsOnly = computed(() => access.value.isListingOwner && !access.value.fullAccess);
 
-  const tabs = computed(() => tabsList.filter((tab) => !tab.disabled));
+  const tabs = computed(() => {
+    if (statisticsOnly.value) {
+      return [{ value: 3, name: 'Статистика' }];
+    }
 
-  const currentTab = ref(1);
+    const items = [
+      { value: 1, name: 'Броинрования' },
+      { value: 2, name: 'Заметки' },
+      { value: 3, name: 'Статистика' },
+    ];
+
+    if (access.value.isAdmin) {
+      items.push({ value: 4, name: 'Рейтинг' });
+    }
+
+    return items;
+  });
+
+  const currentTab = ref(statisticsOnly.value ? 3 : 1);
+
+  watch(statisticsOnly, (onlyStatistics) => {
+    if (onlyStatistics) {
+      currentTab.value = 3;
+    }
+  });
   const { data } = await useAsyncData<ListingBookingsResponse>('listing-bookings', async () => {
     if (!listingId.value) {
       return { bookings: [] };
@@ -88,7 +90,7 @@
         return { note: null };
       }
 
-      return $fetch(`/api/listing-note/${listingId.value}`);
+      return apiFetch(`/api/listing-note/${listingId.value}`);
     },
   );
 
@@ -112,7 +114,7 @@
       return;
     }
 
-    await $fetch(`/api/listing/admin/${listingId.value}`, {
+    await apiFetch(`/api/listing/admin/${listingId.value}`, {
       method: 'DELETE',
     });
     alert('Объект удален');
@@ -123,7 +125,7 @@
 
   const listingDeleteSnackBar = ref(false);
 
-  const managers = await $fetch<ManagerOption[]>('/api/users/load-managers');
+  const managers = await apiFetch<ManagerOption[]>('/api/users/load-managers');
   const selectedManagerId = ref<number | null>(listingData.value?.manager?.id ?? null);
   const errorMassage = ref<string | null>(null);
 
@@ -140,7 +142,7 @@
       return;
     }
     try {
-      await $fetch(`/api/listing/set-manager/${listingId.value}`, {
+      await apiFetch(`/api/listing/set-manager/${listingId.value}`, {
         method: 'POST',
         body: {
           managerId: selectedManagerId.value,
@@ -160,7 +162,7 @@
     }
 
     try {
-      await $fetch(`/api/listing/confirm-changes/${listingId.value}`);
+      await apiFetch(`/api/listing/confirm-changes/${listingId.value}`);
       alert('Изменения подтверждены. Объект будет давален в каталог');
       errorMassage.value = null;
       window.location.reload();
@@ -266,17 +268,17 @@
       <v-tab v-for="tab of tabs" :key="tab.value" :value="tab.value">{{ tab.name }}</v-tab>
     </v-tabs>
     <v-tabs-window v-model="currentTab">
-      <v-tabs-window-item :value="1">
+      <v-tabs-window-item v-if="!statisticsOnly" :value="1">
         <BookingsAdminList v-if="data" :bookings="data.bookings" />
       </v-tabs-window-item>
-      <v-tabs-window-item :value="2">
+      <v-tabs-window-item v-if="!statisticsOnly" :value="2">
         <v-textarea v-model="noteText" auto-grow label="Заметка" class="mt-4" />
         <BtnPrimary @click="createNote">Сохранить</BtnPrimary>
       </v-tabs-window-item>
       <v-tabs-window-item :value="3">
         <ListingStatistic />
       </v-tabs-window-item>
-      <v-tabs-window-item :value="4">
+      <v-tabs-window-item v-if="access.isAdmin" :value="4">
         <UpdateScoreForm />
       </v-tabs-window-item>
     </v-tabs-window>

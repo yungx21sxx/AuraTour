@@ -1,4 +1,4 @@
-import { prisma } from '#server/service/prisma.service';
+import { prisma } from '#server/db/prisma';
 import type { AleanHotelDescription, ContentTreeType } from '#shared/types/response/alean.response';
 
 function isContentTreeTypeArray(value: unknown): value is ContentTreeType[] {

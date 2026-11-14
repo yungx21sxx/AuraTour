@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { mdiAccountOutline, mdiCalendarMonthOutline } from '@mdi/js';
-  import { useBookingQueryUtils } from '~/modules/Booking';
+  import { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import type {
     BookingDatesState,

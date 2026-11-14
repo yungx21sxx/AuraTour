@@ -8,17 +8,21 @@
     mdiWaves,
   } from '@mdi/js';
   import { format } from 'date-fns';
-  import { storeToRefs } from 'pinia';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import GoBackButton from '~/common/ui/base/GoBackButton.vue';
-  import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
   import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue';
 
-  const { listing, aleanListing, listingSourceType, mainListingData } = useListing();
-  const listingBookingStore = useListingBookingStore();
-  const { booking } = storeToRefs(listingBookingStore);
+  const { document, stay: booking } = useListingPageContext();
+  const listing = computed(() =>
+    document.value?.source === 'MANUAL' ? document.value.listing : null,
+  );
+  const aleanListing = computed(() =>
+    document.value?.source === 'ALEAN' ? document.value.listing : null,
+  );
+  const listingSourceType = computed(() => document.value?.source ?? 'MANUAL');
+  const mainListingData = computed(() => document.value?.listing ?? null);
   const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
   const headerListingId = computed((): number | null => {
     return mainListingData.value?.id ?? null;

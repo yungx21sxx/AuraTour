@@ -20,6 +20,7 @@
   import AleanBookingEditModal from '~/common/ui/booking/admin/AleanBookingEditModal.vue';
   import AdminBookingEditModal from '~/modules/Admin/Booking/components/AdminBookingEditModal.vue';
   import BookingAdminCard from '~/modules/Admin/Booking/components/BookingAdminCard.vue';
+  import { apiFetch } from '~/common/api/client';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
   import {
     beautifyDates,
@@ -51,7 +52,7 @@
 
   const deleteBooking = async (bookingId: number) => {
     deleteConfirmOpen.value = false;
-    await $fetch(`/api/bookings/${bookingId}`, {
+    await apiFetch(`/api/bookings/${bookingId}`, {
       method: 'DELETE',
     });
     detailsOpen.value = false;
