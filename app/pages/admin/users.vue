@@ -45,7 +45,14 @@
   }
 
   const headers = [
-    { title: '', key: 'open', align: 'center' as const, sortable: false, width: 56, maxWidth: '56px' },
+    {
+      title: '',
+      key: 'open',
+      align: 'center' as const,
+      sortable: false,
+      width: 56,
+      maxWidth: '56px',
+    },
     { title: 'ФИО', key: 'fullName', align: 'start' as const, sortable: true, minWidth: 240 },
     { title: 'Роль', key: 'role', align: 'start' as const, sortable: true, minWidth: 130 },
     { title: 'Брони', key: 'bookingsCount', align: 'end' as const, sortable: true, minWidth: 110 },
@@ -483,7 +490,7 @@
         </template>
 
         <template #[`item.status`]="{ item }">
-            <div class="flex flex-wrap gap-1 py-2 max-[960px]:flex-nowrap">
+          <div class="flex flex-wrap gap-1 py-2 max-[960px]:flex-nowrap">
             <v-chip
               :color="item.emailVerified ? 'success' : 'warning'"
               variant="tonal"
