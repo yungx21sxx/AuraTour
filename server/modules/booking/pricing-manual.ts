@@ -2,7 +2,12 @@ import { prisma } from '#server/db/prisma';
 import { calculateExtraPlaceCost } from '#shared/booking/extraPlaceCost';
 import { PriceUtils } from '#shared/utils/price.utils';
 
-import { buildPriceSummary, parseAndValidateDates, type BookingGuestsInput, type CalculatedPriceSummary } from './pricing-shared';
+import {
+  buildPriceSummary,
+  parseAndValidateDates,
+  type BookingGuestsInput,
+  type CalculatedPriceSummary,
+} from './pricing-shared';
 
 interface ManualBookingCalculationInput extends BookingGuestsInput {
   listingId: number;

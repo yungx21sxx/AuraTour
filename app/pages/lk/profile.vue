@@ -8,6 +8,7 @@
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
   import { apiFetch } from '~/common/api/client';
+  import LkPageHeader from '~/common/lk/LkPageHeader.vue';
 
   definePageMeta({
     layout: 'lk',
@@ -163,8 +164,8 @@
 </script>
 
 <template>
-  <h2 class="title">Мой профиль</h2>
-  <p class="mb-6">
+  <LkPageHeader />
+  <p class="mb-6 mt-6">
     Дата регистрации: <strong>{{ formatDate(new Date(currentUser.createdAt)) }}</strong>
   </p>
   <v-text-field v-model="userEditFromData.name" label="Имя"></v-text-field>
@@ -209,7 +210,7 @@
   </div>
   <BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>
   <v-alert v-if="isError" type="error">Ошибка при сохранении данных</v-alert>
-  <h2 class="title mt-6">Бонусы</h2>
+  <h2 class="m-0 mt-8 text-lg font-semibold leading-tight text-[#1b1b21]">Бонусы</h2>
   <p class="mb-6">
     Бонусов накопленно: <strong>{{ authUser?.bonusPoints ?? 0 }}</strong>
   </p>
@@ -229,7 +230,6 @@
     </template>
   </v-snackbar>
 </template>
-
 <style scoped lang="scss">
   .image-control {
     display: flex;
@@ -237,6 +237,7 @@
     height: 100%;
     width: 100%;
     justify-content: space-between;
+
     .rotate-btns {
       display: flex;
       justify-content: space-between;

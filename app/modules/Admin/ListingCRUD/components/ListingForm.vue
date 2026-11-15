@@ -20,9 +20,15 @@
 
   type ListingFormMode = 'create' | 'update';
 
-  const props = defineProps<{
-    mode: ListingFormMode;
-  }>();
+  const props = withDefaults(
+    defineProps<{
+      mode: ListingFormMode;
+      showHeading?: boolean;
+    }>(),
+    {
+      showHeading: true,
+    },
+  );
 
   const authUser = useAuthUser();
   const route = useRoute();
@@ -93,7 +99,7 @@
       <section
         class="flex flex-col rounded-3xl [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
       >
-        <div class="mb-8 flex items-center gap-3">
+        <div v-if="showHeading" class="mb-8 flex items-center gap-3">
           <span
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
           >

@@ -15,6 +15,8 @@ const scopeProtectedPaths: ScopePermissions = {
   '/api/admin/alean-prices*': [SCOPES.ADMIN],
   '/api/admin/seo-pages*': [SCOPES.ADMIN],
   '/api/bonus/*': [SCOPES.ADMIN, SCOPES.MANAGER],
+  '/api/listings/lookup': [SCOPES.ADMIN, SCOPES.MANAGER],
+  '/api/listings/admin': [SCOPES.ADMIN, SCOPES.MANAGER],
 };
 
 function toPathRegExp(pattern: string) {

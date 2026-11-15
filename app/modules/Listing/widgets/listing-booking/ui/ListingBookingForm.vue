@@ -267,11 +267,7 @@
       <p v-if="!dates.checkIn && !dates.checkOut" class="dates-alert">Выберите даты поездки</p>
 
       <!-- Select Dates Button -->
-      <BtnPrimary
-        v-if="!dates.checkIn && !dates.checkOut"
-        block
-        @click="openDatePicker()"
-      >
+      <BtnPrimary v-if="!dates.checkIn && !dates.checkOut" block @click="openDatePicker()">
         Выбрать даты
       </BtnPrimary>
 
@@ -312,9 +308,7 @@
 
         <!-- Change Dates Button (Minimum Days) -->
         <BtnSecondary
-          v-if="
-            manualListingData.minDaysOrder > (manualQuote?.calculatedPrices?.nightsCount ?? 0)
-          "
+          v-if="manualListingData.minDaysOrder > (manualQuote?.calculatedPrices?.nightsCount ?? 0)"
           block
           class="mt-6"
           @click="openDatePicker()"

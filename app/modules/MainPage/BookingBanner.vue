@@ -23,7 +23,7 @@
 
     <MenuMain variant="light" class="absolute inset-x-0 top-2 z-20 block" />
 
-    <div class="relative mx-auto w-full max-w-[1260px] px-5">
+    <div class="relative mx-auto w-full max-w-[1300px] px-5">
       <h1
         class="m-0 mb-7 text-[clamp(2.45rem,5.2vw,3.85rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-white"
       >
@@ -68,8 +68,8 @@
           class="inline-flex min-h-8 items-center rounded-full border border-solid border-white/15 bg-white/[0.05] px-4 py-2 text-white/90 no-underline transition-colors hover:border-white/35 hover:bg-white/[0.15] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           :aria-label="`Искать жильё в ${city.cityName}`"
           :to="`/search/city/${city.slug}`"
-          >{{ city.cityName }}</NuxtLink
-        >
+          >{{ city.cityName }}
+        </NuxtLink>
       </div>
     </div>
   </header>

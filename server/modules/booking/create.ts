@@ -173,7 +173,7 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
         nightsCount: aleanBookingPacket.nightsCount,
         dailyPrice: aleanBookingPacket.dailyPrice,
         placingName: aleanBookingPacket.placingName,
-        packetName: aleanBookingPacket.packetName,
+        packetName: aleanBookingPacket.packetName.trim(),
       },
     };
   }

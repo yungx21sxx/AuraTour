@@ -55,6 +55,13 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  if (!selectedOffer.packetName.trim()) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Не удалось определить название пакета. Обновите страницу бронирования.',
+    });
+  }
+
   const bookingDto: BookingCreateDTO = {
     status: 'PENDING',
     isUserCreated: true,
@@ -86,7 +93,7 @@ export default defineEventHandler(async (event) => {
       nightsCount: selectedOffer.nightsCount,
       dailyPrice: selectedOffer.dailyPrice,
       placingName: selectedOffer.placingName,
-      packetName: selectedOffer.packetName,
+      packetName: selectedOffer.packetName.trim(),
     },
   };
 

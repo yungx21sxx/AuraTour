@@ -10,6 +10,7 @@
   interface Props {
     bookingDates: BookingDatesState;
     peopleCount: BookingPeopleCount;
+    compact?: boolean;
   }
 
   const props = defineProps<Props>();
@@ -28,16 +29,16 @@
 
 <template>
   <div>
-    <div class="mb-4 text-lg font-semibold text-slate-900">Параметры поездки</div>
+    <div class="mb-3 text-base font-semibold text-[#1b1b21]">Даты и гости</div>
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid md:grid-cols-2" :class="compact ? 'gap-2' : 'gap-3'">
       <button
         type="button"
-        class="rounded-2xl border border-slate-200 bg-md3-surface p-2 md:p-4 text-left transition hover:border-slate-300"
+        class="rounded-xl border border-md3-outlineVariant bg-md3-surfaceContainerLow px-3 py-3 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
         @click="emit('open-date-modal')"
       >
-        <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Даты</div>
-        <div class="mt-2 flex items-center gap-2 text-sm text-slate-900">
+        <div class="text-sm text-md3-onSurfaceVariant">Даты</div>
+        <div class="mt-1 flex items-center gap-2 text-base font-medium text-md3-onSurface">
           <v-icon :icon="mdiCalendarMonthOutline" size="18" />
           <span v-if="bookingDates.checkIn && bookingDates.checkOut">
             {{ beautifyDate(bookingDates.checkIn) }} -
@@ -51,11 +52,11 @@
         <template #activator="{ activatorProps, describedGroup }">
           <button
             type="button"
-            class="rounded-2xl border border-slate-200 bg-md3-surface p-2 md:p-4 text-left transition hover:border-slate-300"
+            class="rounded-xl border border-md3-outlineVariant bg-md3-surfaceContainerLow px-3 py-3 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
             v-bind="activatorProps"
           >
-            <div class="text-xs uppercase tracking-[0.16em] text-slate-500">Гости</div>
-            <div class="mt-2 flex items-center gap-2 text-sm text-slate-900">
+            <div class="text-sm text-md3-onSurfaceVariant">Гости</div>
+            <div class="mt-1 flex items-center gap-2 text-base font-medium text-md3-onSurface">
               <v-icon :icon="mdiAccountOutline" size="18" />
               <span>{{ describedGroup }}</span>
             </div>

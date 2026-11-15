@@ -80,7 +80,6 @@
       ogImage: manualListing.photos?.[0]?.urlFull,
     });
   }
-
 </script>
 
 <template>

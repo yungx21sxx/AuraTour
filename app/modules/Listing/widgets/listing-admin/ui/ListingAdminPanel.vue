@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { mdiDeleteForeverOutline, mdiPencil, mdiPlus } from '@mdi/js';
+  import { mdiChevronDown, mdiDeleteForeverOutline, mdiPencil, mdiPlus } from '@mdi/js';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { ListingBookingApi } from '~/modules/Listing/entities/booking/api/listingBookingApi';
@@ -178,92 +178,240 @@
       await validateListingChanges();
     }
   };
+
+  const showAleanAdmin = computed(
+    () => authUser.value?.role === 'ADMIN' && listingSourceType.value === 'ALEAN',
+  );
+  const showModeration = computed(
+    () =>
+      authUser.value?.role === 'ADMIN' &&
+      Boolean(listingData.value) &&
+      !listingData.value?.validated &&
+      listingSourceType.value === 'MANUAL',
+  );
+  const managerEditorOpen = ref(false);
+  const hotelSettingsOpen = ref(false);
+
+  const showManagerPicker = computed(() => {
+    if (!listingData.value) {
+      return false;
+    }
+
+    if (showModeration.value && !listingData.value.manager) {
+      return true;
+    }
+
+    if (!showAleanAdmin.value) {
+      return false;
+    }
+
+    return !listingData.value.manager || managerEditorOpen.value;
+  });
+
+  const canEdit = computed(() => {
+    if (!listingData.value) {
+      return false;
+    }
+
+    if (access.value.fullAccess) {
+      return listingSourceType.value === 'MANUAL';
+    }
+
+    return listingData.value.sourceType === 'MANUAL';
+  });
+
+  const editHref = computed(() => {
+    const id = listingData.value?.id;
+    if (!id) {
+      return undefined;
+    }
+
+    return access.value.fullAccess ? `/admin/edit-listing/${id}` : `/lk/edit-listing/${id}`;
+  });
+
+  const canCreateListing = computed(() => access.value.fullAccess);
+  const canChangeManager = computed(
+    () => showAleanAdmin.value && Boolean(listingData.value?.manager),
+  );
+  const canDeleteListing = computed(() => {
+    if (access.value.fullAccess) {
+      return Boolean(authUser.value && authUser.value.role !== 'MANAGER');
+    }
+
+    return true;
+  });
+  const hasMoreActions = computed(
+    () => canCreateListing.value || canChangeManager.value || canDeleteListing.value,
+  );
+
+  const publication = computed(() => {
+    const managerName = listingData.value?.manager?.name;
+
+    if (showModeration.value && listingData.value?.manager) {
+      return {
+        tone: 'pending',
+        label: 'Запрос на правки',
+        detail: 'Объект снят с публикации. Его можно вернуть в каталог.',
+      };
+    }
+
+    if (showModeration.value) {
+      return {
+        tone: 'pending',
+        label: 'Ждёт публикации',
+        detail: 'Назначьте менеджера, затем опубликуйте объект.',
+      };
+    }
+
+    if (!listingData.value?.validated) {
+      return {
+        tone: 'pending',
+        label: 'Снят с публикации',
+        detail: 'Ожидайте подтверждения.',
+      };
+    }
+
+    return {
+      tone: 'live',
+      label: 'Опубликован',
+      detail: managerName ? `Менеджер: ${managerName}` : 'Объект виден гостям.',
+    };
+  });
+
+  type DeskAction = {
+    label: string;
+    icon?: string;
+    href?: string;
+    onClick?: () => void | Promise<void>;
+  };
+
+  const primaryAction = computed<DeskAction | null>(() => {
+    if (showModeration.value) {
+      return {
+        label: 'Опубликовать',
+        onClick: validateListing,
+      };
+    }
+
+    if (showAleanAdmin.value && !listingData.value?.manager) {
+      return {
+        label: 'Назначить менеджера',
+        onClick: setManager,
+      };
+    }
+
+    if (canEdit.value) {
+      return {
+        label: 'Редактировать',
+        icon: mdiPencil,
+        href: editHref.value,
+      };
+    }
+
+    return null;
+  });
+
+  function runPrimaryAction() {
+    primaryAction.value?.onClick?.();
+  }
+
+  function openManagerEditor() {
+    managerEditorOpen.value = true;
+  }
 </script>
 
 <template>
   <div v-if="mainListingData" class="mb-8 mt-6">
-    <div v-if="authUser?.role === 'ADMIN' && listingSourceType === 'ALEAN'" class="mb-6">
-      <h3 class="mb-4">Назначить менеджера</h3>
-      <v-select
-        v-model="selectedManagerId"
-        :items="managers"
-        max-width="400px"
-        item-value="id"
-        item-title="fullName"
-        label="Выберите менеджера"
-      />
-      <BtnPrimary @click="setManager">
-        {{ mainListingData.manager ? 'Сменить менеджера' : 'Назначить менеджера' }}
-      </BtnPrimary>
+    <section class="desk" aria-label="Управление объектом">
+      <div class="desk__bar">
+        <div class="desk__status">
+          <span class="desk__mark" :data-tone="publication.tone" aria-hidden="true" />
+          <div class="desk__copy">
+            <p class="desk__label">{{ publication.label }}</p>
+            <p class="desk__detail">{{ publication.detail }}</p>
+          </div>
+        </div>
 
-      <h3 class="mt-8 mb-4">Настройка отеля (Alean)</h3>
-      <AleanListingAdminForm />
-    </div>
-    <div
-      v-if="
-        authUser?.role === 'ADMIN' && !mainListingData.validated && listingSourceType === 'MANUAL'
-      "
-      class="mb-6"
-    >
-      <h3 class="mb-4">Модерация объекта</h3>
-      <v-select
-        v-if="!mainListingData.manager"
-        v-model="selectedManagerId"
-        :items="managers"
-        max-width="400px"
-        item-value="id"
-        item-title="fullName"
-        label="Выберите менеджера"
-      />
-      <v-alert
-        v-else
-        type="info"
-        class="mb-4"
-        text="Был запрос на редактирование объекта, опубликовать его?"
-      ></v-alert>
-      <BtnPrimary @click="validateListing">Опубликовать объект</BtnPrimary>
-    </div>
-    <v-alert v-else-if="!mainListingData.validated" type="warning" class="mb-4"
-      >Объект был снят с публикации, ожидайте подтверждения</v-alert
-    ><v-alert v-else type="success" class="mb-4">Объект опубликован</v-alert>
-    <div v-if="access.fullAccess" class="mb-6 menu">
-      <v-btn
-        v-if="listingSourceType === 'MANUAL'"
-        color="green"
-        :href="`/admin/edit-listing/${mainListingData.id}`"
-        :prepend-icon="mdiPencil"
-        >Редактировать объект</v-btn
-      >
-      <v-btn
-        v-if="access.fullAccess"
-        color="blue"
-        href="/admin/create-listing"
-        :prepend-icon="mdiPlus"
-        >Создать объект</v-btn
-      >
-      <v-btn
-        v-if="authUser && authUser.role !== 'MANAGER'"
-        color="red"
-        :prepend-icon="mdiDeleteForeverOutline"
-        @click="listingDeleteSnackBar = true"
-        >Удалить объект</v-btn
-      >
-    </div>
-    <div v-else class="mb-6 menu">
-      <v-btn
-        v-if="mainListingData.sourceType === 'MANUAL'"
-        color="green"
-        :href="`/lk/edit-listing/${mainListingData.id}`"
-        :prepend-icon="mdiPencil"
-        >Редактировать объект</v-btn
-      >
-      <v-btn
-        color="red"
-        :prepend-icon="mdiDeleteForeverOutline"
-        @click="listingDeleteSnackBar = true"
-        >Удалить объект</v-btn
-      >
-    </div>
+        <div class="desk__actions">
+          <v-btn
+            v-if="primaryAction"
+            class="desk__primary"
+            color="primary"
+            variant="flat"
+            :href="primaryAction.href"
+            :prepend-icon="primaryAction.icon"
+            @click="runPrimaryAction"
+          >
+            {{ primaryAction.label }}
+          </v-btn>
+
+          <v-menu v-if="hasMoreActions" location="bottom end">
+            <template #activator="{ props: menuProps }">
+              <v-btn v-bind="menuProps" variant="text" :append-icon="mdiChevronDown">Ещё</v-btn>
+            </template>
+            <v-list density="compact" min-width="220">
+              <v-list-item
+                v-if="canCreateListing"
+                href="/admin/create-listing"
+                :prepend-icon="mdiPlus"
+                title="Создать объект"
+              />
+              <v-list-item
+                v-if="canChangeManager"
+                :prepend-icon="mdiPencil"
+                title="Сменить менеджера"
+                @click="openManagerEditor"
+              />
+              <v-divider v-if="canDeleteListing && (canCreateListing || canChangeManager)" />
+              <v-list-item
+                v-if="canDeleteListing"
+                base-color="error"
+                :prepend-icon="mdiDeleteForeverOutline"
+                title="Удалить объект"
+                @click="listingDeleteSnackBar = true"
+              />
+            </v-list>
+          </v-menu>
+        </div>
+      </div>
+
+      <div v-if="showManagerPicker" class="desk__assign">
+        <v-select
+          v-model="selectedManagerId"
+          class="desk__select"
+          density="compact"
+          hide-details
+          :items="managers"
+          item-value="id"
+          item-title="fullName"
+          label="Менеджер"
+          variant="outlined"
+        />
+        <v-btn v-if="canChangeManager" color="primary" variant="text" @click="setManager">
+          Сохранить
+        </v-btn>
+      </div>
+
+      <div v-if="showAleanAdmin">
+        <button
+          class="desk__disclosure"
+          type="button"
+          :aria-expanded="hotelSettingsOpen"
+          @click="hotelSettingsOpen = !hotelSettingsOpen"
+        >
+          Параметры отеля
+          <v-icon
+            class="desk__chevron"
+            :class="{ 'is-open': hotelSettingsOpen }"
+            :icon="mdiChevronDown"
+            size="20"
+          />
+        </button>
+        <div v-if="hotelSettingsOpen" class="desk__hotel">
+          <AleanListingAdminForm />
+        </div>
+      </div>
+    </section>
     <v-tabs v-model="currentTab" align-tabs="center" color="deep-purple-accent-4">
       <v-tab v-for="tab of tabs" :key="tab.value" :value="tab.value">{{ tab.name }}</v-tab>
     </v-tabs>
@@ -284,23 +432,163 @@
     </v-tabs-window>
   </div>
   <v-snackbar v-model="listingDeleteSnackBar" multi-line>
-    Точно хотите удалить?
+    Удалить этот объект? Вернуть его будет нельзя.
 
     <template #actions>
-      <v-btn color="red" variant="text" class="mr-5" @click="deleteListing"> Да </v-btn>
-      <v-btn variant="text" @click="listingDeleteSnackBar = false"> Нет </v-btn>
+      <v-btn color="error" variant="text" @click="deleteListing">Удалить</v-btn>
+      <v-btn variant="text" @click="listingDeleteSnackBar = false">Отмена</v-btn>
     </template>
   </v-snackbar>
 </template>
 
 <style scoped lang="scss">
-  .menu {
-    display: flex;
-    gap: 16px;
-    justify-content: center;
+  .desk {
+    margin-bottom: 28px;
+    border: 1px solid var(--md3-outlineVariant);
+    border-radius: 16px;
+    background: var(--md3-surfaceContainerLowest);
+  }
 
-    @media screen and (max-width: 600px) {
+  .desk__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 8px 14px 18px;
+  }
+
+  .desk__status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .desk__mark {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--md3-success);
+  }
+
+  .desk__mark[data-tone='pending'] {
+    background: #8a5a00;
+  }
+
+  .desk__copy {
+    min-width: 0;
+  }
+
+  .desk__label,
+  .desk__detail {
+    margin: 0;
+  }
+
+  .desk__label {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--md3-onSurface);
+  }
+
+  .desk__detail {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--md3-onSurfaceVariant);
+  }
+
+  .desk__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .desk__assign {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px 16px 18px;
+    border-top: 1px solid var(--md3-outlineVariant);
+  }
+
+  .desk__select {
+    flex: 1 1 auto;
+    max-width: 420px;
+  }
+
+  .desk__disclosure {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px 12px 18px;
+    border: 0;
+    border-top: 1px solid var(--md3-outlineVariant);
+    background: transparent;
+    color: var(--md3-onSurface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .desk__disclosure:hover {
+    background: var(--md3-surfaceContainerLow);
+  }
+
+  .desk__disclosure:focus-visible,
+  .desk__primary:focus-visible {
+    outline: 2px solid var(--md3-primary);
+    outline-offset: 2px;
+  }
+
+  .desk__chevron {
+    color: var(--md3-onSurfaceVariant);
+    transition: transform 160ms ease;
+  }
+
+  .desk__chevron.is-open {
+    transform: rotate(180deg);
+  }
+
+  .desk__hotel {
+    padding: 4px 16px 16px;
+  }
+
+  @media screen and (max-width: 600px) {
+    .desk__bar,
+    .desk__assign {
       flex-direction: column;
+      align-items: stretch;
+    }
+
+    .desk__bar {
+      padding-right: 12px;
+    }
+
+    .desk__actions {
+      justify-content: flex-end;
+    }
+
+    .desk__primary {
+      flex: 1 1 auto;
+    }
+
+    .desk__select {
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desk__chevron {
+      transition: none;
     }
   }
 </style>

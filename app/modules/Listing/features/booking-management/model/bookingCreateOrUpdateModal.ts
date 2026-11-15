@@ -181,12 +181,7 @@ function calculatePeriodBookingPrices(params: {
           dateRange.start,
           dateRange.end,
         )
-      : priceUtils.calculateAleanPrices(
-          [],
-          priceSource.minPrice,
-          dateRange.start,
-          dateRange.end,
-        );
+      : priceUtils.calculateAleanPrices([], priceSource.minPrice, dateRange.start, dateRange.end);
 
   if (!calculationResult) {
     return null;

@@ -8,6 +8,7 @@
     fallbackIcon?: string;
     fallbackIconClass?: string;
     fallbackWrapperClass?: string;
+    compact?: boolean;
   }
 
   withDefaults(defineProps<Props>(), {
@@ -18,19 +19,25 @@
     fallbackIcon: '',
     fallbackIconClass: 'text-slate-600',
     fallbackWrapperClass: 'bg-slate-100',
+    compact: false,
   });
 </script>
 
 <template>
-  <div class="flex items-start gap-4">
-    <div v-if="imageUrl" class="h-24 w-32 shrink-0 overflow-hidden rounded-2xl bg-slate-100">
+  <div class="flex items-start" :class="compact ? 'gap-3' : 'gap-4'">
+    <div
+      v-if="imageUrl"
+      class="shrink-0 overflow-hidden bg-slate-100"
+      :class="compact ? 'h-20 w-28 rounded-2xl' : 'h-24 w-32 rounded-2xl'"
+    >
       <img :src="imageUrl" :alt="imageAlt || title" class="h-full w-full object-cover" />
     </div>
 
     <div
       v-else
       :class="[
-        'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl',
+        'flex shrink-0 items-center justify-center',
+        compact ? 'h-10 w-10 rounded-xl' : 'h-12 w-12 rounded-2xl',
         fallbackWrapperClass,
       ]"
     >
@@ -38,8 +45,16 @@
     </div>
 
     <div class="min-w-0">
-      <div class="text-lg font-semibold text-slate-900">{{ title }}</div>
-      <div v-if="address" class="mt-1 text-sm text-slate-500">{{ address }}</div>
+      <div class="text-lg font-semibold text-md3-onSurface">
+        {{ title }}
+      </div>
+      <div
+        v-if="address"
+        class="text-sm text-md3-onSurfaceVariant"
+        :class="compact ? 'mt-0.5' : 'mt-1'"
+      >
+        {{ address }}
+      </div>
       <div v-if="badgeText" class="mt-3 text-sm font-medium text-slate-700">
         {{ badgeText }}
       </div>

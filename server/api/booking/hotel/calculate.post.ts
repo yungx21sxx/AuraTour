@@ -25,10 +25,13 @@ export default defineEventHandler(async (event) => {
   try {
     return await calculateHotelBookingOffers(parsed.data);
   } catch (error) {
+    if (error && typeof error === 'object' && 'statusCode' in error) {
+      throw error;
+    }
+
     throw createError({
       statusCode: 500,
       statusMessage: 'Отель не доступен на выбранные даты',
-      data: error,
     });
   }
 });

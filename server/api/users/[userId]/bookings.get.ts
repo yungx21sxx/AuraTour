@@ -51,6 +51,12 @@ export default defineEventHandler(async (event: H3Event) => {
           RoomCategoryName: true,
         },
       },
+      aleanBookingPacket: {
+        select: {
+          packetName: true,
+          placingName: true,
+        },
+      },
     },
   });
   return bookings.map((booking) => {

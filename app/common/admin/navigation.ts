@@ -1,5 +1,6 @@
 import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes';
 import {
+  mdiAccountOutline,
   mdiAccountSearchOutline,
   mdiChartBoxOutline,
   mdiClipboardTextClockOutline,
@@ -27,6 +28,14 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     description: 'Все разделы панели управления.',
     to: '/admin',
     icon: mdiViewDashboardOutline,
+    group: 'overview',
+    scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
+  },
+  {
+    title: 'Мой профиль',
+    description: 'Ваши контактные данные и роль.',
+    to: '/admin/user/:id',
+    icon: mdiAccountOutline,
     group: 'overview',
     scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
   },
@@ -104,6 +113,15 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
   },
 ];
 
-export function getAdminNavigationItems(role: string | null | undefined): AdminNavigationItem[] {
-  return ADMIN_NAVIGATION_ITEMS.filter((item) => hasRequiredScopes(item.scopes, role));
+export function getAdminNavigationItems(
+  role: string | null | undefined,
+  userId?: number | null,
+): AdminNavigationItem[] {
+  return ADMIN_NAVIGATION_ITEMS.filter((item) => hasRequiredScopes(item.scopes, role)).flatMap(
+    (item) => {
+      if (item.to !== '/admin/user/:id') return [item];
+      if (!userId) return [];
+      return [{ ...item, to: `/admin/user/${userId}` }];
+    },
+  );
 }

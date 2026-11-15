@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { mdiBedOutline, mdiCheckCircleOutline } from '@mdi/js';
+  import { mdiArrowLeft, mdiBedOutline } from '@mdi/js';
   import { storeToRefs } from 'pinia';
   import GuestForm from '~/common/ui/booking/GuestForm.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
@@ -9,7 +9,6 @@
   } from '~/modules/Listing/features/booking-checkout';
   import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
   import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
-  import BookingCheckoutLayout from '~/modules/Listing/widgets/booking/shared/BookingCheckoutLayout.vue';
 
   const route = useRoute();
   const hotelCheckoutStore = useHotelCheckoutStore();
@@ -51,134 +50,145 @@
 
     void hotelCheckoutStore.syncRouteQuery();
   });
+
+  function money(value: number) {
+    return `${value.toLocaleString('ru-RU')} ₽`;
+  }
+
+  function nightsLabel(count: number) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${count} ночь`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} ночи`;
+    return `${count} ночей`;
+  }
 </script>
 
 <template>
-  <div class="border-0 border-b-[1px] border-solid border-[#E5E5E5]">
-    <div v-if="hotelError" class="mx-auto max-w-6xl px-4 py-6 md:px-6">
-      <v-alert
-        type="error"
-        variant="tonal"
-        rounded="xl"
-        text="Не удалось загрузить данные отеля для бронирования."
-      />
-    </div>
+  <div v-if="hotelError" class="checkout">
+    <v-alert
+      type="error"
+      variant="tonal"
+      rounded="lg"
+      text="Не удалось загрузить данные отеля для бронирования."
+    />
+  </div>
 
-    <BookingCheckoutLayout
-      v-else-if="hotelData"
-      page-label="Страница бронирования отеля"
-      :page-title="hotelData.HotelName"
-      :back-link="backLink"
-      back-button-text="Вернуться к отелю"
-      :submit-success="submitSuccess"
-      success-title="Заявка успешно отправлена"
-      success-text="Мы отправили запрос по актуальному тарифу. Менеджер свяжется с вами для подтверждения."
-      success-button-text="Вернуться к отелю"
-    >
-      <template #summary>
-        <BookingItemSummaryCard
-          :title="selectedRoom?.RoomCategoryName || selectedRoom?.RoomCategoryShortName || 'Номер'"
-          :address="hotelData.address"
-          :image-url="selectedRoomPhoto"
-          :fallback-icon="mdiBedOutline"
-        />
-      </template>
+  <div v-else-if="hotelData" class="checkout">
+    <header class="checkout__head">
+      <v-btn
+        class="checkout__back"
+        variant="text"
+        color="primary"
+        :to="backLink"
+        :prepend-icon="mdiArrowLeft"
+      >
+        Вернуться к отелю
+      </v-btn>
+      <h1 class="checkout__title">{{ hotelData.HotelName }}</h1>
+      <p class="checkout__lead">Проверьте даты и отправьте заявку. Менеджер подтвердит бронь.</p>
+    </header>
 
-      <template #trip-params>
-        <BookingTripDetailsCard
-          :booking-dates="bookingDates"
-          :people-count="peopleCount"
-          @open-date-modal="dateModalOpen = true"
-          @update:people-count="peopleCount = $event"
-        />
-      </template>
+    <section v-if="submitSuccess" class="checkout-sheet checkout__done">
+      <h2>Заявка отправлена</h2>
+      <p>Запрос ушёл по выбранному тарифу. Менеджер свяжется с вами, чтобы подтвердить бронь.</p>
+      <v-btn color="primary" variant="flat" :to="backLink">Вернуться к отелю</v-btn>
+    </section>
 
-      <template #form>
-        <GuestForm
-          :pending="submitPending"
-          :submit-error="submitError"
-          :people-count="peopleCount"
-          :is-alean="true"
-          @submit="hotelCheckoutStore.submitBooking"
-        />
-      </template>
+    <div v-else class="checkout-grid">
+      <div class="checkout-main">
+        <section class="checkout-sheet checkout-stay">
+          <BookingItemSummaryCard
+            :title="
+              selectedRoom?.RoomCategoryName || selectedRoom?.RoomCategoryShortName || 'Номер'
+            "
+            :address="hotelData.address"
+            :image-url="selectedRoomPhoto"
+            :fallback-icon="mdiBedOutline"
+          />
+          <BookingTripDetailsCard
+            :booking-dates="bookingDates"
+            :people-count="peopleCount"
+            @open-date-modal="dateModalOpen = true"
+            @update:people-count="peopleCount = $event"
+          />
+        </section>
 
-      <template #sidebar>
-        <div class="lg:sticky lg:top-20">
-          <div>
-            <div class="mb-4 flex items-center gap-3">
-              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50">
-                <v-icon :icon="mdiCheckCircleOutline" class="text-sky-600" />
-              </div>
-              <div>
-                <div class="text-lg font-semibold text-slate-900">Актуальные тарифы</div>
-                <div class="text-sm text-slate-500">Запрашиваются с Alean повторно на странице</div>
-              </div>
+        <section class="checkout-sheet">
+          <GuestForm
+            :pending="submitPending"
+            :submit-error="submitError"
+            :people-count="peopleCount"
+            :is-alean="true"
+            @submit="hotelCheckoutStore.submitBooking"
+          />
+        </section>
+      </div>
+
+      <aside class="checkout-side">
+        <section class="price-card" aria-label="Стоимость">
+          <div class="price-card__body">
+            <h2 class="price-card__title">Стоимость</h2>
+
+            <div v-if="offersLoading" class="price-wait">
+              <p>Считаем варианты</p>
+              <v-progress-linear indeterminate color="primary" rounded />
             </div>
-
-            <v-progress-linear v-if="offersLoading" indeterminate color="primary" rounded />
 
             <v-alert
               v-else-if="offersError"
               type="warning"
-              variant="outlined"
-              rounded="xl"
+              variant="tonal"
+              density="compact"
+              rounded="lg"
               :text="offersError"
             />
 
-            <div v-else-if="calculation?.offers.length" class="space-y-3">
-              <v-radio-group v-model="selectedOfferKey" color="primary" hide-details>
-                <div
-                  v-for="offer in calculation.offers"
-                  :key="offer.offerKey"
-                  class="rounded-2xl border border-slate-200 p-4 transition-colors"
-                  :class="
-                    selectedOfferKey === offer.offerKey ? 'border-primary bg-slate-50' : 'bg-white'
-                  "
-                >
-                  <div class="flex items-start gap-2">
-                    <v-radio :value="offer.offerKey" class="mt-1 !flex-none" density="compact" />
-                    <div class="min-w-0 flex-1">
-                      <div class="text-lg font-semibold text-slate-900">
-                        {{ offer.totalPrice.toLocaleString('ru-RU') }} ₽
-                      </div>
-                      <div class="mt-1 text-sm text-slate-500">{{ offer.packetName }}</div>
-                      <div class="mt-1 text-sm text-slate-700">{{ offer.placingName }}</div>
-                      <div class="mt-2 text-sm text-slate-500">
-                        За {{ offer.nightsCount }} ночей,
-                        {{ offer.dailyPrice.toLocaleString('ru-RU') }} ₽ за ночь
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </v-radio-group>
-
-              <v-divider class="my-2" />
-
-              <div v-if="selectedOffer" class="flex items-center justify-between">
-                <span class="text-base font-semibold text-slate-900">Выбранный тариф</span>
-                <span class="text-xl font-semibold text-slate-900">
-                  {{ selectedOffer.totalPrice.toLocaleString('ru-RU') }} ₽
-                </span>
-              </div>
-            </div>
-
-            <v-alert
-              v-else-if="calculation && calculation.offers.length === 0"
-              variant="outlined"
-              type="warning"
+            <v-radio-group
+              v-else-if="calculation?.offers.length"
+              v-model="selectedOfferKey"
+              class="offers"
               color="primary"
-              rounded="xl"
-              text="На выбранные даты и состав гостей вариантов размещения нет."
-            />
+              hide-details
+            >
+              <label
+                v-for="offer in calculation.offers"
+                :key="offer.offerKey"
+                class="offer"
+                :class="{ 'is-selected': selectedOfferKey === offer.offerKey }"
+              >
+                <v-radio :value="offer.offerKey" density="compact" />
+                <span class="offer__body">
+                  <span class="offer__top">
+                    <span class="offer__price">{{ money(offer.totalPrice) }}</span>
+                    <span class="offer__nights">{{ nightsLabel(offer.nightsCount) }}</span>
+                  </span>
+                  <span class="offer__meta">{{ offer.packetName }}</span>
+                  <span class="offer__placing">{{ offer.placingName }}</span>
+                  <span class="offer__meta">{{ money(offer.dailyPrice) }} за ночь</span>
+                </span>
+              </label>
+            </v-radio-group>
 
-            <div v-else class="text-sm text-slate-500">
-              Выберите даты и количество гостей, чтобы получить доступные варианты размещения.
+            <p v-else-if="calculation && calculation.offers.length === 0" class="price-note">
+              На эти даты и состав гостей вариантов нет. Измените даты или число гостей.
+            </p>
+
+            <p v-else class="price-wait">Выберите даты и гостей, чтобы увидеть варианты.</p>
+          </div>
+
+          <div v-if="selectedOffer" class="price-band">
+            <div class="price-band__row">
+              <span>К оплате, {{ nightsLabel(selectedOffer.nightsCount) }}</span>
+              <strong>{{ money(selectedOffer.totalPrice) }}</strong>
+            </div>
+            <div class="price-band__meta">
+              <span>{{ money(selectedOffer.dailyPrice) }} за ночь</span>
             </div>
           </div>
-        </div>
-      </template>
-    </BookingCheckoutLayout>
+        </section>
+      </aside>
+    </div>
 
     <BookingSetDateModal
       v-model="dateModalOpen"
@@ -188,3 +198,233 @@
     />
   </div>
 </template>
+
+<style scoped lang="scss">
+  .checkout {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+
+  .checkout__back {
+    margin: 0 0 12px -8px;
+  }
+
+  .checkout__title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: #1b1b21;
+  }
+
+  .checkout__lead,
+  .checkout__done p {
+    margin: 8px 0 0;
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #1b1b21;
+  }
+
+  .checkout-sheet {
+    border: 1px solid var(--md3-outlineVariant);
+    border-radius: 16px;
+    padding: 16px 16px 18px;
+    background: #ffffff;
+  }
+
+  .checkout-grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .checkout-main,
+  .checkout-stay {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .checkout__done {
+    margin-top: 20px;
+  }
+
+  .checkout__done h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1b1b21;
+  }
+
+  .checkout__done p {
+    margin-bottom: 16px;
+  }
+
+  .price-card {
+    overflow: hidden;
+    border: 1px solid var(--md3-outlineVariant);
+    border-radius: 16px;
+    background: #ffffff;
+  }
+
+  .price-card__body {
+    padding: 16px;
+  }
+
+  .price-card__title,
+  .price-wait,
+  .price-note {
+    margin: 0;
+    color: #1b1b21;
+  }
+
+  .price-card__title {
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .price-wait,
+  .price-note {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .price-wait .v-progress-linear {
+    margin-top: 10px;
+  }
+
+  .price-note {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--md3-surfaceContainerLow);
+  }
+
+  .offers :deep(.v-selection-control-group) {
+    gap: 8px;
+  }
+
+  .offer {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 12px 12px 8px;
+    border: 1px solid var(--md3-outlineVariant);
+    border-radius: 12px;
+    background: #ffffff;
+    cursor: pointer;
+  }
+
+  .offer.is-selected {
+    border-color: var(--md3-primary);
+    background: var(--md3-primaryContainer);
+  }
+
+  .offer:focus-within {
+    outline: 2px solid var(--md3-primary);
+    outline-offset: 2px;
+  }
+
+  .offer :deep(.v-selection-control) {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .offer :deep(.v-label) {
+    display: none;
+  }
+
+  .offer__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-top: 6px;
+  }
+
+  .offer__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .offer__price {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1b1b21;
+  }
+
+  .offer__nights,
+  .offer__meta {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--md3-onSurfaceVariant);
+  }
+
+  .offer__placing {
+    font-size: 14px;
+    line-height: 1.4;
+    color: #1b1b21;
+  }
+
+  .price-band {
+    padding: 14px 16px 16px;
+    background: var(--md3-primaryContainer);
+    color: var(--md3-onPrimaryContainer);
+  }
+
+  .price-band__row,
+  .price-band__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .price-band__row {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .price-band__row strong {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .price-band__meta {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  @media (min-width: 960px) {
+    .checkout {
+      padding: 28px 24px 72px;
+    }
+
+    .checkout__title {
+      font-size: 34px;
+    }
+
+    .checkout-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: start;
+      gap: 20px;
+    }
+
+    .checkout-side {
+      position: sticky;
+      top: 16px;
+    }
+  }
+</style>

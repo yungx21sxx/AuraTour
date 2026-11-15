@@ -1,12 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiAccountGroupOutline,
-    mdiAccountOutline,
-    mdiCarOutline,
-    mdiEmailOutline,
-    mdiShieldCheckOutline,
-    mdiTextBoxOutline,
-  } from '@mdi/js';
+  import { mdiCarOutline, mdiEmailOutline } from '@mdi/js';
   import type { PropType } from 'vue';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import { useAuthUser } from '~/common/auth/useAuthUser';
@@ -133,21 +126,10 @@
 </script>
 
 <template>
-  <v-form ref="formRef" class="space-y-5" @submit.prevent="submitForm">
+  <v-form ref="formRef" class="guest-form" @submit.prevent="submitForm">
     <div>
-      <div class="mb-5 flex items-start gap-4">
-        <div
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-primary"
-        >
-          <v-icon :icon="mdiAccountOutline" size="22" />
-        </div>
-        <div>
-          <h3 class="text-xl font-semibold text-slate-900">Данные основного гостя</h3>
-          <p class="mt-1 text-sm leading-6 text-slate-500">
-            Укажите взрослого гостя, на которого оформляется заявка.
-          </p>
-        </div>
-      </div>
+      <h2 class="guest-form__title">Данные гостя</h2>
+      <p class="guest-form__lead">На этого человека оформим заявку.</p>
 
       <div class="grid gap-0 md:gap-4 md:grid-cols-2">
         <v-text-field
@@ -189,33 +171,16 @@
         :rules="formRules.email"
       />
 
-      <v-alert class="mt-4" type="info" color="primary" variant="outlined" rounded="xl">
-        Мы отправим ваучер с деталями бронирования на почту сразу после подтверждения. После
-        отправки заявки для вас автоматически создастся личный кабинет со статусом брони.
-      </v-alert>
+      <p class="guest-form__note">После подтверждения ваучер придёт на эту почту.</p>
     </div>
 
-    <div v-if="isAlean && additionalGuestsCount > 0">
-      <div class="mb-5 flex items-start gap-4">
-        <div
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600"
-        >
-          <v-icon :icon="mdiAccountGroupOutline" size="22" />
-        </div>
-        <div>
-          <h4 class="text-xl font-semibold text-slate-900">Дополнительные гости</h4>
-          <p class="mt-1 text-sm leading-6 text-slate-500">
-            Заполните данные остальных гостей для оформления брони.
-          </p>
-        </div>
-      </div>
+    <div v-if="isAlean && additionalGuestsCount > 0" class="guest-form__block">
+      <h3 class="guest-form__title">Остальные гости</h3>
+      <p class="guest-form__lead">Имя и фамилия каждого, кто едет вместе с вами.</p>
 
       <div class="space-y-4">
         <div v-for="(guest, index) in formData.guests" :key="index">
-          <div class="mb-4">
-            <div class="text-base font-semibold text-slate-900">Гость {{ index + 2 }}</div>
-            <div class="text-sm text-slate-500">Дополнительный участник поездки</div>
-          </div>
+          <div class="mb-3 text-sm font-semibold text-[#1b1b21]">Гость {{ index + 2 }}</div>
 
           <div class="grid gap-0 md:gap-4 md:grid-cols-2">
             <v-text-field
@@ -241,20 +206,8 @@
       </div>
     </div>
 
-    <div>
-      <div class="mb-5 flex items-start gap-4">
-        <div
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
-        >
-          <v-icon :icon="mdiTextBoxOutline" size="22" />
-        </div>
-        <div>
-          <h4 class="text-xl font-semibold text-slate-900">Пожелания к бронированию</h4>
-          <p class="mt-1 text-sm leading-6 text-slate-500">
-            Здесь можно оставить комментарий и детали по трансферу.
-          </p>
-        </div>
-      </div>
+    <div class="guest-form__block">
+      <h3 class="guest-form__title">Пожелания</h3>
 
       <v-textarea
         v-model="formData.comment"
@@ -289,21 +242,7 @@
       </div>
     </div>
 
-    <div>
-      <div class="mb-5 flex items-start gap-4">
-        <div
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600"
-        >
-          <v-icon :icon="mdiShieldCheckOutline" size="22" />
-        </div>
-        <div>
-          <h4 class="text-xl font-semibold text-slate-900">Подтверждение заявки</h4>
-          <p class="mt-1 text-sm leading-6 text-slate-500">
-            Перед отправкой подтвердите согласие на обработку персональных данных.
-          </p>
-        </div>
-      </div>
-
+    <div class="guest-form__block">
       <v-checkbox
         v-model="personalDataConsent"
         :rules="formRules.personalDataConsent"
@@ -343,7 +282,7 @@
       />
     </div>
 
-    <p class="text-center text-sm leading-6 text-slate-500">
+    <p class="guest-form__legal">
       Отправляя заявку на бронирование, вы соглашаетесь с
       <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary">
         обработкой персональных данных
@@ -355,3 +294,48 @@
     </p>
   </v-form>
 </template>
+
+<style scoped lang="scss">
+  .guest-form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .guest-form__block {
+    padding-top: 4px;
+  }
+
+  .guest-form__title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1b1b21;
+  }
+
+  .guest-form__lead,
+  .guest-form__note,
+  .guest-form__legal {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--md3-onSurfaceVariant);
+  }
+
+  .guest-form__lead {
+    margin: -8px 0 14px;
+  }
+
+  .guest-form__note {
+    margin: 8px 0 0;
+  }
+
+  .guest-form__legal {
+    margin: 0;
+  }
+
+  .guest-form__legal :deep(a),
+  .guest-form :deep(.v-label a) {
+    color: var(--md3-primary);
+  }
+</style>

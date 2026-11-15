@@ -192,11 +192,15 @@ class AleanPriceImportService {
         `Удалены все периоды цен Alean: ${deletedPeriods.count}. minPrice сохранены до получения новых цен`,
       );
 
-
       for (const listing of listings) {
-        const result = await importListingPrices(listing, monthlyRanges, signal, (level, message) => {
-          this.emitLog(level, message);
-        });
+        const result = await importListingPrices(
+          listing,
+          monthlyRanges,
+          signal,
+          (level, message) => {
+            this.emitLog(level, message);
+          },
+        );
 
         if (result.status === 'skipped') {
           this.state.processedListings += 1;
@@ -217,9 +221,7 @@ class AleanPriceImportService {
         }
 
         if (result.status === 'error') {
-          console.error(
-            `Ошибка при выгрузке цен для listing ${listing.CID}: ${result.message}`,
-          );
+          console.error(`Ошибка при выгрузке цен для listing ${listing.CID}: ${result.message}`);
           this.state.processedListings += 1;
           this.state.failedListings += 1;
           this.broadcastSummary();

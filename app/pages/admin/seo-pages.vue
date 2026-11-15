@@ -10,6 +10,7 @@
   } from '@mdi/js';
   import { computed, ref, watch } from 'vue';
   import { apiFetch } from '~/common/api/client';
+  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
 
   definePageMeta({
     layout: 'admin',
@@ -174,12 +175,7 @@
     <div
       class="seo-pages__header mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
     >
-      <div>
-        <h1 class="text-h4 font-weight-medium mb-2">SEO-страницы</h1>
-        <p class="text-medium-emphasis">
-          Отдельное редактирование только заголовка и описания SEO-страниц каталога
-        </p>
-      </div>
+      <AdminPageHeader />
 
       <div class="flex flex-col gap-3 sm:flex-row">
         <v-text-field
@@ -232,7 +228,7 @@
       text="Не удалось загрузить SEO-страницы. Попробуйте обновить страницу или повторить запрос."
     />
 
-    <div v-else-if="filteredSeoPages.length" class="grid grid-cols-1 gap-4">
+    <div v-else-if="filteredSeoPages.length" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
       <v-card
         v-for="page in filteredSeoPages"
         :key="page.id"

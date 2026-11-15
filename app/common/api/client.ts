@@ -181,33 +181,66 @@ function getNotificationStore() {
   }
 }
 
-function readDataMessage(value: unknown) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return undefined;
-  }
+const SERVER_FIELD_LABELS: Record<string, string> = {
+  userName: 'Имя',
+  userSurname: 'Фамилия',
+  userPhone: 'Телефон',
+  userEmail: 'Почта',
+  checkIn: 'Заезд',
+  checkOut: 'Выезд',
+  adults: 'Взрослые',
+  childrens: 'Дети',
+  childrenAges: 'Возраст детей',
+  totalPrice: 'Итого',
+  prepay: 'Предоплата',
+  nightsCount: 'Ночи',
+  listingId: 'Объект',
+  roomId: 'Номер',
+  aleanRoomId: 'Номер',
+  guests: 'Гости',
+  name: 'Имя',
+  surname: 'Фамилия',
+  comment: 'Комментарий',
+  status: 'Статус',
+  cid: 'Отель',
+};
 
-  const record = value as { statusMessage?: unknown; message?: unknown };
-  return meaningfulText(record.statusMessage) ?? meaningfulText(record.message);
+function fieldLabel(path: unknown) {
+  const raw =
+    typeof path === 'string'
+      ? path
+      : Array.isArray(path)
+        ? path.filter((part) => typeof part === 'string' || typeof part === 'number').join('.')
+        : '';
+  const parts = raw.split('.').filter((part) => part && !/^\d+$/.test(part));
+  if (!parts.length) return undefined;
+  return parts.map((part) => SERVER_FIELD_LABELS[part] ?? part).join(', ');
 }
 
-function readPayloadMessages(data: unknown) {
+function readPayloadMessages(data: unknown, depth = 0): string[] {
+  if (!data || depth > 4) return [];
+
   if (Array.isArray(data)) {
-    return data.flatMap((item) => {
-      if (!item || typeof item !== 'object' || !('message' in item)) {
-        return [];
-      }
-
-      const message = item.message;
-      return typeof message === 'string' && message.trim() ? [message.trim()] : [];
-    });
+    return data.flatMap((item) => readPayloadMessages(item, depth + 1));
   }
 
-  if (!data || typeof data !== 'object' || !('message' in data)) {
-    return [];
+  if (typeof data !== 'object') return [];
+
+  const record = data as Record<string, unknown>;
+  const message = meaningfulText(record.message) ?? meaningfulText(record.statusMessage);
+  const lines: string[] = [];
+
+  if (message) {
+    const field = meaningfulText(record.field) ? fieldLabel(record.field) : fieldLabel(record.path);
+    lines.push(field ? `${field}: ${message}` : message);
   }
 
-  const message = data.message;
-  return typeof message === 'string' && message.trim() ? [message.trim()] : [];
+  if (Array.isArray(record.issues)) lines.push(...readPayloadMessages(record.issues, depth + 1));
+  if (Array.isArray(record.errors)) lines.push(...readPayloadMessages(record.errors, depth + 1));
+  if (record.data && record.data !== data)
+    lines.push(...readPayloadMessages(record.data, depth + 1));
+
+  return [...new Set(lines)];
 }
 
 export function readApiErrorMessages(error: unknown, fallback: string) {
@@ -215,12 +248,11 @@ export function readApiErrorMessages(error: unknown, fallback: string) {
     return [fallback];
   }
 
-  const payloadMessages = readPayloadMessages(error.data);
-  if (payloadMessages.length) {
-    return payloadMessages;
-  }
+  const lines = readPayloadMessages(error.data);
+  const headline = meaningfulText(error.message);
+  if (headline && !lines.includes(headline)) lines.unshift(headline);
 
-  return [error.message || fallback];
+  return lines.length ? lines : [fallback];
 }
 
 export function readApiErrorMessage(error: unknown, fallback: string) {
@@ -232,12 +264,7 @@ function resolveErrorMessage(options: ApiAlertOptions, error: ApiError) {
     return options.errorMessage;
   }
 
-  return (
-    meaningfulText(error.message) ??
-    meaningfulText(error.statusMessage) ??
-    readDataMessage(error.data) ??
-    'Не удалось выполнить операцию'
-  );
+  return readApiErrorMessages(error, 'Не удалось выполнить операцию').join('\n');
 }
 
 function resolveAlertFlags(alerts: ApiAlertOptions['alerts']) {

@@ -184,3 +184,57 @@ export interface PricePeriodResponse {
 
   price: number;
 }
+
+export interface ListingLookupItem {
+  id: number;
+  title: string;
+  city: string;
+  sourceType: ListingSourceType;
+  cid: string | null;
+}
+
+export interface ListingLookupResponse {
+  listings: ListingLookupItem[];
+}
+
+export interface AdminListingTablePerson {
+  id: number;
+  name: string;
+}
+
+export type AdminListingPriceCoverage =
+  | {
+      kind: 'season';
+      startMonth: number;
+      startDay: number;
+      endMonth: number;
+      endDay: number;
+    }
+  | {
+      kind: 'dates';
+      start: string;
+      end: string;
+    };
+
+export interface AdminListingTableItem {
+  id: number;
+  cid: string | null;
+  title: string;
+  createdAt: string;
+  city: string;
+  address: string;
+  sourceType: ListingSourceType;
+  housingType: string;
+  minPrice: number | null;
+  priceCoverage: AdminListingPriceCoverage | null;
+  manager: AdminListingTablePerson | null;
+  owner: AdminListingTablePerson | null;
+  score: number;
+}
+
+export interface AdminListingTableResponse {
+  listings: AdminListingTableItem[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+}

@@ -61,7 +61,9 @@ export function serializeDate(value: Date | string | number): string {
   return (value instanceof Date ? value : new Date(value)).toISOString();
 }
 
-export function mapDistanceList(distanceList?: DistanceListItem[] | null): DistanceListItem[] | null {
+export function mapDistanceList(
+  distanceList?: DistanceListItem[] | null,
+): DistanceListItem[] | null {
   return (
     distanceList?.map((item) => ({
       Distance: item.Distance,

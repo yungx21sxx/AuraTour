@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
+  import LkPageHeader from '~/common/lk/LkPageHeader.vue';
   import ListingForm from '~/modules/Admin/ListingCRUD/components/ListingForm.vue';
 
   definePageMeta({
@@ -9,7 +10,10 @@
 </script>
 
 <template>
-  <client-only>
-    <ListingForm mode="create" />
-  </client-only>
+  <div class="flex flex-col gap-6">
+    <LkPageHeader />
+    <client-only>
+      <ListingForm mode="create" :show-heading="false" />
+    </client-only>
+  </div>
 </template>

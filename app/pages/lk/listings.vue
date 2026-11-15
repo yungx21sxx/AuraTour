@@ -5,6 +5,7 @@
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
   import { apiFetch } from '~/common/api/client';
+  import LkPageHeader from '~/common/lk/LkPageHeader.vue';
 
   definePageMeta({
     layout: 'lk',
@@ -18,8 +19,8 @@
 </script>
 
 <template>
-  <div>
-    <h2 class="title mb-4">Мои объекты</h2>
+  <div class="flex flex-col gap-6">
+    <LkPageHeader />
     <v-alert
       v-if="listingsList && listingsList.count === 0"
       class="mb-4"

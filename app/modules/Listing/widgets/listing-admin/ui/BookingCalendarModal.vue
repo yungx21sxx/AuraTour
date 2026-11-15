@@ -1,24 +1,29 @@
 <script setup lang="ts">
   import {
-    mdiCalendarMonthOutline,
     mdiCancel,
     mdiCheckCircle,
     mdiCheckCircleOutline,
+    mdiChevronLeft,
+    mdiChevronRight,
     mdiClockOutline,
     mdiClose,
     mdiHelpCircle,
+    mdiMenuDown,
     mdiPencil,
-    mdiTrashCanOutline,
   } from '@mdi/js';
-  import { Calendar } from 'v-calendar';
-  import useBooking from '~/modules/Booking/composables/useBooking';
-  import BookingCreateOrUpdateModal from '~/modules/Listing/features/booking-management/ui/BookingCreateOrUpdateModal.vue';
   import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import type { CloseDatesResponse } from '#shared/types/dto/booking.dto';
   import { apiFetch } from '~/common/api/client';
+  import BookingStayDetails from '~/modules/Listing/widgets/listing-admin/ui/BookingStayDetails.vue';
 
-  interface LocalBookingItemAdminResponse extends ListingBookingItemAdminResponse {
+  type CalendarBooking = ListingBookingItemAdminResponse & {
+    sourceType?: 'MANUAL' | 'ALEAN' | null;
+    aleanRoom?: { RoomCategoryName?: string | null } | null;
+    childrenAges?: number[] | null;
+    isAdminCreated?: boolean;
+  };
+
+  interface LocalBookingItemAdminResponse extends CalendarBooking {
     type: 'BOOKING';
   }
 
@@ -27,18 +32,20 @@
   }
 
   type CalendarEntry = LocalBookingItemAdminResponse | LocalCloseDatesResponse;
-  type BookingCalendarAttribute = {
-    dates: [Date, Date][];
-    popover: Record<string, never>;
-    highlight: {
-      fillMode: 'light';
-      contentClass: string;
-      color: string;
-    };
-    dot: string;
-    customData: CalendarEntry;
+  type CalendarView = 'month' | 'week' | 'day' | '4day';
+  type BookingCalendarEvent = {
+    name: string;
+    start: Date;
+    end: Date;
+    color: string;
+    timed: false;
+    entry: CalendarEntry;
   };
-  type BookingCalendarAttributeBase = Omit<BookingCalendarAttribute, 'highlight' | 'dot'>;
+  type CalendarExpose = {
+    title: string;
+    prev: () => void;
+    next: () => void;
+  };
 
   const isOpen = defineModel<boolean>('isOpen');
 
@@ -47,21 +54,6 @@
     closedDates: CloseDatesResponse[];
   }>();
   const { isMobile } = useDevice();
-  const { beautifyDate } = useBooking();
-
-  const bookingCreateOrUpdateModalOpen = ref(false);
-
-  const bookingToUpdate = ref<ListingBookingItemAdminResponse | null>(null);
-
-  const updateBooking = (booking: ListingBookingItemAdminResponse) => {
-    bookingToUpdate.value = booking;
-    bookingCreateOrUpdateModalOpen.value = true;
-  };
-
-  const onSaveHandler = async () => {
-    bookingCreateOrUpdateModalOpen.value = false;
-    await refreshNuxtData('listing-bookings');
-  };
 
   const bookingsAndClosedDates = computed<CalendarEntry[]>(() => {
     return [
@@ -70,59 +62,83 @@
     ];
   });
 
-  const bookingCalendar = computed<BookingCalendarAttribute[]>(() => {
-    return bookingsAndClosedDates.value.map((entry) => {
-      const baseAttribute: BookingCalendarAttributeBase = {
-        dates: [[new Date(entry.checkIn), new Date(entry.checkOut)]],
-        popover: {},
-        customData: entry,
-      };
+  const calendar = ref<CalendarExpose | null>(null);
+  const focus = ref('');
+  const type = ref<CalendarView>('month');
+  const typeToLabel: Record<CalendarView, string> = {
+    month: 'Месяц',
+    week: 'Неделя',
+    day: 'День',
+    '4day': '4 дня',
+  };
 
+  function toCalendarDate(value: Date | string) {
+    return value instanceof Date ? value : new Date(value);
+  }
+
+  const events = computed<BookingCalendarEvent[]>(() => {
+    return bookingsAndClosedDates.value.map((entry) => {
       if (entry.type === 'BOOKING') {
+        const guestName = `${entry.userName} ${entry.userSurname}`.trim();
         return {
-          ...baseAttribute,
-          highlight: {
-            fillMode: 'light',
-            contentClass: 'italic',
-            color: getStatusColor(entry.status),
-          },
-          dot: getStatusColor(entry.status),
+          name: guestName || 'Бронирование',
+          start: toCalendarDate(entry.checkIn),
+          end: toCalendarDate(entry.checkOut),
+          color: getStatusColor(entry.status),
+          timed: false,
+          entry,
         };
       }
 
       return {
-        ...baseAttribute,
-        highlight: {
-          fillMode: 'light',
-          contentClass: 'italic',
-          color: 'gray',
-        },
-        dot: 'gray',
+        name: entry.roomName ? `Закрыто · ${entry.roomName}` : 'Закрытые даты',
+        start: toCalendarDate(entry.checkIn),
+        end: toCalendarDate(entry.checkOut),
+        color: 'grey',
+        timed: false,
+        entry,
       };
     });
   });
 
-  const booking = ref<ListingBookingItemAdminResponse | null>(null);
-  const bookingDetailsModal = ref(false);
-
-  function openBookingDetails(selectedBooking: ListingBookingItemAdminResponse) {
-    booking.value = selectedBooking;
-    bookingDetailsModal.value = true;
+  function getEventColor(event: BookingCalendarEvent) {
+    return event.color;
   }
 
-  function getStatusText(status: string) {
-    switch (status) {
-      case 'PENDING':
-        return 'В ожидании';
-      case 'CONFIRMED':
-        return 'Подтверждено';
-      case 'CANCELLED':
-        return 'Отменено';
-      case 'COMPLETED':
-        return 'Завершено';
-      default:
-        return 'Неизвестно';
+  function setToday() {
+    focus.value = '';
+  }
+
+  function prev() {
+    calendar.value?.prev();
+  }
+
+  function next() {
+    calendar.value?.next();
+  }
+
+  function viewDay(_nativeEvent: Event, day: { date?: string }) {
+    if (!day.date) return;
+    focus.value = day.date;
+    type.value = 'day';
+  }
+
+  const booking = ref<CalendarBooking | null>(null);
+  const closedDateDetails = ref<LocalCloseDatesResponse | null>(null);
+  const detailsOpen = ref(false);
+  const deleteConfirmOpen = ref(false);
+
+  function showEvent(nativeEvent: Event, payload: { event: BookingCalendarEvent }) {
+    nativeEvent.stopPropagation();
+    const entry = payload.event.entry;
+    if (entry.type === 'BOOKING') {
+      closedDateDetails.value = null;
+      booking.value = entry;
+    } else {
+      booking.value = null;
+      closedDateDetails.value = entry;
     }
+    detailsOpen.value = true;
   }
 
   function getStatusIcon(status: string) {
@@ -143,7 +159,7 @@
   function getStatusColor(status: string) {
     switch (status) {
       case 'PENDING':
-        return 'orange';
+        return 'grey';
       case 'CONFIRMED':
         return 'green';
       case 'CANCELLED':
@@ -156,10 +172,21 @@
   }
 
   const deleteClosedDates = async (closedDate: CloseDatesResponse) => {
+    detailsOpen.value = false;
     await apiFetch(`/api/bookings/closed-dates/${closedDate.id}`, {
       method: 'DELETE',
     });
     await refreshNuxtData('closed-dates');
+  };
+
+  const deleteBooking = async () => {
+    if (!booking.value) return;
+    deleteConfirmOpen.value = false;
+    await apiFetch(`/api/bookings/${booking.value.id}`, {
+      method: 'DELETE',
+    });
+    detailsOpen.value = false;
+    await refreshNuxtData('listing-bookings');
   };
 </script>
 
@@ -200,207 +227,153 @@
             >
           </div>
           <p class="text-slate-600 text-sm mt-4">
-            Количество точек под датой - означает количество броней, которые на нее приходятся.
-            Нажмите на дату, чтобы посмотреть подробную информацию.
+            Полоса на датах — бронь или закрытый период. Нажмите на неё, чтобы открыть карточку.
           </p>
           <v-divider class="my-4"></v-divider>
-          <h3>Календарь бронирований</h3>
-          <Calendar
-            class="mt-4 calendar"
-            :attributes="bookingCalendar"
-            expanded
-            :rows="isMobile ? 4 : 2"
-            :columns="isMobile ? 1 : 2"
-          >
-            <template #day-popover="{ attributes }">
-              <div>
-                <div class="popover-content min-w-[200px]" style="padding: 8px">
-                  <div
-                    v-for="(attr, index) in attributes"
-                    :key="`${String(attr.key || 'attr')}-${index}`"
-                    class="mb-6"
-                  >
-                    <div v-if="attr.customData.type === 'BOOKING'" class="mb-2">
-                      <div class="header__info">
-                        <div class="header__name">
-                          {{ attr.customData.userName }} {{ attr.customData.userSurname }}
-                        </div>
-                        <div class="header__dates">
-                          <v-icon small class="mr-1" :icon="mdiCalendarMonthOutline"></v-icon>
-                          {{ beautifyDate(attr.customData.checkIn) }} -
-                          {{ beautifyDate(attr.customData.checkOut) }}
-                        </div>
-                        <div class="header__status mb-4">
-                          <v-chip
-                            v-if="attr.customData?.isLandlordCreated"
-                            :prepend-icon="getStatusIcon('CONFIRMED')"
-                            :color="getStatusColor('CONFIRMED')"
-                            >Закрыто владельцем</v-chip
-                          >
-                          <v-chip
-                            v-else
-                            :prepend-icon="getStatusIcon(attr.customData.status)"
-                            :color="getStatusColor(attr.customData.status)"
-                            >{{ getStatusText(attr.customData.status) }}</v-chip
-                          >
-                        </div>
-                        <v-btn block @click="openBookingDetails(attr.customData)">
-                          Подробнее
-                        </v-btn>
-                      </div>
-                    </div>
-                    <div v-else>
-                      <p class="mb-4">Комментарий: {{ attr.customData.comment || '-' }}</p>
-
-                      <p v-if="attr.customData.roomName" class="mb-4">
-                        Номер: {{ attr.customData.roomName }}
-                      </p>
-                      <v-chip v-if="attr.customData.closedBy === 'ADMIN'" color="primary"
-                        >Закрыто админом</v-chip
-                      >
-                      <v-chip v-else color="primary">Закрыто отельером</v-chip>
-                      <v-divider></v-divider>
-                      <v-btn
-                        variant="outlined"
-                        color="red"
-                        class="mt-4"
-                        @click="deleteClosedDates(attr.customData)"
-                        >Удалить</v-btn
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </Calendar>
+          <v-sheet>
+            <v-toolbar flat density="comfortable" class="px-2">
+              <v-btn class="me-4" color="grey-darken-2" variant="outlined" @click="setToday">
+                Сегодня
+              </v-btn>
+              <v-btn color="grey-darken-2" size="small" variant="text" icon @click="prev">
+                <v-icon size="small" :icon="mdiChevronLeft" />
+              </v-btn>
+              <v-btn color="grey-darken-2" size="small" variant="text" icon @click="next">
+                <v-icon size="small" :icon="mdiChevronRight" />
+              </v-btn>
+              <v-toolbar-title v-if="calendar" class="text-capitalize">
+                {{ calendar.title }}
+              </v-toolbar-title>
+              <v-spacer />
+              <v-menu location="bottom end">
+                <template #activator="{ props }">
+                  <v-btn color="grey-darken-2" variant="outlined" v-bind="props">
+                    <span>{{ typeToLabel[type] }}</span>
+                    <v-icon end :icon="mdiMenuDown" />
+                  </v-btn>
+                </template>
+                <v-list>
+                  <v-list-item @click="type = 'day'">
+                    <v-list-item-title>День</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item @click="type = 'week'">
+                    <v-list-item-title>Неделя</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item @click="type = 'month'">
+                    <v-list-item-title>Месяц</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item @click="type = '4day'">
+                    <v-list-item-title>4 дня</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+            </v-toolbar>
+          </v-sheet>
+          <v-sheet class="calendar-sheet">
+            <v-calendar
+              ref="calendar"
+              v-model="focus"
+              :events="events"
+              :event-color="getEventColor"
+              :type="type"
+              color="primary"
+              locale="ru"
+              first-day-of-week="1"
+              event-more-text="ещё {0}"
+              @click:date="viewDay"
+              @click:event="showEvent"
+              @click:more="viewDay"
+            />
+          </v-sheet>
         </div>
       </div>
     </v-card>
   </v-dialog>
-  <v-dialog v-model="bookingDetailsModal" max-width="600px" :fullscreen="isMobile">
-    <v-card>
-      <v-toolbar>
-        <v-btn :icon="mdiClose" @click="bookingDetailsModal = false" />
-        <v-toolbar-title>Детали бронирования</v-toolbar-title>
-      </v-toolbar>
-      <v-card-text v-if="booking">
-        <div class="header gap-4">
-          <v-avatar color="#7059FF">
-            {{ booking.userName.charAt(0) }}
-          </v-avatar>
-          <div class="header__info">
-            <div class="header__name">{{ booking.userName }} {{ booking.userSurname }}</div>
-            <div class="header__dates">
-              <v-icon small class="mr-1" :icon="mdiCalendarMonthOutline"></v-icon>
-              {{ beautifyDate(booking.checkIn) }} - {{ beautifyDate(booking.checkOut) }}
-            </div>
-            <div class="header__status">
-              <v-chip
-                :prepend-icon="getStatusIcon(booking.status)"
-                :color="getStatusColor(booking.status)"
-                >{{ getStatusText(booking.status) }}</v-chip
-              >
-            </div>
-          </div>
-        </div>
-        <div class="details">
-          <div v-if="booking.room" class="details__item">
-            <strong>Номер:</strong> {{ booking.room ? booking.room.name : 'Не указано' }}
-          </div>
-          <div class="details__item"><strong>Телефон:</strong> {{ booking.userPhone }}</div>
-          <div class="details__item"><strong>Взрослые:</strong> {{ booking.adults }}</div>
-          <div v-if="booking.childrens > 0" class="details__item">
-            <strong>Дети:</strong> {{ booking.childrens }}
-          </div>
-          <div v-if="booking.comment" class="details__item">
-            <strong>Комментарий:</strong> {{ booking.comment }}
-          </div>
-          <div v-if="booking.transfer" class="details__item">
-            <strong>Трансфер:</strong> Да
-            <div v-if="booking.transferComment">
-              <strong>Комментарий к трансферу:</strong> {{ booking.transferComment }}
-            </div>
-          </div>
-          <div class="details__item">
-            <strong>Количество ночей:</strong> {{ booking.nightsCount }}
-          </div>
-          <div v-if="booking.bonusApplied" class="details__item details__item_bonus">
-            <strong>Общая цена:</strong> <span>{{ booking.totalPriceWithBonus }} руб.</span
-            ><span class="line-through">{{ booking.totalPrice }} руб.</span>
-          </div>
-          <div v-else class="details__item">
-            <strong>Общая цена:</strong> {{ booking.totalPrice }} руб.
-          </div>
-          <div v-if="booking.bonusApplied" class="details__item details__item_bonus">
-            <strong>Предоплата:</strong> <span>{{ booking.prepayWithBonus }} руб.</span>
-            <div class="line-through">{{ booking.prepay }} руб.</div>
-          </div>
-          <div v-else class="details__item">
-            <strong>Предоплата:</strong> {{ booking.prepay }} руб.
-          </div>
-          <div v-if="booking.bonusApplied" class="details__item">
-            <strong>Использовано бонусов:</strong> {{ booking.bonusAppliedCount }}
-          </div>
-          <!-- Информация о пользователе -->
-          <div v-if="booking.user" class="details__user">
-            <v-divider class="my-4"></v-divider>
-            <h3>Информация о пользователе</h3>
-            <div class="details__item">
-              <strong>Пользователь:</strong> {{ booking.user.name }} {{ booking.user.surname }}
-            </div>
-            <div class="details__item"><strong>Email:</strong> {{ booking.user.email }}</div>
-            <div class="details__item"><strong>Телефон:</strong> {{ booking.user.phone }}</div>
-            <div class="details__item">
-              <strong>Бонусные баллы:</strong> {{ booking.user.bonusPoints }}
-            </div>
-          </div>
-          <BtnPrimary :prepend-icon="mdiPencil" @click="updateBooking(booking)"
-            >Редактировать</BtnPrimary
+  <v-dialog
+    v-model="detailsOpen"
+    max-width="680"
+    :fullscreen="isMobile"
+    scrollable
+    :aria-label="booking ? `Бронь №${booking.id}` : 'Закрытые даты'"
+  >
+    <BookingStayDetails
+      v-if="booking || closedDateDetails"
+      :booking="booking"
+      :closed-date="closedDateDetails"
+      :mobile="isMobile"
+      @close="detailsOpen = false"
+    >
+      <template #footer>
+        <template v-if="booking">
+          <v-btn variant="text" color="red" size="small" @click="deleteConfirmOpen = true">
+            Удалить
+          </v-btn>
+          <v-btn
+            color="primary"
+            variant="flat"
+            size="small"
+            class="ml-auto"
+            :prepend-icon="mdiPencil"
+            :to="`/admin/bookings/${booking.id}`"
           >
-          <v-btn variant="elevated" color="red" :prepend-icon="mdiTrashCanOutline">Удалить</v-btn>
-        </div>
-      </v-card-text>
-    </v-card>
+            Редактировать
+          </v-btn>
+        </template>
+        <v-btn
+          v-else-if="closedDateDetails"
+          variant="text"
+          color="red"
+          size="small"
+          @click="deleteClosedDates(closedDateDetails)"
+        >
+          Удалить период
+        </v-btn>
+      </template>
+    </BookingStayDetails>
   </v-dialog>
-  <BookingCreateOrUpdateModal
-    v-model:is-open="bookingCreateOrUpdateModalOpen"
-    :booking-to-update="bookingToUpdate"
-    @on-save="onSaveHandler"
-  />
+  <v-dialog v-model="deleteConfirmOpen" max-width="420">
+    <div class="confirm">
+      <h3>Удалить бронь №{{ booking?.id }}?</h3>
+      <p>Бронь исчезнет из календаря. Вернуть её отсюда нельзя.</p>
+      <div class="confirm__actions">
+        <v-btn variant="text" @click="deleteConfirmOpen = false">Отмена</v-btn>
+        <v-btn color="error" variant="flat" @click="deleteBooking">Удалить</v-btn>
+      </div>
+    </div>
+  </v-dialog>
 </template>
 
 <style scoped lang="scss">
-  .header {
+  .calendar-sheet {
+    height: min(720px, calc(100vh - 280px));
+    min-height: 480px;
+  }
+
+  .calendar-sheet :deep(.v-calendar) {
+    height: 100%;
+  }
+
+  .confirm {
+    padding: 24px;
+    background: #fff;
+    border-radius: 20px;
+  }
+
+  .confirm h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .confirm p {
+    margin: 8px 0 24px;
+    color: #5b5d72;
+    font-size: 0.875rem;
+  }
+
+  .confirm__actions {
     display: flex;
-    align-items: center;
-  }
-
-  .header__name {
-    font-weight: bold;
-    font-size: 18px;
-  }
-
-  .header__dates,
-  .header__status {
-    font-size: 14px;
-    color: #666;
-    display: flex;
-    align-items: center;
-    margin-top: 8px;
-  }
-
-  .details {
-    margin-top: 16px;
-  }
-
-  .details__item {
-    margin-bottom: 8px;
-    > * {
-      margin-right: 8px;
-    }
-  }
-
-  .details__user h3 {
-    margin-bottom: 12px;
+    justify-content: flex-end;
+    gap: 8px;
   }
 </style>

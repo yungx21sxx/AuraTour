@@ -1,18 +1,19 @@
 <script lang="ts" setup>
   import { SCOPES } from '#shared/auth/scopes';
-  import { mdiArrowTopRight, mdiViewDashboardOutline } from '@mdi/js';
+  import { mdiArrowTopRight } from '@mdi/js';
+  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
   import { getAdminNavigationItems } from '~/common/admin/navigation';
   import { useAuth } from '~/common/auth/useAuth';
+  import { useAuthUser } from '~/common/auth/useAuthUser';
 
   definePageMeta({
     layout: 'admin',
     requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
   });
 
-  useHead({ title: 'Панель управления' });
-
   const auth = useAuth();
-  const navigationItems = computed(() => getAdminNavigationItems(auth.role));
+  const authUser = useAuthUser();
+  const navigationItems = computed(() => getAdminNavigationItems(auth.role, authUser.value?.id));
   const navigationGroups = computed(() =>
     [
       {
@@ -31,22 +32,7 @@
 
 <template>
   <div class="space-y-8">
-    <header class="flex items-start gap-4">
-      <span
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
-        aria-hidden="true"
-      >
-        <v-icon :icon="mdiViewDashboardOutline" size="25" />
-      </span>
-      <div class="min-w-0">
-        <h1 class="m-0 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-          Панель управления
-        </h1>
-        <p class="mb-0 mt-2 text-sm leading-6 text-slate-500">
-          Всё для работы с жильём и бронированиями. Выберите нужный раздел.
-        </p>
-      </div>
-    </header>
+    <AdminPageHeader />
 
     <section
       v-for="group in navigationGroups"

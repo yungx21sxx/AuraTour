@@ -110,6 +110,12 @@
         <span class="line-clamp-2 text-lg font-semibold leading-6">
           {{ booking.listing.title }}
         </span>
+        <span
+          v-if="booking.aleanBookingPacket?.packetName"
+          class="mt-1 block text-sm font-medium leading-5 text-md3-onSurface"
+        >
+          {{ booking.aleanBookingPacket.packetName }}
+        </span>
         <span class="mt-2 flex items-center gap-1 text-xs text-slate-500">
           <v-icon :icon="mdiMapMarkerOutline" size="15" />
           {{ booking.listing.city }}

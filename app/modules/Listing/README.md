@@ -19,17 +19,17 @@ URL  ->  Stay  ->  quote  ->  карточки комнат и сайдбар
 
 ## Слои
 
-| Слой | Где | За что отвечает |
-| --- | --- | --- |
-| Shared | `shared/booking` | Правила без Vue: даты в query, доп. место, разбор тарифов Alean. Их вызывает и клиент, и сервер. |
-| Entity `listing` | `entities/listing` | Неизменяемый документ и чистые функции расчёта. |
-| Entity `booking` | `entities/booking` | Запрос проживания на странице объекта, типы гостевой формы, API админских броней. |
-| Feature `listing-session` | `features/listing-session` | Контекст страницы: документ, stay, quote, доступ, открытие календаря. |
-| Feature `listing-gallery` | `features/listing-gallery` | Какой слайд и какая модалка галереи открыты. Это UI, не сущность. |
-| Feature `booking-checkout` | `features/booking-checkout` | Сессия оформления. Общая часть одна, загрузка цены — две стратегии. |
-| Feature `booking-checkout-navigation` | `features/booking-checkout-navigation` | Переход со страницы объекта на чекаут. |
-| Feature `booking-management` | `features/booking-management` | Создание и правка брони из админ-панели на странице. |
-| Widgets | `widgets/*` | Сборка экранов. Виджет читает контекст или стор, сам правила цены не выдумывает. |
+| Слой                                  | Где                                    | За что отвечает                                                                                  |
+| ------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Shared                                | `shared/booking`                       | Правила без Vue: даты в query, доп. место, разбор тарифов Alean. Их вызывает и клиент, и сервер. |
+| Entity `listing`                      | `entities/listing`                     | Неизменяемый документ и чистые функции расчёта.                                                  |
+| Entity `booking`                      | `entities/booking`                     | Запрос проживания на странице объекта, типы гостевой формы, API админских броней.                |
+| Feature `listing-session`             | `features/listing-session`             | Контекст страницы: документ, stay, quote, доступ, открытие календаря.                            |
+| Feature `listing-gallery`             | `features/listing-gallery`             | Какой слайд и какая модалка галереи открыты. Это UI, не сущность.                                |
+| Feature `booking-checkout`            | `features/booking-checkout`            | Сессия оформления. Общая часть одна, загрузка цены — две стратегии.                              |
+| Feature `booking-checkout-navigation` | `features/booking-checkout-navigation` | Переход со страницы объекта на чекаут.                                                           |
+| Feature `booking-management`          | `features/booking-management`          | Создание и правка брони из админ-панели на странице.                                             |
+| Widgets                               | `widgets/*`                            | Сборка экранов. Виджет читает контекст или стор, сам правила цены не выдумывает.                 |
 
 Импорт идёт только вниз: виджет → фича → сущность → `shared`. Сущность не импортирует фичу и виджет.
 
@@ -96,11 +96,11 @@ Alean:
 
 ## Страницы
 
-| URL | Виджет |
-| --- | --- |
-| `/listing/:id` | `UnifiedListingPageContent` |
-| `/hotel/:CID` | `UnifiedListingPageContent` |
-| `/booking/listing` | `ListingBookingPageWidget` |
-| `/booking/hotel` | `HotelBookingPageWidget` |
+| URL                | Виджет                      |
+| ------------------ | --------------------------- |
+| `/listing/:id`     | `UnifiedListingPageContent` |
+| `/hotel/:CID`      | `UnifiedListingPageContent` |
+| `/booking/listing` | `ListingBookingPageWidget`  |
+| `/booking/hotel`   | `HotelBookingPageWidget`    |
 
 Админ-панель не имеет своего маршрута. Она монтируется на странице объекта для администратора, менеджера и владельца.

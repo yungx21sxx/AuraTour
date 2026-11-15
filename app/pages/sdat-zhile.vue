@@ -297,7 +297,6 @@
     </section>
   </main>
 </template>
-
 <style scoped lang="scss">
   .hero {
     background-image:

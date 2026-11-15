@@ -23,27 +23,32 @@ h1 {
   //margin-bottom: 0.67em;
   @apply text-md3-primary;
 }
+
 h2 {
   font-size: 1.5em;
   font-weight: 600;
   //margin-bottom: 0.75em;
   @apply text-md3-primary;
 }
+
 h3 {
   font-size: 1.17em;
   font-weight: 500;
   //margin-bottom: 0.83em;
 }
+
 h4 {
   font-size: 1em;
   font-weight: 500;
   //margin-bottom: 1em;
 }
+
 h5 {
   font-size: 0.83em;
   font-weight: 600;
   //margin-bottom: 1.33em;
 }
+
 h6 {
   font-size: 0.67em;
   font-weight: 600;
@@ -73,6 +78,7 @@ h6 {
 .bg-gray {
   background: #f7f8f9;
 }
+
 .v-rating {
   white-space: wrap !important;
 }
@@ -120,7 +126,7 @@ a {
 }
 
 .wrapper {
-  max-width: 1260px;
+  max-width: 1300px;
   overflow: visible;
   width: 100%;
   margin: 0 auto;
@@ -137,6 +143,7 @@ a {
 .wrapper {
   padding: 0 16px;
 }
+
 .v-breadcrumbs {
   padding: 0 !important;
 }
@@ -180,6 +187,7 @@ a {
 .filters-modal .v-card-item__content {
   overflow: visible;
 }
+
 .v-window {
   overflow-y: auto;
 }

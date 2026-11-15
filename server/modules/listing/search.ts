@@ -11,7 +11,9 @@ import { getAleanInfrastructureNames, mapDistanceList, sortPhotosByPosition } fr
 
 type SearchSortBy = 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'early' | 'last';
 
-export async function searchFilteredListings<T extends IListingMapResponse | IListingCatalogResponse>(
+export async function searchFilteredListings<
+  T extends IListingMapResponse | IListingCatalogResponse,
+>(
   bookingInfo: BookingInfoDTO,
   sortFilters: FiltersDTO,
   sortBy: SearchSortBy = 'popularity',
@@ -68,12 +70,8 @@ export async function searchFilteredListings<T extends IListingMapResponse | ILi
     const averageRating =
       listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
 
-    const manualPhotos = sortPhotosByPosition(manualData?.photos).map(
-      (photo) => photo.urlMin,
-    );
-    const photos = isManual
-      ? manualPhotos
-      : aleanData?.HotelImageList.map((img) => img.Url) || [];
+    const manualPhotos = sortPhotosByPosition(manualData?.photos).map((photo) => photo.urlMin);
+    const photos = isManual ? manualPhotos : aleanData?.HotelImageList.map((img) => img.Url) || [];
 
     // Формирование объекта
     return {

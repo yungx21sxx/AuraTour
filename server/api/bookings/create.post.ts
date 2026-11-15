@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Prisma } from '~~/prisma/generated/client';
 import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
 import { createBookingFromDto } from '#server/modules/booking';
+import { toPublicError } from '#server/modules/booking/publicError';
 
 export default defineEventHandler(async (event) => {
   try {
@@ -40,20 +41,6 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    return sendError(
-      event,
-      createError({
-        statusCode:
-          error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number'
-            ? error.statusCode
-            : 500,
-        statusMessage:
-          error instanceof Error &&
-          'statusMessage' in error &&
-          typeof error.statusMessage === 'string'
-            ? error.statusMessage
-            : 'Внутренняя ошибка сервера',
-      }),
-    );
+    return sendError(event, toPublicError(error));
   }
 });

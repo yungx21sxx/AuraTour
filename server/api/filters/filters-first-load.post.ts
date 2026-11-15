@@ -1,4 +1,10 @@
-import { loadHousingTypes, getMinAndMaxPriceForCity, countListingsPerAmenityByCity, countListingsPerFoodTypeByCity, countListingsPerInfrastructureByCity } from '#server/modules/filters';
+import {
+  loadHousingTypes,
+  getMinAndMaxPriceForCity,
+  countListingsPerAmenityByCity,
+  countListingsPerFoodTypeByCity,
+  countListingsPerInfrastructureByCity,
+} from '#server/modules/filters';
 import type { FetchCatalogBookingInfoDTO } from '#shared/types/dto/catalog.dto';
 export default defineEventHandler(async (event) => {
   const dto = await readBody<FetchCatalogBookingInfoDTO>(event);

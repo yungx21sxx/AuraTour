@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { SCOPES } from '#shared/auth/scopes';
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
+  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
 
   definePageMeta({
@@ -24,10 +25,10 @@
 </script>
 
 <template>
-  <div v-if="listings">
-    <h2 class="mb-4">Объекты на модерации</h2>
+  <div v-if="listings" class="flex flex-col gap-4">
+    <AdminPageHeader />
     <v-alert v-if="listings.length === 0" class="mb-4" type="info">Пока нет объектов</v-alert>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <ListingItemCatalog
         v-for="listing of listings"
         :key="listing.id"

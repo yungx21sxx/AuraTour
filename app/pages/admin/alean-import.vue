@@ -14,6 +14,7 @@
     mdiRefresh,
   } from '@mdi/js';
   import { apiFetch } from '~/common/api/client';
+  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
 
   definePageMeta({
     layout: 'admin',
@@ -264,13 +265,7 @@
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-4">
-      <div>
-        <h1 class="text-h4 font-weight-medium mb-2">Импорт новых объектов Alean</h1>
-        <p class="text-medium-emphasis">
-          Сначала обновляет информацию по существующим объектам, затем выгружает новые и показывает
-          статусы в реальном времени через SSE.
-        </p>
-      </div>
+      <AdminPageHeader />
 
       <div class="flex flex-wrap gap-3">
         <v-btn

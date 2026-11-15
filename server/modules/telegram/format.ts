@@ -2,7 +2,11 @@ import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.
 import { parsePhoneNumber } from 'libphonenumber-js';
 import { getWordWithProperEnding } from '#shared/utils/wordForms';
 
-export function extraPlacesInfo(extraPlacesCount: number, extraPlacePrice: number, extraPlaceFreeAge: number) {
+export function extraPlacesInfo(
+  extraPlacesCount: number,
+  extraPlacePrice: number,
+  extraPlaceFreeAge: number,
+) {
   // Если хотя бы одно из полей отсутствует, не отображаем информацию
   if (extraPlacesCount === null || extraPlacePrice === null || extraPlaceFreeAge === null) {
     return null;

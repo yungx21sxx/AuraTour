@@ -1,11 +1,4 @@
 <script setup lang="ts">
-  import {
-    mdiCalendarCheck,
-    mdiCity,
-    mdiCurrencyRub,
-    mdiFileDocumentOutline,
-    mdiWhatsapp,
-  } from '@mdi/js';
   import StatisticsInsightsSection from '~/modules/Admin/Statistics/components/StatisticsInsightsSection.vue';
   import StatisticsRevenueCharts from '~/modules/Admin/Statistics/components/StatisticsRevenueCharts.vue';
   import StatisticsSummaryCards from '~/modules/Admin/Statistics/components/StatisticsSummaryCards.vue';
@@ -31,57 +24,15 @@
   const cityMetricCards: Array<{
     key: keyof StatisticsMetrics;
     title: string;
-    icon: string;
-    cardClass: string;
-    iconClass: string;
   }> = [
-    {
-      key: 'submits',
-      title: 'Заявки',
-      icon: mdiFileDocumentOutline,
-      cardClass: 'border-amber-200 bg-amber-50/80',
-      iconClass: 'bg-amber-100 text-amber-700',
-    },
-    {
-      key: 'bookings',
-      title: 'Брони',
-      icon: mdiCalendarCheck,
-      cardClass: 'border-emerald-200 bg-emerald-50/80',
-      iconClass: 'bg-emerald-100 text-emerald-700',
-    },
-    {
-      key: 'whatsup',
-      title: 'Комуникация',
-      icon: mdiWhatsapp,
-      cardClass: 'border-sky-200 bg-sky-50/80',
-      iconClass: 'bg-sky-100 text-sky-700',
-    },
-    {
-      key: 'revenue',
-      title: 'Прибыль',
-      icon: mdiCurrencyRub,
-      cardClass: 'border-violet-200 bg-violet-50/80',
-      iconClass: 'bg-violet-100 text-violet-700',
-    },
+    { key: 'submits', title: 'Заявки' },
+    { key: 'bookings', title: 'Брони' },
+    { key: 'whatsup', title: 'WhatsApp' },
+    { key: 'revenue', title: 'Прибыль' },
   ];
 
   function formatMetricValue(key: keyof StatisticsMetrics, value: number) {
     return key === 'revenue' ? currencyFormatter.format(value) : String(value);
-  }
-
-  function getTotalActivity(city: StatisticsCity) {
-    return city.metrics.submits + city.metrics.bookings + city.metrics.whatsup;
-  }
-
-  function getListingTypeActivity(city: StatisticsCity) {
-    return city.listingTypes.reduce(
-      (total, listingType) =>
-        total +
-        listingType.metrics.submits +
-        listingType.metrics.bookings +
-        listingType.metrics.whatsup,
-      0,
-    );
   }
 </script>
 
@@ -114,181 +65,50 @@
         </v-chip>
       </div>
 
-      <v-expansion-panels variant="accordion" multiple>
+      <v-expansion-panels class="city-list" variant="accordion" multiple>
         <v-expansion-panel
           v-for="city in props.cities"
           :key="city.cityName"
+          class="city-panel"
           elevation="0"
-          class="overflow-hidden border border-slate-200 shadow-sm"
         >
-          <v-expansion-panel-title class="px-3 py-3 sm:px-5 sm:py-5">
-            <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div class="flex min-w-0 items-center gap-4">
-                <div
-                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-700"
-                >
-                  <v-icon :icon="mdiCity"></v-icon>
-                </div>
-
-                <div class="min-w-0">
-                  <div class="truncate text-base font-bold text-slate-900 sm:text-lg">
-                    {{ city.cityName }}
-                  </div>
-                  <div class="mt-1 text-xs text-slate-500 sm:text-sm">
-                    {{ city.listingTypes.length }} типов жилья,
-                    {{ getListingTypeActivity(city) }} активностей
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap gap-2">
-                <v-chip size="small" variant="tonal" color="warning">
-                  {{ city.metrics.submits }} заявок
-                </v-chip>
-                <v-chip size="small" variant="tonal" color="success">
-                  {{ city.metrics.bookings }} броней
-                </v-chip>
-                <v-chip size="small" variant="tonal" color="info">
-                  {{ city.metrics.whatsup }} WhatsApp
-                </v-chip>
-                <v-chip size="small" variant="tonal" color="secondary">
-                  {{ formatMetricValue('revenue', city.metrics.revenue) }}
-                </v-chip>
-              </div>
-            </div>
+          <v-expansion-panel-title class="city-panel__title">
+            <span class="city-head">
+              <span class="city-head__name">{{ city.cityName }}</span>
+              <span class="city-head__profit">
+                {{ formatMetricValue('revenue', city.metrics.revenue) }}
+              </span>
+            </span>
           </v-expansion-panel-title>
 
-          <v-expansion-panel-text class="border-t border-slate-100 bg-slate-50/60">
-            <div class="space-y-8 px-2 py-2 md:px-4 md:py-4">
-              <section>
-                <div class="mb-4 flex items-center justify-between">
-                  <h4 class="text-base font-semibold text-slate-900">Общие показатели</h4>
-                  <span class="text-sm text-slate-500">
-                    Всего {{ getTotalActivity(city) }} взаимодействий
-                  </span>
-                </div>
+          <v-expansion-panel-text>
+            <dl class="city-metrics">
+              <div
+                v-for="metricCard in cityMetricCards"
+                :key="`${city.cityName}-${metricCard.key}`"
+              >
+                <dt>{{ metricCard.title }}</dt>
+                <dd>{{ formatMetricValue(metricCard.key, city.metrics[metricCard.key]) }}</dd>
+              </div>
+            </dl>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <div
-                    v-for="metricCard in cityMetricCards"
-                    :key="`${city.cityName}-${metricCard.key}`"
-                    :class="[
-                      'rounded-3xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md',
-                      metricCard.cardClass,
-                    ]"
-                  >
-                    <div class="flex items-start justify-between gap-3">
-                      <div>
-                        <div
-                          class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
-                        >
-                          {{ metricCard.title }}
-                        </div>
-                        <div class="mt-2 text-xl font-bold text-slate-900 sm:mt-3 sm:text-2xl">
-                          {{ formatMetricValue(metricCard.key, city.metrics[metricCard.key]) }}
-                        </div>
-                      </div>
-
-                      <div
-                        :class="[
-                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl',
-                          metricCard.iconClass,
-                        ]"
-                      >
-                        <v-icon :icon="metricCard.icon"></v-icon>
-                      </div>
-                    </div>
+            <div v-if="city.listingTypes.length > 0" class="city-types">
+              <h4>Типы жилья</h4>
+              <ul>
+                <li v-for="listingType in city.listingTypes" :key="listingType.listingType">
+                  <div class="city-type">
+                    <span class="city-type__name">{{ listingType.listingType }}</span>
+                    <span class="city-type__profit">
+                      {{ formatMetricValue('revenue', listingType.metrics.revenue) }}
+                    </span>
                   </div>
-                </div>
-              </section>
-
-              <section v-if="city.listingTypes.length > 0">
-                <div class="mb-4 flex items-center justify-between">
-                  <h4 class="text-base font-semibold text-slate-900">По типам жилья</h4>
-                  <span class="text-sm text-slate-500">
-                    {{ city.listingTypes.length }} категорий
-                  </span>
-                </div>
-
-                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <v-card
-                    v-for="listingType in city.listingTypes"
-                    :key="listingType.listingType"
-                    class="rounded-3xl border border-slate-200 bg-white/95 shadow-sm"
-                    elevation="0"
-                  >
-                    <v-card-text class="p-5">
-                      <div
-                        class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
-                      >
-                        <div>
-                          <div class="text-sm font-semibold text-slate-900 sm:text-base">
-                            {{ listingType.listingType }}
-                          </div>
-                          <div class="mt-1 text-xs text-slate-500 sm:text-sm">
-                            {{
-                              listingType.metrics.submits +
-                              listingType.metrics.bookings +
-                              listingType.metrics.whatsup
-                            }}
-                            активностей
-                          </div>
-                        </div>
-
-                        <v-chip size="small" color="primary" variant="tonal">
-                          {{ formatMetricValue('revenue', listingType.metrics.revenue) }}
-                        </v-chip>
-                      </div>
-
-                      <div class="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-                        <div class="rounded-2xl bg-amber-50 px-3 py-3">
-                          <div class="text-xs font-medium uppercase tracking-wide text-amber-700">
-                            Заявки
-                          </div>
-                          <div
-                            class="mt-1 text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
-                          >
-                            {{ listingType.metrics.submits }}
-                          </div>
-                        </div>
-
-                        <div class="rounded-2xl bg-emerald-50 px-3 py-3">
-                          <div class="text-xs font-medium uppercase tracking-wide text-emerald-700">
-                            Брони
-                          </div>
-                          <div
-                            class="mt-1 text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
-                          >
-                            {{ listingType.metrics.bookings }}
-                          </div>
-                        </div>
-
-                        <div class="rounded-2xl bg-sky-50 px-3 py-3">
-                          <div class="text-xs font-medium uppercase tracking-wide text-sky-700">
-                            Коммуникации
-                          </div>
-                          <div
-                            class="mt-1 text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
-                          >
-                            {{ listingType.metrics.whatsup }}
-                          </div>
-                        </div>
-
-                        <div class="rounded-2xl bg-violet-50 px-3 py-3">
-                          <div class="text-xs font-medium uppercase tracking-wide text-violet-700">
-                            Прибыль
-                          </div>
-                          <div
-                            class="mt-1 break-words text-base font-semibold text-slate-900 sm:mt-2 sm:text-lg"
-                          >
-                            {{ formatMetricValue('revenue', listingType.metrics.revenue) }}
-                          </div>
-                        </div>
-                      </div>
-                    </v-card-text>
-                  </v-card>
-                </div>
-              </section>
+                  <p>
+                    {{ listingType.metrics.submits }} заявок,
+                    {{ listingType.metrics.bookings }} броней,
+                    {{ listingType.metrics.whatsup }} WhatsApp
+                  </p>
+                </li>
+              </ul>
             </div>
           </v-expansion-panel-text>
         </v-expansion-panel>
@@ -305,3 +125,149 @@
     </v-alert>
   </div>
 </template>
+
+<style scoped>
+  .city-list :deep(.v-expansion-panel) {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .city-list :deep(.v-expansion-panel::after) {
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+
+  .city-list :deep(.v-expansion-panel-title) {
+    min-height: 52px;
+    padding: 12px 0;
+    letter-spacing: 0;
+    touch-action: manipulation;
+  }
+
+  .city-list :deep(.v-expansion-panel-title:hover) {
+    background: rgba(15, 23, 42, 0.03);
+  }
+
+  .city-list :deep(.v-expansion-panel-title:focus-visible) {
+    outline: 2px solid #535a92;
+    outline-offset: -2px;
+  }
+
+  .city-list :deep(.v-expansion-panel-text__wrapper) {
+    padding: 0 0 16px;
+  }
+
+  .city-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: baseline;
+    width: 100%;
+    padding-right: 8px;
+  }
+
+  .city-head__name {
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .city-head__profit {
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
+  .city-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin: 4px 0 0;
+  }
+
+  .city-metrics div {
+    min-width: 0;
+  }
+
+  .city-metrics dt {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .city-metrics dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
+  .city-types {
+    margin-top: 16px;
+  }
+
+  .city-types h4 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .city-types ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .city-types li {
+    padding: 10px 0;
+    border-top: 1px solid rgba(15, 23, 42, 0.12);
+  }
+
+  .city-type {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: baseline;
+  }
+
+  .city-type__name {
+    min-width: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .city-type__profit {
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+
+  .city-types p {
+    margin: 2px 0 0;
+    color: #64748b;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  @media (min-width: 720px) {
+    .city-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .city-list :deep(.v-expansion-panel-title) {
+      transition: none;
+    }
+  }
+</style>
