@@ -1,16 +1,12 @@
 import { prisma } from '#server/db/prisma';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import fs from 'fs';
 import sharp from 'sharp';
+import { photoPath } from '#server/utils/media-storage';
 
 interface rotateDTO {
   target: 'left' | 'right';
   photoId: number;
 }
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.resolve(path.dirname(__filename), '../../');
 
 export default defineEventHandler(async (event) => {
   const { target, photoId } = await readBody<rotateDTO>(event);
@@ -32,10 +28,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, message: 'Фотография не найдена в БД' });
   }
 
-  const uploadDir =
-    process.env.NODE_ENV === 'development' ? './uploads' : path.join(__dirname, './uploads');
-  const filePathFull = path.join(uploadDir, path.basename(photo.urlFull));
-  const filePathMin = path.join(uploadDir, path.basename(photo.urlMin));
+  const filePathFull = photoPath(photo.urlFull);
+  const filePathMin = photoPath(photo.urlMin);
 
   if (!fs.existsSync(filePathFull) || !fs.existsSync(filePathMin)) {
     throw createError({ statusCode: 404, message: 'Фотография не найдена в файлах' });

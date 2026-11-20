@@ -1,6 +1,3 @@
-import path from 'path';
-import { fileURLToPath } from 'url';
-
 import type { H3Event, MultiPartData } from 'h3';
 import { writePhoto } from '#server/modules/media';
 

@@ -1,10 +1,6 @@
-import { fileURLToPath } from 'url';
-import path from 'path';
 import fs from 'fs';
 import { prisma } from '#server/db/prisma';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.resolve(path.dirname(__filename), '../../');
+import { videoPath } from '#server/utils/media-storage';
 
 export default defineEventHandler(async (event) => {
   const videoId = getRouterParam(event, 'videoId');
@@ -13,13 +9,7 @@ export default defineEventHandler(async (event) => {
       id: parseInt(<string>videoId),
     },
   });
-  let uploadDir = '';
-  if (process.env.NODE_ENV === 'development') {
-    uploadDir = './videos';
-  } else {
-    uploadDir = path.join(__dirname, '/videos');
-  }
-  const filePath = uploadDir + '/' + deletedVideo.url.split('/').pop();
+  const filePath = videoPath(deletedVideo.url);
   if (!fs.existsSync(filePath)) {
     return createError({
       statusCode: 404,

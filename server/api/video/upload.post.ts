@@ -1,11 +1,6 @@
 import type { H3Event } from 'h3';
-import { defineEventHandler, readMultipartFormData } from 'h3';
-import path, { join } from 'path';
-import { fileURLToPath } from 'url';
+import { defineEventHandler } from 'h3';
 import { writeVideo } from '#server/modules/media';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.resolve(path.dirname(__filename), '../../');
 
 export default defineEventHandler(async (event: H3Event) => {
   const formData = await readFormData(event);
