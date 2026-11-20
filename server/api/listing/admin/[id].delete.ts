@@ -1,11 +1,7 @@
 import { prisma } from '#server/db/prisma';
-import path from 'path';
 import fs from 'fs';
-import { fileURLToPath } from 'url';
 import { CacheUtils } from '#server/utils/cache.utils';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.resolve(path.dirname(__filename), '../../');
+import { photoPath } from '#server/utils/media-storage';
 
 export default defineEventHandler(async (event) => {
   try {
@@ -27,13 +23,6 @@ export default defineEventHandler(async (event) => {
       },
     });
 
-    let uploadDir = '';
-    if (process.env.NODE_ENV === 'development') {
-      uploadDir = './uploads';
-    } else {
-      uploadDir = path.join(__dirname, './uploads');
-    }
-
     if (!listing) return null;
 
     const deletedListing = await prisma.listing.delete({
@@ -44,8 +33,8 @@ export default defineEventHandler(async (event) => {
 
     if (listing.manualListingData) {
       for (const photo of listing.manualListingData.photos) {
-        const filePathFull = uploadDir + '/' + photo.urlFull.split('/')[2];
-        const filePathMin = uploadDir + '/' + photo.urlMin.split('/')[2];
+        const filePathFull = photoPath(photo.urlFull);
+        const filePathMin = photoPath(photo.urlMin);
         if (!fs.existsSync(filePathFull) || !fs.existsSync(filePathMin)) {
           continue;
         }
@@ -55,8 +44,8 @@ export default defineEventHandler(async (event) => {
       if (listing.manualListingData.rooms && listing.manualListingData.rooms.length > 0) {
         for (const room of listing.manualListingData.rooms) {
           for (const photo of room.photos) {
-            const filePathFull = uploadDir + '/' + photo.urlFull.split('/')[2];
-            const filePathMin = uploadDir + '/' + photo.urlMin.split('/')[2];
+            const filePathFull = photoPath(photo.urlFull);
+            const filePathMin = photoPath(photo.urlMin);
             if (!fs.existsSync(filePathFull) || !fs.existsSync(filePathMin)) {
               continue;
             }

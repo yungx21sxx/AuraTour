@@ -1,42 +1,27 @@
 import { prisma } from '#server/db/prisma';
-import fs from 'fs';
 import type { MultiPartData } from 'h3';
 import heicConvert from 'heic-convert';
-import path from 'path';
 import sharp from 'sharp';
-import { fileURLToPath } from 'url';
 import * as uuid from 'uuid';
 import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.resolve(path.dirname(__filename), '../../../');
+import { ensureUploadDir, PHOTO_PUBLIC_PREFIX, photoPath } from '#server/utils/media-storage';
 
 function createFileUrl() {
-  const staticUrl = '/uploads/';
   const photoHash = uuid.v4();
   const fileNameFull = photoHash + '.webp';
   const fileNameMin = photoHash + '-min.webp';
-  let uploadDir = '';
+  ensureUploadDir();
 
-  if (process.env.NODE_ENV === 'development') {
-    uploadDir = './uploads';
-  } else {
-    uploadDir = path.join(__dirname, '/uploads');
-  }
   return {
-    urlMin: staticUrl + fileNameMin,
-    urlFull: staticUrl + fileNameFull,
-    filePathFull: uploadDir + '/' + fileNameFull,
-    filePathMin: uploadDir + '/' + fileNameMin,
-    uploadDir,
+    urlMin: PHOTO_PUBLIC_PREFIX + fileNameMin,
+    urlFull: PHOTO_PUBLIC_PREFIX + fileNameFull,
+    filePathFull: photoPath(fileNameFull),
+    filePathMin: photoPath(fileNameMin),
   };
 }
-export async function writePhoto(file: MultiPartData): Promise<PhotoUploadResponse | null> {
-  const { urlMin, urlFull, filePathFull, filePathMin, uploadDir } = createFileUrl();
 
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, '0777');
-  }
+export async function writePhoto(file: MultiPartData): Promise<PhotoUploadResponse | null> {
+  const { urlMin, urlFull, filePathFull, filePathMin } = createFileUrl();
 
   try {
     let fileBuffer: Uint8Array<ArrayBufferLike>;

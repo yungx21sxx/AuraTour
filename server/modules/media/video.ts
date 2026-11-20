@@ -1,32 +1,18 @@
-import { fileURLToPath } from 'url';
 import * as uuid from 'uuid';
-import path from 'path';
 import { writeFile, unlink } from 'fs/promises';
 import ffmpeg from 'fluent-ffmpeg';
-import fs from 'fs';
 import { prisma } from '#server/db/prisma';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.resolve(path.dirname(__filename), '../../../');
+import { ensureVideoDir, VIDEO_PUBLIC_PREFIX, videoPath } from '#server/utils/media-storage';
 
 function createFileURL(fileNameOriginal: string) {
-  const staticUrl = '/uploads/video/';
   const videoHash = uuid.v4();
   const fileNameCompressed = videoHash + '.mp4';
-
-  let uploadDir = '';
-
-  if (process.env.NODE_ENV === 'development') {
-    uploadDir = './videos';
-  } else {
-    uploadDir = path.join(__dirname, '/videos');
-  }
+  ensureVideoDir();
 
   return {
-    filePathOriginal: uploadDir + '/' + fileNameOriginal,
-    filePathCompressed: uploadDir + '/' + fileNameCompressed,
-    fileUrl: staticUrl + fileNameCompressed,
-    uploadDir,
+    filePathOriginal: videoPath(fileNameOriginal),
+    filePathCompressed: videoPath(fileNameCompressed),
+    fileUrl: VIDEO_PUBLIC_PREFIX + fileNameCompressed,
   };
 }
 
@@ -66,11 +52,7 @@ function getPluralForm(number: number, forms: string[]) {
 }
 
 export async function writeVideo(file: File, title: string, listingId: number) {
-  const { filePathCompressed, fileUrl, filePathOriginal, uploadDir } = createFileURL(file.name);
-
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, '0777');
-  }
+  const { filePathCompressed, fileUrl, filePathOriginal } = createFileURL(file.name);
 
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
