@@ -39,8 +39,8 @@
   const createdDate = computed(() => createdDateFormatter.format(new Date(booking.createdAt)));
   const guestName = computed(() =>
     booking.user
-      ? [booking.user.name, booking.user.surname].filter(Boolean).join(' ')
-      : [booking.userName, booking.userSurname].filter(Boolean).join(' '),
+      ? [booking.user.name, booking.user.surname, booking.user.patronymic].filter(Boolean).join(' ')
+      : [booking.userName, booking.userSurname, booking.userPatronymic].filter(Boolean).join(' '),
   );
   const statusText = computed(() => {
     if (booking.isLandlordCreated) return 'Закрыто владельцем';

@@ -1,106 +1,180 @@
-# Модуль Listing
+# Заявка в личном кабинете Алеан
 
-Страница объекта, чекаут и админские действия на этой странице. Модуль собран по FSD: общий слой не знает про Vue, сущность не знает про виджет, виджет только собирает экран.
+Инструкция для реализации. Один вызов создаёт и запись в кабинете агента, и бронь: проживание и авиаперелёт становятся заказами внутри одного номера заявки. Метод не вызывать при открытии страницы и не вызывать повторно для того же выбора.
 
-## Поток данных
+## Когда вызывать
 
-Цена на карточке и цена брони — разные вещи.
+Гость уже выбрал отель, номер, даты и рейс. Строки `Line` и `SearchToken` этого выбора лежат в кэше и им меньше 2 часов. Анкета заполнена. Кнопка отправки нажимается один раз.
 
-1. Страница загружает **документ** объекта и не меняет его.
-2. Даты и гости живут в **запросе проживания** (`Stay`) и в query страницы.
-3. **Расчёт** (`quote`) — чистая функция от документа и запроса. Результат не записывается обратно в документ.
-4. Кнопка «Забронировать» открывает отдельную страницу чекаута. Чекаут заново читает query и спрашивает итоговую цену у сервера.
+Если кэша уже нет, заявку из этих строк создать нельзя. Гостя возвращают к выбору тура.
 
+## Вызов
+
+SOAP `MakeTourPackageReservation` на `https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/ItwsReservation2Service`.
+
+Нужна сессия агента: `Login` на `IewsServer`, дальше `SessionID` во все методы. Search-API и его Basic Auth для этого вызова не подходят.
+
+| Поле | Тип | Откуда |
+|---|---|---|
+| `SessionID` | string | сессия агента |
+| `ReservationDataXML` | string, XML | собранный ниже документ |
+| `MakeCustomerInvoice` | boolean | `false`, пока счёт сразу не нужен |
+
+`false` создаёт заявку без счёта. Счёт потом выставляет `MakeCustomerInvoice` по уже выданному номеру.
+
+## Откуда берутся строки
+
+Их нельзя собрать вручную и нельзя подставить `offerId` или `tourCID`.
+
+| Что кладём в XML | Откуда |
+|---|---|
+| `SearchToken` | корень того `GetTours`, из которого взято предложение. Если пакет собран из SOAP-таблицы отеля, токен лежит на этой таблице. Токен и строки должны быть из одного ответа |
+| `Abode.Line` | `line` выбранного предложения `GetTours`, либо `Visit.Line` выбранного заезда в SOAP |
+| `Transportation.Line` | `tline` того же предложения `GetTours`, либо `Line` выбранного `TransportationOffer` в SOAP. Это не `line` проживания |
+| `Transfer.Line` | только если гость включил трансфер: `Line` его `TransferOffer`. Иначе элемент `Transfer` не передавать |
+
+## ReservationDataXML
+
+Корень:
+
+```xml
+<ReservationData xmlns="urn:schemas-som-ru:tws-reservation2Data" SearchToken="...">
+  <ReservationList>
+    <PackageReservation>
+      ...
+    </PackageReservation>
+  </ReservationList>
+  <TouristList>
+    ...
+  </TouristList>
+</ReservationData>
 ```
-URL  ->  Stay  ->  quote  ->  карточки комнат и сайдбар
-                 \
-                  ->  /booking/listing или /booking/hotel  ->  серверный расчёт
+
+Для тура с перелётом внутри ровно один `PackageReservation`.
+
+### Проживание
+
+```xml
+<Abode Line="...">
+  <Place PlaceKind="BASE" TouristType="1" TouristID="t0"/>
+  <Place PlaceKind="BASE" TouristType="1" TouristID="t1"/>
+</Abode>
 ```
 
-## Слои
+`Line` обязателен. На каждого гостя один `Place`. `PlaceKind` обязателен: `BASE` — основное место, `EXT` — дополнительное, `NO_PLACE` — без места. `TouristID` указывает на туриста ниже.
 
-| Слой                                  | Где                                    | За что отвечает                                                                                  |
-| ------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Shared                                | `shared/booking`                       | Правила без Vue: даты в query, доп. место, разбор тарифов Alean. Их вызывает и клиент, и сервер. |
-| Entity `listing`                      | `entities/listing`                     | Неизменяемый документ и чистые функции расчёта.                                                  |
-| Entity `booking`                      | `entities/booking`                     | Запрос проживания на странице объекта, типы гостевой формы, API админских броней.                |
-| Feature `listing-session`             | `features/listing-session`             | Контекст страницы: документ, stay, quote, доступ, открытие календаря.                            |
-| Feature `listing-gallery`             | `features/listing-gallery`             | Какой слайд и какая модалка галереи открыты. Это UI, не сущность.                                |
-| Feature `booking-checkout`            | `features/booking-checkout`            | Сессия оформления. Общая часть одна, загрузка цены — две стратегии.                              |
-| Feature `booking-checkout-navigation` | `features/booking-checkout-navigation` | Переход со страницы объекта на чекаут.                                                           |
-| Feature `booking-management`          | `features/booking-management`          | Создание и правка брони из админ-панели на странице.                                             |
-| Widgets                               | `widgets/*`                            | Сборка экранов. Виджет читает контекст или стор, сам правила цены не выдумывает.                 |
+`TouristID` в Алеан заранее не существует. Его придумывают в этом документе: `t0`, `t1`. Он уникален внутри XML, начинается с буквы и без пробелов. Одно и то же значение стоит на месте и на туристе. В примере взрослого места `TouristType` равен `1`.
 
-Импорт идёт только вниз: виджет → фича → сущность → `shared`. Сущность не импортирует фичу и виджет.
+### Перелёт
 
-## Документ
+```xml
+<Transportation Line="..."/>
+```
 
-`useListingStore` хранит один активный документ:
+`Line` обязателен. Это строка выбранного рейса, не строка проживания.
 
-- `MANUAL` — свой объект, `GET /api/listing/:id`;
-- `ALEAN` — отель поставщика, `GET /api/alean/hotel/:cid`.
+### Трансфер
 
-Второй тип не держится пустой заглушкой. Смена объекта заменяет документ целиком.
+Элемент не передаётся, пока гость его не включил. Если включил:
 
-## Запрос проживания
+```xml
+<Transfer Line="..." ForConnect="79001234567" NameBoard="Иванов"/>
+```
 
-`Stay` — это `checkIn`, `checkOut`, `adults`, `children`, `childrenAges`.
+`Line` обязателен внутри элемента. `ForConnect` — телефон для встречи. `NameBoard` — текст таблички. В проверенном пакете трансфер один: легковой автомобиль до 4 человек, цена зависит от дат, `OrderRequired` был `false`.
 
-Кодек лежит в `shared/booking/stayQuery.ts`:
+### Туристы
 
-- дата в URL и в POST — локальный `yyyy-MM-dd`, не `toISOString()`;
-- `adults <= 0` становится `2`;
-- `children` всегда равен длине `childrenAges`.
+Имени и телефона недостаточно. В `Profile` нельзя класть свой блок `TouristData`. Схема это пропускает: внутри `Profile` стоит `xs:any` с `processContents="skip"`, то есть любой XML считается допустимым. Кабинет профилем считает только `TouristProfile`. Без него `MakeTourPackageReservation` возвращает `rirFailed`, номер заявки `0` и проверку `TOURIST_PROFILE_INVALID` / `PROFILE_MISSING`. Счёт и отмена с номером `0` затем дают `tws_ReservationService_InvalidParams` — это уже следствие, не причина.
 
-На странице объекта stay лежит в `useListingBookingStore`. После перехода на чекаут страница и чекаут больше не делят стор: чекаут читает те же поля из своего query.
+На каждого человека профиль собирается так:
 
-Календарь на странице — не часть stay. Его открывает контекст страницы, потому что кнопку «Выбрать даты» нажимают и сайдбар, и список комнат.
+```xml
+<Tourist TouristID="t0" PassportData="4510123456" BirthDate="1990-01-02" IsCustomer="false">
+  <FullName>
+    <MLText Lang="RU" Text="Иванов Иван Иванович"/>
+  </FullName>
+  <Profile>
+    <TouristProfile>
+      <Person FirstName="Иван" MiddleName="Иванович" LastName="Иванов" FirstNameLat="Ivan" MiddleNameLat="Ivanovich" LastNameLat="Ivanov" Birthday="1990-01-02" Gender="MALE"/>
+      <DocumentList>
+        <Document Type="PASSPORT" Number="4510123456" Issued="2015-05-01" IssueCountry="RU"/>
+      </DocumentList>
+      <ContactList>
+        <Contact Type="PHONE" Address="79001234567"/>
+      </ContactList>
+    </TouristProfile>
+  </Profile>
+</Tourist>
+```
 
-## Расчёт на карточке
+| Поле | Куда |
+|---|---|
+| `TouristID` | атрибут `Tourist` и тот же id в `Place` |
+| `PassportData`, `BirthDate` | атрибуты `Tourist` |
+| ФИО одной строкой | `FullName` / `MLText`, `Lang="RU"` |
+| имя, фамилия, отчество | `Person`: `FirstName`, `LastName`, `MiddleName` |
+| латиница | `FirstNameLat`, `LastNameLat`, `MiddleNameLat` |
+| дата рождения и пол | `Person`: `Birthday` (`YYYY-MM-DD`), `Gender` (`MALE` или `FEMALE`) |
+| документ | `DocumentList` / `Document`: `PASSPORT` или `FOREIGN_PASSPORT`, номер, `Issued` или `Expired`, `IssueCountry="RU"` |
+| телефон | `ContactList` / `Contact`, `Type="PHONE"` |
 
-`quoteManualStay` и `quoteAleanStay` возвращают новый список комнат. Исходный документ не сортируется и не получает `calculatedPrices`.
+`Wishes` можно не передавать. Это необязательный текст к номеру, рейсу или трансферу.
 
-Ручной объект:
+## Ответ
 
-- ночи считает `PriceUtils.calculateManualPrices`;
-- доп. место считает общий `calculateExtraPlaceCost`;
-- `null` значит «состав гостей не помещается» — сайдбар показывает «недоступно», кнопка брони скрыта;
-- один бесплатный ребёнок учитывается, если его возраст не больше `extraPlaceFreeAge`;
-- у объекта с комнатами цена живёт на комнате, у квартиры — на самом объекте;
-- комнаты с ценой идут раньше комнат без цены, внутри группы — по возрастанию суммы.
+Успех возвращает:
 
-Alean:
+| Поле | Смысл |
+|---|---|
+| `OrderBookNumber` | номер заявки в кабинете, его сохранить у себя |
+| `return` | в примере `rirOrderedByRequest` |
+| `OrderBookDetailXML` | заявка со `Status="RESERVED"` и `IsConfirmed="UNCHECKED"` |
 
-- карточка не считает периоды каталога, она показывает живой SOAP-ответ;
-- общий `mapAleanRoomOffers` оставляет визит, у которого дата начала совпадает с заездом, обрезает стоимость и сортирует тарифы;
-- запрос доступности идёт только в браузере, после гидрации, и только если выбраны даты;
-- пока ответ не пришёл или он с ошибкой, у комнат нет цен;
-- `hasOffers === false` при выбранных датах показывает форму «уточним наличие». Это заявка менеджеру, не бронь.
+Внутри заявки отдельные заказы, а не одна строка:
 
-## Чекаут
+- `OrderKind="ABODE"` — проживание, ваучер `номер/1`;
+- `OrderKind="TRANSP"` — авиаперелёт, ваучер `номер/2`;
+- `OrderKind="TRANSFER"` — только если трансфер передавали.
 
-`createCheckoutInteraction` держит даты, гостей, модалку дат и флаги отправки.
+Повторно вносить эти данные в кабинет не нужно. Менеджер открывает заявку по `OrderBookNumber`.
 
-- `useListingCheckoutStore` вызывает `POST /api/booking/listing/calculate` и `POST /api/booking/listing/checkout`;
-- `useHotelCheckoutStore` вызывает `POST /api/booking/hotel/calculate` и `POST /api/booking/hotel/checkout`;
-- смена дат или гостей обновляет query и пересчитывает цену один раз, с паузой 300 мс;
-- у отеля после расчёта выбирается первый тариф. Это самый дешёвый: сервер уже отсортировал офферы. Кнопка на карточке номера не передаёт конкретный пакет.
+## Что не является созданием брони
 
-## Что сознательно не смешивается
+- `GetTours` только ищет предложения.
+- `GetTranspDesc` только описывает один рейс.
+- `GetTourPackageReservationTable` возвращает все номера и рейсы отеля. Его `Line` можно положить в XML, но сам метод заявку не создаёт.
+- `GetAbodeReservationLineTourPackage` уточняет один пакет по `line`. Заявку не создаёт.
 
-- Минимальный срок на сайдбаре — предупреждение. Сервер брони его не проверяет.
-- Закрытые даты задаёт только админ. Публичный расчёт их не читает.
-- Предоплата Alean в публичном чекауте равна нулю.
-- Бонусы на публичной карточке не применяются.
-- Админ при редактировании брони показывает уже сохранённые суммы и не пересчитывает их от новых дат. Создание брони считает периоды заново и по-прежнему не добавляет стоимость доп. места: это отдельное правило админки.
+Счёт после создания: `MakeCustomerInvoice` с `OrderBookNumber` и номерами заказов. Билеты: `IssueOrderTickets` с `OrderBookNumber` и номером авиазаказа. Туристов и рейс туда повторно не передают.
 
-## Страницы
+## Цена и срок оплаты
 
-| URL                | Виджет                      |
-| ------------------ | --------------------------- |
-| `/listing/:id`     | `UnifiedListingPageContent` |
-| `/hotel/:CID`      | `UnifiedListingPageContent` |
-| `/booking/listing` | `ListingBookingPageWidget`  |
-| `/booking/hotel`   | `HotelBookingPageWidget`    |
+До создания заявки официального счёта нет. Гостю можно показать только цену поиска: `price` из `GetTours` или проживание плюс перелёт из SOAP. Это не сумма, которую Алеан зафиксировал в кабинете.
 
-Админ-панель не имеет своего маршрута. Она монтируется на странице объекта для администратора, менеджера и владельца.
+Сразу после `MakeTourPackageReservation` в `OrderBookDetailXML` есть `AutoAvoidDate`. Это срок, после которого неоплаченная бронь снимается. Рассчитанной цены пакета в этом ответе нет.
+
+Сумму и дату оплаты даёт счёт. Его выставляет `MakeCustomerInvoice`, читает `GetCustomerInvoiceDetail` по `OrderBookNumber`.
+
+| Поле | Тип | Смысл |
+|---|---|---|
+| `Total` | decimal, строкой | сумма, рассчитанная Алеан |
+| `CurrencyISOCode` | string | в примере `RUB` |
+| `PayDate` | date, `YYYY-MM-DD` | до этой даты счёт нужно оплатить |
+| `InvoiceNumber` | string | номер счёта |
+| `InvoiceDate` | date | дата счёта |
+| `DocumentStatus` | string | например `PAID` |
+| `Summary` с `SummaryKind="FULL_PAYMENT"` | decimal в `Sum` | та же сумма полной оплаты |
+| `Penalty` | decimal | штраф по заказу, если он есть |
+
+`PayDate` появляется только на счёте. Пока `MakeCustomerInvoice` не вызывали, даты оплаты в API нет.
+
+## Отмена
+
+Отмена идёт в тот же SOAP-сервис `ItwsReservation2Service`. Нужны сессия агента и `OrderBookNumber` уже созданной заявки.
+
+Всю заявку снимает `AvoidOrderBook`: `SessionID` и `OrderBookNumber`. Ответ `aobrAvoided` значит, что заявка снята. Рядом приходит `AvoidSum`, штраф за отмену. В примере он был `0`.
+
+Перед отменой `CheckAvoidOrderBook` с теми же двумя полями ничего не меняет. Он возвращает, можно ли снять заявку (`aobrCanAvoid`) и какой будет `AvoidSum`.
+
+Один заказ внутри заявки снимает `AvoidOrder`: к номеру заявки добавляется `OrderNumber`. Проживание в созданной заявке было заказом `1`, авиаперелёт — заказом `2`. Проверка такого заказа — `CheckAvoidOrder`.

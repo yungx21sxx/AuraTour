@@ -71,8 +71,8 @@ export function buildBookingListParams(
 
 export function bookingGuestName(booking: BookingAdminListItemResponse) {
   return booking.user
-    ? [booking.user.name, booking.user.surname].filter(Boolean).join(' ')
-    : [booking.userName, booking.userSurname].filter(Boolean).join(' ');
+    ? [booking.user.name, booking.user.surname, booking.user.patronymic].filter(Boolean).join(' ')
+    : [booking.userName, booking.userSurname, booking.userPatronymic].filter(Boolean).join(' ');
 }
 
 export function bookingManagerName(booking: BookingAdminListItemResponse) {

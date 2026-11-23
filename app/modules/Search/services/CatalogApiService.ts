@@ -1,9 +1,11 @@
+import type { GetAleanTourListingsDTO } from '#shared/types/dto/alean-tour-catalog.dto';
+import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type {
   IListingCatalogResponse,
   IListingItemResponse,
   IListingMapResponse,
+  ITourCatalogResponse,
 } from '#shared/types/response/listing.response';
-import type { FiltersDTO } from '#shared/types/dto/filters.dto';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 import type { GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
 import type { ISeoPage } from '~/modules/Search/types/response.types';
@@ -15,6 +17,17 @@ export function fetchAvailableListings(
   const { page, ...body } = params;
 
   return apiFetch<IListingCatalogResponse>(`/api/listings/available?page=${page}`, {
+    method: 'POST',
+    body,
+  });
+}
+
+export function fetchAvailableTours(
+  params: GetAleanTourListingsDTO & { page: number },
+): Promise<ITourCatalogResponse> {
+  const { page, ...body } = params;
+
+  return apiFetch<ITourCatalogResponse>(`/api/alean-tours/available?page=${page}`, {
     method: 'POST',
     body,
   });
@@ -33,6 +46,15 @@ export async function fetchSeoPage(
   });
 
   return response.seoPage;
+}
+
+export function fetchTourMapListings(
+  params: GetAleanTourListingsDTO,
+): Promise<IListingMapResponse> {
+  return apiFetch<IListingMapResponse>('/api/alean-tours/map', {
+    method: 'POST',
+    body: params,
+  });
 }
 
 export function fetchMapListings(

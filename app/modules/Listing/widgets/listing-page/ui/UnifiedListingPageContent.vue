@@ -54,9 +54,6 @@
   const listing = computed(() =>
     document.value?.source === 'MANUAL' ? document.value.listing : null,
   );
-  const aleanListing = computed(() =>
-    document.value?.source === 'ALEAN' ? document.value.listing : null,
-  );
   const currentListing = computed(() => document.value?.listing ?? null);
 
   if (document.value?.source === 'ALEAN') {

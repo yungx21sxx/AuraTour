@@ -55,6 +55,7 @@ export default defineNuxtConfig({
     './modules/ui-only-api-proxy',
     '@nuxtjs/device',
     '@pinia/nuxt',
+    'pinia-plugin-persistedstate/nuxt',
     '@pinia/colada-nuxt',
     '@nuxt/devtools',
     'vue-yandex-maps/nuxt',
@@ -134,15 +135,15 @@ export default defineNuxtConfig({
     server:
       process.env.NODE_ENV === 'development'
         ? {
-            watch: {
-              ignored: ['**/node_modules/**', '**/.git/**'],
-            },
-          }
-        : {
-            watch: {
-              ignored: ['**/node_modules/**', '**/.git/**'],
-            },
+          watch: {
+            ignored: ['**/node_modules/**', '**/.git/**'],
           },
+        }
+        : {
+          watch: {
+            ignored: ['**/node_modules/**', '**/.git/**'],
+          },
+        },
   },
   site: {
     url: SITE_URL,
@@ -164,6 +165,9 @@ export default defineNuxtConfig({
       headers: {
         'Accept-CH': 'Sec-CH-Prefers-Color-Scheme',
       },
+    },
+    '/booking/**': {
+      ssr: false,
     },
     '/api/**': { cors: true },
     '/hotels': { sitemap: false, robots: false },

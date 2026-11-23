@@ -6,7 +6,9 @@
 
     <v-text-field v-model="lastName" label="Фамилия" :rules="nameRules" required></v-text-field>
 
-    <PhoneInput v-model="phone" label="Номер телефона" type="tel"></PhoneInput>
+    <v-text-field v-model="patronymic" label="Отчество"></v-text-field>
+
+    <PhoneInput v-model="phone" :rules="nameRules" required label="Номер телефона" type="tel"></PhoneInput>
 
     <BtnPrimary type="submit" :loading="isLoading" block> Зарегистрироваться </BtnPrimary>
 
@@ -37,6 +39,7 @@
   const emailInput = ref('');
   const firstName = ref('');
   const lastName = ref('');
+  const patronymic = ref('');
   const phone = ref('');
 
   const isLoading = ref(false);
@@ -65,8 +68,9 @@
     try {
       const response = (await AuthAPI.registration({
         email: emailInput.value.toLowerCase().trim(),
-        name: firstName.value,
-        surname: lastName.value,
+        name: firstName.value.trim(),
+        surname: lastName.value.trim(),
+        patronymic: patronymic.value.trim() || undefined,
         phone: phone.value || undefined,
       })) as { email?: string | null };
       emit('onSuccess', response.email ?? emailInput.value.toLowerCase().trim());

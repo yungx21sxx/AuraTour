@@ -8,6 +8,7 @@ export type AdminBookingStatus = BookingItemWithListingAdminResponse['status'];
 export type AdminBookingFormData = {
   userName: string;
   userSurname: string;
+  userPatronymic: string;
   userPhone: string;
   status: AdminBookingStatus;
   adults: number;
@@ -55,6 +56,7 @@ export function createAdminBookingFormData(
   return {
     userName: booking.userName || '',
     userSurname: booking.userSurname || '',
+    userPatronymic: booking.userPatronymic || '',
     userPhone: booking.userPhone || '',
     status,
     adults: booking.adults || 1,
@@ -82,6 +84,7 @@ export function applySelectedUserToAdminBookingFormData(
     ...formData,
     userName: user.name,
     userSurname: user.surname,
+    userPatronymic: user.patronymic || '',
     userPhone: user.phone || '',
   };
 }

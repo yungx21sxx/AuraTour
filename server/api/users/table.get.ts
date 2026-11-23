@@ -90,8 +90,8 @@ function parsePageSize(value: unknown): UsersTablePageSize {
   return parsed as UsersTablePageSize;
 }
 
-function buildFullName(name: string, surname: string | null) {
-  return [name, surname].filter(Boolean).join(' ');
+function buildFullName(name: string, surname: string | null, patronymic?: string | null) {
+  return [name, surname, patronymic].filter(Boolean).join(' ');
 }
 
 function digitsOnly(value: string) {
@@ -242,6 +242,7 @@ export default defineEventHandler(async (event): Promise<UsersTableResponse> => 
         id: true,
         name: true,
         surname: true,
+        patronymic: true,
         role: true,
         email: true,
         phone: true,
@@ -296,7 +297,7 @@ export default defineEventHandler(async (event): Promise<UsersTableResponse> => 
 
       return {
         id: user.id,
-        fullName: buildFullName(user.name, user.surname),
+        fullName: buildFullName(user.name, user.surname, user.patronymic),
         role: user.role,
         email: user.email,
         phone: user.phone,

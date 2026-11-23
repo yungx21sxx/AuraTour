@@ -42,6 +42,7 @@ export interface BookingPriceView {
 export interface BookingGuestFormState {
   userName: string;
   userSurname: string;
+  userPatronymic: string;
   userPhone: string;
   userEmail: string;
   comment: string;
@@ -56,6 +57,7 @@ function emptyGuestForm(): BookingGuestFormState {
   return {
     userName: '',
     userSurname: '',
+    userPatronymic: '',
     userPhone: '',
     userEmail: '',
     comment: '',
@@ -232,7 +234,13 @@ export function useBookingCrud(
   });
 
   const chosenUserLabel = computed(() => {
-    const name = [guestForm.value.userName, guestForm.value.userSurname].filter(Boolean).join(' ');
+    const name = [
+      guestForm.value.userName,
+      guestForm.value.userSurname,
+      guestForm.value.userPatronymic,
+    ]
+      .filter(Boolean)
+      .join(' ');
     return guestForm.value.userId ? name || `Пользователь №${guestForm.value.userId}` : '';
   });
 
@@ -450,6 +458,7 @@ export function useBookingCrud(
     guestForm.value.userId = user.id;
     guestForm.value.userName = user.name || '';
     guestForm.value.userSurname = user.surname || '';
+    guestForm.value.userPatronymic = user.patronymic || '';
     guestForm.value.userPhone = user.phone || '';
     guestForm.value.userEmail = user.email || '';
   }
@@ -465,7 +474,7 @@ export function useBookingCrud(
     const count = Math.max(peopleCount.value.adults + peopleCount.value.childrenAges.length - 1, 0);
     const next = guestForm.value.guests.slice(0, count);
     while (next.length < count) {
-      next.push({ name: '', surname: '' });
+      next.push({ name: '', surname: '', patronymic: '' });
     }
     guestForm.value.guests = next;
   }
@@ -515,13 +524,18 @@ export function useBookingCrud(
       guestForm.value = {
         userName: booking.userName,
         userSurname: booking.userSurname,
+        userPatronymic: booking.userPatronymic || '',
         userPhone: booking.userPhone,
         userEmail: booking.userEmail || '',
         comment: booking.comment || '',
         transfer: booking.transfer,
         transferComment: booking.transferComment || '',
         status: booking.status,
-        guests: booking.guests.map((guest) => ({ ...guest })),
+        guests: booking.guests.map((guest) => ({
+          name: guest.name,
+          surname: guest.surname,
+          patronymic: guest.patronymic || '',
+        })),
         userId: booking.userId,
       };
     } catch (error) {
@@ -607,6 +621,7 @@ export function useBookingCrud(
       isUserCreated: false,
       userName: guestForm.value.userName.trim(),
       userSurname: guestForm.value.userSurname.trim(),
+      userPatronymic: guestForm.value.userPatronymic.trim() || null,
       userPhone: guestForm.value.userPhone.trim(),
       userEmail: guestForm.value.userEmail.trim(),
       comment: guestForm.value.comment,

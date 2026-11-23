@@ -14,6 +14,7 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
   const {
     userName,
     userSurname,
+    userPatronymic = null,
     userPhone,
     checkIn,
     checkOut,
@@ -99,6 +100,7 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
           email: userEmail,
           name: userName,
           surname: userSurname,
+          patronymic: userPatronymic?.trim() || null,
           phone: userPhone,
         },
       });
@@ -113,6 +115,7 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
     checkOut: new Date(checkOut),
     userName,
     userSurname,
+    userPatronymic: userPatronymic?.trim() || null,
     userPhone,
     userEmail,
     adults,
@@ -146,6 +149,7 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
       create: guests.map((guest) => ({
         name: guest.name,
         surname: guest.surname,
+        patronymic: guest.patronymic?.trim() || null,
       })),
     };
   }

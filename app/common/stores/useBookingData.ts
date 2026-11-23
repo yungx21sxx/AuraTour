@@ -1,8 +1,11 @@
+import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
 import type {
   ICitySearchItem,
   IHotelSearchItem,
   IListingTypeSearchItem,
 } from '#shared/types/response/search.response';
+
+export type BookingSearchMode = 'housing' | 'tours';
 
 interface IPeopleCount {
   adults: number;
@@ -23,7 +26,10 @@ export const useBookingData = defineStore('bookingData', () => {
   });
 
   const peopleCount = ref<IPeopleCount>(createPeopleCount());
+  const searchMode = ref<BookingSearchMode>('housing');
   const selectedCity = ref<ICitySearchItem | null>(null);
+  const selectedDepartCity = ref<AleanDepartCityOption | null>(null);
+  const tourAllAbkhazia = ref(false);
   const selectedListingType = ref<IListingTypeSearchItem | null>(null);
   const selectedHotel = ref<IHotelSearchItem | null>(null);
   const bookingDates = ref<IBookingDates>({
@@ -35,9 +41,27 @@ export const useBookingData = defineStore('bookingData', () => {
     peopleCount.value = count;
   };
 
+  const setSearchMode = (mode: BookingSearchMode) => {
+    searchMode.value = mode;
+    if (mode === 'tours') {
+      selectedHotel.value = null;
+      selectedListingType.value = null;
+    }
+  };
+
+  const setSelectedDepartCity = (city: AleanDepartCityOption | null) => {
+    selectedDepartCity.value = city;
+  };
+
+  const setTourAllAbkhazia = () => {
+    tourAllAbkhazia.value = true;
+    selectedCity.value = null;
+  };
+
   const setSelectedCity = (city: ICitySearchItem | null) => {
     selectedCity.value = city;
     if (city) {
+      tourAllAbkhazia.value = false;
       selectedHotel.value = null;
       selectedListingType.value = null;
     }
@@ -65,7 +89,10 @@ export const useBookingData = defineStore('bookingData', () => {
 
   const resetBookingData = () => {
     peopleCount.value = createPeopleCount();
+    searchMode.value = 'housing';
     selectedCity.value = null;
+    selectedDepartCity.value = null;
+    tourAllAbkhazia.value = false;
     selectedListingType.value = null;
     selectedHotel.value = null;
     bookingDates.value = { from: null, to: null };
@@ -73,12 +100,18 @@ export const useBookingData = defineStore('bookingData', () => {
 
   return {
     peopleCount,
+    searchMode: readonly(searchMode),
     selectedCity: readonly(selectedCity),
+    selectedDepartCity: readonly(selectedDepartCity),
+    tourAllAbkhazia: readonly(tourAllAbkhazia),
     selectedListingType: readonly(selectedListingType),
     selectedHotel: readonly(selectedHotel),
     bookingDates: readonly(bookingDates),
 
     setPeopleCount,
+    setSearchMode,
+    setSelectedDepartCity,
+    setTourAllAbkhazia,
     setSelectedCity,
     setSelectedListingType,
     setSelectedHotel,

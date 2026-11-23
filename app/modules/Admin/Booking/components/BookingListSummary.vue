@@ -3,18 +3,36 @@
   import { computed } from 'vue';
   import { formatBookingCount, formatBookingMoney } from '~/modules/Admin/Booking/lib/bookingList';
 
-  const { summary } = defineProps<{
+  const props = defineProps<{
     summary: BookingAdminListSummary | null;
+    labels?: Partial<{
+      bookings: string;
+      totalPrice: string;
+      prepay: string;
+      nights: string;
+    }>;
   }>();
 
   const items = computed(() => {
-    if (!summary) return [];
+    if (!props.summary) return [];
 
     return [
-      { label: 'Брони', value: formatBookingCount(summary.bookings) },
-      { label: 'Сумма', value: formatBookingMoney(summary.totalPrice) },
-      { label: 'Предоплата', value: formatBookingMoney(summary.prepay) },
-      { label: 'Ночи', value: formatBookingCount(summary.nights) },
+      {
+        label: props.labels?.bookings ?? 'Брони',
+        value: formatBookingCount(props.summary.bookings),
+      },
+      {
+        label: props.labels?.totalPrice ?? 'Сумма',
+        value: formatBookingMoney(props.summary.totalPrice),
+      },
+      {
+        label: props.labels?.prepay ?? 'Предоплата',
+        value: formatBookingMoney(props.summary.prepay),
+      },
+      {
+        label: props.labels?.nights ?? 'Ночи',
+        value: formatBookingCount(props.summary.nights),
+      },
     ];
   });
 </script>

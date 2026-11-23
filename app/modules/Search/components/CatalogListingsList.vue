@@ -1,171 +1,92 @@
 <script setup lang="ts">
-  import { mdiMapOutline } from '@mdi/js';
+  import type {
+    CatalogListItem,
+    IListingItemResponse,
+    ITourCatalogItemResponse,
+  } from '#shared/types/response/listing.response';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
   import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
-  import useAdmin from '~/modules/Auth/composables/useAdmin';
-  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
-  import { getSortOptions } from '~/modules/Search/constants/sortOptions';
-  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
+  import type { CatalogKind } from '~/modules/Search/stores/useSearchStore';
 
-  const search = useSearchStore();
-  const lodgingBusinessItemType = 'https://schema.org/LodgingBusiness';
+  defineProps<{
+    listings: CatalogListItem[];
+    catalogKind: CatalogKind;
+    filtering: boolean;
+    listLoading: boolean;
+    hasMore: boolean;
+  }>();
 
-  const isAdmin = useAdmin();
+  function asListing(item: CatalogListItem) {
+    return item as IListingItemResponse;
+  }
 
-  const { data: managers, pending } = useLazyFetch('/api/users/load-managers');
+  function asTour(item: CatalogListItem) {
+    return item as ITourCatalogItemResponse;
+  }
 
-  const sortSelect = computed(() => getSortOptions(isAdmin));
+  const emit = defineEmits<{
+    'load-more': [];
+  }>();
 
-  const observer = ref(null);
+  const observer = ref<HTMLElement | null>(null);
   let intersectionObserver: IntersectionObserver;
 
   onMounted(() => {
-    // Инициализируем IntersectionObserver
     intersectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          search.loadMore();
+          emit('load-more');
         }
       });
     });
 
-    // Наблюдаем за элементом, если он доступен
     if (observer.value) {
       intersectionObserver.observe(observer.value);
     }
   });
 
-  // Отслеживаем изменения в observer.value
   watch(
     observer,
     (newVal, oldVal) => {
-      // Прекращаем наблюдение за старым элементом
       if (oldVal) {
         intersectionObserver.unobserve(oldVal);
       }
-      // Наблюдаем за новым элементом
       if (newVal) {
         intersectionObserver.observe(newVal);
       }
     },
-    { flush: 'post' }, // Обеспечиваем, что DOM обновлен перед запуском наблюдателя
+    { flush: 'post' },
   );
 
   onBeforeUnmount(() => {
-    // Очищаем наблюдатель
     if (intersectionObserver && observer.value) {
       intersectionObserver.unobserve(observer.value);
     }
   });
-
-  function onFiltersReset() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    search.resetFilters();
-  }
 </script>
 
 <template>
-  <div class="catalog__content">
-    <ChosenFiltersChips v-if="search.isAnyFilterSelected" class="mb-4" />
-    <div class="catalog__filters">
-      <div id="listings" class="catalog__title">
-        {{ search.listingsCountText }}
-      </div>
-      <VSelect
-        v-model="search.sortBy"
-        hide-details
-        class="catalog__select"
-        :items="sortSelect"
-        item-title="text"
-        density="compact"
-        variant="outlined"
-      />
-    </div>
-    <div v-if="search.listingsCount > 0">
-      <v-select
-        v-if="isAdmin && !pending"
-        v-model="search.selectedManagerId"
-        clearable
-        :items="managers"
-        item-title="fullName"
-        item-value="id"
-        label="Администратор"
-      />
-      <div
-        class="map__btn-mobile"
-        style="
-          background-size: cover;
-          background: url('/map.png') center no-repeat;
-          border-radius: 16px;
-          padding: 45px 32px;
-          margin-bottom: 24px;
-        "
-      >
-        <v-btn
-          :prepend-icon="mdiMapOutline"
-          color="tertiaryContainer"
-          block
-          @click="search.mapOpen = true"
-          >Показать на карте
-        </v-btn>
-      </div>
-
-      <div v-if="search.filtering">
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
-          <ListingItemSceleton v-for="n in 5" :key="n" />
-        </div>
-      </div>
-
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
-        <ListingItemCatalog
-          v-for="listing in search.listings"
-          :key="listing.id"
-          :itemtype="lodgingBusinessItemType"
-          :listing="listing"
-          :modal="true"
-        />
-      </div>
-      <div
-        v-if="search.hasMore && !search.filtering && !search.listError"
-        class="loading-indicator"
-      >
-        <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
-      </div>
-      <div
-        v-if="search.hasMore && !search.filtering && !search.listLoading && !search.listError"
-        ref="observer"
-        class="observer"
-      ></div>
-      <v-alert v-if="search.listError" type="error" title="Ошибка загрузки каталога!" />
-      <!-- Элемент-наблюдатель для Intersection Observer -->
-
-      <!-- Сообщение об окончании списка -->
-      <div v-else-if="!search.hasMore && !search.filtering" class="mt-8">
-        <v-alert
-          v-if="search.isAnyFilterSelected && search.listingsCount < 10"
-          type="warning"
-          color="secondaryContainer"
-          title="У вас есть активные фильтры!"
-          text="Попробуйте сбросить их, чтобы увидеть все объекты."
-        >
-          <div class="mt-4">
-            <v-btn color="onSecondaryContainer" @click="onFiltersReset">Сбросить фильтры</v-btn>
-          </div>
-        </v-alert>
-        <v-alert v-else title="Объекты закончились" type="success"></v-alert>
+  <div>
+    <div v-if="filtering">
+      <div class="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+        <ListingItemSceleton v-for="n in 5" :key="n" />
       </div>
     </div>
-    <v-alert
-      v-else
-      type="warning"
-      color="secondaryContainer"
-      title="У вас есть активные фильтры!"
-      text="Попробуйте сбросить их, чтобы увидеть все объекты."
-    >
-      <div class="mt-4">
-        <v-btn color="onSecondaryContainer" @click="onFiltersReset">Сбросить фильтры</v-btn>
-      </div>
-    </v-alert>
+
+    <div v-else class="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+      <ListingItemCatalog
+        v-for="item in listings"
+        :key="item.id"
+        :catalog-kind="catalogKind"
+        :listing="catalogKind === 'housing' ? asListing(item) : undefined"
+        :tour="catalogKind === 'tours' ? asTour(item) : undefined"
+        :modal="true"
+      />
+    </div>
+    <div v-if="hasMore && !filtering" class="loading-indicator">
+      <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
+    </div>
+    <div v-if="hasMore && !filtering && !listLoading" ref="observer" class="observer"></div>
   </div>
 </template>
 
@@ -174,97 +95,9 @@
     height: 30px;
   }
 
-  .map {
-    display: flex;
-    //background: #F1F3F9;
-    border-radius: 16px;
-    padding: 16px;
-    gap: 16px;
-    margin-bottom: 16px;
-
-    img {
-      height: 125px;
-      width: auto;
-    }
-
-    &__btn-mobile {
-      display: none;
-      max-width: 400px;
-    }
-
-    @media screen and (max-width: 500px) {
-      padding: 16px;
-      display: none;
-
-      &__btn-mobile {
-        display: flex;
-      }
-
-      p {
-        font-size: 14px;
-      }
-    }
-  }
-
   .loading-indicator {
     display: flex;
     justify-content: center;
     margin-top: 24px;
-  }
-
-  .catalog {
-    &__filters {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      width: 100%;
-      align-items: center;
-    }
-
-    &__title {
-      font-size: 18px;
-      font-weight: 600;
-      @apply text-md3-onSurfaceVariant;
-    }
-
-    &__select {
-      display: inline-block;
-      max-width: 250px;
-    }
-
-    @media screen and (max-width: 950px) {
-      &__sidebar {
-        display: none;
-      }
-    }
-
-    @media screen and (max-width: 600px) {
-      &__filters {
-        display: block !important;
-        margin-bottom: 0 !important;
-      }
-
-      &__title {
-        font-size: 18px;
-      }
-
-      &__select {
-        max-width: 500px !important;
-        width: 100%;
-        margin-top: 16px;
-        margin-bottom: 16px;
-      }
-
-      h3 {
-        font-weight: 600;
-        font-size: 16px;
-      }
-    }
-
-    @media screen and (max-width: 450px) {
-      &__filters {
-        margin-top: 8px;
-      }
-    }
   }
 </style>

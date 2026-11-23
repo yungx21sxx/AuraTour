@@ -6,7 +6,7 @@ import { z } from 'zod';
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
 
-  const { email, name, surname, role = 'TOURIST', phone } = registerSchema.parse(body);
+  const { email, name, surname, patronymic, role = 'TOURIST', phone } = registerSchema.parse(body);
 
   // Проверяем, существует ли уже временный пользователь с таким email
   let user = await prisma.user.findUnique({ where: { email } });
@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
         email,
         name,
         surname,
+        patronymic: patronymic?.trim() || null,
         role,
         phone,
         isTemporary: false,

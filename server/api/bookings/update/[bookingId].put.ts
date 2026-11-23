@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
       userName,
       userPhone,
       userSurname,
+      userPatronymic,
       userEmail,
       listingId,
       roomId,
@@ -82,6 +83,7 @@ export default defineEventHandler(async (event) => {
             email: userEmail,
             name: userName,
             surname: userSurname,
+            patronymic: userPatronymic?.trim() || null,
             phone: userPhone,
           },
         });
@@ -94,6 +96,7 @@ export default defineEventHandler(async (event) => {
         userName,
         userPhone,
         userSurname,
+        userPatronymic: userPatronymic?.trim() || null,
         ...('userEmail' in body ? { userEmail: userEmail || null } : {}),
         listingId,
         roomId,
@@ -124,6 +127,7 @@ export default defineEventHandler(async (event) => {
                   .map((guest) => ({
                     name: guest.name.trim(),
                     surname: guest.surname.trim(),
+                    patronymic: guest.patronymic?.trim() || null,
                   })),
               },
             }

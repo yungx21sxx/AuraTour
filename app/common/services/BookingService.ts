@@ -3,29 +3,24 @@ import type { LocationQuery } from 'vue-router';
 import { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils';
 import { useBookingData } from '~/common/stores/useBookingData';
 
-export class BookingService {
-  private bookingData = useBookingData();
-  private queryUtils = useBookingQueryUtils();
+export function useBookingService() {
+  const bookingData = useBookingData();
+  const queryUtils = useBookingQueryUtils();
 
-  async goToCatalog(): Promise<void> {
-    const { selectedCity, selectedListingType, selectedHotel, bookingDates, peopleCount } =
-      storeToRefs(this.bookingData);
+  async function goToCatalog() {
+    const {
+      searchMode,
+      selectedCity,
+      selectedDepartCity,
+      tourAllAbkhazia,
+      selectedListingType,
+      selectedHotel,
+      bookingDates,
+      peopleCount,
+    } = storeToRefs(bookingData);
 
-    // Если выбран отель, переходим на его страницу
-    if (selectedHotel.value) {
-      await this.goToHotel(selectedHotel.value);
-      return;
-    }
-
-    const { formatBookingQueryForUrl, buildSearchPath } = this.queryUtils;
-
-    const path = buildSearchPath(
-      selectedCity.value?.slug || null,
-      selectedListingType.value?.slug || null,
-      true,
-    );
-
-    const query = formatBookingQueryForUrl(
+    const { formatBookingQueryForUrl } = queryUtils;
+    const stayQuery = formatBookingQueryForUrl(
       bookingDates.value.from,
       bookingDates.value.to,
       peopleCount.value.adults,
@@ -33,15 +28,42 @@ export class BookingService {
       peopleCount.value.childrenAges,
     );
 
+    if (searchMode.value === 'tours') {
+      await navigateTo({
+        path: '/search/tours',
+        query: {
+          ...stayQuery,
+          ...(selectedDepartCity.value ? { departCityCid: selectedDepartCity.value.cid } : {}),
+          ...(!tourAllAbkhazia.value && selectedCity.value?.slug
+            ? { citySlug: selectedCity.value.slug }
+            : {}),
+        },
+      });
+      return;
+    }
+
+    if (selectedHotel.value) {
+      await goToHotel(selectedHotel.value);
+      return;
+    }
+
+    const { buildSearchPath } = queryUtils;
+
+    const path = buildSearchPath(
+      selectedCity.value?.slug || null,
+      selectedListingType.value?.slug || null,
+      true,
+    );
+
     await navigateTo({
       path,
-      query,
+      query: stayQuery,
     });
   }
 
-  async goToHotel(hotel: IHotelSearchItem): Promise<void> {
-    const { bookingDates, peopleCount } = this.bookingData;
-    const { formatBookingQueryForUrl } = this.queryUtils;
+  async function goToHotel(hotel: IHotelSearchItem) {
+    const { bookingDates, peopleCount } = bookingData;
+    const { formatBookingQueryForUrl } = queryUtils;
 
     const query = formatBookingQueryForUrl(
       bookingDates.from,
@@ -59,9 +81,9 @@ export class BookingService {
     });
   }
 
-  getBookingQueryLinkParameters() {
-    const { bookingDates, peopleCount } = this.bookingData;
-    const { formatBookingQueryForUrl } = this.queryUtils;
+  function getBookingQueryLinkParameters() {
+    const { bookingDates, peopleCount } = bookingData;
+    const { formatBookingQueryForUrl } = queryUtils;
 
     return formatBookingQueryForUrl(
       bookingDates.from,
@@ -72,9 +94,9 @@ export class BookingService {
     );
   }
 
-  setBookingFromQuery(query: LocationQuery): void {
-    const { parseBookingRouteQuery } = this.queryUtils;
-    const { setPeopleCount, setBookingDates } = this.bookingData;
+  function setBookingFromQuery(query: LocationQuery) {
+    const { parseBookingRouteQuery } = queryUtils;
+    const { setPeopleCount, setBookingDates } = bookingData;
 
     const parsedQuery = parseBookingRouteQuery(query);
 
@@ -87,9 +109,9 @@ export class BookingService {
     });
   }
 
-  getSearchPath(firstLoad = false): string {
-    const { selectedCity, selectedListingType } = storeToRefs(this.bookingData);
-    const { buildSearchPath } = this.queryUtils;
+  function getSearchPath(firstLoad = false) {
+    const { selectedCity, selectedListingType } = storeToRefs(bookingData);
+    const { buildSearchPath } = queryUtils;
 
     return buildSearchPath(
       selectedCity.value?.slug || null,
@@ -97,4 +119,12 @@ export class BookingService {
       firstLoad,
     );
   }
+
+  return {
+    goToCatalog,
+    goToHotel,
+    getBookingQueryLinkParameters,
+    setBookingFromQuery,
+    getSearchPath,
+  };
 }

@@ -44,6 +44,7 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
         select: {
           name: true,
           surname: true,
+          patronymic: true,
         },
       },
       aleanBookingPacket: true,
@@ -77,6 +78,7 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
     nightsCount: booking.nightsCount,
     userName: booking.userName,
     userSurname: booking.userSurname,
+    userPatronymic: booking.userPatronymic ?? null,
     userPhone: booking.userPhone,
     userEmail: booking.userEmail ?? null,
     adults: booking.adults,
@@ -94,6 +96,7 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
     guests: booking.guests.map((guest) => ({
       name: guest.name,
       surname: guest.surname,
+      patronymic: guest.patronymic ?? null,
     })),
     aleanBookingPacket: booking.aleanBookingPacket
       ? {

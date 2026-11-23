@@ -201,7 +201,7 @@
 
 <style scoped lang="scss">
   .checkout {
-    max-width: 1250px;
+    max-width: 1300px;
     margin: 0 auto;
     padding: 20px 16px 64px;
   }
@@ -239,6 +239,10 @@
     display: grid;
     gap: 16px;
     margin-top: 20px;
+  }
+
+  .checkout-side {
+    order: -1;
   }
 
   .checkout-main,

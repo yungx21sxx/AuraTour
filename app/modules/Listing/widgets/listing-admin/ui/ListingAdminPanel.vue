@@ -4,9 +4,11 @@
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { ListingBookingApi } from '~/modules/Listing/entities/booking/api/listingBookingApi';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import type { AleanTourBookingAdminListResponse } from '#shared/types/response/alean-tour-booking-admin.response';
   import AleanListingAdminForm from '~/modules/Listing/widgets/listing-admin/ui/AleanListingAdminForm.vue';
   import BookingsAdminList from '~/modules/Listing/widgets/listing-admin/ui/BookingsAdminList.vue';
   import ListingStatistic from '~/modules/Listing/widgets/listing-admin/ui/ListingStatistic.vue';
+  import TourBookingsAdminList from '~/modules/Listing/widgets/listing-admin/ui/TourBookingsAdminList.vue';
   import UpdateScoreForm from './UpdateScoreForm.vue';
   import { apiFetch } from '~/common/api/client';
 
@@ -49,6 +51,7 @@
   });
 
   const statisticsOnly = computed(() => access.value.isListingOwner && !access.value.fullAccess);
+  const isAleanListing = computed(() => listingSourceType.value === 'ALEAN');
 
   const tabs = computed(() => {
     if (statisticsOnly.value) {
@@ -57,6 +60,7 @@
 
     const items = [
       { value: 1, name: 'Броинрования' },
+      ...(isAleanListing.value ? [{ value: 5, name: 'Туры' }] : []),
       { value: 2, name: 'Заметки' },
       { value: 3, name: 'Статистика' },
     ];
@@ -82,6 +86,17 @@
 
     return ListingBookingApi.fetchBookings(listingId.value);
   });
+
+  const { data: tourBookings } = await useAsyncData<AleanTourBookingAdminListResponse>(
+    'listing-tour-bookings',
+    async () => {
+      if (!listingId.value || !isAleanListing.value) {
+        return { items: [], summary: { bookings: 0, totalPrice: 0, prepay: 0, nights: 0 } };
+      }
+
+      return apiFetch(`/api/alean-tours/admin/listing/${listingId.value}`);
+    },
+  );
 
   const { data: listingNote } = await useAsyncData<ListingNoteResponse>(
     'listing-note',
@@ -418,6 +433,9 @@
     <v-tabs-window v-model="currentTab">
       <v-tabs-window-item v-if="!statisticsOnly" :value="1">
         <BookingsAdminList v-if="data" :bookings="data.bookings" />
+      </v-tabs-window-item>
+      <v-tabs-window-item v-if="!statisticsOnly && isAleanListing" :value="5">
+        <TourBookingsAdminList :tours="tourBookings?.items ?? []" />
       </v-tabs-window-item>
       <v-tabs-window-item v-if="!statisticsOnly" :value="2">
         <v-textarea v-model="noteText" auto-grow label="Заметка" class="mt-4" />

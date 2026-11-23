@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   // Подготовка данных для Fuse.js
   const usersForSearch = users.map((user) => ({
     ...user,
-    nameSurname: `${user.name} ${user.surname ?? ''}`.trim(),
+    nameSurname: [user.name, user.surname, user.patronymic].filter(Boolean).join(' '),
   }));
 
   // Настройки для Fuse.js
@@ -76,6 +76,7 @@ export default defineEventHandler(async (event) => {
     id: user.id,
     name: user.name,
     surname: user.surname,
+    patronymic: user.patronymic,
     role: user.role,
     phone: user.phone,
     email: user.email,

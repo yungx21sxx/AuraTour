@@ -20,7 +20,6 @@ const VALID_SORT_FIELDS = new Set<BookingSortField>([
   'totalPrice',
 ]);
 const BOOKING_STATUSES = new Set<string>(Object.values(BookingStatus));
-const PAID_BOOKING_STATUSES = [BookingStatus.CONFIRMED, BookingStatus.COMPLETED];
 const BOOKING_SOURCE_TYPES = new Set<string>(Object.values(BookingSourceType));
 const PHONE_SEPARATORS = [' ', '+', '(', ')', '-', '.', '\u00a0'] as const;
 
@@ -293,6 +292,7 @@ function mapBookingResponse(
           id: true;
           name: true;
           surname: true;
+          patronymic: true;
           email: true;
           bonusPoints: true;
           phone: true;
@@ -333,6 +333,7 @@ function mapBookingResponse(
     nightsCount: booking.nightsCount,
     userName: booking.userName,
     userSurname: booking.userSurname,
+    userPatronymic: booking.userPatronymic ?? null,
     userPhone: booking.userPhone,
     userEmail: booking.userEmail ?? null,
     adults: booking.adults,
@@ -367,6 +368,7 @@ function mapBookingResponse(
           id: booking.user.id,
           name: booking.user.name,
           surname: booking.user.surname ?? '',
+          patronymic: booking.user.patronymic ?? null,
           email: booking.user.email,
           bonusPoints: booking.user.bonusPoints,
           phone: booking.user.phone,
@@ -481,9 +483,7 @@ export default defineEventHandler(async (event): Promise<BookingAdminListRespons
     const [listCount, summaryAggregate, bookings] = await Promise.all([
       prisma.booking.count({ where: filters }),
       prisma.booking.aggregate({
-        where: {
-          AND: [filters, { status: { in: PAID_BOOKING_STATUSES } }],
-        },
+        where: filters,
         _sum: {
           totalPrice: true,
           prepay: true,
@@ -529,6 +529,7 @@ export default defineEventHandler(async (event): Promise<BookingAdminListRespons
               id: true,
               name: true,
               surname: true,
+              patronymic: true,
               email: true,
               bonusPoints: true,
               phone: true,

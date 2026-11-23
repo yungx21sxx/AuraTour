@@ -85,6 +85,9 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
   bookingDetails.push(
     `<p style="color: #555555; margin: 5px 0;"><strong>Имя:</strong> ${booking.userName}</p>`,
     `<p style="color: #555555; margin: 5px 0;"><strong>Фамилия:</strong> ${booking.userSurname}</p>`,
+    booking.userPatronymic
+      ? `<p style="color: #555555; margin: 5px 0;"><strong>Отчество:</strong> ${booking.userPatronymic}</p>`
+      : '',
     `<p style="color: #555555; margin: 5px 0;"><strong>Телефон:</strong> ${booking.userPhone}</p>`,
     booking.userEmail
       ? `<p style="color: #555555; margin: 5px 0;"><strong>Email:</strong> ${booking.userEmail}</p>`
@@ -97,8 +100,9 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
       `<p style="color: #555555; margin: 5px 0;"><strong>Дополнительные гости:</strong></p>`,
     );
     booking.guests.forEach((guest) => {
+      const guestName = [guest.name, guest.surname, guest.patronymic].filter(Boolean).join(' ');
       bookingDetails.push(
-        `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• ${guest.name} ${guest.surname}</p>`,
+        `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• ${guestName}</p>`,
       );
     });
   }

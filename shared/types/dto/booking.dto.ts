@@ -9,6 +9,7 @@ export interface BookingCreateDTO {
   isUserCreated: boolean;
   userName: string;
   userSurname: string;
+  userPatronymic?: string | null;
   userPhone: string;
   userEmail?: string;
   comment: string;
@@ -30,6 +31,7 @@ export interface BookingCreateDTO {
   guests?: Array<{
     name: string;
     surname: string;
+    patronymic?: string | null;
   }>;
 }
 

@@ -155,12 +155,10 @@
 </script>
 
 <template>
-  <header class="mt-6 md:mt-8 mb-0 md:mb-4">
+  <header class="mt-10 mb-0 md:mb-4">
     <!-- top row -->
     <div class="flex items-start justify-between gap-4 mb-2">
       <div class="flex flex-wrap items-center gap-4 md:gap-3">
-        <GoBackButton />
-
         <v-breadcrumbs
           class="text-sm md:text-base text-md3-on-surfaceVariant -ml-0.5"
           :items="breadcrumbs"

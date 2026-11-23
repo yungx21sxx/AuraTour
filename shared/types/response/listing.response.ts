@@ -2,7 +2,7 @@ import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
 
 export type ListingSourceType = 'MANUAL' | 'ALEAN';
 
-export interface IListingItemResponse {
+export interface CatalogCardBase {
   CID: string | null;
   createdAt: string;
   validated: boolean;
@@ -11,8 +11,6 @@ export interface IListingItemResponse {
   city: string;
   id: number;
   photos: string[];
-  places: number | null;
-  area: number | null;
   title: string;
   sourceType: ListingSourceType;
   seaDistance: number | null;
@@ -25,15 +23,33 @@ export interface IListingItemResponse {
   reviewCount: number;
   averageRating: number;
   minPrice: number;
-  calculatedPrices: CatalogCalculatedPrices | null;
   roomCount: number | null;
   isHotelType: boolean;
   infrastructure: string[] | null;
 }
 
+export interface IListingItemResponse extends CatalogCardBase {
+  places: number | null;
+  area: number | null;
+  calculatedPrices: CatalogCalculatedPrices | null;
+}
+
+export interface ITourCatalogItemResponse extends CatalogCardBase {
+  packagePrice: number;
+  nightsCount: number;
+  mealCode: string | null;
+}
+
+export type CatalogListItem = IListingItemResponse | ITourCatalogItemResponse;
+
 export interface IListingCatalogResponse {
   count: number;
   listings: IListingItemResponse[];
+}
+
+export interface ITourCatalogResponse {
+  count: number;
+  listings: ITourCatalogItemResponse[];
 }
 
 export interface ListingMapPoint {

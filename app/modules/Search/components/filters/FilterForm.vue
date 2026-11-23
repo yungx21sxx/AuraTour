@@ -4,37 +4,58 @@
   import FilterCheckBoxes from '~/modules/Search/components/filters/FilterCheckBoxes.vue';
   import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes';
   import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
-  import type { IFilterProperty } from '~/modules/Search/types/response.types';
+  import type { IFiltersInput } from '~/modules/Search/types/dto.types';
+  import type { IFilterProperty, IFiltersResponse } from '~/modules/Search/types/response.types';
 
-  const search = useSearchStore();
-  const { chosenFilters, filterOptions } = storeToRefs(search);
+  const filters = defineModel<IFiltersInput>({ required: true });
+
+  const { options } = defineProps<{
+    options: IFiltersResponse | null;
+  }>();
 
   const authUser = useAuthUser();
+  const searchStore = useSearchStore();
+  const isTours = computed(() => searchStore.catalogKind === 'tours');
 
   const isAdmin = computed(() => authUser.value && authUser.value.role === 'ADMIN');
 
   const showRoomCountFilters = ref(true);
 
-  const roomFiltersDisable = computed(() =>
-    isRoomFilterDisabled(chosenFilters.value.housingTypesId),
-  );
+  const roomFiltersDisable = computed(() => isRoomFilterDisabled(filters.value.housingTypesId));
 
   const priceInputsValues = computed<[number, number] | null>({
     get() {
-      const options = filterOptions.value;
       if (!options || options.priceFrom === null || options.priceTo === null) {
         return null;
       }
 
       return [
-        chosenFilters.value.priceRange?.[0] ?? options.priceFrom,
-        chosenFilters.value.priceRange?.[1] ?? options.priceTo,
+        filters.value.priceRange?.[0] ?? options.priceFrom,
+        filters.value.priceRange?.[1] ?? options.priceTo,
       ];
     },
     set(newValue) {
-      chosenFilters.value.priceRange = newValue;
+      filters.value = { ...filters.value, priceRange: newValue };
     },
   });
+
+  function setIds(
+    key: 'amenitiesId' | 'foodsId' | 'housingTypesId' | 'infrastructureId',
+    value: number[] | string[] | undefined,
+  ) {
+    filters.value = { ...filters.value, [key]: (value ?? []) as number[] };
+  }
+
+  function setListingTypes(value: number[] | string[] | undefined) {
+    filters.value = {
+      ...filters.value,
+      listingTypes: (value ?? []) as IFiltersInput['listingTypes'],
+    };
+  }
+
+  function setMinRoomCount(value: number | null) {
+    filters.value = { ...filters.value, minRoomCount: value };
+  }
 
   const listingTypes: IFilterProperty[] = [
     {
@@ -53,9 +74,11 @@
 </script>
 
 <template>
-  <form v-if="filterOptions" class="filters" aria-label="Фильтры">
+  <form v-if="options" class="filters" aria-label="Фильтры">
     <div class="filters__price filter">
-      <span class="filter__title text-md3-primary">Цена за ночь, руб</span>
+      <span class="filter__title text-md3-primary">
+        {{ isTours ? 'Общая цена, руб' : 'Цена за ночь, руб' }}
+      </span>
       <div v-if="priceInputsValues">
         <div class="filter__range">
           <v-text-field
@@ -79,8 +102,8 @@
         </div>
         <v-range-slider
           v-model="priceInputsValues"
-          :max="filterOptions.priceTo as number"
-          :min="filterOptions.priceFrom as number"
+          :max="options.priceTo as number"
+          :min="options.priceFrom as number"
           :step="1"
           hide-details
           color="primary"
@@ -97,34 +120,35 @@
       </div>
     </div>
     <FilterCheckBoxes
-      v-if="filterOptions && isAdmin"
-      v-model="chosenFilters.listingTypes"
+      v-if="isAdmin"
+      :model-value="filters.listingTypes"
       title="Источник"
       :variants="listingTypes"
+      @update:model-value="setListingTypes"
     />
     <FilterCheckBoxes
-      v-if="filterOptions"
-      v-model="chosenFilters.housingTypesId"
+      :model-value="filters.housingTypesId"
       title="Типы жилья"
-      :variants="filterOptions.housingTypes"
+      :variants="options.housingTypes"
+      @update:model-value="setIds('housingTypesId', $event)"
     />
     <FilterCheckBoxes
-      v-if="filterOptions"
-      v-model="chosenFilters.foodsId"
+      :model-value="filters.foodsId"
       title="Питание"
-      :variants="filterOptions.foods"
+      :variants="options.foods"
+      @update:model-value="setIds('foodsId', $event)"
     />
     <FilterCheckBoxes
-      v-if="filterOptions"
-      v-model="chosenFilters.infrastructureId"
+      :model-value="filters.infrastructureId"
       title="Инфраструктура"
-      :variants="filterOptions.infrastructure"
+      :variants="options.infrastructure"
+      @update:model-value="setIds('infrastructureId', $event)"
     />
     <FilterCheckBoxes
-      v-if="filterOptions"
-      v-model="chosenFilters.amenitiesId"
+      :model-value="filters.amenitiesId"
       title="Удобства"
-      :variants="filterOptions.amenities"
+      :variants="options.amenities"
+      @update:model-value="setIds('amenitiesId', $event)"
     />
     <div class="filters__title">
       <span>Количество комнат</span>
@@ -138,10 +162,11 @@
     <v-expand-transition>
       <div v-show="showRoomCountFilters">
         <v-radio-group
-          v-model="chosenFilters.minRoomCount"
+          :model-value="filters.minRoomCount"
           aria-label="Количество комнат"
           class="filter__radio"
           :disabled="roomFiltersDisable"
+          @update:model-value="setMinRoomCount"
         >
           <v-radio :value="1">
             <template #label> Неважно </template>

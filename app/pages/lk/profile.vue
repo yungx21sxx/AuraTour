@@ -35,6 +35,7 @@
   const userEditFromData = ref({
     name: user.value.name,
     surname: user.value.surname,
+    patronymic: user.value.patronymic ?? '',
     phone: user.value.phone ?? undefined,
     email: user.value.email,
   });
@@ -64,6 +65,7 @@
       const { email, ...mainData } = userEditFromData.value;
       const dto: Record<string, unknown> = {
         ...mainData,
+        patronymic: mainData.patronymic?.trim() || null,
       };
       if (adminEditData.value.avatarId) {
         dto.avatarId = adminEditData.value.avatarId;
@@ -169,7 +171,8 @@
     Дата регистрации: <strong>{{ formatDate(new Date(currentUser.createdAt)) }}</strong>
   </p>
   <v-text-field v-model="userEditFromData.name" label="Имя"></v-text-field>
-  <v-text-field v-model="userEditFromData.surname" label="Имя"></v-text-field>
+  <v-text-field v-model="userEditFromData.surname" label="Фамилия"></v-text-field>
+  <v-text-field v-model="userEditFromData.patronymic" label="Отчество"></v-text-field>
   <v-text-field v-model="userEditFromData.email" type="email" label="Почта"></v-text-field>
   <PhoneInput v-model="userEditPhone" label="Телефон"></PhoneInput>
 

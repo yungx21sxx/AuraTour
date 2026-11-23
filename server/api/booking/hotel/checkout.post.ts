@@ -5,6 +5,7 @@ import { calculateHotelBookingOffers, createBookingFromDto } from '#server/modul
 const guestSchema = z.object({
   name: z.string().trim().min(1),
   surname: z.string().trim().min(1),
+  patronymic: z.string().trim().nullable().optional(),
 });
 
 const checkoutHotelBookingSchema = z.object({
@@ -17,6 +18,7 @@ const checkoutHotelBookingSchema = z.object({
   childrenAges: z.array(z.number().int().min(0)).default([]),
   userName: z.string().trim().min(1),
   userSurname: z.string().trim().min(1),
+  userPatronymic: z.string().trim().nullable().optional(),
   userPhone: z.string().trim().min(1),
   userEmail: z.string().trim().optional().or(z.literal('')),
   comment: z.string().default(''),
@@ -72,6 +74,7 @@ export default defineEventHandler(async (event) => {
     childrenAges: parsed.data.childrenAges,
     userName: parsed.data.userName,
     userSurname: parsed.data.userSurname,
+    userPatronymic: parsed.data.userPatronymic || null,
     userPhone: parsed.data.userPhone,
     userEmail: parsed.data.userEmail || undefined,
     comment: parsed.data.comment,
