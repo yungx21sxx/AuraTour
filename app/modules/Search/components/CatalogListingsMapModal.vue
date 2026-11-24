@@ -1,18 +1,32 @@
 <script setup lang="ts">
+  import type { ApiError } from '~/common/api/client';
   import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue';
   import { mdiClose, mdiTuneVariant } from '@mdi/js';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
-  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
   import { numberToVariantsString } from '#shared/utils/wordForms';
+  import type { IFiltersInput } from '~/modules/Search/types/dto.types';
+  import type { IFiltersResponse } from '~/modules/Search/types/response.types';
 
-  const search = useSearchStore();
+  const open = defineModel<boolean>({ required: true });
+  const filters = defineModel<IFiltersInput>('filters', { required: true });
+
+  defineProps<{
+    count: number;
+    filtering: boolean;
+    options: IFiltersResponse | null;
+  }>();
+
+  const emit = defineEmits<{
+    'open-filters': [];
+    error: [error: ApiError];
+  }>();
 
   const { isMobile } = useDevice();
 </script>
 
 <template>
-  <v-dialog v-model="search.mapOpen" fullscreen>
+  <v-dialog v-model="open" fullscreen>
     <v-card>
       <div
         :class="[
@@ -23,15 +37,13 @@
         ]"
       >
         <div v-if="!isMobile" class="map-filters relative">
-          <FilterForm />
+          <FilterForm v-model="filters" :options="options" />
           <div
             class="sticky bottom-0 py-2 h-[40px] px-4 text-white bg-md3-primary rounded-xl text-center w-full flex items-center justify-center transition-all"
           >
-            <v-progress-linear v-if="search.filtering" indeterminate></v-progress-linear>
+            <v-progress-linear v-if="filtering" indeterminate></v-progress-linear>
             <span v-else>{{
-              search.listingsCount > 0
-                ? `${numberToVariantsString(search.listingsCount)}`
-                : 'Жилье не найдено'
+              count > 0 ? `${numberToVariantsString(count)}` : 'Жилье не найдено'
             }}</span>
           </div>
         </div>
@@ -41,18 +53,14 @@
               v-if="isMobile"
               class="btn-filter"
               :prepend-icon="mdiTuneVariant"
-              @click="search.filtersModalOpen = true"
+              @click="emit('open-filters')"
               >Фильтры жилья</BtnPrimary
             >
-            <v-btn
-              color="tertiary"
-              :elevation="4"
-              :prepend-icon="mdiClose"
-              @click="search.mapOpen = false"
+            <v-btn color="tertiary" :elevation="4" :prepend-icon="mdiClose" @click="open = false"
               >Закрыть</v-btn
             >
           </div>
-          <CatalogListingsMap target="modal" />
+          <CatalogListingsMap target="modal" :active="open" @error="emit('error', $event)" />
         </div>
       </div>
     </v-card>

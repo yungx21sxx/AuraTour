@@ -16,6 +16,7 @@ export interface BookingAdminUserResponse {
   id: number;
   name: string;
   surname: string;
+  patronymic: string | null;
   email: string | null;
   bonusPoints: number;
   phone: string | null;
@@ -39,6 +40,7 @@ export interface BookingAdminListItemResponse {
   nightsCount: number;
   userName: string;
   userSurname: string;
+  userPatronymic: string | null;
   userPhone: string;
   userEmail: string | null;
   adults: number;
@@ -92,6 +94,7 @@ export interface BookingAdminListSummary {
 export interface BookingAdminDetailGuest {
   name: string;
   surname: string;
+  patronymic: string | null;
 }
 
 export interface BookingAdminDetailPacket {
@@ -111,6 +114,7 @@ export interface BookingAdminDetailResponse {
   nightsCount: number;
   userName: string;
   userSurname: string;
+  userPatronymic: string | null;
   userPhone: string;
   userEmail: string | null;
   adults: number;

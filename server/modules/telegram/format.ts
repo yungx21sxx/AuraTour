@@ -125,6 +125,7 @@ export async function formatBookingMessage(booking: BookingWithAllRelations): Pr
   messageParts.push(
     `<b>Имя:</b> ${booking.userName}`,
     `<b>Фамилия:</b> ${booking.userSurname}`,
+    booking.userPatronymic ? `<b>Отчество:</b> ${booking.userPatronymic}` : '',
     `<b>Телефон:</b> ${parsedPhone}`,
     booking.userEmail ? `<b>Email:</b> ${booking.userEmail}` : '',
   );
@@ -133,7 +134,8 @@ export async function formatBookingMessage(booking: BookingWithAllRelations): Pr
   if (isAlean && booking.guests && booking.guests.length > 0) {
     messageParts.push(`<b>Дополнительные гости:</b>`);
     booking.guests.forEach((guest, index) => {
-      messageParts.push(`  • ${guest.name} ${guest.surname}`);
+      const guestName = [guest.name, guest.surname, guest.patronymic].filter(Boolean).join(' ');
+      messageParts.push(`  • ${guestName}`);
     });
   }
 

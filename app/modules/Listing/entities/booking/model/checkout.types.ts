@@ -1,11 +1,13 @@
 export interface BookingGuest {
   name: string;
   surname: string;
+  patronymic?: string | null;
 }
 
 export interface BookingFormData {
   userName: string;
   userSurname: string;
+  userPatronymic?: string | null;
   userPhone: string;
   userEmail: string;
   comment: string;

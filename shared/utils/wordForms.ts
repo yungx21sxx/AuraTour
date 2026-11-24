@@ -49,6 +49,15 @@ export function numberToVariantsString(count: number): string {
   return `${count} ${getWordForm(count, ['вариант', 'варианта', 'вариантов'])}`;
 }
 
+export function getFoundListingsLabel(count: number, kind: 'housing' | 'tours'): string {
+  const noun =
+    kind === 'tours'
+      ? getWordForm(count, ['тур', 'тура', 'туров'])
+      : getWordForm(count, ['вариант жилья', 'варианта жилья', 'вариантов жилья']);
+
+  return `Найдено ${count} ${noun}`;
+}
+
 export function getPlacesString(count: number): string {
   return getWordWithProperEnding(count, 'место');
 }

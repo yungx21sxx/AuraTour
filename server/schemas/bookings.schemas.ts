@@ -3,6 +3,7 @@ import { z } from 'zod';
 const guestSchema = z.object({
   name: z.string().min(2, 'Имя обязательно для заполнения'),
   surname: z.string(),
+  patronymic: z.string().nullable().optional(),
 });
 
 // amount: number
@@ -24,6 +25,7 @@ export const bookingSchema = z.object({
   userName: z.string().min(2, 'Имя обязательно для заполнения'),
   status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED']).optional(),
   userSurname: z.string(),
+  userPatronymic: z.string().nullable().optional(),
   userPhone: z.string().min(1, 'Телефон обязателен для заполнения'),
   userEmail: z.string().email('Некорректный email').optional(),
   checkIn: z.string().refine((date) => !isNaN(Date.parse(date)), {
@@ -57,6 +59,7 @@ export const bookingSchema = z.object({
 export const bookingUpdateSchema = z.object({
   userName: z.string().min(2, 'Имя обязательно для заполнения'),
   userSurname: z.string(),
+  userPatronymic: z.string().nullable().optional(),
   userEmail: z.string().email('Некорректный email').optional(),
   userPhone: z.string().min(1, 'Телефон обязателен для заполнения'),
   listingId: z.number().int().positive(),

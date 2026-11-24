@@ -17,6 +17,7 @@ export type EditableListingBooking = ListingBookingItemAdminResponse & {
 export type BookingFormData = {
   userName: string;
   userSurname: string;
+  userPatronymic: string;
   userPhone: string;
   status: ListingBookingItemAdminResponse['status'];
   adults: number;
@@ -95,6 +96,7 @@ export function createEmptyBookingFormData(): BookingFormData {
   return {
     userName: '',
     userSurname: '',
+    userPatronymic: '',
     userPhone: '',
     status: 'PENDING',
     adults: 1,
@@ -128,6 +130,7 @@ export function createBookingFormState(
     formData: {
       userName: booking.userName || '',
       userSurname: booking.userSurname || '',
+      userPatronymic: booking.userPatronymic || '',
       userPhone: booking.userPhone || '',
       status: booking.status || 'PENDING',
       adults: booking.adults || 1,
@@ -285,6 +288,7 @@ export function applySelectedUserToFormData(
     ...formData,
     userName: user.name,
     userSurname: user.surname,
+    userPatronymic: user.patronymic || '',
     userPhone: user.phone || '',
   };
 }

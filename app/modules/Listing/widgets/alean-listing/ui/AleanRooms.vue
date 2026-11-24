@@ -2,18 +2,31 @@
   import { mdiArrowRight, mdiCalendarSearch } from '@mdi/js';
   import { useListingPageContext } from '~/modules/Listing/features/listing-session';
   import AleanRoomItem from '~/modules/Listing/widgets/alean-listing/ui/AleanRoomItem.vue';
+  import AleanTourSearchForm from '~/modules/Listing/widgets/alean-listing/ui/AleanTourSearchForm.vue';
   import AleanAvailabilityCheckModal from '~/modules/Listing/widgets/listing-booking/ui/AleanAvailabilityCheckModal.vue';
 
   const { document, stay, quote, openDatePicker, availability } = useListingPageContext();
   const aleanListing = computed(() =>
     document.value?.source === 'ALEAN' ? document.value.listing : null,
   );
-  const rooms = computed(() => (quote.value?.source === 'ALEAN' ? quote.value.rooms : []));
+  const stayRooms = computed(() =>
+    quote.value?.source === 'ALEAN' && quote.value.mode === 'stay' ? quote.value.rooms : [],
+  );
+  const tourRooms = computed(() =>
+    quote.value?.source === 'ALEAN' && quote.value.mode === 'tour' ? quote.value.rooms : [],
+  );
+  const tourDepartCityName = computed(() =>
+    quote.value?.source === 'ALEAN' && quote.value.mode === 'tour'
+      ? quote.value.departCityName
+      : null,
+  );
   const hasOffers = computed(() => quote.value?.source === 'ALEAN' && quote.value.hasOffers);
+  const isTourMode = computed(() => availability.mode.value === 'tour');
   const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut));
   const isAvailabilityLoading = availability.isLoading;
   const hasAvailabilityResolved = availability.hasResolved;
   const hasAvailabilityError = availability.hasError;
+  const stayHasOffers = availability.stayHasOffers;
   const availabilityCheckModal = ref(false);
   const showChooseDatesAlert = computed(() => !hasBookingDates.value);
   const showAvailabilityLoading = computed(
@@ -22,9 +35,33 @@
   const showAvailabilityFallback = computed(
     () =>
       hasBookingDates.value &&
+      !isTourMode.value &&
       hasAvailabilityResolved.value &&
       (hasAvailabilityError.value || !hasOffers.value),
   );
+  const showTourSearchForm = computed(
+    () => Boolean(aleanListing.value?.CID) && (stayHasOffers.value || isTourMode.value),
+  );
+  // Пока тур грузится и quote ещё пустой — номера из каталога, чтобы список не пропадал.
+  const visibleTourRooms = computed(() => {
+    if (tourRooms.value.length) {
+      return tourRooms.value;
+    }
+
+    if (!isTourMode.value || stayRooms.value.length || !aleanListing.value) {
+      return [];
+    }
+
+    if (!showAvailabilityLoading.value && hasAvailabilityResolved.value) {
+      return [];
+    }
+
+    return aleanListing.value.RoomCategoryList.map((room) => ({
+      key: room.RoomCategoryCID || String(room.id),
+      room,
+      packages: [],
+    }));
+  });
 </script>
 
 <template>
@@ -49,10 +86,29 @@
       </template>
     </v-alert>
 
-    <v-alert v-else-if="showAvailabilityLoading" class="mb-4" type="info" color="primary">
+    <v-alert
+      v-else-if="showAvailabilityLoading && !isTourMode"
+      class="mb-4"
+      type="info"
+      color="primary"
+    >
       <template #text>
         <h3 class="mb-4 text-md3-onPrimary">Загрузка цен</h3>
         <v-progress-linear indeterminate color="white" />
+      </template>
+    </v-alert>
+    <v-alert
+      v-else-if="showAvailabilityLoading && isTourMode"
+      class="mb-4"
+      type="info"
+      color="primary"
+      variant="tonal"
+    >
+      <template #text>
+        <div class="flex items-center gap-3">
+          <v-progress-circular indeterminate color="primary" size="22" width="2" />
+          <p class="m-0 font-semibold text-slate-900">Загрузка тура</p>
+        </div>
       </template>
     </v-alert>
     <div
@@ -90,9 +146,21 @@
       class="mb-6"
       v-html="aleanListing.SpecialRequirements"
     />
+    <AleanTourSearchForm
+      v-if="showTourSearchForm && aleanListing.CID"
+      :hotel-cid="aleanListing.CID"
+    />
     <div class="rooms__wrapper">
       <v-expansion-panels multiple class="room-panels">
-        <AleanRoomItem v-for="room of rooms" :key="room.id" :room="room" />
+        <AleanRoomItem v-for="room of stayRooms" :key="room.id" :room="room" />
+        <AleanRoomItem
+          v-for="item of visibleTourRooms"
+          :key="item.key"
+          :room="item.room"
+          :tour-room-key="item.key"
+          :tour-packages="item.packages"
+          :depart-city-name="tourDepartCityName"
+        />
       </v-expansion-panels>
     </div>
   </div>

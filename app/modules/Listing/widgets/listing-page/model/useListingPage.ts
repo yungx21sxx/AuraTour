@@ -12,8 +12,10 @@ import { useAuthUser } from '~/common/auth/useAuthUser';
 import useStatistics from '~/common/lib/useStatistics';
 import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
 import { quoteAleanStay } from '~/modules/Listing/entities/listing/lib/quoteAleanStay';
+import { quoteAleanTour } from '~/modules/Listing/entities/listing/lib/quoteAleanTour';
 import { quoteManualStay } from '~/modules/Listing/entities/listing/lib/quoteManualStay';
 import useAleanAvailabilityQuery from '~/modules/Listing/entities/listing/model/useAleanAvailabilityQuery';
+import useAleanTourAvailabilityQuery from '~/modules/Listing/entities/listing/model/useAleanTourAvailabilityQuery';
 import useListing from '~/modules/Listing/entities/listing/model/useListing';
 import { provideListingGallery } from '~/modules/Listing/features/listing-gallery';
 import {
@@ -83,6 +85,18 @@ function areQueryValuesEqual(
   return normalizedLeft === normalizedRight;
 }
 
+function readQueryString(value: LocationQueryValue | LocationQueryValue[] | undefined) {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  if (raw == null) {
+    return null;
+  }
+
+  const text = raw.toString().trim();
+
+  return text || null;
+}
+
 function removeBookingQueryParams(query: LocationQuery) {
   const nextQuery = { ...query };
 
@@ -143,10 +157,39 @@ export default async function useListingPage(options: UseListingPageOptions) {
     },
   );
 
+  const departCityCid = computed(() =>
+    sourceType === 'ALEAN' ? readQueryString(route.query.departCityCid) : null,
+  );
+  const isTourMode = computed(() => Boolean(departCityCid.value));
+  const hotelCID = computed(() => aleanListing.value?.CID);
+  const hasRooms = computed(() => (aleanListing.value?.RoomCategoryList.length ?? 0) > 0);
+  // Stay-запрос не глушим в режиме тура: варианты проживания остаются в кэше
+  // и снова показываются при возврате или если тур не нашёлся.
   const availability = useAleanAvailabilityQuery({
     stay: bookingInfo,
-    hotelCID: computed(() => aleanListing.value?.CID),
-    hasRooms: computed(() => (aleanListing.value?.RoomCategoryList.length ?? 0) > 0),
+    hotelCID,
+    hasRooms,
+  });
+  const tourAvailability = useAleanTourAvailabilityQuery({
+    stay: bookingInfo,
+    hotelCID,
+    departCityCid,
+    hasRooms,
+    enabled: isTourMode,
+  });
+
+  const stayQuote = computed(() => {
+    const currentDocument = document.value;
+    if (!currentDocument || currentDocument.source !== 'ALEAN') {
+      return null;
+    }
+
+    return quoteAleanStay(
+      currentDocument.listing,
+      availability.availabilityTable.value,
+      bookingInfo.value.checkIn ? formatLocalDate(bookingInfo.value.checkIn) : null,
+      bookingInfo.value.checkOut ? formatLocalDate(bookingInfo.value.checkOut) : null,
+    );
   });
 
   // Производная цена. Документ остаётся ответом API.
@@ -163,14 +206,35 @@ export default async function useListingPage(options: UseListingPageOptions) {
       };
     }
 
+    if (isTourMode.value) {
+      const tourQuote = quoteAleanTour(
+        currentDocument.listing,
+        tourAvailability.tourCard.value,
+      );
+      const tourPending =
+        tourAvailability.isTourLoading.value || !tourAvailability.hasTourResolved.value;
+
+      // Пока тур грузится или пакеты есть — показываем тур. Если туров нет — обычные номера.
+      if (tourPending || tourQuote.hasOffers || !stayQuote.value) {
+        return {
+          source: 'ALEAN',
+          ...tourQuote,
+        };
+      }
+
+      return {
+        source: 'ALEAN',
+        ...stayQuote.value,
+      };
+    }
+
+    if (!stayQuote.value) {
+      return null;
+    }
+
     return {
       source: 'ALEAN',
-      ...quoteAleanStay(
-        currentDocument.listing,
-        availability.availabilityTable.value,
-        bookingInfo.value.checkIn ? formatLocalDate(bookingInfo.value.checkIn) : null,
-        bookingInfo.value.checkOut ? formatLocalDate(bookingInfo.value.checkOut) : null,
-      ),
+      ...stayQuote.value,
     };
   });
 
@@ -201,9 +265,23 @@ export default async function useListingPage(options: UseListingPageOptions) {
     openDatePicker,
     datePickerOpen,
     availability: {
-      isLoading: availability.isAvailabilityLoading,
-      hasResolved: availability.hasAvailabilityResolved,
-      hasError: availability.hasAvailabilityError,
+      isLoading: computed(() =>
+        isTourMode.value
+          ? tourAvailability.isTourLoading.value
+          : availability.isAvailabilityLoading.value,
+      ),
+      hasResolved: computed(() =>
+        isTourMode.value
+          ? tourAvailability.hasTourResolved.value
+          : availability.hasAvailabilityResolved.value,
+      ),
+      hasError: computed(() =>
+        isTourMode.value
+          ? tourAvailability.hasTourError.value
+          : availability.hasAvailabilityError.value,
+      ),
+      mode: computed(() => (isTourMode.value ? 'tour' : 'stay')),
+      stayHasOffers: computed(() => Boolean(stayQuote.value?.hasOffers)),
     },
   });
 

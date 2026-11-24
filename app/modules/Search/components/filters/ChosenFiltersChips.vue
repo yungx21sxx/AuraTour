@@ -1,10 +1,14 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
   import { LISTING_TYPE_OPTIONS } from '~/modules/Search/constants/listingTypes';
   import type { IFiltersInput } from '~/modules/Search/types/dto.types';
+  import type { IFiltersResponse } from '~/modules/Search/types/response.types';
 
-  const search = useSearchStore();
+  const filters = defineModel<IFiltersInput>('filters', { required: true });
+
+  const { options } = defineProps<{
+    options: IFiltersResponse | null;
+  }>();
 
   type ChipItem = {
     type: keyof IFiltersInput;
@@ -23,8 +27,8 @@
   const chips = computed<ChipItem[]>(() => {
     const items: ChipItem[] = [];
 
-    const chosenFilters = search.chosenFilters;
-    const init = search.filterOptions;
+    const chosenFilters = filters.value;
+    const init = options;
 
     if (chosenFilters.priceRange && init) {
       const defFrom = init.priceFrom ?? 0;
@@ -76,23 +80,31 @@
   });
 
   function resetFilterType<Type extends keyof IFiltersInput>(type: Type, id?: number | string) {
+    const current = filters.value;
+
     if (type === 'priceRange') {
-      search.chosenFilters.priceRange = null;
+      filters.value = { ...current, priceRange: null };
       return;
     }
 
     if (type === 'minRoomCount') {
-      search.chosenFilters.minRoomCount = null;
+      filters.value = { ...current, minRoomCount: null };
       return;
     }
 
     if (type === 'listingTypes') {
-      search.chosenFilters.listingTypes = search.chosenFilters.listingTypes.filter((v) => v !== id);
+      filters.value = {
+        ...current,
+        listingTypes: current.listingTypes.filter((value) => value !== id),
+      };
       return;
     }
 
     const key = type as 'amenitiesId' | 'foodsId' | 'housingTypesId' | 'infrastructureId';
-    search.chosenFilters[key] = search.chosenFilters[key].filter((v) => v !== id);
+    filters.value = {
+      ...current,
+      [key]: current[key].filter((value) => value !== id),
+    };
   }
 </script>
 

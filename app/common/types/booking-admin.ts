@@ -8,6 +8,7 @@ export interface ListingBookingItemAdminResponse {
   createdAt: Date;
   userName: string;
   userSurname: string;
+  userPatronymic?: string | null;
   userPhone: string;
   userEmail?: string | null;
   adults: number;
@@ -44,6 +45,7 @@ export interface ListingBookingUserResponse {
   id: number;
   name: string;
   surname: string;
+  patronymic?: string | null;
   email: string | null;
   phone: string | null;
   bonusPoints: number;

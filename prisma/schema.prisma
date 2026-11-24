@@ -15,15 +15,24 @@ model Region {
 }
 
 model City {
-  id       Int       @id @default(autoincrement())
-  name     String    @unique
-  regionId Int
-  slug     String    @unique
-  region   Region    @relation(fields: [regionId], references: [id])
-  listings Listing[]
-  seoPages SeoPage[]
+  id           Int               @id @default(autoincrement())
+  name         String            @unique
+  regionId     Int
+  slug         String            @unique
+  region       Region            @relation(fields: [regionId], references: [id])
+  listings     Listing[]
+  seoPages     SeoPage[]
+  aleanResorts CityAleanResort[]
 
   @@unique([id, slug])
+}
+
+// Id курорта Алеан, который относится к городу каталога. Посёлки вроде «Лдзаа» лежат на городе «Пицунда».
+model CityAleanResort {
+  id       Int  @id @default(autoincrement())
+  cityId   Int
+  city     City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  resortId Int  @unique
 }
 
 model SeoPage {
@@ -143,8 +152,9 @@ model Listing {
   note                   String? // Внутренние заметки по объекту
 
   // === Временные данные ===
-  bookings    Booking[] // Бронирования
-  closedDates ClosedDates[] // Даты, когда объект недоступен
+  bookings          Booking[] // Бронирования
+  aleanTourBookings AleanTourBooking[] // Заявки на тур (пока только у нас, без ЛК Alean)
+  closedDates       ClosedDates[] // Даты, когда объект недоступен
 
   // === Связанные сущности ===
   amenities      ListingAmenity[] // Удобства
@@ -262,6 +272,7 @@ model User {
   isTemporary       Boolean            @default(true)
   name              String
   surname           String?
+  patronymic        String?
   email             String?            @unique
   emailVerified     Boolean            @default(false)
   phone             String?
@@ -274,6 +285,7 @@ model User {
   createdByAdmin    Boolean            @default(false)
   userBookings      Booking[]          @relation("UserBookings")
   manageredBookings Booking[]          @relation("ManagedBookings")
+  aleanTourBookings AleanTourBooking[] @relation("UserAleanTourBookings")
 
   telegram         String?
   telegramId       Int?
@@ -395,11 +407,12 @@ model PricePeriod {
 }
 
 model Guest {
-  id        Int     @id @default(autoincrement())
-  name      String
-  surname   String
-  bookingId Int
-  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  id         Int     @id @default(autoincrement())
+  name       String
+  surname    String
+  patronymic String?
+  bookingId  Int
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
 model AleanBookingPacket {
@@ -447,10 +460,11 @@ model Booking {
   id     Int           @id @default(autoincrement())
   status BookingStatus @default(PENDING)
 
-  userName    String
-  userSurname String
-  userPhone   String
-  userEmail   String?
+  userName       String
+  userSurname    String
+  userPatronymic String?
+  userPhone      String
+  userEmail      String?
 
   aleanPaymentInfo AleanPaymentInfo?
 
@@ -581,7 +595,8 @@ model RoomCategory {
 
   hotelCID String
   hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
-  bookings Booking[]
+  bookings          Booking[]
+  aleanTourBookings AleanTourBooking[]
 
   pricePeriods AleanPricePeriod[]
   minPrice     Int?
@@ -614,4 +629,247 @@ model Distance {
 
   hotelCID String
   hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
+}
+
+enum AleanCountryDirection {
+  TO
+  FROM
+}
+
+// Справочник городов вылета Search-API. Не связан с City: City — город размещения объекта.
+model AleanDepartCity {
+  id        Int                      @id @default(autoincrement())
+  aleanId   Int                      @unique
+  cid       String                   @unique
+  name      String
+  countries AleanDepartCityCountry[]
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+}
+
+model AleanDepartCityCountry {
+  id             Int                   @id @default(autoincrement())
+  departCityId   Int
+  departCity     AleanDepartCity       @relation(fields: [departCityId], references: [id], onDelete: Cascade)
+  direction      AleanCountryDirection
+  countryAleanId Int
+  countryCid     String
+  countryName    String?
+
+  @@unique([departCityId, direction, countryCid])
+}
+
+enum AleanTourBookingStatus {
+  NOT_CONFIRMED
+  PREPAID
+  PAID
+  CANCELLED
+}
+
+enum AleanTourBookingTouristKind {
+  ADULT
+  CHILD
+}
+
+enum AleanTourBookingGender {
+  MALE
+  FEMALE
+}
+
+enum AleanTourBookingDocumentType {
+  PASSPORT
+  FOREIGN_PASSPORT
+  BIRTH_CERTIFICATE
+}
+
+enum AleanTourBookingFlightDirection {
+  OUTBOUND
+  INBOUND
+}
+
+/// Заявка на тур-пакет. Сначала у нас; в ЛК Alean — позже по SearchToken + Line.
+model AleanTourBooking {
+  id        Int                    @id @default(autoincrement())
+  uuid      String                 @unique
+  status    AleanTourBookingStatus @default(NOT_CONFIRMED)
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+
+  listingId Int?
+  listing   Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+
+  userId Int?
+  user   User? @relation("UserAleanTourBookings", fields: [userId], references: [id], onDelete: SetNull)
+
+  /// Связь с номером Alean; ищем по roomCategoryCid (RoomCategory.RoomCategoryCID)
+  aleanRoomId Int?
+  aleanRoom   RoomCategory? @relation(fields: [aleanRoomId], references: [id], onDelete: SetNull)
+
+  /// Номер заявки в кабинете Alean после MakeTourPackageReservation
+  orderBookNumber String?
+  syncedWithAlean Boolean @default(false)
+  aleanAutoAvoidDate String?
+  aleanInvoiceTotal String?
+  aleanCurrency String?
+  aleanPayDate String?
+  aleanInvoiceNumber String?
+  aleanInvoiceDate String?
+  aleanInvoiceStatus String?
+  aleanFullPayment String?
+  aleanPenalty String?
+  aleanCanAvoid Boolean?
+  aleanAvoidSum String?
+
+  packageKey String
+
+  /// Обязательны для ReservationDataXML
+  searchToken         String?
+  abodeLine           String?
+  transportationLine  String?
+
+  hotelCid        String
+  hotelName       String
+  /// CID номера из DTO — по нему резолвим aleanRoom
+  roomCategoryCid String
+  roomName        String
+  departCityCid   String
+  departCityName  String
+  tourCid         String?
+  tourName        String?
+  packetName      String
+  placing         String
+
+  checkIn  DateTime
+  checkOut DateTime
+  nights   Int
+  adults   Int
+
+  stayPrice     Int
+  flightPrice   Int
+  transferPrice Int
+  totalPrice    Int
+  confirmRequired Boolean @default(false)
+
+  contactEmail String
+  contactPhone String
+  personalDataConsent Boolean @default(false)
+
+  childAges  AleanTourBookingChildAge[]
+  tourists   AleanTourBookingTourist[]
+  flight     AleanTourBookingFlight?
+  transfer   AleanTourBookingTransfer?
+  services   AleanTourBookingService[]
+}
+
+model AleanTourBookingChildAge {
+  id        Int             @id @default(autoincrement())
+  bookingId Int
+  booking   AleanTourBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  age       Int
+  position  Int
+
+  @@index([bookingId])
+}
+
+model AleanTourBookingTourist {
+  id        Int                       @id @default(autoincrement())
+  bookingId Int
+  booking   AleanTourBooking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  touristKey String
+  kind       AleanTourBookingTouristKind
+  childAge   Int?
+  position   Int
+
+  lastName       String
+  firstName      String
+  middleName     String?
+  lastNameLat    String
+  firstNameLat   String
+  middleNameLat  String?
+  birthday       DateTime
+  gender         AleanTourBookingGender
+  documentType   AleanTourBookingDocumentType
+  documentNumber String
+  documentIssuedAt DateTime
+  documentCountry  String
+  phone          String
+
+  @@index([bookingId])
+}
+
+model AleanTourBookingFlight {
+  id        Int              @id @default(autoincrement())
+  bookingId Int              @unique
+  booking   AleanTourBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  flightKey           String
+  price               Int
+  placeClass          String?
+  withBaggage         Boolean
+  refundable          Boolean
+  backWithBaggage     Boolean
+  backRefundable      Boolean
+  baggagePlaces       Int?
+  transportationLine  String?
+
+  legs     AleanTourBookingFlightLeg[]
+  services AleanTourBookingFlightService[]
+}
+
+model AleanTourBookingFlightLeg {
+  id       Int                            @id @default(autoincrement())
+  flightId Int
+  flight   AleanTourBookingFlight         @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  direction AleanTourBookingFlightDirection
+
+  date             String
+  carrier          String
+  flightNumber     String
+  departureAirport String
+  arrivalAirport   String
+  departureTime    String
+  arrivalTime      String
+  duration         String
+
+  @@index([flightId])
+}
+
+model AleanTourBookingFlightService {
+  id       Int                    @id @default(autoincrement())
+  flightId Int
+  flight   AleanTourBookingFlight @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  name     String
+
+  @@index([flightId])
+}
+
+model AleanTourBookingTransfer {
+  id        Int              @id @default(autoincrement())
+  bookingId Int              @unique
+  booking   AleanTourBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  transferKey String
+  name        String
+  price       Int
+  required    Boolean
+  line        String
+  forConnect  String
+  nameBoard   String
+  wishes      String  @default("")
+}
+
+model AleanTourBookingService {
+  id        Int              @id @default(autoincrement())
+  bookingId Int
+  booking   AleanTourBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  serviceKey String
+  name       String
+  typeCid    String
+  typeName   String
+  method     String
+  isMeal     Boolean @default(false)
+
+  @@index([bookingId])
 }

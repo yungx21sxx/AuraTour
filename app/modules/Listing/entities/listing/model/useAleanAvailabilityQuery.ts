@@ -26,6 +26,7 @@ interface UseAleanAvailabilityQueryOptions {
   stay: MaybeRefOrGetter<Stay>;
   hotelCID: MaybeRefOrGetter<string | null | undefined>;
   hasRooms: MaybeRefOrGetter<boolean>;
+  enabled?: MaybeRefOrGetter<boolean>;
 }
 
 export default function useAleanAvailabilityQuery(options: UseAleanAvailabilityQueryOptions) {
@@ -34,11 +35,17 @@ export default function useAleanAvailabilityQuery(options: UseAleanAvailabilityQ
   const stay = computed(() => toValue(options.stay));
   const hotelCID = computed(() => toValue(options.hotelCID));
   const hasRooms = computed(() => toValue(options.hasRooms));
+  const requestEnabled = computed(() => toValue(options.enabled) ?? true);
   const availabilityParams = computed(() =>
     buildAleanAvailabilityParams(stay.value, hotelCID.value ?? undefined),
   );
   const hasAvailabilityParams = computed(
-    () => isClient && isHydrated.value && Boolean(availabilityParams.value) && hasRooms.value,
+    () =>
+      requestEnabled.value &&
+      isClient &&
+      isHydrated.value &&
+      Boolean(availabilityParams.value) &&
+      hasRooms.value,
   );
 
   onMounted(() => {
@@ -99,11 +106,20 @@ export default function useAleanAvailabilityQuery(options: UseAleanAvailabilityQ
   );
 
   const availabilityTable = computed(() => {
-    if (!hasAvailabilityResolved.value || hasAvailabilityError.value) {
+    if (hasAvailabilityError.value) {
       return null;
     }
 
-    return availabilityQuery.data.value ?? null;
+    // Держим последний успешный ответ, даже пока идёт повторный запрос.
+    if (availabilityQuery.data.value) {
+      return availabilityQuery.data.value;
+    }
+
+    if (!hasAvailabilityResolved.value) {
+      return null;
+    }
+
+    return null;
   });
 
   return {

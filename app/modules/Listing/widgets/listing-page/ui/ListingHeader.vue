@@ -7,14 +7,14 @@
     mdiShareVariant,
     mdiWaves,
   } from '@mdi/js';
-  import { format } from 'date-fns';
+  import { formatStayQuery } from '#shared/booking/stayQuery';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
-  import GoBackButton from '~/common/ui/base/GoBackButton.vue';
   import { useListingPageContext } from '~/modules/Listing/features/listing-session';
   import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue';
 
-  const { document, stay: booking } = useListingPageContext();
+  const route = useRoute();
+  const { document, stay: booking, availability } = useListingPageContext();
   const listing = computed(() =>
     document.value?.source === 'MANUAL' ? document.value.listing : null,
   );
@@ -36,11 +36,38 @@
   const authUser = useAuthUser();
 
   const { isMobile } = useDevice();
+
+  function catalogQuery(extra: Record<string, string | undefined> = {}) {
+    const params = new URLSearchParams();
+    const stayQuery = formatStayQuery(booking.value);
+
+    params.set('adults', String(stayQuery.adults));
+    params.set('children', String(stayQuery.children));
+
+    if (stayQuery.checkIn) {
+      params.set('checkIn', String(stayQuery.checkIn));
+    }
+
+    if (stayQuery.checkOut) {
+      params.set('checkOut', String(stayQuery.checkOut));
+    }
+
+    for (const age of stayQuery.childrenAges) {
+      params.append('childrenAges', String(age));
+    }
+
+    for (const [key, value] of Object.entries(extra)) {
+      if (value) {
+        params.set(key, value);
+      }
+    }
+
+    const query = params.toString();
+
+    return query ? `?${query}` : '';
+  }
+
   const breadcrumbs = computed(() => {
-    const datesQuery =
-      booking.value.checkIn && booking.value.checkOut
-        ? `&checkIn=${format(new Date(booking.value.checkIn), 'yyyy-MM-dd')}&checkOut=${format(new Date(booking.value.checkOut), 'yyyy-MM-dd')}`
-        : '';
     const citySlug =
       listingSourceType.value === 'ALEAN'
         ? aleanListing.value?.city?.slug
@@ -49,13 +76,45 @@
       listingSourceType.value === 'ALEAN'
         ? aleanListing.value?.city?.name
         : listing.value?.city?.name;
+    const isTourMode = availability.mode.value === 'tour';
+    const departCityCid =
+      typeof route.query.departCityCid === 'string' ? route.query.departCityCid.trim() : '';
+
+    if (isTourMode) {
+      const tourQuery = {
+        departCityCid: departCityCid || undefined,
+      };
+
+      if (!citySlug || !cityName) {
+        return [
+          {
+            title: 'Туры',
+            disabled: false,
+            href: `/search/tours${catalogQuery(tourQuery)}`,
+          },
+        ];
+      }
+
+      return [
+        {
+          title: 'Туры',
+          disabled: false,
+          href: `/search/tours${catalogQuery(tourQuery)}`,
+        },
+        {
+          title: cityName,
+          disabled: false,
+          href: `/search/tours${catalogQuery({ ...tourQuery, citySlug })}`,
+        },
+      ];
+    }
 
     if (!citySlug || !cityName) {
       return [
         {
           title: 'Поиск',
           disabled: false,
-          href: `/search?${datesQuery}`,
+          href: `/search${catalogQuery()}`,
         },
       ];
     }
@@ -64,12 +123,12 @@
       {
         title: 'Поиск',
         disabled: false,
-        href: `/search?${datesQuery}`,
+        href: `/search${catalogQuery()}`,
       },
       {
         title: cityName,
         disabled: false,
-        href: `/search/city/${citySlug}?${datesQuery}`,
+        href: `/search/city/${citySlug}${catalogQuery()}`,
       },
     ];
   });
@@ -155,12 +214,10 @@
 </script>
 
 <template>
-  <header class="mt-6 md:mt-8 mb-0 md:mb-4">
+  <header class="mt-10 mb-0 md:mb-4">
     <!-- top row -->
     <div class="flex items-start justify-between gap-4 mb-2">
       <div class="flex flex-wrap items-center gap-4 md:gap-3">
-        <GoBackButton />
-
         <v-breadcrumbs
           class="text-sm md:text-base text-md3-on-surfaceVariant -ml-0.5"
           :items="breadcrumbs"

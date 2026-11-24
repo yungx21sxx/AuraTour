@@ -60,6 +60,13 @@
         :rules="[rules.surname]"
       />
       <v-text-field
+        v-model="form.userPatronymic"
+        variant="outlined"
+        density="compact"
+        label="Отчество"
+        hide-details="auto"
+      />
+      <v-text-field
         v-model="form.userPhone"
         variant="outlined"
         density="compact"
@@ -88,7 +95,7 @@
 
     <div v-if="isAlean && form.guests.length">
       <div class="mb-2 text-sm font-semibold text-slate-900">Остальные гости</div>
-      <div v-for="(guest, index) in form.guests" :key="index" class="mb-2 grid grid-cols-2 gap-2">
+      <div v-for="(guest, index) in form.guests" :key="index" class="mb-2 grid grid-cols-3 gap-2">
         <v-text-field
           v-model="guest.name"
           variant="outlined"
@@ -104,6 +111,13 @@
           label="Фамилия"
           hide-details="auto"
           :rules="[rules.surname]"
+        />
+        <v-text-field
+          v-model="guest.patronymic"
+          variant="outlined"
+          density="compact"
+          label="Отчество"
+          hide-details="auto"
         />
       </div>
     </div>

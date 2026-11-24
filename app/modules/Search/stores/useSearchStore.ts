@@ -1,28 +1,28 @@
-import { readApiErrorMessage } from '~/common/api/client';
+import { parseLocalDate } from '#shared/booking/stayQuery';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 import type { IQueryBooking } from '~/common/types/query-booking';
-import { BookingService } from '~/common/services/BookingService';
-import { useDebounce } from '~/common/lib/useDebounce';
 import {
   fetchAvailableListings,
+  fetchAvailableTours,
   fetchMapListings as requestMapListings,
+  fetchTourMapListings as requestTourMapListings,
   fetchSeoPage as requestSeoPage,
 } from '~/modules/Search/services/CatalogApiService';
-import { fetchFilters } from '~/modules/Search/services/FiltersApiService';
+import { fetchFilters, fetchTourFilters } from '~/modules/Search/services/FiltersApiService';
 import type {
   FiltersDTO,
   GetAvailableListingsDTO,
   IFiltersInput,
 } from '~/modules/Search/types/dto.types';
 import type { IFiltersResponse, ISeoPage } from '~/modules/Search/types/response.types';
-import type { IListingItemResponse } from '#shared/types/response/listing.response';
+import type { CatalogListItem } from '#shared/types/response/listing.response';
 import {
   defaultFiltersInput,
   filtersInputToDto,
   filtersQueryToInput,
-  cleanObject,
 } from '~/modules/Search/utils/parseFiltersQuery';
-import { getSearchRedirectPath, type SeoKind } from '~/modules/Search/utils/getSearchRedirectPath';
+import type { SeoKind } from '~/modules/Search/utils/getSearchRedirectPath';
+import { getFoundListingsLabel } from '#shared/utils/wordForms';
 
 const defaultBooking: BookingInfoDTO = {
   citySlug: null,
@@ -44,30 +44,36 @@ function toBookingDto(query: IQueryBooking, citySlug: string | null): BookingInf
   };
 }
 
-function readErrorMessage(error: unknown): string {
-  return readApiErrorMessage(error, 'Произошла ошибка при загрузке');
+export type CatalogKind = 'housing' | 'tours';
+
+export interface TourCatalogSearch {
+  citySlug: string | null;
+  cityId: number | null;
+  departCityCid: string;
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  children: number;
+  childrenAges: number[];
 }
 
 export const useSearchStore = defineStore('search-page', () => {
-  const route = useRoute();
-
   const bookingQuery = ref<IQueryBooking | null>(null);
   const booking = ref<BookingInfoDTO>({ ...defaultBooking });
+  const catalogKind = ref<CatalogKind>('housing');
+  const tourSearch = ref<TourCatalogSearch | null>(null);
   const chosenFilters = ref<IFiltersInput>(defaultFiltersInput());
   const sortBy = ref<GetAvailableListingsDTO['sortBy']>('popularity');
   const selectedManagerId = ref<number | null>(null);
 
-  const listings = ref<IListingItemResponse[]>([]);
+  const listings = ref<CatalogListItem[]>([]);
   const listingsCount = ref(0);
   const page = ref(1);
   const hasMore = ref(true);
   const listLoading = ref(false);
   const filtering = ref(false);
-  const listError = ref<string | null>(null);
 
   const filterOptions = ref<IFiltersResponse | null>(null);
-  const filtersModalOpen = ref(false);
-  const mapOpen = ref(false);
 
   const seoPage = ref<ISeoPage | null>(null);
   const seoKind = ref<SeoKind>('none');
@@ -96,23 +102,50 @@ export const useSearchStore = defineStore('search-page', () => {
 
   const listingsCountText = computed(() => {
     if (listLoading.value || filtering.value) {
-      return 'Загрузка вариантов жилья...';
+      return catalogKind.value === 'tours' ? 'Загрузка туров...' : 'Загрузка вариантов жилья...';
     }
 
-    return `Найдено ${listingsCount.value} вариантов жилья`;
+    if (catalogKind.value === 'tours' && !tourSearch.value) {
+      return 'Выберите маршрут и даты';
+    }
+
+    return getFoundListingsLabel(listingsCount.value, catalogKind.value);
   });
+
+  const noToursFound = computed(
+    () =>
+      catalogKind.value === 'tours' &&
+      tourSearch.value !== null &&
+      listingsCount.value === 0 &&
+      !filtering.value &&
+      !listLoading.value,
+  );
 
   const canLoadMore = computed(() => !listLoading.value && hasMore.value);
 
-  function currentPathParams() {
-    return {
-      citySlug: (route.params.citySlug as string) || null,
-      typeSlug: (route.params.typeSlug as string) || null,
-      seoKind: seoKind.value,
-    };
-  }
-
   async function fetchCatalogPage() {
+    if (catalogKind.value === 'tours') {
+      const tour = tourSearch.value;
+      if (!tour) {
+        throw new Error('Параметры тура не заданы');
+      }
+
+      return fetchAvailableTours({
+        booking: {
+          citySlug: tour.citySlug,
+          checkIn: tour.checkIn,
+          checkOut: tour.checkOut,
+          departCityCid: tour.departCityCid,
+          adults: tour.adults,
+          childrenAges: tour.childrenAges,
+        },
+        filters: filtersDto.value,
+        sortBy: sortBy.value,
+        managerId: selectedManagerId.value,
+        page: page.value,
+      });
+    }
+
     const params: GetAvailableListingsDTO & { page: number } = {
       booking: booking.value,
       filters: filtersDto.value,
@@ -124,11 +157,24 @@ export const useSearchStore = defineStore('search-page', () => {
     return fetchAvailableListings(params);
   }
 
+  function clearListings() {
+    listings.value = [];
+    listingsCount.value = 0;
+    page.value = 1;
+    hasMore.value = true;
+  }
+
   async function loadFirstPage() {
+    if (catalogKind.value === 'tours' && !tourSearch.value) {
+      clearListings();
+      hasMore.value = false;
+      filtering.value = false;
+      return;
+    }
+
     listings.value = [];
     page.value = 1;
     hasMore.value = true;
-    listError.value = null;
     filtering.value = true;
 
     try {
@@ -138,8 +184,7 @@ export const useSearchStore = defineStore('search-page', () => {
       page.value = 2;
       hasMore.value = nextListings.length > 0 && nextListings.length < count;
     } catch (error) {
-      console.error('Ошибка при загрузке данных:', error);
-      listError.value = readErrorMessage(error);
+      throw error;
     } finally {
       filtering.value = false;
     }
@@ -166,81 +211,37 @@ export const useSearchStore = defineStore('search-page', () => {
         hasMore.value = false;
       }
     } catch (error) {
-      console.error('Ошибка при загрузке данных:', error);
-      listError.value = readErrorMessage(error);
+      throw error;
     } finally {
       listLoading.value = false;
       filtering.value = false;
     }
   }
 
-  async function applyFilters() {
-    filtering.value = true;
-
-    try {
-      const bookingService = new BookingService();
-      const path = getSearchRedirectPath(currentPathParams());
-
-      await navigateTo({
-        path,
-        query: cleanObject({
-          ...bookingService.getBookingQueryLinkParameters(),
-          ...filtersDto.value,
-        }),
-      });
-
-      await loadFirstPage();
-
-      if (mapOpen.value) {
-        await refreshNuxtData('map-listings-list');
-      }
-    } catch (error) {
-      console.error('Ошибка при загрузке данных:', error);
-      filtering.value = false;
-    }
-  }
-
-  const scheduleApplyFilters = useDebounce(() => {
-    void applyFilters();
-  }, 500);
-
-  const scheduleReload = useDebounce(() => {
-    void loadFirstPage();
-  }, 400);
-
-  let ignoreChosenFiltersWatch = false;
-  let listening = false;
-
-  watch(
-    chosenFilters,
-    () => {
-      if (!listening || ignoreChosenFiltersWatch) return;
-      filtering.value = true;
-      scheduleApplyFilters();
-    },
-    { deep: true, flush: 'sync' },
-  );
-
-  watch([sortBy, selectedManagerId], () => {
-    if (!listening) return;
-    filtering.value = true;
-    scheduleReload();
-  });
-
-  function listen() {
-    listening = true;
-  }
-
   function init(input: {
+    catalogKind?: CatalogKind;
     bookingQuery: IQueryBooking;
     citySlug: string | null;
     filters: FiltersDTO;
+    tourSearch?: TourCatalogSearch | null;
   }) {
-    ignoreChosenFiltersWatch = true;
+    const nextKind = input.catalogKind ?? 'housing';
+    const kindChanged = catalogKind.value !== nextKind;
+    catalogKind.value = nextKind;
+    tourSearch.value = input.tourSearch ?? null;
     bookingQuery.value = input.bookingQuery;
     booking.value = toBookingDto(input.bookingQuery, input.citySlug);
     chosenFilters.value = filtersQueryToInput(input.filters);
-    ignoreChosenFiltersWatch = false;
+
+    if (kindChanged || nextKind === 'tours') {
+      clearListings();
+      hasMore.value = Boolean(input.tourSearch);
+      if (nextKind === 'tours') {
+        filterOptions.value = null;
+        seoPage.value = null;
+        seoKind.value = 'none';
+      }
+    }
   }
 
   function setBooking(query: IQueryBooking, citySlug: string | null) {
@@ -248,25 +249,55 @@ export const useSearchStore = defineStore('search-page', () => {
     booking.value = toBookingDto(query, citySlug);
   }
 
-  async function loadFilterOptions(cityId: number | null) {
-    const query = bookingQuery.value;
-    if (!query) {
-      throw new Error('Параметры не инициализированы');
-    }
+  function setTourSearch(next: TourCatalogSearch) {
+    catalogKind.value = 'tours';
+    tourSearch.value = next;
+    setBooking(
+      {
+        adults: next.adults,
+        children: next.children,
+        childrenAges: next.childrenAges,
+        checkIn: parseLocalDate(next.checkIn),
+        checkOut: parseLocalDate(next.checkOut),
+      },
+      next.citySlug,
+    );
+  }
 
-    try {
-      const data = await fetchFilters({
-        cityId,
-        checkIn: query.checkIn,
-        checkOut: query.checkOut,
-        peoples: query.adults,
+  async function loadFilterOptions(cityId: number | null) {
+    if (catalogKind.value === 'tours') {
+      const tour = tourSearch.value;
+      if (!tour) return;
+
+      const data = await fetchTourFilters({
+        cityId: tour.cityId,
+        checkIn: tour.checkIn,
+        checkOut: tour.checkOut,
+        departCityCid: tour.departCityCid,
+        adults: tour.adults,
+        childrenAges: tour.childrenAges,
       });
 
       if (data) {
         filterOptions.value = data;
       }
-    } catch (error) {
-      console.error('Ошибка при загрузке фильтров:', error);
+      return;
+    }
+
+    const query = bookingQuery.value;
+    if (!query) {
+      throw new Error('Параметры не инициализированы');
+    }
+
+    const data = await fetchFilters({
+      cityId,
+      checkIn: query.checkIn,
+      checkOut: query.checkOut,
+      peoples: query.adults,
+    });
+
+    if (data) {
+      filterOptions.value = data;
     }
   }
 
@@ -290,12 +321,36 @@ export const useSearchStore = defineStore('search-page', () => {
   }
 
   function fetchMapListings() {
+    const tour = tourSearch.value;
+
+    if (catalogKind.value === 'tours') {
+      if (!tour) {
+        return Promise.resolve({ count: 0, points: [] });
+      }
+
+      return requestTourMapListings({
+        booking: {
+          citySlug: tour.citySlug,
+          checkIn: tour.checkIn,
+          checkOut: tour.checkOut,
+          departCityCid: tour.departCityCid,
+          adults: tour.adults,
+          childrenAges: tour.childrenAges,
+        },
+        filters: filtersDto.value,
+        sortBy: sortBy.value,
+        managerId: selectedManagerId.value,
+      });
+    }
+
     return requestMapListings(booking.value, filtersDto.value);
   }
 
   return {
     bookingQuery,
     booking,
+    catalogKind,
+    tourSearch,
     chosenFilters,
     sortBy,
     selectedManagerId,
@@ -305,25 +360,22 @@ export const useSearchStore = defineStore('search-page', () => {
     hasMore,
     listLoading,
     filtering,
-    listError,
     filterOptions,
-    filtersModalOpen,
-    mapOpen,
     seoPage,
     seoKind,
     filtersDto,
     isAnyFilterSelected,
     listingsCountText,
+    noToursFound,
     canLoadMore,
     init,
     setBooking,
+    setTourSearch,
     loadFilterOptions,
     loadFirstPage,
     loadMore,
     resetFilters,
     loadSeoPage,
     fetchMapListings,
-    scheduleReload,
-    listen,
   };
 });

@@ -161,6 +161,14 @@ export interface ContentTreeType extends ContentType {
   ContentList?: ContentTreeType[];
 }
 
+export interface AleanOfferService {
+  id: string;
+  name: string;
+  typeCid: string;
+  typeName: string;
+  method: string;
+}
+
 export interface AleanCalculatedPrice {
   amount: number;
   totalPrice: number;
@@ -170,6 +178,11 @@ export interface AleanCalculatedPrice {
   packetName: string;
   packetId: string;
   roomPlacingId: string;
+  available: number | null;
+  confirmRequired: boolean;
+  hotelOptionSpecial: string | null;
+  services: AleanOfferService[];
+  mealServices: AleanOfferService[];
 }
 
 export interface RoomCategory {

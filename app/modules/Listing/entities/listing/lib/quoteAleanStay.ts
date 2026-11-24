@@ -11,6 +11,7 @@ import { mapAleanRoomOffers } from '#shared/booking/mapAleanOffers';
 import type { ReservationAbodeTable } from '#server/types/alean.soap';
 
 export interface AleanStayQuote {
+  mode: 'stay';
   rooms: RoomCategory[];
   hasOffers: boolean;
 }
@@ -76,6 +77,11 @@ export function quoteAleanStay(
       placingName: offer.placingName,
       packetId: offer.packetId,
       roomPlacingId: offer.roomPlacingId,
+      available: offer.available,
+      confirmRequired: offer.confirmRequired,
+      hotelOptionSpecial: offer.hotelOptionSpecial,
+      services: offer.services,
+      mealServices: offer.mealServices,
     }));
 
     return {
@@ -86,6 +92,7 @@ export function quoteAleanStay(
   const hasOffers = rooms.some((room) => (room.calculatedPrices?.length ?? 0) > 0);
 
   return {
+    mode: 'stay',
     rooms: hasOffers ? sortRoomsByPrice(rooms) : rooms,
     hasOffers,
   };

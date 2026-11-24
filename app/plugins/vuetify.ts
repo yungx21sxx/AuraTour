@@ -1,4 +1,5 @@
 import { createVuetify } from 'vuetify';
+import { VMaskInput } from 'vuetify/labs/VMaskInput'
 import {
   VAlert,
   VAlertTitle,
@@ -189,6 +190,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       VCheckbox,
       VCheckboxBtn,
       VChip,
+      VMaskInput,
       VCalendar,
       VChipGroup,
       VClassIcon,

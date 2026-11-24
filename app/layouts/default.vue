@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div v-if="!disableMenu" class="pt-2 md:pt-4">
-      <MenuMain />
+    <div v-if="!disableMenu" class="py-1 md:py-3 bg-md3-primary">
+      <MenuMain variant="light" />
     </div>
     <MenuFixed />
     <div class="main">

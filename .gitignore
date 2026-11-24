@@ -7,6 +7,8 @@
 dist
 uploads
 videos
+.cursor
+.agents
 server/routes
 prisma/dev.db
 

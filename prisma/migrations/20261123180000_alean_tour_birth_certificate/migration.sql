@@ -1,0 +1,1 @@
+-- SQLite хранит enum как TEXT; новое значение BIRTH_CERTIFICATE допустимо без ALTER.

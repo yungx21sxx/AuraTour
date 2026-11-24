@@ -7,8 +7,36 @@ import {
   contactButtons,
   escapeHtml,
   formatBookingMessage,
+  formatChildAge,
   parsePhone,
 } from './format';
+
+interface TourBookingFlightLeg {
+  date: string;
+  flightNumber: string;
+  departureAirport: string;
+  arrivalAirport: string;
+  departureTime: string;
+  arrivalTime: string;
+}
+
+function formatFlightDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : value;
+}
+
+function formatTourFlight(leg: TourBookingFlightLeg) {
+  const route = [
+    leg.flightNumber,
+    formatFlightDate(leg.date),
+    `${leg.departureAirport} ${leg.departureTime} → ${leg.arrivalAirport} ${leg.arrivalTime}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  return escapeHtml(route);
+}
 
 export class TelegramService {
   private bot: Bot<Context>;
@@ -197,6 +225,71 @@ export class TelegramService {
     ].join('\n');
 
     await this.notifyAdminsWithActions(adminsIDs, message, contactButtons(data.phone));
+  }
+
+  public async notifyAleanTourBookingAdmins(
+    adminsIDs: number[],
+    data: {
+      hotelTitle: string;
+      hotelCid: string;
+      roomName: string;
+      departCityName: string;
+      checkIn: string;
+      checkOut: string;
+      adults: number;
+      childrenAges: number[];
+      totalPrice: number;
+      contactEmail: string;
+      contactPhone: string;
+      flightOutbound: TourBookingFlightLeg | null;
+      flightInbound: TourBookingFlightLeg | null;
+      tourists: Array<{
+        kind: string;
+        lastName: string;
+        firstName: string;
+        middleName: string | null;
+      }>;
+      transfer: { forConnect: string; nameBoard: string; name: string; wishes: string } | null;
+    },
+  ) {
+    const link = `https://aura-tour-abkhazia.ru/hotel/${data.hotelCid}`;
+    const formattedPhone = parsePhone(data.contactPhone);
+    const childrenAgesText =
+      data.childrenAges.length > 0 ? data.childrenAges.map(formatChildAge).join(', ') : null;
+    const touristLines = data.tourists.map((tourist, index) => {
+      const kind = tourist.kind === 'child' ? 'ребёнок' : 'взрослый';
+      const name = [tourist.lastName, tourist.firstName, tourist.middleName]
+        .filter(Boolean)
+        .join(' ');
+
+      return `  ${index + 1}. ${escapeHtml(name)} (${kind})`;
+    });
+
+    const message = [
+      '<b>Новая заявка на тур</b>',
+      `<b>Объект:</b> <a href="${link}">${escapeHtml(data.hotelTitle)}</a>`,
+      `<b>Номер:</b> ${escapeHtml(data.roomName)}`,
+      `<b>Даты:</b> ${beautifyDate(new Date(data.checkIn))} — ${beautifyDate(new Date(data.checkOut))}`,
+      `<b>Гости:</b> ${data.adults} взр.${childrenAgesText ? `, дети ${childrenAgesText}` : ''}`,
+      `<b>Вылет из:</b> ${escapeHtml(data.departCityName)}`,
+      `<b>Стоимость:</b> ${data.totalPrice.toLocaleString('ru-RU')} ₽`,
+      data.flightOutbound ? `<b>Туда:</b> ${formatTourFlight(data.flightOutbound)}` : '',
+      data.flightInbound ? `<b>Обратно:</b> ${formatTourFlight(data.flightInbound)}` : '',
+      `<b>Email:</b> ${escapeHtml(data.contactEmail)}`,
+      `<b>Телефон:</b> ${escapeHtml(formattedPhone)}`,
+      '<b>Туристы:</b>',
+      ...touristLines,
+      data.transfer
+        ? `<b>Трансфер:</b> ${escapeHtml(data.transfer.name)} · ${escapeHtml(parsePhone(data.transfer.forConnect))} / ${escapeHtml(data.transfer.nameBoard)}`
+        : '',
+      data.transfer?.wishes
+        ? `<b>Комментарий к трансферу:</b> ${escapeHtml(data.transfer.wishes)}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    await this.notifyAdminsWithActions(adminsIDs, message, contactButtons(data.contactPhone));
   }
 }
 

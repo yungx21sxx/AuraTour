@@ -31,8 +31,9 @@ export type ReservationAbodeTable = {
           Amount: string;
           Begin: string;
           End: string;
-          Confirm: string;
-          Request: string;
+          Confirm?: string;
+          Request?: string;
+          Quantity?: string;
           Cost: string;
           ActionsID: string;
         }>;
@@ -94,6 +95,9 @@ export type ReservationAbodeTable = {
       PacketID: string;
       Packet: Array<string>;
       Name: string;
+      ServiceList?: {
+        Service: Array<{ ServiceID: string }> | { ServiceID: string };
+      };
     }>;
   };
   TouristTypeList: {

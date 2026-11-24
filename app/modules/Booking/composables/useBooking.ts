@@ -4,22 +4,28 @@
 import { useBookingData } from '../stores/useBookingData';
 import { useBookingUI } from '../stores/useBookingUI';
 import { useBookingQueryUtils } from './useBookingQueryUtils';
-import { BookingService } from '~/common/services/BookingService';
+import { useBookingService } from '~/common/services/BookingService';
 
 export function useBooking() {
   const bookingData = useBookingData();
   const bookingUI = useBookingUI();
   const queryUtils = useBookingQueryUtils();
-  const bookingService = new BookingService();
+  const bookingService = useBookingService();
 
   return {
     // Из useBookingData
     peopleCount: bookingData.peopleCount,
+    searchMode: bookingData.searchMode,
+    selectedDepartCity: bookingData.selectedDepartCity,
+    tourAllAbkhazia: bookingData.tourAllAbkhazia,
     selectedCity: bookingData.selectedCity,
     selectedListingType: bookingData.selectedListingType,
     selectedHotel: bookingData.selectedHotel,
     bookingDates: bookingData.bookingDates,
     setPeopleCount: bookingData.setPeopleCount,
+    setSearchMode: bookingData.setSearchMode,
+    setSelectedDepartCity: bookingData.setSelectedDepartCity,
+    setTourAllAbkhazia: bookingData.setTourAllAbkhazia,
     setSelectedCity: bookingData.setSelectedCity,
     setSelectedListingType: bookingData.setSelectedListingType,
     setSelectedHotel: bookingData.setSelectedHotel,
@@ -40,13 +46,11 @@ export function useBooking() {
     parseBookingRouteQuery: queryUtils.parseBookingRouteQuery,
     buildSearchPath: queryUtils.buildSearchPath,
 
-    // Из BookingService
-    goToCatalog: bookingService.goToCatalog.bind(bookingService),
-    goToHotel: bookingService.goToHotel.bind(bookingService),
-    getBookingQueryLinkParameters:
-      bookingService.getBookingQueryLinkParameters.bind(bookingService),
-    setBookingFromQuery: bookingService.setBookingFromQuery.bind(bookingService),
-    getSearchPath: bookingService.getSearchPath.bind(bookingService),
+    goToCatalog: bookingService.goToCatalog,
+    goToHotel: bookingService.goToHotel,
+    getBookingQueryLinkParameters: bookingService.getBookingQueryLinkParameters,
+    setBookingFromQuery: bookingService.setBookingFromQuery,
+    getSearchPath: bookingService.getSearchPath,
 
     // Алиасы для обратной совместимости
     chosenCity: bookingData.selectedCity,

@@ -38,6 +38,7 @@
     role: UsersTableRole;
     name: string;
     surname: string | null;
+    patronymic: string | null;
     email: string | null;
     phone: string | null;
     emailVerified: boolean;
@@ -54,6 +55,7 @@
     role: UsersTableRole;
     name: string;
     surname: string | null;
+    patronymic: string | null;
     phone?: string;
     email: string | null;
     maxMessengerLink: string | null;
@@ -151,7 +153,9 @@
     }
   });
   const fullName = computed(() =>
-    [profile.value?.name, profile.value?.surname].filter(Boolean).join(' '),
+    [profile.value?.name, profile.value?.surname, profile.value?.patronymic]
+      .filter(Boolean)
+      .join(' '),
   );
   const initial = computed(() => profile.value?.name?.charAt(0) || 'U');
   const roleTitle = computed(
@@ -183,6 +187,7 @@
     role: 'TOURIST',
     name: '',
     surname: null,
+    patronymic: null,
     phone: undefined,
     email: null,
     maxMessengerLink: null,
@@ -246,6 +251,7 @@
       role: source.role,
       name: source.name,
       surname: source.surname,
+      patronymic: source.patronymic,
       phone: source.phone ?? undefined,
       email: source.email,
       maxMessengerLink: source.maxMessengerLink,
@@ -297,6 +303,7 @@
       const body: Record<string, unknown> = {
         name: form.name,
         surname: form.surname,
+        patronymic: form.patronymic?.trim() || null,
         phone: form.phone,
       };
       if (isAdmin.value) {
@@ -623,6 +630,14 @@
           <v-text-field
             v-model="userEditFromData.surname"
             label="Фамилия"
+            variant="outlined"
+            flat
+            hide-details
+            rounded="lg"
+          ></v-text-field>
+          <v-text-field
+            v-model="userEditFromData.patronymic"
+            label="Отчество"
             variant="outlined"
             flat
             hide-details

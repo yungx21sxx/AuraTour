@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import {
+    mdiAirplane,
     mdiBedOutline,
     mdiChevronRight,
     mdiHomeOutline,
@@ -7,16 +8,48 @@
     mdiMapMarkerOutline,
   } from '@mdi/js';
 
-  import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue';
+  import type { BookingSearchMode } from '~/common/stores/useBookingData';
+  import BookingSearchModeSwitch from '~/common/ui/booking/BookingSearchModeSwitch.vue';
   import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
   import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
 
+  defineProps<{
+    mode: BookingSearchMode;
+    modeAlert: string | null;
+  }>();
+
+  const emit = defineEmits<{
+    'change-mode': [mode: BookingSearchMode];
+  }>();
+
+  const route = useRoute();
+  const isToursPage = computed(() => route.path === '/search/tours');
+  const search = useSearchStore();
   const { breadcrumbs, cityName } = useSeoBreadcrumbs();
-  const { seoPage } = storeToRefs(useSearchStore());
+  const { seoPage } = storeToRefs(search);
+
+  const tourBreadcrumbs = [
+    { title: 'Главная', disabled: false, href: '/' },
+    { title: 'Туры', disabled: true, href: '/search/tours' },
+  ];
+
+  const breadcrumbItems = computed(() => (isToursPage.value ? tourBreadcrumbs : breadcrumbs.value));
+
+  const pageTitle = computed(() => {
+    if (isToursPage.value) return 'Туры в Абхазию';
+    return (
+      seoPage.value?.smallTitle ??
+      (cityName.value ? `${cityName.value}: поиск жилья` : 'Поиск жилья в Абхазии')
+    );
+  });
 
   function getBreadcrumbIcon(title: string, index: number) {
     if (title === 'Главная') {
       return mdiHomeOutline;
+    }
+
+    if (title === 'Туры') {
+      return mdiAirplane;
     }
 
     if (title === 'Поиск') {
@@ -31,8 +64,8 @@
   <header class="flex flex-col justify-center">
     <div class="wrapper">
       <v-breadcrumbs
-        :items="breadcrumbs"
-        class="mt-12 md:mt-10 overflow-x-auto px-0 py-1 max-[950px]:mb-3 max-[950px]:mt-6"
+        :items="breadcrumbItems"
+        class="mt-10 overflow-x-auto px-0 py-1"
       >
         <template #item="{ item, index }">
           <v-breadcrumbs-item
@@ -66,20 +99,34 @@
       </v-breadcrumbs>
 
       <div class="mb-6 mt-4 text-left">
-        <h1 class="mb-4 text-[24px] font-semibold md:text-[32px]">
-          {{
-            seoPage?.smallTitle ?? (cityName ? `${cityName}: поиск жилья` : 'Поиск жилья в Абхазии')
-          }}
+        <h1 class="mb-4 text-[28px] font-semibold md:text-[32px]">
+          {{ pageTitle }}
         </h1>
         <p
-          v-if="seoPage?.description"
+          v-if="!isToursPage && seoPage?.description"
           class="text-base leading-6 text-md3-onSurfaceVariant md:text-lg md:leading-7"
         >
           {{ seoPage.description }}
         </p>
       </div>
 
-      <FilterFormBookingInfo />
+      <BookingSearchModeSwitch
+        class="mb-4"
+        appearance="surface"
+        :model-value="mode"
+        @update:model-value="emit('change-mode', $event)"
+      />
+
+      <div
+        v-if="modeAlert"
+        role="alert"
+        class="mb-4 flex items-start gap-3 rounded-2xl border border-solid border-md3-outlineVariant bg-md3-primaryContainer px-4 py-3 text-md3-onPrimaryContainer"
+      >
+        <v-icon :icon="mdiAirplane" class="mt-0.5 shrink-0" size="20" aria-hidden="true" />
+        <p class="m-0 text-sm leading-6">{{ modeAlert }}</p>
+      </div>
+
+      <slot />
     </div>
   </header>
 </template>

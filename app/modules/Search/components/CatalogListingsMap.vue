@@ -16,10 +16,16 @@
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+  import { ApiError } from '~/common/api/client';
+  import { useDebounce } from '~/common/lib/useDebounce';
   import { fetchListingsFromPoint } from '~/modules/Search/services/CatalogApiService';
   import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
 
   const search = useSearchStore();
+
+  const emit = defineEmits<{
+    error: [error: ApiError];
+  }>();
 
   type Coordinates = [number, number];
 
@@ -31,9 +37,16 @@
     priceStr: string;
   }
 
-  const { target = 'catalog' } = defineProps<{
-    target?: 'modal' | 'catalog';
-  }>();
+  const props = withDefaults(
+    defineProps<{
+      target?: 'modal' | 'catalog';
+      active?: boolean;
+    }>(),
+    {
+      target: 'catalog',
+      active: false,
+    },
+  );
   const map = shallowRef<null | YMap>(null);
   const clusterer = shallowRef(null);
   const trueBounds = ref<LngLatBounds>([
@@ -43,6 +56,19 @@
 
   const { data: mapListingsList } = await useAsyncData('map-listings-list', () =>
     search.fetchMapListings(),
+  );
+
+  const refreshMapPoints = useDebounce(() => {
+    if (!props.active) return;
+    void refreshNuxtData('map-listings-list');
+  }, 500);
+
+  watch(
+    () => [search.filtersDto, search.booking],
+    () => {
+      if (!props.active) return;
+      refreshMapPoints();
+    },
   );
   function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormatted[] {
     const map = new Map<string, ListingMapPointFormatted>();
@@ -116,8 +142,9 @@
         return a.minPrice - b.minPrice;
       });
     } catch (error) {
-      console.error('Ошибка при загрузке карточек по точке:', error);
       currentListings.value = [];
+      if (!(error instanceof ApiError)) throw error;
+      emit('error', error);
     } finally {
       listingsLoading.value = false;
     }
@@ -161,7 +188,7 @@
       await initYmaps();
       isYmapsReady.value = true;
       mapLoading.value = false;
-    } catch (e: unknown) {
+    } catch {
       mapError.value = true;
       mapLoading.value = false;
     }
@@ -286,6 +313,7 @@
               v-for="listing of currentListings"
               :key="listing.id"
               open-blank
+              catalog-kind="housing"
               :listing="listing"
             />
           </div>
@@ -310,6 +338,7 @@
               v-for="listing of currentListings"
               :key="listing.id"
               open-blank
+              catalog-kind="housing"
               :listing="listing"
             />
           </div>

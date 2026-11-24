@@ -1,17 +1,44 @@
 <script setup lang="ts">
+  import {
+    mdiAirplane,
+    mdiBagSuitcase,
+    mdiBagSuitcaseOff,
+    mdiBedOutline,
+    mdiCalendarMonthOutline,
+    mdiCar,
+    mdiCarOutline,
+    mdiChevronDown,
+    mdiDoorOpen,
+    mdiInformationOutline,
+    mdiRefresh,
+    mdiSilverwareForkKnife,
+    mdiWeatherNight,
+  } from '@mdi/js';
   import type { RoomCategory } from '#shared/types/response/alean.response';
+  import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue';
   import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
+  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
+  import type { AleanTourQuotedPackage } from '~/modules/Listing/entities/listing/lib/quoteAleanTour';
+  import { formatStayQuery } from '#shared/booking/stayQuery';
   import { formatDays, getPlacesString } from '#shared/utils/wordForms';
   import InfoRow from '../../listing-page/ui/InfoRow.vue';
   import ContentTree from './ContentTree.vue';
 
   const { openHotelCheckout } = useBookingCheckoutNavigation();
+  const { document, stay } = useListingPageContext();
+  const route = useRoute();
+  const router = useRouter();
 
   const props = defineProps<{
     room: RoomCategory;
+    tourPackages?: AleanTourQuotedPackage[];
+    tourRoomKey?: string;
+    departCityName?: string | null;
   }>();
+
+  const isTourOffer = computed(() => props.tourPackages != null);
 
   function formatAccommodationString(input: string): string {
     return (
@@ -26,99 +53,150 @@
     );
   }
 
-  const selectedOfferKey = ref<string | null>(null);
+  function formatTourDate(value: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
 
-  function offerKey(price: { packetId: string; roomPlacingId: string }) {
-    return `${price.packetId}:${price.roomPlacingId}`;
+    if (!match) {
+      return value;
+    }
+
+    return `${match[3]}.${match[2]}.${match[1]}`;
   }
 
-  const selectedOffer = computed(() => {
-    const prices = props.room.calculatedPrices;
-    if (!prices?.length) {
+  function baggageLabel(included: boolean) {
+    return included ? 'багаж включён' : 'без багажа';
+  }
+
+  function refundLabel(refundable: boolean) {
+    return refundable ? 'возвратный' : 'невозвратный';
+  }
+
+  function roomsAvailableLabel(count: number): string {
+    const absoluteCount = Math.abs(count);
+    const lastDigit = absoluteCount % 10;
+    const lastTwoDigits = absoluteCount % 100;
+    let noun = 'номеров';
+
+    if (lastDigit === 1 && lastTwoDigits !== 11) {
+      noun = 'номер';
+    } else if ([2, 3, 4].includes(lastDigit) && ![12, 13, 14].includes(lastTwoDigits)) {
+      noun = 'номера';
+    }
+
+    return `Свободно ${count} ${noun}`;
+  }
+
+  function formatMoney(value: number) {
+    return `${value.toLocaleString('ru-RU')} ₽`;
+  }
+
+  function tourPackageKey(tourPackage: AleanTourQuotedPackage, index: number) {
+    return [
+      index,
+      tourPackage.tourCid,
+      tourPackage.flightId,
+      tourPackage.checkIn,
+      tourPackage.packetName,
+      tourPackage.placing,
+    ].join(':');
+  }
+
+  function flightLegTitle(leg: AleanTourFlightLeg) {
+    return [formatTourDate(leg.date), leg.carrier, leg.flightNumber].filter(Boolean).join(' · ');
+  }
+
+  const headerOffer = computed(() => {
+    if (isTourOffer.value) {
+      const tourPackage = props.tourPackages?.[0];
+
+      if (!tourPackage) {
+        return null;
+      }
+
+      return {
+        totalPrice: tourPackage.totalPrice,
+        nightsCount: tourPackage.nights,
+      };
+    }
+
+    const price = props.room.calculatedPrices?.[0];
+
+    if (!price) {
       return null;
     }
 
-    return prices.find((price) => offerKey(price) === selectedOfferKey.value) ?? prices[0] ?? null;
+    return {
+      totalPrice: price.totalPrice,
+      nightsCount: price.nightsCount,
+    };
   });
 
-  watch(
-    () => props.room.calculatedPrices,
-    (prices) => {
-      if (!prices?.length) {
-        selectedOfferKey.value = null;
-        return;
-      }
+  function readQueryString(value: unknown) {
+    const raw = Array.isArray(value) ? value[0] : value;
 
-      const stillAvailable = prices.some((price) => offerKey(price) === selectedOfferKey.value);
-      if (!stillAvailable) {
-        selectedOfferKey.value = offerKey(prices[0]!);
-      }
-    },
-    { immediate: true },
-  );
-
-  function bookSelectedOffer() {
-    if (!selectedOffer.value) {
-      return;
+    if (raw == null) {
+      return null;
     }
 
-    void openHotelCheckout(props.room.id, {
-      packetId: selectedOffer.value.packetId,
-      roomPlacingId: selectedOffer.value.roomPlacingId,
-    });
+    const text = String(raw).trim();
+
+    return text || null;
   }
 
-  const showPrices = ref(false);
-  const priceContainer = ref<HTMLElement | null>(null);
-  watch(showPrices, async (newValue) => {
-    await nextTick();
+  function chooseFlight(tourPackage: AleanTourQuotedPackage) {
+    const listing = document.value?.source === 'ALEAN' ? document.value.listing : null;
+    const departCityCid = readQueryString(route.query.departCityCid);
 
-    if (!priceContainer.value) {
+    if (!listing?.CID || !props.tourRoomKey || !departCityCid) {
       return;
     }
 
-    if (newValue) {
-      priceContainer.value.style.maxHeight = `${priceContainer.value.scrollHeight}px`;
-    } else {
-      priceContainer.value.style.maxHeight = '0px';
-    }
-  });
+    const stayQuery = formatStayQuery(stay.value);
+    const query: Record<string, string | string[]> = {
+      cid: listing.CID,
+      roomKey: props.tourRoomKey,
+      departCityCid,
+    };
 
-  const months = [
-    'января',
-    'февраля',
-    'марта',
-    'апреля',
-    'мая',
-    'июня',
-    'июля',
-    'августа',
-    'сентября',
-    'октября',
-    'ноября',
-    'декабря',
-  ];
+    if (tourPackage.tourCid) {
+      query.tourCid = tourPackage.tourCid;
+    }
+
+    for (const [key, value] of Object.entries(stayQuery)) {
+      query[key] = Array.isArray(value) ? value.map(String) : String(value);
+    }
+
+    void navigateTo(
+      {
+        path: '/booking/tour',
+        query,
+      },
+      {
+        open: {
+          target: '_blank',
+        },
+      },
+    );
+  }
+
+  function bookOffer(price: { packetId: string; roomPlacingId: string }) {
+    void openHotelCheckout(props.room.id, {
+      packetId: price.packetId,
+      roomPlacingId: price.roomPlacingId,
+    });
+  }
 </script>
 
 <template>
-  <v-expansion-panel
-    :key="room.id"
-    :class="[
-      'room',
-      {
-        'no-photos': !room.RoomImageList || room.RoomImageList.length === 0,
-      },
-    ]"
-    tag="div"
-  >
+  <v-expansion-panel :key="room.id" tag="div">
     <v-expansion-panel-title>
-      <div class="flex-1 w-full">
-        <h3 class="room__title mb-1 text-lg font-semibold text-md3-onSurface">
+      <div class="w-full flex-1">
+        <h3 class="mb-1 text-base md:text-lg font-semibold text-md3-onSurface">
           {{ room.RoomCategoryName || room.RoomCategoryShortName }}
         </h3>
         <div
           v-if="room.BaseSeatQuantity || room.RoomArea"
-          class="room__title-info flex gap-4 text-md3-onSurfaceVariant text-sm"
+          class="flex gap-4 text-sm text-md3-onSurfaceVariant"
         >
           <span v-if="room.BaseSeatQuantity">{{
             getPlacesString(parseInt(room.BaseSeatQuantity))
@@ -126,70 +204,493 @@
           <span v-if="room.RoomArea">{{ room.RoomArea }} м<sup>2</sup></span>
         </div>
         <div
-          v-if="room.calculatedPrices"
-          class="flex mt-4 gap-4 justify-between md:items-center max-md:flex-col"
+          v-if="headerOffer"
+          class="mt-4 flex justify-between gap-4 max-md:flex-col md:items-center"
         >
-          <div class="order__info">
-            <div class="order__price">
-              <div class="price font-bold text-xl text-md3-primary">
-                от {{ room.calculatedPrices[0]?.totalPrice?.toLocaleString('ru-RU') }} ₽
+          <div class="flex min-w-0 flex-1 items-center justify-between gap-3">
+            <div>
+              <div class="text-xl font-bold text-md3-primary">
+                от {{ headerOffer.totalPrice.toLocaleString('ru-RU') }} ₽
               </div>
-              <span class="order__price_info"
-                >Цена за {{ formatDays(room.calculatedPrices[0]?.nightsCount ?? 0) }}</span
+              <span class="text-sm text-md3-onSurfaceVariant"
+                >Цена за {{ formatDays(headerOffer.nightsCount) }}</span
               >
+            </div>
+            <div
+              v-if="isTourOffer"
+              class="flex shrink-0 items-center gap-1 text-md3-primary"
+              aria-hidden="true"
+            >
+              <v-icon :icon="mdiBedOutline" size="18" />
+              <v-icon :icon="mdiAirplane" size="18" />
+              <v-icon :icon="mdiCarOutline" size="18" />
             </div>
           </div>
           <div class="flex gap-4 max-md:flex-col-reverse max-md:gap-2">
-            <v-btn variant="tonal" class="order__btn"> Подробнее </v-btn>
+            <v-btn variant="tonal">Подробнее</v-btn>
           </div>
         </div>
       </div>
     </v-expansion-panel-title>
 
-    <v-expansion-panel-text class="room-content">
-      <div class="room__main">
-        <div v-if="room.calculatedPrices?.length" class="room-offers" @click.stop>
-          <p class="room-offers__title">Вариант проживания</p>
-          <v-radio-group
-            v-model="selectedOfferKey"
-            class="room-offers__group"
-            hide-details
-            color="primary"
+    <v-expansion-panel-text>
+      <div>
+        <div
+          v-if="isTourOffer && tourPackages?.length"
+          class="flex flex-col gap-3 px-1 pb-4 pt-1"
+          @click.stop
+        >
+          <p class="mb-0 text-[15px] font-semibold text-md3-onSurface">Варианты проживания</p>
+          <article
+            v-for="(tourPackage, index) of tourPackages"
+            :key="tourPackageKey(tourPackage, index)"
+            class="mt-4"
           >
-            <v-radio
-              v-for="prices of room.calculatedPrices"
-              :key="`${room.id}-${prices.packetId}-${prices.roomPlacingId}`"
-              :value="offerKey(prices)"
-              class="room-offer"
-              :class="{ 'room-offer--selected': selectedOfferKey === offerKey(prices) }"
-              density="comfortable"
-            >
-              <template #label>
-                <span class="room-offer__content">
-                  <span class="room-offer__main">
-                    <span class="room-offer__packet">{{ prices.packetName }}</span>
-                    <span class="room-offer__placing">
-                      {{ formatAccommodationString(prices.placingName) }}
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p
+                    v-if="tourPackage.tourName"
+                    class="m-0 text-base font-semibold leading-snug text-md3-onSurface"
+                  >
+                    {{ tourPackage.tourName }}
+                  </p>
+                  <v-chip
+                    v-if="tourPackage.confirmRequired"
+                    size="x-small"
+                    variant="tonal"
+                    color="primary"
+                  >
+                    По запросу
+                  </v-chip>
+                </div>
+                <p
+                  v-if="tourPackage.packetName && tourPackage.packetName !== tourPackage.tourName"
+                  class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant"
+                >
+                  {{ tourPackage.packetName }}
+                </p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <v-chip
+                    v-if="tourPackage.placing"
+                    size="small"
+                    variant="tonal"
+                    :prepend-icon="mdiBedOutline"
+                  >
+                    {{ formatAccommodationString(tourPackage.placing) }}
+                  </v-chip>
+                  <v-chip size="small" variant="tonal" :prepend-icon="mdiCalendarMonthOutline">
+                    {{ formatTourDate(tourPackage.checkIn) }} —
+                    {{ formatTourDate(tourPackage.checkOut) }}
+                  </v-chip>
+                  <v-chip size="small" variant="tonal" :prepend-icon="mdiWeatherNight">
+                    {{ formatDays(tourPackage.nights) }}
+                  </v-chip>
+                  <v-chip size="small" variant="tonal" color="primary" :prepend-icon="mdiDoorOpen">
+                    {{ roomsAvailableLabel(tourPackage.available) }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="tourPackage.mealServices?.length"
+                  class="mt-3 flex flex-wrap gap-2"
+                >
+                  <v-chip
+                    v-for="meal of tourPackage.mealServices"
+                    :key="meal.id"
+                    size="small"
+                    variant="tonal"
+                    :prepend-icon="mdiSilverwareForkKnife"
+                  >
+                    {{ meal.name }}
+                  </v-chip>
+                </div>
+                <ul
+                  v-if="
+                    tourPackage.services?.some(
+                      (service) =>
+                        !tourPackage.mealServices?.some((meal) => meal.id === service.id),
+                    )
+                  "
+                  class="mb-0 mt-3 flex list-none flex-col gap-1 p-0 text-sm text-md3-onSurfaceVariant"
+                >
+                  <li
+                    v-for="service of tourPackage.services.filter(
+                      (item) =>
+                        !tourPackage.mealServices?.some((meal) => meal.id === item.id),
+                    )"
+                    :key="service.id"
+                  >
+                    {{ service.name }}
+                    <span v-if="service.typeName"> · {{ service.typeName }}</span>
+                  </li>
+                </ul>
+                <p
+                  v-if="tourPackage.hotelOptionSpecial"
+                  class="mb-0 mt-3 flex items-start gap-2 text-sm text-md3-onSurfaceVariant"
+                >
+                  <v-icon
+                    class="mt-0.5 shrink-0 text-md3-primary"
+                    :icon="mdiInformationOutline"
+                    size="16"
+                  />
+                  <span>{{ tourPackage.hotelOptionSpecial }}</span>
+                </p>
+                <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-md3-onSurface">
+                  <li class="flex items-center gap-1.5">
+                    <span
+                      class="flex h-7 w-7 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
+                    >
+                      <v-icon :icon="mdiAirplane" size="16" />
                     </span>
-                  </span>
-                  <span class="room-offer__price-block">
-                    <span class="room-offer__price">
-                      {{ prices.totalPrice.toLocaleString('ru-RU') }} ₽
+                    Перелёт
+                  </li>
+                  <li class="flex items-center gap-1.5">
+                    <span
+                      class="flex h-7 w-7 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
+                    >
+                      <v-icon :icon="mdiCar" size="16" />
                     </span>
-                    <span class="room-offer__nights">за {{ formatDays(prices.nightsCount) }}</span>
-                  </span>
+                    Трансфер
+                  </li>
+                  <li class="flex items-center gap-1.5">
+                    <span
+                      class="flex h-7 w-7 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
+                    >
+                      <v-icon :icon="mdiBedOutline" size="16" />
+                    </span>
+                    Проживание
+                  </li>
+                </ul>
+              </div>
+              <div class="shrink-0 sm:text-right">
+                <p class="m-0 whitespace-nowrap text-xl font-bold text-md3-primary">
+                  {{ formatMoney(tourPackage.totalPrice) }}
+                </p>
+                <p class="mb-0 mt-0.5 text-xs text-md3-onSurfaceVariant">
+                  за {{ formatDays(tourPackage.nights) }}
+                </p>
+              </div>
+            </div>
+
+            <details class="group mt-4">
+              <summary
+                class="flex list-none cursor-pointer max-md:flex-col max-md:items-start items-center md:justify-between gap-4 py-1 [&::-webkit-details-marker]:hidden"
+              >
+                <span
+                  class="inline-flex items-center gap-1 text-sm font-medium text-md3-primary"
+                >
+                  Перелёт и состав тура
+                  <v-icon
+                    class="transition-transform duration-200 ease-in-out group-open:rotate-180"
+                    :icon="mdiChevronDown"
+                    size="18"
+                  />
                 </span>
-              </template>
-            </v-radio>
-          </v-radio-group>
-          <BtnPrimary
-            class="order__btn room-offers__book"
-            aria-label="Оставить заявку на бронирование"
-            :disabled="!selectedOffer"
-            @click.stop="bookSelectedOffer"
+                <v-btn
+    
+                  class="shrink-0"
+                  aria-label="Забронировать тур"
+                  :disabled="!tourRoomKey"
+                  @click.stop="chooseFlight(tourPackage)"
+                >
+                  Забронировать
+                </v-btn>
+              </summary>
+
+              <div class="mt-3 flex flex-col gap-3">
+                  <div
+                    v-if="tourPackage.flight"
+                    class="flex items-center gap-2.5 py-1 text-sm text-md3-onSurface"
+                  >
+                    <v-icon
+                      class="shrink-0 text-md3-primary"
+                      :icon="mdiInformationOutline"
+                      size="18"
+                    />
+                    <p class="m-0 leading-snug">
+                      Показан самый выгодный рейс — на следующем шаге можно выбрать другой
+                    </p>
+                  </div>
+
+                  <div
+                    v-if="tourPackage.flight && (departCityName || tourPackage.flight.placeClass)"
+                    class="flex flex-wrap gap-2"
+                  >
+                    <v-chip
+                      v-if="departCityName"
+                      size="small"
+                      variant="tonal"
+                      :prepend-icon="mdiAirplane"
+                    >
+                      Вылет из {{ departCityName }}
+                    </v-chip>
+                    <v-chip v-if="tourPackage.flight.placeClass" size="small" variant="tonal">
+                      {{ tourPackage.flight.placeClass }}
+                    </v-chip>
+                  </div>
+
+                  <div v-if="tourPackage.flight" class="grid gap-3 sm:grid-cols-2">
+                    <div class="rounded-2xl bg-md3-surfaceContainer p-3.5">
+                      <div class="mb-3 flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wide text-md3-primary"
+                          >Туда</span
+                        >
+                        <span class="truncate text-xs text-md3-onSurfaceVariant">
+                          {{ flightLegTitle(tourPackage.flight.outbound) }}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <div class="min-w-0">
+                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
+                            {{ tourPackage.flight.outbound.departureTime || '—' }}
+                          </p>
+                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                            {{ tourPackage.flight.outbound.departureAirport }}
+                          </p>
+                        </div>
+                        <div class="flex min-w-8 flex-1 flex-col items-center gap-1 px-1">
+                          <div class="flex w-full items-center gap-1 text-md3-primary">
+                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
+                            <span class="h-px flex-1 bg-md3-outlineVariant" />
+                            <v-icon :icon="mdiAirplane" size="14" />
+                            <span class="h-px flex-1 bg-md3-outlineVariant" />
+                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
+                          </div>
+                          <span
+                            v-if="tourPackage.flight.outbound.duration"
+                            class="text-[11px] text-md3-onSurfaceVariant"
+                          >
+                            {{ tourPackage.flight.outbound.duration }}
+                          </span>
+                        </div>
+                        <div class="min-w-0 text-right">
+                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
+                            {{ tourPackage.flight.outbound.arrivalTime || '—' }}
+                          </p>
+                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                            {{ tourPackage.flight.outbound.arrivalAirport }}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="mt-3 flex flex-wrap gap-1.5">
+                        <v-chip
+                          size="x-small"
+                          variant="tonal"
+                          :prepend-icon="
+                            tourPackage.flight.withBaggage ? mdiBagSuitcase : mdiBagSuitcaseOff
+                          "
+                        >
+                          {{ baggageLabel(tourPackage.flight.withBaggage) }}
+                        </v-chip>
+                        <v-chip size="x-small" variant="tonal" :prepend-icon="mdiRefresh">
+                          {{ refundLabel(tourPackage.flight.refundable) }}
+                        </v-chip>
+                      </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-md3-surfaceContainer p-3.5">
+                      <div class="mb-3 flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wide text-md3-primary"
+                          >Обратно</span
+                        >
+                        <span class="truncate text-xs text-md3-onSurfaceVariant">
+                          {{ flightLegTitle(tourPackage.flight.inbound) }}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <div class="min-w-0">
+                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
+                            {{ tourPackage.flight.inbound.departureTime || '—' }}
+                          </p>
+                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                            {{ tourPackage.flight.inbound.departureAirport }}
+                          </p>
+                        </div>
+                        <div class="flex min-w-8 flex-1 flex-col items-center gap-1 px-1">
+                          <div class="flex w-full items-center gap-1 text-md3-primary">
+                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
+                            <span class="h-px flex-1 bg-md3-outlineVariant" />
+                            <v-icon :icon="mdiAirplane" size="14" />
+                            <span class="h-px flex-1 bg-md3-outlineVariant" />
+                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
+                          </div>
+                          <span
+                            v-if="tourPackage.flight.inbound.duration"
+                            class="text-[11px] text-md3-onSurfaceVariant"
+                          >
+                            {{ tourPackage.flight.inbound.duration }}
+                          </span>
+                        </div>
+                        <div class="min-w-0 text-right">
+                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
+                            {{ tourPackage.flight.inbound.arrivalTime || '—' }}
+                          </p>
+                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                            {{ tourPackage.flight.inbound.arrivalAirport }}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="mt-3 flex flex-wrap gap-1.5">
+                        <v-chip
+                          size="x-small"
+                          variant="tonal"
+                          :prepend-icon="
+                            tourPackage.flight.backWithBaggage
+                              ? mdiBagSuitcase
+                              : mdiBagSuitcaseOff
+                          "
+                        >
+                          {{ baggageLabel(tourPackage.flight.backWithBaggage) }}
+                        </v-chip>
+                        <v-chip size="x-small" variant="tonal" :prepend-icon="mdiRefresh">
+                          {{ refundLabel(tourPackage.flight.backRefundable) }}
+                        </v-chip>
+                      </div>
+                    </div>
+                  </div>
+
+            
+                </div>
+            </details>
+            <div
+                    v-if="tourPackage.transferName"
+                    class="flex mt-4 items-start gap-3 rounded-2xl bg-md3-surfaceContainer p-3.5"
+                  >
+                    <span
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
+                    >
+                      <v-icon :icon="mdiCar" size="18" />
+                    </span>
+                    <div class="min-w-0">
+                      <p class="m-0 text-sm font-semibold text-md3-onSurface">Трансфер</p>
+                      <p class="mb-0 mt-1 text-sm leading-snug text-md3-onSurfaceVariant">
+                        {{ tourPackage.transferName }} ·
+                        {{ formatMoney(tourPackage.transferPrice) }} · не входит в итог<span
+                          v-if="tourPackage.transferRequired"
+                        >
+                          · обязательный</span
+                        >
+                      </p>
+                    </div>
+                  </div>
+          </article>
+        </div>
+        <div
+          v-else-if="room.calculatedPrices?.length"
+          class="flex flex-col gap-3 px-1 pb-4 pt-1"
+          @click.stop
+        >
+          <p class="mb-0 text-[15px] font-semibold text-md3-onSurface">Варианты проживания</p>
+          <article
+            v-for="prices of room.calculatedPrices"
+            :key="`${room.id}-${prices.packetId}-${prices.roomPlacingId}`"
+            class="my-4"
           >
-            Забронировать
-          </BtnPrimary>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-stretch sm:justify-between">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="m-0 text-base font-semibold leading-snug text-md3-onSurface">
+                    {{ prices.packetName || 'Проживание' }}
+                  </p>
+                  <v-chip
+                    v-if="prices.confirmRequired"
+                    size="x-small"
+                    variant="tonal"
+                    color="primary"
+                  >
+                    По запросу
+                  </v-chip>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <v-chip
+                    v-if="prices.placingName"
+                    size="small"
+                    variant="tonal"
+                    :prepend-icon="mdiBedOutline"
+                  >
+                    {{ formatAccommodationString(prices.placingName) }}
+                  </v-chip>
+                  <v-chip
+                    v-if="prices.available != null"
+                    size="small"
+                    variant="tonal"
+                    color="primary"
+                    :prepend-icon="mdiDoorOpen"
+                  >
+                    {{ roomsAvailableLabel(prices.available) }}
+                  </v-chip>
+                  <v-chip size="small" variant="tonal" :prepend-icon="mdiWeatherNight">
+                    {{ formatDays(prices.nightsCount) }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="prices.mealServices?.length"
+                  class="mt-3 flex flex-wrap gap-2"
+                >
+                  <v-chip
+                    v-for="meal of prices.mealServices"
+                    :key="meal.id"
+                    size="small"
+                    variant="tonal"
+                    :prepend-icon="mdiSilverwareForkKnife"
+                  >
+                    {{ meal.name }}
+                  </v-chip>
+                </div>
+                <ul
+                  v-if="
+                    prices.services?.some(
+                      (service) => !prices.mealServices?.some((meal) => meal.id === service.id),
+                    )
+                  "
+                  class="mb-0 mt-3 flex list-none flex-col gap-1 p-0 text-sm text-md3-onSurfaceVariant"
+                >
+                  <li
+                    v-for="service of prices.services.filter(
+                      (item) => !prices.mealServices?.some((meal) => meal.id === item.id),
+                    )"
+                    :key="service.id"
+                  >
+                    {{ service.name }}
+                    <span v-if="service.typeName"> · {{ service.typeName }}</span>
+                  </li>
+                </ul>
+                <p
+                  v-if="prices.hotelOptionSpecial"
+                  class="mb-0 mt-3 flex items-start gap-2 text-sm text-md3-onSurfaceVariant"
+                >
+                  <v-icon
+                    class="mt-0.5 shrink-0 text-md3-primary"
+                    :icon="mdiInformationOutline"
+                    size="16"
+                  />
+                  <span>{{ prices.hotelOptionSpecial }}</span>
+                </p>
+              </div>
+              <div class="flex shrink-0 flex-col sm:items-end">
+                <p class="m-0 whitespace-nowrap text-xl font-bold text-md3-primary">
+                  {{ prices.totalPrice.toLocaleString('ru-RU') }} ₽
+                </p>
+                <p class="mb-0 mt-0.5 text-xs text-md3-onSurfaceVariant">
+                  за {{ formatDays(prices.nightsCount) }}
+                </p>
+                <p
+                  v-if="prices.dailyPrice"
+                  class="mb-0 mt-1 text-xs text-md3-onSurfaceVariant"
+                >
+                  {{ prices.dailyPrice.toLocaleString('ru-RU') }} ₽ / сутки
+                </p>
+                <BtnPrimary
+                  class="mt-4 w-full sm:mt-auto sm:w-auto"
+                  aria-label="Оставить заявку на бронирование"
+                  @click.stop="bookOffer(prices)"
+                >
+                  Забронировать
+                </BtnPrimary>
+              </div>
+            </div>
+        
+          </article>
         </div>
         <div class="w-[800px] max-[1200px]:w-full">
           <RoomPhotoSlider
@@ -200,9 +701,9 @@
           />
         </div>
 
-        <div class="p-4">
+  
           <div class="mt-6">
-            <div class="">
+            <div>
               <InfoRow label="Тип номера" :value="room.RoomTypeName" />
               <InfoRow label="Доп. место" :value="room.ExtSeatKind" />
               <InfoRow label="Кол-во осн. мест" :value="room.BaseSeatQuantity" />
@@ -212,218 +713,8 @@
 
             <ContentTree v-if="room.InteriorList" :list="room.InteriorList" />
           </div>
-        </div>
+    
       </div>
     </v-expansion-panel-text>
   </v-expansion-panel>
 </template>
-
-<style scoped lang="scss">
-  .room-offers {
-    padding: 4px 8px 16px;
-
-    &__title {
-      margin: 4px 0 0;
-      color: rgb(var(--md3-onSurface));
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    &__book {
-      margin-top: 16px;
-    }
-
-    :deep(.room-offers__group) {
-      margin-top: 4px;
-    }
-
-    :deep(.room-offer.v-selection-control) {
-      align-items: flex-start;
-      width: 100%;
-      margin-top: 10px;
-      padding: 12px 14px;
-      border: 1px solid rgba(106, 109, 117, 0.35);
-      border-radius: 16px;
-      background: #fff;
-    }
-
-    :deep(.room-offer--selected.v-selection-control) {
-      border-color: rgb(var(--v-theme-primary));
-      background: rgba(var(--v-theme-primary), 0.06);
-    }
-
-    :deep(.room-offer .v-label) {
-      width: 100%;
-      height: auto;
-      opacity: 1;
-      white-space: normal;
-    }
-  }
-
-  .room-offer__content {
-    display: flex;
-    width: 100%;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .room-offer__main {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .room-offer__packet {
-    color: rgb(var(--md3-onSurface));
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .room-offer__placing,
-  .room-offer__nights {
-    color: rgb(var(--md3-onSurfaceVariant));
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  .room-offer__price-block {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-  }
-
-  .room-offer__price {
-    color: rgb(var(--md3-primary));
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 600px) {
-    .room-offer__content {
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .room-offer__price-block {
-      align-items: flex-start;
-    }
-  }
-
-  .room-panels {
-    margin-bottom: 16px;
-
-    :deep(.v-expansion-panel-title) {
-      padding: 16px;
-    }
-
-    :deep(.v-expansion-panel-text__wrapper) {
-      padding: 0 16px 16px;
-    }
-  }
-
-  .chip {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    border-radius: 999px;
-    padding: 3px 12px;
-  }
-
-  .rooms__title {
-    margin-bottom: 8px;
-  }
-
-  .room {
-    &.no-photos &__main {
-      display: block !important;
-    }
-
-    &__included {
-      margin-top: 8px;
-      font-size: 14px;
-      text-wrap: wrap;
-      width: 100%;
-    }
-
-    &__title {
-      margin-bottom: 4px;
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    &__title-info {
-      display: flex;
-      gap: 16px;
-      font-size: 14px;
-    }
-
-    &__carousel {
-      height: 320px !important;
-      border-radius: 16px;
-      @media screen and (max-width: 600px) {
-        height: 220px !important;
-      }
-    }
-
-    &__amenities {
-      display: flex;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    &__amenity {
-      //margin-right: 8px;
-      display: flex;
-      align-items: center;
-      font-size: 14px;
-      &:not(&_last)::after {
-        align-items: center;
-        content: '·';
-        display: flex;
-        height: 14px;
-        font-size: 20px;
-        justify-content: center;
-        left: -14px;
-        width: 14px;
-      }
-    }
-
-    &__amenities-tree {
-      margin-bottom: 16px;
-      margin-top: 16px;
-
-      .amenities-title {
-        margin-bottom: 8px;
-        font-size: 16px;
-        font-weight: 500;
-      }
-    }
-  }
-
-  .order {
-    display: flex;
-    margin-top: 16px;
-    flex-wrap: wrap;
-    gap: 16px;
-    justify-content: space-between;
-    align-items: center;
-    .price {
-      font-weight: bold;
-      font-size: 20px;
-    }
-  }
-
-  .listing-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-</style>

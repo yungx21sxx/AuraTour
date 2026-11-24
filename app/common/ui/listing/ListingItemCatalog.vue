@@ -1,7 +1,13 @@
 <script setup lang="ts">
-  import type { IListingItemResponse } from '#shared/types/response/listing.response';
+  import type {
+    IListingItemResponse,
+    ITourCatalogItemResponse,
+  } from '#shared/types/response/listing.response';
   import {
+    mdiAirplane,
+    mdiBedOutline,
     mdiCalendar,
+    mdiCarOutline,
     mdiChevronLeft,
     mdiChevronRight,
     mdiCircleSmall,
@@ -15,17 +21,23 @@
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { formatDays } from '#shared/utils/wordForms';
   import { useBookingData } from '~/common/stores/useBookingData';
+  import type { CatalogKind } from '~/modules/Search/stores/useSearchStore';
 
-  const {
-    listing,
-    target = 'catalog',
-    modal = false,
-  } = defineProps<{
-    listing: IListingItemResponse;
-    modal?: boolean;
-    openBlank?: boolean;
-    target?: 'lk' | 'catalog';
-  }>();
+  const props = withDefaults(
+    defineProps<{
+      catalogKind?: CatalogKind;
+      listing?: IListingItemResponse;
+      tour?: ITourCatalogItemResponse;
+      modal?: boolean;
+      openBlank?: boolean;
+      target?: 'lk' | 'catalog';
+    }>(),
+    {
+      catalogKind: 'housing',
+      modal: false,
+      target: 'catalog',
+    },
+  );
 
   defineOptions({ inheritAttrs: false });
   const { isMobileOrTablet } = useDevice();
@@ -33,10 +45,13 @@
   const authUser = useAuthUser();
 
   const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
-  const { bookingDates, peopleCount } = storeToRefs(useBookingData());
+  const { bookingDates, peopleCount, searchMode, selectedDepartCity } = storeToRefs(useBookingData());
+
+  const item = computed(() => props.tour ?? props.listing);
+  const isTours = computed(() => props.catalogKind === 'tours' && !!props.tour);
 
   const inFavorite = computed(() => {
-    return listing.id ? favoriteListingIDs.value.includes(listing.id) : false;
+    return item.value?.id ? favoriteListingIDs.value.includes(item.value.id) : false;
   });
 
   interface QueryParams {
@@ -63,18 +78,24 @@
       query.append('adults', params.adults.toString());
       if (params.children > 0 || params.adults !== 2) {
         query.append('children', params.children.toString());
-        // Add children's ages to the query
-        params.childrenAges.forEach((age, index) => {
+        params.childrenAges.forEach((age) => {
           if (age !== null) {
-            query.append(`childrenAges`, age.toString());
+            query.append('childrenAges', age.toString());
           }
         });
       }
     }
+
+    if (searchMode.value === 'tours' && selectedDepartCity.value) {
+      query.append('departCityCid', selectedDepartCity.value.cid);
+    }
+
     return query.toString();
   }
 
   const listingLink = computed(() => {
+    if (!item.value) return '/';
+
     const { from: checkIn, to: checkOut } = bookingDates.value;
     const queryString = createQueryParams({
       checkIn: checkIn ? format(new Date(checkIn), 'yyyy-MM-dd') : null,
@@ -83,20 +104,21 @@
       children: peopleCount.value.children,
       childrenAges: peopleCount.value.childrenAges,
     });
-    if (listing.sourceType === 'ALEAN') {
-      return `/hotel/${listing.CID}${queryString ? `?${queryString}` : ''}`;
+    if (item.value.sourceType === 'ALEAN') {
+      return `/hotel/${item.value.CID}${queryString ? `?${queryString}` : ''}`;
     }
 
-    // Убираем слеш перед параметрами и добавляем "?" только если есть параметры
-    return `/listing/${listing.id}${queryString ? `?${queryString}` : ''}`;
+    return `/listing/${item.value.id}${queryString ? `?${queryString}` : ''}`;
   });
 
   const seaDistance = computed(() => {
-    if (listing.seaDistance) {
-      return `${listing.seaDistance} м до моря`;
+    if (!item.value) return '';
+
+    if (item.value.seaDistance) {
+      return `${item.value.seaDistance} м до моря`;
     }
-    if (listing.distanceList) {
-      const seaItem = listing.distanceList.find((i) => i.Name.toLowerCase().includes('мор'));
+    if (item.value.distanceList) {
+      const seaItem = item.value.distanceList.find((i) => i.Name.toLowerCase().includes('мор'));
       if (seaItem) {
         return `${seaItem.Distance} м до моря`;
       }
@@ -105,6 +127,9 @@
   });
 
   const dailyPriceLabel = computed(() => {
+    const listing = props.listing;
+    if (!listing) return '';
+
     if (listing.calculatedPrices?.dailyPrice != null) {
       const prefix = listing.isHotelType ? 'от ' : '';
       return `${prefix}${listing.calculatedPrices.dailyPrice.toLocaleString('ru-RU')} ₽`;
@@ -116,10 +141,32 @@
 
     return '';
   });
+
+  const tourPriceLabel = computed(() => {
+    if (!props.tour) return '';
+    return `от ${props.tour.packagePrice.toLocaleString('ru-RU')} ₽`;
+  });
+
+  const mealLabel = computed(() => {
+    const code = props.tour?.mealCode;
+    if (!code) return '';
+
+    const labels: Record<string, string> = {
+      RO: 'без питания',
+      BB: 'завтрак',
+      FB: 'трёхразовое',
+      HB: 'полупансион',
+      AI: 'всё включено',
+    };
+
+    return labels[code] ?? code;
+  });
+
+  const includeIcons = [mdiBedOutline, mdiAirplane, mdiCarOutline] as const;
 </script>
 
 <template>
-  <article class="w-full text-md3-onSurface" v-bind="$attrs" itemscope>
+  <article v-if="item" class="w-full text-md3-onSurface" v-bind="$attrs" itemscope>
     <div class="listing__photos">
       <v-icon-btn
         :icon="inFavorite ? mdiHeart : mdiHeartOutline"
@@ -128,10 +175,10 @@
         density="comfortable"
         class="listing__favorite"
         @click="
-          listing.id
+          item.id
             ? inFavorite
-              ? removeFromFavorites(listing.id)
-              : addToFavorites(listing.id)
+              ? removeFromFavorites(item.id)
+              : addToFavorites(item.id)
             : undefined
         "
       ></v-icon-btn>
@@ -160,17 +207,17 @@
             @click="props.onClick"
           ></v-icon-btn>
         </template>
-        <v-carousel-item v-for="(photo, index) in listing.photos" :key="`${photo}-${index}`">
+        <v-carousel-item v-for="(photo, index) in item.photos" :key="`${photo}-${index}`">
           <NuxtLink
             :to="listingLink"
             class="block h-full"
             :target="openBlank ? '_blank' : null"
-            :rel="!listing.isHotelType ? 'nofollow' : null"
+            :rel="!item.isHotelType ? 'nofollow' : null"
             @click.stop
           >
             <img
               :src="photo"
-              :alt="listing.title"
+              :alt="item.title"
               class="listing__img"
               loading="lazy"
               itemprop="image"
@@ -181,17 +228,17 @@
 
       <v-slide-group v-else class="listing__slides">
         <NuxtLink
-          v-for="(photo, index) in listing.photos"
+          v-for="(photo, index) in item.photos"
           :key="`${photo}-${index}`"
           :to="listingLink"
           class="listing__slide"
           :target="openBlank ? '_blank' : null"
-          :rel="!listing.isHotelType ? 'nofollow' : null"
+          :rel="!item.isHotelType ? 'nofollow' : null"
           @click.stop
         >
           <img
             :src="photo"
-            :alt="listing.title"
+            :alt="item.title"
             class="listing__img"
             loading="lazy"
             itemprop="image"
@@ -202,7 +249,7 @@
 
     <div class="mt-3">
       <div v-if="target === 'lk'" class="mb-2">
-        <v-chip v-if="!listing.validated" variant="flat" color="tertiary">
+        <v-chip v-if="!item.validated" variant="flat" color="tertiary">
           Ожидает проверки
         </v-chip>
         <v-chip v-else variant="flat" color="success"> Объект размещен </v-chip>
@@ -211,19 +258,34 @@
       <NuxtLink
         :to="listingLink"
         :target="openBlank ? '_blank' : null"
-        :rel="!listing.isHotelType ? 'nofollow' : null"
+        :rel="!item.isHotelType ? 'nofollow' : null"
       >
         <h3 class="mb-2 overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold">
-          {{ listing.title }}
+          {{ item.title }}
         </h3>
       </NuxtLink>
 
       <div class="-ml-1 mb-3 mt-1 flex items-center gap-1 text-sm text-md3-secondary">
         <v-icon color="primary" :icon="mdiMapMarker"></v-icon>
-        <div>{{ listing.city }}{{ seaDistance ? `, ${seaDistance}` : '' }}</div>
+        <div>{{ item.city }}{{ seaDistance ? `, ${seaDistance}` : '' }}</div>
       </div>
 
-      <div class="mb-2">
+      <div v-if="isTours && tour" class="mb-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-semibold text-md3-onSurfaceVariant" itemprop="price">
+            {{ tourPriceLabel }}
+          </div>
+          <div class="flex shrink-0 items-center gap-1 text-md3-primary" aria-hidden="true">
+            <v-icon v-for="icon in includeIcons" :key="icon" :icon="icon" size="18" />
+          </div>
+        </div>
+        <p class="mt-1 text-sm text-md3-onSurfaceVariant">
+          {{ formatDays(tour.nightsCount) }}
+          <template v-if="mealLabel"> · {{ mealLabel }}</template>
+        </p>
+      </div>
+
+      <div v-else class="mb-2">
         <div class="flex gap-0.5">
           <span
             v-if="dailyPriceLabel"
@@ -240,7 +302,7 @@
             >
           </template>
         </div>
-        <p v-if="listing.calculatedPrices" class="mt-1 text-sm text-md3-onSurfaceVariant">
+        <p v-if="listing?.calculatedPrices" class="mt-1 text-sm text-md3-onSurfaceVariant">
           {{ formatDays(listing.calculatedPrices.nightsCount) }}:
           <span itemprop="priceRange" class="font-semibold text-md3-onSurface">
             {{ listing.isHotelType ? 'от ' : ''
@@ -249,21 +311,21 @@
         </p>
       </div>
 
-      <div v-if="authUser && authUser.role === 'ADMIN'">
+      <!-- <div v-if="authUser && authUser.role === 'ADMIN'">
         <div class="flex flex-wrap gap-2">
-          <v-chip :color="listing.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
-            {{ listing.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
+          <v-chip :color="item.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
+            {{ item.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
           </v-chip>
           <v-chip
-            v-if="'score' in listing"
+            v-if="'score' in item"
             :prepend-icon="mdiScoreboard"
             class="text-sm text-gray-700"
           >
-            {{ (listing as any).score }}
+            {{ (item as { score?: number }).score }}
           </v-chip>
           <v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
             {{
-              new Date(listing.createdAt).toLocaleDateString('ru-RU', {
+              new Date(item.createdAt).toLocaleDateString('ru-RU', {
                 day: '2-digit',
                 month: 'short',
                 year: 'numeric',
@@ -271,7 +333,7 @@
             }}
           </v-chip>
           <v-chip
-            v-if="listing.calculatedPrices && !listing.calculatedPrices.hasPricePeriods"
+            v-if="listing?.calculatedPrices && !listing.calculatedPrices.hasPricePeriods"
             variant="flat"
             color="blue"
             class="text-sm text-white"
@@ -279,7 +341,7 @@
             Без периодов цен
           </v-chip>
         </div>
-      </div>
+      </div> -->
     </div>
   </article>
 </template>

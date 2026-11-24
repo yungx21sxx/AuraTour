@@ -36,6 +36,8 @@
           <!-- Фамилия пользователя -->
           <v-text-field v-model="formData.userSurname" label="Фамилия"></v-text-field>
 
+          <v-text-field v-model="formData.userPatronymic" label="Отчество"></v-text-field>
+
           <!-- Телефон пользователя -->
           <v-text-field
             v-model="formData.userPhone"

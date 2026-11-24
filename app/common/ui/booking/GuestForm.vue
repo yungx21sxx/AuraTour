@@ -63,6 +63,8 @@
   const formData = ref<BookingFormData>({
     userName: props.initialData.userName || authUser.value?.name || '',
     userSurname: props.initialData.userSurname || authUser.value?.surname || '',
+    userPatronymic:
+      props.initialData.userPatronymic || authUser.value?.patronymic || '',
     userPhone: props.initialData.userPhone || authUser.value?.phone || '',
     userEmail: props.initialData.userEmail || authUser.value?.email || '',
     comment: props.initialData.comment || '',
@@ -78,6 +80,7 @@
       guests.push({
         name: '',
         surname: '',
+        patronymic: '',
       });
     }
 
@@ -131,7 +134,7 @@
       <h2 class="guest-form__title">Данные гостя</h2>
       <p class="guest-form__lead">На этого человека оформим заявку.</p>
 
-      <div class="grid gap-0 md:gap-4 md:grid-cols-2">
+      <div class="grid gap-0 md:gap-4 md:grid-cols-3">
         <v-text-field
           v-model="formData.userName"
           variant="outlined"
@@ -149,6 +152,13 @@
           required
           label="Фамилия"
           :rules="formRules.surname"
+        />
+        <v-text-field
+          v-model="formData.userPatronymic"
+          variant="outlined"
+          density="comfortable"
+          rounded="xl"
+          label="Отчество"
         />
       </div>
 
@@ -182,7 +192,7 @@
         <div v-for="(guest, index) in formData.guests" :key="index">
           <div class="mb-3 text-sm font-semibold text-[#1b1b21]">Гость {{ index + 2 }}</div>
 
-          <div class="grid gap-0 md:gap-4 md:grid-cols-2">
+          <div class="grid gap-0 md:gap-4 md:grid-cols-3">
             <v-text-field
               v-model="guest.name"
               variant="outlined"
@@ -200,6 +210,13 @@
               required
               label="Фамилия"
               :rules="formRules.surname"
+            />
+            <v-text-field
+              v-model="guest.patronymic"
+              variant="outlined"
+              density="comfortable"
+              rounded="xl"
+              label="Отчество"
             />
           </div>
         </div>

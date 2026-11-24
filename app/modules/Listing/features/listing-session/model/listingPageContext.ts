@@ -4,6 +4,7 @@
 import type { Stay } from '#shared/booking/stayQuery';
 import type { ComputedRef, InjectionKey, Ref } from 'vue';
 import type { AleanStayQuote } from '~/modules/Listing/entities/listing/lib/quoteAleanStay';
+import type { AleanTourQuote } from '~/modules/Listing/entities/listing/lib/quoteAleanTour';
 import type { ManualStayQuote } from '~/modules/Listing/entities/listing/lib/quoteManualStay';
 import type { ListingDocument } from '~/modules/Listing/entities/listing/model/useListingStore';
 
@@ -13,7 +14,9 @@ export interface ListingAccess {
 }
 
 export type ListingPageQuote =
-  ({ source: 'MANUAL' } & ManualStayQuote) | ({ source: 'ALEAN' } & AleanStayQuote);
+  | ({ source: 'MANUAL' } & ManualStayQuote)
+  | ({ source: 'ALEAN' } & AleanStayQuote)
+  | ({ source: 'ALEAN' } & AleanTourQuote);
 
 export interface ListingPageContext {
   document: Ref<ListingDocument | null>;
@@ -26,6 +29,8 @@ export interface ListingPageContext {
     isLoading: ComputedRef<boolean>;
     hasResolved: ComputedRef<boolean>;
     hasError: ComputedRef<boolean>;
+    mode: ComputedRef<'stay' | 'tour'>;
+    stayHasOffers: ComputedRef<boolean>;
   };
 }
 

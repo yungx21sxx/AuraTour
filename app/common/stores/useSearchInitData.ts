@@ -1,5 +1,9 @@
 import { apiFetch } from '~/common/api/client';
 import type {
+  AleanDepartCitiesResponse,
+  AleanDepartCityOption,
+} from '#shared/types/dto/alean-tour-catalog.dto';
+import type {
   ICitySearchItem,
   IListingTypeSearchItem,
   ISearchInitResponse,
@@ -28,6 +32,10 @@ const EMPTY_SEARCH_DATA: ISearchInitResponse = {
   listingTypes: [],
 };
 
+const EMPTY_DEPART_CITIES: AleanDepartCitiesResponse = {
+  cities: [],
+};
+
 function mergeCityData(
   popularCities: IPopularCityBase[],
   cityData: ICitySearchItem[],
@@ -47,18 +55,37 @@ export default () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const departCitiesQuery = useQuery<AleanDepartCitiesResponse>({
+    key: () => ['alean-tours', 'depart-cities'],
+    query: () => apiFetch<AleanDepartCitiesResponse>('/api/alean-tours/depart-cities'),
+    placeholderData: EMPTY_DEPART_CITIES,
+    staleTime: 1000 * 60 * 10,
+  });
+
   const searchData = computed(() => searchQuery.data.value ?? EMPTY_SEARCH_DATA);
   const cities = computed(() => searchData.value.cities);
   const listingTypes = computed(() => searchData.value.listingTypes);
+  const departCities = computed(
+    () => departCitiesQuery.data.value?.cities ?? EMPTY_DEPART_CITIES.cities,
+  );
   const popularCitiesWithPhoto = computed(() =>
     mergeCityData(popularCitiesWithPhotoList, cities.value),
   );
 
   async function loadSearchData() {
-    const state = await searchQuery.refresh(true);
+    const [state] = await Promise.all([
+      searchQuery.refresh(true),
+      departCitiesQuery.refresh(true),
+    ]);
 
     return state.data ?? EMPTY_SEARCH_DATA;
   }
+
+  const getDepartCityByCid = (cid: string | null): AleanDepartCityOption | null => {
+    if (!cid) return null;
+
+    return departCities.value.find((city) => city.cid === cid) ?? null;
+  };
 
   const getCityBySlug = (slug: string | null): ICitySearchItem | null => {
     if (!slug) return null;
@@ -81,6 +108,7 @@ export default () => {
   return {
     searchData,
     cities,
+    departCities,
     listingTypes,
     popularCitiesWithPhoto,
     error: searchQuery.error,
@@ -89,6 +117,7 @@ export default () => {
     status: searchQuery.status,
     loadSearchData,
     getCityBySlug,
+    getDepartCityByCid,
     getListingTypeBySlug,
   };
 };

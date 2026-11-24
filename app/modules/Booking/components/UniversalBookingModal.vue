@@ -1,9 +1,14 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/UniversalBookingModal.vue -->
 <script setup lang="ts">
+  import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
   import { mdiChevronLeft, mdiClose } from '@mdi/js';
   import { useBookingQueryUtils } from '~/modules/Booking';
   import BookingSearchLocation from '~/common/ui/booking/BookingSearchLocation.vue';
+  import TourSearchLocation from '~/common/ui/booking/TourSearchLocation.vue';
+  import { useBookingData } from '~/common/stores/useBookingData';
+  import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields';
+  import { useNotificationStore } from '~/common/notifications/useNotifications';
   import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
   import type {
     ICitySearchItem,
@@ -14,13 +19,17 @@
     modelValue: boolean;
     cities: ICitySearchItem[];
     listingTypes: IListingTypeSearchItem[];
+    departCities: AleanDepartCityOption[];
     dateFrom: Date | null;
     dateTo: Date | null;
     startStep?: 'location' | 'dates' | 'guests';
     singleStep?: boolean;
-    submit: () => Promise<void>;
+    submit: () => Promise<boolean>;
   }>();
   const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils();
+  const bookingData = useBookingData();
+  const { tourSearchAlert } = useBookingSearchFields();
+  const notifications = useNotificationStore();
   const AsyncBookingDatePicker = defineAsyncComponent(
     () => import('~/modules/Booking/components/BookingDatePicker.vue'),
   );
@@ -29,6 +38,8 @@
     (e: 'select-city', city: ICitySearchItem): void;
     (e: 'select-listing-type', type: IListingTypeSearchItem): void;
     (e: 'select-hotel', hotel: IHotelSearchItem): void;
+    (e: 'select-depart-city', city: AleanDepartCityOption): void;
+    (e: 'select-all-abkhazia'): void;
     (e: 'save-dates', dates: { from: Date; to: Date }): void;
     (e: 'close'): void;
   }>();
@@ -49,14 +60,17 @@
 
   type Step = 'location' | 'dates' | 'guests';
   const currentTab = ref<Step>(props.startStep ?? 'location');
-  const stepTitle = computed(
-    () =>
-      ({
-        location: 'Куда едем',
-        dates: 'Даты поездки',
-        guests: 'Гости',
-      })[currentTab.value],
-  );
+  const stepTitle = computed(() => {
+    if (currentTab.value === 'location' && bookingData.searchMode === 'tours') {
+      return 'Куда летим';
+    }
+
+    return {
+      location: 'Куда едем',
+      dates: 'Даты поездки',
+      guests: 'Гости',
+    }[currentTab.value];
+  });
   const range = ref<{ start: Date | null; end: Date | null }>({
     start: props.dateFrom ?? null,
     end: props.dateTo ?? null,
@@ -88,7 +102,9 @@
 
   function handleCitySelect(city: ICitySearchItem) {
     emit('select-city', city);
-    currentTab.value = 'dates';
+    if (bookingData.searchMode !== 'tours') {
+      currentTab.value = 'dates';
+    }
   }
   function handleTypeSelect(type: IListingTypeSearchItem) {
     emit('select-listing-type', type);
@@ -119,7 +135,13 @@
     close();
   }
   function continueFromDates() {
-    if (!range.value.start || !range.value.end) return;
+    if (!range.value.start || !range.value.end) {
+      if (bookingData.searchMode === 'tours') {
+        dateAttempted.value = true;
+        notifications.error('Выберите даты заезда и выезда');
+      }
+      return;
+    }
     if (props.singleStep) {
       saveDatesAndClose();
     } else {
@@ -128,10 +150,97 @@
     }
   }
   const submitLoading = ref(false);
+  const dateAttempted = ref(false);
+  const steps = ['location', 'dates', 'guests'] as const;
+
+  function hasTourRoute() {
+    return Boolean(bookingData.selectedDepartCity) && (bookingData.tourAllAbkhazia || Boolean(bookingData.selectedCity));
+  }
+
+  function hasTourDates() {
+    return Boolean(range.value.start && range.value.end);
+  }
+
+  function blockedTourStep(next: Step) {
+    if (bookingData.searchMode !== 'tours') return '';
+
+    const nextIndex = steps.indexOf(next);
+    if (nextIndex >= 1 && !hasTourRoute()) {
+      return tourSearchAlert(true);
+    }
+    if (nextIndex >= 2 && !hasTourDates()) {
+      return 'Выберите даты заезда и выезда';
+    }
+    return '';
+  }
+
+  function requestStep(next: unknown) {
+    if (next !== 'location' && next !== 'dates' && next !== 'guests') return;
+    const forward = steps.indexOf(next) > steps.indexOf(currentTab.value);
+    if (forward) {
+      const message = blockedTourStep(next);
+      if (message) {
+        notifications.error(message);
+        dateAttempted.value = !hasTourDates();
+        return;
+      }
+    }
+
+    if (currentTab.value === 'dates' && hasTourDates()) {
+      emit('save-dates', { from: range.value.start as Date, to: range.value.end as Date });
+    }
+
+    currentTab.value = next;
+  }
+
+  function handleDepartCitySelect(city: AleanDepartCityOption) {
+    emit('select-depart-city', city);
+  }
+
+  function handleAllAbkhaziaSelect() {
+    emit('select-all-abkhazia');
+  }
+
+  function handleNeedDepartCity() {
+    notifications.error('Сначала выберите город вылета');
+  }
+
+  function onTourDestinationSelected() {
+    requestStep('dates');
+  }
+
+  watch(
+    () => [
+      bookingData.selectedDepartCity,
+      bookingData.selectedCity,
+      bookingData.tourAllAbkhazia,
+      range.value.start,
+      range.value.end,
+    ],
+    () => {
+      if (hasTourDates()) dateAttempted.value = false;
+    },
+  );
+
   async function handleSubmit() {
+    if (bookingData.searchMode === 'tours') {
+      if (!hasTourRoute()) {
+        notifications.error(tourSearchAlert(true));
+        currentTab.value = 'location';
+        return;
+      }
+      if (!hasTourDates()) {
+        notifications.error('Выберите даты заезда и выезда');
+        dateAttempted.value = true;
+        currentTab.value = 'dates';
+        return;
+      }
+    }
+
     submitLoading.value = true;
-    await props.submit();
+    const submitted = await props.submit();
     submitLoading.value = false;
+    if (submitted === false) return;
     await nextTick(() => {
       close();
     });
@@ -172,7 +281,13 @@
       </header>
 
       <div v-if="!props.singleStep" class="px-4 pb-3 pt-2">
-        <v-tabs v-model="currentTab" grow hide-slider class="rounded-xl bg-md3-surfaceContainerLow">
+        <v-tabs
+          :model-value="currentTab"
+          grow
+          hide-slider
+          class="rounded-xl bg-md3-surfaceContainerLow"
+          @update:model-value="requestStep"
+        >
           <v-tab
             value="location"
             selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"
@@ -203,8 +318,23 @@
           v-if="!props.singleStep || props.startStep === 'location'"
           value="location"
         >
-          <div class="mt-4 overflow-y-auto h-full">
+          <div class="mt-4 flex h-full min-h-0 flex-col">
+            <TourSearchLocation
+              v-if="bookingData.searchMode === 'tours'"
+              class="min-h-0 flex-1"
+              :depart-cities="departCities"
+              :cities="cities"
+              :selected-depart-city="bookingData.selectedDepartCity"
+              :selected-city="bookingData.selectedCity"
+              :tour-all-abkhazia="bookingData.tourAllAbkhazia"
+              @depart-city-select="handleDepartCitySelect"
+              @city-select="handleCitySelect"
+              @all-abkhazia-select="handleAllAbkhaziaSelect"
+              @need-depart-city="handleNeedDepartCity"
+              @destination-selected="onTourDestinationSelected"
+            />
             <BookingSearchLocation
+              v-else
               :cities="cities"
               :listing-types="listingTypes"
               @city-select="handleCitySelect"
@@ -215,7 +345,11 @@
         </v-tabs-window-item>
         <v-tabs-window-item v-if="!props.singleStep || props.startStep === 'dates'" value="dates">
           <div class="p-2">
-            <div v-if="!range.start && !range.end" class="header__dates dates mb-4">
+            <div
+              v-if="!range.start && !range.end"
+              class="header__dates dates mb-4"
+              :class="{ '!text-md3-error': dateAttempted && !range.start && !range.end }"
+            >
               <h2 class="header__date">Заезд</h2>
               <p>Введите даты поездки чтобы увидеть цены</p>
             </div>
@@ -281,7 +415,13 @@
         :loading="submitLoading"
         @click="!props.singleStep ? handleSubmit() : close()"
       >
-        {{ !props.singleStep ? 'Найти жилье' : 'Сохранить' }}
+        {{
+          !props.singleStep
+            ? bookingData.searchMode === 'tours'
+              ? 'Найти туры'
+              : 'Найти жилье'
+            : 'Сохранить'
+        }}
       </v-btn>
     </div>
   </v-dialog>

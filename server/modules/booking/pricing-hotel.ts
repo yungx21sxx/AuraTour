@@ -21,6 +21,23 @@ export interface HotelBookingOffer {
   placingName: string;
   packetId: string;
   roomPlacingId: string;
+  available: number | null;
+  confirmRequired: boolean;
+  hotelOptionSpecial: string | null;
+  services: Array<{
+    id: string;
+    name: string;
+    typeCid: string;
+    typeName: string;
+    method: string;
+  }>;
+  mealServices: Array<{
+    id: string;
+    name: string;
+    typeCid: string;
+    typeName: string;
+    method: string;
+  }>;
 }
 
 export interface HotelBookingCalculationResult {

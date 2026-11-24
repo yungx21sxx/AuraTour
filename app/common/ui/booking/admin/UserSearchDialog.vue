@@ -20,7 +20,9 @@
               {{ user.name.charAt(0) }}
             </v-avatar>
           </template>
-          <v-list-item-title> {{ user.name }} {{ user.surname }} </v-list-item-title>
+          <v-list-item-title>
+            {{ [user.name, user.surname, user.patronymic].filter(Boolean).join(' ') }}
+          </v-list-item-title>
           <v-list-item-subtitle> Телефон: {{ user.phone || 'не указан' }} </v-list-item-subtitle>
           <v-list-item-subtitle> Email: {{ user.email || 'не указан' }} </v-list-item-subtitle>
           <v-list-item-subtitle> роль: {{ user.role }} </v-list-item-subtitle>
