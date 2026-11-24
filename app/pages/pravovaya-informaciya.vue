@@ -94,6 +94,37 @@
         </ul>
       </section>
 
+      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-md3-onSurface">
+          3.1. Бронирование туров и персональные данные
+        </h2>
+        <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+          <p>
+            Для оформления тура через сайт требуется указание персональных данных туристов,
+            включая сведения документа, удостоверяющего личность. Эти данные необходимы для создания
+            бронирования в системе туроператора «Алеан» и запрашиваются только при оформлении тура,
+            а не при обычной заявке на проживание.
+          </p>
+          <p>
+            Направление формы бронирования тура означает согласие на обработку и передачу указанных
+            данных туроператору в объёме, необходимом для создания и сопровождения бронирования.
+            Подробный порядок описан в
+            <NuxtLink class="text-md3-primary underline" to="/obrabotka-personalnyh-dannyh">
+              Политике обработки персональных данных </NuxtLink
+            >
+            и
+            <NuxtLink class="text-md3-primary underline" to="/polzovatelskoe-soglashenie">
+              Пользовательском соглашении </NuxtLink
+            >.
+          </p>
+          <p>
+            Отправка данных через сайт сама по себе не означает автоматического подтверждения тура,
+            выписки билетов или заключения договора туристского продукта до совершения необходимых
+            действий менеджером и/или туроператором.
+          </p>
+        </div>
+      </section>
+
       <section class="grid gap-4 md:grid-cols-2">
         <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
           <h2 class="text-xl font-semibold text-md3-onSurface">

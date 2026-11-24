@@ -13,6 +13,7 @@ import type {
 import { createDefaultTourFlightFilters } from '#shared/types/dto/alean-tour-flights.dto';
 import {
   compareTourFlightSort,
+  expandAleanFareFlights,
   flightItineraryKey,
   flightPackageKey,
   matchesTourFlightFilters,
@@ -103,6 +104,13 @@ async function loadCachedFlights(params: AleanRoomFlightsRequest): Promise<Alean
   pendingLoads.set(key, load);
 
   return load;
+}
+
+/** После отправки заявки в ЛК — выкидываем кэш поиска, чтобы места/тарифы не врали. */
+export async function invalidateAleanRoomFlightsCache(params: AleanRoomFlightsRequest) {
+  const key = cacheKey(params);
+  pendingLoads.delete(key);
+  await useStorage(CACHE_STORAGE).removeItem(key);
 }
 
 function toListItem(tourPackage: AleanRoomFlightOption): AleanTourFlightListItem | null {
@@ -302,9 +310,11 @@ export async function getAleanRoomFlightFares(
   itineraryKey: string,
 ): Promise<AleanTourFlightsFaresResponse> {
   const payload = await loadCachedFlights(params);
-  const fares = payload.flights
-    .filter((tourPackage) => flightItineraryKey(tourPackage.flight) === itineraryKey)
-    .sort((left, right) => left.totalPrice - right.totalPrice);
+  const fares = expandAleanFareFlights(
+    payload.flights
+      .filter((tourPackage) => flightItineraryKey(tourPackage.flight) === itineraryKey)
+      .sort((left, right) => left.totalPrice - right.totalPrice),
+  );
 
   return {
     itineraryKey,

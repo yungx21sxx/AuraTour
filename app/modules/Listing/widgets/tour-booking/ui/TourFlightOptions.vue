@@ -6,7 +6,7 @@
     mdiInformationOutline,
     mdiRefresh,
   } from '@mdi/js';
-  import { formatDays, getWordWithProperEnding } from '#shared/utils/wordForms';
+  import { formatDays } from '#shared/utils/wordForms';
   import type { TourFlightRow } from '~/modules/Listing/features/tour-booking';
   import TourFlightRoute from './TourFlightRoute.vue';
 
@@ -91,16 +91,13 @@
     return `${value.toLocaleString('ru-RU')} р.`;
   }
 
-  function baggageText(included: boolean, places: number | undefined) {
+  function baggageText(included: boolean, refundable: boolean) {
     if (!included) {
       return 'Без багажа';
     }
 
-    if (places && places > 0) {
-      return `С багажом, ${getWordWithProperEnding(places, 'место')}`;
-    }
-
-    return 'С багажом';
+    // Как у Алеана: 10 кг обычный, 20 кг у возвратного. Веса в SOAP нет.
+    return refundable ? 'Багаж: 20 кг' : 'Багаж: 10 кг';
   }
 
   function fareDelta(fare: TourFlightRow) {
@@ -177,7 +174,12 @@
                 :icon="fare.tourPackage.flight.withBaggage ? mdiBagSuitcase : mdiBagSuitcaseOff"
                 size="18"
               />
-              {{ baggageText(fare.tourPackage.flight.withBaggage, fare.tourPackage.flight.baggagePlaces) }}
+              {{
+                baggageText(
+                  fare.tourPackage.flight.withBaggage,
+                  fare.tourPackage.flight.refundable,
+                )
+              }}
             </p>
           </div>
           <div>
@@ -213,7 +215,7 @@
               {{
                 baggageText(
                   fare.tourPackage.flight.backWithBaggage,
-                  fare.tourPackage.flight.baggagePlaces,
+                  fare.tourPackage.flight.backRefundable,
                 )
               }}
             </p>

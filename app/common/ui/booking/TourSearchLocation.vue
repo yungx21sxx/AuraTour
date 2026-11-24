@@ -228,25 +228,12 @@
               v-if="showAllAbkhazia"
               type="button"
               role="option"
-              class="flex w-full items-baseline justify-between gap-4 border-b border-md3-outlineVariant px-1 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-md3-primary"
+              class="mb-2 mt-2 flex w-full items-center gap-2 rounded-xl border border-solid border-md3-primary px-4 py-3 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
               :aria-selected="tourAllAbkhazia"
               @click="selectAllAbkhazia"
             >
-              <span
-                class="text-base font-medium leading-snug"
-                :class="tourAllAbkhazia ? 'text-md3-primary' : 'text-md3-onSurface'"
-              >
-                Вся Абхазия
-              </span>
-              <span class="flex shrink-0 items-center gap-2">
-                <span class="text-xs text-md3-onSurfaceVariant">все отели с перелётом</span>
-                <v-icon
-                  v-if="tourAllAbkhazia"
-                  :icon="mdiCheck"
-                  size="18"
-                  class="text-md3-primary"
-                />
-              </span>
+              <v-icon v-if="tourAllAbkhazia" :icon="mdiCheck" size="18" class="shrink-0" />
+              <span>{{ tourAllAbkhazia ? 'Выбрана вся Абхазия' : 'Смотреть для всей Абхазии' }}</span>
             </button>
             <button
               v-for="city in filteredCities"

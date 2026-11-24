@@ -207,9 +207,24 @@ export default async function useListingPage(options: UseListingPageOptions) {
     }
 
     if (isTourMode.value) {
+      const tourQuote = quoteAleanTour(
+        currentDocument.listing,
+        tourAvailability.tourCard.value,
+      );
+      const tourPending =
+        tourAvailability.isTourLoading.value || !tourAvailability.hasTourResolved.value;
+
+      // Пока тур грузится или пакеты есть — показываем тур. Если туров нет — обычные номера.
+      if (tourPending || tourQuote.hasOffers || !stayQuote.value) {
+        return {
+          source: 'ALEAN',
+          ...tourQuote,
+        };
+      }
+
       return {
         source: 'ALEAN',
-        ...quoteAleanTour(currentDocument.listing, tourAvailability.tourCard.value),
+        ...stayQuote.value,
       };
     }
 

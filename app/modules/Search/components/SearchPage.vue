@@ -33,13 +33,26 @@
     pageError.value = error;
   }
 
+  const VPN_IMAGES_ALERT_KEY = 'aura:search-vpn-images-alert-shown';
   const filtersOpen = ref(false);
   const mapOpen = ref(false);
   const findingTours = ref(false);
   const tourModeAlert = ref<string | null>(null);
+  const showVpnImagesAlert = ref(false);
   const search = useSearchStore();
   const booking = useBookingData();
   const pageInit = useSearchPageInit();
+
+  function markVpnImagesAlertShown() {
+    if (import.meta.client) {
+      localStorage.setItem(VPN_IMAGES_ALERT_KEY, '1');
+    }
+  }
+
+  function dismissVpnImagesAlert() {
+    showVpnImagesAlert.value = false;
+    markVpnImagesAlertShown();
+  }
 
   const catalogService = useCatalogService(
     mapOpen,
@@ -92,7 +105,25 @@
     );
   }
 
+  async function maybeShowVpnImagesAlert() {
+    if (localStorage.getItem(VPN_IMAGES_ALERT_KEY)) return;
+
+    try {
+      const response = await fetch('https://ipwho.is/');
+      if (!response.ok) return;
+      const data = (await response.json()) as { success?: boolean; country_code?: string };
+      if (!data.success || !data.country_code || data.country_code === 'RU') return;
+    } catch {
+      return;
+    }
+
+    showVpnImagesAlert.value = true;
+    markVpnImagesAlertShown();
+  }
+
   onMounted(async () => {
+    void maybeShowVpnImagesAlert();
+
     // В браузере: опции фильтров и первая страница.
     // Туры без маршрута внутри loadInitialData сразу выходят.
     if (!pageInit.isInitialized.value) {
@@ -214,6 +245,17 @@
       </aside>
 
       <section class="min-h-[400px]">
+        <v-alert
+          v-if="showVpnImagesAlert"
+          class="mb-4"
+          type="info"
+          variant="outlined"
+          color="primary"
+          closable
+          title="Если пользуетесь VPN"
+          text="Картинки объектов могут не отображаться при включённом VPN. Отключите VPN или обновите страницу."
+          @click:close="dismissVpnImagesAlert"
+        />
         <ChosenFiltersChips
           v-if="search.isAnyFilterSelected && !search.noToursFound"
           :filters="search.chosenFilters"

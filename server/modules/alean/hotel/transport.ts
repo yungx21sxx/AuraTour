@@ -143,21 +143,40 @@ export function readRoomReservationLine(
   table: Record<string, unknown>,
   roomCategoryCid: string,
   checkIn: string,
-  tourCid?: string | null,
+  match: {
+    tourCid?: string | null;
+    packetName?: string | null;
+    placing?: string | null;
+  } = {},
 ): RoomReservationLine | null {
   const rooms = indexBy(children(table.RoomCategoryList, 'RoomCategory'), 'RoomCategoryID');
   const tours = indexBy(children(table.TourList, 'Tour'), 'TourID');
+  const packets = indexBy(children(table.PacketList, 'Packet'), 'PacketID');
+  const placings = indexBy(children(table.RoomPlacingList, 'RoomPlacing'), 'RoomPlacingID');
   const searchToken = text(table.SearchToken);
+  const tourCid = match.tourCid?.trim() || null;
+  const packetName = match.packetName?.trim() || null;
+  const placingName = match.placing?.trim() || null;
 
   for (const offer of children(table.OfferList, 'Offer')) {
     const room = rooms.get(text(offer.RoomCategoryID));
     const tour = tours.get(text(offer.TourID));
+    const packet = packets.get(text(offer.PacketID));
+    const placing = placings.get(text(offer.RoomPlacingID));
 
     if (text(room?.CID) !== roomCategoryCid) {
       continue;
     }
 
     if (tourCid && text(tour?.CID) !== tourCid) {
+      continue;
+    }
+
+    if (packetName && text(packet?.Name) !== packetName) {
+      continue;
+    }
+
+    if (placingName && text(placing?.RoomPlacingName) !== placingName) {
       continue;
     }
 

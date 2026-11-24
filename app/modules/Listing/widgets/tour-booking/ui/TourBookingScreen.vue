@@ -39,6 +39,29 @@
     hasError,
     backTo,
   } = useTourBookingPage();
+
+  useSeoMeta({
+    title: () =>
+      hotelName.value
+        ? `Бронирование тура — ${hotelName.value}`
+        : roomName.value
+          ? `Бронирование тура — ${roomName.value}`
+          : 'Бронирование тура',
+    ogTitle: () =>
+      hotelName.value
+        ? `Бронирование тура — ${hotelName.value}`
+        : roomName.value
+          ? `Бронирование тура — ${roomName.value}`
+          : 'Бронирование тура',
+    description: () =>
+      hotelName.value
+        ? `Бронирование тура в ${hotelName.value}: перелёт, тариф и оформление заявки в Аура Тур.`
+        : 'Бронирование тура с перелётом в Аура Тур.',
+    ogDescription: () =>
+      hotelName.value
+        ? `Бронирование тура в ${hotelName.value}: перелёт, тариф и оформление заявки в Аура Тур.`
+        : 'Бронирование тура с перелётом в Аура Тур.',
+  });
   const {
     filters,
     filterOptions,
@@ -348,14 +371,17 @@
       </v-alert>
       <template v-else>
         <header>
-          <p v-if="hotelName || tourName" class="m-0 text-base text-md3-onSurfaceVariant">
-            <span v-if="hotelName">{{ hotelName }}</span>
-            <span v-if="hotelName && tourName"> · </span>
+          <h1 class="mb-2 mt-0 text-2xl font-semibold leading-tight text-md3-primary md:text-3xl">
+            {{ hotelName || roomName || 'Бронирование тура' }}
+          </h1>
+          <p
+            v-if="(hotelName && roomName) || tourName"
+            class="mb-4 mt-0 text-base text-md3-onSurfaceVariant"
+          >
+            <span v-if="hotelName && roomName">{{ roomName }}</span>
+            <span v-if="hotelName && roomName && tourName"> · </span>
             <span v-if="tourName">{{ tourName }}</span>
           </p>
-          <h1 class="mb-4 mt-2 text-2xl font-semibold leading-tight text-md3-primary md:text-3xl">
-            {{ roomName }}
-          </h1>
           <div
             v-if="stayRange || nightsLabel || departCityName"
             class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-md3-onSurfaceVariant md:text-base"

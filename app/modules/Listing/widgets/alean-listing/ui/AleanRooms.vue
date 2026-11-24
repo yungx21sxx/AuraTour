@@ -42,13 +42,17 @@
   const showTourSearchForm = computed(
     () => Boolean(aleanListing.value?.CID) && (stayHasOffers.value || isTourMode.value),
   );
-  // Пока тур грузится, quote ещё пустой. Номера берём из каталога отеля, чтобы список не пропадал.
+  // Пока тур грузится и quote ещё пустой — номера из каталога, чтобы список не пропадал.
   const visibleTourRooms = computed(() => {
     if (tourRooms.value.length) {
       return tourRooms.value;
     }
 
-    if (!isTourMode.value || !showAvailabilityLoading.value || !aleanListing.value) {
+    if (!isTourMode.value || stayRooms.value.length || !aleanListing.value) {
+      return [];
+    }
+
+    if (!showAvailabilityLoading.value && hasAvailabilityResolved.value) {
       return [];
     }
 

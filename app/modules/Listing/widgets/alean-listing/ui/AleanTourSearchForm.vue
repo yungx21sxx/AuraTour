@@ -12,7 +12,7 @@
 
   const route = useRoute();
   const router = useRouter();
-  const { stay, availability } = useListingPageContext();
+  const { stay, availability, quote } = useListingPageContext();
   const { departCities, loadSearchData } = useSearch();
 
   const selectedDepartCity = ref<AleanDepartCityOption | null>(null);
@@ -23,6 +23,10 @@
   const rememberedCid = ref<string | null>(null);
 
   const isTourMode = computed(() => availability.mode.value === 'tour');
+  const isTourLoading = availability.isLoading;
+  const hasTourOffers = computed(
+    () => quote.value?.source === 'ALEAN' && quote.value.mode === 'tour' && quote.value.hasOffers,
+  );
 
   function queryDepartCid() {
     const cid = Array.isArray(route.query.departCityCid)
@@ -159,11 +163,20 @@
   >
     <template v-if="isTourMode">
       <v-alert
+        v-if="hasTourOffers"
         type="success"
         variant="tonal"
         density="compact"
         rounded="lg"
         :text="`Туры найдены. Ниже пакеты с перелётом${selectedDepartCity ? ` из ${selectedDepartCity.name}` : ''}.`"
+      />
+      <v-alert
+        v-else-if="!isTourLoading"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        rounded="lg"
+        text="Туры на эти параметры не найдены. Ниже обычные варианты проживания."
       />
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <v-autocomplete

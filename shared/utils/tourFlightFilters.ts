@@ -82,6 +82,50 @@ export function flightPackageKey(
   ].join(':');
 }
 
+/**
+ * Алеан в UI за BaggagePlaces=1 рисует две строки «багаж только туда» / «только обратно»
+ * с одной ценой, хотя SOAP отдаёт оба WithBaggage=true. Дублируем так же.
+ */
+export function expandAleanFareFlights<T extends { flight: AleanTourFlight | null }>(fares: T[]): T[] {
+  const expanded: T[] = [];
+
+  for (const fare of fares) {
+    const flight = fare.flight;
+
+    if (
+      !flight ||
+      flight.fareKnown === false ||
+      flight.baggagePlaces !== 1 ||
+      !flight.withBaggage ||
+      !flight.backWithBaggage
+    ) {
+      expanded.push(fare);
+      continue;
+    }
+
+    expanded.push({
+      ...fare,
+      flight: {
+        ...flight,
+        id: `${flight.id}:out`,
+        withBaggage: true,
+        backWithBaggage: false,
+      },
+    });
+    expanded.push({
+      ...fare,
+      flight: {
+        ...flight,
+        id: `${flight.id}:back`,
+        withBaggage: false,
+        backWithBaggage: true,
+      },
+    });
+  }
+
+  return expanded;
+}
+
 function baggageKind(flight: AleanTourFlight | null | undefined): TourBaggageFilter | 'unknown' | 'mixed' {
   if (!flight || flight.fareKnown === false) {
     return 'unknown';

@@ -109,7 +109,7 @@
     >
       <v-icon :icon="mdiAirplane" size="28" />
     </div>
-    <h2 class="mb-2 mt-5 text-[1.65rem] font-semibold leading-tight tracking-[-0.03em]">
+    <h2 class="mb-2 mt-5 text-[24px] font-semibold leading-tight tracking-[-0.03em]">
       {{ tourSearch ? 'На эти даты туров нет' : 'Маршрут ещё не задан' }}
     </h2>
     <p class="m-0 max-w-md text-base leading-7 text-md3-onSurfaceVariant">
@@ -124,15 +124,16 @@
       }}
     </p>
     <div v-if="tourSearch && suggestions.length > 0" class="mt-5 flex flex-wrap gap-2">
-      <button
+      <v-chip
         v-for="day in suggestions"
         :key="day"
-        type="button"
-        class="rounded-full bg-md3-primaryContainer px-3 py-1.5 text-sm text-md3-onPrimaryContainer"
+        variant="outlined"
+        color="primary"
+      
         @click="emit('select-departure', day)"
       >
         {{ formatSuggestion(day) }}
-      </button>
+      </v-chip>
     </div>
   </section>
 </template>

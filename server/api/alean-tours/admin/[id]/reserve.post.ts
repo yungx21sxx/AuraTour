@@ -15,6 +15,8 @@ import {
   resolveReservationPlaces,
   soapFault,
 } from '#server/modules/alean/tour-reservation';
+import { invalidateAleanRoomFlightsCache } from '#server/modules/alean/hotel/flight-catalog';
+import { normalizeFlightNumber } from '#shared/utils/tourFlightFilters';
 import { createError, defineEventHandler, getRouterParam } from 'h3';
 import { loadTourDetail } from '../[id].get';
 
@@ -100,7 +102,11 @@ export default defineEventHandler(async (event) => {
     table,
     booking.roomCategoryCid,
     checkInDay,
-    booking.tourCid,
+    {
+      tourCid: booking.tourCid,
+      packetName: booking.packetName,
+      placing: booking.placing,
+    },
   );
 
   if (!freshLine?.line || !freshLine.searchToken) {
@@ -112,7 +118,15 @@ export default defineEventHandler(async (event) => {
 
   const flightBooking = await prisma.aleanTourBookingFlight.findUnique({
     where: { bookingId: id },
+    include: { legs: true },
   });
+  // Раньше всегда -1 → в ЛК уходил тариф без багажа. Берём выбранные места с багажом.
+  const baggagePlaces =
+    flightBooking?.baggagePlaces != null && flightBooking.baggagePlaces > 0
+      ? flightBooking.baggagePlaces
+      : flightBooking?.withBaggage || flightBooking?.backWithBaggage
+        ? Math.max(1, touristAges.length)
+        : -1;
   const lineXml = await service.getAbodeReservationLineTourPackage({
     sessionId,
     reservationLine: freshLine.line,
@@ -122,16 +136,51 @@ export default defineEventHandler(async (event) => {
     durationFrom: booking.nights,
     durationTill: booking.nights,
     departureTownCid: booking.departCityCid,
-    baggagePlaces: -1,
+    baggagePlaces,
   });
-  const flights = parseLinePackageFlights(lineXml, -1);
+  const flights = parseLinePackageFlights(lineXml, baggagePlaces);
+  const outboundLeg = flightBooking?.legs.find((leg) => leg.direction === 'OUTBOUND');
+  const inboundLeg = flightBooking?.legs.find((leg) => leg.direction === 'INBOUND');
+
   const flight =
-    flights.find((item) => item.flight.id === flightBooking?.flightKey) ?? flights[0];
+    flights.find((item) => item.flight.id === flightBooking?.flightKey) ??
+    flights.find((item) => {
+      if (!flightBooking || !outboundLeg || !inboundLeg) {
+        return false;
+      }
+
+      const sameRoute =
+        normalizeFlightNumber(item.flight.outbound.flightNumber) ===
+          normalizeFlightNumber(outboundLeg.flightNumber) &&
+        normalizeFlightNumber(item.flight.inbound.flightNumber) ===
+          normalizeFlightNumber(inboundLeg.flightNumber) &&
+        item.flight.outbound.date.slice(0, 10) === outboundLeg.date.slice(0, 10) &&
+        item.flight.inbound.date.slice(0, 10) === inboundLeg.date.slice(0, 10);
+
+      if (!sameRoute) {
+        return false;
+      }
+
+      // UI может развернуть places=1 в «только туда/обратно», SOAP отдаёт оба флага true.
+      const sameBaggageCount =
+        (item.flight.baggagePlaces ?? baggagePlaces) === baggagePlaces ||
+        baggagePlaces <= 0;
+      const samePrice = item.flightPrice === flightBooking.price;
+      const sameFlags =
+        item.flight.withBaggage === flightBooking.withBaggage &&
+        item.flight.backWithBaggage === flightBooking.backWithBaggage &&
+        item.flight.refundable === flightBooking.refundable &&
+        item.flight.backRefundable === flightBooking.backRefundable;
+
+      return sameBaggageCount && (sameFlags || samePrice);
+    }) ??
+    null;
 
   if (!flight?.transportationLine) {
     throw createError({
       statusCode: 502,
-      statusMessage: 'Не удалось обновить строку перелёта для кабинета',
+      statusMessage:
+        'Не удалось сопоставить выбранный тариф перелёта (багаж/возврат) для кабинета Алеан',
     });
   }
 
@@ -186,6 +235,17 @@ export default defineEventHandler(async (event) => {
       abodeLine: freshBooking.abodeLine,
       transportationLine: freshBooking.transportationLine,
     },
+  });
+
+  await invalidateAleanRoomFlightsCache({
+    hotelCID: booking.hotelCid,
+    roomCategoryCid: booking.roomCategoryCid,
+    departCityCid: booking.departCityCid,
+    checkInDate: checkInDay,
+    checkOutDate: soapDay(booking.checkOut),
+    adults: booking.adults,
+    childrenAges: booking.childAges.map((item) => item.age),
+    tourCid: booking.tourCid ?? undefined,
   });
 
   if (freshBooking.transfer && booking.transfer) {

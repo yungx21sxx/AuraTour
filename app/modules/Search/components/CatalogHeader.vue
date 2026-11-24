@@ -99,7 +99,7 @@
       </v-breadcrumbs>
 
       <div class="mb-6 mt-4 text-left">
-        <h1 class="mb-4 text-[24px] font-semibold md:text-[32px]">
+        <h1 class="mb-4 text-[28px] font-semibold md:text-[32px]">
           {{ pageTitle }}
         </h1>
         <p

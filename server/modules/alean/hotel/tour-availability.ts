@@ -283,7 +283,11 @@ async function loadRoomFlights(
     loaded.table as unknown as Record<string, unknown>,
     roomCategoryCid,
     search.checkInDay,
-    tourCid,
+    {
+      tourCid,
+      packetName: stay.packetName,
+      placing: stay.placing,
+    },
   );
 
   if (!stay || !reservation?.line) {

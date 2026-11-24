@@ -11,8 +11,10 @@
   import { formatDays, getWordWithProperEnding } from '#shared/utils/wordForms';
   import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
   import { apiFetch } from '~/common/api/client';
+  import { useNotificationStore } from '~/common/notifications/useNotifications';
   import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+  import { useMutation } from '@pinia/colada';
 
   definePageMeta({
     layout: 'admin',
@@ -249,21 +251,33 @@
     }
   }
 
+  const notifications = useNotificationStore();
   const reserveMutation = useMutation({
     mutation: (id: number) =>
       apiFetch<{ tour: AleanTourBookingAdminDetail; warning: string | null }>(
         `/api/alean-tours/admin/${id}/reserve`,
-        { method: 'POST' },
+        {
+          method: 'POST',
+          alerts: { error: true },
+          errorMessage: 'Не удалось создать заявку в Алеане',
+        },
       ),
     onSuccess(result) {
       data.value = result.tour;
+      const orderNumber = result.tour.orderBookNumber;
+      notifications.success(
+        orderNumber
+          ? `Заявка №${orderNumber} создана в Алеане. Оплатите тур в личном кабинете Алеана.`
+          : 'Заявка создана в Алеане. Оплатите тур в личном кабинете Алеана.',
+        'Алеан',
+      );
+
+      if (result.warning) {
+        notifications.warning(result.warning);
+      }
     },
   });
-  const reserveWarning = computed(() => reserveMutation.data.value?.warning ?? null);
-  const reserveError = computed(() => {
-    const value = reserveMutation.error.value;
-    return value instanceof Error ? value.message : null;
-  });
+  const reservePending = computed(() => reserveMutation.isLoading.value);
 </script>
 
 <template>
@@ -366,7 +380,7 @@
         </div>
       </header>
 
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <v-btn
           :variant="mode === 'view' ? 'flat' : 'outlined'"
           color="primary"
@@ -381,8 +395,8 @@
           v-if="!tour.syncedWithAlean"
           color="primary"
           variant="tonal"
-          :loading="reserveMutation.isLoading.value"
-          :disabled="!canReserve || reserveMutation.isLoading.value"
+          :loading="reservePending"
+          :disabled="!canReserve || reservePending"
           @click="reserveMutation.mutate(tour.id)"
         >
           Создать в Алеан
@@ -397,8 +411,6 @@
       <p v-else-if="!canReserve" class="m-0 text-sm text-md3-onSurfaceVariant">
         Выбор тура для кабинета не сохранён
       </p>
-      <v-alert v-if="reserveError" type="error" variant="tonal" :text="reserveError" />
-      <v-alert v-if="reserveWarning" type="warning" variant="tonal" :text="reserveWarning" />
 
       <section
         v-if="tour.syncedWithAlean"

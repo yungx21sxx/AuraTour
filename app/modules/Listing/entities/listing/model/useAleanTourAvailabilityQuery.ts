@@ -116,11 +116,20 @@ export default function useAleanTourAvailabilityQuery(
   const hasTourError = computed(() => hasTourResolved.value && tourQuery.status.value === 'error');
 
   const tourCard = computed(() => {
-    if (!hasTourResolved.value || hasTourError.value) {
+    if (hasTourError.value) {
       return null;
     }
 
-    return tourQuery.data.value ?? null;
+    // Как у stay: пока новый запрос в полёте, держим прошлый успешный ответ — номера не мигают.
+    if (tourQuery.data.value) {
+      return tourQuery.data.value;
+    }
+
+    if (!hasTourResolved.value) {
+      return null;
+    }
+
+    return null;
   });
 
   return {

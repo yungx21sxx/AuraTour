@@ -183,6 +183,8 @@ export function toTourCard(table: AleanTourPackageTable, catalogRooms: CatalogRo
   const hotel = children(root.HotelList, 'Hotel')[0];
   const flights = new Map<string, TourFlight>();
   const roomOffers = new Map<string, TourRoomOffer>();
+  // SOAP иногда отдаёт один и тот же Visit/Offer дважды — режем точные дубли пакетов.
+  const packageKeys = new Map<string, Set<string>>();
 
   for (const offer of children(root.OfferList, 'Offer')) {
     const tour = tours.get(text(offer.TourID));
@@ -209,6 +211,7 @@ export function toTourCard(table: AleanTourPackageTable, catalogRooms: CatalogRo
       typeName: catalogRoom?.typeName ?? (text(soapRoom?.RoomTypeName) || null),
       packages: [],
     };
+    const seenPackages = packageKeys.get(roomCid) ?? new Set<string>();
 
     for (const visit of children(offer.VisitList, 'Visit')) {
       const transport = transportOffers.get(text(visit.TransportationOfferID));
@@ -245,14 +248,32 @@ export function toTourCard(table: AleanTourPackageTable, catalogRooms: CatalogRo
       const stayPrice = rubles(visit.Cost);
       const flightPrice = rubles(transport.Cost);
       const transferPrice = rubles(transferOffer?.Cost);
+      const checkIn = text(visit.Begin);
+      const checkOut = text(visit.End);
+      const packageKey = [
+        tourCid ?? '',
+        packetName,
+        placing,
+        checkIn,
+        checkOut,
+        flightId,
+        stayPrice,
+        flightPrice,
+        hotelOptionSpecial ?? '',
+      ].join('|');
 
+      if (seenPackages.has(packageKey)) {
+        continue;
+      }
+
+      seenPackages.add(packageKey);
       roomOffer.packages.push({
         tourCid,
         tourName: text(tour?.Name),
         packetName,
         placing,
-        checkIn: text(visit.Begin),
-        checkOut: text(visit.End),
+        checkIn,
+        checkOut,
         nights: integer(visit.Amount),
         available: integer(visit.Quantity),
         stayPrice,
@@ -269,6 +290,7 @@ export function toTourCard(table: AleanTourPackageTable, catalogRooms: CatalogRo
       });
     }
 
+    packageKeys.set(roomCid, seenPackages);
     roomOffers.set(roomCid, roomOffer);
   }
 

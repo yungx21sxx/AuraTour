@@ -183,6 +183,8 @@ export const useSearchStore = defineStore('search-page', () => {
       listingsCount.value = count;
       page.value = 2;
       hasMore.value = nextListings.length > 0 && nextListings.length < count;
+    } catch (error) {
+      throw error;
     } finally {
       filtering.value = false;
     }
@@ -208,6 +210,8 @@ export const useSearchStore = defineStore('search-page', () => {
       if (listings.value.length >= count) {
         hasMore.value = false;
       }
+    } catch (error) {
+      throw error;
     } finally {
       listLoading.value = false;
       filtering.value = false;

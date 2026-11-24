@@ -270,9 +270,11 @@ function findOffer(
 ) {
   const rooms = indexBy(children(table.RoomCategoryList, 'RoomCategory'), 'RoomCategoryID');
   const tours = indexBy(children(table.TourList, 'Tour'), 'TourID');
+  const packets = indexBy(children(table.PacketList, 'Packet'), 'PacketID');
   const offers = children(table.OfferList, 'Offer');
   const checkIn = isoDate(booking.checkIn);
   const abodeLine = booking.abodeLine?.trim() ?? '';
+  const packetName = booking.packetName?.trim() ?? '';
 
   if (abodeLine) {
     for (const offer of offers) {
@@ -285,9 +287,11 @@ function findOffer(
   for (const offer of offers) {
     const room = rooms.get(text(offer.RoomCategoryID));
     const tour = tours.get(text(offer.TourID));
+    const packet = packets.get(text(offer.PacketID));
 
     if (text(room?.CID) !== booking.roomCategoryCid) continue;
     if (booking.tourCid && text(tour?.CID) !== booking.tourCid) continue;
+    if (packetName && text(packet?.Name) !== packetName) continue;
 
     const visit =
       children(offer.VisitList, 'Visit').find((item) => text(item.Begin).startsWith(checkIn)) ??

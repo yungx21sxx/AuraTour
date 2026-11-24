@@ -37,6 +37,25 @@
   await listingCheckoutStore.initialize(route.query);
   await listingCheckoutStore.loadPrice();
 
+  useSeoMeta({
+    title: () =>
+      listingData.value?.title
+        ? `Бронирование — ${listingData.value.title}`
+        : 'Бронирование',
+    ogTitle: () =>
+      listingData.value?.title
+        ? `Бронирование — ${listingData.value.title}`
+        : 'Бронирование',
+    description: () =>
+      listingData.value?.title
+        ? `Бронирование ${listingData.value.title} в Аура Тур. Выберите даты и оформите заявку онлайн.`
+        : 'Бронирование жилья в Аура Тур.',
+    ogDescription: () =>
+      listingData.value?.title
+        ? `Бронирование ${listingData.value.title} в Аура Тур. Выберите даты и оформите заявку онлайн.`
+        : 'Бронирование жилья в Аура Тур.',
+  });
+
   watchCheckoutInput([bookingDates, peopleCount, roomId], () => {
     void listingCheckoutStore.syncRouteQuery().then(() => listingCheckoutStore.loadPrice());
   });
