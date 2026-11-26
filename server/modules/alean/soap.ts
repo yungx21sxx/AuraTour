@@ -61,8 +61,8 @@ export class AleanService {
           <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
             <soap:Body>
               <Login xmlns="urn:schemas-som-ru:tws-reservation">
-                <UserAlias xsi:type="xsd:string">Lana2015АТАб</UserAlias>
-                <Password xsi:type="xsd:string">Aura-tur15</Password>
+                <UserAlias xsi:type="xsd:string">lana.2015lana</UserAlias>
+                <Password xsi:type="xsd:string">lana.2015</Password>
                 <Language xsi:type="xsd:string">RU</Language>
                 <Timeout xsi:type="xsd:unsignedInt">0</Timeout>
               </Login>
@@ -119,7 +119,7 @@ export class AleanService {
   ): Promise<ReservationAbodeTable> {
     const duration = Math.ceil(
       (new Date(params.checkOutDate).getTime() - new Date(params.checkInDate).getTime()) /
-        (1000 * 3600 * 24),
+      (1000 * 3600 * 24),
     );
     const escapeXml = (unsafe: string) =>
       unsafe
@@ -145,8 +145,8 @@ export class AleanService {
                   <ExtSeatQuantity>-1</ExtSeatQuantity>
                   <TouristAgeArray>
                       ${[...(params.childrenAges ?? []), ...Array(params.adults).fill(-1)]
-                        .map((age) => `<int>${age}</int>`)
-                        .join('')}
+        .map((age) => `<int>${age}</int>`)
+        .join('')}
                   </TouristAgeArray>
                   <MinPrice>-1</MinPrice>
                   <MaxPrice>-1</MaxPrice>

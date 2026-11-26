@@ -173,6 +173,37 @@
         grid-template-columns: 1fr !important;
       }
     }
+
+    /* .wrapper даёт 16px — тянем аккордеоны к краям экрана */
+    .rooms__wrapper {
+      margin-left: -16px;
+      margin-right: -16px;
+      width: calc(100% + 32px);
+    }
+
+    .room-panels :deep(.v-expansion-panel:not(:first-child)) {
+      border-top: 1px solid rgba(106, 109, 117, 0.2);
+    }
+  }
+
+  .room-panels {
+    :deep(.v-expansion-panel) {
+      border-radius: 0 !important;
+    }
+
+    :deep(.v-expansion-panel:first-child) {
+      border-top-left-radius: 16px !important;
+      border-top-right-radius: 16px !important;
+    }
+
+    :deep(.v-expansion-panel:last-child) {
+      border-bottom-left-radius: 16px !important;
+      border-bottom-right-radius: 16px !important;
+    }
+
+    :deep(.v-expansion-panel:only-child) {
+      border-radius: 16px !important;
+    }
   }
 
   .rooms {

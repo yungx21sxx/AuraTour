@@ -9,6 +9,7 @@
     mdiTicketConfirmationOutline,
   } from '@mdi/js';
   import { storeToRefs } from 'pinia';
+  import { useDisplay } from 'vuetify';
   import { formatLocalDate } from '#shared/booking/stayQuery';
   import { formatDays, numberToVariantsString } from '#shared/utils/wordForms';
   import {
@@ -24,6 +25,13 @@
   import TourGuestsForm from './TourGuestsForm.vue';
   import TourOrderResult from './TourOrderResult.vue';
   import { useTourBookingPage } from '../model/useTourBookingPage';
+
+  const { width } = useDisplay();
+  const paginationVisible = computed(() => {
+    if (width.value < 450) return 3;
+    if (width.value < 640) return 5;
+    return 7;
+  });
 
   const {
     cid,
@@ -490,9 +498,10 @@
                 v-if="pageCount > 1"
                 :model-value="page"
                 :length="pageCount"
-                :total-visible="7"
+                :total-visible="paginationVisible"
+                density="comfortable"
                 color="primary"
-                class="mt-1"
+                class="mt-1 max-w-full overflow-x-auto [&_.v-pagination__list]:flex-nowrap"
                 @update:model-value="flightsStore.setPage($event)"
               />
               <button

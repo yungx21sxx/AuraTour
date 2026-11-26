@@ -113,6 +113,21 @@ export async function invalidateAleanRoomFlightsCache(params: AleanRoomFlightsRe
   await useStorage(CACHE_STORAGE).removeItem(key);
 }
 
+/** Удаляет кэш рейсов старше TTL (и битые ключи без storedAt). */
+export async function purgeExpiredAleanRoomFlightsCache() {
+  const storage = useStorage(CACHE_STORAGE);
+  const keys = await storage.getKeys();
+  const now = Date.now();
+
+  for (const key of keys) {
+    const stored = await storage.getItem<unknown>(key);
+
+    if (!isCacheRecord(stored) || now - stored.storedAt > CACHE_TTL_MS) {
+      await storage.removeItem(key);
+    }
+  }
+}
+
 function toListItem(tourPackage: AleanRoomFlightOption): AleanTourFlightListItem | null {
   const itineraryKey = flightItineraryKey(tourPackage.flight);
 

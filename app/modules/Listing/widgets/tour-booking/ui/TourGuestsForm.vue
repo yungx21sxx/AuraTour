@@ -1,4 +1,14 @@
 <script setup lang="ts">
+  import {
+    mdiAccountOutline,
+    mdiBabyCarriage,
+    mdiCardAccountDetailsOutline,
+    mdiCarOutline,
+    mdiEmailOutline,
+    mdiEarth,
+    mdiInformationOutline,
+    mdiTranslate,
+  } from '@mdi/js';
   import type {
     AleanTouristDocumentType,
     AleanTourOrderTourist,
@@ -78,7 +88,6 @@
   }
 
   function setBirthCertificate(tourist: AleanTourOrderTourist, value: string) {
-    // Алеан: Number без дефиса/пробелов — IVАА123456
     orderStore.patchTourist(tourist.touristId, {
       document: {
         ...tourist.document,
@@ -108,6 +117,10 @@
     }
 
     return index === 0 ? 'Взрослый, заказчик' : `Взрослый ${index + 1}`;
+  }
+
+  function touristIcon(tourist: AleanTourOrderTourist) {
+    return tourist.kind === 'child' ? mdiBabyCarriage : mdiAccountOutline;
   }
 
   function setRuName(
@@ -151,197 +164,254 @@
   <div v-if="!order" class="mt-5 text-[15px] text-md3-onSurfaceVariant">
     Сначала выберите тариф
   </div>
-  <v-form v-else ref="formRef" class="mt-5 flex flex-col gap-5" @submit.prevent="submit">
-    <section v-for="(tourist, index) in order.tourists" :key="tourist.touristId">
-      <h2 class="m-0 text-lg font-semibold text-md3-onSurface">
-        {{ touristTitle(tourist, index) }}
-      </h2>
-      <v-alert class="mb-4 mt-1" type="info" variant="outlined" color="primary">
-        Латиница подставляется из русских полей, её можно поправить.
-      </v-alert>
-      <div
-        v-if="index === 0"
-        class="mb-1 grid gap-0 md:grid-cols-2 md:gap-4"
-      >
-        <v-text-field
-          :model-value="order.contact.email"
-          label="Email"
-          type="email"
-          variant="outlined"
-          density="comfortable"
-          hint="На эту почту отправим подтверждение заявки"
-          persistent-hint
-          :rules="[rules.required, rules.email]"
-          @update:model-value="orderStore.patchContact({ email: String($event ?? '') })"
-        />
-        <PhoneInput
-          :model-value="order.contact.phone"
-          label="Телефон"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="setCustomerPhone(tourist.touristId, String($event ?? ''))"
-        />
+  <v-form v-else ref="formRef" class="mt-6 flex flex-col gap-8" @submit.prevent="submit">
+    <div
+      v-for="(tourist, index) in order.tourists"
+      :key="tourist.touristId"
+      class="flex flex-col gap-5"
+    >
+      <div class="flex items-center gap-3 mb-2">
+        <v-icon class="text-md3-primary" :icon="touristIcon(tourist)" size="24" />
+        <div class="min-w-0">
+          <h2 class="m-0 text-lg font-semibold text-md3-onSurface">
+            {{ touristTitle(tourist, index) }}
+          </h2>
+          <p class="mb-0 mt-0.5 text-sm text-md3-onSurfaceVariant">
+            Данные как в документе для бронирования
+          </p>
+        </div>
       </div>
-      <div class="grid gap-0 md:grid-cols-3 md:gap-4">
-        <v-text-field
-          :model-value="tourist.lastName"
-          label="Фамилия"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="setRuName(tourist, 'lastName', 'lastNameLat', 'last', String($event ?? ''))"
-        />
-        <v-text-field
-          :model-value="tourist.firstName"
-          label="Имя"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="setRuName(tourist, 'firstName', 'firstNameLat', 'first', String($event ?? ''))"
-        />
-        <v-text-field
-          :model-value="tourist.middleName"
-          label="Отчество"
-          variant="outlined"
-          density="comfortable"
-          @update:model-value="
-            setRuName(tourist, 'middleName', 'middleNameLat', 'middle', String($event ?? ''))
-          "
-        />
-        <v-text-field
-          :model-value="tourist.lastNameLat"
-          label="Фамилия латиницей"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="setLatinName(tourist, 'lastNameLat', 'last', String($event ?? ''))"
-        />
-        <v-text-field
-          :model-value="tourist.firstNameLat"
-          label="Имя латиницей"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="setLatinName(tourist, 'firstNameLat', 'first', String($event ?? ''))"
-        />
-        <v-text-field
-          :model-value="tourist.middleNameLat"
-          label="Отчество латиницей"
-          variant="outlined"
-          density="comfortable"
-          @update:model-value="setLatinName(tourist, 'middleNameLat', 'middle', String($event ?? ''))"
-        />
-      </div>
-      <div class="grid gap-0 md:grid-cols-2 md:gap-4">
-        <v-text-field
-          :model-value="tourist.birthday"
-          label="Дата рождения"
-          type="date"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.date]"
-          @update:model-value="orderStore.patchTourist(tourist.touristId, { birthday: String($event ?? '') })"
-        />
-        <v-select
-          :model-value="tourist.gender"
-          label="Пол"
-          :items="genderItems"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="
-            orderStore.patchTourist(tourist.touristId, { gender: $event })
-          "
-        />
-        <v-select
-          :model-value="tourist.document.type"
-          label="Документ"
-          :items="documentItems(tourist)"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="setDocumentType(tourist, $event)"
-        />
-        <v-mask-input
-          v-if="tourist.document.type === 'PASSPORT'"
-          :model-value="tourist.document.number"
-          mask="#### ######"
-          label="Серия и номер"
-          placeholder="0000 000000"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.passportRu]"
-          @update:model-value="setPassportRu(tourist, String($event ?? ''))"
-        />
-        <v-mask-input
-          v-else-if="tourist.document.type === 'BIRTH_CERTIFICATE'"
-          :model-value="tourist.document.number"
-          :mask="birthCertificateMask"
-          label="Серия и номер свидетельства"
-          placeholder="IV-АА123456"
-          persistent-hint
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.birthCertificate]"
-          @update:model-value="setBirthCertificate(tourist, String($event ?? ''))"
-        />
-        <v-text-field
-          v-else
-          :model-value="tourist.document.number"
-          label="Номер документа"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="
-            orderStore.patchTourist(tourist.touristId, {
-              document: { ...tourist.document, number: String($event ?? '') },
-            })
-          "
-        />
-        <v-text-field
-          :model-value="tourist.document.issuedAt"
-          label="Дата выдачи"
-          type="date"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.date]"
-          @update:model-value="
-            orderStore.patchTourist(tourist.touristId, {
-              document: { ...tourist.document, issuedAt: String($event ?? '') },
-            })
-          "
-        />
-        <v-text-field
-          :model-value="tourist.document.country"
-          label="Страна документа"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="
-            orderStore.patchTourist(tourist.touristId, {
-              document: { ...tourist.document, country: String($event ?? '') },
-            })
-          "
-        />
-        <PhoneInput
-          v-if="index > 0"
-          :model-value="tourist.phone"
-          :label="tourist.kind === 'child' ? 'Телефон родителя' : 'Телефон'"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="orderStore.patchTourist(tourist.touristId, { phone: String($event ?? '') })"
-        />
-      </div>
-    </section>
 
-    <section v-if="order.package.transfer">
-      <h2 class="m-0 text-lg font-semibold text-md3-onSurface">Трансфер</h2>
-      <p class="mb-4 mt-1 text-sm text-md3-onSurfaceVariant">
-        {{ order.package.transfer.name }} · телефон для встречи, табличка и комментарий.
-      </p>
-      <div class="grid gap-0 md:grid-cols-2 md:gap-4">
+      <section v-if="index === 0" class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <v-icon class="text-md3-primary" :icon="mdiEmailOutline" size="20" />
+          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">Контакты заказчика</h3>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          <v-text-field
+            :model-value="order.contact.email"
+            label="Email"
+            type="email"
+            variant="outlined"
+            density="comfortable"
+            persistent-hint
+            :rules="[rules.required, rules.email]"
+            @update:model-value="orderStore.patchContact({ email: String($event ?? '') })"
+          />
+          <PhoneInput
+            :model-value="order.contact.phone"
+            label="Телефон"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="setCustomerPhone(tourist.touristId, String($event ?? ''))"
+          />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <v-icon class="text-md3-primary" :icon="mdiAccountOutline" size="20" />
+          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">ФИО и персональные данные</h3>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+          <v-text-field
+            :model-value="tourist.lastName"
+            label="Фамилия"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="
+              setRuName(tourist, 'lastName', 'lastNameLat', 'last', String($event ?? ''))
+            "
+          />
+          <v-text-field
+            :model-value="tourist.firstName"
+            label="Имя"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="
+              setRuName(tourist, 'firstName', 'firstNameLat', 'first', String($event ?? ''))
+            "
+          />
+          <v-text-field
+            class="sm:col-span-2 lg:col-span-1"
+            :model-value="tourist.middleName"
+            label="Отчество"
+            variant="outlined"
+            density="comfortable"
+            @update:model-value="
+              setRuName(tourist, 'middleName', 'middleNameLat', 'middle', String($event ?? ''))
+            "
+          />
+          <v-text-field
+            :model-value="tourist.birthday"
+            label="Дата рождения"
+            type="date"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.date]"
+            @update:model-value="
+              orderStore.patchTourist(tourist.touristId, { birthday: String($event ?? '') })
+            "
+          />
+          <v-select
+            :model-value="tourist.gender"
+            label="Пол"
+            :items="genderItems"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="orderStore.patchTourist(tourist.touristId, { gender: $event })"
+          />
+          <PhoneInput
+            v-if="index > 0"
+            :model-value="tourist.phone"
+            :label="tourist.kind === 'child' ? 'Телефон родителя' : 'Телефон'"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="
+              orderStore.patchTourist(tourist.touristId, { phone: String($event ?? '') })
+            "
+          />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <v-icon class="text-md3-primary" :icon="mdiTranslate" size="20" />
+          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">ФИО латиницей</h3>
+        </div>
+        <p class="mb-0 flex items-start gap-2 text-sm text-md3-onSurfaceVariant">
+          <v-icon class="mt-0.5 shrink-0 text-md3-primary" :icon="mdiInformationOutline" size="18" />
+          <span>Латиница подставляется из русских полей — при необходимости поправьте вручную.</span>
+        </p>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+          <v-text-field
+            :model-value="tourist.lastNameLat"
+            label="Фамилия латиницей"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="setLatinName(tourist, 'lastNameLat', 'last', String($event ?? ''))"
+          />
+          <v-text-field
+            :model-value="tourist.firstNameLat"
+            label="Имя латиницей"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="
+              setLatinName(tourist, 'firstNameLat', 'first', String($event ?? ''))
+            "
+          />
+          <v-text-field
+            class="sm:col-span-2 lg:col-span-1"
+            :model-value="tourist.middleNameLat"
+            label="Отчество латиницей"
+            variant="outlined"
+            density="comfortable"
+            @update:model-value="
+              setLatinName(tourist, 'middleNameLat', 'middle', String($event ?? ''))
+            "
+          />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <v-icon class="text-md3-primary" :icon="mdiCardAccountDetailsOutline" size="20" />
+          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">Документ</h3>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          <v-select
+            :model-value="tourist.document.type"
+            label="Тип документа"
+            :items="documentItems(tourist)"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="setDocumentType(tourist, $event)"
+          />
+          <v-mask-input
+            v-if="tourist.document.type === 'PASSPORT'"
+            :model-value="tourist.document.number"
+            mask="#### ######"
+            label="Серия и номер"
+            placeholder="0000 000000"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.passportRu]"
+            @update:model-value="setPassportRu(tourist, String($event ?? ''))"
+          />
+          <v-mask-input
+            v-else-if="tourist.document.type === 'BIRTH_CERTIFICATE'"
+            :model-value="tourist.document.number"
+            :mask="birthCertificateMask"
+            label="Серия и номер свидетельства"
+            placeholder="IV-АА123456"
+            persistent-hint
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.birthCertificate]"
+            @update:model-value="setBirthCertificate(tourist, String($event ?? ''))"
+          />
+          <v-text-field
+            v-else
+            :model-value="tourist.document.number"
+            label="Номер документа"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.required]"
+            @update:model-value="
+              orderStore.patchTourist(tourist.touristId, {
+                document: { ...tourist.document, number: String($event ?? '') },
+              })
+            "
+          />
+          <v-text-field
+            :model-value="tourist.document.issuedAt"
+            label="Дата выдачи"
+            type="date"
+            variant="outlined"
+            density="comfortable"
+            :rules="[rules.date]"
+            @update:model-value="
+              orderStore.patchTourist(tourist.touristId, {
+                document: { ...tourist.document, issuedAt: String($event ?? '') },
+              })
+            "
+          />
+          <v-text-field
+            :model-value="tourist.document.country"
+            label="Страна документа"
+            variant="outlined"
+            density="comfortable"
+            :prepend-inner-icon="mdiEarth"
+            :rules="[rules.required]"
+            @update:model-value="
+              orderStore.patchTourist(tourist.touristId, {
+                document: { ...tourist.document, country: String($event ?? '') },
+              })
+            "
+          />
+        </div>
+      </section>
+    </div>
+
+    <section v-if="order.package.transfer" class="flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <v-icon class="text-md3-primary" :icon="mdiCarOutline" size="24" />
+        <div class="min-w-0">
+          <h2 class="m-0 text-lg font-semibold text-md3-onSurface">Трансфер</h2>
+          <p class="mb-0 mt-0.5 text-sm text-md3-onSurfaceVariant">
+            {{ order.package.transfer.name }} · телефон для встречи, табличка и комментарий
+          </p>
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
         <PhoneInput
           :model-value="order.package.transfer.forConnect"
           label="Телефон для встречи"
@@ -359,7 +429,7 @@
           @update:model-value="orderStore.patchTransfer({ nameBoard: String($event ?? '') })"
         />
         <v-textarea
-          class="md:col-span-2"
+          class="sm:col-span-2"
           :model-value="order.package.transfer.wishes ?? ''"
           label="Комментарий к трансферу"
           placeholder="Например: детское кресло"
@@ -372,7 +442,12 @@
       </div>
     </section>
 
-    <v-checkbox v-model="personalDataConsent" color="primary" :rules="[rules.consent]" hide-details="auto">
+    <v-checkbox
+      v-model="personalDataConsent"
+      color="primary"
+      :rules="[rules.consent]"
+      hide-details="auto"
+    >
       <template #label>
         <span class="text-sm text-md3-onSurfaceVariant">
           Согласен с

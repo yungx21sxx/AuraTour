@@ -170,6 +170,21 @@ async function readFreshCache(key: string): Promise<CachedTourHotel[] | null> {
   return stored.hotels;
 }
 
+/** Удаляет записи каталога туров старше TTL (и битые ключи без storedAt). */
+export async function purgeExpiredAleanTourCache() {
+  const storage = useStorage(CACHE_STORAGE);
+  const keys = await storage.getKeys();
+  const now = Date.now();
+
+  for (const key of keys) {
+    const stored = await storage.getItem<unknown>(key);
+
+    if (!isCacheRecord(stored) || now - stored.storedAt > CACHE_TTL_MS) {
+      await storage.removeItem(key);
+    }
+  }
+}
+
 function cheapestOffer(offers: AleanTourOffer[]): AleanTourOffer | null {
   let cheapest: AleanTourOffer | null = null;
 

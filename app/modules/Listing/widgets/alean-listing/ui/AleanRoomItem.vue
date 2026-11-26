@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     mdiAirplane,
+    mdiArrowRight,
     mdiBagSuitcase,
     mdiBagSuitcaseOff,
     mdiBedOutline,
@@ -240,13 +241,13 @@
           class="flex flex-col gap-3 px-1 pb-4 pt-1"
           @click.stop
         >
-          <p class="mb-0 text-[15px] font-semibold text-md3-onSurface">Варианты проживания</p>
+          <p class="mb-0 text-[15px] font-semibold text-md3-primary">Варианты проживания</p>
           <article
             v-for="(tourPackage, index) of tourPackages"
             :key="tourPackageKey(tourPackage, index)"
             class="mt-4"
           >
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <p
@@ -270,7 +271,48 @@
                 >
                   {{ tourPackage.packetName }}
                 </p>
-                <div class="mt-3 flex flex-wrap gap-2">
+              </div>
+              <div class="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:text-right">
+                <div>
+                  <p class="m-0 whitespace-nowrap text-xl font-bold text-md3-primary">
+                    {{ formatMoney(tourPackage.totalPrice) }}
+                  </p>
+                  <p class="mb-0 mt-0.5 text-xs text-md3-onSurfaceVariant">
+                    за {{ formatDays(tourPackage.nights) }}
+                  </p>
+                </div>
+            
+              </div>
+             
+            </div>
+            <details class="group mt-4 w-full">
+              <summary
+                class="flex list-none flex-wrap items-center gap-2 [&::-webkit-details-marker]:hidden"
+              >
+                <v-btn
+                  class="shrink-0"
+                  color="primary"
+                  aria-label="Забронировать тур"
+                  :append-icon="mdiArrowRight"
+                  :disabled="!tourRoomKey"
+                  @click.stop="chooseFlight(tourPackage)"
+                >
+                  Забронировать
+                </v-btn>
+                <span
+                  class="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-md3-primaryContainer px-4 text-sm font-semibold text-md3-primary"
+                >
+                  Подробнее о туре
+                  <v-icon
+                    class="transition-transform duration-200 ease-in-out group-open:rotate-180"
+                    :icon="mdiChevronDown"
+                    size="18"
+                  />
+                </span>
+              </summary>
+
+              <div class="mt-3 flex flex-col gap-3">
+                <div class="flex flex-wrap gap-2">
                   <v-chip
                     v-if="tourPackage.placing"
                     size="small"
@@ -290,10 +332,7 @@
                     {{ roomsAvailableLabel(tourPackage.available) }}
                   </v-chip>
                 </div>
-                <div
-                  v-if="tourPackage.mealServices?.length"
-                  class="mt-3 flex flex-wrap gap-2"
-                >
+                <div v-if="tourPackage.mealServices?.length" class="flex flex-wrap gap-2">
                   <v-chip
                     v-for="meal of tourPackage.mealServices"
                     :key="meal.id"
@@ -311,12 +350,11 @@
                         !tourPackage.mealServices?.some((meal) => meal.id === service.id),
                     )
                   "
-                  class="mb-0 mt-3 flex list-none flex-col gap-1 p-0 text-sm text-md3-onSurfaceVariant"
+                  class="mb-0 flex list-none flex-col gap-1 p-0 text-sm text-md3-onSurfaceVariant"
                 >
                   <li
                     v-for="service of tourPackage.services.filter(
-                      (item) =>
-                        !tourPackage.mealServices?.some((meal) => meal.id === item.id),
+                      (item) => !tourPackage.mealServices?.some((meal) => meal.id === item.id),
                     )"
                     :key="service.id"
                   >
@@ -326,7 +364,7 @@
                 </ul>
                 <p
                   v-if="tourPackage.hotelOptionSpecial"
-                  class="mb-0 mt-3 flex items-start gap-2 text-sm text-md3-onSurfaceVariant"
+                  class="mb-0 flex items-start gap-2 text-sm text-md3-onSurfaceVariant"
                 >
                   <v-icon
                     class="mt-0.5 shrink-0 text-md3-primary"
@@ -335,7 +373,7 @@
                   />
                   <span>{{ tourPackage.hotelOptionSpecial }}</span>
                 </p>
-                <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-md3-onSurface">
+                <ul class="flex flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-md3-onSurface">
                   <li class="flex items-center gap-1.5">
                     <span
                       class="flex h-7 w-7 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
@@ -361,218 +399,215 @@
                     Проживание
                   </li>
                 </ul>
-              </div>
-              <div class="shrink-0 sm:text-right">
-                <p class="m-0 whitespace-nowrap text-xl font-bold text-md3-primary">
-                  {{ formatMoney(tourPackage.totalPrice) }}
-                </p>
-                <p class="mb-0 mt-0.5 text-xs text-md3-onSurfaceVariant">
-                  за {{ formatDays(tourPackage.nights) }}
-                </p>
-              </div>
-            </div>
 
-            <details class="group mt-4">
-              <summary
-                class="flex list-none cursor-pointer max-md:flex-col max-md:items-start items-center md:justify-between gap-4 py-1 [&::-webkit-details-marker]:hidden"
-              >
-                <span
-                  class="inline-flex items-center gap-1 text-sm font-medium text-md3-primary"
+                <div
+                  v-if="tourPackage.flight"
+                  class="flex items-center gap-2.5 py-1 text-sm text-md3-onSurface"
                 >
-                  Перелёт и состав тура
                   <v-icon
-                    class="transition-transform duration-200 ease-in-out group-open:rotate-180"
-                    :icon="mdiChevronDown"
+                    class="shrink-0 text-md3-primary"
+                    :icon="mdiInformationOutline"
                     size="18"
                   />
-                </span>
-                <v-btn
-    
-                  class="shrink-0"
-                  aria-label="Забронировать тур"
-                  :disabled="!tourRoomKey"
-                  @click.stop="chooseFlight(tourPackage)"
-                >
-                  Забронировать
-                </v-btn>
-              </summary>
+                  <p class="m-0 leading-snug">
+                    Показан самый выгодный рейс — на следующем шаге можно выбрать другой
+                  </p>
+                </div>
 
-              <div class="mt-3 flex flex-col gap-3">
-                  <div
-                    v-if="tourPackage.flight"
-                    class="flex items-center gap-2.5 py-1 text-sm text-md3-onSurface"
+                <div
+                  v-if="tourPackage.flight && (departCityName || tourPackage.flight.placeClass)"
+                  class="flex flex-wrap gap-2"
+                >
+                  <v-chip
+                    v-if="departCityName"
+                    size="small"
+                    variant="tonal"
+                    :prepend-icon="mdiAirplane"
                   >
-                    <v-icon
-                      class="shrink-0 text-md3-primary"
-                      :icon="mdiInformationOutline"
-                      size="18"
-                    />
-                    <p class="m-0 leading-snug">
-                      Показан самый выгодный рейс — на следующем шаге можно выбрать другой
+                    Вылет из {{ departCityName }}
+                  </v-chip>
+                  <v-chip v-if="tourPackage.flight.placeClass" size="small" variant="tonal">
+                    {{ tourPackage.flight.placeClass }}
+                  </v-chip>
+                </div>
+
+                <div v-if="tourPackage.flight" class="grid min-w-0 gap-3 sm:grid-cols-2">
+                  <div
+                    class="min-w-0 overflow-hidden rounded-2xl bg-md3-surfaceContainer p-3.5 max-[360px]:p-2.5"
+                  >
+                    <div class="mb-3 flex min-w-0 items-center justify-between gap-2">
+                      <span
+                        class="shrink-0 text-xs font-semibold uppercase tracking-wide text-md3-primary"
+                        >Туда</span
+                      >
+                      <span class="min-w-0 truncate text-xs text-md3-onSurfaceVariant">
+                        {{ flightLegTitle(tourPackage.flight.outbound) }}
+                      </span>
+                    </div>
+                    <div class="flex min-w-0 items-center gap-1.5 max-[360px]:gap-1">
+                      <div class="min-w-0 shrink">
+                        <p
+                          class="m-0 text-xl font-bold tabular-nums text-md3-onSurface max-[360px]:text-base"
+                        >
+                          {{ tourPackage.flight.outbound.departureTime || '—' }}
+                        </p>
+                        <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                          {{ tourPackage.flight.outbound.departureAirport }}
+                        </p>
+                      </div>
+                      <div
+                        class="flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 max-[360px]:max-w-6"
+                      >
+                        <div class="flex w-full min-w-0 items-center gap-1 text-md3-primary">
+                          <span
+                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-current max-[360px]:hidden"
+                          />
+                          <span
+                            class="h-px min-w-0 flex-1 bg-md3-outlineVariant max-[360px]:hidden"
+                          />
+                          <v-icon class="shrink-0" :icon="mdiAirplane" size="14" />
+                          <span
+                            class="h-px min-w-0 flex-1 bg-md3-outlineVariant max-[360px]:hidden"
+                          />
+                          <span
+                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-current max-[360px]:hidden"
+                          />
+                        </div>
+                        <span
+                          v-if="tourPackage.flight.outbound.duration"
+                          class="truncate text-[11px] text-md3-onSurfaceVariant max-[360px]:hidden"
+                        >
+                          {{ tourPackage.flight.outbound.duration }}
+                        </span>
+                      </div>
+                      <div class="min-w-0 shrink text-right">
+                        <p
+                          class="m-0 text-xl font-bold tabular-nums text-md3-onSurface max-[360px]:text-base"
+                        >
+                          {{ tourPackage.flight.outbound.arrivalTime || '—' }}
+                        </p>
+                        <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                          {{ tourPackage.flight.outbound.arrivalAirport }}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                      <v-chip
+                        size="x-small"
+                        variant="tonal"
+                        :prepend-icon="
+                          tourPackage.flight.withBaggage ? mdiBagSuitcase : mdiBagSuitcaseOff
+                        "
+                      >
+                        {{ baggageLabel(tourPackage.flight.withBaggage) }}
+                      </v-chip>
+                      <v-chip size="x-small" variant="tonal" :prepend-icon="mdiRefresh">
+                        {{ refundLabel(tourPackage.flight.refundable) }}
+                      </v-chip>
+                    </div>
+                  </div>
+
+                  <div
+                    class="min-w-0 overflow-hidden rounded-2xl bg-md3-surfaceContainer p-3.5 max-[360px]:p-2.5"
+                  >
+                    <div class="mb-3 flex min-w-0 items-center justify-between gap-2">
+                      <span
+                        class="shrink-0 text-xs font-semibold uppercase tracking-wide text-md3-primary"
+                        >Обратно</span
+                      >
+                      <span class="min-w-0 truncate text-xs text-md3-onSurfaceVariant">
+                        {{ flightLegTitle(tourPackage.flight.inbound) }}
+                      </span>
+                    </div>
+                    <div class="flex min-w-0 items-center gap-1.5 max-[360px]:gap-1">
+                      <div class="min-w-0 shrink">
+                        <p
+                          class="m-0 text-xl font-bold tabular-nums text-md3-onSurface max-[360px]:text-base"
+                        >
+                          {{ tourPackage.flight.inbound.departureTime || '—' }}
+                        </p>
+                        <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                          {{ tourPackage.flight.inbound.departureAirport }}
+                        </p>
+                      </div>
+                      <div
+                        class="flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 max-[360px]:max-w-6"
+                      >
+                        <div class="flex w-full min-w-0 items-center gap-1 text-md3-primary">
+                          <span
+                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-current max-[360px]:hidden"
+                          />
+                          <span
+                            class="h-px min-w-0 flex-1 bg-md3-outlineVariant max-[360px]:hidden"
+                          />
+                          <v-icon class="shrink-0" :icon="mdiAirplane" size="14" />
+                          <span
+                            class="h-px min-w-0 flex-1 bg-md3-outlineVariant max-[360px]:hidden"
+                          />
+                          <span
+                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-current max-[360px]:hidden"
+                          />
+                        </div>
+                        <span
+                          v-if="tourPackage.flight.inbound.duration"
+                          class="truncate text-[11px] text-md3-onSurfaceVariant max-[360px]:hidden"
+                        >
+                          {{ tourPackage.flight.inbound.duration }}
+                        </span>
+                      </div>
+                      <div class="min-w-0 shrink text-right">
+                        <p
+                          class="m-0 text-xl font-bold tabular-nums text-md3-onSurface max-[360px]:text-base"
+                        >
+                          {{ tourPackage.flight.inbound.arrivalTime || '—' }}
+                        </p>
+                        <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
+                          {{ tourPackage.flight.inbound.arrivalAirport }}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                      <v-chip
+                        size="x-small"
+                        variant="tonal"
+                        :prepend-icon="
+                          tourPackage.flight.backWithBaggage
+                            ? mdiBagSuitcase
+                            : mdiBagSuitcaseOff
+                        "
+                      >
+                        {{ baggageLabel(tourPackage.flight.backWithBaggage) }}
+                      </v-chip>
+                      <v-chip size="x-small" variant="tonal" :prepend-icon="mdiRefresh">
+                        {{ refundLabel(tourPackage.flight.backRefundable) }}
+                      </v-chip>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  v-if="tourPackage.transferName"
+                  class="flex items-start gap-3 rounded-2xl bg-md3-surfaceContainer p-3.5"
+                >
+                  <span
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
+                  >
+                    <v-icon :icon="mdiCar" size="18" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="m-0 text-sm font-semibold text-md3-onSurface">Трансфер</p>
+                    <p class="mb-0 mt-1 text-sm leading-snug text-md3-onSurfaceVariant">
+                      {{ tourPackage.transferName }} ·
+                      {{ formatMoney(tourPackage.transferPrice) }} · не входит в итог<span
+                        v-if="tourPackage.transferRequired"
+                      >
+                        · обязательный</span
+                      >
                     </p>
                   </div>
-
-                  <div
-                    v-if="tourPackage.flight && (departCityName || tourPackage.flight.placeClass)"
-                    class="flex flex-wrap gap-2"
-                  >
-                    <v-chip
-                      v-if="departCityName"
-                      size="small"
-                      variant="tonal"
-                      :prepend-icon="mdiAirplane"
-                    >
-                      Вылет из {{ departCityName }}
-                    </v-chip>
-                    <v-chip v-if="tourPackage.flight.placeClass" size="small" variant="tonal">
-                      {{ tourPackage.flight.placeClass }}
-                    </v-chip>
-                  </div>
-
-                  <div v-if="tourPackage.flight" class="grid gap-3 sm:grid-cols-2">
-                    <div class="rounded-2xl bg-md3-surfaceContainer p-3.5">
-                      <div class="mb-3 flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-md3-primary"
-                          >Туда</span
-                        >
-                        <span class="truncate text-xs text-md3-onSurfaceVariant">
-                          {{ flightLegTitle(tourPackage.flight.outbound) }}
-                        </span>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <div class="min-w-0">
-                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
-                            {{ tourPackage.flight.outbound.departureTime || '—' }}
-                          </p>
-                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
-                            {{ tourPackage.flight.outbound.departureAirport }}
-                          </p>
-                        </div>
-                        <div class="flex min-w-8 flex-1 flex-col items-center gap-1 px-1">
-                          <div class="flex w-full items-center gap-1 text-md3-primary">
-                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
-                            <span class="h-px flex-1 bg-md3-outlineVariant" />
-                            <v-icon :icon="mdiAirplane" size="14" />
-                            <span class="h-px flex-1 bg-md3-outlineVariant" />
-                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
-                          </div>
-                          <span
-                            v-if="tourPackage.flight.outbound.duration"
-                            class="text-[11px] text-md3-onSurfaceVariant"
-                          >
-                            {{ tourPackage.flight.outbound.duration }}
-                          </span>
-                        </div>
-                        <div class="min-w-0 text-right">
-                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
-                            {{ tourPackage.flight.outbound.arrivalTime || '—' }}
-                          </p>
-                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
-                            {{ tourPackage.flight.outbound.arrivalAirport }}
-                          </p>
-                        </div>
-                      </div>
-                      <div class="mt-3 flex flex-wrap gap-1.5">
-                        <v-chip
-                          size="x-small"
-                          variant="tonal"
-                          :prepend-icon="
-                            tourPackage.flight.withBaggage ? mdiBagSuitcase : mdiBagSuitcaseOff
-                          "
-                        >
-                          {{ baggageLabel(tourPackage.flight.withBaggage) }}
-                        </v-chip>
-                        <v-chip size="x-small" variant="tonal" :prepend-icon="mdiRefresh">
-                          {{ refundLabel(tourPackage.flight.refundable) }}
-                        </v-chip>
-                      </div>
-                    </div>
-
-                    <div class="rounded-2xl bg-md3-surfaceContainer p-3.5">
-                      <div class="mb-3 flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-md3-primary"
-                          >Обратно</span
-                        >
-                        <span class="truncate text-xs text-md3-onSurfaceVariant">
-                          {{ flightLegTitle(tourPackage.flight.inbound) }}
-                        </span>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <div class="min-w-0">
-                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
-                            {{ tourPackage.flight.inbound.departureTime || '—' }}
-                          </p>
-                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
-                            {{ tourPackage.flight.inbound.departureAirport }}
-                          </p>
-                        </div>
-                        <div class="flex min-w-8 flex-1 flex-col items-center gap-1 px-1">
-                          <div class="flex w-full items-center gap-1 text-md3-primary">
-                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
-                            <span class="h-px flex-1 bg-md3-outlineVariant" />
-                            <v-icon :icon="mdiAirplane" size="14" />
-                            <span class="h-px flex-1 bg-md3-outlineVariant" />
-                            <span class="h-1.5 w-1.5 rounded-full bg-current" />
-                          </div>
-                          <span
-                            v-if="tourPackage.flight.inbound.duration"
-                            class="text-[11px] text-md3-onSurfaceVariant"
-                          >
-                            {{ tourPackage.flight.inbound.duration }}
-                          </span>
-                        </div>
-                        <div class="min-w-0 text-right">
-                          <p class="m-0 text-xl font-bold tabular-nums text-md3-onSurface">
-                            {{ tourPackage.flight.inbound.arrivalTime || '—' }}
-                          </p>
-                          <p class="mb-0 mt-0.5 truncate text-xs text-md3-onSurfaceVariant">
-                            {{ tourPackage.flight.inbound.arrivalAirport }}
-                          </p>
-                        </div>
-                      </div>
-                      <div class="mt-3 flex flex-wrap gap-1.5">
-                        <v-chip
-                          size="x-small"
-                          variant="tonal"
-                          :prepend-icon="
-                            tourPackage.flight.backWithBaggage
-                              ? mdiBagSuitcase
-                              : mdiBagSuitcaseOff
-                          "
-                        >
-                          {{ baggageLabel(tourPackage.flight.backWithBaggage) }}
-                        </v-chip>
-                        <v-chip size="x-small" variant="tonal" :prepend-icon="mdiRefresh">
-                          {{ refundLabel(tourPackage.flight.backRefundable) }}
-                        </v-chip>
-                      </div>
-                    </div>
-                  </div>
-
-            
                 </div>
+              </div>
             </details>
-            <div
-                    v-if="tourPackage.transferName"
-                    class="flex mt-4 items-start gap-3 rounded-2xl bg-md3-surfaceContainer p-3.5"
-                  >
-                    <span
-                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
-                    >
-                      <v-icon :icon="mdiCar" size="18" />
-                    </span>
-                    <div class="min-w-0">
-                      <p class="m-0 text-sm font-semibold text-md3-onSurface">Трансфер</p>
-                      <p class="mb-0 mt-1 text-sm leading-snug text-md3-onSurfaceVariant">
-                        {{ tourPackage.transferName }} ·
-                        {{ formatMoney(tourPackage.transferPrice) }} · не входит в итог<span
-                          v-if="tourPackage.transferRequired"
-                        >
-                          · обязательный</span
-                        >
-                      </p>
-                    </div>
-                  </div>
           </article>
         </div>
         <div

@@ -17,6 +17,7 @@
     mdiScoreboard,
   } from '@mdi/js';
   import { format } from 'date-fns';
+  import { storeToRefs } from 'pinia';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { formatDays } from '#shared/utils/wordForms';
@@ -311,7 +312,7 @@
         </p>
       </div>
 
-      <!-- <div v-if="authUser && authUser.role === 'ADMIN'">
+      <div v-if="authUser && authUser.role === 'ADMIN'">
         <div class="flex flex-wrap gap-2">
           <v-chip :color="item.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
             {{ item.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
@@ -341,7 +342,7 @@
             Без периодов цен
           </v-chip>
         </div>
-      </div> -->
+      </div>
     </div>
   </article>
 </template>
@@ -368,8 +369,7 @@
   .listing__slides {
     --listing-slide-height: 170px;
 
-    // iOS Safari grows a flex child inside overflow-x and keeps adding
-    // scrollable space to the left. Size the track to its content instead.
+    /* iOS Safari: size track to content, avoid extra horizontal scroll */
     :deep(.v-slide-group__container) {
       min-width: 0;
     }
@@ -382,7 +382,7 @@
 
   .listing__slide {
     flex: 0 0 auto;
-    width: calc(var(--listing-slide-height) * 5 / 3);
+    width: calc(var(--listing-slide-height) * 1.6667);
     height: var(--listing-slide-height);
     margin-right: 8px;
     overflow: hidden;

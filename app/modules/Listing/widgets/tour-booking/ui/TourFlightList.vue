@@ -145,7 +145,7 @@
         <div class="flight-card__legs">
           <p v-if="!card.legs.length" class="flight-card__missing">Рейс уточняется</p>
           <div v-for="(leg, index) of card.legs" :key="index" class="leg">
-            <p class="leg__carrier">{{ leg.carrier }}</p>
+            <p class="leg__carrier text-md3-primary">{{ leg.carrier }}</p>
             <div class="leg__point leg__point--from">
               <span class="leg__time">{{ leg.from.time || '—' }}</span>
               <template v-if="leg.from.airport">
@@ -313,7 +313,6 @@
       min-height: 26px;
       align-items: center;
       margin: 0;
-      color: #2f3138;
       font-size: 16px;
       font-weight: 650;
       line-height: 1.2;
@@ -440,6 +439,11 @@
       &__carrier {
         grid-column: 1 / -1;
         margin-bottom: 8px;
+      }
+
+      &__point--from {
+        align-items: flex-start;
+        text-align: left;
       }
     }
   }
