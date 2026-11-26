@@ -5,6 +5,7 @@
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
   import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
+  import { ADMIN_BOOKING_STATUS_OPTIONS } from '~/modules/Admin/Booking/model/adminBookingEditModal';
   import BookingErrorAlert from '~/modules/Admin/BookingCRUD/components/BookingErrorAlert.vue';
   import BookingGuestSection from '~/modules/Admin/BookingCRUD/components/BookingGuestSection.vue';
   import BookingListingSearch from '~/modules/Admin/BookingCRUD/components/BookingListingSearch.vue';
@@ -113,6 +114,18 @@
           <h1 class="booking-desk__title">{{ headerTitle }}</h1>
           <p class="booking-desk__lead">{{ headerLead }}</p>
         </div>
+        <v-select
+          v-if="listingReady && !submitSuccess"
+          v-model="guestForm.status"
+          class="booking-desk__status"
+          label="Статус"
+          :items="ADMIN_BOOKING_STATUS_OPTIONS"
+          item-title="text"
+          item-value="value"
+          variant="outlined"
+          density="compact"
+          hide-details
+        />
         <v-btn
           v-if="listingReady && !isEdit && !submitSuccess"
           variant="text"
@@ -256,6 +269,12 @@
     font-size: 14px;
     line-height: 1.5;
     color: #1b1b21;
+  }
+
+  .booking-desk__status {
+    flex: 0 1 220px;
+    min-width: min(100%, 180px);
+    max-width: 240px;
   }
 
   .booking-sheet {

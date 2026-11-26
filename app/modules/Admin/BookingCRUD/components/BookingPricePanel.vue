@@ -128,6 +128,7 @@
         <p>Alean не вернул варианты. Укажите цену, бронь можно сохранить без пакета.</p>
         <div class="manual__fields">
           <v-text-field
+            class="min-w-0"
             v-model="manualPacketName"
             label="Пакет"
             variant="outlined"
@@ -135,6 +136,7 @@
             hide-details
           />
           <v-text-field
+            class="min-w-0"
             v-model="manualPlacingName"
             label="Размещение"
             variant="outlined"
@@ -153,6 +155,7 @@
         <p class="override__hint">Пустые поля оставляют расчёт.</p>
         <div class="override__fields">
           <v-text-field
+            class="min-w-0"
             :model-value="customTotal ?? ''"
             label="Итого, ₽"
             type="number"
@@ -165,6 +168,7 @@
             @update:model-value="emit('totalInput', $event)"
           />
           <v-text-field
+            class="min-w-0"
             :model-value="customPrepay ?? ''"
             label="Предоплата, ₽"
             type="number"
@@ -361,8 +365,12 @@
   .manual__fields,
   .override__fields {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+
+    @media (min-width: 520px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .manual__fields {
@@ -425,13 +433,6 @@
     margin-top: 4px;
     font-size: 13px;
     line-height: 1.4;
-  }
-
-  @media (max-width: 380px) {
-    .manual__fields,
-    .override__fields {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (min-width: 1024px) {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { mdiAccountSearchOutline, mdiCarOutline } from '@mdi/js';
-  import { ADMIN_BOOKING_STATUS_OPTIONS } from '~/modules/Admin/Booking/model/adminBookingEditModal';
   import type { BookingGuestFormState } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud';
 
   defineProps<{
@@ -42,7 +41,7 @@
       Привязан: {{ chosenUserLabel }}
     </p>
 
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-2">
       <v-text-field
         v-model="form.userName"
         variant="outlined"
@@ -82,20 +81,10 @@
         hide-details="auto"
       />
     </div>
-    <v-select
-      v-model="form.status"
-      label="Статус"
-      :items="ADMIN_BOOKING_STATUS_OPTIONS"
-      item-title="text"
-      item-value="value"
-      variant="outlined"
-      density="compact"
-      hide-details
-    />
 
     <div v-if="isAlean && form.guests.length">
       <div class="mb-2 text-sm font-semibold text-slate-900">Остальные гости</div>
-      <div v-for="(guest, index) in form.guests" :key="index" class="mb-2 grid grid-cols-3 gap-2">
+      <div v-for="(guest, index) in form.guests" :key="index" class="mb-2 grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 md:gap-2">
         <v-text-field
           v-model="guest.name"
           variant="outlined"
