@@ -344,7 +344,8 @@
   watch(
     () => tourOrder.step,
     (value) => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
+      nextTick(() => window.scrollTo(0, 0));
 
       if (value === 'options' && tourOrder.itineraryKey) {
         void flightsStore.loadFares(tourOrder.itineraryKey);
