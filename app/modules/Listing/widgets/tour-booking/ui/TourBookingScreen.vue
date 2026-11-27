@@ -341,10 +341,17 @@
     await tourOrder.submitOrder();
   }
 
+  let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+
   watch(
     () => tourOrder.step,
     (value) => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const scrollTop = () => window.scrollTo(0, 0);
+
+      scrollTop();
+      nextTick(scrollTop);
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(scrollTop, 300);
 
       if (value === 'options' && tourOrder.itineraryKey) {
         void flightsStore.loadFares(tourOrder.itineraryKey);
@@ -355,6 +362,8 @@
       }
     },
   );
+
+  onUnmounted(() => clearTimeout(scrollTimer));
 </script>
 
 <template>
