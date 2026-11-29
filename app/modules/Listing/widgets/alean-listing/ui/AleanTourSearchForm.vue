@@ -158,7 +158,7 @@
 <template>
   <section
     class="mb-6 rounded-2xl p-4 sm:p-5"
-    :class="isTourMode ? 'bg-md3-primaryContainer/40 ring-1 ring-md3-primary/30' : 'bg-md3-surfaceContainerLow'"
+    :class="isTourMode ? 'bg-md3-primaryContainer/40 ring-1 ring-md3-primary/30' : 'bg-md3-surface'"
     aria-label="Поиск туров"
   >
     <template v-if="isTourMode">

@@ -42,7 +42,7 @@
           </div>
 
           <div
-            class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4 text-sm text-md3-onSurface"
+            class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4 text-sm text-md3-onSurface"
           >
             <div class="font-semibold">Оператор</div>
             <div class="mt-2">ИП Капш Лаура Вахтанговна</div>
@@ -90,7 +90,7 @@
       <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
         <h2 class="text-2xl font-semibold text-md3-onSurface">3. Какие данные обрабатываются</h2>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Данные пользователей и гостей
             </div>
@@ -103,7 +103,7 @@
             </ul>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Данные туристов при бронировании тура
             </div>
@@ -127,7 +127,7 @@
             </p>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Данные арендодателей и отельеров
             </div>
@@ -141,7 +141,7 @@
         </div>
 
         <div
-          class="mt-4 rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5"
+          class="mt-4 rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5"
         >
           <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
             Технические данные
@@ -160,7 +160,7 @@
         </h2>
         <div class="mt-5 overflow-hidden rounded-3xl border border-md3-outlineVariant">
           <div
-            class="grid border-b border-md3-outlineVariant bg-md3-surfaceContainerLow px-5 py-4 text-sm font-semibold text-md3-onSurface md:grid-cols-[1.1fr_1fr]"
+            class="grid border-b border-md3-outlineVariant bg-md3-surface px-5 py-4 text-sm font-semibold text-md3-onSurface md:grid-cols-[1.1fr_1fr]"
           >
             <div>Цели обработки</div>
             <div>Основания</div>
@@ -281,7 +281,7 @@
         </ul>
 
         <div
-          class="mt-6 rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5"
+          class="mt-6 rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5"
         >
           <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
             Контакты по вопросам персональных данных

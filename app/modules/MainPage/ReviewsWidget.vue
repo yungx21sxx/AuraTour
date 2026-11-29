@@ -7,7 +7,7 @@
     >
       <v-progress-circular
         indeterminate
-        color="inversePrimary"
+        color="primaryContainer"
         class="mb-2"
         :size="70"
         :width="7"

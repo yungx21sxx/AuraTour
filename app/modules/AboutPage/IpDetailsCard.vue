@@ -18,7 +18,7 @@
 
           <div class="grid gap-4 md:grid-cols-2">
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Фамилия, имя, отчество
@@ -28,13 +28,13 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">ОГРНИП</div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">326237500064884</div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Дата регистрации
@@ -44,13 +44,13 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">ГРНИП</div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">326237500064884</div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Регистрирующий орган
@@ -60,7 +60,7 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Адрес регистрирующего органа
@@ -70,13 +70,13 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">Пол</div>
               <div class="mt-2 text-base font-semibold text-md3-onSurface">Женский</div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Гражданство
@@ -86,7 +86,7 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Место жительства
@@ -96,7 +96,7 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Адрес электронной почты
@@ -106,7 +106,7 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Количество видов деятельности
@@ -114,7 +114,7 @@
               <div class="mt-2 text-base font-semibold text-md3-onSurface">6</div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 ОКВЭД 79.12
@@ -124,7 +124,7 @@
               </div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Причина внесения сведений
@@ -132,7 +132,7 @@
               <div class="mt-2 text-base font-semibold text-md3-onSurface">Внесение в реестр</div>
             </div>
             <div
-              class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-4"
+              class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-4"
             >
               <div class="text-xs uppercase tracking-wide text-md3-onSurfaceVariant">
                 Дополнительный ОКВЭД

@@ -326,7 +326,7 @@
   .price-note {
     padding: 10px 12px;
     border-radius: 12px;
-    background: var(--md3-surfaceContainerLow);
+    background: var(--md3-surface);
   }
 
   .offers :deep(.v-selection-control-group) {

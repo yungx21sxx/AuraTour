@@ -230,7 +230,7 @@
     >
       <aside
         v-if="showCatalogFilters"
-        class="relative hidden self-start overflow-visible rounded-xl border border-[rgba(106,109,117,0.3)] bg-md3-surfaceBright px-4 pb-6 pt-4 min-[951px]:block"
+        class="relative hidden self-start overflow-visible rounded-xl border border-[rgba(106,109,117,0.3)] bg-md3-surface px-4 pb-6 pt-4 min-[951px]:block"
       >
         <div class="mb-6 flex items-center justify-between">
           <h3 class="font-bold">Фильтры</h3>

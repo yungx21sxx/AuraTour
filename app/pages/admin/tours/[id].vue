@@ -347,7 +347,7 @@
             >
               {{ tour.hotelName }}
             </h1>
-            <p class="mb-0 mt-1 text-sm text-md3-primaryFixed lg:mt-2 lg:text-base">
+            <p class="mb-0 mt-1 text-sm text-md3-primaryContainer lg:mt-2 lg:text-base">
               {{ tour.roomName }}
             </p>
             <p class="mb-0 mt-3 text-sm font-semibold leading-5 lg:mt-4 lg:text-base lg:leading-6">
@@ -359,7 +359,7 @@
           </div>
 
           <div
-            class="w-full rounded-2xl bg-md3-surfaceContainerLowest p-4 text-md3-onSurface lg:w-80 lg:shrink-0 lg:p-5"
+            class="w-full rounded-2xl bg-md3-background p-4 text-md3-onSurface lg:w-80 lg:shrink-0 lg:p-5"
           >
             <p class="m-0 text-xl font-semibold tabular-nums leading-none lg:text-2xl">
               {{ money.format(tour.totalPrice) }} ₽
@@ -496,7 +496,7 @@
           </p>
         </section>
 
-        <section class="rounded-3xl bg-md3-surfaceContainerLow px-6 py-6">
+        <section class="rounded-3xl bg-md3-surface px-6 py-6">
           <h2 class="m-0 text-base font-semibold text-md3-onSurface">Поездка</h2>
           <div class="mt-3 space-y-1 text-sm leading-5 text-md3-onSurface">
             <p class="m-0">{{ tour.packetName }}</p>
@@ -554,7 +554,7 @@
             <article
               v-for="leg in tour.flight.legs"
               :key="`${leg.direction}-${leg.flightNumber}`"
-              class="rounded-3xl bg-md3-surfaceContainerLow px-5 py-5"
+              class="rounded-3xl bg-md3-surface px-5 py-5"
             >
               <h3 class="m-0 text-base font-semibold text-md3-onSurface">
                 {{ flightTitle(leg.direction) }}
@@ -604,7 +604,7 @@
           </ul>
         </section>
 
-        <section class="rounded-3xl bg-md3-surfaceContainerLow px-6 py-6 lg:col-span-2">
+        <section class="rounded-3xl bg-md3-surface px-6 py-6 lg:col-span-2">
           <h2 class="m-0 text-base font-semibold text-md3-onSurface">Трансфер и услуги</h2>
           <div class="mt-4 grid gap-x-12 gap-y-6 lg:grid-cols-3">
             <div v-if="tour.transfer">
@@ -701,7 +701,7 @@
         <section
           v-for="(tourist, index) in form.tourists"
           :key="tourist.id"
-          class="rounded-3xl border-0 border-l-4 border-solid border-md3-primary bg-md3-surfaceContainerLow px-6 py-6 lg:col-span-2"
+          class="rounded-3xl border-0 border-l-4 border-solid border-md3-primary bg-md3-surface px-6 py-6 lg:col-span-2"
         >
           <p class="m-0 text-sm text-md3-onSurfaceVariant">{{ touristTitle(tourist, index) }}</p>
           <h2 class="mb-0 mt-1 text-lg font-semibold leading-tight text-md3-onSurface">

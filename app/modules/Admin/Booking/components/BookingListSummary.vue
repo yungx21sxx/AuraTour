@@ -42,7 +42,7 @@
     <div
       v-for="item in items"
       :key="item.label"
-      class="rounded-lg border border-solid border-md3-surfaceContainerHighest bg-white px-3.5 py-3"
+      class="rounded-lg border border-solid border-md3-surfaceVariant bg-white px-3.5 py-3"
     >
       <div class="text-xl font-semibold leading-tight text-md3-primary">{{ item.value }}</div>
       <div class="mt-1 text-sm text-md3-onSurface">{{ item.label }}</div>

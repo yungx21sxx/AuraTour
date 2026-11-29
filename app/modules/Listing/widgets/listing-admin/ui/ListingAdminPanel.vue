@@ -464,7 +464,7 @@
     margin-bottom: 28px;
     border: 1px solid var(--md3-outlineVariant);
     border-radius: 16px;
-    background: var(--md3-surfaceContainerLowest);
+    background: var(--md3-background);
   }
 
   .desk__bar {
@@ -558,7 +558,7 @@
   }
 
   .desk__disclosure:hover {
-    background: var(--md3-surfaceContainerLow);
+    background: var(--md3-surface);
   }
 
   .desk__disclosure:focus-visible,

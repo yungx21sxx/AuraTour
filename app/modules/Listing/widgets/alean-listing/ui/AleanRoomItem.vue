@@ -241,7 +241,7 @@
           class="flex flex-col gap-3 px-1 pb-4 pt-1"
           @click.stop
         >
-          <p class="mb-0 text-[15px] font-semibold text-md3-primary">Варианты проживания</p>
+          <p class="mb-0 text-[15px] font-semibold text-md3-onSurface">Варианты проживания</p>
           <article
             v-for="(tourPackage, index) of tourPackages"
             :key="tourPackageKey(tourPackage, index)"
@@ -433,7 +433,7 @@
 
                 <div v-if="tourPackage.flight" class="grid min-w-0 gap-3 sm:grid-cols-2">
                   <div
-                    class="min-w-0 overflow-hidden rounded-2xl bg-md3-surfaceContainer p-3.5 max-[360px]:p-2.5"
+                    class="min-w-0 overflow-hidden rounded-2xl bg-md3-surface p-3.5 max-[360px]:p-2.5"
                   >
                     <div class="mb-3 flex min-w-0 items-center justify-between gap-2">
                       <span
@@ -508,7 +508,7 @@
                   </div>
 
                   <div
-                    class="min-w-0 overflow-hidden rounded-2xl bg-md3-surfaceContainer p-3.5 max-[360px]:p-2.5"
+                    class="min-w-0 overflow-hidden rounded-2xl bg-md3-surface p-3.5 max-[360px]:p-2.5"
                   >
                     <div class="mb-3 flex min-w-0 items-center justify-between gap-2">
                       <span
@@ -587,7 +587,7 @@
 
                 <div
                   v-if="tourPackage.transferName"
-                  class="flex items-start gap-3 rounded-2xl bg-md3-surfaceContainer p-3.5"
+                  class="flex items-start gap-3 rounded-2xl bg-md3-surface p-3.5"
                 >
                   <span
                     class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"

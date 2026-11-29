@@ -72,7 +72,7 @@
       <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
         <h2 class="text-2xl font-semibold text-md3-onSurface">3. Участники сервиса</h2>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Пользователь / гость
             </div>
@@ -82,7 +82,7 @@
             </p>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Арендодатель / отельер
             </div>
@@ -92,7 +92,7 @@
             </p>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Менеджер сервиса
             </div>
@@ -102,7 +102,7 @@
             </p>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Администратор сайта
             </div>

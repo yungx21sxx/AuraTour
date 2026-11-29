@@ -82,7 +82,7 @@
         v-for="item in results"
         :key="item.id"
         type="button"
-        class="flex w-full items-center justify-between gap-3 border-0 border-b border-solid border-md3-outlineVariant bg-white px-3 py-3 text-left last:border-b-0 hover:bg-md3-surfaceContainerLow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-md3-primary"
+        class="flex w-full items-center justify-between gap-3 border-0 border-b border-solid border-md3-outlineVariant bg-white px-3 py-3 text-left last:border-b-0 hover:bg-md3-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-md3-primary"
         @click="emit('select', item)"
       >
         <span class="min-w-0">

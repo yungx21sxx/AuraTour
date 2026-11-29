@@ -101,7 +101,7 @@
   </div>
   <section
     v-else-if="listingsCount === 0 && catalogKind === 'tours' && !filtering"
-    class="mx-auto mt-2 max-w-xl rounded-[28px] border border-solid border-md3-outlineVariant bg-md3-surfaceContainerLow px-6 py-8 text-md3-onSurface sm:px-8"
+    class="mx-auto mt-2 max-w-xl rounded-[28px] border border-solid border-md3-outlineVariant bg-md3-surface px-6 py-8 text-md3-onSurface sm:px-8"
   >
     <div
       class="flex h-14 w-14 items-center justify-center rounded-2xl bg-md3-primaryContainer text-md3-onPrimaryContainer"

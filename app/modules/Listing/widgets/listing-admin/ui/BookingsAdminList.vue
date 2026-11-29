@@ -340,7 +340,7 @@
     margin-top: 16px;
     border: 1px solid var(--md3-outlineVariant);
     border-radius: 16px;
-    background: var(--md3-surfaceContainerLowest);
+    background: var(--md3-background);
   }
 
   .ledger__bar {
@@ -368,7 +368,7 @@
   }
 
   .ledger__toggle:hover {
-    background: var(--md3-surfaceContainerLow);
+    background: var(--md3-surface);
   }
 
   .ledger__toggle:focus-visible {

@@ -371,8 +371,8 @@
   .cities-section {
     background: linear-gradient(
       135deg,
-      rgb(var(--v-theme-surfaceContainerLowest)) 0%,
-      rgb(var(--v-theme-surfaceContainerLow)) 100%
+      rgb(var(--v-theme-background)) 0%,
+      rgb(var(--v-theme-surface)) 100%
     );
   }
 
@@ -651,7 +651,7 @@
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
-    background: rgb(var(--v-theme-surfaceContainerLow));
+    background: rgb(var(--v-theme-surface));
     border-radius: 16px;
     text-decoration: none;
     color: inherit;
@@ -659,7 +659,7 @@
     border: 1px solid rgba(var(--v-theme-outline), 0.08);
 
     &:hover {
-      background: rgb(var(--v-theme-surfaceContainerHigh));
+      background: rgb(var(--v-theme-surfaceVariant));
       transform: translateX(4px);
       border-color: rgba(var(--v-theme-primary), 0.2);
     }

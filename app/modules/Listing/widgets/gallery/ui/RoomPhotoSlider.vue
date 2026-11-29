@@ -105,7 +105,7 @@
 
 <style lang="scss">
   .swiper-scrollbar-drag {
-    @apply bg-md3-inversePrimary;
+    @apply bg-md3-primaryContainer;
   }
   .action {
     margin-left: auto;

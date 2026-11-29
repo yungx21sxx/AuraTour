@@ -34,7 +34,7 @@
     <div class="grid md:grid-cols-2" :class="compact ? 'gap-2' : 'gap-3'">
       <button
         type="button"
-        class="rounded-xl border border-md3-outlineVariant bg-md3-surfaceContainerLow px-3 py-2 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+        class="rounded-xl border border-md3-outlineVariant bg-md3-surface px-3 py-2 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
         @click="emit('open-date-modal')"
       >
         <div class="text-sm text-md3-onSurfaceVariant">Даты</div>
@@ -52,7 +52,7 @@
         <template #activator="{ activatorProps, describedGroup }">
           <button
             type="button"
-            class="rounded-xl border border-md3-outlineVariant bg-md3-surfaceContainerLow px-3 py-2 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+            class="rounded-xl border border-md3-outlineVariant bg-md3-surface px-3 py-2 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
             v-bind="activatorProps"
           >
             <div class="text-sm text-md3-onSurfaceVariant">Гости</div>

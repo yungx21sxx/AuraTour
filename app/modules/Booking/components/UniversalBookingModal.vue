@@ -285,7 +285,7 @@
           :model-value="currentTab"
           grow
           hide-slider
-          class="rounded-xl bg-md3-surfaceContainerLow"
+          class="rounded-xl bg-md3-surface"
           @update:model-value="requestStep"
         >
           <v-tab

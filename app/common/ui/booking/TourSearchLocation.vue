@@ -101,7 +101,7 @@
 <template>
   <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-4">
     <div
-      class="grid w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center rounded-[18px] border border-md3-outlineVariant bg-md3-surfaceContainerLow px-2 py-4"
+      class="grid w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center rounded-[18px] border border-md3-outlineVariant bg-md3-surface px-2 py-4"
       aria-label="Маршрут"
     >
       <button

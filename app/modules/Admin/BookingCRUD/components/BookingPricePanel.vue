@@ -356,7 +356,7 @@
     margin-top: 12px;
     padding: 10px 12px;
     border-radius: 12px;
-    background: var(--md3-surfaceContainerLow);
+    background: var(--md3-surface);
     color: #1b1b21;
     font-size: 13px;
     line-height: 1.45;

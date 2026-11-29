@@ -32,7 +32,7 @@
         <li
           v-for="service in services"
           :key="service.title"
-          class="flex min-w-0 items-start gap-4 rounded-2xl bg-md3-surfaceContainerLow p-5 md:flex-col md:gap-4 md:p-6"
+          class="flex min-w-0 items-start gap-4 rounded-2xl bg-md3-surface p-5 md:flex-col md:gap-4 md:p-6"
         >
           <component :is="service.icon" class="h-12 w-12 shrink-0" aria-hidden="true" />
           <div class="min-w-0">

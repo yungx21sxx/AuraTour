@@ -165,7 +165,7 @@
           6. Реквизиты и контакты владельца сайта
         </h2>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Оператор сайта
             </div>
@@ -178,7 +178,7 @@
             </div>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surfaceContainerLow p-5">
+          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
               Дополнительно
             </div>

@@ -49,7 +49,7 @@
           class="text-4xl font-extrabold leading-tight text-white max-w-[500px] sm:text-5xl lg:text-[46px]"
         >
           Ваш идеальный отдых в Абхазии
-          <span class="text-md3-tertiaryFixed">без лишних забот</span>
+          <span class="text-md3-tertiaryContainer">без лишних забот</span>
         </h1>
         <p class="mt-6 max-w-2xl text-lg text-white/90 sm:text-xl">
           Мы берем на себя всю организацию: от подбора уютного жилья до комфортного трансфера и
