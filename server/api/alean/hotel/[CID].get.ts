@@ -68,6 +68,11 @@ export default defineEventHandler(async (event): Promise<AleanHotelDescription> 
             DistanceList: true,
           },
         },
+        _count: {
+          select: {
+            reviews: true,
+          },
+        },
       },
     });
 
@@ -256,6 +261,8 @@ export default defineEventHandler(async (event): Promise<AleanHotelDescription> 
         : undefined,
 
       HotelImageList: aleanData.HotelImageList.map(mapPhoto).sort((a, b) => a.Index - b.Index),
+      averageRating: aleanListing.averageRating,
+      reviewCount: aleanListing._count.reviews,
     };
 
     return response;

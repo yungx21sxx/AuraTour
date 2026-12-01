@@ -9,6 +9,7 @@
   import useListingPage from '~/modules/Listing/widgets/listing-page/model/useListingPage';
   import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue';
   import ListingHeader from '~/modules/Listing/widgets/listing-page/ui/ListingHeader.vue';
+  import ListingReviews from '~/modules/Listing/widgets/listing-page/ui/ListingReviews.vue';
   import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms.vue';
   import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
   import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
@@ -157,6 +158,10 @@
           <section id="description" class="mb-8 last:mb-0 md:mb-12 md:last:mb-0">
             <AleanListingDescription v-if="listingType === 'ALEAN'" />
             <ListingDescription v-else />
+          </section>
+
+          <section id="reviews" class="mb-8 scroll-mt-24 last:mb-0 md:mb-12 md:last:mb-0">
+            <ListingReviews />
           </section>
 
           <!-- Rules -->

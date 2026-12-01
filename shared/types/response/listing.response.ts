@@ -87,6 +87,9 @@ export interface ManualListingDataResponse extends MainListingData {
   pricePeriods: PricePeriodResponse[];
   foodDescription: string | null;
   rooms: ManualRoomDataResponse[];
+  /** Средний балл отзывов по шкале 10. Нет, если оценённых отзывов нет. */
+  averageRating: number | null;
+  reviewCount: number;
 }
 
 export interface ManualRoomDataResponse {

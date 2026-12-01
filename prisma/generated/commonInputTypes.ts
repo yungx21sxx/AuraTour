@@ -218,6 +218,17 @@ export type DateTimeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
 }
 
+export type FloatNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
+  in?: number[] | null
+  notIn?: number[] | null
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
 export type EnumListingSourceTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.ListingSourceType | Prisma.EnumListingSourceTypeFieldRefInput<$PrismaModel>
   in?: $Enums.ListingSourceType[]
@@ -242,7 +253,7 @@ export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
-export type FloatNullableFilter<$PrismaModel = never> = {
+export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | null
   notIn?: number[] | null
@@ -250,7 +261,12 @@ export type FloatNullableFilter<$PrismaModel = never> = {
   lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+  not?: Prisma.NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
 }
 
 export type JsonFilter<$PrismaModel = never> =
@@ -270,22 +286,6 @@ export type JsonFilterBase<$PrismaModel = never> = {
   array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
   array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
-}
-
-export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
-  in?: number[] | null
-  notIn?: number[] | null
-  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _sum?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
 }
 
 export type JsonWithAggregatesFilter<$PrismaModel = never> =
@@ -430,6 +430,23 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedJsonNullableFilter<$PrismaModel>
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
+}
+
+export type EnumReviewSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReviewSource | Prisma.EnumReviewSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.ReviewSource[]
+  notIn?: $Enums.ReviewSource[]
+  not?: Prisma.NestedEnumReviewSourceFilter<$PrismaModel> | $Enums.ReviewSource
+}
+
+export type EnumReviewSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReviewSource | Prisma.EnumReviewSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.ReviewSource[]
+  notIn?: $Enums.ReviewSource[]
+  not?: Prisma.NestedEnumReviewSourceWithAggregatesFilter<$PrismaModel> | $Enums.ReviewSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReviewSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReviewSourceFilter<$PrismaModel>
 }
 
 export type EnumAleanCountryDirectionFilter<$PrismaModel = never> = {
@@ -901,6 +918,23 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
   array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumReviewSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReviewSource | Prisma.EnumReviewSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.ReviewSource[]
+  notIn?: $Enums.ReviewSource[]
+  not?: Prisma.NestedEnumReviewSourceFilter<$PrismaModel> | $Enums.ReviewSource
+}
+
+export type NestedEnumReviewSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReviewSource | Prisma.EnumReviewSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.ReviewSource[]
+  notIn?: $Enums.ReviewSource[]
+  not?: Prisma.NestedEnumReviewSourceWithAggregatesFilter<$PrismaModel> | $Enums.ReviewSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReviewSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReviewSourceFilter<$PrismaModel>
 }
 
 export type NestedEnumAleanCountryDirectionFilter<$PrismaModel = never> = {

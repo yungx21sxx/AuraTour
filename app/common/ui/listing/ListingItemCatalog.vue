@@ -3,7 +3,7 @@
     IListingItemResponse,
     ITourCatalogItemResponse,
   } from '#shared/types/response/listing.response';
-    import { format } from 'date-fns';
+  import { format } from 'date-fns';
   import { storeToRefs } from 'pinia';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
@@ -152,6 +152,18 @@
 
   const includeIcons = ['i-lucide-bed', 'i-lucide-plane', 'i-lucide-car'] as const;
 
+  const ratingLabel = computed(() => {
+    const value = item.value?.averageRating;
+    if (!value) {
+      return '';
+    }
+
+    return value.toLocaleString('ru-RU', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  });
+
   const photosCarousel = useTemplateRef<{
     emblaApi?: {
       scrollPrev: () => void;
@@ -270,15 +282,25 @@
         <UBadge v-else color="success" variant="solid"> Объект размещен </UBadge>
       </div>
 
-      <NuxtLink
-        :to="listingLink"
-        :target="openBlank ? '_blank' : null"
-        :rel="!item.isHotelType ? 'nofollow' : null"
-      >
-        <h3 class="mb-2 overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold">
-          {{ item.title }}
-        </h3>
-      </NuxtLink>
+      <div class="mb-2 flex items-start gap-2">
+        <NuxtLink
+          :to="listingLink"
+          class="min-w-0 flex-1"
+          :target="openBlank ? '_blank' : null"
+          :rel="!item.isHotelType ? 'nofollow' : null"
+        >
+          <h3 class="overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold">
+            {{ item.title }}
+          </h3>
+        </NuxtLink>
+        <span
+          v-if="ratingLabel"
+          class="mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary-100 px-2 py-1 text-sm font-semibold leading-none text-primary-800"
+        >
+          <UIcon name="i-lucide-star" class="size-3.5 fill-primary-700 text-primary-700" />
+          {{ ratingLabel }}
+        </span>
+      </div>
 
       <div class="-ml-1 mb-3 mt-1 flex items-center gap-1 text-sm text-secondary-500">
         <UIcon name="i-lucide-map-pin" class="size-5 text-primary-700" />

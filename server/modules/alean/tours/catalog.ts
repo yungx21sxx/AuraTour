@@ -229,11 +229,8 @@ function toCard(
   nightsCount: number,
   mealCode: string | null,
 ): ITourCatalogItemResponse & { score: number } {
-  const reviews = listing.reviews;
-  const reviewCount = reviews.length;
-  const averageRating = reviewCount
-    ? Number((reviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(2))
-    : 0;
+  const reviewCount = listing.reviews.length;
+  const averageRating = listing.averageRating ?? 0;
   const images = [...(listing.aleanListingData?.HotelImageList ?? [])].sort(
     (left, right) => (left.Index ?? 0) - (right.Index ?? 0),
   );

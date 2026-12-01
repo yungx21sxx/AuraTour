@@ -8,7 +8,7 @@ import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 
 import { prisma } from '#server/db/prisma';
 
-import { mapDistanceList, serializeDate } from './map';
+import { catalogDisplayRating, mapDistanceList, serializeDate } from './map';
 
 const priceUtils = new PriceUtils();
 
@@ -78,7 +78,6 @@ export async function getUserListings(id: number) {
       address: listing.address,
       area: manualData ? manualData.area : null,
       places: manualData ? manualData.places : null,
-      averageRating: 0,
       reviewCount: listing.reviews.length,
       longitude: listing.longitude,
       latitude: listing.latitude,
@@ -87,9 +86,11 @@ export async function getUserListings(id: number) {
       validated: listing.validated,
     };
 
-    // Расчет рейтинга
-    const averageRating =
-      listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
+    const averageRating = catalogDisplayRating(
+      isManual,
+      listing.averageRating,
+      listing.reviews.map((review) => review.rating),
+    );
 
     // Обработка медиа
     const photos = isManual
@@ -135,7 +136,7 @@ export async function getUserListings(id: number) {
       distanceList,
       isHotelType,
       sourceType: isManual ? 'MANUAL' : ('ALEAN' as ListingSourceType),
-      averageRating: parseFloat(averageRating.toFixed(2)),
+      averageRating,
     };
   });
 

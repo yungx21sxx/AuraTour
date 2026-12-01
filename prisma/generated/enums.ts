@@ -55,6 +55,15 @@ export const BookingStatus = {
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
 
 
+export const ReviewSource = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+  ALEAN: 'ALEAN'
+} as const
+
+export type ReviewSource = (typeof ReviewSource)[keyof typeof ReviewSource]
+
+
 export const AleanCountryDirection = {
   TO: 'TO',
   FROM: 'FROM'

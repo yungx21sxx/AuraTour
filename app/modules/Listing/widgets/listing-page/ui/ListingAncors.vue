@@ -39,6 +39,7 @@
       enable: listingSourceType.value === 'ALEAN' || Boolean(listing.value?.isHotelType),
     },
     { name: 'Описание', id: 'description', enable: true },
+    { name: 'Отзывы', id: 'reviews', enable: true },
     { name: 'Правила', id: 'rules', enable: true },
     { name: 'На карте', id: 'map', enable: true },
   ];

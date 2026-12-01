@@ -4089,7 +4089,9 @@ export const ListingScalarFieldEnum = {
   score: 'score',
   fixScore: 'fixScore',
   freshnessOverrideStart: 'freshnessOverrideStart',
-  note: 'note'
+  note: 'note',
+  aleanReviewUrl: 'aleanReviewUrl',
+  averageRating: 'averageRating'
 } as const
 
 export type ListingScalarFieldEnum = (typeof ListingScalarFieldEnum)[keyof typeof ListingScalarFieldEnum]
@@ -4406,10 +4408,12 @@ export type BonusTransactionScalarFieldEnum = (typeof BonusTransactionScalarFiel
 
 export const ReviewScalarFieldEnum = {
   id: 'id',
+  source: 'source',
   text: 'text',
-  rating: 'rating',
   userName: 'userName',
-  isAdminCreated: 'isAdminCreated',
+  rating: 'rating',
+  serviceLiked: 'serviceLiked',
+  reviewedAt: 'reviewedAt',
   createdAt: 'createdAt',
   listingCheckIn: 'listingCheckIn',
   listingCheckOut: 'listingCheckOut',
@@ -4821,6 +4825,13 @@ export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'BookingSourceType'
  */
 export type EnumBookingSourceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingSourceType'>
+    
+
+
+/**
+ * Reference to a field of type 'ReviewSource'
+ */
+export type EnumReviewSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewSource'>
     
 
 

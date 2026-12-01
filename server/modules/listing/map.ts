@@ -11,11 +11,12 @@ type TransformableListing = {
   sourceType: 'ALEAN' | 'MANUAL';
   seaDistance: number | null;
   minPrice: number | null;
+  averageRating?: number | null;
   city: {
     name: string;
   };
   reviews?: Array<{
-    rating: number;
+    rating: number | null;
   }>;
   manualListingData?: {
     places?: number | null;
@@ -72,6 +73,24 @@ export function mapDistanceList(
   );
 }
 
+export function catalogDisplayRating(
+  isManual: boolean,
+  storedAverage: number | null | undefined,
+  ratings: Array<number | null | undefined>,
+) {
+  if (!isManual) {
+    return storedAverage ?? 0;
+  }
+
+  const rated = ratings.filter((rating): rating is number => typeof rating === 'number');
+  if (!rated.length) {
+    return 0;
+  }
+
+  const average = rated.reduce((sum, rating) => sum + rating, 0) / rated.length;
+  return Number((average * 2).toFixed(1));
+}
+
 export function getAleanInfrastructureNames(value: unknown): string[] | null {
   if (!Array.isArray(value)) {
     return null;
@@ -108,9 +127,11 @@ export function transformResponse(listing: TransformableListing, photoLimit: num
   const distanceList = mapDistanceList(listing.aleanListingData?.DistanceList);
 
   const reviewCount = listing.reviews?.length || 0;
-  const averageRating = listing.reviews?.length
-    ? listing.reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / listing.reviews.length
-    : 0;
+  const averageRating = catalogDisplayRating(
+    !isAlean,
+    listing.averageRating,
+    (listing.reviews ?? []).map((review) => review.rating),
+  );
   return {
     CID: listing.CID ?? null,
     id: listing.id,

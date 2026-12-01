@@ -38,6 +38,7 @@ export type ListingAvgAggregateOutputType = {
   managerId: number | null
   ownerId: number | null
   score: number | null
+  averageRating: number | null
 }
 
 export type ListingSumAggregateOutputType = {
@@ -52,6 +53,7 @@ export type ListingSumAggregateOutputType = {
   managerId: number | null
   ownerId: number | null
   score: number | null
+  averageRating: number | null
 }
 
 export type ListingMinAggregateOutputType = {
@@ -75,6 +77,8 @@ export type ListingMinAggregateOutputType = {
   fixScore: boolean | null
   freshnessOverrideStart: Date | null
   note: string | null
+  aleanReviewUrl: string | null
+  averageRating: number | null
 }
 
 export type ListingMaxAggregateOutputType = {
@@ -98,6 +102,8 @@ export type ListingMaxAggregateOutputType = {
   fixScore: boolean | null
   freshnessOverrideStart: Date | null
   note: string | null
+  aleanReviewUrl: string | null
+  averageRating: number | null
 }
 
 export type ListingCountAggregateOutputType = {
@@ -121,6 +127,8 @@ export type ListingCountAggregateOutputType = {
   fixScore: number
   freshnessOverrideStart: number
   note: number
+  aleanReviewUrl: number
+  averageRating: number
   _all: number
 }
 
@@ -137,6 +145,7 @@ export type ListingAvgAggregateInputType = {
   managerId?: true
   ownerId?: true
   score?: true
+  averageRating?: true
 }
 
 export type ListingSumAggregateInputType = {
@@ -151,6 +160,7 @@ export type ListingSumAggregateInputType = {
   managerId?: true
   ownerId?: true
   score?: true
+  averageRating?: true
 }
 
 export type ListingMinAggregateInputType = {
@@ -174,6 +184,8 @@ export type ListingMinAggregateInputType = {
   fixScore?: true
   freshnessOverrideStart?: true
   note?: true
+  aleanReviewUrl?: true
+  averageRating?: true
 }
 
 export type ListingMaxAggregateInputType = {
@@ -197,6 +209,8 @@ export type ListingMaxAggregateInputType = {
   fixScore?: true
   freshnessOverrideStart?: true
   note?: true
+  aleanReviewUrl?: true
+  averageRating?: true
 }
 
 export type ListingCountAggregateInputType = {
@@ -220,6 +234,8 @@ export type ListingCountAggregateInputType = {
   fixScore?: true
   freshnessOverrideStart?: true
   note?: true
+  aleanReviewUrl?: true
+  averageRating?: true
   _all?: true
 }
 
@@ -330,6 +346,8 @@ export type ListingGroupByOutputType = {
   fixScore: boolean
   freshnessOverrideStart: Date | null
   note: string | null
+  aleanReviewUrl: string | null
+  averageRating: number | null
   _count: ListingCountAggregateOutputType | null
   _avg: ListingAvgAggregateOutputType | null
   _sum: ListingSumAggregateOutputType | null
@@ -376,6 +394,8 @@ export type ListingWhereInput = {
   fixScore?: Prisma.BoolFilter<"Listing"> | boolean
   freshnessOverrideStart?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Listing"> | string | null
+  aleanReviewUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
+  averageRating?: Prisma.FloatNullableFilter<"Listing"> | number | null
   city?: Prisma.XOR<Prisma.CityScalarRelationFilter, Prisma.CityWhereInput>
   type?: Prisma.XOR<Prisma.ListingTypeScalarRelationFilter, Prisma.ListingTypeWhereInput>
   manager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -413,6 +433,8 @@ export type ListingOrderByWithRelationInput = {
   fixScore?: Prisma.SortOrder
   freshnessOverrideStart?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  aleanReviewUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  averageRating?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.CityOrderByWithRelationInput
   type?: Prisma.ListingTypeOrderByWithRelationInput
   manager?: Prisma.UserOrderByWithRelationInput
@@ -432,6 +454,7 @@ export type ListingOrderByWithRelationInput = {
 export type ListingWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   CID?: string
+  aleanReviewUrl?: string
   AND?: Prisma.ListingWhereInput | Prisma.ListingWhereInput[]
   OR?: Prisma.ListingWhereInput[]
   NOT?: Prisma.ListingWhereInput | Prisma.ListingWhereInput[]
@@ -453,6 +476,7 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   fixScore?: Prisma.BoolFilter<"Listing"> | boolean
   freshnessOverrideStart?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Listing"> | string | null
+  averageRating?: Prisma.FloatNullableFilter<"Listing"> | number | null
   city?: Prisma.XOR<Prisma.CityScalarRelationFilter, Prisma.CityWhereInput>
   type?: Prisma.XOR<Prisma.ListingTypeScalarRelationFilter, Prisma.ListingTypeWhereInput>
   manager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -467,7 +491,7 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   manualListingData?: Prisma.XOR<Prisma.ManualListingDataNullableScalarRelationFilter, Prisma.ManualListingDataWhereInput> | null
   aleanListingData?: Prisma.XOR<Prisma.AleanListingDataNullableScalarRelationFilter, Prisma.AleanListingDataWhereInput> | null
   reviews?: Prisma.ReviewListRelationFilter
-}, "id" | "CID">
+}, "id" | "CID" | "aleanReviewUrl">
 
 export type ListingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -490,6 +514,8 @@ export type ListingOrderByWithAggregationInput = {
   fixScore?: Prisma.SortOrder
   freshnessOverrideStart?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  aleanReviewUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  averageRating?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ListingCountOrderByAggregateInput
   _avg?: Prisma.ListingAvgOrderByAggregateInput
   _max?: Prisma.ListingMaxOrderByAggregateInput
@@ -521,6 +547,8 @@ export type ListingScalarWhereWithAggregatesInput = {
   fixScore?: Prisma.BoolWithAggregatesFilter<"Listing"> | boolean
   freshnessOverrideStart?: Prisma.DateTimeNullableWithAggregatesFilter<"Listing"> | Date | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
+  aleanReviewUrl?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
+  averageRating?: Prisma.FloatNullableWithAggregatesFilter<"Listing"> | number | null
 }
 
 export type ListingCreateInput = {
@@ -539,6 +567,8 @@ export type ListingCreateInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -576,6 +606,8 @@ export type ListingUncheckedCreateInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -604,6 +636,8 @@ export type ListingUpdateInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -641,6 +675,8 @@ export type ListingUncheckedUpdateInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -674,6 +710,8 @@ export type ListingCreateManyInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
 }
 
 export type ListingUpdateManyMutationInput = {
@@ -692,6 +730,8 @@ export type ListingUpdateManyMutationInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type ListingUncheckedUpdateManyInput = {
@@ -715,6 +755,8 @@ export type ListingUncheckedUpdateManyInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type ListingListRelationFilter = {
@@ -753,6 +795,8 @@ export type ListingCountOrderByAggregateInput = {
   fixScore?: Prisma.SortOrder
   freshnessOverrideStart?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  aleanReviewUrl?: Prisma.SortOrder
+  averageRating?: Prisma.SortOrder
 }
 
 export type ListingAvgOrderByAggregateInput = {
@@ -767,6 +811,7 @@ export type ListingAvgOrderByAggregateInput = {
   managerId?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  averageRating?: Prisma.SortOrder
 }
 
 export type ListingMaxOrderByAggregateInput = {
@@ -790,6 +835,8 @@ export type ListingMaxOrderByAggregateInput = {
   fixScore?: Prisma.SortOrder
   freshnessOverrideStart?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  aleanReviewUrl?: Prisma.SortOrder
+  averageRating?: Prisma.SortOrder
 }
 
 export type ListingMinOrderByAggregateInput = {
@@ -813,6 +860,8 @@ export type ListingMinOrderByAggregateInput = {
   fixScore?: Prisma.SortOrder
   freshnessOverrideStart?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  aleanReviewUrl?: Prisma.SortOrder
+  averageRating?: Prisma.SortOrder
 }
 
 export type ListingSumOrderByAggregateInput = {
@@ -827,6 +876,7 @@ export type ListingSumOrderByAggregateInput = {
   managerId?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  averageRating?: Prisma.SortOrder
 }
 
 export type ListingNullableScalarRelationFilter = {
@@ -966,6 +1016,14 @@ export type EnumListingSourceTypeFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type ListingCreateNestedOneWithoutManualListingDataInput = {
@@ -1168,6 +1226,8 @@ export type ListingCreateWithoutCityInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnerListingsInput
@@ -1203,6 +1263,8 @@ export type ListingUncheckedCreateWithoutCityInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -1264,6 +1326,8 @@ export type ListingScalarWhereInput = {
   fixScore?: Prisma.BoolFilter<"Listing"> | boolean
   freshnessOverrideStart?: Prisma.DateTimeNullableFilter<"Listing"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Listing"> | string | null
+  aleanReviewUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
+  averageRating?: Prisma.FloatNullableFilter<"Listing"> | number | null
 }
 
 export type ListingCreateWithoutTypeInput = {
@@ -1282,6 +1346,8 @@ export type ListingCreateWithoutTypeInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnerListingsInput
@@ -1317,6 +1383,8 @@ export type ListingUncheckedCreateWithoutTypeInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -1370,6 +1438,8 @@ export type ListingCreateWithoutAmenitiesInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -1406,6 +1476,8 @@ export type ListingUncheckedCreateWithoutAmenitiesInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -1449,6 +1521,8 @@ export type ListingUpdateWithoutAmenitiesInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -1485,6 +1559,8 @@ export type ListingUncheckedUpdateWithoutAmenitiesInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -1512,6 +1588,8 @@ export type ListingCreateWithoutFoodInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -1548,6 +1626,8 @@ export type ListingUncheckedCreateWithoutFoodInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -1591,6 +1671,8 @@ export type ListingUpdateWithoutFoodInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -1627,6 +1709,8 @@ export type ListingUncheckedUpdateWithoutFoodInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -1654,6 +1738,8 @@ export type ListingCreateWithoutInfrastructureInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -1690,6 +1776,8 @@ export type ListingUncheckedCreateWithoutInfrastructureInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -1733,6 +1821,8 @@ export type ListingUpdateWithoutInfrastructureInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -1769,6 +1859,8 @@ export type ListingUncheckedUpdateWithoutInfrastructureInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -1796,6 +1888,8 @@ export type ListingCreateWithoutManualListingDataInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -1832,6 +1926,8 @@ export type ListingUncheckedCreateWithoutManualListingDataInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -1875,6 +1971,8 @@ export type ListingUpdateWithoutManualListingDataInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -1911,6 +2009,8 @@ export type ListingUncheckedUpdateWithoutManualListingDataInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -1938,6 +2038,8 @@ export type ListingCreateWithoutAleanListingDataInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -1974,6 +2076,8 @@ export type ListingUncheckedCreateWithoutAleanListingDataInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -2017,6 +2121,8 @@ export type ListingUpdateWithoutAleanListingDataInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -2053,6 +2159,8 @@ export type ListingUncheckedUpdateWithoutAleanListingDataInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -2080,6 +2188,8 @@ export type ListingCreateWithoutManagerInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnerListingsInput
@@ -2115,6 +2225,8 @@ export type ListingUncheckedCreateWithoutManagerInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -2152,6 +2264,8 @@ export type ListingCreateWithoutOwnerInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -2187,6 +2301,8 @@ export type ListingUncheckedCreateWithoutOwnerInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -2256,6 +2372,8 @@ export type ListingCreateWithoutClosedDatesInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -2292,6 +2410,8 @@ export type ListingUncheckedCreateWithoutClosedDatesInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   amenities?: Prisma.ListingAmenityUncheckedCreateNestedManyWithoutListingInput
@@ -2335,6 +2455,8 @@ export type ListingUpdateWithoutClosedDatesInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -2371,6 +2493,8 @@ export type ListingUncheckedUpdateWithoutClosedDatesInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   amenities?: Prisma.ListingAmenityUncheckedUpdateManyWithoutListingNestedInput
@@ -2398,6 +2522,8 @@ export type ListingCreateWithoutStatisticsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -2434,6 +2560,8 @@ export type ListingUncheckedCreateWithoutStatisticsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -2477,6 +2605,8 @@ export type ListingUpdateWithoutStatisticsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -2513,6 +2643,8 @@ export type ListingUncheckedUpdateWithoutStatisticsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -2540,6 +2672,8 @@ export type ListingCreateWithoutBookingsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -2576,6 +2710,8 @@ export type ListingUncheckedCreateWithoutBookingsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
   amenities?: Prisma.ListingAmenityUncheckedCreateNestedManyWithoutListingInput
@@ -2619,6 +2755,8 @@ export type ListingUpdateWithoutBookingsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -2655,6 +2793,8 @@ export type ListingUncheckedUpdateWithoutBookingsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
   amenities?: Prisma.ListingAmenityUncheckedUpdateManyWithoutListingNestedInput
@@ -2682,6 +2822,8 @@ export type ListingCreateWithoutReviewsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -2718,6 +2860,8 @@ export type ListingUncheckedCreateWithoutReviewsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
@@ -2761,6 +2905,8 @@ export type ListingUpdateWithoutReviewsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -2797,6 +2943,8 @@ export type ListingUncheckedUpdateWithoutReviewsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -2824,6 +2972,8 @@ export type ListingCreateWithoutAleanTourBookingsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   city: Prisma.CityCreateNestedOneWithoutListingsInput
   type: Prisma.ListingTypeCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagerListingsInput
@@ -2860,6 +3010,8 @@ export type ListingUncheckedCreateWithoutAleanTourBookingsInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutListingInput
   closedDates?: Prisma.ClosedDatesUncheckedCreateNestedManyWithoutListingInput
   amenities?: Prisma.ListingAmenityUncheckedCreateNestedManyWithoutListingInput
@@ -2903,6 +3055,8 @@ export type ListingUpdateWithoutAleanTourBookingsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -2939,6 +3093,8 @@ export type ListingUncheckedUpdateWithoutAleanTourBookingsInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
   amenities?: Prisma.ListingAmenityUncheckedUpdateManyWithoutListingNestedInput
@@ -2970,6 +3126,8 @@ export type ListingCreateManyCityInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
 }
 
 export type ListingUpdateWithoutCityInput = {
@@ -2988,6 +3146,8 @@ export type ListingUpdateWithoutCityInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnerListingsNestedInput
@@ -3023,6 +3183,8 @@ export type ListingUncheckedUpdateWithoutCityInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -3055,6 +3217,8 @@ export type ListingUncheckedUpdateManyWithoutCityInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type ListingCreateManyTypeInput = {
@@ -3077,6 +3241,8 @@ export type ListingCreateManyTypeInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
 }
 
 export type ListingUpdateWithoutTypeInput = {
@@ -3095,6 +3261,8 @@ export type ListingUpdateWithoutTypeInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnerListingsNestedInput
@@ -3130,6 +3298,8 @@ export type ListingUncheckedUpdateWithoutTypeInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -3162,6 +3332,8 @@ export type ListingUncheckedUpdateManyWithoutTypeInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type ListingCreateManyManagerInput = {
@@ -3184,6 +3356,8 @@ export type ListingCreateManyManagerInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
 }
 
 export type ListingCreateManyOwnerInput = {
@@ -3206,6 +3380,8 @@ export type ListingCreateManyOwnerInput = {
   fixScore?: boolean
   freshnessOverrideStart?: Date | string | null
   note?: string | null
+  aleanReviewUrl?: string | null
+  averageRating?: number | null
 }
 
 export type ListingUpdateWithoutManagerInput = {
@@ -3224,6 +3400,8 @@ export type ListingUpdateWithoutManagerInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnerListingsNestedInput
@@ -3259,6 +3437,8 @@ export type ListingUncheckedUpdateWithoutManagerInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -3291,6 +3471,8 @@ export type ListingUncheckedUpdateManyWithoutManagerInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type ListingUpdateWithoutOwnerInput = {
@@ -3309,6 +3491,8 @@ export type ListingUpdateWithoutOwnerInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   city?: Prisma.CityUpdateOneRequiredWithoutListingsNestedInput
   type?: Prisma.ListingTypeUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagerListingsNestedInput
@@ -3344,6 +3528,8 @@ export type ListingUncheckedUpdateWithoutOwnerInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutListingNestedInput
   aleanTourBookings?: Prisma.AleanTourBookingUncheckedUpdateManyWithoutListingNestedInput
   closedDates?: Prisma.ClosedDatesUncheckedUpdateManyWithoutListingNestedInput
@@ -3376,6 +3562,8 @@ export type ListingUncheckedUpdateManyWithoutOwnerInput = {
   fixScore?: Prisma.BoolFieldUpdateOperationsInput | boolean
   freshnessOverrideStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aleanReviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  averageRating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 
@@ -3493,6 +3681,8 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   fixScore?: boolean
   freshnessOverrideStart?: boolean
   note?: boolean
+  aleanReviewUrl?: boolean
+  averageRating?: boolean
   city?: boolean | Prisma.CityDefaultArgs<ExtArgs>
   type?: boolean | Prisma.ListingTypeDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
@@ -3531,6 +3721,8 @@ export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   fixScore?: boolean
   freshnessOverrideStart?: boolean
   note?: boolean
+  aleanReviewUrl?: boolean
+  averageRating?: boolean
   city?: boolean | Prisma.CityDefaultArgs<ExtArgs>
   type?: boolean | Prisma.ListingTypeDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
@@ -3558,6 +3750,8 @@ export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   fixScore?: boolean
   freshnessOverrideStart?: boolean
   note?: boolean
+  aleanReviewUrl?: boolean
+  averageRating?: boolean
   city?: boolean | Prisma.CityDefaultArgs<ExtArgs>
   type?: boolean | Prisma.ListingTypeDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
@@ -3585,9 +3779,11 @@ export type ListingSelectScalar = {
   fixScore?: boolean
   freshnessOverrideStart?: boolean
   note?: boolean
+  aleanReviewUrl?: boolean
+  averageRating?: boolean
 }
 
-export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "CID" | "validated" | "sourceType" | "cityId" | "typeId" | "seaDistance" | "address" | "title" | "minPrice" | "hotelLevel" | "longitude" | "latitude" | "managerId" | "ownerId" | "score" | "fixScore" | "freshnessOverrideStart" | "note", ExtArgs["result"]["listing"]>
+export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "CID" | "validated" | "sourceType" | "cityId" | "typeId" | "seaDistance" | "address" | "title" | "minPrice" | "hotelLevel" | "longitude" | "latitude" | "managerId" | "ownerId" | "score" | "fixScore" | "freshnessOverrideStart" | "note" | "aleanReviewUrl" | "averageRating", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   city?: boolean | Prisma.CityDefaultArgs<ExtArgs>
   type?: boolean | Prisma.ListingTypeDefaultArgs<ExtArgs>
@@ -3657,6 +3853,8 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     fixScore: boolean
     freshnessOverrideStart: Date | null
     note: string | null
+    aleanReviewUrl: string | null
+    averageRating: number | null
   }, ExtArgs["result"]["listing"]>
   composites: {}
 }
@@ -4114,6 +4312,8 @@ export interface ListingFieldRefs {
   readonly fixScore: Prisma.FieldRef<"Listing", 'Boolean'>
   readonly freshnessOverrideStart: Prisma.FieldRef<"Listing", 'DateTime'>
   readonly note: Prisma.FieldRef<"Listing", 'String'>
+  readonly aleanReviewUrl: Prisma.FieldRef<"Listing", 'String'>
+  readonly averageRating: Prisma.FieldRef<"Listing", 'Float'>
 }
     
 

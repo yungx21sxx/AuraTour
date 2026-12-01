@@ -1,5 +1,5 @@
 <script setup lang="ts">
-      import { formatStayQuery } from '#shared/booking/stayQuery';
+  import { formatStayQuery } from '#shared/booking/stayQuery';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { useListingPageContext } from '~/modules/Listing/features/listing-session';
@@ -166,6 +166,24 @@
       createdAt: isManual ? listing.value?.createdAt : aleanListing.value?.createdAt,
     };
   });
+  const ratingValue = computed(() => {
+    if (listingSourceType.value === 'ALEAN') {
+      return aleanListing.value?.reviewCount ? (aleanListing.value.averageRating ?? null) : null;
+    }
+
+    return listing.value?.averageRating ?? null;
+  });
+  const ratingLabel = computed(() => {
+    if (ratingValue.value == null) {
+      return '';
+    }
+
+    return ratingValue.value.toLocaleString('ru-RU', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  });
+  const showRating = computed(() => ratingValue.value != null);
   const formattedCreatedAt = computed(() => {
     if (!headerData.value.createdAt) {
       return '';
@@ -243,11 +261,21 @@
     </div>
 
     <!-- title -->
-    <h1
-      class="text-2xl md:text-3xl lg:text-[34px] font-semibold text-primary-700 mt-6 mb-6 md:mb-4 leading-tight"
-    >
-      {{ headerData.title }}
-    </h1>
+    <div class="mt-6 mb-6 flex items-start justify-between gap-3 md:mb-4">
+      <h1
+        class="min-w-0 text-2xl font-semibold leading-tight text-primary-700 md:text-3xl lg:text-[34px]"
+      >
+        {{ headerData.title }}
+      </h1>
+      <a
+        v-if="showRating"
+        href="#reviews"
+        class="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-100 px-3 py-1.5 text-primary-800 no-underline"
+      >
+        <UIcon name="i-lucide-star" class="size-[18px] fill-primary-700 text-primary-700" />
+        <span class="text-base font-semibold leading-none">{{ ratingLabel }}</span>
+      </a>
+    </div>
 
     <!-- creation date -->
     <UBadge

@@ -9,6 +9,7 @@ import { prisma } from '#server/db/prisma';
 import { CacheUtils } from '#server/utils/cache.utils';
 
 import {
+  catalogDisplayRating,
   getAleanInfrastructureNames,
   mapDistanceList,
   serializeDate,
@@ -220,15 +221,16 @@ export async function getListingsByIDs(
       address: listing.address,
       area: manualData ? manualData.area : null,
       places: manualData ? manualData.places : null,
-      averageRating: 0,
       reviewCount: listing.reviews.length,
       createdAt: listing.createdAt,
       validated: listing.validated,
     };
 
-    // Расчет рейтинга
-    const averageRating =
-      listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
+    const averageRating = catalogDisplayRating(
+      isManual,
+      listing.averageRating,
+      listing.reviews.map((review) => review.rating),
+    );
 
     // Обработка медиа
     const photos = isManual
@@ -263,7 +265,7 @@ export async function getListingsByIDs(
       distanceList: !isManual ? mapDistanceList(aleanData?.DistanceList) : null,
       isHotelType,
       sourceType: isManual ? 'MANUAL' : ('ALEAN' as ListingSourceType),
-      averageRating: parseFloat(averageRating.toFixed(2)),
+      averageRating,
       avatar: null,
       infrastructure: isManual
         ? listing.infrastructure.map((item) => item.infrastructure.name)
