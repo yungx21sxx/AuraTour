@@ -4,6 +4,7 @@ import type {
   IListingMapResponse,
   ListingSourceType,
 } from '#shared/types/response/listing.response';
+import { prisma } from '#server/db/prisma';
 import { CacheUtils } from '#server/utils/cache.utils';
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
 
@@ -35,6 +36,18 @@ export async function searchFilteredListings<
       : { listings: [], count: 0 }) as unknown as T;
   }
 
+  const ratedReviews = await prisma.review.groupBy({
+    by: ['listingId'],
+    where: { rating: { not: null } },
+    _avg: { rating: true },
+  });
+  const manualRatings = new Map(
+    ratedReviews.map((row) => [
+      row.listingId,
+      row._avg.rating == null ? 0 : Number((row._avg.rating * 2).toFixed(1)),
+    ]),
+  );
+
   const calculatedListings = listings.map((listing) => {
     // Определяем тип объекта
     const isManual = !!listing.manualListingData;
@@ -55,7 +68,6 @@ export async function searchFilteredListings<
       area: manualData ? manualData.area : null,
       places: manualData ? manualData.area : null,
       seaDistance: listing.seaDistance,
-      averageRating: 0,
       infrastructure: infrastructure,
       reviewCount: listing.reviews.length,
       longitude: listing.longitude,
@@ -66,9 +78,9 @@ export async function searchFilteredListings<
       fixScore: listing.fixScore,
     };
 
-    // Расчет рейтинга
-    const averageRating =
-      listing.reviews.reduce((acc, curr) => acc + curr.rating, 0) / baseData.reviewCount || 0;
+    const averageRating = isManual
+      ? (manualRatings.get(listing.id) ?? 0)
+      : (listing.averageRating ?? 0);
 
     const manualPhotos = sortPhotosByPosition(manualData?.photos).map((photo) => photo.urlMin);
     const photos = isManual ? manualPhotos : aleanData?.HotelImageList.map((img) => img.Url) || [];
@@ -85,7 +97,7 @@ export async function searchFilteredListings<
       distanceList: !isManual ? mapDistanceList(aleanData?.DistanceList) : null,
       isHotelType,
       sourceType: isManual ? 'MANUAL' : 'ALEAN',
-      averageRating: parseFloat(averageRating.toFixed(2)),
+      averageRating,
     };
   });
 

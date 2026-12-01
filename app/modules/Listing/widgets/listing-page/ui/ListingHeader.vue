@@ -5,6 +5,7 @@
     mdiHeartOutline,
     mdiMapMarkerOutline,
     mdiShareVariant,
+    mdiStar,
     mdiWaves,
   } from '@mdi/js';
   import { formatStayQuery } from '#shared/booking/stayQuery';
@@ -168,6 +169,24 @@
       createdAt: isManual ? listing.value?.createdAt : aleanListing.value?.createdAt,
     };
   });
+  const ratingValue = computed(() => {
+    if (listingSourceType.value === 'ALEAN') {
+      return aleanListing.value?.reviewCount ? (aleanListing.value.averageRating ?? null) : null;
+    }
+
+    return listing.value?.averageRating ?? null;
+  });
+  const ratingLabel = computed(() => {
+    if (ratingValue.value == null) {
+      return '';
+    }
+
+    return ratingValue.value.toLocaleString('ru-RU', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  });
+  const showRating = computed(() => ratingValue.value != null);
   const formattedCreatedAt = computed(() => {
     if (!headerData.value.createdAt) {
       return '';
@@ -233,11 +252,21 @@
     </div>
 
     <!-- title -->
-    <h1
-      class="text-2xl md:text-3xl lg:text-[34px] font-semibold text-md3-primary mt-6 mb-6 md:mb-4 leading-tight"
-    >
-      {{ headerData.title }}
-    </h1>
+    <div class="mt-6 mb-6 md:mb-4 flex items-start justify-between gap-3">
+      <h1
+        class="min-w-0 text-2xl md:text-3xl lg:text-[34px] font-semibold text-md3-primary leading-tight"
+      >
+        {{ headerData.title }}
+      </h1>
+      <a
+        v-if="showRating"
+        href="#reviews"
+        class="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-md3-primaryContainer px-3 py-1.5 text-md3-onPrimaryContainer no-underline"
+      >
+        <v-icon :icon="mdiStar" size="18" />
+        <span class="text-base font-semibold leading-none">{{ ratingLabel }}</span>
+      </a>
+    </div>
 
     <!-- creation date -->
     <v-chip

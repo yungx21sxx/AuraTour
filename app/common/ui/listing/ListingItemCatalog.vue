@@ -15,6 +15,7 @@
     mdiHeartOutline,
     mdiMapMarker,
     mdiScoreboard,
+    mdiStar,
   } from '@mdi/js';
   import { format } from 'date-fns';
   import { storeToRefs } from 'pinia';
@@ -164,6 +165,18 @@
   });
 
   const includeIcons = [mdiBedOutline, mdiAirplane, mdiCarOutline] as const;
+
+  const ratingLabel = computed(() => {
+    const value = item.value?.averageRating;
+    if (!value) {
+      return '';
+    }
+
+    return value.toLocaleString('ru-RU', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  });
 </script>
 
 <template>
@@ -256,15 +269,25 @@
         <v-chip v-else variant="flat" color="success"> Объект размещен </v-chip>
       </div>
 
-      <NuxtLink
-        :to="listingLink"
-        :target="openBlank ? '_blank' : null"
-        :rel="!item.isHotelType ? 'nofollow' : null"
-      >
-        <h3 class="mb-2 overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold">
-          {{ item.title }}
-        </h3>
-      </NuxtLink>
+      <div class="mb-2 flex items-start gap-2">
+        <NuxtLink
+          :to="listingLink"
+          class="min-w-0 flex-1"
+          :target="openBlank ? '_blank' : null"
+          :rel="!item.isHotelType ? 'nofollow' : null"
+        >
+          <h3 class="overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold">
+            {{ item.title }}
+          </h3>
+        </NuxtLink>
+        <span
+          v-if="ratingLabel"
+          class="mt-0.5 inline-flex shrink-0 items-center gap-0.5 rounded-full bg-md3-primaryContainer px-2 py-1 text-sm font-semibold leading-none text-md3-onPrimaryContainer"
+        >
+          <v-icon :icon="mdiStar" size="14" />
+          {{ ratingLabel }}
+        </span>
+      </div>
 
       <div class="-ml-1 mb-3 mt-1 flex items-center gap-1 text-sm text-md3-secondary">
         <v-icon color="primary" :icon="mdiMapMarker"></v-icon>

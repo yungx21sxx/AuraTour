@@ -1,4 +1,5 @@
 import { prisma } from '#server/db/prisma';
+import { getManualReviewSummary } from '#server/modules/listing/reviews';
 import type {
   ManualListingDataResponse,
   PhotoResponse,
@@ -174,6 +175,7 @@ export default defineEventHandler(async (event) => {
       photos: room.photos.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map(mapPhoto),
       includedDescription: room.includedDescription,
     })),
+    ...(await getManualReviewSummary(listing.id)),
   };
 
   return response;

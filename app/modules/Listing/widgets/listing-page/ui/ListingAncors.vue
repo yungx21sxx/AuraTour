@@ -42,6 +42,11 @@
       enable: true,
     },
     {
+      name: 'Отзывы',
+      id: 'reviews',
+      enable: true,
+    },
+    {
       name: 'Правила',
       id: 'rules',
       enable: true,
@@ -51,11 +56,6 @@
       id: 'map',
       enable: true,
     },
-    // {
-    // 	name: 'Отзывы',
-    // 	id: 'reviews',
-    // 	enable: true,
-    // },
   ];
 
   const computedLinks = computed(() => links.filter((link) => link.enable));

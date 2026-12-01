@@ -90,6 +90,10 @@ export interface AleanHotelDescription extends MainListingData {
   InfrastructureObjectList?: ContentTreeType[];
   /** Список URL с изображениями отеля */
   HotelImageList?: ImageListType;
+  /** Средний рейтинг с сайта Алеан */
+  averageRating: number | null;
+  /** Количество отзывов Алеан */
+  reviewCount: number;
 }
 
 /**

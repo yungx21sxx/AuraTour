@@ -1322,14 +1322,6 @@ export type AleanListingDataUncheckedUpdateOneWithoutListingNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AleanListingDataUpdateToOneWithWhereWithoutListingInput, Prisma.AleanListingDataUpdateWithoutListingInput>, Prisma.AleanListingDataUncheckedUpdateWithoutListingInput>
 }
 
-export type NullableFloatFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type AleanListingDataCreateNestedOneWithoutMealListInput = {
   create?: Prisma.XOR<Prisma.AleanListingDataCreateWithoutMealListInput, Prisma.AleanListingDataUncheckedCreateWithoutMealListInput>
   connectOrCreate?: Prisma.AleanListingDataCreateOrConnectWithoutMealListInput

@@ -165,7 +165,11 @@ model Listing {
   // === Данные из разных источников ===
   manualListingData ManualListingData? // Ручное заполнение
   aleanListingData  AleanListingData? // Автоматическая синхронизация
-  reviews           Review[] // Отзывы гостей
+  reviews           Review[] // Отзывы гостей и выгрузка с Алеан
+
+  // Страница отзывов на сайте Алеан. По ней периодически обновляем отзывы.
+  aleanReviewUrl String? @unique
+  averageRating  Float?
 }
 
 // Детализация для ручного ввода данных
@@ -534,19 +538,32 @@ model BonusTransaction {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+enum ReviewSource {
+  USER
+  ADMIN
+  ALEAN
+}
+
+// Один список отзывов. source говорит клиенту, чья это запись:
+// USER — гость на нашем сайте, ADMIN — сотрудник, ALEAN — выгрузка с сайта Алеан.
+// Выгрузка заменяет только строки ALEAN.
 model Review {
-  id              Int       @id @default(autoincrement())
+  id              Int          @id @default(autoincrement())
+  source          ReviewSource
   text            String
-  rating          Int
   userName        String?
-  isAdminCreated  Boolean   @default(false)
-  createdAt       DateTime  @default(now())
+  rating          Int?
+  serviceLiked    Boolean?
+  reviewedAt      DateTime
+  createdAt       DateTime     @default(now())
   listingCheckIn  DateTime?
   listingCheckOut DateTime?
   userId          Int?
   listingId       Int
-  listing         Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  user            User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing         Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user            User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, source])
 }
 
 model Meal {
