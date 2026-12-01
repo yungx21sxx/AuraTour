@@ -1,12 +1,12 @@
 <template>
-  <NuxtLoadingIndicator color="#AAC7FF" />
-  <v-app theme="light">
+  <UApp>
+    <NuxtLoadingIndicator color="#AAC7FF" />
     <NuxtLayout>
       <NuxtPage />
       <AuthModal />
     </NuxtLayout>
     <UINotificationSnackbar />
-  </v-app>
+  </UApp>
 </template>
 
 <script setup lang="ts">

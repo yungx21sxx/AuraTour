@@ -1,81 +1,82 @@
 <script setup lang="ts">
   import type { IFilterProperty } from '~/modules/Search/types/response.types';
-
-  import useShowListingCount from '~/common/lib/useShowListingCount';
-  import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
+    import useShowListingCount from '~/common/lib/useShowListingCount';
+  
   const showListingCount = useShowListingCount();
-
   const modelValue = defineModel<number[] | string[]>();
 
-  const { show = true } = defineProps<{
+  const { show = true, variants } = defineProps<{
     title: string;
     variants: IFilterProperty[] | null;
     show?: boolean;
   }>();
 
-  const showTypes = ref(show);
+  const open = ref(show);
+
+  const items = computed(() =>
+    (variants ?? []).map((variant) => ({
+      label: variant.name,
+      value: variant.id,
+      count: variant.count,
+      disabled: variant.count === 0,
+    })),
+  );
+
+  function isChecked(value: number | string) {
+    return (modelValue.value ?? []).some((item) => item === value);
+  }
+
+  function toggle(value: number | string, checked: boolean | 'indeterminate') {
+    const current = modelValue.value ?? [];
+    const next =
+      checked === true
+        ? current.some((item) => item === value)
+          ? current
+          : [...current, value]
+        : current.filter((item) => item !== value);
+
+    modelValue.value = next as number[] | string[];
+  }
 </script>
 
 <template>
-  <div class="filter">
-    <div class="filter__title filter__title_checkbox">
-      <span>{{ title }}</span>
-      <v-btn
-        :icon="showTypes ? mdiChevronUp : mdiChevronDown"
-        variant="text"
-        aria-label="show"
-        @click="showTypes = !showTypes"
-      ></v-btn>
-    </div>
-    <v-expand-transition>
-      <div v-show="showTypes">
-        <v-checkbox
-          v-for="{ count, id, name } of variants"
-          :key="id"
-          v-model="modelValue"
-          hide-details
-          color="primary"
-          :value="id"
-          :disabled="count === 0"
-          class="filter__checkbox"
+  <section class="border-b border-neutral-200 py-3">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between gap-3 py-1 text-left"
+      :aria-expanded="open"
+      @click="open = !open"
+    >
+      <span class="text-sm font-semibold text-secondary-900">{{ title }}</span>
+      <UIcon
+        name="i-lucide-chevron-down"
+        class="size-[18px] shrink-0 text-secondary-400 transition-transform"
+        :class="open ? 'rotate-180' : ''"
+      />
+    </button>
+
+    <ul v-show="open" class="mt-1 flex flex-col">
+      <li v-for="item in items" :key="String(item.value)">
+        <label
+          class="flex items-center gap-2.5 rounded-lg px-1 py-1.5"
+          :class="item.disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer hover:bg-neutral-100'"
         >
-          <template #label>
-            <span class="filter__label">{{ name }}</span>
-          </template>
-          <template v-if="showListingCount" #append>{{ count }}</template>
-        </v-checkbox>
-      </div>
-    </v-expand-transition>
-  </div>
+          <UCheckbox
+            :model-value="isChecked(item.value)"
+            :disabled="item.disabled"
+            color="primary"
+            size="sm"
+            @update:model-value="toggle(item.value, $event)"
+          />
+          <span class="min-w-0 flex-1 truncate text-sm text-secondary-900">{{ item.label }}</span>
+          <span
+            v-if="showListingCount"
+            class="shrink-0 text-xs tabular-nums text-secondary-500"
+          >
+            {{ item.count }}
+          </span>
+        </label>
+      </li>
+    </ul>
+  </section>
 </template>
-
-<style scoped lang="scss">
-  .filter {
-    margin-bottom: 8px;
-
-    &__label {
-      font-size: 14px;
-    }
-
-    &__checkbox {
-      margin-left: -8px;
-      margin-bottom: -8px;
-    }
-
-    &__title {
-      font-weight: 600;
-      display: block;
-
-      &_checkbox {
-        margin-bottom: -8px !important;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        button {
-          margin-right: -16px;
-        }
-      }
-    }
-  }
-</style>

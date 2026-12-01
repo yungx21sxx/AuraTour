@@ -2,6 +2,7 @@
   import { getWordWithProperEnding } from '#shared/utils/wordForms';
   import { useListingPageContext } from '~/modules/Listing/features/listing-session';
   import ListingRoomItem from '~/modules/Listing/widgets/listing-page/ui/ListingRoomItem.vue';
+  import VTitle from '~/common/ui/base/VTitle.vue';
 
   const { document, stay, quote, openDatePicker } = useListingPageContext();
   const listing = computed(() =>
@@ -34,35 +35,18 @@
 
 <template>
   <div v-if="rooms.length > 0" class="rooms mt-8">
-    <h2 class="rooms__title">Номера и цены</h2>
-    <v-alert v-if="!hasBookingDates" class="mb-4" type="info" color="primary" variant="tonal">
-      <template #text>
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p class="font-semibold text-slate-900">Выберите даты проживания</p>
-            <p class="mt-1 text-sm text-slate-600">Чтобы посмотреть доступность и цены номеров</p>
-          </div>
-          <v-btn
-            color="primary"
-            variant="flat"
-            class="w-full shrink-0 sm:w-auto"
-            @click="openDatePicker()"
-          >
-            Выбрать даты
-          </v-btn>
-        </div>
+    <VTitle title="Номера и цены" align="left" />
+    <UAlert v-if="!hasBookingDates" title="Выберите даты проживания" description="Чтобы посмотреть доступность и цены номеров" class="mb-4" color="info" variant="subtle">
+      <template #actions>
+        <UButton color="primary" class="w-full shrink-0 sm:w-auto" @click="openDatePicker()">
+          Выбрать даты
+        </UButton>
       </template>
-    </v-alert>
-    <v-alert
-      v-if="extraPlacesInfo"
-      class="mb-6"
-      type="info"
-      color="primary"
-      :text="extraPlacesInfo"
-    ></v-alert>
-    <v-expansion-panels multiple>
+    </UAlert>
+    <UAlert v-if="extraPlacesInfo" title="Дополнительное место" description="extraPlacesInfo" class="mb-6" color="info" variant="subtle" />
+    <div class="space-y-2">
       <ListingRoomItem v-for="room of rooms" :key="room.id" :room="room" />
-    </v-expansion-panels>
+    </div>
   </div>
 </template>
 

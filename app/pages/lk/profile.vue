@@ -1,11 +1,10 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import { mdiCashCheck, mdiRotateLeft, mdiRotateRight } from '@mdi/js';
-  import { useAuth } from '~/common/auth/useAuth';
+import { SCOPES } from '#shared/auth/scopes';
+    import { useAuth } from '~/common/auth/useAuth';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { formatDate } from '~/common/lib/listing/dates';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+    import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
   import { apiFetch } from '~/common/api/client';
   import LkPageHeader from '~/common/lk/LkPageHeader.vue';
@@ -47,7 +46,7 @@
     },
   });
 
-  const snackbar = ref(false);
+  const toast = useToast();
 
   const adminEditData = ref({
     telegram: user.value.telegram as undefined | string,
@@ -56,7 +55,7 @@
   });
 
   const fileLoading = ref(false);
-  const avatar = ref(null);
+  const avatar = ref<File | null>(null);
   const isError = ref(false);
 
   async function updateUserInfo() {
@@ -84,7 +83,12 @@
       });
       await refreshAuthUser();
       await refresh();
-      snackbar.value = true;
+      toast.add({
+        title: 'Изменения сохранены',
+        color: 'success',
+        duration: 2000,
+        close: true,
+      });
     } catch (e) {
       isError.value = true;
       console.log(e);
@@ -170,68 +174,92 @@
   <p class="mb-6 mt-6">
     Дата регистрации: <strong>{{ formatDate(new Date(currentUser.createdAt)) }}</strong>
   </p>
-  <v-text-field v-model="userEditFromData.name" label="Имя"></v-text-field>
-  <v-text-field v-model="userEditFromData.surname" label="Фамилия"></v-text-field>
-  <v-text-field v-model="userEditFromData.patronymic" label="Отчество"></v-text-field>
-  <v-text-field v-model="userEditFromData.email" type="email" label="Почта"></v-text-field>
-  <PhoneInput v-model="userEditPhone" label="Телефон"></PhoneInput>
+  <div class="flex flex-col gap-4">
+    <UFormField label="Имя">
+      <UInput v-model="userEditFromData.name" class="w-full" />
+    </UFormField>
+    <UFormField label="Фамилия">
+      <UInput v-model="userEditFromData.surname" class="w-full" />
+    </UFormField>
+    <UFormField label="Отчество">
+      <UInput v-model="userEditFromData.patronymic" class="w-full" />
+    </UFormField>
+    <UFormField label="Почта">
+      <UInput v-model="userEditFromData.email" type="email" class="w-full" />
+    </UFormField>
+    <PhoneInput v-model="userEditPhone" label="Телефон"></PhoneInput>
+  </div>
 
-  <div v-if="isAdmin">
-    <v-file-input v-model="avatar" label="Загрузить аватар" :show-size="1000" />
-    <BtnPrimary class="mb-4" :loading="fileLoading" @click="uploadAvatar">Загрузить</BtnPrimary>
-    <v-img
-      v-if="uploadedPhoto"
-      class="pa-2"
-      aspect-ratio="1"
-      cover
-      height="200px"
-      width="200px"
-      :src="uploadedPhoto.urlMin"
-    >
-      <div class="image-control">
+  <div v-if="isAdmin" class="mt-4 flex flex-col gap-4">
+    <UFileUpload v-model="avatar" label="Загрузить аватар" />
+    <BtnPrimary class="mb-4 w-fit" :loading="fileLoading" @click="uploadAvatar">Загрузить</BtnPrimary>
+    <div v-if="uploadedPhoto" class="relative h-[200px] w-[200px]">
+      <img :src="uploadedPhoto.urlMin" alt="" class="h-full w-full object-cover" />
+      <div class="image-control absolute inset-0">
         <div class="rotate-btns">
-          <v-btn
-            class="delete-btn"
-            :icon="mdiRotateLeft"
-            density="compact"
-            color="#fff"
+          <UButton
+            square
+            size="sm"
+            color="neutral"
+            variant="solid"
+            class="delete-btn bg-white text-secondary-900"
+            aria-label="Повернуть влево"
             @click="rotate({ target: 'left', photoId: uploadedPhoto.photoId })"
-          ></v-btn>
-          <v-btn
-            class="delete-btn"
-            :icon="mdiRotateRight"
-            density="compact"
-            color="#fff"
+          >
+            <UIcon name="i-lucide-rotate-ccw" class="size-5" />
+          </UButton>
+          <UButton
+            square
+            size="sm"
+            color="neutral"
+            variant="solid"
+            class="delete-btn bg-white text-secondary-900"
+            aria-label="Повернуть вправо"
             @click="rotate({ target: 'right', photoId: uploadedPhoto.photoId })"
-          ></v-btn>
+          >
+            <UIcon name="i-lucide-rotate-cw" class="size-5" />
+          </UButton>
         </div>
       </div>
-    </v-img>
+    </div>
     <div class="mb-4">Имя пользователя без знака @</div>
-    <v-text-field v-model="adminEditData.telegram" label="Ник в телеграмм"></v-text-field>
-    <v-text-field v-model="adminEditData.maxMessengerLink" label="Ссылка на MAX"></v-text-field>
+    <UFormField label="Ник в телеграмм">
+      <UInput v-model="adminEditData.telegram" class="w-full" />
+    </UFormField>
+    <UFormField label="Ссылка на MAX">
+      <UInput v-model="adminEditData.maxMessengerLink" class="w-full" />
+    </UFormField>
   </div>
-  <BtnPrimary :disabled="!editDetected" @click="updateUserInfo">Сохранить изменения</BtnPrimary>
-  <v-alert v-if="isError" type="error">Ошибка при сохранении данных</v-alert>
+  <BtnPrimary class="mt-4" :disabled="!editDetected" @click="updateUserInfo">
+    Сохранить изменения
+  </BtnPrimary>
+  <UAlert
+    v-if="isError"
+    class="mt-4"
+    color="error"
+    variant="subtle"
+    description="Ошибка при сохранении данных"
+  />
   <h2 class="m-0 mt-8 text-lg font-semibold leading-tight text-[#1b1b21]">Бонусы</h2>
   <p class="mb-6">
     Бонусов накопленно: <strong>{{ authUser?.bonusPoints ?? 0 }}</strong>
   </p>
 
-  <v-list lines="two">
-    <v-list-item
-      v-for="transaction of currentUser.BonusTransaction"
-      :title="transaction.description"
-      :prepend-icon="mdiCashCheck"
-      :subtitle="`На сумму: ${Math.abs(transaction.amount).toLocaleString()}`"
-    />
-  </v-list>
-  <v-snackbar v-model="snackbar" :timeout="2000">
-    Изменения сохранены
-    <template #actions>
-      <v-btn color="pink" variant="text" @click="snackbar = false"> Закрыть </v-btn>
-    </template>
-  </v-snackbar>
+  <ul class="divide-y divide-neutral-200">
+    <li
+      v-for="(transaction, index) in currentUser.BonusTransaction"
+      :key="index"
+      class="flex items-center gap-3 py-3"
+    >
+      <UIcon name="i-lucide-banknote" class="size-6 shrink-0 text-primary-700" />
+      <div class="min-w-0">
+        <p class="m-0 font-medium leading-6">{{ transaction.description }}</p>
+        <p class="m-0 text-sm leading-5 text-secondary-500">
+          На сумму: {{ Math.abs(transaction.amount).toLocaleString() }}
+        </p>
+      </div>
+    </li>
+  </ul>
 </template>
 <style scoped lang="scss">
   .image-control {

@@ -1,17 +1,21 @@
 <script setup lang="ts">
+  import { useAuth } from '~/common/auth/useAuth';
   import useAuthModal from '~/common/auth/useAuthModal';
   import useAuthStep from '~/modules/Auth/composables/useAuthStep';
-  import { useAuth } from '~/common/auth/useAuth';
-  import { mdiClose } from '@mdi/js';
   import RegisrationForm from '~/modules/Auth/components/RegisrationForm.vue';
   import LoginForm from '~/modules/Auth/components/LoginForm.vue';
   import OtpConfirmForm from '~/modules/Auth/components/OtpConfirmForm.vue';
   import type { IAuthUser } from '~/modules/Auth/types/user.types';
+  import AppModal from '~/common/ui/base/AppModal.vue';
+
   const { authModalIsOpen, closeAuthModal } = useAuthModal();
-
-  const { isMobile } = useDevice();
-
   const { authStep, updateAuthStep, resetAuthStep } = useAuthStep();
+
+  const isConfirmStep = computed(() => authStep.value.step === 'CONFIRM-CODE');
+
+  function setAuthType(type: 'LOGIN' | 'REGISTRATION') {
+    updateAuthStep({ ...authStep.value, authType: type });
+  }
 
   function onLoginSuccess(email: string) {
     updateAuthStep({
@@ -38,69 +42,59 @@
 </script>
 
 <template>
-  <v-dialog v-model="authModalIsOpen" :fullscreen="isMobile" max-width="500px">
-    <v-card class="modal">
-      <v-card-item>
-        <div class="modal__header">
-          <v-btn
-            class="close-btn"
-            color="#7059FF"
-            :icon="mdiClose"
-            variant="tonal"
-            density="comfortable"
-            @click="closeAuthModal"
-          />
-        </div>
-        <v-window v-model="authStep.step">
-          <v-window-item value="AUTH-PENDING">
-            <h2 class="title">Войти или создать аккаунт</h2>
-            <v-tabs v-model="authStep.authType" align-tabs="center" color="#7059FF">
-              <v-tab value="LOGIN">Вход</v-tab>
-              <v-tab value="REGISTRATION">Регистрация</v-tab>
-            </v-tabs>
-            <v-tabs-window v-model="authStep.authType">
-              <v-tabs-window-item value="LOGIN">
-                <LoginForm @on-success="onLoginSuccess" />
-              </v-tabs-window-item>
-              <v-tabs-window-item value="REGISTRATION">
-                <RegisrationForm @on-success="onRegistrationSuccess" />
-              </v-tabs-window-item>
-            </v-tabs-window>
-            <!--						<p class="text-main mb-4 text-gray">Воити или зарегестрироваться через соц. сети</p>-->
-            <!--						<div id="vk-widget-container"></div>-->
-          </v-window-item>
-          <v-window-item value="CONFIRM-CODE">
-            <OtpConfirmForm @on-success="onAuthSuccess" />
-          </v-window-item>
-        </v-window>
-
-        <p class="policy text-gray">
-          Совершая авторизацию, вы соглашаетесь c
-          <NuxtLink to="/obrabotka-personalnyh-dannyh">обработкой персональных данных</NuxtLink> и
-          <NuxtLink to="/polzovatelskoe-soglashenie"
-            >условиями пользовательских соглашений</NuxtLink
+  <AppModal
+    v-model:open="authModalIsOpen"
+    :title="isConfirmStep ? 'Подтвердите почту' : 'Войти или создать аккаунт'"
+    :description="isConfirmStep ? undefined : 'Код придёт на почту, пароль не нужен'"
+  >
+        <div
+          v-if="!isConfirmStep"
+          class="mb-5 grid grid-cols-2 rounded-full bg-neutral-100 p-1"
+        >
+          <button
+            type="button"
+            class="h-9 cursor-pointer rounded-full border-0 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+            :class="
+              authStep.authType === 'LOGIN'
+                ? 'bg-white text-secondary-900 shadow-sm'
+                : 'bg-transparent text-secondary-500'
+            "
+            @click="setAuthType('LOGIN')"
           >
-        </p>
-      </v-card-item>
-    </v-card>
-  </v-dialog>
+            Вход
+          </button>
+          <button
+            type="button"
+            class="h-9 cursor-pointer rounded-full border-0 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+            :class="
+              authStep.authType === 'REGISTRATION'
+                ? 'bg-white text-secondary-900 shadow-sm'
+                : 'bg-transparent text-secondary-500'
+            "
+            @click="setAuthType('REGISTRATION')"
+          >
+            Регистрация
+          </button>
+        </div>
+
+        <LoginForm v-if="!isConfirmStep && authStep.authType === 'LOGIN'" @on-success="onLoginSuccess" />
+        <RegisrationForm
+          v-else-if="!isConfirmStep"
+          @on-success="onRegistrationSuccess"
+        />
+        <OtpConfirmForm v-else @on-success="onAuthSuccess" />
+
+        <template #footer>
+          <p class="m-0 text-center text-xs leading-relaxed text-secondary-500">
+            Совершая авторизацию, вы соглашаетесь с
+            <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary-700">
+              обработкой персональных данных
+            </NuxtLink>
+            и
+            <NuxtLink to="/polzovatelskoe-soglashenie" class="text-primary-700">
+              условиями пользовательских соглашений
+            </NuxtLink>
+          </p>
+        </template>
+  </AppModal>
 </template>
-
-<style scoped lang="scss">
-  .modal {
-    text-align: center;
-
-    &__header {
-      display: flex;
-      justify-content: end;
-      margin-bottom: 8px;
-    }
-    .title {
-      margin-bottom: 16px;
-    }
-  }
-
-  .policy {
-    font-size: 12px;
-  }
-</style>

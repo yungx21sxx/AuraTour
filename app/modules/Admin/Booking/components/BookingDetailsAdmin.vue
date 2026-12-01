@@ -1,14 +1,8 @@
 <script setup lang="ts">
-  import {
-    mdiAccountOutline,
-    mdiClose,
-    mdiContentCopy,
-    mdiHomeCityOutline,
-    mdiPhone,
-  } from '@mdi/js';
-  import { apiFetch } from '~/common/api/client';
+  import AppModal from '~/common/ui/base/AppModal.vue';
+    import { apiFetch } from '~/common/api/client';
   import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
-  import {
+    import {
     beautifyDates,
     getAleanPaymentStatusText,
     getStatusColor,
@@ -110,21 +104,55 @@
     }
     return getStatusText(booking.status);
   });
-  const statusColor = computed(() => {
+  type StatusUiColor =
+    | 'primary'
+    | 'secondary'
+    | 'tertiary'
+    | 'neutral'
+    | 'error'
+    | 'success'
+    | 'warning'
+    | 'info';
+
+  function uiStatusColor(color: string): StatusUiColor {
+    if (color === 'green') return 'success';
+    if (color === 'red') return 'error';
+    if (color === 'blue') return 'info';
+    if (color === 'orange' || color === 'amber') return 'warning';
+    if (color === 'grey' || color === 'gray') return 'neutral';
+    if (
+      color === 'primary' ||
+      color === 'secondary' ||
+      color === 'tertiary' ||
+      color === 'neutral' ||
+      color === 'error' ||
+      color === 'success' ||
+      color === 'warning' ||
+      color === 'info'
+    ) {
+      return color;
+    }
+    return 'neutral';
+  }
+
+  const rawStatusColor = computed(() => {
     if (booking.isLandlordCreated) return 'green';
     if (booking.aleanPaymentInfo) return 'secondary';
     return getStatusColor(booking.status);
   });
+  const statusColor = computed(() => uiStatusColor(rawStatusColor.value));
   const statusAccent = computed(
     () =>
       ({
         orange: 'bg-amber-400',
+        amber: 'bg-amber-400',
         green: 'bg-emerald-400',
         red: 'bg-rose-400',
         blue: 'bg-sky-400',
         secondary: 'bg-violet-400',
         grey: 'bg-slate-300',
-      })[statusColor.value],
+        gray: 'bg-slate-300',
+      })[rawStatusColor.value],
   );
 
   async function copyPhone() {
@@ -151,12 +179,11 @@
 </script>
 
 <template>
-  <v-dialog
-    v-model="isOpen"
-    max-width="640"
-    :fullscreen="isMobile"
-    scrollable
-    :aria-label="`Бронирование №${booking.id}`"
+  <AppModal
+    v-model:open="isOpen"
+    bare
+    :title="`Бронирование №${booking.id}`"
+    modal-class="max-w-[640px] p-0"
   >
     <div
       class="flex min-h-0 flex-col overflow-hidden bg-white text-slate-900"
@@ -168,24 +195,28 @@
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <h2 class="m-0 text-base font-semibold">Бронь №{{ booking.id }}</h2>
-              <span class="text-sm text-md3-primary">{{ sourceLabel }}</span>
+              <span class="text-sm text-primary-700">{{ sourceLabel }}</span>
             </div>
             <div class="mt-2 flex flex-wrap items-center gap-2">
-              <v-chip :color="statusColor" variant="tonal" size="small">
+              <UBadge :color="statusColor" variant="soft" size="sm">
                 {{ statusText }}
-              </v-chip>
+              </UBadge>
               <span class="text-xs text-slate-500">
                 Создано {{ beautifyDates(booking.createdAt) }}
               </span>
             </div>
           </div>
-          <v-btn
-            :icon="mdiClose"
-            size="small"
-            variant="text"
+          <UButton
+            type="button"
+            color="neutral"
+            variant="ghost"
+            square
+            size="sm"
             aria-label="Закрыть"
             @click="isOpen = false"
-          />
+          >
+            <UIcon name="i-lucide-x" class="size-[18px]" />
+          </UButton>
         </div>
       </header>
 
@@ -205,7 +236,7 @@
             class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
             aria-hidden="true"
           >
-            <v-icon :icon="mdiHomeCityOutline" size="24" />
+            <UIcon name="i-lucide-building" class="size-6" />
           </span>
           <div class="min-w-0">
             <p class="m-0 line-clamp-2 text-base font-semibold leading-5">
@@ -265,11 +296,11 @@
           <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div class="flex min-w-0 flex-1 items-start gap-3">
               <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-md3-primary text-sm font-semibold text-md3-onPrimary"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-700 text-sm font-semibold text-white"
                 aria-hidden="true"
               >
                 <template v-if="guestInitials">{{ guestInitials }}</template>
-                <v-icon v-else :icon="mdiAccountOutline" size="22" />
+                <UIcon v-else name="i-lucide-user" class="size-[22px]" />
               </span>
               <div class="min-w-0">
                 <p class="m-0 text-base font-semibold leading-5 text-slate-900">
@@ -279,23 +310,26 @@
                   <a
                     v-if="phoneHref"
                     :href="phoneHref"
-                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-md3-primary underline decoration-md3-primary underline-offset-2 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 underline decoration-primary-700 underline-offset-2 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
                     :aria-label="`Позвонить ${booking.userPhone}`"
                   >
-                    <v-icon :icon="mdiPhone" size="18" />
+                    <UIcon name="i-lucide-phone" class="size-[18px]" />
                     {{ booking.userPhone }}
                   </a>
                   <span v-else class="text-sm text-slate-500">Телефон не указан</span>
-                  <v-btn
+                  <UButton
                     v-if="booking.userPhone"
-                    size="small"
-                    variant="text"
+                    type="button"
+                    size="sm"
+                    variant="ghost"
                     color="primary"
-                    :prepend-icon="mdiContentCopy"
                     @click="copyPhone"
                   >
+                    <template #leading>
+                      <UIcon name="i-lucide-copy" class="size-[18px]" />
+                    </template>
                     {{ phoneCopied ? 'Скопировано' : 'Скопировать' }}
-                  </v-btn>
+                  </UButton>
                 </div>
                 <p
                   v-if="booking.userEmail"
@@ -309,16 +343,16 @@
                 <p v-else class="m-0 mt-1 text-sm leading-5 text-slate-500">Аккаунт не привязан</p>
               </div>
             </div>
-            <v-btn
+            <UButton
               v-if="booking.user"
               class="w-full sm:w-auto"
               color="primary"
-              variant="flat"
+              variant="solid"
               :to="`/admin/user/${booking.user.id}`"
               :aria-label="`Открыть профиль ${guestName || 'гостя'}`"
             >
               Открыть профиль
-            </v-btn>
+            </UButton>
           </div>
         </section>
 
@@ -375,47 +409,58 @@
         class="flex shrink-0 items-center gap-2 border-t border-slate-200 px-3 pt-2.5 sm:px-5"
         :class="isMobile ? 'pb-[max(0.625rem,env(safe-area-inset-bottom))]' : 'pb-2.5'"
       >
-        <v-btn
-          variant="text"
-          color="red"
-          size="small"
+        <UButton
+          type="button"
+          variant="ghost"
+          color="error"
+          size="sm"
           class="!px-2"
           @click="deleteConfirmOpen = true"
         >
           Удалить
-        </v-btn>
-        <v-btn
+        </UButton>
+        <UButton
           v-if="listingHref"
-          variant="outlined"
-          size="small"
+          variant="outline"
+          color="neutral"
+          size="sm"
           class="!px-3"
           :href="listingHref"
           aria-label="Страница объекта"
         >
           <span class="sm:hidden">Объект</span>
           <span class="hidden sm:inline">Страница объекта</span>
-        </v-btn>
-        <v-btn
+        </UButton>
+        <UButton
           color="primary"
-          variant="flat"
-          size="small"
+          variant="solid"
+          size="sm"
           class="ml-auto !px-3"
           :to="`/admin/bookings/${booking.id}`"
         >
           Редактировать
-        </v-btn>
+        </UButton>
       </footer>
     </div>
-  </v-dialog>
+  </AppModal>
 
-  <v-dialog v-model="deleteConfirmOpen" max-width="420">
-    <div class="rounded-2xl bg-white p-6">
-      <h3 class="m-0 text-lg font-semibold text-slate-900">Удалить бронь №{{ booking.id }}?</h3>
-      <p class="mb-6 mt-2 text-sm text-slate-500">Это действие нельзя отменить.</p>
-      <div class="flex flex-wrap justify-end gap-3">
-        <v-btn variant="text" @click="deleteConfirmOpen = false">Отмена</v-btn>
-        <v-btn color="error" variant="flat" @click="deleteBooking(booking.id)">Удалить</v-btn>
+  <AppModal
+    v-model:open="deleteConfirmOpen"
+    bare
+    :title="`Удалить бронь №${booking.id}?`"
+    modal-class="max-w-[420px]"
+  >
+      <div class="rounded-2xl bg-white p-6">
+        <h3 class="m-0 text-lg font-semibold text-slate-900">Удалить бронь №{{ booking.id }}?</h3>
+        <p class="mb-6 mt-2 text-sm text-slate-500">Это действие нельзя отменить.</p>
+        <div class="flex flex-wrap justify-end gap-3">
+          <UButton type="button" variant="ghost" color="neutral" @click="deleteConfirmOpen = false">
+            Отмена
+          </UButton>
+          <UButton type="button" color="error" variant="solid" @click="deleteBooking(booking.id)">
+            Удалить
+          </UButton>
+        </div>
       </div>
-    </div>
-  </v-dialog>
+  </AppModal>
 </template>

@@ -2,14 +2,14 @@
 <script setup lang="ts">
   import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
-  import { mdiChevronLeft, mdiClose } from '@mdi/js';
-  import { useBookingQueryUtils } from '~/modules/Booking';
+      import { useBookingQueryUtils } from '~/modules/Booking';
   import BookingSearchLocation from '~/common/ui/booking/BookingSearchLocation.vue';
   import TourSearchLocation from '~/common/ui/booking/TourSearchLocation.vue';
   import { useBookingData } from '~/common/stores/useBookingData';
   import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields';
   import { useNotificationStore } from '~/common/notifications/useNotifications';
   import GuestSelectorPanel from '~/modules/Booking/components/GuestSelectorPanel.vue';
+  import AppModal from '~/common/ui/base/AppModal.vue';
   import type {
     ICitySearchItem,
     IListingTypeSearchItem,
@@ -30,6 +30,7 @@
   const bookingData = useBookingData();
   const { tourSearchAlert } = useBookingSearchFields();
   const notifications = useNotificationStore();
+  const device = useDevice();
   const AsyncBookingDatePicker = defineAsyncComponent(
     () => import('~/modules/Booking/components/BookingDatePicker.vue'),
   );
@@ -53,7 +54,7 @@
     default: () => ({ adults: 2, children: 0, childrenAges: [] }),
   });
 
-  const localModelValue = computed({
+  const isOpen = computed({
     get: () => props.modelValue,
     set: (v) => emit('update:modelValue', v),
   });
@@ -75,20 +76,19 @@
     start: props.dateFrom ?? null,
     end: props.dateTo ?? null,
   });
-  const { isMobileOrTablet } = useDevice();
   const showDatePicker = ref(false);
 
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
   watch(
-    [currentTab, localModelValue],
+    [currentTab, isOpen],
     () => {
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
 
       timeoutId = setTimeout(() => {
-        showDatePicker.value = currentTab.value === 'dates' && localModelValue.value;
+        showDatePicker.value = currentTab.value === 'dates' && isOpen.value;
       }, 200);
     },
     { immediate: true },
@@ -114,19 +114,9 @@
     emit('select-hotel', hotel);
     currentTab.value = 'dates';
   }
-  function back() {
-    if (currentTab.value === 'location') {
-      emit('close');
-      localModelValue.value = false;
-    } else if (currentTab.value === 'dates') {
-      currentTab.value = 'location';
-    } else {
-      currentTab.value = 'dates';
-    }
-  }
   function close() {
     emit('close');
-    localModelValue.value = false;
+    isOpen.value = false;
   }
   function saveDatesAndClose() {
     if (range.value.start && range.value.end) {
@@ -152,6 +142,15 @@
   const submitLoading = ref(false);
   const dateAttempted = ref(false);
   const steps = ['location', 'dates', 'guests'] as const;
+  const tabItems = [
+    { label: 'Направление', value: 'location' },
+    { label: 'Даты', value: 'dates' },
+    { label: 'Гости', value: 'guests' },
+  ];
+  const selectedTab = computed({
+    get: () => currentTab.value,
+    set: (value: string) => requestStep(value),
+  });
 
   function hasTourRoute() {
     return Boolean(bookingData.selectedDepartCity) && (bookingData.tourAllAbkhazia || Boolean(bookingData.selectedCity));
@@ -180,7 +179,9 @@
     if (forward) {
       const message = blockedTourStep(next);
       if (message) {
-        notifications.error(message);
+        if (notifications.current?.message !== message || !notifications.isVisible) {
+          notifications.error(message);
+        }
         dateAttempted.value = !hasTourDates();
         return;
       }
@@ -248,77 +249,28 @@
 </script>
 
 <template>
-  <v-dialog
-    v-model="localModelValue"
-    transition="dialog-bottom-transition"
-    :fullscreen="isMobileOrTablet"
-    width="640px"
-  >
-    <div class="sticky top-0 z-50 border-b border-md3-outlineVariant bg-md3-surface">
-      <header class="grid min-h-14 grid-cols-[40px_1fr_40px] items-center gap-2 px-3 py-2">
-        <div class="flex justify-start">
-          <v-btn
-            v-if="!props.singleStep"
-            :icon="mdiChevronLeft"
-            variant="text"
-            color="onSurfaceVariant"
-            aria-label="Назад"
-            @click="back"
-          />
+  <AppModal v-model:open="isOpen" :title="stepTitle" modal-class="max-w-[640px]">
+    <div
+      class="flex flex-col"
+      :class="bookingData.searchMode === 'tours' || !device.isMobile ? 'max-h-[70vh]' : undefined"
+    >
+      <div v-if="!props.singleStep" class="mb-3">
+        <UTabs
+          v-model="selectedTab"
+          :items="tabItems"
+          :content="false"
+          activation-mode="manual"
+          color="primary"
+          class="min-w-0 flex-1"
+        />
         </div>
 
-        <h2 class="text-center text-base font-semibold leading-tight text-md3-onSurface">
-          {{ stepTitle }}
-        </h2>
-
-        <v-btn
-          :icon="mdiClose"
-          variant="text"
-          color="onSurfaceVariant"
-          aria-label="Закрыть"
-          @click="close"
-        />
-      </header>
-
-      <div v-if="!props.singleStep" class="px-4 pb-3 pt-2">
-        <v-tabs
-          :model-value="currentTab"
-          grow
-          hide-slider
-          class="rounded-xl bg-md3-surface"
-          @update:model-value="requestStep"
-        >
-          <v-tab
-            value="location"
-            selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"
-            class="min-w-0 rounded-lg text-sm normal-case"
+      <div class="min-h-0 flex-1 overflow-y-auto">
+          <div
+            v-show="currentTab === 'location' && (!props.singleStep || props.startStep === 'location')"
+            class="mt-4"
+            :class="bookingData.searchMode === 'tours' && 'flex h-full min-h-0 flex-col'"
           >
-            Направление
-          </v-tab>
-          <v-tab
-            value="dates"
-            selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"
-            class="min-w-0 rounded-lg text-sm normal-case"
-          >
-            Даты
-          </v-tab>
-          <v-tab
-            value="guests"
-            selected-class="bg-md3-primaryContainer text-md3-onPrimaryContainer"
-            class="min-w-0 rounded-lg text-sm normal-case"
-          >
-            Гости
-          </v-tab>
-        </v-tabs>
-      </div>
-    </div>
-    <div class="bg-md3-surface overflow-y-auto p-4 h-full">
-      <v-tabs-window v-model="currentTab">
-        <v-tabs-window-item
-          v-if="!props.singleStep || props.startStep === 'location'"
-          value="location"
-        >
-          <div class="mt-4 flex h-full min-h-0 flex-col">
             <TourSearchLocation
               v-if="bookingData.searchMode === 'tours'"
               class="min-h-0 flex-1"
@@ -342,23 +294,25 @@
               @hotel-select="handleHotelSelect"
             />
           </div>
-        </v-tabs-window-item>
-        <v-tabs-window-item v-if="!props.singleStep || props.startStep === 'dates'" value="dates">
-          <div class="p-2">
+
+          <div
+            v-show="currentTab === 'dates' && (!props.singleStep || props.startStep === 'dates')"
+            class="p-2"
+          >
             <div
               v-if="!range.start && !range.end"
               class="header__dates dates mb-4"
-              :class="{ '!text-md3-error': dateAttempted && !range.start && !range.end }"
+              :class="{ '!text-error-700': dateAttempted && !range.start && !range.end }"
             >
-              <h2 class="header__date">Заезд</h2>
-              <p>Введите даты поездки чтобы увидеть цены</p>
+              <h2 class="text-lg font-semibold tracking-tight text-secondary-900">Заезд</h2>
+              <p class="text-sm leading-6 text-secondary-500">Введите даты поездки чтобы увидеть цены</p>
             </div>
             <div v-else class="header__dates mb-4">
-              <h2 class="header__date">
+              <h2 class="text-lg font-semibold tracking-tight text-secondary-900">
                 {{ beautifyDate(range.start || new Date()) }} -
                 {{ beautifyDate(range.end || new Date()) }}
               </h2>
-              <p>
+              <p class="text-sm leading-6 text-secondary-500">
                 {{ calculateDaysBetweenDates(range.start || new Date(), range.end || new Date()) }}
               </p>
             </div>
@@ -374,44 +328,42 @@
                 <div class="min-h-[270px]" />
               </template>
             </Suspense>
-            <v-btn
+            <UButton
               v-if="props.singleStep && showDatePicker"
-              class="mt-4"
-              block
               color="primary"
+              block
+              class="mt-4"
               @click="saveDatesAndClose"
-              >Сохранить</v-btn
             >
+              Сохранить
+            </UButton>
           </div>
-        </v-tabs-window-item>
-        <v-tabs-window-item v-if="!props.singleStep || props.startStep === 'guests'" value="guests">
-          <div class="p-2">
+
+          <div
+            v-show="currentTab === 'guests' && (!props.singleStep || props.startStep === 'guests')"
+            class="p-2"
+          >
             <GuestSelectorPanel v-model:peaple-count="peapleCount" />
           </div>
-        </v-tabs-window-item>
-      </v-tabs-window>
+        </div>
     </div>
 
-    <div
-      v-if="currentTab === 'dates'"
-      class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
-    >
-      <v-btn
-        :disabled="!range.start || !range.end"
-        block
+    <template v-if="currentTab === 'dates'" #footer>
+      <UButton
         color="primary"
+        block
+        class="rounded-full"
+        :disabled="!range.start || !range.end"
         @click="continueFromDates"
       >
         {{ props.singleStep ? 'Сохранить' : 'Продолжить' }}
-      </v-btn>
-    </div>
-    <div
-      v-if="currentTab === 'guests'"
-      class="fixed bottom-0 left-0 right-0 z-40 px-2 py-4 bg-md3-surface border-t border-md3-outlineVariant"
-    >
-      <v-btn
-        block
+      </UButton>
+    </template>
+    <template v-else-if="currentTab === 'guests'" #footer>
+      <UButton
         color="primary"
+        block
+        class="rounded-full"
         :loading="submitLoading"
         @click="!props.singleStep ? handleSubmit() : close()"
       >
@@ -422,7 +374,7 @@
               : 'Найти жилье'
             : 'Сохранить'
         }}
-      </v-btn>
-    </div>
-  </v-dialog>
+      </UButton>
+    </template>
+  </AppModal>
 </template>

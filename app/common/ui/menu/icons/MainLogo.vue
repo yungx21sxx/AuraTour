@@ -57,38 +57,38 @@
     // Темная тема
     &--dark {
       .logo-mountain-primary {
-        @apply fill-md3-primary;
+        fill: var(--color-primary-700);
       }
 
       .logo-mountain-secondary {
-        @apply fill-md3-primaryContainer;
+        fill: var(--color-primary-100);
       }
 
       .logo-text {
-        @apply fill-md3-primary;
+        fill: var(--color-primary-700);
       }
 
       .logo-accent {
-        @apply fill-md3-warning;
+        fill: var(--color-warning);
       }
     }
 
     // Светлая тема
     &--light {
       .logo-mountain-primary {
-        @apply fill-white;
+        fill: #fff;
       }
 
       .logo-mountain-secondary {
-        @apply fill-white;
+        fill: #fff;
       }
 
       .logo-text {
-        @apply fill-white;
+        fill: #fff;
       }
 
       .logo-accent {
-        @apply fill-md3-warning;
+        fill: var(--color-warning);
       }
     }
   }

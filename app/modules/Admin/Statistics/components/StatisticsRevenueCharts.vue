@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { useDisplay } from 'vuetify';
+  import { useMediaQuery } from '@vueuse/core';
   import type { StatisticsCity } from '~/modules/Admin/Statistics/types/statistics.types';
 
   const props = defineProps<{
     cities: StatisticsCity[];
   }>();
-  const { smAndDown } = useDisplay();
+  const smAndDown = useMediaQuery('(max-width: 959px)');
   const chartHeight = computed(() => (smAndDown.value ? 188 : 260));
   const chartRadius = computed(() => (smAndDown.value ? 68 : 96));
 

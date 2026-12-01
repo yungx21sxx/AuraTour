@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { computed } from 'vue';
-  import { LISTING_TYPE_OPTIONS } from '~/modules/Search/constants/listingTypes';
+import { computed } from 'vue';
+      import { LISTING_TYPE_OPTIONS } from '~/modules/Search/constants/listingTypes';
   import type { IFiltersInput } from '~/modules/Search/types/dto.types';
   import type { IFiltersResponse } from '~/modules/Search/types/response.types';
 
@@ -109,21 +109,23 @@
 </script>
 
 <template>
-  <div>
-    <v-chip-group v-if="chips.length" column class="flex flex-wrap gap-2">
-      <v-chip
-        v-for="chip in chips"
-        :key="`${chip.type}:${chip.id ?? 'all'}`"
-        class="mr-1 mb-2"
-        color="primary"
-        variant="outlined"
-        closable
-        @click:close="resetFilterType(chip.type, chip.id)"
+  <div v-if="chips.length" class="flex flex-wrap gap-2">
+    <UBadge
+      v-for="chip in chips"
+      :key="`${chip.type}:${chip.id ?? 'all'}`"
+      color="primary"
+      variant="outline"
+      class="inline-flex items-center gap-1 pr-1"
+    >
+      {{ chip.text }}
+      <button
+        type="button"
+        class="rounded p-0.5 text-secondary-500 hover:text-secondary-900"
+        :aria-label="`Убрать ${chip.text}`"
+        @click="resetFilterType(chip.type, chip.id)"
       >
-        {{ chip.text }}
-      </v-chip>
-    </v-chip-group>
+        <UIcon name="i-lucide-x" class="size-3.5" />
+      </button>
+    </UBadge>
   </div>
 </template>
-
-<style scoped lang="scss"></style>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import type { PricePeriodCreateDTO } from '#shared/types/dto/listing-create.dto';
-  import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  defineProps<{
+    import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
+    defineProps<{
     preview?: boolean;
   }>();
 
@@ -40,6 +39,11 @@
     { index: 11, label: 'Ноябрь' },
     { index: 12, label: 'Декабрь' },
   ];
+
+  const monthItems = months.map((month) => ({
+    label: month.label,
+    value: month.index,
+  }));
 
   const wholeMonth = ref(false);
   const selectedMonth = ref<number | null>(null);
@@ -183,6 +187,11 @@
   const tab = ref(1);
   const jsonDateInput = ref<string | null>(null);
 
+  const periodTabs = [
+    { label: 'Ручной ввод', value: 1 },
+    { label: 'JSON', value: 2 },
+  ];
+
   const createPeriodsFromJson = () => {
     if (!jsonDateInput.value) {
       alert('Введите данные');
@@ -236,83 +245,85 @@
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5">
-    <v-tabs v-model="tab">
-      <v-tab :value="1">Ручной ввод</v-tab>
-      <v-tab :value="2">JSON</v-tab>
-    </v-tabs>
+  <section class="flex flex-col gap-3">
+    <UTabs v-model="tab" :content="false" :items="periodTabs" />
 
-    <v-tabs-window v-model="tab">
-      <v-tabs-window-item :value="1">
-        <v-switch
-          v-model="wholeMonth"
-          class="mt-4"
-          color="primary"
-          label="Весь месяц"
-          hide-details
-        />
-        <template v-if="wholeMonth">
-          <v-select
-            v-model="selectedMonth"
-            class="mt-4"
-            variant="outlined"
-            :items="months"
-            label="Месяц"
-            item-title="label"
-            item-value="index"
+    <div v-if="tab === 1">
+      <USwitch v-model="wholeMonth" class="mt-4" color="primary" label="Весь месяц" />
+      <template v-if="wholeMonth">
+        <UFormField label="Месяц" class="mt-4 w-full">
+          <USelect
+            :model-value="selectedMonth ?? undefined"
+            class="w-full"
+            @update:model-value="selectedMonth = $event == null ? null : Number($event)"
+            :items="monthItems"
+            value-key="value"
+            label-key="label"
           />
-        </template>
-        <template v-else>
-          <div class="mt-4">
-            <div class="mb-4 text-lg font-semibold leading-tight">Начало</div>
-            <div
-              class="flex gap-4 max-[500px]:flex-col max-[500px]:gap-0 [&_.v-input]:min-w-[150px]"
-            >
-              <v-number-input
-                v-model="currentDatesRange.startDay"
-                label="Число"
-                variant="outlined"
+        </UFormField>
+      </template>
+      <template v-else>
+        <div class="mt-4">
+          <div class="mb-4 text-lg font-semibold leading-tight">Начало</div>
+          <div class="flex gap-4 max-[500px]:flex-col max-[500px]:gap-0">
+            <UFormField label="Число" class="w-full min-w-[150px] flex-1 max-[500px]:flex-none">
+              <UInputNumber v-model="currentDatesRange.startDay" class="w-full" />
+            </UFormField>
+            <UFormField label="Месяц" class="w-full min-w-[150px] flex-1 max-[500px]:flex-none">
+              <USelect
+                :model-value="currentDatesRange.startMonth ?? undefined"
+                class="w-full"
+                @update:model-value="
+                  currentDatesRange.startMonth = $event == null ? null : Number($event)
+                "
+                :items="monthItems"
+                value-key="value"
+                label-key="label"
               />
-              <v-select
-                v-model="currentDatesRange.startMonth"
-                variant="outlined"
-                :items="months"
-                label="Месяц"
-                item-title="label"
-                item-value="index"
-              />
-            </div>
+            </UFormField>
           </div>
-          <div>
-            <div class="mb-4 text-lg font-semibold leading-tight">Конец</div>
-            <div
-              class="flex gap-4 max-[500px]:flex-col max-[500px]:gap-0 [&_.v-input]:min-w-[150px]"
-            >
-              <v-number-input v-model="currentDatesRange.endDay" label="Число" variant="outlined" />
-              <v-select
-                v-model="currentDatesRange.endMonth"
-                variant="outlined"
-                :items="months"
-                label="Месяц"
-                item-title="label"
-                item-value="index"
+        </div>
+        <div>
+          <div class="mb-4 text-lg font-semibold leading-tight">Конец</div>
+          <div class="flex gap-4 max-[500px]:flex-col max-[500px]:gap-0">
+            <UFormField label="Число" class="w-full min-w-[150px] flex-1 max-[500px]:flex-none">
+              <UInputNumber v-model="currentDatesRange.endDay" class="w-full" />
+            </UFormField>
+            <UFormField label="Месяц" class="w-full min-w-[150px] flex-1 max-[500px]:flex-none">
+              <USelect
+                :model-value="currentDatesRange.endMonth ?? undefined"
+                class="w-full"
+                @update:model-value="
+                  currentDatesRange.endMonth = $event == null ? null : Number($event)
+                "
+                :items="monthItems"
+                value-key="value"
+                label-key="label"
               />
-            </div>
+            </UFormField>
           </div>
-        </template>
-        <v-number-input v-model="currentDatesRange.price" label="Цена" variant="outlined" />
-        <BtnPrimary @click="createPricePeriod">Добавить период</BtnPrimary>
-      </v-tabs-window-item>
-      <v-tabs-window-item :value="2">
-        <p class="mt-4">Тип данных:</p>
-        <code class="mt-4 mb-4">
-          PricePeriod { startDay: number, endDay: number, startMonth: number, endMonth: number,
-          price: number }
-        </code>
-        <v-textarea v-model="jsonDateInput"></v-textarea>
-        <v-btn @click="createPeriodsFromJson">Создать периоды</v-btn>
-      </v-tabs-window-item>
-    </v-tabs-window>
+        </div>
+      </template>
+      <UFormField label="Цена" class="w-full">
+        <UInputNumber v-model="currentDatesRange.price" class="w-full" />
+      </UFormField>
+      <BtnPrimary @click="createPricePeriod">Добавить период</BtnPrimary>
+    </div>
+    <div v-if="tab === 2">
+      <p class="mt-4">Тип данных:</p>
+      <code class="mt-4 mb-4">
+        PricePeriod { startDay: number, endDay: number, startMonth: number, endMonth: number,
+        price: number }
+      </code>
+      <UFormField class="w-full">
+        <UTextarea
+          :model-value="jsonDateInput ?? undefined"
+          class="w-full"
+          @update:model-value="jsonDateInput = $event == null ? null : String($event)"
+        />
+      </UFormField>
+      <UButton type="button" @click="createPeriodsFromJson">Создать периоды</UButton>
+    </div>
 
     <div class="mt-6 flex w-full flex-wrap gap-4">
       <div
@@ -320,7 +331,7 @@
         :key="`${pricePeriod.startDay}-${pricePeriod.startMonth}-${index}`"
         class="flex items-center gap-4 py-2"
       >
-        <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
+        <UIcon name="i-lucide-calendar" class="size-6" />
         <div>
           <div class="mb-1 text-lg font-semibold leading-tight">
             {{ formatDate(pricePeriod.startDay, pricePeriod.startMonth) }} -
@@ -330,13 +341,17 @@
             {{ pricePeriod.price.toLocaleString() }} руб. за ночь
           </div>
         </div>
-        <v-btn
+        <UButton
+          type="button"
           class="mr-4"
-          :icon="mdiClose"
-          variant="text"
-          density="compact"
+          variant="ghost"
+          square
+          size="sm"
+          aria-label="Удалить период"
           @click="pricePeriods.splice(index, 1)"
-        />
+        >
+          <UIcon name="i-lucide-x" class="size-4" />
+        </UButton>
       </div>
     </div>
   </section>

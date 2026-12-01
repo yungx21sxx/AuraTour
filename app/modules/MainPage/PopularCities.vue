@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import useSearch from '~/common/stores/useSearchInitData';
-  import { mdiArrowRight } from '@mdi/js';
-  import useShowListingCount from '~/common/lib/useShowListingCount';
+    import useShowListingCount from '~/common/lib/useShowListingCount';
 
   const { popularCitiesWithPhoto } = useSearch();
 
@@ -32,9 +31,9 @@
           :key="city.cityName"
           class="rounded-xl overflow-hidden relative"
         >
-          <v-card :to="`/search/city/${city.slug}`" class="rounded-xl overflow-hidden">
-            <v-img :src="city.photo" cover class="rounded-xl img" />
-          </v-card>
+          <NuxtLink :to="`/search/city/${city.slug}`" class="block rounded-xl overflow-hidden">
+            <NuxtImg :src="city.photo" class="rounded-xl img object-cover w-full" alt="" />
+          </NuxtLink>
 
           <h4 class="mt-2 text-center text-base md:text-lg text-secondary">
             {{ city.cityName }}

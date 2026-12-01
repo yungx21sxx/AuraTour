@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
 
-  const links = [
+  const links: { title: string; href?: string; disabled?: boolean }[] = [
     {
       title: 'Главная',
       href: '/',
@@ -12,6 +12,12 @@
     },
   ];
 
+  const breadcrumbItems = links.map((item) => ({
+    label: item.title,
+    to: item.disabled ? undefined : item.href,
+    disabled: item.disabled,
+  }));
+
   useSeoMeta({
     title: 'Правовая информация | Аура Тур',
     description:
@@ -21,7 +27,7 @@
 
 <template>
   <div class="wrapper">
-    <v-breadcrumbs :items="links" class="mt-12 mb-6" />
+    <UBreadcrumb :items="breadcrumbItems" class="mt-12 mb-6" />
 
     <article class="space-y-8">
       <section class="rounded-3xl border border-red-200 bg-red-50 p-6 md:p-8">
@@ -41,9 +47,9 @@
       </section>
 
       <section class="grid gap-4 md:grid-cols-2">
-        <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-          <h2 class="text-xl font-semibold text-md3-onSurface">1. Что означает заявка на сайте</h2>
-          <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+          <h2 class="text-xl font-semibold text-secondary-900">1. Что означает заявка на сайте</h2>
+          <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Отправка заявки через сайт означает запрос пользователя на уточнение наличия, условий
               проживания и связи с менеджером.
@@ -55,11 +61,11 @@
           </div>
         </div>
 
-        <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-          <h2 class="text-xl font-semibold text-md3-onSurface">
+        <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+          <h2 class="text-xl font-semibold text-secondary-900">
             2. Онлайн-оплата на сайте отсутствует
           </h2>
-          <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+          <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Сайт не принимает онлайн-оплату банковскими картами и не содержит механизма
               автоматического заключения договора посредством оплаты на сайте.
@@ -73,9 +79,9 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">3. Уточнение существенных условий</h2>
-        <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-md3-onSurfaceVariant">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">3. Уточнение существенных условий</h2>
+        <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
           <li>наличие свободных мест и возможность заселения подтверждаются индивидуально;</li>
           <li>
             итоговая цена может отличаться от указанной на сайте до момента подтверждения заявки;
@@ -94,11 +100,11 @@
         </ul>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
           3.1. Бронирование туров и персональные данные
         </h2>
-        <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Для оформления тура через сайт требуется указание персональных данных туристов,
             включая сведения документа, удостоверяющего личность. Эти данные необходимы для создания
@@ -109,11 +115,11 @@
             Направление формы бронирования тура означает согласие на обработку и передачу указанных
             данных туроператору в объёме, необходимом для создания и сопровождения бронирования.
             Подробный порядок описан в
-            <NuxtLink class="text-md3-primary underline" to="/obrabotka-personalnyh-dannyh">
+            <NuxtLink class="text-primary-700 underline" to="/obrabotka-personalnyh-dannyh">
               Политике обработки персональных данных </NuxtLink
             >
             и
-            <NuxtLink class="text-md3-primary underline" to="/polzovatelskoe-soglashenie">
+            <NuxtLink class="text-primary-700 underline" to="/polzovatelskoe-soglashenie">
               Пользовательском соглашении </NuxtLink
             >.
           </p>
@@ -126,11 +132,11 @@
       </section>
 
       <section class="grid gap-4 md:grid-cols-2">
-        <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-          <h2 class="text-xl font-semibold text-md3-onSurface">
+        <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+          <h2 class="text-xl font-semibold text-secondary-900">
             4. Кто формирует карточки объектов
           </h2>
-          <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+          <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Сведения об объектах могут предоставляться арендодателями, собственниками жилья,
               отельерами или их представителями, а также менеджерами сайта в рамках сопровождения
@@ -144,9 +150,9 @@
           </div>
         </div>
 
-        <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-          <h2 class="text-xl font-semibold text-md3-onSurface">5. Ответственность за сведения</h2>
-          <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+          <h2 class="text-xl font-semibold text-secondary-900">5. Ответственность за сведения</h2>
+          <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Лицо, предоставившее информацию об объекте, несет ответственность за достоверность
               описания, фотографий, правил проживания, условий размещения и других фактических
@@ -160,16 +166,16 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
           6. Реквизиты и контакты владельца сайта
         </h2>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
-            <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
+          <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
+            <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
               Оператор сайта
             </div>
-            <div class="mt-3 space-y-2 text-md3-onSurface">
+            <div class="mt-3 space-y-2 text-secondary-900">
               <div>ИП Капш Лаура Вахтанговна</div>
               <div>ОГРНИП: 326237500064884</div>
               <div>Основной ОКВЭД: 79.12</div>
@@ -178,15 +184,15 @@
             </div>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
-            <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
+          <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
+            <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
               Дополнительно
             </div>
-            <div class="mt-3 space-y-2 text-md3-onSurface">
+            <div class="mt-3 space-y-2 text-secondary-900">
               <div>Дата регистрации: 11 февраля 2026 года</div>
               <div>Регистрирующий орган: МИФНС № 8 по Краснодарскому краю</div>
               <div>Адрес для связи: г. Гудаута, Очамчирская 90</div>
-              <NuxtLink to="/contacts" class="text-md3-primary underline">
+              <NuxtLink to="/contacts" class="text-primary-700 underline">
                 Контакты и реквизиты
               </NuxtLink>
             </div>

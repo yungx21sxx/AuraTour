@@ -1,11 +1,11 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { mdiHeartPlusOutline } from '@mdi/js';
-  import useFavorites from '~/common/stores/useFavorites';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+    import useFavorites from '~/common/stores/useFavorites';
+    import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
   import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import type { IListingPreviewResponse } from '#shared/types/response/catalog.response';
   import { apiFetch } from '~/common/api/client';
+import VTitle from '~/common/ui/base/VTitle.vue';
 
   const { getLocaleStoreData } = useFavorites();
 
@@ -71,22 +71,24 @@
       href: ``,
     },
   ];
+
+  const breadcrumbItems = breadcrumbs.map((item) => ({
+    label: item.title,
+    to: item.disabled ? undefined : item.href,
+    disabled: item.disabled,
+  }));
 </script>
 
 <template>
   <div class="wrapper">
-    <v-breadcrumbs class="mb-2 mt-8" :items="breadcrumbs"></v-breadcrumbs>
-    <h1 class="mb-4">Избранное жилье</h1>
+    <UBreadcrumb class="mt-8" :items="breadcrumbItems" />
+    <VTitle title="Избранное жилье" class="mb-4" align="left" />
     <div v-if="clientLoaded" class="favorites__body">
-      <v-alert v-if="showEmptyMassage" :icon="mdiHeartPlusOutline" class="mt-4" color="#FFFFFF">
-        <template #text>
-          <div class="alert">
-            <h3 class="alert__title mb-2">У вас пока нет избранного жилья</h3>
-            <p class="mb-4">Здесь будет храниться ваш список избранного жилья</p>
-            <v-btn href="/search">Найти жилье</v-btn>
-          </div>
+      <UAlert v-if="showEmptyMassage" icon="i-lucide-heart-plus" title="У вас пока нет избранного жилья" description="Здесь будет храниться ваш список избранного жилья" class="mt-4" color="neutral" variant="subtle">
+        <template #actions>
+          <UButton href="/search">Найти жилье</UButton>
         </template>
-      </v-alert>
+      </UAlert>
       <div class="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-4">
         <ListingItemCatalog v-for="listing of listings" :key="listing.id" :listing="listing" />
       </div>

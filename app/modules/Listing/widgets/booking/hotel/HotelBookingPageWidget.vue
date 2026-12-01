@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiArrowLeft, mdiBedOutline } from '@mdi/js';
-  import { storeToRefs } from 'pinia';
+      import { storeToRefs } from 'pinia';
   import GuestForm from '~/common/ui/booking/GuestForm.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import {
@@ -74,6 +73,13 @@
     return `${value.toLocaleString('ru-RU')} ₽`;
   }
 
+  const offerRadioItems = computed(() =>
+    (calculation.value?.offers ?? []).map((offer) => ({
+      label: `${money(offer.totalPrice)} · ${nightsLabel(offer.nightsCount)} · ${offer.packetName}`,
+      value: offer.offerKey,
+    })),
+  );
+
   function nightsLabel(count: number) {
     const mod10 = count % 10;
     const mod100 = count % 100;
@@ -85,25 +91,17 @@
 
 <template>
   <div v-if="hotelError" class="checkout">
-    <v-alert
-      type="error"
-      variant="tonal"
-      rounded="lg"
-      text="Не удалось загрузить данные отеля для бронирования."
-    />
+    <UAlert color="error" variant="subtle" description="Не удалось загрузить данные отеля для бронирования." />
   </div>
 
   <div v-else-if="hotelData" class="checkout">
     <header class="checkout__head">
-      <v-btn
-        class="checkout__back"
-        variant="text"
-        color="primary"
-        :to="backLink"
-        :prepend-icon="mdiArrowLeft"
-      >
+      <UButton class="checkout__back" variant="ghost" color="primary" :to="backLink">
+        <template #leading>
+          <UIcon name="i-lucide-arrow-left" class="size-5" />
+        </template>
         Вернуться к отелю
-      </v-btn>
+      </UButton>
       <h1 class="checkout__title">{{ hotelData.HotelName }}</h1>
       <p class="checkout__lead">Проверьте даты и отправьте заявку. Менеджер подтвердит бронь.</p>
     </header>
@@ -111,7 +109,7 @@
     <section v-if="submitSuccess" class="checkout-sheet checkout__done">
       <h2>Заявка отправлена</h2>
       <p>Запрос ушёл по выбранному тарифу. Менеджер свяжется с вами, чтобы подтвердить бронь.</p>
-      <v-btn color="primary" variant="flat" :to="backLink">Вернуться к отелю</v-btn>
+      <UButton color="primary" :to="backLink">Вернуться к отелю</UButton>
     </section>
 
     <div v-else class="checkout-grid">
@@ -123,7 +121,7 @@
             "
             :address="hotelData.address"
             :image-url="selectedRoomPhoto"
-            :fallback-icon="mdiBedOutline"
+            fallback-icon="i-lucide-bed"
           />
           <BookingTripDetailsCard
             :booking-dates="bookingDates"
@@ -151,43 +149,21 @@
 
             <div v-if="offersLoading" class="price-wait">
               <p>Считаем варианты</p>
-              <v-progress-linear indeterminate color="primary" rounded />
+              <div class="h-1 w-full animate-pulse rounded bg-primary-200" role="progressbar" />
             </div>
 
-            <v-alert
-              v-else-if="offersError"
-              type="warning"
-              variant="tonal"
-              density="compact"
-              rounded="lg"
-              :text="offersError"
-            />
+            <UAlert v-else-if="offersError" color="warning" variant="subtle" :description="offersError" />
 
-            <v-radio-group
+            <URadioGroup
               v-else-if="calculation?.offers.length"
-              v-model="selectedOfferKey"
+              :model-value="selectedOfferKey ?? undefined"
+              @update:model-value="selectedOfferKey = $event == null ? null : String($event)"
               class="offers"
               color="primary"
-              hide-details
-            >
-              <label
-                v-for="offer in calculation.offers"
-                :key="offer.offerKey"
-                class="offer"
-                :class="{ 'is-selected': selectedOfferKey === offer.offerKey }"
-              >
-                <v-radio :value="offer.offerKey" density="compact" />
-                <span class="offer__body">
-                  <span class="offer__top">
-                    <span class="offer__price">{{ money(offer.totalPrice) }}</span>
-                    <span class="offer__nights">{{ nightsLabel(offer.nightsCount) }}</span>
-                  </span>
-                  <span class="offer__meta">{{ offer.packetName }}</span>
-                  <span class="offer__placing">{{ offer.placingName }}</span>
-                  <span class="offer__meta">{{ money(offer.dailyPrice) }} за ночь</span>
-                </span>
-              </label>
-            </v-radio-group>
+              :items="offerRadioItems"
+              value-key="value"
+              label-key="label"
+            />
 
             <p v-else-if="calculation && calculation.offers.length === 0" class="price-note">
               На эти даты и состав гостей вариантов нет. Измените даты или число гостей.
@@ -248,7 +224,7 @@
   }
 
   .checkout-sheet {
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 16px;
     padding: 16px 16px 18px;
     background: #ffffff;
@@ -290,7 +266,7 @@
 
   .price-card {
     overflow: hidden;
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 16px;
     background: #ffffff;
   }
@@ -319,17 +295,15 @@
     line-height: 1.45;
   }
 
-  .price-wait .v-progress-linear {
-    margin-top: 10px;
-  }
-
   .price-note {
     padding: 10px 12px;
     border-radius: 12px;
-    background: var(--md3-surface);
+    background: var(--neutral-50);
   }
 
-  .offers :deep(.v-selection-control-group) {
+  .offers {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
   }
 
@@ -338,29 +312,20 @@
     align-items: flex-start;
     gap: 4px;
     padding: 10px 12px 12px 8px;
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 12px;
     background: #ffffff;
     cursor: pointer;
   }
 
   .offer.is-selected {
-    border-color: var(--md3-primary);
-    background: var(--md3-primaryContainer);
+    border-color: var(--primary-700);
+    background: var(--primary-100);
   }
 
   .offer:focus-within {
-    outline: 2px solid var(--md3-primary);
+    outline: 2px solid var(--primary-700);
     outline-offset: 2px;
-  }
-
-  .offer :deep(.v-selection-control) {
-    flex: 0 0 auto;
-    min-height: 0;
-  }
-
-  .offer :deep(.v-label) {
-    display: none;
   }
 
   .offer__body {
@@ -390,7 +355,7 @@
   .offer__meta {
     font-size: 13px;
     line-height: 1.4;
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
   }
 
   .offer__placing {
@@ -401,8 +366,8 @@
 
   .price-band {
     padding: 14px 16px 16px;
-    background: var(--md3-primaryContainer);
-    color: var(--md3-onPrimaryContainer);
+    background: var(--primary-100);
+    color: var(--primary-800);
   }
 
   .price-band__row,
@@ -446,6 +411,7 @@
     }
 
     .checkout-side {
+      order: 0;
       position: sticky;
       top: 16px;
     }

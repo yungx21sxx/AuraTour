@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiAirplane } from '@mdi/js';
-  import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
+      import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
   import type { TourFlightRow } from '~/modules/Listing/features/tour-booking';
 
   const props = defineProps<{
@@ -145,7 +144,7 @@
         <div class="flight-card__legs">
           <p v-if="!card.legs.length" class="flight-card__missing">Рейс уточняется</p>
           <div v-for="(leg, index) of card.legs" :key="index" class="leg">
-            <p class="leg__carrier text-md3-primary">{{ leg.carrier }}</p>
+            <p class="leg__carrier text-primary-700">{{ leg.carrier }}</p>
             <div class="leg__point leg__point--from">
               <span class="leg__time">{{ leg.from.time || '—' }}</span>
               <template v-if="leg.from.airport">
@@ -159,7 +158,7 @@
               <div class="leg__line" aria-hidden="true">
                 <span class="leg__dot" />
                 <span class="leg__rule" />
-                <v-icon class="leg__plane" :icon="mdiAirplane" size="16" />
+                <UIcon name="i-lucide-plane" class="size-4 leg__plane" />
                 <span class="leg__rule" />
                 <span class="leg__dot" />
               </div>
@@ -186,9 +185,9 @@
             </template>
             <span v-else class="flight-card__delta">Цена по запросу</span>
           </p>
-          <v-btn type="button" @click.stop="emit('choose', card.key)">
+          <UButton type="button" color="primary" @click.stop="emit('choose', card.key)">
             Выбрать билет
-          </v-btn>
+          </UButton>
         </div>
       </div>
     </article>

@@ -1,21 +1,13 @@
 <script setup lang="ts">
-  import {
-    mdiCalendarStar,
-    mdiChartTimelineVariant,
-    mdiCityVariantOutline,
-    mdiCurrencyRub,
-    mdiPercentOutline,
-    mdiTrendingUp,
-  } from '@mdi/js';
-  import { computed } from 'vue';
-  import { useDisplay } from 'vuetify';
-  import type {
+    import { computed } from 'vue';
+  import { useMediaQuery } from '@vueuse/core';
+    import type {
     StatisticsCity,
     StatisticsMetrics,
     StatisticsMonthlyPoint,
   } from '~/modules/Admin/Statistics/types/statistics.types';
 
-  const { smAndDown } = useDisplay();
+  const smAndDown = useMediaQuery('(max-width: 959px)');
 
   const props = defineProps<{
     cities: StatisticsCity[];
@@ -80,14 +72,14 @@
         title: 'Конверсия в бронь',
         value: formatPercent(conversion),
         description: `${props.metrics.bookings} броней из ${props.metrics.submits} заявок`,
-        icon: mdiPercentOutline,
+        icon: 'i-lucide-percent',
         iconClass: 'bg-amber-100 text-amber-700',
       },
       {
         title: 'Средняя прибыль с брони',
         value: formatCurrency(averageBookingRevenue),
         description: 'Средний доход на одну подтвержденную бронь',
-        icon: mdiCurrencyRub,
+        icon: 'i-lucide-russian-ruble',
         iconClass: 'bg-violet-100 text-violet-700',
       },
       {
@@ -96,7 +88,7 @@
         description: topRevenueCity
           ? `${formatCurrency(topRevenueCity.metrics.revenue)} за период`
           : 'Нет данных за выбранный период',
-        icon: mdiCityVariantOutline,
+        icon: 'i-lucide-building',
         iconClass: 'bg-sky-100 text-sky-700',
       },
       {
@@ -105,7 +97,7 @@
         description: topDemandCity
           ? `${topDemandCity.metrics.submits} заявок за период`
           : 'Нет данных за выбранный период',
-        icon: mdiTrendingUp,
+        icon: 'i-lucide-trending-up',
         iconClass: 'bg-emerald-100 text-emerald-700',
       },
       {
@@ -114,7 +106,7 @@
         description: bestRevenuePeriod
           ? `${formatCurrency(bestRevenuePeriod.revenue)} и ${getPeriodDelta(props.summaryCharts, 'revenue')}`
           : 'Нет данных за выбранный период',
-        icon: mdiCalendarStar,
+        icon: 'i-lucide-circle-star',
         iconClass: 'bg-rose-100 text-rose-700',
       },
       {
@@ -123,7 +115,7 @@
         description: strongestWhatsAppPeriod
           ? `${strongestWhatsAppPeriod.whatsup} переходов, ${getPeriodDelta(props.summaryCharts, 'whatsup')}`
           : 'Нет данных за выбранный период',
-        icon: mdiChartTimelineVariant,
+        icon: 'i-lucide-chart-line',
         iconClass: 'bg-cyan-100 text-cyan-700',
       },
     ];
@@ -140,34 +132,37 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <v-card
+      <div
         v-for="item in insights"
         :key="item.title"
-        class="rounded-3xl border border-slate-200 bg-white/90 shadow-sm"
-        elevation="0"
+        class="rounded-3xl border border-slate-200 bg-white/90 p-4 shadow-sm sm:p-5"
       >
-        <v-card-text class="p-4 sm:p-5">
-          <div class="flex items-start gap-3 sm:gap-4">
-            <v-avatar :class="['shrink-0', item.iconClass]" :size="smAndDown ? 36 : 44">
-              <v-icon :icon="item.icon"></v-icon>
-            </v-avatar>
+        <div class="flex items-start gap-3 sm:gap-4">
+          <UAvatar
+            :class="[
+              'inline-flex shrink-0 items-center justify-center',
+              item.iconClass,
+              smAndDown ? 'size-9' : 'size-11',
+            ]"
+          >
+            <UIcon :name="item.icon" class="size-6" />
+          </UAvatar>
 
-            <div class="min-w-0">
-              <div
-                class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
-              >
-                {{ item.title }}
-              </div>
-              <div class="mt-1 break-words text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
-                {{ item.value }}
-              </div>
-              <p class="mt-1 text-xs leading-5 text-slate-500 sm:mt-2 sm:text-sm sm:leading-6">
-                {{ item.description }}
-              </p>
+          <div class="min-w-0">
+            <div
+              class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
+            >
+              {{ item.title }}
             </div>
+            <div class="mt-1 break-words text-lg font-bold text-slate-900 sm:mt-2 sm:text-xl">
+              {{ item.value }}
+            </div>
+            <p class="mt-1 text-xs leading-5 text-slate-500 sm:mt-2 sm:text-sm sm:leading-6">
+              {{ item.description }}
+            </p>
           </div>
-        </v-card-text>
-      </v-card>
+        </div>
+      </div>
     </div>
   </section>
 </template>

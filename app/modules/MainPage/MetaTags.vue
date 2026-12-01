@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiArrowRight } from '@mdi/js';
-  import { ref, onMounted, onUnmounted } from 'vue';
+    import { ref, onMounted, onUnmounted } from 'vue';
   import { numberToVariantsString } from '#shared/utils/wordForms';
   import VTitle from '~/common/ui/base/VTitle.vue';
   // Список городов с фотографиями
@@ -317,14 +316,12 @@
   <section ref="citiesRef">
     <VTitle title="Популярные направления" font-size="xl" align="left" />
     <div class="cities-grid">
-      <v-card
+      <NuxtLink
         v-for="city in popularCities"
         :key="city.slug"
         :to="`/search/city/${city.slug}`"
-        class="city-card"
-        elevation="0"
+        class="city-card block"
       >
-        <!-- Фоновое изображение города -->
         <div class="city-image" :style="{ backgroundImage: `url(${city.photo})` }">
           <div class="city-overlay"></div>
           <div class="city-header">
@@ -336,7 +333,7 @@
             </div>
           </div>
         </div>
-      </v-card>
+      </NuxtLink>
     </div>
   </section>
 </template>
@@ -371,8 +368,8 @@
   .cities-section {
     background: linear-gradient(
       135deg,
-      rgb(var(--v-theme-background)) 0%,
-      rgb(var(--v-theme-surface)) 100%
+      var(--white) 0%,
+      var(--neutral-50) 100%
     );
   }
 
@@ -393,7 +390,7 @@
     gap: 12px;
     font-size: 2.5rem;
     font-weight: 600;
-    color: rgb(var(--v-theme-onSurface));
+    color: var(--secondary-900);
     margin-bottom: 16px;
 
     @media (max-width: 768px) {
@@ -403,7 +400,7 @@
   }
 
   .title-icon {
-    color: rgb(var(--v-theme-primary));
+    color: var(--primary-700);
     font-size: 2.5rem !important;
 
     @media (max-width: 768px) {
@@ -413,7 +410,7 @@
 
   .section-subtitle {
     font-size: 1.125rem;
-    color: rgb(var(--v-theme-onSurfaceVariant));
+    color: var(--secondary-500);
     max-width: 600px;
     margin: 0 auto;
     line-height: 1.6;
@@ -443,7 +440,7 @@
     overflow: hidden;
     cursor: pointer;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid rgba(var(--v-theme-outline), 0.12);
+    border: 1px solid color-mix(in srgb, var(--secondary-400) 12%, transparent);
 
     &:hover {
       transform: translateY(-8px);
@@ -464,8 +461,8 @@
   .gradient-blue-purple {
     background: linear-gradient(
       135deg,
-      rgba(var(--v-theme-primary), 0.1) 0%,
-      rgba(var(--v-theme-secondary), 0.05) 100%
+      color-mix(in srgb, var(--primary-700) 10%, transparent) 0%,
+      color-mix(in srgb, var(--secondary-500) 5%, transparent) 100%
     );
   }
 
@@ -515,7 +512,7 @@
     transform: translate(-50%, -50%) scale(0.8);
     width: 80px;
     height: 80px;
-    background: radial-gradient(circle, rgba(var(--v-theme-primary), 0.2) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--primary-700) 20%, transparent) 0%, transparent 70%);
     border-radius: 50%;
     opacity: 0;
     transition: all 0.4s ease;
@@ -529,14 +526,14 @@
   .type-name {
     font-size: 1.375rem;
     font-weight: 600;
-    color: rgb(var(--v-theme-onSurface));
+    color: var(--secondary-900);
     margin-bottom: 8px;
     line-height: 1.3;
   }
 
   .type-description {
     font-size: 0.875rem;
-    color: rgb(var(--v-theme-onSurfaceVariant));
+    color: var(--secondary-500);
     line-height: 1.5;
     margin: 0;
   }
@@ -546,15 +543,11 @@
   }
 
   .explore-btn {
-    color: rgb(var(--v-theme-primary)) !important;
+    color: var(--primary-700) !important;
     font-weight: 500 !important;
     padding: 0 !important;
     min-width: auto !important;
     transition: transform 0.3s ease;
-
-    :deep(.v-btn__append) {
-      margin-left: 4px;
-    }
   }
 
   // Грид городов
@@ -574,8 +567,8 @@
     border-radius: 24px !important;
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    background: rgb(var(--v-theme-surface));
-    border: 1px solid rgba(var(--v-theme-outline), 0.12);
+    background: var(--neutral-50);
+    border: 1px solid color-mix(in srgb, var(--secondary-400) 12%, transparent);
 
     &:hover {
       transform: translateY(-6px);
@@ -651,17 +644,17 @@
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
-    background: rgb(var(--v-theme-surface));
+    background: var(--neutral-50);
     border-radius: 16px;
     text-decoration: none;
     color: inherit;
     transition: all 0.3s ease;
-    border: 1px solid rgba(var(--v-theme-outline), 0.08);
+    border: 1px solid color-mix(in srgb, var(--secondary-400) 8%, transparent);
 
     &:hover {
-      background: rgb(var(--v-theme-surfaceVariant));
+      background: var(--neutral-200);
       transform: translateX(4px);
-      border-color: rgba(var(--v-theme-primary), 0.2);
+      border-color: color-mix(in srgb, var(--primary-700) 20%, transparent);
     }
 
     .type-emoji {
@@ -672,7 +665,7 @@
       flex: 1;
       font-size: 0.875rem;
       font-weight: 500;
-      color: rgb(var(--v-theme-onSurface));
+      color: var(--secondary-900);
     }
 
     .type-count {

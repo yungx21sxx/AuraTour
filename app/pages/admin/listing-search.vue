@@ -1,16 +1,13 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import type {
-    AdminListingPriceCoverage,
-    AdminListingTableItem,
-    AdminListingTableResponse,
-  } from '#shared/types/response/listing.response';
-  import type { ManagerOption } from '#shared/types/response/listing-update-data.response';
-  import { mdiMagnify } from '@mdi/js';
-  import { computed, onScopeDispose, ref, watch } from 'vue';
-  import { VDataTableServer } from 'vuetify/components';
+import { SCOPES } from '#shared/auth/scopes';
+import type {
+AdminListingPriceCoverage,
+AdminListingTableItem,
+AdminListingTableResponse,
+} from '#shared/types/response/listing.response';
+import type { ManagerOption } from '#shared/types/response/listing-update-data.response';
+    import { computed, onScopeDispose, ref, watch } from 'vue';
   import { apiFetch } from '~/common/api/client';
-  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
   import useSearch from '~/common/stores/useSearchInitData';
 
   definePageMeta({
@@ -19,17 +16,6 @@
   });
 
   type SortOrder = 'asc' | 'desc';
-
-  interface TableSortItem {
-    key: string;
-    order?: SortOrder | boolean;
-  }
-
-  interface TableOptions {
-    page: number;
-    itemsPerPage: number;
-    sortBy?: TableSortItem[];
-  }
 
   const headers = [
     { title: 'ID / CID', key: 'code', sortable: true },
@@ -77,6 +63,10 @@
     { value: 'with', label: 'Есть периоды' },
     { value: 'without', label: 'Нет периодов' },
   ];
+  const pageSizeItems = [
+    { label: '20', value: 20 },
+    { label: '50', value: 50 },
+  ];
   const seasonMonths = [
     'января',
     'февраля',
@@ -102,6 +92,15 @@
     { id: 'none' as const, fullName: 'Не назначен' },
     ...(managersQuery.data.value ?? []),
   ]);
+  const cityItems = computed(() =>
+    search.cities.value.map((city) => ({ label: city.cityName, value: city.id })),
+  );
+  const housingTypeItems = computed(() =>
+    search.listingTypes.value.map((type) => ({ label: type.name, value: type.id })),
+  );
+  const managerSelectItems = computed(() =>
+    managerOptions.value.map((manager) => ({ label: manager.fullName, value: manager.id })),
+  );
 
   const priceFormatter = new Intl.NumberFormat('ru-RU');
   const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
@@ -146,6 +145,16 @@
 
   const listings = computed(() => listingsQuery.data.value?.listings ?? []);
   const totalCount = computed(() => listingsQuery.data.value?.totalCount ?? 0);
+  const pageRangeLabel = computed(() => {
+    if (!totalCount.value) {
+      return '0–0 из 0';
+    }
+
+    const from = (page.value - 1) * pageSize.value + 1;
+    const to = Math.min(page.value * pageSize.value, totalCount.value);
+
+    return `${from}–${to} из ${totalCount.value}`;
+  });
 
   watch(searchInput, (value) => {
     if (searchTimer) clearTimeout(searchTimer);
@@ -168,12 +177,45 @@
     },
   );
 
-  function onTableOptions(options: TableOptions) {
-    page.value = options.page;
-    pageSize.value = options.itemsPerPage;
-    const sort = options.sortBy?.[0];
-    sortBy.value = sort?.key || 'createdAt';
-    sortOrder.value = sort?.order === 'asc' ? 'asc' : 'desc';
+  function toggleSort(key: string) {
+    if (sortBy.value === key) {
+      sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc';
+      return;
+    }
+
+    sortBy.value = key;
+    sortOrder.value = 'asc';
+  }
+
+  function onPageSizeChange(value: number | string) {
+    const nextPageSize = Number(value) === 50 ? 50 : 20;
+
+    if (nextPageSize === pageSize.value) {
+      return;
+    }
+
+    pageSize.value = nextPageSize;
+    page.value = 1;
+  }
+
+  function onCityChange(value: number | null | undefined) {
+    selectedCityId.value = value ?? null;
+  }
+
+  function onSourceChange(value: string | null) {
+    selectedSourceType.value = value === 'MANUAL' || value === 'ALEAN' ? value : null;
+  }
+
+  function onManagerChange(value: number | 'none' | null | undefined) {
+    selectedManagerId.value = value ?? null;
+  }
+
+  function onHousingTypeChange(value: number | null | undefined) {
+    selectedHousingTypeId.value = value ?? null;
+  }
+
+  function onPricePeriodsChange(value: string | null) {
+    selectedPricePeriods.value = value === 'with' || value === 'without' ? value : null;
   }
 
   function formatPrice(value: number | null) {
@@ -212,204 +254,214 @@
 
 <template>
   <div class="listings-search">
-    <AdminPageHeader />
-
-    <v-text-field
-      v-model="searchInput"
-      class="mt-6"
-      :prepend-inner-icon="mdiMagnify"
-      label="Название объекта"
-      hide-details
-      clearable
-      variant="outlined"
-    />
+    <UFormField label="Название объекта">
+      <UInput v-model="searchInput" class="w-full">
+        <template #leading>
+          <UIcon name="i-lucide-search" class="size-4" />
+        </template>
+        <template v-if="searchInput" #trailing>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            square
+            aria-label="Очистить"
+            @click="searchInput = ''"
+          >
+            <UIcon name="i-lucide-x" class="size-3.5" />
+          </UButton>
+        </template>
+      </UInput>
+    </UFormField>
 
     <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-      <v-autocomplete
-        v-model="selectedCityId"
-        :items="search.cities.value"
-        item-title="cityName"
-        item-value="id"
-        label="Город"
-        hide-details
-        clearable
-      />
-      <v-select
-        v-model="selectedSourceType"
-        :items="sourceOptions"
-        item-title="label"
-        item-value="value"
-        label="Тип объекта"
-        hide-details
-        clearable
-      />
-      <v-select
-        v-model="selectedManagerId"
-        :items="managerOptions"
-        item-title="fullName"
-        item-value="id"
-        label="Менеджер"
-        hide-details
-        clearable
-      />
-      <v-select
-        v-model="selectedHousingTypeId"
-        :items="search.listingTypes.value"
-        item-title="name"
-        item-value="id"
-        label="Тип жилья"
-        hide-details
-        clearable
-      />
-      <v-select
-        v-model="selectedPricePeriods"
-        :items="pricePeriodOptions"
-        item-title="label"
-        item-value="value"
-        label="Периоды цен"
-        hide-details
-        clearable
-      />
+      <UFormField label="Город">
+        <USelectMenu
+          :model-value="selectedCityId ?? undefined"
+          :items="cityItems"
+          value-key="value"
+          label-key="label"
+          clear
+          class="w-full"
+          @update:model-value="onCityChange"
+        />
+      </UFormField>
+      <UFormField label="Тип объекта">
+        <USelectMenu
+          :model-value="selectedSourceType ?? undefined"
+          :items="sourceOptions"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onSourceChange"
+        />
+      </UFormField>
+      <UFormField label="Менеджер">
+        <USelectMenu
+          :model-value="selectedManagerId ?? undefined"
+          :items="managerSelectItems"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onManagerChange"
+        />
+      </UFormField>
+      <UFormField label="Тип жилья">
+        <USelectMenu
+          :model-value="selectedHousingTypeId ?? undefined"
+          :items="housingTypeItems"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onHousingTypeChange"
+        />
+      </UFormField>
+      <UFormField label="Периоды цен">
+        <USelectMenu
+          :model-value="selectedPricePeriods ?? undefined"
+          :items="pricePeriodOptions"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onPricePeriodsChange"
+        />
+      </UFormField>
     </div>
 
-    <div class="mt-4 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
-      <v-data-table-server
-        class="listings-table"
-        density="comfortable"
-        :headers="headers"
-        :items="listings"
-        :items-length="totalCount"
-        :items-per-page="pageSize"
-        :items-per-page-options="[20, 50]"
-        :loading="listingsQuery.isPending.value"
-        :page="page"
-        :sort-by="[{ key: sortBy, order: sortOrder }]"
-        item-value="id"
-        items-per-page-text="На странице:"
-        loading-text="Загружаем объекты..."
-        no-data-text="Объекты не найдены"
-        @update:options="onTableOptions"
-      >
-        <template #item.code="{ item }">
-          <span class="font-medium text-slate-700">{{ item.cid || item.id }}</span>
-        </template>
-
-        <template #item.title="{ item }">
-          <div class="min-w-[220px] py-2">
-            <NuxtLink class="font-semibold text-slate-900" :to="listingPagePath(item)">
-              {{ item.title }}
-            </NuxtLink>
+    <div class="mt-4 overflow-hidden rounded-[28px] border border-neutral-200 bg-white shadow-sm">
+      <div
+        v-if="listingsQuery.isPending.value && listings.length"
+        class="h-1 animate-pulse bg-primary-200"
+      ></div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[1280px] text-sm">
+          <thead class="bg-neutral-50 text-left">
+            <tr>
+              <th v-for="header in headers" :key="header.key" class="px-3 py-2 whitespace-nowrap">
+                <button
+                  v-if="header.sortable"
+                  type="button"
+                  class="inline-flex items-center gap-1"
+                  @click="toggleSort(header.key)"
+                >
+                  {{ header.title }}
+                  <UIcon
+                    v-if="sortBy === header.key"
+                    :name="sortOrder === 'asc' ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+                    class="size-4"
+                  />
+                </button>
+                <span v-else>{{ header.title }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!listings.length">
+              <td :colspan="headers.length" class="border-t border-neutral-200 px-3 py-10 text-center">
+                <template v-if="listingsQuery.isPending.value">
+                  <div
+                    class="mx-auto size-8 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+                    role="status"
+                    aria-label="Загружаем объекты..."
+                  ></div>
+                  <p class="mt-2">Загружаем объекты...</p>
+                </template>
+                <template v-else>Объекты не найдены</template>
+              </td>
+            </tr>
+            <tr
+              v-for="item in listings"
+              :key="item.id"
+              class="border-t border-neutral-200 hover:bg-neutral-50"
+            >
+              <td class="px-3 py-2">
+                <span class="font-medium text-slate-700">{{ item.cid || item.id }}</span>
+              </td>
+              <td class="px-3 py-2">
+                <div class="min-w-[220px] py-2">
+                  <NuxtLink class="font-semibold text-slate-900" :to="listingPagePath(item)">
+                    {{ item.title }}
+                  </NuxtLink>
+                </div>
+              </td>
+              <td class="px-3 py-2">{{ formatCreatedAt(item.createdAt) }}</td>
+              <td class="px-3 py-2">{{ item.city }}</td>
+              <td class="px-3 py-2">{{ item.address }}</td>
+              <td class="px-3 py-2">
+                <UBadge
+                  :color="item.sourceType === 'ALEAN' ? 'secondary' : 'primary'"
+                  variant="soft"
+                  size="sm"
+                >
+                  {{ sourceLabels[item.sourceType] }}
+                </UBadge>
+              </td>
+              <td class="px-3 py-2">{{ item.housingType }}</td>
+              <td class="px-3 py-2">
+                <span class="font-medium text-slate-900">{{ formatPrice(item.minPrice) }}</span>
+              </td>
+              <td class="px-3 py-2">
+                <span v-if="item.priceCoverage" class="whitespace-nowrap">
+                  {{ formatCoverage(item.priceCoverage) }}
+                </span>
+                <span v-else class="text-slate-400">Периодов нет</span>
+              </td>
+              <td class="px-3 py-2">
+                <NuxtLink
+                  v-if="item.manager"
+                  class="font-medium text-primary-700"
+                  :to="`/admin/user/${item.manager.id}`"
+                >
+                  {{ item.manager.name }}
+                </NuxtLink>
+                <span v-else class="text-slate-400">Не назначен</span>
+              </td>
+              <td class="px-3 py-2">
+                <NuxtLink
+                  v-if="item.owner"
+                  class="font-medium text-primary-700"
+                  :to="`/admin/user/${item.owner.id}`"
+                >
+                  {{ item.owner.name }}
+                </NuxtLink>
+                <span v-else class="text-slate-400">Не указан</span>
+              </td>
+              <td class="px-3 py-2">
+                <div class="flex justify-end">
+                  <UBadge color="warning" variant="soft" size="sm">
+                    {{ formatScore(item.score) }}
+                  </UBadge>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex flex-col gap-3 border-t border-neutral-200 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-neutral-600">{{ pageRangeLabel }}</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 text-sm">
+            <span>На странице:</span>
+            <USelect
+              :model-value="pageSize"
+              :items="pageSizeItems"
+              value-key="value"
+              label-key="label"
+              class="w-20"
+              @update:model-value="onPageSizeChange"
+            />
           </div>
-        </template>
-
-        <template #item.createdAt="{ item }">
-          {{ formatCreatedAt(item.createdAt) }}
-        </template>
-
-        <template #item.sourceType="{ item }">
-          <v-chip
-            :color="item.sourceType === 'ALEAN' ? 'secondary' : 'primary'"
-            variant="tonal"
-            size="small"
-            rounded="lg"
-          >
-            {{ sourceLabels[item.sourceType] }}
-          </v-chip>
-        </template>
-
-        <template #item.housingType="{ item }">
-          {{ item.housingType }}
-        </template>
-
-        <template #item.minPrice="{ item }">
-          <span class="font-medium text-slate-900">{{ formatPrice(item.minPrice) }}</span>
-        </template>
-
-        <template #item.priceCoverage="{ item }">
-          <span v-if="item.priceCoverage" class="whitespace-nowrap">
-            {{ formatCoverage(item.priceCoverage) }}
-          </span>
-          <span v-else class="text-slate-400">Периодов нет</span>
-        </template>
-
-        <template #item.manager="{ item }">
-          <NuxtLink
-            v-if="item.manager"
-            class="font-medium text-primary"
-            :to="`/admin/user/${item.manager.id}`"
-          >
-            {{ item.manager.name }}
-          </NuxtLink>
-          <span v-else class="text-slate-400">Не назначен</span>
-        </template>
-
-        <template #item.owner="{ item }">
-          <NuxtLink
-            v-if="item.owner"
-            class="font-medium text-primary"
-            :to="`/admin/user/${item.owner.id}`"
-          >
-            {{ item.owner.name }}
-          </NuxtLink>
-          <span v-else class="text-slate-400">Не указан</span>
-        </template>
-
-        <template #item.score="{ item }">
-          <div class="flex justify-end">
-            <v-chip color="warning" variant="tonal" size="small" rounded="lg">
-              {{ formatScore(item.score) }}
-            </v-chip>
-          </div>
-        </template>
-
-        <template #loading>
-          <div class="flex items-center justify-center py-10">
-            <v-progress-circular indeterminate color="primary" />
-          </div>
-        </template>
-      </v-data-table-server>
+          <UPagination v-model:page="page" :items-per-page="pageSize" :total="totalCount" />
+        </div>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-  .listings-search {
-    :deep(.listings-table .v-table__wrapper) {
-      background: rgba(248, 250, 252, 0.5);
-    }
-
-    :deep(.listings-table table) {
-      min-width: 1280px;
-    }
-
-    :deep(.listings-table thead th) {
-      background: #f8fafc;
-      color: #64748b;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
-    }
-
-    :deep(.listings-table tbody tr) {
-      transition: background-color 0.2s ease;
-    }
-
-    :deep(.listings-table tbody tr:hover) {
-      background: #f8fafc;
-    }
-
-    :deep(.listings-table tbody td) {
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
-    }
-
-    :deep(.listings-table .v-data-table-footer) {
-      border-top: 1px solid #e2e8f0;
-      background: #fff;
-      padding: 12px 16px;
-    }
-  }
-</style>

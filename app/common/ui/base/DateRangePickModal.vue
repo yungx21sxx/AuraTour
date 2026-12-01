@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { mdiArrowLeftCircleOutline } from '@mdi/js';
-  import { DatePicker } from 'v-calendar';
+  import AppModal from '~/common/ui/base/AppModal.vue';
+    import { DatePicker } from 'v-calendar';
   import useBooking from '~/modules/Booking/composables/useBooking';
-
+  
   const { isMobileOrTablet } = useDevice();
   interface IDateRange {
     start: Date | null;
@@ -44,32 +44,15 @@
 </script>
 
 <template>
-  <v-dialog v-model="isOpen" :fullscreen="isMobileOrTablet" width="600px">
-    <v-card>
-      <v-card-item>
-        <div
-          :class="[
-            'modal',
-            {
-              modal_desktop: !isMobileOrTablet,
-              modal_mobile: isMobileOrTablet,
-            },
-          ]"
-        >
-          <div class="modal__header header">
-            <div class="header__title">
-              <v-btn :icon="mdiArrowLeftCircleOutline" variant="tonal" @click="isOpen = false" />
-              <h3>Выберите даты</h3>
-            </div>
-            <div v-if="!range.start && !range.end" class="header__dates dates"></div>
-            <div v-else class="header__dates">
-              <h2 class="header__date">
-                {{ beautifyDate(range.start || new Date()) }} -
-                {{ beautifyDate(range.end || new Date()) }}
-              </h2>
-            </div>
-          </div>
-
+  <AppModal
+    v-model:open="isOpen"
+    title="Выберите даты"
+    :mode="isMobileOrTablet ? 'drawer' : 'modal'"
+    modal-class="max-w-[600px]"
+  >
+          <p v-if="range.start && range.end" class="m-0 text-sm text-secondary-500">
+            {{ beautifyDate(range.start) }} — {{ beautifyDate(range.end) }}
+          </p>
           <div class="modal__date">
             <DatePicker
               v-model.range="calendarRange"
@@ -78,11 +61,10 @@
               :columns="isMobileOrTablet ? 1 : 2"
             />
           </div>
-          <v-btn class="modal__footer" color="#7059FF" @click="isOpen = false">Сохранить</v-btn>
-        </div>
-      </v-card-item>
-    </v-card>
-  </v-dialog>
+    <template #footer>
+      <UButton color="primary" block @click="isOpen = false">Сохранить</UButton>
+    </template>
+  </AppModal>
 </template>
 
 <style scoped lang="scss">

@@ -3,27 +3,14 @@
     IListingItemResponse,
     ITourCatalogItemResponse,
   } from '#shared/types/response/listing.response';
-  import {
-    mdiAirplane,
-    mdiBedOutline,
-    mdiCalendar,
-    mdiCarOutline,
-    mdiChevronLeft,
-    mdiChevronRight,
-    mdiCircleSmall,
-    mdiHeart,
-    mdiHeartOutline,
-    mdiMapMarker,
-    mdiScoreboard,
-  } from '@mdi/js';
-  import { format } from 'date-fns';
+    import { format } from 'date-fns';
   import { storeToRefs } from 'pinia';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { formatDays } from '#shared/utils/wordForms';
   import { useBookingData } from '~/common/stores/useBookingData';
   import type { CatalogKind } from '~/modules/Search/stores/useSearchStore';
-
+  
   const props = withDefaults(
     defineProps<{
       catalogKind?: CatalogKind;
@@ -163,18 +150,38 @@
     return labels[code] ?? code;
   });
 
-  const includeIcons = [mdiBedOutline, mdiAirplane, mdiCarOutline] as const;
+  const includeIcons = ['i-lucide-bed', 'i-lucide-plane', 'i-lucide-car'] as const;
+
+  const photosCarousel = useTemplateRef<{
+    emblaApi?: {
+      scrollPrev: () => void;
+      scrollNext: () => void;
+    };
+  }>('photosCarousel');
+
+  function scrollPhotos(direction: 'prev' | 'next') {
+    const api = photosCarousel.value?.emblaApi;
+
+    if (!api) {
+      return;
+    }
+
+    if (direction === 'prev') {
+      api.scrollPrev();
+      return;
+    }
+
+    api.scrollNext();
+  }
 </script>
 
 <template>
-  <article v-if="item" class="w-full text-md3-onSurface" v-bind="$attrs" itemscope>
-    <div class="listing__photos">
-      <v-icon-btn
-        :icon="inFavorite ? mdiHeart : mdiHeartOutline"
+  <article v-if="item" class="w-full text-secondary-900" v-bind="$attrs" itemscope>
+    <div class="relative">
+      <button
+        type="button"
         aria-label="like"
-        size="30px"
-        density="comfortable"
-        class="listing__favorite"
+        class="absolute top-2 right-3.5 z-[2] flex size-9 items-center justify-center rounded-full bg-white text-secondary-900 shadow-sm transition hover:bg-gray-100"
         @click="
           item.id
             ? inFavorite
@@ -182,78 +189,85 @@
               : addToFavorites(item.id)
             : undefined
         "
-      ></v-icon-btn>
-      <v-carousel
-        v-if="!isMobileOrTablet"
-        hide-delimiter-background
-        hide-delimiters
-        class="listing__carousel"
-        height="150"
       >
-        <template #prev="{ props }">
-          <v-icon-btn
-            size="30px"
-            color="white"
-            :icon="mdiChevronLeft"
-            class="listing__nav"
-            @click="props.onClick"
-          ></v-icon-btn>
-        </template>
-        <template #next="{ props }">
-          <v-icon-btn
-            size="30px"
-            color="white"
-            :icon="mdiChevronRight"
-            class="listing__nav"
-            @click="props.onClick"
-          ></v-icon-btn>
-        </template>
-        <v-carousel-item v-for="(photo, index) in item.photos" :key="`${photo}-${index}`">
-          <NuxtLink
-            :to="listingLink"
-            class="block h-full"
-            :target="openBlank ? '_blank' : null"
-            :rel="!item.isHotelType ? 'nofollow' : null"
-            @click.stop
-          >
-            <img
-              :src="photo"
-              :alt="item.title"
-              class="listing__img"
-              loading="lazy"
-              itemprop="image"
-            />
-          </NuxtLink>
-        </v-carousel-item>
-      </v-carousel>
-
-      <v-slide-group v-else class="listing__slides">
+        <UIcon
+          name="i-lucide-heart"
+          class="size-5 shrink-0"
+          :class="inFavorite ? 'fill-error-600 text-error-600' : ''"
+        />
+      </button>
+      <UCarousel
+        v-if="!isMobileOrTablet && item.photos.length"
+        ref="photosCarousel"
+        v-slot="{ item: photo }"
+        :items="item.photos"
+        :arrows="false"
+        :loop="item.photos.length > 1"
+        class="h-[170px] overflow-hidden rounded-2xl"
+        :ui="{
+          viewport: 'h-full',
+          container: 'ms-0 h-full',
+          item: 'h-full basis-full ps-0',
+        }"
+      >
         <NuxtLink
-          v-for="(photo, index) in item.photos"
-          :key="`${photo}-${index}`"
           :to="listingLink"
-          class="listing__slide"
+          class="block h-[170px]"
           :target="openBlank ? '_blank' : null"
           :rel="!item.isHotelType ? 'nofollow' : null"
-          @click.stop
         >
           <img
             :src="photo"
             :alt="item.title"
-            class="listing__img"
+            class="block size-full object-cover object-center"
             loading="lazy"
             itemprop="image"
           />
         </NuxtLink>
-      </v-slide-group>
+      </UCarousel>
+      <template v-if="!isMobileOrTablet && item.photos.length > 1">
+        <button
+          type="button"
+          aria-label="Предыдущее фото"
+          class="absolute left-3 top-1/2 z-[2] flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-secondary-900 shadow-sm transition hover:bg-gray-100"
+          @click="scrollPhotos('prev')"
+        >
+          <UIcon name="i-lucide-chevron-left" class="size-5 shrink-0" />
+        </button>
+        <button
+          type="button"
+          aria-label="Следующее фото"
+          class="absolute right-3 top-1/2 z-[2] flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-secondary-900 shadow-sm transition hover:bg-gray-100"
+          @click="scrollPhotos('next')"
+        >
+          <UIcon name="i-lucide-chevron-right" class="size-5 shrink-0" />
+        </button>
+      </template>
+
+      <div v-else class="flex gap-4 overflow-x-auto">
+        <NuxtLink
+          v-for="(photo, index) in item.photos"
+          :key="`${photo}-${index}`"
+          :to="listingLink"
+          class="h-[170px] w-[calc(170px*5/3)] shrink-0 overflow-hidden rounded-2xl"
+          :target="openBlank ? '_blank' : null"
+          :rel="!item.isHotelType ? 'nofollow' : null"
+        >
+          <img
+            :src="photo"
+            :alt="item.title"
+            class="block size-full object-cover object-center"
+            loading="lazy"
+            itemprop="image"
+          />
+        </NuxtLink>
+      </div>
     </div>
 
     <div class="mt-3">
       <div v-if="target === 'lk'" class="mb-2">
-        <v-chip v-if="!item.validated" variant="flat" color="tertiary">
-          Ожидает проверки
-        </v-chip>
-        <v-chip v-else variant="flat" color="success"> Объект размещен </v-chip>
+        <UBadge v-if="!item.validated" color="tertiary" variant="solid"> Ожидает проверки </UBadge>
+        <UBadge v-else color="success" variant="solid"> Объект размещен </UBadge>
       </div>
 
       <NuxtLink
@@ -266,21 +280,21 @@
         </h3>
       </NuxtLink>
 
-      <div class="-ml-1 mb-3 mt-1 flex items-center gap-1 text-sm text-md3-secondary">
-        <v-icon color="primary" :icon="mdiMapMarker"></v-icon>
+      <div class="-ml-1 mb-3 mt-1 flex items-center gap-1 text-sm text-secondary-500">
+        <UIcon name="i-lucide-map-pin" class="size-5 text-primary-700" />
         <div>{{ item.city }}{{ seaDistance ? `, ${seaDistance}` : '' }}</div>
       </div>
 
       <div v-if="isTours && tour" class="mb-2">
         <div class="flex items-center justify-between gap-2">
-          <div class="font-semibold text-md3-onSurfaceVariant" itemprop="price">
+          <div class="font-semibold text-secondary-500" itemprop="price">
             {{ tourPriceLabel }}
           </div>
-          <div class="flex shrink-0 items-center gap-1 text-md3-primary" aria-hidden="true">
-            <v-icon v-for="icon in includeIcons" :key="icon" :icon="icon" size="18" />
+          <div class="flex shrink-0 items-center gap-1 text-primary-700" aria-hidden="true">
+            <UIcon v-for="icon in includeIcons" :key="icon" :name="icon" class="size-[18px]" />
           </div>
         </div>
-        <p class="mt-1 text-sm text-md3-onSurfaceVariant">
+        <p class="mt-1 text-sm text-secondary-500">
           {{ formatDays(tour.nightsCount) }}
           <template v-if="mealLabel"> · {{ mealLabel }}</template>
         </p>
@@ -291,113 +305,68 @@
           <span
             v-if="dailyPriceLabel"
             itemprop="price"
-            class="font-semibold text-md3-onSurfaceVariant"
+            class="font-semibold text-secondary-500"
           >
             {{ dailyPriceLabel }}
           </span>
-          <span v-else class="font-semibold text-md3-onSurfaceVariant">По запросу</span>
+          <span v-else class="font-semibold text-secondary-500">По запросу</span>
           <template v-if="dailyPriceLabel">
-            <v-icon :icon="mdiCircleSmall" color="onSurfaceVariant" />
-            <span class="flex items-center font-normal leading-6 text-md3-onSurfaceVariant"
+            <UIcon name="i-lucide-dot" class="size-6 text-secondary-500" />
+            <span class="flex items-center font-normal leading-6 text-secondary-500"
               >за ночь</span
             >
           </template>
         </div>
-        <p v-if="listing?.calculatedPrices" class="mt-1 text-sm text-md3-onSurfaceVariant">
+        <p v-if="listing?.calculatedPrices" class="mt-1 text-sm text-secondary-500">
           {{ formatDays(listing.calculatedPrices.nightsCount) }}:
-          <span itemprop="priceRange" class="font-semibold text-md3-onSurface">
+          <span itemprop="priceRange" class="font-semibold text-secondary-900">
             {{ listing.isHotelType ? 'от ' : ''
             }}{{ listing.calculatedPrices.totalPrice?.toLocaleString('ru-RU') }} ₽
           </span>
         </p>
       </div>
 
-      <div v-if="authUser && authUser.role === 'ADMIN'">
-        <div class="flex flex-wrap gap-2">
-          <v-chip :color="item.sourceType === 'ALEAN' ? 'red' : 'green'" class="text-sm">
-            {{ item.sourceType === 'ALEAN' ? 'Алеан' : 'Наш' }}
-          </v-chip>
-          <v-chip
-            v-if="'score' in item"
-            :prepend-icon="mdiScoreboard"
-            class="text-sm text-gray-700"
-          >
-            {{ (item as { score?: number }).score }}
-          </v-chip>
-          <v-chip :prepend-icon="mdiCalendar" class="text-sm text-gray-700">
-            {{
-              new Date(item.createdAt).toLocaleDateString('ru-RU', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-              })
-            }}
-          </v-chip>
-          <v-chip
-            v-if="listing?.calculatedPrices && !listing.calculatedPrices.hasPricePeriods"
-            variant="flat"
-            color="blue"
-            class="text-sm text-white"
-          >
-            Без периодов цен
-          </v-chip>
-        </div>
+      <div
+        v-if="authUser && authUser.role === 'ADMIN'"
+        class="mt-3 flex flex-wrap items-center gap-2"
+      >
+        <UBadge
+          variant="soft"
+          :color="item.sourceType === 'ALEAN' ? 'tertiary' : 'primary'"
+          class="px-3 py-1 text-sm font-medium"
+          :class="item.sourceType === 'ALEAN' ? 'bg-tertiary-100 text-tertiary-800' : 'bg-primary-100 text-primary-800'"
+          :label="item.sourceType === 'ALEAN' ? 'Алеан' : 'Наш'"
+        />
+        <UBadge
+          v-if="'score' in item"
+          variant="soft"
+          color="neutral"
+          icon="i-lucide-gauge"
+          class="bg-neutral-100 px-3 py-1 text-sm font-medium text-secondary-800"
+          :label="(item as { score?: number }).score ?? '—'"
+        />
+        <UBadge
+          variant="soft"
+          color="neutral"
+          icon="i-lucide-calendar"
+          class="bg-neutral-100 px-3 py-1 text-sm font-medium text-secondary-800"
+          :label="
+            new Date(item.createdAt).toLocaleDateString('ru-RU', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+            })
+          "
+        />
+        <UBadge
+          v-if="listing?.calculatedPrices && !listing.calculatedPrices.hasPricePeriods"
+          variant="soft"
+          color="warning"
+          icon="i-lucide-triangle-alert"
+          class="bg-[#fff1d6] px-3 py-1 text-sm font-medium text-[#8a4b08]"
+          label="Без периодов"
+        />
       </div>
     </div>
   </article>
 </template>
-
-<style scoped lang="scss">
-  .listing__photos {
-    position: relative;
-    container-type: inline-size;
-  }
-
-  .listing__favorite {
-    position: absolute;
-    z-index: 2;
-    right: 16px;
-    top: 8px;
-  }
-
-  .listing__carousel {
-    height: 170px !important;
-    overflow: hidden;
-    border-radius: 16px;
-  }
-
-  .listing__slides {
-    --listing-slide-height: 170px;
-
-    /* iOS Safari: size track to content, avoid extra horizontal scroll */
-    :deep(.v-slide-group__container) {
-      min-width: 0;
-    }
-
-    :deep(.v-slide-group__content) {
-      flex: none;
-      width: max-content;
-    }
-  }
-
-  .listing__slide {
-    flex: 0 0 auto;
-    width: calc(var(--listing-slide-height) * 1.6667);
-    height: var(--listing-slide-height);
-    margin-right: 8px;
-    overflow: hidden;
-    border-radius: 16px;
-
-    &:last-child {
-      margin-right: 0;
-    }
-  }
-
-  .listing__img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-</style>

@@ -42,11 +42,11 @@
     <div
       v-for="item in items"
       :key="item.label"
-      class="rounded-lg border border-solid border-md3-surfaceVariant bg-white px-3.5 py-3"
+      class="rounded-lg border border-solid border-neutral-200 bg-white px-3.5 py-3"
     >
-      <div class="text-xl font-semibold leading-tight text-md3-primary">{{ item.value }}</div>
-      <div class="mt-1 text-sm text-md3-onSurface">{{ item.label }}</div>
+      <div class="text-xl font-semibold leading-tight text-primary-700">{{ item.value }}</div>
+      <div class="mt-1 text-sm text-secondary-900">{{ item.label }}</div>
     </div>
   </div>
-  <p v-else class="mb-0 mt-4 text-sm text-md3-onSurface">Считаем сводку…</p>
+  <p v-else class="mb-0 mt-4 text-sm text-secondary-900">Считаем сводку…</p>
 </template>

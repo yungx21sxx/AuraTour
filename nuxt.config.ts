@@ -1,6 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from 'url';
-import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
 const UI_ONLY_ENABLED = ['1', 'true'].includes((process.env.UI_ONLY || '').toLowerCase());
 const UI_ONLY_API_BASE = process.env.UI_ONLY_API_BASE || 'https://aura-tour-abkhazia.ru';
 const SITE_URL = 'https://aura-tour-abkhazia.ru';
@@ -21,9 +20,6 @@ export default defineNuxtConfig({
       enabled: false,
     },
   },
-  build: {
-    transpile: ['vuetify'],
-  },
   dir: {
     app: 'app',
   },
@@ -31,7 +27,7 @@ export default defineNuxtConfig({
     '#server': fileURLToPath(new URL('./server', import.meta.url)),
   },
   css: [
-    '~/assets/css/md3.css',
+    '~/assets/css/main.css',
     '~/assets/css/reset.css',
     '~/assets/css/globals.scss',
     '~/assets/scss/main.scss',
@@ -53,6 +49,7 @@ export default defineNuxtConfig({
 
   modules: [
     './modules/ui-only-api-proxy',
+    '@nuxt/ui',
     '@nuxtjs/device',
     '@pinia/nuxt',
     'pinia-plugin-persistedstate/nuxt',
@@ -62,17 +59,19 @@ export default defineNuxtConfig({
     '@nuxtjs/google-fonts',
     '@nuxt/image',
     '@nuxtjs/seo',
-    '@nuxtjs/tailwindcss',
     '@nuxt/eslint',
     'nuxt-charts',
   ],
+  ui: {
+    fonts: false,
+    colorMode: false,
+    theme: {
+      colors: ['primary', 'secondary', 'tertiary', 'info', 'success', 'warning', 'error'],
+    },
+  },
   nuxtCharts: {
     global: false,
     include: ['AreaChart', 'DonutChart'],
-  },
-  tailwindcss: {
-    cssPath: '~/assets/css/tailwind.css',
-    editorSupport: true,
   },
   googleFonts: {
     families: {
@@ -109,18 +108,11 @@ export default defineNuxtConfig({
   },
 
   vite: {
-    vue: {
-      template: {
-        transformAssetUrls,
-      },
-    },
-    plugins: [vuetify({ autoImport: false })],
     build: {
       rollupOptions: {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('vuetify')) return 'vuetify';
               if (id.includes('v-calendar') || id.includes('@popperjs/core')) return 'calendar';
               if (id.includes('libphonenumber-js')) return 'phone-utils';
               if (id.includes('vue-draggable-next')) return 'vue-draggable-next';

@@ -6,13 +6,13 @@
   import WithChildrensIcon from '~/modules/Listing/widgets/listing-page/ui/icons/WithChildrensIcon.vue';
   import PrepayIcon from '~/modules/Listing/widgets/listing-page/ui/icons/PrepayIcon.vue';
   import CancelRulesIcon from '~/modules/Listing/widgets/listing-page/ui/icons/CancelRulesIcon.vue';
-
+  import VTitle from '~/common/ui/base/VTitle.vue';
   const { listingSourceType } = useListing();
 </script>
 
 <template>
-  <div class="rules listing-block">
-    <h2 class="rules__title">Важная информация</h2>
+  <div class="rules">
+    <VTitle title="Важная информация" align="left" />
     <div class="rules__cols">
       <div class="rules__col">
         <h3 class="rules__subtitle">Правила проживания</h3>
@@ -64,7 +64,7 @@
       }
     }
     &__text {
-      @apply text-md3-onSurfaceVariant;
+      color: var(--color-secondary-500);
     }
 
     &__rule {

@@ -31,8 +31,8 @@
     >
       <defs>
         <linearGradient :id="gradientId" x1="0" y1="0" x2="64" y2="0">
-          <stop stop-color="var(--md3-primary)" />
-          <stop offset="1" stop-color="var(--md3-secondary)" />
+          <stop stop-color="var(--primary-700)" />
+          <stop offset="1" stop-color="var(--secondary-500)" />
         </linearGradient>
       </defs>
       <path
@@ -44,13 +44,13 @@
     </svg>
     <h2
       :class="[
-        'mb-4 font-semibold',
+        'mb-4 font-semibold text-primary-700',
         fontSize === 'xl' ? 'text-[28px] md:text-[32px]' : 'text-[22px] md:text-[24px]',
       ]"
     >
       {{ title }}
     </h2>
-    <p v-if="text" class="text-base leading-6 text-md3-onSurfaceVariant md:text-lg md:leading-7">
+    <p v-if="text" class="text-base leading-6 text-secondary-500 md:text-lg md:leading-7">
       {{ text }}
     </p>
   </div>

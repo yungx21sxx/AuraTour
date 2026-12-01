@@ -174,6 +174,6 @@ export async function loadTourDetail(id: number) {
 }
 
 export default defineEventHandler(async (event) => {
-  assertStaff(event);
+  assertStaff(event as unknown as { context: { user?: { role?: string } | null } });
   return loadTourDetail(readId(event));
 });

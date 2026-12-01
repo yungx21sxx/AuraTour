@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type { BookingSourceType, BookingStatus } from '#shared/types/response/booking.response';
   import type { IListingTypeSearchItem } from '#shared/types/response/search.response';
-  import { useDisplay } from 'vuetify';
+  import { useMediaQuery } from '@vueuse/core';
   import BookingListFilterCard from '~/modules/Admin/Booking/components/BookingListFilterCard.vue';
   import type {
     ManagerFilterValue,
@@ -33,7 +33,7 @@
     range: [startOffset: number, endOffset: number];
   }>();
 
-  const { lgAndUp } = useDisplay();
+  const lgAndUp = useMediaQuery('(min-width: 1280px)');
 
   function onDrawer(value: boolean) {
     if (!value) emit('close');
@@ -64,35 +64,37 @@
     />
   </aside>
 
-  <v-navigation-drawer
+  <USlideover
     v-else-if="!lgAndUp"
-    :model-value="open"
-    temporary
-    location="end"
-    width="340"
-    @update:model-value="onDrawer"
+    :open="open"
+    side="right"
+    title="Фильтры"
+    :ui="{ content: 'w-[340px] max-w-[100vw]' }"
+    @update:open="onDrawer"
   >
-    <div class="p-4">
-      <BookingListFilterCard
-        v-model:city-id="cityId"
-        v-model:manager-id="managerId"
-        v-model:housing-type-id="housingTypeId"
-        v-model:source="source"
-        v-model:sort="sort"
-        v-model:statuses="statuses"
-        v-model:check-in-from="checkInFrom"
-        v-model:check-in-to="checkInTo"
-        show-close
-        :active-filter-count="activeFilterCount"
-        :city-options="cityOptions"
-        :manager-options="managerOptions"
-        :housing-type-options="housingTypeOptions"
-        :is-today="isToday"
-        :is-week="isWeek"
-        @close="emit('close')"
-        @reset="emit('reset')"
-        @range="(start, end) => emit('range', start, end)"
-      />
-    </div>
-  </v-navigation-drawer>
+    <template #content>
+      <div class="h-full overflow-y-auto p-4">
+        <BookingListFilterCard
+          v-model:city-id="cityId"
+          v-model:manager-id="managerId"
+          v-model:housing-type-id="housingTypeId"
+          v-model:source="source"
+          v-model:sort="sort"
+          v-model:statuses="statuses"
+          v-model:check-in-from="checkInFrom"
+          v-model:check-in-to="checkInTo"
+          show-close
+          :active-filter-count="activeFilterCount"
+          :city-options="cityOptions"
+          :manager-options="managerOptions"
+          :housing-type-options="housingTypeOptions"
+          :is-today="isToday"
+          :is-week="isWeek"
+          @close="emit('close')"
+          @reset="emit('reset')"
+          @range="(start, end) => emit('range', start, end)"
+        />
+      </div>
+    </template>
+  </USlideover>
 </template>

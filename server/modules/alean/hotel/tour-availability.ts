@@ -285,8 +285,8 @@ async function loadRoomFlights(
     search.checkInDay,
     {
       tourCid,
-      packetName: stay.packetName,
-      placing: stay.placing,
+      packetName: stay?.packetName ?? '',
+      placing: stay?.placing ?? '',
     },
   );
 

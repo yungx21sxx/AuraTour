@@ -96,66 +96,64 @@
 
 <template>
   <div>
-    <v-alert v-if="!isAdmin" type="error" text="Доступно только администраторам" class="mb-4" />
-    <v-card v-else-if="mainListingData && initialData">
-      <v-card-title>Редактирование базовых данных отеля</v-card-title>
-      <v-card-item>
-        <v-text-field
+    <UAlert v-if="!isAdmin" color="error" variant="subtle" description="Доступно только администраторам" />
+    <div v-else-if="mainListingData && initialData">
+      <div class="text-lg font-semibold pb-0">Редактирование базовых данных отеля</div>
+      <div>
+        <UInput
           v-model.number="form.minPrice"
           type="number"
           label="Минимальная цена"
-          variant="outlined"
+
           class="mt-2"
-        />
-        <v-select
-          v-model="form.typeId"
-          :items="initialData?.housingTypes || []"
-          item-title="name"
-          item-value="id"
-          label="Тип объекта"
-          variant="outlined"
-          class="mt-4"
-        />
-        <v-select
-          v-model="form.amenities"
-          :items="initialData?.amenities || []"
-          item-title="name"
-          item-value="id"
-          label="Удобства"
-          variant="outlined"
-          multiple
-          chips
-          class="mt-4"
-        />
-        <v-select
-          v-model="form.foodOptions"
-          :items="initialData?.foodOptions || []"
-          item-title="name"
-          item-value="id"
-          label="Питание"
-          variant="outlined"
-          multiple
-          chips
-          class="mt-4"
-        />
-        <v-select
-          v-model="form.infrastructure"
-          :items="initialData?.infrastructure || []"
-          item-title="name"
-          item-value="id"
-          label="Инфраструктура"
-          variant="outlined"
-          multiple
-          chips
-          class="mt-4"
-        />
-      </v-card-item>
-      <v-card-actions>
+         />
+        <UFormField label="Тип объекта" class="mt-4">
+          <USelect
+            v-model="form.typeId"
+            :items="(initialData?.housingTypes || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+        <UFormField label="Удобства" class="mt-4">
+          <USelect
+            v-model="form.amenities"
+            multiple
+            :items="(initialData?.amenities || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+        <UFormField label="Питание" class="mt-4">
+          <USelect
+            v-model="form.foodOptions"
+            multiple
+            :items="(initialData?.foodOptions || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+        <UFormField label="Инфраструктура" class="mt-4">
+          <USelect
+            v-model="form.infrastructure"
+            multiple
+            :items="(initialData?.infrastructure || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+      </div>
+      <div class="flex gap-2 p-4">
         <BtnPrimary :loading="loading" @click="save">Сохранить</BtnPrimary>
-      </v-card-actions>
-      <v-alert v-if="success" type="success" text="Сохранено" class="mt-4" />
-      <v-alert v-if="error" type="error" :text="error" class="mt-4" />
-    </v-card>
-    <v-alert v-else type="warning" text="Данные объекта еще не загружены" class="mb-4" />
+      </div>
+      <UAlert v-if="success" color="success" variant="subtle" description="Сохранено" />
+      <UAlert v-if="error" color="error" variant="subtle" :description="error" />
+    </div>
+    <UAlert
+      v-else
+      color="warning"
+      variant="subtle"
+      description="Данные объекта еще не загружены"
+    />
   </div>
 </template>

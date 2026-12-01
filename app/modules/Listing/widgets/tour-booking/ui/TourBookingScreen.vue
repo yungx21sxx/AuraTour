@@ -1,16 +1,7 @@
 <script setup lang="ts">
-  import {
-    mdiAccountOutline,
-    mdiAirplane,
-    mdiArrowLeft,
-    mdiCalendarMonthOutline,
-    mdiClose,
-    mdiFilterVariant,
-    mdiTicketConfirmationOutline,
-  } from '@mdi/js';
-  import { storeToRefs } from 'pinia';
-  import { useDisplay } from 'vuetify';
+      import { storeToRefs } from 'pinia';
   import { formatLocalDate } from '#shared/booking/stayQuery';
+  import AppModal from '~/common/ui/base/AppModal.vue';
   import { formatDays, numberToVariantsString } from '#shared/utils/wordForms';
   import {
     fareToRow,
@@ -25,13 +16,6 @@
   import TourGuestsForm from './TourGuestsForm.vue';
   import TourOrderResult from './TourOrderResult.vue';
   import { useTourBookingPage } from '../model/useTourBookingPage';
-
-  const { width } = useDisplay();
-  const paginationVisible = computed(() => {
-    if (width.value < 450) return 3;
-    if (width.value < 640) return 5;
-    return 7;
-  });
 
   const {
     cid,
@@ -74,6 +58,7 @@
     filters,
     filterOptions,
     page,
+    pageSize,
     count,
     pageCount,
     flights,
@@ -361,30 +346,31 @@
   <section class="wrapper pb-12 pt-6">
     <TourOrderResult v-if="step === 'result'" :back-to="backTo" />
     <template v-else>
-      <v-btn
-        class="mb-6 mt-6"
-        :to="backTo"
-        variant="outlined"
-        :prepend-icon="mdiArrowLeft"
-      >
+      <UButton class="mb-6 mt-6" :to="backTo" variant="outline" color="primary">
+        <template #leading>
+          <UIcon name="i-lucide-arrow-left" class="size-5" />
+        </template>
         К отелю
-      </v-btn>
+      </UButton>
 
       <div v-if="isLoading" class="flex min-h-60 flex-col items-center justify-center gap-4">
-        <v-progress-circular indeterminate color="primary" size="48" />
-        <p class="m-0 text-[15px] text-md3-onSurfaceVariant">Загрузка тура</p>
+        <div class="h-10 w-10 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700" role="status" />
+        <p class="m-0 text-[15px] text-secondary-500">Загрузка тура</p>
       </div>
-      <v-alert v-else-if="hasError" type="error" variant="tonal" rounded="lg">
-        Не удалось загрузить перелёты. Вернитесь к отелю и выберите номер ещё раз.
-      </v-alert>
+      <UAlert
+        v-else-if="hasError"
+        color="error"
+        variant="subtle"
+        description="Не удалось загрузить перелёты. Вернитесь к отелю и выберите номер ещё раз."
+      />
       <template v-else>
         <header>
-          <h1 class="mb-2 mt-0 text-2xl font-semibold leading-tight text-md3-primary md:text-3xl">
+          <h1 class="mb-2 mt-0 text-2xl font-semibold leading-tight text-primary-700 md:text-3xl">
             {{ hotelName || roomName || 'Бронирование тура' }}
           </h1>
           <p
             v-if="(hotelName && roomName) || tourName"
-            class="mb-4 mt-0 text-base text-md3-onSurfaceVariant"
+            class="mb-4 mt-0 text-base text-secondary-500"
           >
             <span v-if="hotelName && roomName">{{ roomName }}</span>
             <span v-if="hotelName && roomName && tourName"> · </span>
@@ -392,10 +378,10 @@
           </p>
           <div
             v-if="stayRange || nightsLabel || departCityName"
-            class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-md3-onSurfaceVariant md:text-base"
+            class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-secondary-500 md:text-base"
           >
             <span v-if="stayRange || nightsLabel" class="inline-flex items-center gap-2">
-              <v-icon :icon="mdiCalendarMonthOutline" size="20" />
+              <UIcon name="i-lucide-calendar" class="size-5" />
               <span>
                 <template v-if="stayRange">{{ stayRange }}</template>
                 <template v-if="stayRange && nightsLabel">, </template>
@@ -403,87 +389,93 @@
               </span>
             </span>
             <span v-if="departCityName" class="inline-flex items-center gap-2">
-              <v-icon :icon="mdiAirplane" size="20" />
+              <UIcon name="i-lucide-plane" class="size-5" />
               Вылет из {{ departCityName }}
             </span>
           </div>
         </header>
 
-        <v-tabs v-if="isMobile" v-model="step" class="mt-6" color="primary" grow>
-          <v-tab value="flights" :prepend-icon="mdiAirplane">Перелёт</v-tab>
-          <v-tab
-            value="options"
-            :prepend-icon="mdiTicketConfirmationOutline"
-            :disabled="!tourOrder.flightChosen"
+        <div class="mt-6 flex gap-1">
+          <UButton
+            block
+            size="sm"
+            :variant="step === 'flights' ? 'soft' : 'ghost'"
+            :color="step === 'flights' ? 'primary' : 'neutral'"
+            @click="tourOrder.goTo('flights')"
           >
+            <template #leading>
+              <UIcon name="i-lucide-plane" class="size-[18px]" />
+            </template>
+            Перелёт
+          </UButton>
+          <UButton
+            block
+            size="sm"
+            :variant="step === 'options' ? 'soft' : 'ghost'"
+            :color="step === 'options' ? 'primary' : 'neutral'"
+            :disabled="!tourOrder.flightChosen"
+            @click="tourOrder.goTo('options')"
+          >
+            <template #leading>
+              <UIcon name="i-lucide-ticket-check" class="size-[18px]" />
+            </template>
             Опции
-          </v-tab>
-          <v-tab value="guests" :prepend-icon="mdiAccountOutline" :disabled="!tourOrder.optionsReady">
+          </UButton>
+          <UButton
+            block
+            size="sm"
+            :variant="step === 'guests' ? 'soft' : 'ghost'"
+            :color="step === 'guests' ? 'primary' : 'neutral'"
+            :disabled="!tourOrder.optionsReady"
+            @click="tourOrder.goTo('guests')"
+          >
+            <template #leading>
+              <UIcon name="i-lucide-user" class="size-[18px]" />
+            </template>
             Данные
-          </v-tab>
-        </v-tabs>
-        <v-stepper v-else v-model="step" class="mt-6" flat hide-actions>
-          <v-stepper-header>
-            <v-stepper-item
-              title="Перелёт"
-              value="flights"
-              :icon="mdiAirplane"
-              :edit-icon="mdiAirplane"
-              :complete-icon="mdiAirplane"
-              :complete="tourOrder.flightChosen"
-              editable
-            />
-            <v-divider />
-            <v-stepper-item
-              title="Опции"
-              value="options"
-              :icon="mdiTicketConfirmationOutline"
-              :edit-icon="mdiTicketConfirmationOutline"
-              :complete-icon="mdiTicketConfirmationOutline"
-              :complete="tourOrder.optionsReady"
-              :editable="tourOrder.flightChosen"
-              :disabled="!tourOrder.flightChosen"
-            />
-            <v-divider />
-            <v-stepper-item
-              title="Данные"
-              value="guests"
-              :icon="mdiAccountOutline"
-              :edit-icon="mdiAccountOutline"
-              :complete-icon="mdiAccountOutline"
-              :editable="tourOrder.optionsReady"
-              :disabled="!tourOrder.optionsReady"
-            />
-          </v-stepper-header>
-        </v-stepper>
+          </UButton>
+        </div>
 
         <div v-if="step === 'flights'">
           <div
             v-if="showFlightBoard"
             class="mt-5 grid grid-cols-1 gap-5 min-[900px]:grid-cols-[300px_minmax(0,1fr)]"
           >
-            <div class="hidden min-[900px]:block">
+            <div
+              class="hidden h-fit flex-col gap-4 rounded-2xl border border-neutral-300/40 bg-neutral-50 p-5 min-[900px]:flex"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="m-0 text-base font-semibold leading-6 text-secondary-900">Фильтры</h2>
+                <button
+                  type="button"
+                  class="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium text-primary-700"
+                  @click="resetFilters"
+                >
+                  Сбросить
+                </button>
+              </div>
               <FlightFilters
                 :model-value="filters"
                 :options="filterOptions"
                 @update:model-value="applyFilters"
-                @reset="resetFilters"
               />
             </div>
             <div class="flex min-w-0 flex-col gap-3">
               <div class="flex items-center justify-between gap-3">
-                <p class="m-0 font-semibold text-md3-onSurfaceVariant">
+                <p class="m-0 font-semibold text-secondary-500">
                   Найдено {{ numberToVariantsString(count) }}
                 </p>
-                <v-btn
+                <UButton
                   class="min-[900px]:hidden"
-                  variant="tonal"
                   color="primary"
-                  :prepend-icon="mdiFilterVariant"
+                  variant="soft"
                   @click="filtersOpen = true"
                 >
+                  <template #leading>
+                    <UIcon name="i-lucide-funnel" class="size-5" />
+                  </template>
                   Фильтры
-                </v-btn>
+                </UButton>
               </div>
               <div ref="listAnchor" class="scroll-mt-24">
                 <TourFlightList
@@ -494,71 +486,61 @@
                   @choose="chooseFlight"
                 />
               </div>
-              <v-pagination
+              <UPagination
                 v-if="pageCount > 1"
-                :model-value="page"
-                :length="pageCount"
-                :total-visible="paginationVisible"
-                density="comfortable"
-                color="primary"
-                class="mt-1 max-w-full overflow-x-auto [&_.v-pagination__list]:flex-nowrap"
-                @update:model-value="flightsStore.setPage($event)"
+                :page="page"
+                :total="count"
+                :items-per-page="pageSize"
+                :sibling-count="isMobile ? 0 : 1"
+                show-edges
+                size="sm"
+                class="mt-1 justify-center"
+                aria-label="Страницы рейсов"
+                @update:page="flightsStore.setPage"
               />
               <button
                 v-if="!pagedRows.length"
                 type="button"
-                class="cursor-pointer self-start border-0 bg-transparent p-0 text-[15px] font-semibold text-md3-primary"
+                class="cursor-pointer self-start border-0 bg-transparent p-0 text-[15px] font-semibold text-primary-700"
                 @click="resetFilters"
               >
                 Сбросить фильтры
               </button>
             </div>
           </div>
-          <p v-else class="m-0 mt-5 text-[15px] leading-6 text-md3-onSurfaceVariant">
+          <p v-else class="m-0 mt-5 text-[15px] leading-6 text-secondary-500">
             Для этого номера нет перелётов
           </p>
-          <v-dialog
-            v-model="filtersOpen"
-            fullscreen
-            transition="dialog-bottom-transition"
-            content-class="min-[900px]:!hidden"
-          >
-            <v-card class="flex h-full flex-col bg-md3-surface">
-              <v-toolbar color="surface" density="comfortable">
-                <v-btn :icon="mdiClose" variant="text" @click="filtersOpen = false" />
-                <v-toolbar-title>Фильтры</v-toolbar-title>
-                <v-spacer />
-                <v-btn variant="text" color="primary" @click="resetFilters">Сбросить</v-btn>
-              </v-toolbar>
-              <div class="flex-1 overflow-y-auto pb-28 pt-2">
-                <FlightFilters
-                  v-model="draftFilters"
-                  :options="filterOptions"
-                  @reset="resetFilters"
-                />
+          <AppModal v-model:open="filtersOpen" title="Фильтры" modal-class="max-w-md">
+            <template #header="{ close }">
+              <div class="flex w-full items-center gap-2">
+                <h2 class="m-0 flex-1 text-xl font-semibold text-secondary-900">Фильтры</h2>
+                <UButton variant="ghost" color="primary" @click="resetFilters">Сбросить</UButton>
+                <UButton color="neutral" variant="ghost" square aria-label="Закрыть" @click="close">
+                  <UIcon name="i-lucide-x" class="size-5" />
+                </UButton>
               </div>
-              <div
-                class="fixed bottom-0 left-0 right-0 border-t border-md3-outlineVariant/40 bg-md3-surface p-4"
+            </template>
+            <FlightFilters v-model="draftFilters" :options="filterOptions" />
+            <template #footer>
+              <UButton
+                block
+                color="primary"
+                size="lg"
+                @click="
+                  applyFilters(draftFilters);
+                  filtersOpen = false;
+                "
               >
-                <v-btn
-                  block
-                  color="primary"
-                  size="large"
-                  @click="
-                    applyFilters(draftFilters);
-                    filtersOpen = false;
-                  "
-                >
-                  Показать
-                </v-btn>
-              </div>
-            </v-card>
-          </v-dialog>
+                Показать
+              </UButton>
+            </template>
+          </AppModal>
         </div>
       <div v-else-if="step === 'options'">
         <div v-if="faresLoading" class="mt-8 flex min-h-40 flex-col items-center justify-center gap-3">
-          <v-progress-circular indeterminate color="primary" size="40" />
-          <p class="m-0 text-sm text-md3-onSurfaceVariant">Загрузка тарифов</p>
+          <div class="h-10 w-10 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700" role="status" />
+          <p class="m-0 text-sm text-secondary-500">Загрузка тарифов</p>
         </div>
         <TourFlightOptions
           v-else

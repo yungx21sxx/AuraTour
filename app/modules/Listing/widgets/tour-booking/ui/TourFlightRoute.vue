@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiAirplane } from '@mdi/js';
-  import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
+      import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
 
   const props = defineProps<{
     legs: AleanTourFlightLeg[];
@@ -100,7 +99,7 @@
             <div class="leg__line" aria-hidden="true">
               <span class="leg__dot" />
               <span class="leg__rule" />
-              <v-icon class="leg__plane" :icon="mdiAirplane" size="16" />
+              <UIcon name="i-lucide-plane" class="size-4 leg__plane text-primary-700" />
               <span class="leg__rule" />
               <span class="leg__dot" />
             </div>

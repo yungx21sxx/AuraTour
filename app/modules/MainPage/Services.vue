@@ -59,14 +59,20 @@
   }
 
   .service {
-    @apply bg-gradient-to-br from-md3-primaryContainer via-md3-surface to-md3-surfaceVariant p-6 rounded-xl border border-md3-outlineVariant;
+    background-image: linear-gradient(
+      to bottom right,
+      var(--color-primary-100),
+      var(--color-neutral-50),
+      var(--color-neutral-200)
+    );
+    border: 1px solid var(--color-neutral-300);
     border-radius: 12px;
     padding: 24px 16px;
     &__icon {
       display: block;
     }
     &__text {
-      @apply text-md3-onSurface;
+      color: var(--color-secondary-900);
     }
 
     &__title {
@@ -74,7 +80,7 @@
       font-weight: 600;
       margin-bottom: 8px;
       margin-top: 16px;
-      @apply text-md3-onSurfaceVariant;
+      color: var(--color-secondary-500);
     }
   }
 </style>

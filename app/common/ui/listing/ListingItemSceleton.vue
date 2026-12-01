@@ -1,48 +1,17 @@
 <script setup lang="ts"></script>
 
 <template>
-  <v-card class="listing" :elevation="0" width="100%">
-    <v-skeleton-loader class="listing__carousel" type="image" />
+  <div class="listing w-full">
+    <USkeleton class="listing__carousel h-[170px] w-full rounded-2xl" />
     <div class="listing__info info">
-      <v-skeleton-loader type="article" />
+      <USkeleton class="h-24 w-full" />
     </div>
-  </v-card>
+  </div>
 </template>
 
 <style scoped lang="scss">
   .listing {
     margin-bottom: 16px;
-  }
-
-  //.info {
-  //	margin-left: 20px;
-  //}
-
-  .order {
-    display: flex;
-    flex-direction: column;
-    padding-left: 16px;
-
-    &__btn {
-      margin-top: auto;
-      margin-bottom: 16px;
-      width: 100%;
-    }
-    &__description {
-      color: #717171;
-    }
-    &__price {
-      margin-bottom: 4px;
-      .price {
-        font-size: 18px;
-        font-weight: 600;
-        margin-right: 6px;
-      }
-
-      &_info {
-        font-size: 14px;
-      }
-    }
   }
 
   @media screen and (max-width: 630px) {
@@ -52,9 +21,6 @@
 
     .info {
       margin-top: 16px;
-    }
-    .order {
-      display: none;
     }
   }
 </style>

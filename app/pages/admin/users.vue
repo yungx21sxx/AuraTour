@@ -1,43 +1,30 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import {
-    USERS_TABLE_DEFAULT_PAGE_SIZE,
-    USERS_TABLE_DEFAULT_SORT_FIELD,
-    USERS_TABLE_DEFAULT_SORT_ORDER,
-    USERS_TABLE_PAGE_SIZES,
-    USERS_TABLE_ROLES,
-    USERS_TABLE_SORT_FIELDS,
-    type UsersTableAccountFilter,
-    type UsersTableBookingsFilter,
-    type UsersTableEmailFilter,
-    type UsersTableResponse,
-    type UsersTableRole,
-    type UsersTableSortField,
-    type UsersTableSortOrder,
-  } from '#shared/types/response/users-table.response';
-  import { mdiMagnify, mdiOpenInNew } from '@mdi/js';
-  import { useQuery } from '@pinia/colada';
+import { SCOPES } from '#shared/auth/scopes';
+import {
+USERS_TABLE_DEFAULT_PAGE_SIZE,
+USERS_TABLE_DEFAULT_SORT_FIELD,
+USERS_TABLE_DEFAULT_SORT_ORDER,
+USERS_TABLE_PAGE_SIZES,
+USERS_TABLE_ROLES,
+USERS_TABLE_SORT_FIELDS,
+type UsersTableAccountFilter,
+type UsersTableBookingsFilter,
+type UsersTableEmailFilter,
+type UsersTableResponse,
+type UsersTableRole,
+type UsersTablePageSize,
+type UsersTableSortField,
+type UsersTableSortOrder,
+} from '#shared/types/response/users-table.response';
+    import { useQuery } from '@pinia/colada';
   import { computed, onScopeDispose, ref } from 'vue';
-  import { VDataTableServer } from 'vuetify/components';
   import { apiFetch, readApiErrorMessage } from '~/common/api/client';
-  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
   import { formatDate } from '~/common/lib/dateUtils';
 
   definePageMeta({
     layout: 'admin',
     requiredScopes: [SCOPES.ADMIN],
   });
-
-  interface TableSortItem {
-    key: string;
-    order?: 'asc' | 'desc' | boolean;
-  }
-
-  interface TableOptions {
-    page: number;
-    itemsPerPage: number;
-    sortBy: TableSortItem[];
-  }
 
   interface FilterOption<T extends string> {
     title: string;
@@ -107,15 +94,36 @@
     { title: 'Нет броней', value: 'without' },
   ];
 
-  const roleColors: Record<UsersTableRole, string> = {
+  const roleColors: Record<UsersTableRole, 'primary' | 'info' | 'warning' | 'secondary'> = {
     ADMIN: 'primary',
     MANAGER: 'info',
     LANDLORD: 'warning',
     TOURIST: 'secondary',
   };
 
+  const roleSelectItems = roleOptions.map((option) => ({
+    label: option.title,
+    value: option.value,
+  }));
+  const emailSelectItems = emailOptions.map((option) => ({
+    label: option.title,
+    value: option.value,
+  }));
+  const accountSelectItems = accountOptions.map((option) => ({
+    label: option.title,
+    value: option.value,
+  }));
+  const bookingsSelectItems = bookingsOptions.map((option) => ({
+    label: option.title,
+    value: option.value,
+  }));
+  const pageSizeItems = USERS_TABLE_PAGE_SIZES.map((size) => ({
+    label: String(size),
+    value: size,
+  }));
+
   const page = ref(1);
-  const itemsPerPage = ref<number>(USERS_TABLE_DEFAULT_PAGE_SIZE);
+  const itemsPerPage = ref<UsersTablePageSize>(USERS_TABLE_DEFAULT_PAGE_SIZE);
   const sortByItems = ref<Array<{ key: UsersTableSortField; order: UsersTableSortOrder }>>([
     { key: USERS_TABLE_DEFAULT_SORT_FIELD, order: USERS_TABLE_DEFAULT_SORT_ORDER },
   ]);
@@ -154,28 +162,6 @@
 
   function isPageSize(value: number): value is (typeof USERS_TABLE_PAGE_SIZES)[number] {
     return USERS_TABLE_PAGE_SIZES.some((size) => size === value);
-  }
-
-  function readSort(sortBy: TableSortItem[] | undefined): {
-    key: UsersTableSortField;
-    order: UsersTableSortOrder;
-  } {
-    const firstSort = sortBy?.[0];
-
-    if (!firstSort || !isSortField(firstSort.key)) {
-      return {
-        key: USERS_TABLE_DEFAULT_SORT_FIELD,
-        order: USERS_TABLE_DEFAULT_SORT_ORDER,
-      };
-    }
-
-    const order: UsersTableSortOrder =
-      firstSort.order === 'asc' || firstSort.order === true ? 'asc' : 'desc';
-
-    return {
-      key: firstSort.key,
-      order,
-    };
   }
 
   function buildQuery() {
@@ -221,6 +207,16 @@
 
   const items = computed(() => usersQuery.data.value?.items ?? []);
   const totalCount = computed(() => usersQuery.data.value?.totalCount ?? 0);
+  const pageRangeLabel = computed(() => {
+    if (!totalCount.value) {
+      return '0–0 из 0';
+    }
+
+    const from = (page.value - 1) * itemsPerPage.value + 1;
+    const to = Math.min(page.value * itemsPerPage.value, totalCount.value);
+
+    return `${from}–${to} из ${totalCount.value}`;
+  });
   const isLoading = computed(() => usersQuery.isLoading.value);
   const errorMessage = computed(() => {
     if (!usersQuery.error.value) {
@@ -275,47 +271,49 @@
     }, 400);
   }
 
-  function onRoleChange(value: UsersTableRole | null) {
-    selectedRole.value = value;
+  function onRoleChange(value: UsersTableRole | null | undefined) {
+    selectedRole.value = value ?? null;
     resetPage();
   }
 
-  function onEmailChange(value: UsersTableEmailFilter | null) {
-    selectedEmail.value = value;
+  function onEmailChange(value: UsersTableEmailFilter | null | undefined) {
+    selectedEmail.value = value ?? null;
     resetPage();
   }
 
-  function onAccountChange(value: UsersTableAccountFilter | null) {
-    selectedAccount.value = value;
+  function onAccountChange(value: UsersTableAccountFilter | null | undefined) {
+    selectedAccount.value = value ?? null;
     resetPage();
   }
 
-  function onBookingsChange(value: UsersTableBookingsFilter | null) {
-    selectedBookings.value = value;
+  function onBookingsChange(value: UsersTableBookingsFilter | null | undefined) {
+    selectedBookings.value = value ?? null;
     resetPage();
   }
 
-  function onTableOptions(options: TableOptions) {
-    const nextPageSize = isPageSize(options.itemsPerPage)
-      ? options.itemsPerPage
-      : USERS_TABLE_DEFAULT_PAGE_SIZE;
-    const nextSort = readSort(options.sortBy);
+  function toggleSort(key: string) {
+    if (!isSortField(key)) {
+      return;
+    }
+
     const currentSort = activeSort.value;
-    const sortChanged = nextSort.key !== currentSort.key || nextSort.order !== currentSort.order;
-    const pageSizeChanged = nextPageSize !== itemsPerPage.value;
-    const nextPage = sortChanged || pageSizeChanged ? 1 : Math.max(1, options.page || 1);
+    const order: UsersTableSortOrder =
+      currentSort.key === key && currentSort.order === 'asc' ? 'desc' : 'asc';
 
-    if (page.value !== nextPage) {
-      page.value = nextPage;
+    sortByItems.value = [{ key, order }];
+    resetPage();
+  }
+
+  function onItemsPerPageChange(value: number | string) {
+    const parsed = Number(value);
+    const nextPageSize = isPageSize(parsed) ? parsed : USERS_TABLE_DEFAULT_PAGE_SIZE;
+
+    if (nextPageSize === itemsPerPage.value) {
+      return;
     }
 
-    if (itemsPerPage.value !== nextPageSize) {
-      itemsPerPage.value = nextPageSize;
-    }
-
-    if (sortChanged) {
-      sortByItems.value = [nextSort];
-    }
+    itemsPerPage.value = nextPageSize;
+    resetPage();
   }
 
   function roleTitle(role: UsersTableRole) {
@@ -342,181 +340,223 @@
 <template>
   <div class="users-page">
     <div class="mb-6 flex flex-col gap-3">
-      <AdminPageHeader />
       <p class="mb-0 text-sm leading-6 text-[#1b1b21]">{{ summary }}</p>
     </div>
 
-    <v-text-field
-      :model-value="searchInput"
-      :prepend-inner-icon="mdiMagnify"
-      label="Имя, телефон или email"
-      variant="solo-filled"
-      flat
-      hide-details
-      clearable
-      rounded="lg"
-      @update:model-value="onSearchInput"
-    ></v-text-field>
+    <UFormField label="Имя, телефон или email">
+      <UInput
+        :model-value="searchInput ?? ''"
+        class="w-full"
+        @update:model-value="onSearchInput"
+      >
+        <template #leading>
+          <UIcon name="i-lucide-search" class="size-4" />
+        </template>
+        <template v-if="searchInput" #trailing>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            square
+            aria-label="Очистить"
+            @click="onSearchInput(null)"
+          >
+            <UIcon name="i-lucide-x" class="size-3.5" />
+          </UButton>
+        </template>
+      </UInput>
+    </UFormField>
 
     <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <v-select
-        :model-value="selectedRole"
-        :items="roleOptions"
-        item-title="title"
-        item-value="value"
-        label="Роль"
-        variant="solo-filled"
-        flat
-        hide-details
-        clearable
-        rounded="lg"
-        @update:model-value="onRoleChange"
-      ></v-select>
+      <UFormField label="Роль">
+        <USelectMenu
+          :model-value="selectedRole ?? undefined"
+          :items="roleSelectItems"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onRoleChange"
+        />
+      </UFormField>
 
-      <v-select
-        :model-value="selectedEmail"
-        :items="emailOptions"
-        item-title="title"
-        item-value="value"
-        label="Почта"
-        variant="solo-filled"
-        flat
-        hide-details
-        clearable
-        rounded="lg"
-        @update:model-value="onEmailChange"
-      ></v-select>
+      <UFormField label="Почта">
+        <USelectMenu
+          :model-value="selectedEmail ?? undefined"
+          :items="emailSelectItems"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onEmailChange"
+        />
+      </UFormField>
 
-      <v-select
-        :model-value="selectedAccount"
-        :items="accountOptions"
-        item-title="title"
-        item-value="value"
-        label="Аккаунт"
-        variant="solo-filled"
-        flat
-        hide-details
-        clearable
-        rounded="lg"
-        @update:model-value="onAccountChange"
-      ></v-select>
+      <UFormField label="Аккаунт">
+        <USelectMenu
+          :model-value="selectedAccount ?? undefined"
+          :items="accountSelectItems"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onAccountChange"
+        />
+      </UFormField>
 
-      <v-select
-        :model-value="selectedBookings"
-        :items="bookingsOptions"
-        item-title="title"
-        item-value="value"
-        label="Брони"
-        variant="solo-filled"
-        flat
-        hide-details
-        clearable
-        rounded="lg"
-        @update:model-value="onBookingsChange"
-      ></v-select>
+      <UFormField label="Брони">
+        <USelectMenu
+          :model-value="selectedBookings ?? undefined"
+          :items="bookingsSelectItems"
+          value-key="value"
+          label-key="label"
+          :search-input="false"
+          clear
+          class="w-full"
+          @update:model-value="onBookingsChange"
+        />
+      </UFormField>
     </div>
 
-    <v-alert v-if="errorMessage" class="mt-4" type="error" variant="tonal">
-      {{ errorMessage }}
-    </v-alert>
+    <UAlert
+      v-if="errorMessage"
+      class="mt-4"
+      color="error"
+      variant="subtle"
+      :description="errorMessage"
+    />
 
-    <div class="users-table mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <v-data-table-server
-        class="users-table__grid"
-        density="comfortable"
-        hover
-        must-sort
-        :headers="headers"
-        :items="items"
-        :items-length="totalCount"
-        :items-per-page="itemsPerPage"
-        :items-per-page-options="USERS_TABLE_PAGE_SIZES"
-        items-per-page-text="На странице:"
-        :loading="isLoading"
-        :page="page"
-        page-text="{0}–{1} из {2}"
-        :sort-by="sortByItems"
-        item-value="id"
-        loading-text="Загружаем пользователей"
-        no-data-text="По этим фильтрам пользователи не найдены"
-        @update:options="onTableOptions"
-      >
-        <template #[`item.open`]="{ item }">
-          <v-btn
-            :to="userLink(item.id)"
-            color="primary"
-            variant="tonal"
-            rounded="lg"
-            size="small"
-            :icon="mdiOpenInNew"
-            aria-label="Открыть профиль"
+    <div class="users-table mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+      <div v-if="isLoading && items.length" class="h-1 animate-pulse bg-primary-200"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[1180px] text-sm max-[960px]:w-max">
+          <thead class="bg-neutral-50 text-left">
+            <tr>
+              <th
+                v-for="header in headers"
+                :key="header.key"
+                class="px-3 py-2 whitespace-nowrap"
+                :class="{
+                  'text-right': header.align === 'end',
+                  'text-center': header.align === 'center',
+                  'w-14': header.key === 'open',
+                }"
+              >
+                <button
+                  v-if="header.sortable"
+                  type="button"
+                  class="inline-flex items-center gap-1"
+                  @click="toggleSort(header.key)"
+                >
+                  {{ header.title }}
+                  <UIcon
+                    v-if="activeSort.key === header.key"
+                    :name="activeSort.order === 'asc' ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+                    class="size-4"
+                  />
+                </button>
+                <span v-else>{{ header.title }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!items.length">
+              <td :colspan="headers.length" class="border-t border-neutral-200 px-3 py-10 text-center">
+                <template v-if="isLoading">
+                  <div
+                    class="mx-auto size-8 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+                    role="status"
+                    aria-label="Загружаем пользователей"
+                  ></div>
+                  <p class="mt-2">Загружаем пользователей</p>
+                </template>
+                <template v-else>По этим фильтрам пользователи не найдены</template>
+              </td>
+            </tr>
+            <tr v-for="item in items" :key="item.id" class="border-t border-neutral-200 hover:bg-neutral-50">
+              <td class="w-14 px-3 py-2 text-center">
+                <UButton
+                  :to="userLink(item.id)"
+                  color="primary"
+                  variant="soft"
+                  size="sm"
+                  square
+                  aria-label="Открыть профиль"
+                >
+                  <UIcon name="i-lucide-external-link" class="size-4" />
+                </UButton>
+              </td>
+              <td class="px-3 py-2">
+                <div class="py-2">
+                  <NuxtLink class="users-table__name" :to="userLink(item.id)">
+                    {{ item.fullName }}
+                  </NuxtLink>
+                  <div class="users-table__meta">{{ item.phone || 'Телефон не указан' }}</div>
+                  <div class="users-table__meta">{{ item.email || 'Email не указан' }}</div>
+                </div>
+              </td>
+              <td class="px-3 py-2">
+                <UBadge :color="roleColors[item.role]" variant="soft" size="sm">
+                  {{ roleTitle(item.role) }}
+                </UBadge>
+              </td>
+              <td class="px-3 py-2 text-right">
+                <span class="users-table__number">{{ formatNumber(item.bookingsCount) }}</span>
+              </td>
+              <td class="px-3 py-2 text-right">
+                <span class="users-table__number">{{ formatNumber(item.confirmedBookingsCount) }}</span>
+              </td>
+              <td class="px-3 py-2 text-right">
+                <span class="users-table__sum">{{ formatCurrency(item.confirmedBookingsSum) }}</span>
+              </td>
+              <td class="px-3 py-2 text-right">
+                <span class="users-table__number">{{ formatNumber(item.listingsCount) }}</span>
+              </td>
+              <td class="px-3 py-2">
+                <span>{{ formatCreatedAt(item.createdAt) }}</span>
+              </td>
+              <td class="px-3 py-2">
+                <div class="flex flex-wrap gap-1 py-2 max-[960px]:flex-nowrap">
+                  <UBadge
+                    :color="item.emailVerified ? 'success' : 'warning'"
+                    variant="soft"
+                    size="sm"
+                  >
+                    {{ item.emailVerified ? 'Почта подтверждена' : 'Почта не подтверждена' }}
+                  </UBadge>
+                  <UBadge v-if="item.isTemporary" color="secondary" variant="soft" size="sm">
+                    Временный
+                  </UBadge>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex flex-col gap-3 border-t border-neutral-200 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-neutral-600">{{ pageRangeLabel }}</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 text-sm">
+            <span>На странице:</span>
+            <USelect
+              :model-value="itemsPerPage"
+              :items="pageSizeItems"
+              value-key="value"
+              label-key="label"
+              class="w-20"
+              @update:model-value="onItemsPerPageChange"
+            />
+          </div>
+          <UPagination
+            v-model:page="page"
+            :items-per-page="itemsPerPage"
+            :total="totalCount"
           />
-        </template>
-
-        <template #[`item.fullName`]="{ item }">
-          <div class="py-2">
-            <NuxtLink class="users-table__name" :to="userLink(item.id)">
-              {{ item.fullName }}
-            </NuxtLink>
-            <div class="users-table__meta">{{ item.phone || 'Телефон не указан' }}</div>
-            <div class="users-table__meta">{{ item.email || 'Email не указан' }}</div>
-          </div>
-        </template>
-
-        <template #[`item.role`]="{ item }">
-          <v-chip :color="roleColors[item.role]" variant="tonal" size="small" rounded="lg">
-            {{ roleTitle(item.role) }}
-          </v-chip>
-        </template>
-
-        <template #[`item.bookingsCount`]="{ item }">
-          <span class="users-table__number">{{ formatNumber(item.bookingsCount) }}</span>
-        </template>
-
-        <template #[`item.confirmedBookingsCount`]="{ item }">
-          <span class="users-table__number">{{ formatNumber(item.confirmedBookingsCount) }}</span>
-        </template>
-
-        <template #[`item.confirmedBookingsSum`]="{ item }">
-          <span class="users-table__sum">{{ formatCurrency(item.confirmedBookingsSum) }}</span>
-        </template>
-
-        <template #[`item.listingsCount`]="{ item }">
-          <span class="users-table__number">{{ formatNumber(item.listingsCount) }}</span>
-        </template>
-
-        <template #[`item.createdAt`]="{ item }">
-          <span>{{ formatCreatedAt(item.createdAt) }}</span>
-        </template>
-
-        <template #[`item.status`]="{ item }">
-          <div class="flex flex-wrap gap-1 py-2 max-[960px]:flex-nowrap">
-            <v-chip
-              :color="item.emailVerified ? 'success' : 'warning'"
-              variant="tonal"
-              size="small"
-              rounded="lg"
-            >
-              {{ item.emailVerified ? 'Почта подтверждена' : 'Почта не подтверждена' }}
-            </v-chip>
-            <v-chip
-              v-if="item.isTemporary"
-              color="secondary"
-              variant="tonal"
-              size="small"
-              rounded="lg"
-            >
-              Временный
-            </v-chip>
-          </div>
-        </template>
-
-        <template #loading>
-          <div class="d-flex justify-center py-10">
-            <v-progress-circular indeterminate color="primary"></v-progress-circular>
-          </div>
-        </template>
-      </v-data-table-server>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -524,51 +564,6 @@
 <style scoped>
   .users-page {
     min-height: 100%;
-  }
-
-  .users-table :deep(.users-table__grid table) {
-    min-width: 1180px;
-    border-collapse: separate;
-    border-spacing: 0;
-  }
-
-  .users-table :deep(.users-table__grid thead th) {
-    background: #f8fafc;
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border-bottom: 1px solid #e2e8f0;
-    white-space: nowrap;
-  }
-
-  .users-table :deep(.users-table__grid th + th),
-  .users-table :deep(.users-table__grid td + td) {
-    border-left: 1px solid #f1f5f9;
-  }
-
-  .users-table :deep(.users-table__grid tbody td) {
-    border-bottom: 1px solid #e2e8f0;
-    vertical-align: middle;
-    background: #fff;
-  }
-
-  .users-table :deep(.users-table__grid tbody tr:hover td) {
-    background: #f8fafc;
-  }
-
-  .users-table :deep(.users-table__grid th:first-child),
-  .users-table :deep(.users-table__grid td:first-child) {
-    width: 56px;
-    max-width: 56px;
-    padding-inline: 8px;
-  }
-
-  .users-table :deep(.users-table__grid .v-data-table-footer) {
-    border-top: 1px solid #e2e8f0;
-    background: #fff;
-    padding: 8px 12px;
   }
 
   .users-table__name {
@@ -580,7 +575,7 @@
 
   .users-table__name:hover,
   .users-table__name:focus-visible {
-    color: rgb(var(--v-theme-primary));
+    color: var(--color-primary-700);
   }
 
   .users-table__meta {
@@ -598,27 +593,5 @@
 
   .users-table__sum {
     font-weight: 600;
-  }
-
-  @media (max-width: 960px) {
-    .users-table :deep(.users-table__grid table) {
-      width: max-content;
-      min-width: 100%;
-    }
-
-    .users-table :deep(.users-table__grid th),
-    .users-table :deep(.users-table__grid td) {
-      width: max-content !important;
-      min-width: max-content !important;
-      max-width: none !important;
-      white-space: nowrap;
-    }
-
-    .users-table :deep(.users-table__grid th:first-child),
-    .users-table :deep(.users-table__grid td:first-child) {
-      width: 56px !important;
-      min-width: 56px !important;
-      max-width: 56px !important;
-    }
   }
 </style>

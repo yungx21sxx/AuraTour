@@ -28,6 +28,19 @@
     () => quote.value?.source === 'ALEAN' && quote.value.mode === 'tour' && quote.value.hasOffers,
   );
 
+  const departCityItems = computed(() =>
+    departCities.value.map((city) => ({ label: city.name, value: city.cid })),
+  );
+
+  const selectedDepartCid = computed({
+    get: () => selectedDepartCity.value?.cid ?? undefined,
+    set: (cid: string | undefined) => {
+      selectedDepartCity.value = cid
+        ? (departCities.value.find((item) => item.cid === cid) ?? null)
+        : null;
+    },
+  });
+
   function queryDepartCid() {
     const cid = Array.isArray(route.query.departCityCid)
       ? route.query.departCityCid[0]
@@ -158,70 +171,63 @@
 <template>
   <section
     class="mb-6 rounded-2xl p-4 sm:p-5"
-    :class="isTourMode ? 'bg-md3-primaryContainer/40 ring-1 ring-md3-primary/30' : 'bg-md3-surface'"
+    :class="isTourMode ? 'bg-primary-100/40 ring-1 ring-primary-700/30' : 'bg-neutral-50'"
     aria-label="Поиск туров"
   >
     <template v-if="isTourMode">
-      <v-alert
+      <UAlert
         v-if="hasTourOffers"
-        type="success"
-        variant="tonal"
-        density="compact"
-        rounded="lg"
-        :text="`Туры найдены. Ниже пакеты с перелётом${selectedDepartCity ? ` из ${selectedDepartCity.name}` : ''}.`"
+        color="success"
+        variant="subtle"
+        :description="`Туры найдены. Ниже пакеты с перелётом${selectedDepartCity ? ` из ${selectedDepartCity.name}` : ''}.`"
       />
-      <v-alert
+      <UAlert
         v-else-if="!isTourLoading"
-        type="warning"
-        variant="tonal"
-        density="compact"
-        rounded="lg"
-        text="Туры на эти параметры не найдены. Ниже обычные варианты проживания."
+        color="warning"
+        variant="subtle"
+        description="Туры на эти параметры не найдены. Ниже обычные варианты проживания."
       />
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <v-autocomplete
-          v-model="selectedDepartCity"
-          :items="departCities"
-          item-title="name"
-          item-value="cid"
-          return-object
-          label="Город вылета"
-          variant="outlined"
-          density="comfortable"
-          hide-details
-          class="min-w-0 flex-1"
-          :disabled="searching"
-        />
+        <UFormField label="Город вылета" class="min-w-0 flex-1">
+          <UInputMenu
+            v-model="selectedDepartCid"
+            :items="departCityItems"
+            value-key="value"
+            label-key="label"
+            placeholder="Начните вводить город"
+            class="w-full"
+            :disabled="searching"
+          />
+        </UFormField>
         <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <v-btn
+          <UButton
             color="primary"
-            variant="flat"
-            class="!h-12 !rounded-xl !px-5 !text-sm !font-semibold !normal-case"
+            class="h-12 rounded-xl px-5 text-sm font-semibold"
             :loading="searching"
             :disabled="!selectedDepartCity || searching"
             @click="findTours"
           >
             Обновить
-          </v-btn>
-          <v-btn
-            variant="outlined"
+          </UButton>
+          <UButton
+            variant="outline"
             color="primary"
-            class="!h-12 !rounded-xl !px-5 !text-sm !font-semibold !normal-case"
+            class="h-12 rounded-xl px-5 text-sm font-semibold"
             :disabled="searching"
             @click="backToStay"
           >
             К проживанию
-          </v-btn>
+          </UButton>
         </div>
       </div>
     </template>
 
     <template v-else>
       <div class="mb-4">
-        <h3 class="m-0 text-base font-semibold leading-6 text-md3-onSurface sm:text-lg">
+        <h3 class="m-0 text-base font-semibold leading-6 text-secondary-900 sm:text-lg">
           Нужен тур с перелётом?
         </h3>
-        <p class="mb-0 mt-1 text-sm leading-5 text-md3-onSurfaceVariant">
+        <p class="mb-0 mt-1 text-sm leading-5 text-secondary-500">
           <template v-if="modeWasSwitched">
             Сейчас проживание. Город вылета сохранён — можно сразу вернуться к турам.
           </template>
@@ -231,25 +237,20 @@
         </p>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <v-autocomplete
-          v-model="selectedDepartCity"
-          :items="departCities"
-          item-title="name"
-          item-value="cid"
-          return-object
-          label="Город вылета"
-          placeholder="Начните вводить город"
-          variant="outlined"
-          density="comfortable"
-          hide-details="auto"
-          clearable
-          class="min-w-0 flex-1"
-          :disabled="searching"
-        />
-        <v-btn
+        <UFormField label="Город вылета" class="min-w-0 flex-1">
+          <UInputMenu
+            v-model="selectedDepartCid"
+            :items="departCityItems"
+            value-key="value"
+            label-key="label"
+            placeholder="Начните вводить город"
+            class="w-full"
+            :disabled="searching"
+          />
+        </UFormField>
+        <UButton
           color="primary"
-          variant="flat"
-          class="!h-12 shrink-0 !rounded-xl !px-5 !text-sm !font-semibold !normal-case"
+          class="h-12 shrink-0 rounded-xl px-5 text-sm font-semibold"
           :loading="searching"
           :disabled="!selectedDepartCity || searching"
           @click="
@@ -259,26 +260,16 @@
           "
         >
           {{ modeWasSwitched ? 'К турам' : 'Найти туры' }}
-        </v-btn>
+        </UButton>
       </div>
-      <v-alert
+      <UAlert
         v-if="toursNotFound"
         class="mt-4"
-        type="warning"
-        variant="tonal"
-        density="compact"
-        rounded="lg"
-        text="Туры из выбранного города на эти даты не найдены. Варианты проживания остаются доступны ниже."
+        color="warning"
+        variant="subtle"
+        description="Туры из выбранного города на эти даты не найдены. Варианты проживания остаются доступны ниже."
       />
-      <v-alert
-        v-else-if="searchError"
-        class="mt-4"
-        type="error"
-        variant="tonal"
-        density="compact"
-        rounded="lg"
-        :text="searchError"
-      />
+      <UAlert v-else-if="searchError" class="mt-4" color="error" variant="subtle" :description="searchError" />
     </template>
   </section>
 </template>

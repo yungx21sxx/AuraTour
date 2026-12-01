@@ -1,19 +1,17 @@
 <template>
-  <v-card
-    class="update-score-form rounded-[28px] border border-slate-200 bg-white shadow-sm"
-    max-width="560"
-    elevation="0"
+  <UCard
+    class="update-score-form max-w-[560px] rounded-[28px] border border-slate-200 bg-white shadow-sm"
   >
-    <v-card-text class="pa-6 pa-md-7">
+    <div class="p-6 md:p-7">
       <div class="mb-6 flex items-start gap-4">
-        <v-avatar color="amber-lighten-4" size="52">
-          <v-icon :icon="mdiFormatListNumbered" color="amber-darken-2" size="26" />
-        </v-avatar>
+        <UAvatar class="bg-amber-100" size="xl">
+          <UIcon name="i-lucide-list-ordered" class="size-[26px] text-amber-700" />
+        </UAvatar>
 
         <div>
-          <div class="text-overline text-slate-500">Управление каталогом</div>
-          <h3 class="text-h5 font-weight-bold text-slate-900">Позиция объекта</h3>
-          <p class="mt-2 text-body-2 text-slate-500">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-500">Управление каталогом</div>
+          <h3 class="text-2xl font-bold text-slate-900">Позиция объекта</h3>
+          <p class="mt-2 text-sm text-slate-500">
             Укажите место объекта в каталоге. Рейтинг будет рассчитан автоматически.
           </p>
         </div>
@@ -21,66 +19,62 @@
 
       <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="rounded-3xl border border-amber-200 bg-amber-50/80 p-4">
-          <div class="mb-2 flex items-center gap-2 text-caption font-weight-bold text-amber-800">
-            <v-icon :icon="mdiMapMarkerPath" size="16" />
+          <div class="mb-2 flex items-center gap-2 text-xs font-bold text-amber-800">
+            <UIcon name="i-lucide-route" class="size-4" />
             Текущая позиция
           </div>
-          <div class="text-h5 font-weight-bold text-slate-900">
+          <div class="text-2xl font-bold text-slate-900">
             {{ currentPosition ?? '...' }}
           </div>
         </div>
 
         <div class="rounded-3xl border border-sky-200 bg-sky-50/80 p-4">
-          <div class="mb-2 flex items-center gap-2 text-caption font-weight-bold text-sky-800">
-            <v-icon :icon="mdiViewList" size="16" />
+          <div class="mb-2 flex items-center gap-2 text-xs font-bold text-sky-800">
+            <UIcon name="i-lucide-list" class="size-4" />
             Объектов в каталоге
           </div>
-          <div class="text-h5 font-weight-bold text-slate-900">
+          <div class="text-2xl font-bold text-slate-900">
             {{ positionPreview?.totalListings ?? '...' }}
           </div>
         </div>
       </div>
 
       <div class="mb-6 rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
-        <div class="mb-3 text-subtitle-1 font-weight-medium text-slate-900">Новая позиция</div>
+        <div class="mb-3 text-base font-medium text-slate-900">Новая позиция</div>
 
-        <v-number-input
-          v-model="position"
-          label="Место в каталоге"
-          :min="1"
-          :max="positionPreview?.totalListings"
-          :loading="previewMutation.isLoading.value"
-          variant="outlined"
-          density="comfortable"
-          rounded="xl"
-          hide-details
-          :prepend-inner-icon="mdiFormatListNumbered"
-          class="mb-3"
-          @update:model-value="onPositionInput"
-        />
+        <UFormField label="Место в каталоге" class="mb-3 w-full">
+          <UInput
+            v-model="position"
+            type="number"
+            :min="1"
+            :max="positionPreview?.totalListings"
+            :loading="previewMutation.isLoading.value"
+            class="w-full"
+            @update:model-value="onPositionInput"
+          />
+        </UFormField>
 
-        <div class="flex flex-wrap gap-2 text-body-2 text-slate-500">
-          <v-chip size="small" variant="tonal" color="primary" rounded="lg">
+        <div class="flex flex-wrap gap-2 text-sm text-slate-500">
+          <UBadge size="sm" variant="soft" color="primary">
             Диапазон: 1-{{ positionPreview?.totalListings ?? '...' }}
-          </v-chip>
-          <v-chip v-if="isChanged" size="small" variant="tonal" color="warning" rounded="lg">
+          </UBadge>
+          <UBadge v-if="isChanged" size="sm" variant="soft" color="warning">
             Есть несохраненные изменения
-          </v-chip>
+          </UBadge>
         </div>
       </div>
 
-      <v-alert
+      <UAlert
         v-if="previewMutation.error.value"
-        class="mb-6"
-        type="error"
-        variant="tonal"
-        text="Не удалось получить соседей для выбранной позиции"
+        color="error"
+        variant="subtle"
+        description="Не удалось получить соседей для выбранной позиции"
       />
 
       <div v-if="visiblePreview" class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div class="mb-3 flex items-center gap-2 font-weight-bold text-emerald-800">
-            <v-icon :icon="mdiArrowUpBold" size="18" />
+          <div class="mb-3 flex items-center gap-2 font-bold text-emerald-800">
+            <UIcon name="i-lucide-arrow-up" class="size-[18px]" />
             Сверху
           </div>
           <div v-if="visiblePreview.neighbors.above.length" class="space-y-2">
@@ -89,18 +83,18 @@
               :key="neighbor.id"
               class="flex items-start gap-3 rounded-2xl bg-white/80 p-3"
             >
-              <v-chip size="x-small" color="emerald" variant="tonal">
+              <UBadge size="sm" color="success" variant="soft">
                 {{ neighbor.position }}
-              </v-chip>
-              <span class="text-body-2 text-slate-700">{{ neighbor.title }}</span>
+              </UBadge>
+              <span class="text-sm text-slate-700">{{ neighbor.title }}</span>
             </div>
           </div>
-          <div v-else class="text-body-2 text-slate-500">Выше объектов нет</div>
+          <div v-else class="text-sm text-slate-500">Выше объектов нет</div>
         </div>
 
         <div class="rounded-3xl border border-rose-200 bg-rose-50/70 p-4">
-          <div class="mb-3 flex items-center gap-2 font-weight-bold text-rose-800">
-            <v-icon :icon="mdiArrowDownBold" size="18" />
+          <div class="mb-3 flex items-center gap-2 font-bold text-rose-800">
+            <UIcon name="i-lucide-arrow-down" class="size-[18px]" />
             Снизу
           </div>
           <div v-if="visiblePreview.neighbors.below.length" class="space-y-2">
@@ -109,63 +103,52 @@
               :key="neighbor.id"
               class="flex items-start gap-3 rounded-2xl bg-white/80 p-3"
             >
-              <v-chip size="x-small" color="rose" variant="tonal">
+              <UBadge size="sm" color="error" variant="soft">
                 {{ neighbor.position }}
-              </v-chip>
-              <span class="text-body-2 text-slate-700">{{ neighbor.title }}</span>
+              </UBadge>
+              <span class="text-sm text-slate-700">{{ neighbor.title }}</span>
             </div>
           </div>
-          <div v-else class="text-body-2 text-slate-500">Ниже объектов нет</div>
+          <div v-else class="text-sm text-slate-500">Ниже объектов нет</div>
         </div>
       </div>
 
       <div class="space-y-3">
-        <v-btn
+        <UButton
           block
           color="primary"
-          variant="flat"
-          rounded="xl"
-          size="large"
+          variant="solid"
+
+          size="lg"
           :loading="saveMutation.isLoading.value"
           :disabled="!isValidPosition || !isChanged"
           @click="savePosition"
         >
           Сохранить
-        </v-btn>
+        </UButton>
 
-        <v-btn
+        <UButton
           block
-          variant="outlined"
-          rounded="xl"
-          size="large"
+          variant="outline"
+
+          size="lg"
           :disabled="saveMutation.isLoading.value || !isChanged"
           @click="resetPosition"
         >
           Сбросить
-        </v-btn>
+        </UButton>
       </div>
-    </v-card-text>
+    </div>
 
-    <v-snackbar v-model="successSnackbar" color="success" timeout="2500">
-      Позиция объекта успешно обновлена
-    </v-snackbar>
+    
 
-    <v-snackbar v-model="errorSnackbar" color="error" timeout="3000">
-      Не удалось сохранить позицию
-    </v-snackbar>
-  </v-card>
+    
+  </UCard>
 </template>
 
 <script setup lang="ts">
-  import { useMutation } from '@pinia/colada';
-  import {
-    mdiArrowDownBold,
-    mdiArrowUpBold,
-    mdiFormatListNumbered,
-    mdiMapMarkerPath,
-    mdiViewList,
-  } from '@mdi/js';
-
+import { useMutation } from '@pinia/colada';
+    
   import type { ListingPositionResponse } from '#shared/types/response/listing-position.response';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import { apiFetch } from '~/common/api/client';

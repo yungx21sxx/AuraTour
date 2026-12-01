@@ -1,9 +1,9 @@
 <script setup lang="ts">
+  import AppModal from '~/common/ui/base/AppModal.vue';
   import type { AleanBookingUpdatePaymentStatusDTO } from '#shared/types/dto/booking.dto';
-  import { mdiClose } from '@mdi/js';
-  import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
+    import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
   import { apiFetch } from '~/common/api/client';
-
+  
   const { booking } = defineProps<{
     booking: BookingItemWithListingAdminResponse;
   }>();
@@ -28,13 +28,12 @@
   const emit = defineEmits<{
     (event: 'onSave'): void;
   }>();
-  const { isMobile } = useDevice();
 
   const aleanPaymentStatusOptions = [
-    { value: 'WAITING_PREPAYMENT', text: 'Ожидает предоплату' },
-    { value: 'PREPAID_OR_WAITING_MAIN', text: 'Внесена предоплата' },
-    { value: 'PAID_FULL', text: 'Полностью оплачено' },
-    { value: 'CANCELLED', text: 'Отменено' },
+    { label: 'Ожидает предоплату', value: 'WAITING_PREPAYMENT' },
+    { label: 'Внесена предоплата', value: 'PREPAID_OR_WAITING_MAIN' },
+    { label: 'Полностью оплачено', value: 'PAID_FULL' },
+    { label: 'Отменено', value: 'CANCELLED' },
   ];
 
   function formatDateForInput(date: Date | string | null | undefined): string {
@@ -66,42 +65,25 @@
 
   const loading = ref(false);
   const error = ref(false);
-  const form = ref();
 
-  // Validation rules
-  const rules = {
-    required: (value: unknown) => !!value || 'Поле обязательно для заполнения',
-    positiveNumber: (value: number) => {
-      if (!value && value !== 0) return 'Поле обязательно для заполнения';
-      return value >= 0 || 'Значение должно быть положительным';
-    },
-    prepayValidation: (value: number) => {
-      if (!value && value !== 0) return 'Поле обязательно для заполнения';
-      if (value < 0) return 'Предоплата не может быть отрицательной';
-      if (value > formData.totalPrice) return 'Предоплата не может превышать общую стоимость';
-      return true;
-    },
-    totalPriceValidation: (value: number) => {
-      if (!value && value !== 0) return 'Поле обязательно для заполнения';
-      if (value <= 0) return 'Общая стоимость должна быть больше 0';
-      return true;
-    },
-    dateValidation: (value: string) => {
-      if (!value) return true; // Optional field
-      const date = new Date(value);
-      return !isNaN(date.getTime()) || 'Неверный формат даты';
-    },
-    transferCommentValidation: (value: string) => {
-      if (formData.transfer && !value)
-        return 'Комментарий к трансферу обязателен при выборе трансфера';
-      return true;
-    },
-  };
+  function validate(form: typeof formData) {
+    const errors: { name: string; message: string }[] = [];
+    if (!(form.totalPrice > 0)) errors.push({ name: 'totalPrice', message: 'Укажите общую стоимость' });
+    if (form.prepay < 0) {
+      errors.push({ name: 'prepay', message: 'Значение не может быть отрицательным' });
+    } else if (form.prepay > form.totalPrice) {
+      errors.push({ name: 'prepay', message: 'Предоплата не может превышать общую стоимость' });
+    }
+    if (!form.aleanPaymentInfo.paymentStatus) {
+      errors.push({ name: 'aleanPaymentInfo.paymentStatus', message: 'Обязательное поле' });
+    }
+    if (form.transfer && !form.transferComment.trim()) {
+      errors.push({ name: 'transferComment', message: 'Обязательное поле' });
+    }
+    return errors;
+  }
 
   const onSaveHandler = async () => {
-    const { valid } = await form.value.validate();
-    if (!valid) return;
-
     formData.aleanPaymentInfo.mainPaymentAmount = mainPaymentAmount.value;
     try {
       error.value = false;
@@ -138,84 +120,61 @@
 </script>
 
 <template>
-  <v-dialog v-model="isOpen" max-width="600px" :fullscreen="isMobile">
-    <v-card>
-      <v-toolbar>
-        <v-btn :icon="mdiClose" @click="isOpen = false" />
-        <span class="text-h6"> Обновить бронирование </span>
-      </v-toolbar>
-      <v-card-text>
-        <v-form ref="form" @submit.prevent="onSaveHandler">
-          <v-select
-            v-model="formData.aleanPaymentInfo.paymentStatus"
-            label="Статус"
-            :items="aleanPaymentStatusOptions"
-            item-title="text"
-            item-value="value"
-            :rules="[rules.required]"
-            required
-          ></v-select>
+  <AppModal v-model:open="isOpen" title="Обновить бронирование" modal-class="max-w-[600px]">
+        <UForm :validate="validate" :state="formData" class="space-y-4" @submit="onSaveHandler">
+          <UFormField name="aleanPaymentInfo.paymentStatus" label="Статус" required>
+            <USelect
+              v-model="formData.aleanPaymentInfo.paymentStatus"
+              :items="aleanPaymentStatusOptions"
+              value-key="value"
+              label-key="label"
+            />
+          </UFormField>
 
-          <v-alert type="info" class="mb-8"
-            >После изменения статуса на "Внесена предоплата" или "Внесена полная оплата" гостям
-            будет отправлено уведомление
-          </v-alert>
-
-          <v-text-field
-            v-model.number="formData.totalPrice"
-            type="number"
-            label="Общая стоимость"
-            :rules="[rules.totalPriceValidation]"
-            required
+          <UAlert
+            color="info"
+            variant="subtle"
+            description='После изменения статуса на "Внесена предоплата" или "Внесена полная оплата" гостям будет отправлено уведомление'
           />
 
-          <v-text-field
-            v-model.number="formData.prepay"
-            type="number"
-            label="Предоплата"
-            :rules="[rules.prepayValidation]"
-            required
-          />
+          <UFormField name="totalPrice" label="Общая стоимость" required>
+            <UInput v-model.number="formData.totalPrice" type="number" />
+          </UFormField>
 
-          <v-text-field
-            v-model="formData.aleanPaymentInfo.prepayDate"
-            label="Дата внесения предоплаты"
-            type="date"
-            :rules="[rules.dateValidation]"
-          />
+          <UFormField name="prepay" label="Предоплата" required>
+            <UInput v-model.number="formData.prepay" type="number" />
+          </UFormField>
 
-          <p class="mb-8">
+          <UFormField name="aleanPaymentInfo.prepayDate" label="Дата внесения предоплаты">
+            <UInput v-model="formData.aleanPaymentInfo.prepayDate" type="date" />
+          </UFormField>
+
+          <p>
             Сумма основного платежа:
             <strong>{{ mainPaymentAmount.toLocaleString('ru-RU') }} руб.</strong>
           </p>
 
-          <v-text-field
-            v-model="formData.aleanPaymentInfo.mainPaymentDate"
-            label="Дата основного платежа"
-            type="date"
-            :rules="[rules.dateValidation]"
-          />
+          <UFormField name="aleanPaymentInfo.mainPaymentDate" label="Дата основного платежа">
+            <UInput v-model="formData.aleanPaymentInfo.mainPaymentDate" type="date" />
+          </UFormField>
 
-          <v-textarea v-model="formData.comment" label="Комментарий" rows="3"></v-textarea>
+          <UFormField name="comment" label="Комментарий">
+            <UTextarea v-model="formData.comment" :rows="3" />
+          </UFormField>
 
-          <!-- Трансфер -->
-          <v-checkbox v-model="formData.transfer" label="Требуется трансфер"></v-checkbox>
+          <UCheckbox v-model="formData.transfer" label="Требуется трансфер" />
 
-          <v-textarea
+          <UFormField
             v-if="formData.transfer"
-            v-model="formData.transferComment"
+            name="transferComment"
             label="Комментарий к трансферу"
-            :rules="[rules.transferCommentValidation]"
-            rows="3"
-          ></v-textarea>
-        </v-form>
-        <v-btn class="mt-4" block color="primary" :loading="loading" @click="onSaveHandler"
-          >Сохранить
-        </v-btn>
-        <v-alert v-if="error" type="error" class="mt-4">Произошла ошибка </v-alert>
-      </v-card-text>
-    </v-card>
-  </v-dialog>
-</template>
+            required
+          >
+            <UTextarea v-model="formData.transferComment" :rows="3" />
+          </UFormField>
 
-<style scoped lang="scss"></style>
+          <UButton block color="primary" type="submit" :loading="loading">Сохранить</UButton>
+          <UAlert v-if="error" color="error" variant="subtle" description="Произошла ошибка" />
+        </UForm>
+  </AppModal>
+</template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { mdiCircleSmall, mdiMapMarker } from '@mdi/js';
-
+    
   const props = defineProps<{
     listing: IListingItemResponse;
     modal?: boolean;
@@ -22,59 +21,32 @@
 </script>
 
 <template>
-  <NuxtLink class="w-[280px] text-md3-onSurface cursor-pointer" :href="link">
-    <!-- Фото -->
-    <v-img
+  <NuxtLink class="w-[280px] text-secondary-900 cursor-pointer" :href="link">
+    <img
       v-if="listing.photos.length"
       class="h-[170px] rounded-2xl object-cover w-full"
       loading="lazy"
-      cover
       :alt="listing.title"
       :src="listing.photos[0]"
     />
 
     <div class="mt-2">
-      <!-- Название объекта -->
       <div class="text-base font-semibold mb-2 overflow-hidden whitespace-nowrap text-ellipsis">
         {{ listing.title }}
       </div>
 
-      <!-- Город и расстояние до моря -->
-      <div class="flex mt-1 items-center gap-1 text-sm text-md3-secondary -ml-1 mb-4">
-        <v-icon color="primary" :icon="mdiMapMarker"></v-icon>
+      <div class="flex mt-1 items-center gap-1 text-sm text-secondary-500 -ml-1 mb-4">
+        <UIcon name="i-lucide-map-pin" class="size-5 text-primary-700" />
         <div>{{ listing.city }}, {{ listing.seaDistance }}</div>
       </div>
 
-      <!-- Цена -->
       <div class="flex mb-2 gap-0.5">
-        <span class="font-semibold text-md3-onSurfaceVariant">
+        <span class="font-semibold text-secondary-500">
           от {{ listing.minPrice.toLocaleString('ru-RU') }} ₽
         </span>
-        <v-icon :icon="mdiCircleSmall" color="onSurfaceVariant" />
-        <span class="text-md3-onSurfaceVariant font-normal leading-6 flex items-center"
-          >в сутки</span
-        >
+        <UIcon name="i-lucide-dot" class="size-6 text-secondary-500" />
+        <span class="text-secondary-500 font-normal leading-6 flex items-center">в сутки</span>
       </div>
     </div>
   </NuxtLink>
 </template>
-
-<style scoped>
-  /* Стили для элементов с псевдо-элементами, которые сложно реализовать через Tailwind */
-  .listing__advs {
-    @apply flex flex-wrap mb-4;
-  }
-
-  .listing__adv {
-    @apply text-md3-onSurface flex items-center text-sm;
-  }
-
-  .listing__adv:not(.listing__adv_last)::after {
-    @apply flex items-center justify-center;
-    content: '·';
-    height: 14px;
-    font-size: 20px;
-    left: -14px;
-    width: 14px;
-  }
-</style>

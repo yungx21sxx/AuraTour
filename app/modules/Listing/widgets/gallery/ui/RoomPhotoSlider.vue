@@ -1,198 +1,96 @@
-<template>
-  <swiper
-    slides-per-view="auto"
-    :navigation="true"
-    :scrollbar="{
-      enabled: true,
-      // dragClass: 'room-slider__scrollbar',
-      draggable: true,
-      dragSize: isMobile ? 40 : 'auto',
-    }"
-    :mousewheel="{
-      forceToAxis: true,
-      releaseOnEdges: true,
-      sensitivity: 1,
-    }"
-    :free-mode="{
-      enabled: !isMobile,
-    }"
-    :lazy="true"
-    :modules="modules"
-    class="room-slider"
-    @swiper="getSwiperInstance"
-  >
-    <swiper-slide
-      v-for="(photo, index) in photos"
-      :key="index"
-      class="room-slider__slide"
-      :virtual-index="index"
-      @click="openGalleryModal(roomId, index)"
-    >
-      <img
-        class="room-slider__img room-slider__img--fixed"
-        :src="photo.url"
-        loading="lazy"
-        :alt="photo.alt"
-      />
-    </swiper-slide>
-  </swiper>
-</template>
-
 <script setup lang="ts">
-  // Import Swiper Vue.js components
-  import { FreeMode, Mousewheel, Navigation, Pagination, Scrollbar } from 'swiper/modules';
-  import { Swiper, SwiperSlide } from 'swiper/vue';
-
   import type { ImageListType } from '#shared/types/response/alean.response';
-  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
   import type { PhotoResponse } from '#shared/types/response/listing.response';
+  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
 
-  const { isMobile } = useDevice();
-
-  const { currentPhoto, title } = useListingGallery();
-  const modules = [Pagination, Navigation, Scrollbar, FreeMode, Scrollbar, Mousewheel];
-
-  function openGalleryModal(roomId: number, photoIndex: number) {
-    currentPhoto.value.room = { roomId, photoIndex };
-    currentPhoto.value.modal = true;
-  }
-
-  const {
-    aleanPhotos = null,
-    manualListingPhotos = null,
-    sourceType = 'MANUAL',
-    roomId,
-  } = defineProps<{
-    sourceType?: 'ALEAN' | 'MANUAL';
-    aleanPhotos?: ImageListType;
-    manualListingPhotos?: PhotoResponse[];
-    roomId: number;
-  }>();
-
-  const photos = computed(() => {
-    const isManual = sourceType === 'MANUAL';
-
-    if (isManual) {
-      return (manualListingPhotos ?? []).map((photo) => ({
-        url: photo.urlFull,
-        alt: title.value,
-      }));
-    } else {
-      return (aleanPhotos ?? []).map((photo) => ({
-        url: photo.Url,
-        alt: title.value,
-      }));
-    }
-  });
-
-  const swiperController = ref();
-  const getSwiperInstance = (swiper: { update: () => void; slideTo: (index: number) => void }) => {
-    swiperController.value = swiper;
-    swiperController.value.update();
+  type CarouselExpose = {
+    emblaApi?: {
+      scrollTo: (index: number) => void;
+    };
   };
 
-  watch(
-    () => currentPhoto.value.index,
-    (newIndex) => {
-      if (swiperController.value && newIndex !== null) {
-        swiperController.value.slideTo(newIndex);
-      }
+  const props = withDefaults(
+    defineProps<{
+      sourceType?: 'ALEAN' | 'MANUAL';
+      aleanPhotos?: ImageListType;
+      manualListingPhotos?: PhotoResponse[];
+      roomId: number;
+    }>(),
+    {
+      sourceType: 'MANUAL',
     },
   );
 
-  onMounted(() => {});
+  const device = useDevice();
+  const gallery = useListingGallery();
+  const carousel = useTemplateRef<CarouselExpose>('carousel');
+
+  const photos = computed(() => {
+    const alt = gallery.title.value;
+
+    if (props.sourceType === 'MANUAL') {
+      return (props.manualListingPhotos ?? []).map((photo) => ({
+        url: photo.urlFull,
+        alt,
+      }));
+    }
+
+    return (props.aleanPhotos ?? []).map((photo) => ({
+      url: photo.Url,
+      alt,
+    }));
+  });
+
+  const dragFree = computed(() => !device.isMobile);
+
+  function openGallery(index: number) {
+    gallery.currentPhoto.value.room = { roomId: props.roomId, photoIndex: index };
+    gallery.currentPhoto.value.modal = true;
+  }
+
+  watch(
+    () => gallery.currentPhoto.value.index,
+    (index) => {
+      const room = gallery.currentPhoto.value.room;
+
+      if (!room || room.roomId !== props.roomId || index == null) {
+        return;
+      }
+
+      carousel.value?.emblaApi?.scrollTo(index);
+    },
+  );
 </script>
 
-<style lang="scss">
-  .swiper-scrollbar-drag {
-    @apply bg-md3-primaryContainer;
-  }
-  .action {
-    margin-left: auto;
-    @media screen and (max-width: 370px) {
-      margin-left: 0;
-    }
-  }
-
-  //.room-slider__img {
-  //   will-change: transform;
-  //}
-  //.swiper-container {
-  //   transform: none !important;
-  //}
-
-  .swiper-horizontal > .swiper-scrollbar,
-  .swiper-scrollbar.swiper-scrollbar-horizontal {
-    height: 10px !important;
-  }
-
-  .swiper-button-next:after,
-  .swiper-button-prev:after {
-    color: white !important;
-    padding: 16px;
-  }
-
-  .room-slider {
-    width: 100%;
-    max-width: 100%;
-    max-height: 100vh;
-    min-width: 0;
-    min-height: 0;
-    height: 350px;
-    border-radius: 12px;
-    .swiper-scrollbar-drag {
-      //background: rgba(white, .9) !important;
-      height: 10px !important;
-    }
-
-    &__slide {
-      width: fit-content !important;
-      display: flex !important;
-      aspect-ratio: 1/1 !important;
-      justify-content: center !important;
-      align-items: center !important;
-      &:not(:last-child) {
-        margin-right: 16px !important;
-      }
-    }
-
-    &__img {
-      display: block;
-      height: 100%;
-      object-fit: cover;
-      aspect-ratio: 1/1 !important;
-      &--fixed {
-        object-fit: cover;
-        aspect-ratio: 1/1;
-      }
-    }
-
-    &__footer {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-top: 16px;
-      @media screen and (max-width: 370px) {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-
-    @media screen and (max-width: 500px) {
-      width: calc(100vw - 42px);
-      height: 250px;
-      &__img {
-        //height: 300px !important;
-
-        width: calc(100vw - 42px);
-        object-fit: cover !important;
-      }
-    }
-  }
-
-  .btns {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-</style>
+<template>
+  <UCarousel
+    v-if="photos.length"
+    ref="carousel"
+    :items="photos"
+    arrows
+    align="start"
+    :drag-free="dragFree"
+    wheel-gestures
+    :prev="{ color: 'neutral', variant: 'solid', size: 'sm' }"
+    :next="{ color: 'neutral', variant: 'solid', size: 'sm' }"
+    :ui="{
+      root: 'h-[250px] w-full min-w-0 max-w-none sm:h-[350px]',
+      viewport: 'h-full',
+      container: 'ms-0 h-full gap-4',
+      item: 'basis-[250px] ps-0 sm:basis-[350px]',
+      prev: 'start-2 sm:start-2',
+      next: 'end-2 sm:end-2',
+    }"
+  >
+    <template #default="{ item, index }">
+      <button type="button" class="block h-[250px] w-[250px] sm:h-[350px] sm:w-[350px]" @click="openGallery(index)">
+        <img
+          class="h-full w-full rounded-xl object-cover"
+          :src="item.url"
+          :alt="item.alt"
+          loading="lazy"
+        />
+      </button>
+    </template>
+  </UCarousel>
+</template>

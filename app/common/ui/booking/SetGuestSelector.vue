@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiMinus, mdiPlus } from '@mdi/js';
-  import { computed, ref, watch } from 'vue';
+      import { computed, ref, watch } from 'vue';
 
   interface IPeopleCount {
     adults: number;
@@ -113,8 +112,9 @@
 
   // Функция для применения изменений к основной модели
   function applyChanges() {
-    // Удаляем детей с возрастом 0
-    const filteredChildrenAges = localPeopleCount.value.childrenAges.filter((age) => age !== 0);
+    const filteredChildrenAges = localPeopleCount.value.childrenAges.filter(
+      (age): age is number => age !== null && age !== undefined,
+    );
 
     const nextValue = {
       adults: localPeopleCount.value.adults,
@@ -146,165 +146,114 @@
         children: peapleCount.value.children,
         childrenAges: [...peapleCount.value.childrenAges],
       };
-    } else {
-      // При закрытии меню применяем изменения
+    } else if (isValid.value) {
       applyChanges();
     }
   });
 </script>
 
 <template>
-  <v-menu v-model="menuIsOpen" :close-on-content-click="false">
-    <template #activator="{ props }">
-      <slot
-        name="activator"
-        :activator-props="
-          isMobileOrTablet && useExternalOnMobile
-            ? { onClick: openMenu }
-            : { ...props, onClick: openMenu }
-        "
-        :described-group="describedGroup"
-        :is-open="menuIsOpen"
-        :open-menu="openMenu"
-        :close-menu="closeMenu"
-      />
-    </template>
-    <v-card min-width="300" elevation="2">
-      <v-card-item>
-        <div class="amount">
-          <div class="amount__info">
-            <strong class="amount__title">Взрослые</strong>
-            <span class="amount__subtitle">от 18 лет</span>
+  <UPopover v-model:open="menuIsOpen" :ui="{ content: 'w-[320px] p-0' }">
+    <slot
+      name="activator"
+      :activator-props="{ onClick: openMenu }"
+      :described-group="describedGroup"
+      :is-open="menuIsOpen"
+      :open-menu="openMenu"
+      :close-menu="closeMenu"
+    />
+    <template #content>
+      <div class="p-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="m-0 text-sm font-semibold text-secondary-900">Взрослые</p>
+            <p class="m-0 text-xs text-secondary-500">от 18 лет</p>
           </div>
-          <div class="amount__range">
-            <v-btn
-              :icon="mdiMinus"
-              density="comfortable"
-              variant="tonal"
+          <div class="flex items-center gap-2">
+            <UButton
+              color="neutral"
+              variant="outline"
+              size="sm"
+              square
+              class="rounded-full"
+              aria-label="Меньше взрослых"
               :disabled="localPeopleCount.adults === 1"
               @click="removeAdult()"
-            />
-            <strong class="amount__output">{{ localPeopleCount.adults }}</strong>
-            <v-btn :icon="mdiPlus" density="comfortable" variant="tonal" @click="addAdult()" />
+            >
+              <UIcon name="i-lucide-minus" class="size-4" />
+            </UButton>
+            <span class="w-5 text-center text-sm font-semibold text-secondary-900">
+              {{ localPeopleCount.adults }}
+            </span>
+            <UButton
+              color="neutral"
+              variant="outline"
+              size="sm"
+              square
+              class="rounded-full"
+              aria-label="Больше взрослых"
+              @click="addAdult()"
+            >
+              <UIcon name="i-lucide-plus" class="size-4" />
+            </UButton>
           </div>
         </div>
 
-        <!-- Секция детей -->
-        <div class="children-section">
-          <div class="amount__info mb-2">
-            <strong class="amount__title">Дети</strong>
-            <span class="amount__subtitle">от 0 до 17 лет</span>
-          </div>
+        <div class="mt-4 border-t border-neutral-200 pt-4">
+          <p class="m-0 text-sm font-semibold text-secondary-900">Дети</p>
+          <p class="m-0 text-xs text-secondary-500">от 0 до 17 лет</p>
 
-          <!-- Список детей с выбором возраста -->
-          <div v-if="localPeopleCount.childrenAges.length > 0" class="children-list">
+          <div v-if="localPeopleCount.childrenAges.length" class="mt-3 flex flex-col gap-2">
             <div
               v-for="(_, index) in localPeopleCount.childrenAges"
               :key="index"
-              class="child-item"
+              class="flex items-center gap-2"
             >
-              <div class="child-age-selector">
-                <v-select
-                  v-model="localPeopleCount.childrenAges[index]"
-                  :items="ageOptions"
-                  label="Возраст"
-                  variant="outlined"
-                  :hide-details="true"
-                  density="compact"
-                  class="age-select"
-                  :error="localPeopleCount.childrenAges[index] === null"
-                  :error-messages="
-                    localPeopleCount.childrenAges[index] === null ? 'Укажите возраст' : ''
-                  "
-                ></v-select>
-                <v-btn
-                  :icon="mdiMinus"
-                  density="comfortable"
-                  variant="tonal"
-                  size="small"
-                  @click="removeChild(index)"
-                />
-              </div>
+              <USelect
+                :model-value="localPeopleCount.childrenAges[index] ?? undefined"
+                :items="ageOptions"
+                placeholder="Возраст"
+                class="min-w-0 flex-1"
+                @update:model-value="
+                  localPeopleCount.childrenAges[index] = $event == null ? null : Number($event)
+                "
+              />
+              <UButton
+                color="neutral"
+                variant="outline"
+                size="sm"
+                square
+                class="rounded-full"
+                aria-label="Убрать ребенка"
+                @click="removeChild(index)"
+              >
+                <UIcon name="i-lucide-minus" class="size-4" />
+              </UButton>
             </div>
           </div>
 
-          <!-- Кнопка добавления ребенка -->
-          <v-btn
-            prepend-icon="mdiPlus"
-            variant="outlined"
-            class="mt-2 mb-4"
+          <UButton
+            color="neutral"
+            variant="outline"
             block
+            class="mt-3 rounded-full"
             @click="addChild()"
           >
+            <template #leading>
+              <UIcon name="i-lucide-plus" class="size-4" />
+            </template>
             Добавить ребенка
-          </v-btn>
+          </UButton>
 
-          <!-- Сообщение об ошибке валидации -->
-          <div v-if="!isValid" class="validation-error mt-2 mb-2">
-            Пожалуйста, укажите возраст для всех детей
-          </div>
+          <p v-if="!isValid" class="m-0 mt-2 text-center text-sm text-error-700">
+            Укажите возраст для всех детей
+          </p>
         </div>
 
-        <v-btn width="100%" :disabled="!isValid" @click="closeMenu()"> Готово </v-btn>
-      </v-card-item>
-    </v-card>
-  </v-menu>
+        <UButton block class="mt-4 rounded-full" :disabled="!isValid" @click="closeMenu()">
+          Готово
+        </UButton>
+      </div>
+    </template>
+  </UPopover>
 </template>
-
-<style scoped lang="scss">
-  .amount {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-
-    &__info {
-      & > * {
-        display: block;
-      }
-    }
-
-    &__range {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-  }
-
-  .children-section {
-    margin-bottom: 16px;
-  }
-
-  .children-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .child-item {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 12px;
-  }
-
-  .child-age-selector {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .child-label {
-    min-width: 80px;
-  }
-
-  .age-select {
-    flex-grow: 1;
-  }
-
-  .validation-error {
-    color: #ff5252;
-    font-size: 14px;
-    text-align: center;
-  }
-</style>

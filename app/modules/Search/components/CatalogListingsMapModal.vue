@@ -1,9 +1,8 @@
 <script setup lang="ts">
+  import AppModal from '~/common/ui/base/AppModal.vue';
   import type { ApiError } from '~/common/api/client';
   import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue';
-  import { mdiClose, mdiTuneVariant } from '@mdi/js';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
+      import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
   import { numberToVariantsString } from '#shared/utils/wordForms';
   import type { IFiltersInput } from '~/modules/Search/types/dto.types';
   import type { IFiltersResponse } from '~/modules/Search/types/response.types';
@@ -26,22 +25,20 @@
 </script>
 
 <template>
-  <v-dialog v-model="open" fullscreen>
-    <v-card>
+  <AppModal v-model:open="open" bare fullscreen mode="modal">
       <div
-        :class="[
-          {
-            'modal-mobile': isMobile,
-            'modal-desktop': !isMobile,
-          },
-        ]"
+        class="h-[100svh] bg-neutral-50"
+        :class="{
+          'modal-mobile': isMobile,
+          'modal-desktop': !isMobile,
+        }"
       >
         <div v-if="!isMobile" class="map-filters relative">
           <FilterForm v-model="filters" :options="options" />
           <div
-            class="sticky bottom-0 py-2 h-[40px] px-4 text-white bg-md3-primary rounded-xl text-center w-full flex items-center justify-center transition-all"
+            class="sticky bottom-0 flex h-10 w-full items-center justify-center rounded-xl bg-primary-700 px-4 py-2 text-center text-white transition-all"
           >
-            <v-progress-linear v-if="filtering" indeterminate></v-progress-linear>
+            <UProgress v-if="filtering" class="w-full" color="primary" />
             <span v-else>{{
               count > 0 ? `${numberToVariantsString(count)}` : 'Жилье не найдено'
             }}</span>
@@ -49,22 +46,29 @@
         </div>
         <div class="map-container">
           <div class="header">
-            <BtnPrimary
+            <UButton
               v-if="isMobile"
-              class="btn-filter"
-              :prepend-icon="mdiTuneVariant"
+              color="primary"
+              block
+              class="btn-filter btn-primary"
               @click="emit('open-filters')"
-              >Фильтры жилья</BtnPrimary
             >
-            <v-btn color="tertiary" :elevation="4" :prepend-icon="mdiClose" @click="open = false"
-              >Закрыть</v-btn
-            >
+              <template #leading>
+                <UIcon name="i-lucide-sliders-horizontal" class="size-6" />
+              </template>
+              Фильтры жилья
+            </UButton>
+            <UButton color="tertiary" variant="solid" class="shadow-md" @click="open = false">
+              <template #leading>
+                <UIcon name="i-lucide-x" class="size-6" />
+              </template>
+              Закрыть
+            </UButton>
           </div>
           <CatalogListingsMap target="modal" :active="open" @error="emit('error', $event)" />
         </div>
       </div>
-    </v-card>
-  </v-dialog>
+  </AppModal>
 </template>
 
 <style scoped lang="scss">

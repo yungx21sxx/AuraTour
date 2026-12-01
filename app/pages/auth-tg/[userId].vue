@@ -55,17 +55,30 @@
   <div class="wrapper">
     <h2 class="title mb-4 mt-8">Авторизация</h2>
 
-    <v-alert v-if="status === 'done'" type="success" class="mb-4">
-      {{ message }}
-    </v-alert>
+    <UAlert
+      v-if="status === 'done'"
+      color="success"
+      variant="subtle"
+      class="mb-4"
+      :description="message"
+    />
 
-    <v-alert v-else-if="status === 'error'" type="error" class="mb-4">
-      {{ message }}
-    </v-alert>
+    <UAlert
+      v-else-if="status === 'error'"
+      color="error"
+      variant="subtle"
+      class="mb-4"
+      :description="message"
+    />
 
-    <v-card v-else>
-      <v-skeleton-loader type="article" />
-    </v-card>
+    <UCard v-else>
+      <div class="space-y-3">
+        <USkeleton class="h-6 w-2/5" />
+        <USkeleton class="h-4 w-full" />
+        <USkeleton class="h-4 w-11/12" />
+        <USkeleton class="h-4 w-4/5" />
+      </div>
+    </UCard>
   </div>
 </template>
 

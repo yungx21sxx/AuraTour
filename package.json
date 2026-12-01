@@ -17,12 +17,17 @@
   },
   "dependencies": {
     "@nuxt/image": "^2.2.0",
+    "@nuxt/ui": "^4.13.1",
     "@pinia/colada": "^1.4.8",
     "@pinia/colada-nuxt": "^1.2.0",
     "@pinia/nuxt": "^1.0.3",
     "@popperjs/core": "^2.11.8",
     "@prisma/adapter-better-sqlite3": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "@schedule-x/calendar": "^4.9.2",
+    "@schedule-x/theme-default": "^4.9.2",
+    "@schedule-x/translations": "^4.9.2",
+    "@schedule-x/vue": "^4.1.0",
     "@takumi-rs/core": "^2.14.0",
     "bcryptjs": "^3.0.2",
     "embla-carousel-vue": "^8.6.0",
@@ -46,6 +51,7 @@
     "prisma": "^7.8.0",
     "sharp": "^0.35.4",
     "swiper": "^14.3.0",
+    "tailwindcss": "^4.3.5",
     "ufo": "^1.6.1",
     "uuid": "^11.1.0",
     "v-calendar": "^3.1.2",
@@ -56,14 +62,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@mdi/js": "^7.4.47",
+    "@iconify-json/lucide": "^1.2.161",
     "@nuxt/devtools": "^3.4.4",
     "@nuxt/eslint": "^1.16.0",
     "@nuxt/eslint-config": "^1.10.0",
     "@nuxtjs/device": "^4.0.0",
     "@nuxtjs/google-fonts": "^3.2.0",
     "@nuxtjs/seo": "^5.3.16",
-    "@nuxtjs/tailwindcss": "6.14.0",
     "@pinia/colada-devtools": "^2.0.1",
     "@types/fluent-ffmpeg": "^2.1.27",
     "@types/heic-convert": "^2.1.1",
@@ -82,8 +87,6 @@
     "sass": "1.101.0",
     "sass-loader": "^17.0.0",
     "typescript": "^5.9.3",
-    "vite-plugin-vuetify": "^2.1.3",
-    "vue-tsc": "^3.3.13",
-    "vuetify": "^4.3.1"
+    "vue-tsc": "^3.3.13"
   }
 }

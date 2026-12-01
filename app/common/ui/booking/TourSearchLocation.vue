@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
   import type { ICitySearchItem } from '#shared/types/response/search.response';
-  import { mdiAirplane, mdiCheck, mdiMagnify } from '@mdi/js';
-
+    
   interface Props {
     departCities: AleanDepartCityOption[];
     cities: ICitySearchItem[];
@@ -25,6 +24,14 @@
   type Side = 'depart' | 'arrive';
   const activeSide = ref<Side>(props.selectedDepartCity ? 'arrive' : 'depart');
   const query = ref('');
+  const departWarningSent = ref(false);
+
+  watch(
+    () => props.selectedDepartCity,
+    (city) => {
+      if (city) departWarningSent.value = false;
+    },
+  );
 
   function ticketName(name: string) {
     return name.replace(/,\s*город$/i, '');
@@ -61,9 +68,16 @@
     query.value = '';
   });
 
+  function askForDepartCity() {
+    activeSide.value = 'depart';
+    if (departWarningSent.value) return;
+    departWarningSent.value = true;
+    emit('needDepartCity');
+  }
+
   function openSide(side: Side) {
     if (side === 'arrive' && !props.selectedDepartCity) {
-      emit('needDepartCity');
+      askForDepartCity();
       return;
     }
 
@@ -77,8 +91,7 @@
 
   function selectAllAbkhazia() {
     if (!props.selectedDepartCity) {
-      activeSide.value = 'depart';
-      emit('needDepartCity');
+      askForDepartCity();
       return;
     }
 
@@ -88,8 +101,7 @@
 
   function selectCity(city: ICitySearchItem) {
     if (!props.selectedDepartCity) {
-      activeSide.value = 'depart';
-      emit('needDepartCity');
+      askForDepartCity();
       return;
     }
 
@@ -101,17 +113,17 @@
 <template>
   <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-4">
     <div
-      class="grid w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center rounded-[18px] border border-md3-outlineVariant bg-md3-surface px-2 py-4"
+      class="grid w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center rounded-[18px] border border-neutral-300 bg-neutral-50 px-2 py-4"
       aria-label="Маршрут"
     >
       <button
         type="button"
-        class="min-w-0 rounded-xl px-2 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+        class="min-w-0 rounded-xl px-2 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
         @click="openSide('depart')"
       >
         <p
           class="text-xs leading-tight"
-          :class="activeSide === 'depart' ? 'text-md3-primary' : 'text-md3-onSurfaceVariant'"
+          :class="activeSide === 'depart' ? 'text-primary-700' : 'text-secondary-500'"
         >
           Откуда
         </p>
@@ -119,10 +131,10 @@
           class="mt-1 truncate text-lg font-semibold leading-tight tracking-tight min-[641px]:text-[22px]"
           :class="
             activeSide === 'depart'
-              ? 'text-md3-primary'
+              ? 'text-primary-700'
               : selectedDepartCity
-                ? 'text-md3-onSurface'
-                : 'font-medium text-md3-outline'
+                ? 'text-secondary-900'
+                : 'font-medium text-secondary-400'
           "
         >
           {{ departLabel }}
@@ -130,20 +142,20 @@
       </button>
 
       <div
-        class="mx-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-md3-primaryContainer text-md3-primary"
+        class="mx-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700"
         aria-hidden="true"
       >
-        <v-icon :icon="mdiAirplane" size="20" />
+        <UIcon name="i-lucide-plane" class="size-5" />
       </div>
 
       <button
         type="button"
-        class="min-w-0 rounded-xl px-2 py-1 text-right focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+        class="min-w-0 rounded-xl px-2 py-1 text-right focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
         @click="openSide('arrive')"
       >
         <p
           class="text-xs leading-tight"
-          :class="activeSide === 'arrive' ? 'text-md3-primary' : 'text-md3-onSurfaceVariant'"
+          :class="activeSide === 'arrive' ? 'text-primary-700' : 'text-secondary-500'"
         >
           Куда
         </p>
@@ -151,10 +163,10 @@
           class="mt-1 truncate text-lg font-semibold leading-tight tracking-tight min-[641px]:text-[22px]"
           :class="
             activeSide === 'arrive'
-              ? 'text-md3-primary'
+              ? 'text-primary-700'
               : tourAllAbkhazia || selectedCity
-                ? 'text-md3-onSurface'
-                : 'font-medium text-md3-outline'
+                ? 'text-secondary-900'
+                : 'font-medium text-secondary-400'
           "
         >
           {{ arriveLabel }}
@@ -162,77 +174,70 @@
       </button>
     </div>
 
-    <v-window
-      v-model="activeSide"
-      class="h-full min-h-0 w-full min-w-0 flex-1 [&_.v-window\_\_container]:h-full [&_.v-window\_\_container]:w-full"
-      :touch="false"
-    >
-      <v-window-item value="depart" class="h-full w-full">
+    <div class="h-full min-h-0 w-full min-w-0 flex-1">
+      <div v-show="activeSide === 'depart'" class="h-full w-full">
         <div class="flex h-full min-h-0 w-full flex-col gap-3">
-          <v-text-field
+          <UInput
             v-model="query"
             placeholder="Найти город вылета"
-            :prepend-inner-icon="mdiMagnify"
-            variant="outlined"
-            hide-details
-            clearable
-            color="md3-primary"
             class="!flex-none w-full"
-          />
+          >
+            <template #leading>
+              <UIcon name="i-lucide-search" class="size-[18px] text-primary-700" />
+            </template>
+          </UInput>
           <div class="min-h-0 w-full flex-1 overflow-y-auto" role="listbox" aria-label="Города вылета">
             <button
               v-for="city in filteredDepartCities"
               :key="city.cid"
               type="button"
               role="option"
-              class="flex w-full items-baseline justify-between gap-4 border-b border-md3-outlineVariant px-1 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-md3-primary"
+              class="flex w-full items-baseline justify-between gap-4 border-b border-neutral-300 px-1 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700"
               :aria-selected="selectedDepartCity?.cid === city.cid"
               @click="selectDepartCity(city)"
             >
               <span
                 class="text-base font-medium leading-snug"
                 :class="
-                  selectedDepartCity?.cid === city.cid ? 'text-md3-primary' : 'text-md3-onSurface'
+                  selectedDepartCity?.cid === city.cid ? 'text-primary-700' : 'text-secondary-900'
                 "
               >
                 {{ ticketName(city.name) }}
               </span>
-              <v-icon
+              <UIcon
                 v-if="selectedDepartCity?.cid === city.cid"
-                :icon="mdiCheck"
-                size="18"
-                class="shrink-0 text-md3-primary"
+                name="i-lucide-check"
+                class="size-[18px] shrink-0 text-primary-700"
               />
             </button>
-            <p v-if="filteredDepartCities.length === 0" class="mt-4 text-sm text-md3-onSurfaceVariant">
+            <p v-if="filteredDepartCities.length === 0" class="mt-4 text-sm text-secondary-500">
               Такого города вылета нет
             </p>
           </div>
         </div>
-      </v-window-item>
+      </div>
 
-      <v-window-item value="arrive" class="h-full w-full">
+      <div v-show="activeSide === 'arrive'" class="h-full w-full">
         <div class="flex h-full min-h-0 w-full flex-col gap-3">
-          <v-text-field
+          <UInput
             v-model="query"
             placeholder="Найти город прилёта"
-            :prepend-inner-icon="mdiMagnify"
-            variant="outlined"
-            hide-details
-            clearable
-            color="md3-primary"
             class="!flex-none w-full"
-          />
+          >
+            <template #leading>
+              <UIcon name="i-lucide-search" class="size-[18px] text-primary-700" />
+            </template>
+          </UInput>
           <div class="min-h-0 w-full flex-1 overflow-y-auto" role="listbox" aria-label="Куда летим">
             <button
               v-if="showAllAbkhazia"
               type="button"
               role="option"
-              class="mb-2 mt-2 flex w-full items-center gap-2 rounded-xl border border-solid border-md3-primary px-4 py-3 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+              class="mb-2 mt-2 flex w-full items-center gap-2 rounded-xl border border-solid border-primary-700 px-4 py-3 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
               :aria-selected="tourAllAbkhazia"
               @click="selectAllAbkhazia"
             >
-              <v-icon v-if="tourAllAbkhazia" :icon="mdiCheck" size="18" class="shrink-0" />
+              <UIcon v-if="tourAllAbkhazia" name="i-lucide-check" class="size-[18px] shrink-0" />
               <span>{{ tourAllAbkhazia ? 'Выбрана вся Абхазия' : 'Смотреть для всей Абхазии' }}</span>
             </button>
             <button
@@ -240,7 +245,7 @@
               :key="city.id"
               type="button"
               role="option"
-              class="flex w-full items-baseline justify-between gap-4 border-b border-md3-outlineVariant px-1 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-md3-primary"
+              class="flex w-full items-baseline justify-between gap-4 border-b border-neutral-300 px-1 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700"
               :aria-selected="!tourAllAbkhazia && selectedCity?.id === city.id"
               @click="selectCity(city)"
             >
@@ -248,31 +253,30 @@
                 class="text-base font-medium leading-snug"
                 :class="
                   !tourAllAbkhazia && selectedCity?.id === city.id
-                    ? 'text-md3-primary'
-                    : 'text-md3-onSurface'
+                    ? 'text-primary-700'
+                    : 'text-secondary-900'
                 "
               >
                 {{ city.cityName }}
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <span class="text-xs text-md3-onSurfaceVariant">{{ city.regionName }}</span>
-                <v-icon
+                <span class="text-xs text-secondary-500">{{ city.regionName }}</span>
+                <UIcon
                   v-if="!tourAllAbkhazia && selectedCity?.id === city.id"
-                  :icon="mdiCheck"
-                  size="18"
-                  class="text-md3-primary"
+                  name="i-lucide-check"
+                  class="size-[18px] text-primary-700"
                 />
               </span>
             </button>
             <p
               v-if="!showAllAbkhazia && filteredCities.length === 0"
-              class="mt-4 text-sm text-md3-onSurfaceVariant"
+              class="mt-4 text-sm text-secondary-500"
             >
               Такого города прилёта нет
             </p>
           </div>
         </div>
-      </v-window-item>
-    </v-window>
+      </div>
+    </div>
   </div>
 </template>

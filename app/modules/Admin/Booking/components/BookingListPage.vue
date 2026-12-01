@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
   import BookingDetailsAdmin from '~/modules/Admin/Booking/components/BookingDetailsAdmin.vue';
   import BookingListCards from '~/modules/Admin/Booking/components/BookingListCards.vue';
   import BookingListFilters from '~/modules/Admin/Booking/components/BookingListFilters.vue';
@@ -8,7 +7,7 @@
   import BookingListTable from '~/modules/Admin/Booking/components/BookingListTable.vue';
   import BookingListToolbar from '~/modules/Admin/Booking/components/BookingListToolbar.vue';
   import useBookingListPage from '~/modules/Admin/Booking/composables/useBookingListPage';
-  import { useDisplay } from 'vuetify';
+  import { useMediaQuery } from '@vueuse/core';
 
   const {
     view,
@@ -54,14 +53,13 @@
     refreshBookings,
   } = useBookingListPage();
 
-  const { lgAndUp } = useDisplay();
+  const lgAndUp = useMediaQuery('(min-width: 1280px)');
 </script>
 
 <template>
   <div class="flex items-start" :class="lgAndUp && filtersOpen ? 'gap-6' : ''">
     <div class="min-w-0 flex-1 space-y-5">
       <div>
-        <AdminPageHeader />
         <BookingListSummary :summary="summary" />
       </div>
 
@@ -81,9 +79,12 @@
         @open-filters="filtersOpen = !filtersOpen"
       />
 
-      <v-alert v-if="bookingsErrorMessage" type="error" variant="tonal">
-        {{ bookingsErrorMessage }}
-      </v-alert>
+      <UAlert
+        v-if="bookingsErrorMessage"
+        color="error"
+        variant="subtle"
+        :description="bookingsErrorMessage"
+      />
 
       <BookingListCards
         v-if="view === 'cards'"

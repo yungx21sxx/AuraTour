@@ -1,4 +1,14 @@
-import eslintConfigPrettier from 'eslint-config-prettier';
-import withNuxt from './.nuxt/eslint.config.mjs';
+// @ts-check
+import antfu from '@antfu/eslint-config'
 
-export default withNuxt(eslintConfigPrettier);
+export default antfu({
+  stylistic: {
+    braceStyle: '1tbs'
+  }
+}, {
+  rules: {
+    'style/comma-dangle': ['error', 'never'],
+    'jsonc/comma-dangle': ['error', 'never'],
+    'vue/comma-dangle': ['error', 'never']
+  }
+})

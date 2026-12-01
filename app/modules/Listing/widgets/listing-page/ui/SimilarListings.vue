@@ -1,13 +1,12 @@
 <script setup lang="tsx">
-  import { mdiArrowLeft, mdiArrowRight } from '@mdi/js';
-  import createEmblaCarouselVue from 'embla-carousel-vue';
+      import createEmblaCarouselVue from 'embla-carousel-vue';
   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
   import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue';
   import { numberToVariantsString } from '#shared/utils/wordForms';
   import { useListingPageContext } from '~/modules/Listing/features/listing-session';
   import { apiFetch } from '~/common/api/client';
-
+  import VTitle from '~/common/ui/base/VTitle.vue';
   const { document } = useListingPageContext();
   const mainListingData = computed(() => document.value?.listing ?? null);
   const route = useRoute();
@@ -125,18 +124,13 @@
 
 <template>
   <div ref="targetRef" class="similar">
-    <h2 class="similar__title">Похожие объекты</h2>
+    <VTitle title="Похожие объекты" align="left" />
     <div class="embla">
       <div ref="emblaRef" class="embla__viewport">
         <div class="embla__container">
           <template v-if="pending">
             <div v-for="n in 5" :key="`skeleton-${n}`" class="embla__slide">
-              <v-skeleton-loader
-                class="listings-swiper__skeleton mr-4"
-                type="card, list-item-two-line"
-                width="280"
-                height="250"
-              />
+              <USkeleton class="listings-swiper__skeleton mr-4 h-[250px] w-[280px] rounded-2xl" />
             </div>
           </template>
 
@@ -157,13 +151,17 @@
 
     <div class="listings-swiper__footer">
       <div class="btns">
-        <v-btn :icon="mdiArrowLeft" variant="tonal" aria-label="Влево" @click="scrollPrev" />
-        <v-btn :icon="mdiArrowRight" variant="tonal" aria-label="Вправо" @click="scrollNext" />
+        <UButton color="neutral" variant="soft" square aria-label="Влево" @click="scrollPrev">
+          <UIcon name="i-lucide-arrow-left" class="size-[22px]" />
+        </UButton>
+        <UButton color="neutral" variant="soft" square aria-label="Вправо" @click="scrollNext">
+          <UIcon name="i-lucide-arrow-right" class="size-[22px]" />
+        </UButton>
       </div>
       <div class="footer__action">
-        <v-btn v-if="!pending && data" class="types__btn" elevation="0" @click="goToCategory"
-          >Смотреть {{ numberToVariantsString(data.totalCount) }}</v-btn
-        >
+        <UButton v-if="!pending && data" class="types__btn" color="primary" variant="soft" @click="goToCategory">
+          Смотреть {{ numberToVariantsString(data.totalCount) }}
+        </UButton>
       </div>
     </div>
   </div>

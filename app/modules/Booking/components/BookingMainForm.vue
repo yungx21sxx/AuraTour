@@ -1,12 +1,6 @@
 <script setup lang="ts">
   import type { IHotelSearchItem } from '#shared/types/response/search.response';
-  import {
-    mdiAccountOutline,
-    mdiArrowRightCircleOutline,
-    mdiCalendarMonthOutline,
-    mdiMagnify,
-  } from '@mdi/js';
-  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
+      import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields';
   import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
   import TourSearchLocationModal from '~/modules/Booking/components/TourSearchLocationModal.vue';
@@ -129,18 +123,17 @@
 </script>
 
 <template>
-  <div class="bg-md3-surface rounded-2xl text-md3-onSurface">
+  <div class="bg-neutral-50 rounded-2xl text-secondary-900">
     <div
       class="relative grid grid-cols-[270px_1fr_0.7fr_170px] items-center rounded-2xl pr-4 booking"
     >
-      <v-card
-        color="surface"
-        class="bg-transparent pl-4 w-full h-[65px] rounded-none shadow-none booking__input booking__input_first"
-        :class="routeError ? '!text-md3-error' : 'text-md3-onSurface'"
-        :ripple="{ class: 'ripple-color' }"
+      <button
+        type="button"
+        class="bg-transparent pl-4 w-full h-[65px] rounded-none shadow-none booking__input booking__input_first text-left"
+        :class="routeError ? '!text-error-700' : 'text-secondary-900'"
         @click="openLocationModal"
       >
-        <v-icon :icon="mdiMagnify" :class="routeError ? '!text-md3-error' : undefined" />
+        <UIcon name="i-lucide-search" class="size-6" :class="routeError ? '!text-error-700' : undefined" />
         <span v-if="!selectedLocation && !locationSubtitle">
           {{ bookingData.searchMode === 'tours' ? 'Откуда и куда' : 'Город или отель' }}
         </span>
@@ -149,41 +142,41 @@
           <span
             v-if="locationSubtitle"
             class="text-xs"
-            :class="routeError ? '!text-md3-error' : 'text-md3-onSurfaceVariant'"
+            :class="routeError ? '!text-error-700' : 'text-secondary-500'"
           >
             {{ locationSubtitle }}
           </span>
         </div>
-      </v-card>
+      </button>
       <div class="flex w-full booking__date">
-        <v-card
-          color="surface"
-          class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] rounded-none shadow-none booking__input"
-          :class="dateInputError ? '!text-md3-error' : 'text-md3-onSurface'"
-          :ripple="{ class: 'ripple-color' }"
+        <button
+          type="button"
+          class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] rounded-none shadow-none booking__input text-left"
+          :class="dateInputError ? '!text-error-700' : 'text-secondary-900'"
           @click="openDateModal"
         >
-          <v-icon
-            :icon="mdiCalendarMonthOutline"
-            :class="dateInputError ? '!text-md3-error' : undefined"
+          <UIcon
+            name="i-lucide-calendar"
+            class="size-6"
+            :class="dateInputError ? '!text-error-700' : undefined"
           />
           <span v-if="!dates.from">Заезд</span>
           <span v-else>{{ beautifyDate(dates.from) }}</span>
-        </v-card>
-        <v-card
-          color="surface"
-          class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] rounded-none shadow-none booking__input"
-          :class="dateInputError ? '!text-md3-error' : 'text-md3-onSurface'"
-          :ripple="{ class: 'ripple-color' }"
+        </button>
+        <button
+          type="button"
+          class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] rounded-none shadow-none booking__input text-left"
+          :class="dateInputError ? '!text-error-700' : 'text-secondary-900'"
           @click="openDateModal"
         >
-          <v-icon
-            :icon="mdiCalendarMonthOutline"
-            :class="dateInputError ? '!text-md3-error' : undefined"
+          <UIcon
+            name="i-lucide-calendar"
+            class="size-6"
+            :class="dateInputError ? '!text-error-700' : undefined"
           />
           <span v-if="!dates.to">Выезд</span>
           <span v-else>{{ beautifyDate(dates.to) }}</span>
-        </v-card>
+        </button>
       </div>
 
       <SetGuestSelector
@@ -192,27 +185,24 @@
         @open-external="openGuestsUniversal"
       >
         <template #activator="{ activatorProps, describedGroup }">
-          <v-card
-            color="surface"
-            class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-md3-onSurface rounded-none shadow-none booking__input"
-            :ripple="{ class: 'ripple-color' }"
+          <button
+            type="button"
+            class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-secondary-900 rounded-none shadow-none booking__input text-left"
             v-bind="activatorProps"
           >
-            <v-icon :icon="mdiAccountOutline" />
+            <UIcon name="i-lucide-user" class="size-6" />
             <span>{{ describedGroup }}</span>
-          </v-card>
+          </button>
         </template>
       </SetGuestSelector>
 
       <div class="booking__submit">
-        <v-btn
-          :append-icon="mdiArrowRightCircleOutline"
-          width="100%"
-          class="btn-primary"
-          @click="onSubmit"
-        >
+        <UButton color="primary" block class=" w-full" @click="onSubmit">
           {{ bookingData.searchMode === 'tours' ? 'Найти туры' : 'Найти жилье' }}
-        </v-btn>
+          <template #trailing>
+            <UIcon name="i-lucide-circle-arrow-right" class="size-[18px]" />
+          </template>
+        </UButton>
       </div>
     </div>
   </div>
@@ -272,14 +262,20 @@
 <style scoped lang="scss">
   /* Стили для элементов, которые сложно реализовать через Tailwind */
   .amount {
-    @apply flex justify-between items-center mb-4 bg-white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    background-color: #fff;
 
     &__info > * {
-      @apply block;
+      display: block;
     }
 
     &__range {
-      @apply flex gap-2 items-center;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
     }
   }
 
@@ -293,15 +289,17 @@
       padding-left: 24px;
     }
     @media screen and (max-width: 890px) {
-      @apply grid-cols-[0.7fr_1fr_1fr_140px];
+      display: grid;
+      grid-template-columns: 0.7fr 1fr 1fr 140px;
 
       .location-region {
-        @apply hidden;
+        display: none;
       }
     }
 
     @media screen and (max-width: 750px) {
-      @apply block pr-0;
+      display: block;
+      padding-right: 0;
 
       .booking__input::before {
         background: none !important;
@@ -309,7 +307,9 @@
       }
 
       .booking__date > .booking__input:last-child::after {
-        @apply absolute bg-gray-400 transition-opacity duration-200 ease-in-out;
+        position: absolute;
+        background-color: #9ca3af;
+        transition: opacity 200ms ease-in-out;
         bottom: 15px;
         content: '';
         left: -1px;
@@ -318,37 +318,41 @@
       }
 
       .booking__input {
-        @apply border-b border-gray-400/70 rounded-none;
         border: none;
+        border-bottom: 1px solid rgb(156 163 175 / 0.7);
+        border-radius: 0;
         &_people {
-          @apply border-b-0 border-l-0;
+          border-bottom-width: 0;
+          border-left-width: 0;
         }
       }
 
       .booking__submit_btn {
-        @apply h-[45px];
+        height: 45px;
       }
 
       .booking__submit {
-        @apply px-4 pb-4 pt-0;
+        padding: 0 1rem 1rem;
       }
     }
 
     &__date_error .booking__input {
-      @apply text-red-400;
+      color: var(--color-error-400);
     }
 
     &__input {
       @media screen and (max-width: 600px) {
-        @apply h-[65px];
+        height: 65px;
       }
 
       &.error span {
-        @apply text-red-400;
+        color: var(--color-error-400);
       }
 
       &:not(.booking__input_first)::before {
-        @apply absolute bg-gray-300 transition-opacity duration-200 ease-in-out;
+        position: absolute;
+        background-color: #d1d5db;
+        transition: opacity 200ms ease-in-out;
         bottom: 15px;
         content: '';
         left: -1px;

@@ -1,7 +1,5 @@
-<script setup lang="ts"></script>
-
 <template>
-  <v-btn :elevation="0" variant="outlined" color="tertiary"><slot /></v-btn>
+  <UButton color="tertiary" variant="outline">
+    <slot />
+  </UButton>
 </template>
-
-<style lang="scss"></style>

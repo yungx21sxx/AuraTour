@@ -1,12 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiAccountOutline,
-    mdiCalendarEditOutline,
-    mdiCalendarMonthOutline,
-    mdiWhatsapp,
-    mdiCalendarCheckOutline,
-  } from '@mdi/js';
-  import { storeToRefs } from 'pinia';
+      import { storeToRefs } from 'pinia';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { parsePhone } from '~/common/lib/phoneFormater';
   import useStatistics from '~/common/lib/useStatistics';
@@ -117,166 +110,151 @@
 
 <template>
   <div>
-    <!-- Owner Contact Card (Admin Only) -->
     <div
       v-if="isAdmin && manualListingData?.owner"
-      class="mb-4 bg-md3-tertiaryContainer p-4 rounded-2xl text-center"
+      class="mb-4 rounded-2xl bg-neutral-100 p-4 text-center text-secondary-900"
     >
-      <div class="mb-4 text-md3-onTertiaryContainer">Владелец объекта</div>
-      <div class="text-2xl font-semibold text-md3-onTertiaryContainer mt-4 mb-2 max-sm:text-xl">
+      <p class="m-0">Владелец объекта</p>
+      <p class="m-0 mb-2 mt-4 text-2xl font-semibold max-sm:text-xl">
         {{ manualListingData.owner.name }}
-      </div>
-      <div class="text-lg mb-2 text-md3-onTertiaryContainer">{{ ownerPhone }}</div>
-      <div class="flex gap-2 justify-center flex-wrap mt-6">
-        <v-btn
-          class="contacts__btn"
-          color="onTertiaryContainer"
+      </p>
+      <p class="m-0 mb-2 text-lg">{{ ownerPhone }}</p>
+      <div class="mt-6 flex flex-col gap-2">
+        <UButton
           block
-          variant="outlined"
-          :href="`https://wa.me/${manualListingData?.owner?.phone?.replace('+', '')}`"
-          :prepend-icon="mdiWhatsapp"
+          color="tertiary"
+          variant="outline"
+          :href="`https://wa.me/${manualListingData?.owner?.phone?.replace('+', '') ?? ''}`"
         >
+          <UIcon name="i-lucide-message-circle" class="size-5" />
           WhatsApp
-        </v-btn>
-        <v-btn
-          color="onTertiaryContainer"
-          :to="`/admin/user/${manualListingData?.owner?.id}`"
-          block
-          class="contacts__btn"
-        >
+        </UButton>
+        <UButton block color="tertiary" :to="`/admin/user/${manualListingData?.owner?.id ?? ''}`">
           Профиль
-        </v-btn>
+        </UButton>
       </div>
     </div>
 
-    <!-- Manager Contact Card -->
-    <div v-if="manager" class="bg-md3-tertiaryContainer p-4 rounded-2xl text-center">
-      <v-avatar v-if="manager.avatar" size="60" color="onTertiaryContainer">
-        <v-img :alt="manager.name" :src="manager.avatar" />
-      </v-avatar>
-      <v-avatar v-else color="onTertiaryContainer" size="60">
-        {{ manager.name[0] }}
-      </v-avatar>
-      <div class="text-2xl font-semibold text-md3-onTertiaryContainer mt-4 mb-2 max-sm:text-xl">
-        {{ manager.name }}
-      </div>
-      <a class="text-lg mb-4 text-md3-onTertiaryContainer">{{ managerPhone }}</a>
-      <div class="mt-4 mb-4 text-md3-onTertiaryContainer">
-        Номер объявления: №{{ mainListingData?.id }}
-      </div>
-      <div class="flex gap-2 justify-center flex-wrap mt-6">
-        <v-btn
-          class="contacts__btn"
-          variant="outlined"
+    <div v-if="manager" class="rounded-2xl bg-tertiary-700 p-4 text-center text-white">
+      <UAvatar
+        v-if="manager.avatar"
+        class="mx-auto size-[60px]"
+        :src="manager.avatar"
+        :alt="manager.name"
+      />
+      <UAvatar
+        v-else
+        class="mx-auto size-[60px] bg-white text-tertiary-700"
+        :alt="manager.name"
+        :text="manager.name[0]"
+      />
+      <p class="m-0 mb-2 mt-4 text-2xl font-semibold max-sm:text-xl">{{ manager.name }}</p>
+      <a
+        v-if="managerPhone"
+        class="mb-4 block text-lg text-white no-underline"
+        :href="`tel:${manager.phone}`"
+      >
+        {{ managerPhone }}
+      </a>
+      <p class="m-0 mb-4 mt-4">Номер объявления: №{{ mainListingData?.id }}</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
+        <UButton
+          color="neutral"
+          variant="outline"
+          class="text-white ring-white/70 hover:bg-white/10"
           rel="noopener"
           target="_blank"
           :href="whatsLink"
-          :prepend-icon="mdiWhatsapp"
-          color="onTertiaryContainer"
           @click="whatsStatUpdate"
         >
+          <UIcon name="i-lucide-message-circle" class="size-5" />
           WhatsApp
-        </v-btn>
-        <v-btn
+        </UButton>
+        <UButton
           v-if="managerTelegram"
-          class="contacts__btn"
-          variant="outlined"
+          color="neutral"
+          variant="outline"
+          class="text-white ring-white/70 hover:bg-white/10"
           :href="`https://t.me/${managerTelegram}`"
-          color="onTertiaryContainer"
           @click="whatsStatUpdate"
         >
-          <template #prepend>
-            <TelegramIcon />
-          </template>
+          <TelegramIcon />
           Телеграмм
-        </v-btn>
+        </UButton>
       </div>
-      <v-btn
+      <UButton
         v-if="manager?.maxMessengerLink"
-        class="mt-4"
         block
+        class="mt-4 bg-white text-tertiary-700 hover:bg-tertiary-50"
+        color="neutral"
         rel="noopener"
         target="_blank"
-        :href="manager?.maxMessengerLink"
-        color="onTertiaryContainer"
+        :href="manager?.maxMessengerLink ?? undefined"
         @click="whatsStatUpdate"
       >
-        <template #prepend>
-          <img class="h-6" src="/icons/Max_logo.png" />
-        </template>
-        <div><span>Написать в</span><strong> MAX</strong></div>
-      </v-btn>
+        <img class="h-6" src="/icons/Max_logo.png" alt="" />
+        <span>Написать в <strong>MAX</strong></span>
+      </UButton>
     </div>
 
-    <!-- No Manager Message -->
-    <div v-else class="bg-md3-tertiaryContainer p-4 rounded-2xl text-center">
+    <div v-else class="rounded-2xl bg-neutral-100 p-4 text-center text-secondary-900">
       После проверки объявления к нему будет прикреплен менеджер.
     </div>
 
-    <!-- Booking Form -->
     <div class="mt-6">
-      <!-- Date Selection -->
-      <div class="booking__date">
-        <v-card
-          color="surfaceVariant"
-          class="booking__input"
-          :ripple="{ class: 'ripple-color' }"
+      <div class="mb-4 flex gap-4">
+        <button
+          type="button"
+          class="w-full cursor-pointer rounded-lg bg-neutral-100 px-3 pb-2 pt-px text-left"
           @click="openDatePicker()"
         >
-          <span class="label">Заезд</span>
-          <div class="booking__input-body">
-            <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
-            <span v-if="!dates.checkIn">Дата</span>
-            <span v-else>{{ beautifyDate(dates.checkIn) }}</span>
-          </div>
-        </v-card>
-        <v-card
-          color="surfaceVariant"
-          class="booking__input"
-          :ripple="{ class: 'ripple-color' }"
+          <span class="text-xs text-secondary-500">Заезд</span>
+          <span class="flex items-center gap-2 text-sm">
+            <UIcon name="i-lucide-calendar" class="size-4" />
+            {{ dates.checkIn ? beautifyDate(dates.checkIn) : 'Дата' }}
+          </span>
+        </button>
+        <button
+          type="button"
+          class="w-full cursor-pointer rounded-lg bg-neutral-100 px-3 pb-2 pt-px text-left"
           @click="openDatePicker()"
         >
-          <span class="label">Выезд</span>
-          <div class="booking__input-body">
-            <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
-            <span v-if="!dates.checkOut">Дата</span>
-            <span v-else>{{ beautifyDate(dates.checkOut) }}</span>
-          </div>
-        </v-card>
+          <span class="text-xs text-secondary-500">Выезд</span>
+          <span class="flex items-center gap-2 text-sm">
+            <UIcon name="i-lucide-calendar" class="size-4" />
+            {{ dates.checkOut ? beautifyDate(dates.checkOut) : 'Дата' }}
+          </span>
+        </button>
       </div>
 
-      <!-- Guest Selector -->
       <SetGuestSelector v-model:peaple-count="bookingGuests">
         <template #activator="{ activatorProps, describedGroup }">
-          <v-card
-            color="surfaceVariant"
-            class="booking__input"
-            :ripple="{ class: 'ripple-color' }"
+          <button
+            type="button"
+            class="w-full cursor-pointer rounded-lg bg-neutral-100 px-3 pb-2 pt-px text-left"
             v-bind="activatorProps"
           >
-            <span class="label">Кол-во гостей</span>
-            <div class="booking__input-body">
-              <v-icon :icon="mdiAccountOutline"></v-icon>
-              <span>{{ describedGroup }}</span>
-            </div>
-          </v-card>
+            <span class="text-xs text-secondary-500">Кол-во гостей</span>
+            <span class="flex items-center gap-2 text-sm">
+              <UIcon name="i-lucide-user" class="size-4" />
+              {{ describedGroup }}
+            </span>
+          </button>
         </template>
       </SetGuestSelector>
 
-      <!-- Date Selection Alert -->
-      <p v-if="!dates.checkIn && !dates.checkOut" class="dates-alert">Выберите даты поездки</p>
+      <p v-if="!dates.checkIn && !dates.checkOut" class="my-4 text-center text-sm text-error-600">
+        Выберите даты поездки
+      </p>
 
-      <!-- Select Dates Button -->
       <BtnPrimary v-if="!dates.checkIn && !dates.checkOut" block @click="openDatePicker()">
         Выбрать даты
       </BtnPrimary>
 
-      <!-- Order Information (Non-Hotel) -->
-      <div v-if="manualListingData && !manualListingData.isHotelType" class="order-info">
-        <!-- Daily Price -->
-        <div class="price-block">
-          <span class="days">За сутки</span>
-          <span class="price">
+      <div v-if="manualListingData && !manualListingData.isHotelType" class="mt-4">
+        <div class="mb-2 flex items-center justify-between text-secondary-500">
+          <span class="leading-6">За сутки</span>
+          <span class="font-medium text-secondary-900">
             {{
               manualQuote?.calculatedPrices
                 ? manualQuote.calculatedPrices.dailyPrice.toLocaleString()
@@ -285,28 +263,24 @@
             ₽
           </span>
         </div>
-
-        <!-- Total Price -->
-        <div v-if="manualQuote?.calculatedPrices">
-          <div class="price-block">
-            <span class="days">За {{ formatDays(manualQuote.calculatedPrices.nightsCount) }}</span>
-            <span class="price">
-              {{ manualQuote.calculatedPrices.totalPrice.toLocaleString() }} ₽
-            </span>
-          </div>
+        <div
+          v-if="manualQuote?.calculatedPrices"
+          class="mb-2 flex items-center justify-between text-secondary-500"
+        >
+          <span class="leading-6">За {{ formatDays(manualQuote.calculatedPrices.nightsCount) }}</span>
+          <span class="font-medium text-secondary-900">
+            {{ manualQuote.calculatedPrices.totalPrice.toLocaleString() }} ₽
+          </span>
         </div>
 
-        <!-- Capacity Alert -->
-        <v-alert
+        <UAlert
           v-if="manualQuote?.unavailable"
-          type="info"
+          class="mt-4"
           color="primary"
-          variant="tonal"
-          text="Жилье недоступно для выбранного количества гостей"
-          class="min-days-alert"
-        ></v-alert>
+          variant="subtle"
+          description="Жилье недоступно для выбранного количества гостей"
+        />
 
-        <!-- Change Dates Button (Minimum Days) -->
         <BtnSecondary
           v-if="manualListingData.minDaysOrder > (manualQuote?.calculatedPrices?.nightsCount ?? 0)"
           block
@@ -316,47 +290,41 @@
           Изменить даты
         </BtnSecondary>
 
-        <!-- Submit Booking Button -->
         <BtnPrimary
           v-if="manualQuote?.calculatedPrices"
           block
           class="mt-6"
-          :append-icon="mdiCalendarCheckOutline"
           @click="openListingCheckout()"
         >
           Забронировать
+          <UIcon name="i-lucide-calendar-check" class="size-5" />
         </BtnPrimary>
       </div>
 
-      <!-- Minimum Days Alert -->
-      <v-alert
+      <UAlert
         v-if="
           manualListingData &&
           !manualListingData.isHotelType &&
           manualQuote?.calculatedPrices &&
           manualListingData.minDaysOrder > manualQuote.calculatedPrices.nightsCount
         "
-        type="info"
-        variant="tonal"
-        color="primary"
-        :text="`Минимальный срок аренды: ${formatDays(manualListingData.minDaysOrder)}.`"
         class="mt-4"
-      ></v-alert>
+        color="primary"
+        variant="subtle"
+        :description="`Минимальный срок аренды: ${formatDays(manualListingData.minDaysOrder)}.`"
+      />
 
-      <!-- Hotel Type Change Dates -->
-      <div v-if="manualListingData?.isHotelType && dates.checkIn && dates.checkOut">
-        <BtnSecondary
-          block
-          class="mt-6"
-          :prepend-icon="mdiCalendarEditOutline"
-          @click="openDatePicker()"
-        >
-          Изменить даты
-        </BtnSecondary>
-      </div>
+      <BtnSecondary
+        v-if="manualListingData?.isHotelType && dates.checkIn && dates.checkOut"
+        block
+        class="mt-6"
+        @click="openDatePicker()"
+      >
+        <UIcon name="i-lucide-calendar-cog" class="size-5" />
+        Изменить даты
+      </BtnSecondary>
     </div>
 
-    <!-- Date Modal -->
     <BookingSetDateModal
       v-model="datePickerOpen"
       :date-from="booking.checkIn"
@@ -365,89 +333,3 @@
     />
   </div>
 </template>
-
-<style scoped>
-  /* Utility classes for complex selectors that can't be easily replaced with Tailwind */
-  @media screen and (max-width: 630px) {
-    .contacts .name {
-      @apply text-xl;
-    }
-  }
-
-  /* Amount component styles using @apply for complex layouts */
-  .amount {
-    @apply flex justify-between items-center mb-4;
-  }
-
-  .amount__info > * {
-    @apply block;
-  }
-
-  .amount__range {
-    @apply flex gap-2 items-center;
-  }
-
-  /* Booking input styles for v-card components */
-  .booking__input {
-    width: 100%;
-    border-radius: 8px;
-    box-shadow: none !important;
-    padding: 1px 12px 8px 12px;
-
-    cursor: pointer;
-  }
-
-  .booking__input .label {
-    font-size: 12px;
-  }
-
-  .booking__input-body {
-    display: flex;
-    font-size: 14px;
-    gap: 8px;
-  }
-
-  /* Date selection container */
-  .booking__date {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-
-  /* Order info styles */
-  .order-info {
-    margin-top: 16px;
-  }
-
-  .order-info .price {
-    font-weight: 500;
-    color: rgb(var(--v-theme-onSurface));
-  }
-
-  .order-info .days {
-    color: rgb(var(--v-theme-onSurfaceVariant));
-    line-height: 24px;
-  }
-
-  .order-info .price-block {
-    color: rgb(var(--v-theme-onSurfaceVariant));
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .price-strikethrough {
-    text-decoration: line-through;
-    color: rgb(var(--v-theme-onSurfaceVariant));
-    margin-left: 8px;
-  }
-
-  /* Date alert styles */
-  .dates-alert {
-    text-align: center;
-    margin-top: 16px;
-    margin-bottom: 16px;
-    font-size: 14px;
-    color: #fe5454;
-  }
-</style>

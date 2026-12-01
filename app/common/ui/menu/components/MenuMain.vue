@@ -1,22 +1,12 @@
 <script setup lang="ts">
 import type { IHotelSearchItem } from '#shared/types/response/search.response';
-import {
-  mdiAccountCircleOutline,
-  mdiHeartOutline,
-  mdiHomeCityOutline,
-  mdiHomeVariantOutline,
-  mdiLogout,
-  mdiMagnify,
-  mdiMenu,
-  mdiViewDashboardOutline,
-} from '@mdi/js';
 import { useAuth } from '~/common/auth/useAuth';
 import useAuthModal from '~/common/auth/useAuthModal';
 import { useAuthUser } from '~/common/auth/useAuthUser';
 import useSearch from '~/common/stores/useSearchInitData';
 import BurgerMenuModal from '~/common/ui/menu/components/BurgerMenuModal.vue';
 import useBurgerMenu from '~/common/ui/menu/composables/useBurgerMenu';
-import InstMenuIcon from '~/common/ui/menu/icons/InstMenuIcon.vue';
+import VkIcon from '~/modules/MainPage/Icons/VkIcon.vue';
 import MainLogo from '~/common/ui/menu/icons/MainLogo.vue';
 import TelegaMenuIcon from '~/common/ui/menu/icons/TelegaMenuIcon.vue';
 import type { MenuVariants } from '~/common/ui/menu/types/menu.types';
@@ -36,8 +26,13 @@ const { variant = 'dark' } = defineProps<{
 }>();
 
 const { cities, listingTypes } = useSearch();
-const color = computed(() => (variant === 'light' ? '#fff' : 'onSurface'));
 const isSearchModalOpen = ref(false);
+const accountMenuOpen = ref(false);
+const navBtnClass = computed(() =>
+  variant === 'light'
+    ? 'shrink-0 whitespace-nowrap px-2 py-1 text-white hover:text-white/90'
+    : 'shrink-0 whitespace-nowrap px-2 py-1 text-secondary-900 hover:text-primary-700',
+);
 const isStaff = computed(() =>
   authUser.value ? ['ADMIN', 'MANAGER'].includes(authUser.value.role) : false,
 );
@@ -45,7 +40,7 @@ const accountName = computed(() =>
   [authUser.value?.name, authUser.value?.surname].filter(Boolean).join(' '),
 );
 const accountLinkClass =
-  'flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent px-2.5 py-2 text-left font-[inherit] text-sm font-medium text-[#1b1b21] no-underline hover:bg-md3-primaryContainer hover:text-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary';
+  'flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-2.5 py-2 text-left font-[inherit] text-sm font-medium text-secondary-900 no-underline hover:bg-primary-50 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700';
 
 async function onCitySelect(city: ICitySearchItem) {
   await navigateTo(`/search/city/${city.slug}`);
@@ -71,96 +66,168 @@ async function onHotelSelect(hotel: IHotelSearchItem) {
     <div class="wrapper flex items-center">
       <NuxtLink to="/" external
         class="flex w-fit items-center rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-        :class="variant === 'light' ? 'focus-visible:outline-white' : 'focus-visible:outline-md3-primary'
+        :class="variant === 'light' ? 'focus-visible:outline-white' : 'focus-visible:outline-primary-700'
           " aria-label="Главная страница">
         <MainLogo class="nav__logo h-7 w-auto max-[730px]:h-[27px]" :variant="variant" />
       </NuxtLink>
-      <div class="ml-4 flex items-center max-[500px]:ml-auto">
+      <div class="ml-6 flex min-w-0 items-center gap-4 max-[500px]:ml-auto">
         <button type="button"
-          class="mr-2 flex h-10 w-[280px] cursor-pointer items-center gap-2 rounded-full border border-solid px-3.5 text-left font-[inherit] text-sm leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 max-[730px]:w-auto max-[730px]:max-w-[280px] max-[730px]:flex-1 max-[500px]:max-w-none"
+          class="flex h-10 w-[240px] shrink cursor-pointer items-center gap-2 rounded-full border border-solid px-3.5 text-left font-[inherit] text-sm leading-none whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 min-[1280px]:w-[280px] max-[730px]:w-auto max-[730px]:max-w-[280px] max-[730px]:flex-1 max-[500px]:max-w-none"
           :class="variant === 'light'
             ? 'border-white/15 bg-white/10 text-white/90 hover:border-white/35 hover:bg-white/20 hover:text-white focus-visible:outline-white'
-            : 'border-[rgba(27,27,33,0.18)] bg-transparent text-[#46464f] hover:border-[rgba(27,27,33,0.35)] focus-visible:outline-md3-primary'
+            : 'border-[rgba(27,27,33,0.18)] bg-transparent text-[#46464f] hover:border-[rgba(27,27,33,0.35)] focus-visible:outline-primary-700'
             " @click="isSearchModalOpen = true">
-          <v-icon :icon="mdiMagnify" size="20" />
+          <UIcon name="i-lucide-search" class="size-5" />
           <span>Поиск жилья</span>
         </button>
-        <v-btn class="nav__link" :color="color" variant="text" aria-label="О нас" to="/about">
-          О нас
-        </v-btn>
-        <v-btn class="nav__link" :color="color" variant="text" aria-label="Помощь" to="/help">
-          Помощь
-        </v-btn>
+        <div class="flex items-center gap-1">
+          <UButton
+            class="nav__link"
+            :class="navBtnClass"
+            variant="ghost"
+            aria-label="О нас"
+            to="/about"
+          >
+            О нас
+          </UButton>
+          <UButton
+            class="nav__link"
+            :class="navBtnClass"
+            variant="ghost"
+            aria-label="Помощь"
+            to="/help"
+          >
+            Помощь
+          </UButton>
+        </div>
       </div>
-      <div class="ml-auto flex items-center max-[730px]:hidden">
-        <v-btn variant="text" :prepend-icon="mdiHeartOutline" :color="color" to="/favorites" aria-label="Избранное">
-          Избранное
-        </v-btn>
-        <v-btn v-if="!authUser" variant="text" :prepend-icon="mdiAccountCircleOutline" :color="color"
-          @click="openAuthModal">
-          Войти
-        </v-btn>
-        <v-menu v-else open-on-hover open-on-click location="bottom end" transition="fade-transition">
-          <template #activator="{ props }">
-            <v-btn variant="text" :prepend-icon="mdiAccountCircleOutline" v-bind="props" :color="color">
-              {{ authUser.name }}
-            </v-btn>
+      <div class="ml-auto flex items-center gap-5 max-[730px]:hidden">
+        <div class="flex items-center gap-1">
+        <UButton
+          :class="navBtnClass"
+          variant="ghost"
+          to="/favorites"
+          aria-label="Избранное"
+        >
+          <template #leading>
+            <UIcon name="i-lucide-heart" class="size-[18px]" />
           </template>
-          <v-card class="w-[280px] border border-solid border-[#e4e1e9] bg-white p-2 text-[#1b1b21]" rounded="xl"
-            elevation="0">
-            <div class="flex items-center gap-2.5 px-2 pb-3 pt-2">
-              <v-avatar v-if="authUser.avatar" size="40">
-                <v-img :alt="accountName" :src="authUser.avatar" />
-              </v-avatar>
-              <span v-else
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-md3-primary text-base font-semibold text-white"
-                aria-hidden="true">
-                {{ authUser.name[0] }}
-              </span>
+          Избранное
+        </UButton>
+        <UButton
+          v-if="!authUser"
+          :class="navBtnClass"
+          variant="ghost"
+          @click="openAuthModal"
+        >
+          <template #leading>
+            <UIcon name="i-lucide-circle-user" class="size-[18px]" />
+          </template>
+          Войти
+        </UButton>
+        <UPopover v-else v-model:open="accountMenuOpen" :ui="{ content: 'w-[280px] p-2' }">
+          <UButton :class="navBtnClass" variant="ghost">
+            <template #leading>
+              <UIcon name="i-lucide-circle-user" class="size-[18px]" />
+            </template>
+            {{ authUser.name }}
+          </UButton>
+          <template #content>
+            <div class="flex items-center gap-3 px-2.5 py-2">
+              <UAvatar v-if="authUser.avatar" :src="authUser.avatar" :alt="accountName" size="md" />
+              <UAvatar
+                v-else
+                :alt="accountName"
+                size="md"
+                class="bg-primary-700 text-white"
+                :text="authUser.name[0]"
+              />
               <div class="min-w-0">
-                <p class="m-0 truncate text-sm font-semibold leading-tight">{{ accountName }}</p>
-                <p class="m-0 mt-0.5 truncate text-xs leading-snug text-[#46464f]">
+                <p class="m-0 truncate text-sm font-semibold leading-tight text-secondary-900">
+                  {{ accountName }}
+                </p>
+                <p class="m-0 mt-0.5 truncate text-xs leading-snug text-secondary-500">
                   {{ authUser.email }}
                 </p>
               </div>
             </div>
-            <div class="flex flex-col gap-0.5 border-0 border-t border-solid border-[#e4e1e9] pt-2">
-              <NuxtLink v-if="isStaff" to="/admin" :class="accountLinkClass">
-                <v-icon :icon="mdiViewDashboardOutline" size="18" />
+            <div class="mt-1 flex flex-col gap-0.5 border-t border-neutral-200 pt-1">
+              <NuxtLink
+                v-if="isStaff"
+                to="/admin"
+                :class="accountLinkClass"
+                @click="accountMenuOpen = false"
+              >
+                <UIcon name="i-lucide-layout-dashboard" class="size-[18px] text-primary-700" />
                 Админка
               </NuxtLink>
-              <NuxtLink to="/lk/profile" :class="accountLinkClass">
-                <v-icon :icon="mdiAccountCircleOutline" size="18" />
+              <NuxtLink to="/lk/profile" :class="accountLinkClass" @click="accountMenuOpen = false">
+                <UIcon name="i-lucide-circle-user" class="size-[18px] text-primary-700" />
                 Личный кабинет
               </NuxtLink>
-              <NuxtLink to="/lk/listings" :class="accountLinkClass">
-                <v-icon :icon="mdiHomeCityOutline" size="18" />
+              <NuxtLink to="/lk/listings" :class="accountLinkClass" @click="accountMenuOpen = false">
+                <UIcon name="i-lucide-building" class="size-[18px] text-primary-700" />
                 Мои объекты
               </NuxtLink>
-              <button type="button" :class="accountLinkClass" @click="logout">
-                <v-icon :icon="mdiLogout" size="18" />
+              <button
+                type="button"
+                :class="[accountLinkClass, 'text-error-700 hover:bg-error-50 hover:text-error-700']"
+                @click="logout"
+              >
+                <UIcon name="i-lucide-log-out" class="size-[18px]" />
                 Выйти
               </button>
             </div>
-          </v-card>
-        </v-menu>
-        <div class="flex items-center">
-          <VBtn icon variant="text" external aria-label="Instagram" target="_blank"
-            href="https://www.instagram.com/aura_tur_abkhazia?igsh=ejVkeXV2dDV2YzB0">
-            <InstMenuIcon :variant="variant" />
-          </VBtn>
-          <VBtn icon variant="text" aria-label="Telegram" external target="_blank" href="https://t.me/laura_tour">
-            <TelegaMenuIcon :variant="variant" />
-          </VBtn>
+          </template>
+        </UPopover>
         </div>
-        <v-btn :variant="variant === 'light' ? 'outlined' : 'flat'" :prepend-icon="mdiHomeVariantOutline"
-          :color="variant === 'light' ? 'white' : 'primary'" class="nav__btn ml-2.5" rounded="pill" to="/sdat-zhile">
+        <div class="flex items-center gap-1">
+          <UButton
+            variant="ghost"
+            external
+            aria-label="ВКонтакте"
+            target="_blank"
+            class="px-1.5 py-1"
+            :class="variant === 'light' ? 'text-white' : 'text-primary-700'"
+            to="https://vk.com/aura_tourr"
+          >
+            <VkIcon :class="variant === 'light' ? '[&_path]:fill-white' : '[&_path]:fill-primary-700'" />
+          </UButton>
+          <UButton
+            variant="ghost"
+            aria-label="Telegram"
+            external
+            target="_blank"
+            class="px-1.5 py-1"
+            to="https://t.me/laura_tour"
+          >
+            <TelegaMenuIcon :variant="variant" />
+          </UButton>
+        </div>
+        <UButton
+          :variant="variant === 'light' ? 'outline' : 'solid'"
+          :color="variant === 'light' ? 'neutral' : 'primary'"
+          :class="['nav__btn shrink-0 whitespace-nowrap rounded-full', variant === 'light' ? 'text-white border-white' : '']"
+          to="/sdat-zhile"
+        >
+          <template #leading>
+            <UIcon name="i-lucide-house" class="size-[18px]" />
+          </template>
           Сдать жилье
-        </v-btn>
+        </UButton>
       </div>
-      <v-btn :icon="mdiMenu" density="comfortable" variant="tonal" aria-label="Открыть меню"
-        :color="variant !== 'light' ? 'primary' : 'white'"
-        class="nav__burger ml-auto max-[1060px]:[&_svg]:h-[30px] max-[1060px]:[&_svg]:w-auto" @click="open" />
+      <UButton
+        color="neutral"
+        variant="ghost"
+        aria-label="Открыть меню"
+        class="nav__burger ml-auto size-10 justify-center rounded-full border border-solid p-0"
+        :class="variant === 'light'
+          ? 'border-white/15 bg-white/10 text-white hover:border-white/35 hover:bg-white/20'
+          : 'border-[rgba(27,27,33,0.18)] bg-transparent text-[#46464f] hover:border-[rgba(27,27,33,0.35)] hover:bg-transparent'"
+        @click="open"
+      >
+        <UIcon name="i-lucide-menu" class="size-5" />
+      </UButton>
     </div>
     <BookingSearchLocationModal v-model="isSearchModalOpen" :cities="cities" :listing-types="listingTypes"
       @select-city="onCitySelect" @select-listing-type="onListingTypeSelect" @select-hotel="onHotelSelect" />
@@ -169,15 +236,6 @@ async function onHotelSelect(hotel: IHotelSearchItem) {
 </template>
 
 <style scoped>
-.nav :deep(.v-btn:focus-visible) {
-  outline: 2px solid var(--md3-primary);
-  outline-offset: 2px;
-}
-
-.nav--light :deep(.v-btn:focus-visible) {
-  outline-color: #fff;
-}
-
 .nav__burger {
   display: none;
   margin-left: 0 !important;

@@ -1,165 +1,186 @@
 <template>
-  <v-text-field
-    v-model="displayPhoneNumber"
-    label="Введите номер телефона"
-    :placeholder="placeholder"
-    @input="onInput"
-  ></v-text-field>
+  <UFormField :label="label" :name="name">
+    <UInput
+      ref="fieldRef"
+      :model-value="formatted"
+      :name="name"
+      :placeholder="placeholder"
+      inputmode="tel"
+      autocomplete="tel"
+      color="neutral"
+      class="w-full"
+      variant="outline"
+      size="md"
+      :ui="ui"
+      @keydown="onKeydown"
+      @beforeinput="onBeforeInput"
+      @update:model-value="onUpdate"
+    />
+  </UFormField>
 </template>
 
-<script setup>
-  import { ref, computed, watch } from 'vue';
+<script setup lang="ts">
+  import { ref, watch, nextTick, useTemplateRef } from 'vue';
+  import type { InputProps } from '@nuxt/ui';
 
-  const props = defineProps({
-    modelValue: {
-      type: String,
-      default: '',
-    },
-  });
-
-  const emit = defineEmits(['update:modelValue']);
-
-  // Placeholder для поля ввода
-  const placeholder = '+7 (___) ___-__-__';
-
-  // Хранит номер телефона вместе со знаком '+'
-  const rawPhoneNumber = ref(props.modelValue);
-
-  // Вычисляемое свойство для отображения форматированного номера
-  const displayPhoneNumber = computed({
-    get() {
-      return formatPhoneNumber(rawPhoneNumber.value);
-    },
-    set(value) {
-      rawPhoneNumber.value = unformatPhoneNumber(value);
-    },
-  });
-
-  // Наблюдаем за изменениями в modelValue и обновляем rawPhoneNumber
-  watch(
-    () => props.modelValue,
-    (newVal) => {
-      rawPhoneNumber.value = newVal;
+  const props = withDefaults(
+    defineProps<{
+      modelValue?: string;
+      name?: string;
+      label?: string;
+      ui?: InputProps['ui'];
+    }>(),
+    {
+      modelValue: '',
+      label: 'Введите номер телефона',
     },
   );
 
-  // Наблюдаем за изменениями в rawPhoneNumber и эмитим обновлённое значение
-  watch(rawPhoneNumber, (newVal) => {
-    emit('update:modelValue', newVal);
-  });
+  const emit = defineEmits<{
+    'update:modelValue': [value: string];
+  }>();
 
-  // Функция для обработки ввода пользователя
-  function onInput(event) {
-    let input = event.target.value;
+  const placeholder = '+7 (___) ___-__-__';
+  const fieldRef = useTemplateRef<{ inputRef: HTMLInputElement | null }>('fieldRef');
+  const formatted = ref(present(props.modelValue).text);
 
-    // Удаляем все нецифровые символы, кроме '+'
-    input = input.replace(/[^\d+]/g, '');
+  watch(
+    () => props.modelValue,
+    (value) => {
+      const next = present(value).text;
+      if (next !== formatted.value) formatted.value = next;
+    },
+  );
 
-    // Заменяем ведущую '8' на '+7'
-    if (input.startsWith('8')) {
-      input = '+7' + input.slice(1);
+  function onKeydown(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Unidentified' || event.key === 'Process') return;
+
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+
+    if (event.key === 'Backspace' || event.key === 'Delete') {
+      const start = input.selectionStart ?? 0;
+      const end = input.selectionEnd ?? 0;
+      if (start !== end) return;
+
+      const atSeparator =
+        event.key === 'Backspace'
+          ? start > 0 && !isDigit(input.value[start - 1])
+          : start < input.value.length && !isDigit(input.value[start]);
+
+      if (!atSeparator) return;
+
+      event.preventDefault();
+      const digits = subscriberDigits(input.value);
+      const index = countBefore(input.value, start) - (event.key === 'Backspace' ? 1 : 0);
+      if (index < 0) {
+        commit('', input, 0, false);
+        return;
+      }
+      commit(digits.slice(0, index) + digits.slice(index + 1), input, index, true);
+      return;
     }
 
-    // Если '+' не в начале, перемещаем его в начало
-    if (input.includes('+') && !input.startsWith('+')) {
-      input = '+' + input.replace(/\+/g, '');
-    }
-
-    // Если номер не начинается с '+7', заменяем на '+7'
-    if (!input.startsWith('+7')) {
-      input = '+7' + input.replace(/^\+?/, '');
-    }
-
-    // Ограничиваем длину до 12 символов (например, '+7XXXXXXXXXX')
-    input = input.slice(0, 12);
-
-    rawPhoneNumber.value = input;
+    const allowed = ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    if (allowed.includes(event.key)) return;
+    if (!/^\d$/.test(event.key)) event.preventDefault();
   }
 
-  // Функция для форматирования номера телефона для отображения
-  function formatPhoneNumber(value) {
-    if (!value) {
-      return '';
+  function onBeforeInput(event: InputEvent) {
+    if (event.inputType !== 'insertText') return;
+
+    const data = event.data ?? '';
+    if (!/^\d+$/.test(data)) {
+      event.preventDefault();
+      return;
     }
 
-    // Удаляем все нецифровые символы, кроме '+'
-    const digits = value.replace(/[^\d+]/g, '');
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
 
-    let formatted = digits;
-
-    // Форматируем по шаблону "+7 (xxx) xxx-xx-xx"
-    if (digits.startsWith('+7')) {
-      const numbers = digits.slice(2); // Убираем '+7'
-      formatted = '+7';
-
-      if (numbers.length > 0) {
-        formatted += ' (' + numbers.slice(0, 3);
-      }
-      if (numbers.length >= 3) {
-        formatted += ') ' + numbers.slice(3, 6);
-      }
-      if (numbers.length >= 6) {
-        formatted += '-' + numbers.slice(6, 8);
-      }
-      if (numbers.length >= 8) {
-        formatted += '-' + numbers.slice(8, 10);
-      }
-
-      // Ограничиваем длину форматированного номера
-      formatted = formatted.slice(0, getFormattedLength(numbers.length));
-    }
-
-    return formatted;
+    const start = input.selectionStart ?? 0;
+    const end = input.selectionEnd ?? 0;
+    const current = subscriberDigits(input.value).length;
+    const selected = subscriberDigits(input.value.slice(start, end)).length;
+    if (current - selected + data.length > 10) event.preventDefault();
   }
 
-  // Функция для удаления форматирования из номера телефона
-  function unformatPhoneNumber(value) {
-    // Удаляем все нецифровые символы, кроме '+'
-    let unformatted = value.replace(/[^\d+]/g, '');
-
-    // Заменяем ведущую '8' на '+7'
-    if (unformatted.startsWith('8')) {
-      unformatted = '+7' + unformatted.slice(1);
-    }
-
-    // Если '+' не в начале, перемещаем его в начало
-    if (unformatted.includes('+') && !unformatted.startsWith('+')) {
-      unformatted = '+' + unformatted.replace(/\+/g, '');
-    }
-
-    // Если номер не начинается с '+7', заменяем на '+7'
-    if (!unformatted.startsWith('+7')) {
-      unformatted = '+7' + unformatted.replace(/^\+?/, '');
-    }
-
-    // Ограничиваем длину до 12 символов (например, '+7XXXXXXXXXX')
-    unformatted = unformatted.slice(0, 12);
-
-    return unformatted;
+  function onUpdate(value: string | number) {
+    const input = fieldRef.value?.inputRef ?? null;
+    const parsed = present(value);
+    const caret = input ? countBefore(String(value), input.selectionStart ?? 0) : parsed.digits.length;
+    commit(parsed.digits, input, caret, parsed.showPrefix);
   }
 
-  // Функция для вычисления максимальной длины форматированного номера
-  function getFormattedLength(digitsCount) {
-    // digitsCount - количество цифр после '+7'
-    let length = 3; // '+7'
+  function commit(digits: string, input: HTMLInputElement | null, caretDigits: number, showPrefix: boolean) {
+    const next = !digits && !showPrefix ? '' : digits ? mask(digits) : '+7';
+    const raw = !digits && !showPrefix ? '' : `+7${digits}`;
 
-    if (digitsCount >= 1) {
-      length += 2 + Math.min(3, digitsCount); // ' (xxx'
-    }
-    if (digitsCount >= 4) {
-      length += 2 + Math.min(3, digitsCount - 3); // ') xxx'
-    }
-    if (digitsCount >= 7) {
-      length += 1 + Math.min(2, digitsCount - 6); // '-xx'
-    }
-    if (digitsCount >= 9) {
-      length += 1 + Math.min(2, digitsCount - 8); // '-xx'
-    }
+    formatted.value = next;
+    if (raw !== props.modelValue) emit('update:modelValue', raw);
 
-    return length;
+    nextTick(() => {
+      const el = input ?? fieldRef.value?.inputRef;
+      if (!el) return;
+      if (el.value !== next) el.value = next;
+      const pos = caretAt(next, caretDigits);
+      el.setSelectionRange(pos, pos);
+    });
+  }
+
+  function present(value: string | number | null | undefined) {
+    const raw = String(value ?? '');
+    const only = raw.replace(/\D/g, '');
+    if (!only) return { digits: '', showPrefix: false, text: '' };
+
+    let body = only;
+    if (body[0] === '8') body = `7${body.slice(1)}`;
+    const showPrefix = body[0] === '7' || raw.includes('+');
+    if (body[0] === '7') body = body.slice(1);
+    const digits = body.slice(0, 10);
+
+    return {
+      digits,
+      showPrefix,
+      text: digits ? mask(digits) : showPrefix ? '+7' : '',
+    };
+  }
+
+  function mask(digits: string) {
+    let text = `+7 (${digits.slice(0, 3)}`;
+    if (digits.length <= 3) return text;
+    text += `) ${digits.slice(3, 6)}`;
+    if (digits.length <= 6) return text;
+    text += `-${digits.slice(6, 8)}`;
+    if (digits.length <= 8) return text;
+    return `${text}-${digits.slice(8, 10)}`;
+  }
+
+  function subscriberDigits(value: string) {
+    return present(value).digits;
+  }
+
+  function countBefore(value: string, position: number) {
+    return subscriberDigits(value.slice(0, position)).length;
+  }
+
+  function caretAt(text: string, digitCount: number) {
+    if (!text || digitCount <= 0) return text.length;
+    const open = text.indexOf('(');
+    let seen = 0;
+    for (let index = Math.max(open, 0); index < text.length; index += 1) {
+      if (!isDigit(text[index])) continue;
+      seen += 1;
+      if (seen === digitCount) {
+        const rest = text.slice(index + 1);
+        return /\d/.test(rest) ? index + 1 : text.length;
+      }
+    }
+    return text.length;
+  }
+
+  function isDigit(char: string | undefined) {
+    return /\d/.test(char ?? '');
   }
 </script>
-
-<style scoped>
-  /* Добавьте стили, если необходимо */
-</style>

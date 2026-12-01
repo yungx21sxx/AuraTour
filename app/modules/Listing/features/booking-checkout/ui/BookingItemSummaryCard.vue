@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  
   interface Props {
     title: string;
     address?: string | null;
@@ -41,16 +42,16 @@
         fallbackWrapperClass,
       ]"
     >
-      <v-icon v-if="fallbackIcon" :icon="fallbackIcon" :class="fallbackIconClass" />
+      <UIcon v-if="fallbackIcon" :name="fallbackIcon" class="size-6" :class="fallbackIconClass" />
     </div>
 
     <div class="min-w-0">
-      <div class="text-lg font-semibold text-md3-onSurface">
+      <div class="text-lg font-semibold text-secondary-900">
         {{ title }}
       </div>
       <div
         v-if="address"
-        class="text-sm text-md3-onSurfaceVariant"
+        class="text-sm text-secondary-500"
         :class="compact ? 'mt-0.5' : 'mt-1'"
       >
         {{ address }}

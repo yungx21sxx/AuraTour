@@ -1,8 +1,7 @@
 <script setup lang="ts">
-  import { mdiAccountSearchOutline, mdiCarOutline } from '@mdi/js';
-  import type { BookingGuestFormState } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud';
-
-  defineProps<{
+    import type { BookingGuestFormState } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud';
+  
+  const props = defineProps<{
     isAlean: boolean;
     pending: boolean;
     chosenUserLabel: string;
@@ -16,131 +15,111 @@
     findUser: [];
   }>();
 
-  const rules = {
-    name: (value: string) => (Boolean(value) && value.trim().length >= 2) || 'Введите имя',
-    surname: (value: string) => (Boolean(value) && value.trim().length >= 2) || 'Введите фамилию',
-    phone: (value: string) => value.replace(/\D/g, '').length >= 10 || 'Введите телефон',
-  };
+  function validate(form: BookingGuestFormState) {
+    const errors: { name: string; message: string }[] = [];
+    if (form.userName.trim().length < 2) errors.push({ name: 'userName', message: 'Введите имя гостя.' });
+    if (form.userSurname.trim().length < 2) {
+      errors.push({ name: 'userSurname', message: 'Введите фамилию гостя.' });
+    }
+    if (form.userPhone.replace(/\D/g, '').length < 10) {
+      errors.push({ name: 'userPhone', message: 'Введите телефон гостя.' });
+    }
+    if (props.isAlean) {
+      form.guests.forEach((guest, index) => {
+        if (!guest.name.trim()) {
+          errors.push({ name: `guests.${index}.name`, message: 'Заполните данные дополнительных гостей.' });
+        }
+        if (!guest.surname.trim()) {
+          errors.push({
+            name: `guests.${index}.surname`,
+            message: 'Заполните данные дополнительных гостей.',
+          });
+        }
+      });
+    }
+    return errors;
+  }
 </script>
 
 <template>
-  <v-form class="space-y-3" @submit.prevent="emit('submit')">
+  <UForm :validate="validate" :state="form" class="space-y-3" @submit="emit('submit')">
     <div class="flex items-center justify-between gap-2">
       <div class="text-base font-semibold text-slate-900">Гость</div>
-      <v-btn
-        size="small"
-        variant="tonal"
+      <UButton
+        type="button"
+        size="sm"
+        variant="soft"
         color="primary"
-        :prepend-icon="mdiAccountSearchOutline"
         @click="emit('findUser')"
       >
+        <template #leading>
+          <UIcon name="i-lucide-user-search" class="size-[18px]" />
+        </template>
         {{ chosenUserLabel ? 'Сменить' : 'Найти' }}
-      </v-btn>
+      </UButton>
     </div>
     <p v-if="chosenUserLabel" class="!mt-1 text-sm text-slate-600">
       Привязан: {{ chosenUserLabel }}
     </p>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-2">
-      <v-text-field
-        v-model="form.userName"
-        variant="outlined"
-        density="compact"
-        label="Имя"
-        hide-details="auto"
-        :rules="[rules.name]"
-      />
-      <v-text-field
-        v-model="form.userSurname"
-        variant="outlined"
-        density="compact"
-        label="Фамилия"
-        hide-details="auto"
-        :rules="[rules.surname]"
-      />
-      <v-text-field
-        v-model="form.userPatronymic"
-        variant="outlined"
-        density="compact"
-        label="Отчество"
-        hide-details="auto"
-      />
-      <v-text-field
-        v-model="form.userPhone"
-        variant="outlined"
-        density="compact"
-        label="Телефон"
-        hide-details="auto"
-        :rules="[rules.phone]"
-      />
-      <v-text-field
-        v-model="form.userEmail"
-        variant="outlined"
-        density="compact"
-        label="Email"
-        hide-details="auto"
-      />
+      <UFormField name="userName" label="Имя" class="w-full" required>
+        <UInput v-model="form.userName" class="w-full" />
+      </UFormField>
+      <UFormField name="userSurname" label="Фамилия" class="w-full" required>
+        <UInput v-model="form.userSurname" class="w-full" />
+      </UFormField>
+      <UFormField name="userPatronymic" label="Отчество" class="w-full">
+        <UInput v-model="form.userPatronymic" class="w-full" />
+      </UFormField>
+      <UFormField name="userPhone" label="Телефон" class="w-full" required>
+        <UInput v-model="form.userPhone" class="w-full" />
+      </UFormField>
+      <UFormField name="userEmail" label="Email" class="w-full">
+        <UInput v-model="form.userEmail" class="w-full" />
+      </UFormField>
     </div>
 
     <div v-if="isAlean && form.guests.length">
       <div class="mb-2 text-sm font-semibold text-slate-900">Остальные гости</div>
-      <div v-for="(guest, index) in form.guests" :key="index" class="mb-2 grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 md:gap-2">
-        <v-text-field
-          v-model="guest.name"
-          variant="outlined"
-          density="compact"
-          :label="`Имя, гость ${index + 2}`"
-          hide-details="auto"
-          :rules="[rules.name]"
-        />
-        <v-text-field
-          v-model="guest.surname"
-          variant="outlined"
-          density="compact"
-          label="Фамилия"
-          hide-details="auto"
-          :rules="[rules.surname]"
-        />
-        <v-text-field
-          v-model="guest.patronymic"
-          variant="outlined"
-          density="compact"
-          label="Отчество"
-          hide-details="auto"
-        />
+      <div
+        v-for="(guest, index) in form.guests"
+        :key="index"
+        class="mb-2 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-2 xl:grid-cols-3"
+      >
+        <UFormField :name="`guests.${index}.name`" :label="`Имя, гость ${index + 2}`" class="w-full" required>
+          <UInput v-model="guest.name" class="w-full" />
+        </UFormField>
+        <UFormField :name="`guests.${index}.surname`" label="Фамилия" class="w-full" required>
+          <UInput v-model="guest.surname" class="w-full" />
+        </UFormField>
+        <UFormField :name="`guests.${index}.patronymic`" label="Отчество" class="w-full">
+          <UInput
+            :model-value="guest.patronymic ?? undefined"
+            class="w-full"
+            @update:model-value="guest.patronymic = $event == null ? null : String($event)"
+          />
+        </UFormField>
       </div>
     </div>
 
-    <v-textarea
-      v-model="form.comment"
-      variant="outlined"
-      density="compact"
-      rows="2"
-      auto-grow
-      hide-details
-      label="Комментарий"
-    />
+    <UFormField name="comment" label="Комментарий" class="w-full">
+      <UTextarea v-model="form.comment" :rows="2" autoresize class="w-full" />
+    </UFormField>
 
     <div class="flex items-center justify-between gap-3">
       <div class="inline-flex items-center gap-2 text-sm text-slate-900">
-        <v-icon :icon="mdiCarOutline" size="18" />
+        <UIcon name="i-lucide-car" class="size-[18px]" />
         <span>Трансфер</span>
       </div>
-      <v-switch v-model="form.transfer" hide-details color="primary" density="compact" inset />
+      <USwitch v-model="form.transfer" color="primary" />
     </div>
-    <v-textarea
-      v-if="form.transfer"
-      v-model="form.transferComment"
-      variant="outlined"
-      density="compact"
-      rows="2"
-      auto-grow
-      hide-details
-      label="Детали трансфера"
-    />
+    <UFormField v-if="form.transfer" name="transferComment" label="Детали трансфера" class="w-full">
+      <UTextarea v-model="form.transferComment" :rows="2" autoresize class="w-full" />
+    </UFormField>
 
-    <v-btn block rounded="lg" color="primary" type="submit" :loading="pending">
+    <UButton class="w-full rounded-lg" color="primary" variant="solid" type="submit" :loading="pending">
       {{ isEdit ? 'Сохранить' : 'Создать бронь' }}
-    </v-btn>
-  </v-form>
+    </UButton>
+  </UForm>
 </template>

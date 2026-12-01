@@ -13,7 +13,7 @@
         class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-slate-300 hover:shadow-md lg:w-auto lg:min-w-[320px]"
         @click="datePickerModal = true"
       >
-        <v-icon :icon="mdiCalendarMonthOutline" class="text-slate-500"></v-icon>
+        <UIcon name="i-lucide-calendar" class="size-5 text-slate-500" />
         <div>
           <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Период</div>
           <div class="mt-1 text-sm font-medium text-slate-900">
@@ -26,121 +26,49 @@
     </div>
 
     <div v-if="isLoading" class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      <v-skeleton-loader
-        v-for="index in 6"
-        :key="index"
-        class="rounded-3xl border border-slate-200"
-        type="card"
-      />
+      <USkeleton class="h-24 w-full rounded-2xl" />
     </div>
 
-    <v-alert
-      v-else-if="error"
-      type="error"
-      variant="tonal"
-      rounded="xl"
-      class="mb-4"
-      :text="error"
-    />
+    <UAlert v-else-if="error" color="error" variant="subtle" :description="error" />
 
-    <div v-else-if="!emptyData" class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+    <div v-else-if="!emptyData" class="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <div v-for="item in chartCards" :key="item.key">
-        <v-card
-          :class="[
-            'rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg',
-            item.cardClass,
-          ]"
-          elevation="0"
-        >
-          <v-card-text class="p-6">
-            <div class="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  {{ item.title }}
-                </div>
-                <div class="mt-2 text-3xl font-bold text-slate-900">{{ item.value }}</div>
-                <div class="mt-1 text-sm text-slate-500">Пиковый период: {{ item.peakLabel }}</div>
-              </div>
-              <v-avatar :class="['shrink-0', item.iconClass]" size="48">
-                <v-icon :icon="item.icon"></v-icon>
-              </v-avatar>
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+              {{ item.title }}
             </div>
+            <div class="mt-2 text-3xl font-bold text-slate-900">{{ item.value }}</div>
+            <div class="mt-1 text-sm text-slate-500">Пиковый период: {{ item.peakLabel }}</div>
+          </div>
+          <UAvatar :class="['size-12 shrink-0', item.iconClass]">
+            <UIcon :name="item.icon" class="size-5" />
+          </UAvatar>
+        </div>
 
-            <div class="relative mt-4 overflow-x-auto pb-2">
-              <v-sparkline
-                :gradient="item.gradient"
-                :model-value="item.series"
-                :tooltip="{
-                  class: 'rounded-2xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur',
-                }"
-                :color="item.color"
-                :width="item.chartWidth"
-                class="mb-n1"
-                height="320"
-                line-width="1"
-                marker-size="9"
-                marker-stroke="#ffffff"
-                min="0"
-                auto-draw
-                fill
-                inset
-                interactive
-                show-markers
-                smooth
-              >
-                <template #tooltip="{ index, value }">
-                  <v-list-item density="compact" lines="two" class="min-w-[220px] px-0">
-                    <template #prepend>
-                      <v-avatar
-                        :color="item.trends[index] === 'up' ? 'success' : 'warning'"
-                        variant="tonal"
-                        size="36"
-                      >
-                        <v-icon
-                          :icon="item.trends[index] === 'up' ? mdiArrowUp : mdiArrowDown"
-                        ></v-icon>
-                      </v-avatar>
-                    </template>
-
-                    <div class="text-xs font-medium uppercase tracking-wide text-slate-500">
-                      {{ item.labels[index] }}
-                    </div>
-                    <div class="text-base font-semibold text-slate-900">
-                      {{ formatMetricValue(item.key, Number(value || 0)) }}
-                    </div>
-                  </v-list-item>
-                </template>
-              </v-sparkline>
-            </div>
-          </v-card-text>
-        </v-card>
+        <AreaChart
+          :data="item.chartData"
+          :categories="item.categories"
+          :height="220"
+          :y-domain="[0, undefined]"
+          :hide-legend="true"
+          :padding="{ top: 8, right: 56, bottom: 4, left: 8 }"
+          :x-explicit-ticks="item.xTicks"
+          :x-formatter="
+            (tick: number | Date) => item.chartData[Number(tick)]?.axisLabel ?? ''
+          "
+          :y-formatter="(value: number | Date) => formatMetricValue(item.key, Number(value || 0))"
+          :tooltip-title-formatter="(point) => point.label"
+        />
       </div>
     </div>
 
-    <v-alert
-      v-else
-      type="info"
-      variant="tonal"
-      rounded="xl"
-      class="mb-4"
-      text="Нет данных за выбранный период"
-    />
+    <UAlert v-else color="info" variant="subtle" description="Нет данных за выбранный период" />
   </section>
 </template>
 
 <script setup lang="ts">
-  import {
-    mdiArrowDown,
-    mdiArrowUp,
-    mdiCalendarCheck,
-    mdiCalendarMonthOutline,
-    mdiCurrencyRub,
-    mdiEyeOutline,
-    mdiFileDocumentOutline,
-    mdiHeartOutline,
-    mdiWhatsapp,
-  } from '@mdi/js';
-  import { computed, onMounted, ref, watch } from 'vue';
+      import { computed, onMounted, ref, watch } from 'vue';
   import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import { apiFetch } from '~/common/api/client';
@@ -170,14 +98,20 @@
     value: string;
     icon: string;
     color: string;
-    gradient: [string, string];
-    cardClass: string;
     iconClass: string;
-    series: number[];
-    labels: string[];
+    chartData: Array<{
+      label: string;
+      axisLabel: string;
+      value: number;
+    }>;
     peakLabel: string;
-    trends: Array<'up' | 'down'>;
-    chartWidth: number;
+    xTicks: number[];
+    categories: {
+      value: {
+        name: string;
+        color: string;
+      };
+    };
   }
 
   const datePickerModal = ref(false);
@@ -221,41 +155,35 @@
     return `${year}-${month}-${day}`;
   }
 
-  function formatDateLabel(date: Date): string {
-    const day = String(date.getDate()).padStart(2, '0');
+  function formatDateLabel(value: string): string {
+    const [year, month, day] = value.split('-');
     const monthNames = [
-      'Янв',
-      'Фев',
-      'Мар',
-      'Апр',
-      'Май',
-      'Июн',
-      'Июл',
-      'Авг',
-      'Сен',
-      'Окт',
-      'Ноя',
-      'Дек',
+      'янв',
+      'фев',
+      'мар',
+      'апр',
+      'май',
+      'июн',
+      'июл',
+      'авг',
+      'сен',
+      'окт',
+      'ноя',
+      'дек',
     ];
-    const month = monthNames[date.getMonth()];
-    return `${day} ${month}`;
+    return `${day} ${monthNames[Number(month) - 1] ?? ''} ${year}`;
   }
 
   function formatMetricValue(key: ChartCardItem['key'], value: number) {
     return key === 'revenue' ? currencyFormatter.format(value) : numberFormatter.format(value);
   }
 
-  function getTrendValues(points: StatisticItem[], key: ChartCardItem['key']) {
-    return points.map((point, index) => {
-      if (index === 0) {
-        return 'up' as const;
-      }
+  function getXTicks(length: number, maxTicks = 6) {
+    const count = Math.min(length, maxTicks);
 
-      const previousPoint = points[index - 1];
-      return previousPoint && point[key] >= previousPoint[key]
-        ? ('up' as const)
-        : ('down' as const);
-    });
+    return Array.from({ length: count }, (_, index) =>
+      count === 1 ? 0 : Math.round((index * (length - 1)) / (count - 1)),
+    );
   }
 
   const chartCards = computed<ChartCardItem[]>(() => {
@@ -264,88 +192,79 @@
       title: string;
       icon: string;
       color: string;
-      gradient: [string, string];
-      cardClass: string;
       iconClass: string;
     }> = [
       {
         key: 'views',
         title: 'Просмотры',
-        icon: mdiEyeOutline,
+        icon: 'i-lucide-eye',
         color: '#6366f1',
-        gradient: ['#6366f188', '#6366f112'],
-        cardClass: 'border-indigo-200 bg-indigo-50/80',
         iconClass: 'bg-indigo-100 text-indigo-700',
       },
       {
         key: 'favorites',
         title: 'В избранном',
-        icon: mdiHeartOutline,
+        icon: 'i-lucide-heart',
         color: '#ec4899',
-        gradient: ['#ec489988', '#ec489912'],
-        cardClass: 'border-pink-200 bg-pink-50/80',
         iconClass: 'bg-pink-100 text-pink-700',
       },
       {
         key: 'bookings',
         title: 'Бронирования',
-        icon: mdiCalendarCheck,
+        icon: 'i-lucide-calendar-check',
         color: '#10b981',
-        gradient: ['#10b98188', '#10b98112'],
-        cardClass: 'border-emerald-200 bg-emerald-50/80',
         iconClass: 'bg-emerald-100 text-emerald-700',
       },
       {
         key: 'submits',
         title: 'Заявки',
-        icon: mdiFileDocumentOutline,
+        icon: 'i-lucide-file-text',
         color: '#f59e0b',
-        gradient: ['#f59e0b88', '#f59e0b12'],
-        cardClass: 'border-amber-200 bg-amber-50/80',
         iconClass: 'bg-amber-100 text-amber-700',
       },
       {
         key: 'whatsup',
         title: 'Мессендджеры или звонки',
-        icon: mdiWhatsapp,
+        icon: 'i-lucide-message-circle',
         color: '#0ea5e9',
-        gradient: ['#0ea5e988', '#0ea5e912'],
-        cardClass: 'border-sky-200 bg-sky-50/80',
         iconClass: 'bg-sky-100 text-sky-700',
       },
       {
         key: 'revenue',
         title: 'Прибыль',
-        icon: mdiCurrencyRub,
+        icon: 'i-lucide-russian-ruble',
         color: '#8b5cf6',
-        gradient: ['#8b5cf688', '#8b5cf612'],
-        cardClass: 'border-violet-200 bg-violet-50/80',
         iconClass: 'bg-violet-100 text-violet-700',
       },
     ];
 
     return metricsMap.map((item) => {
       const points = statistics.value;
-      const series = points.length > 0 ? points.map((point) => point[item.key] || 0) : [0];
       const labels =
         points.length > 0
-          ? points.map((point) => formatDateLabel(new Date(point.date)))
+          ? points.map((point) => formatDateLabel(point.date))
           : ['Нет данных'];
       const total = points.reduce((sum, point) => sum + (point[item.key] || 0), 0);
       const peakPoint = [...points].sort((a, b) => (b[item.key] || 0) - (a[item.key] || 0))[0];
-      const trends =
-        points.length > 0 ? getTrendValues(points, item.key) : (['up'] as Array<'up' | 'down'>);
 
       return {
         ...item,
         value: formatMetricValue(item.key, total),
-        series,
-        labels,
-        trends,
+        chartData: labels.map((label, index) => ({
+          label,
+          axisLabel: label,
+          value: points[index]?.[item.key] || 0,
+        })),
         peakLabel: peakPoint
-          ? `${formatDateLabel(new Date(peakPoint.date))}: ${formatMetricValue(item.key, peakPoint[item.key] || 0)}`
+          ? `${formatDateLabel(peakPoint.date)}: ${formatMetricValue(item.key, peakPoint[item.key] || 0)}`
           : 'Нет данных',
-        chartWidth: Math.max(420, series.length * 64 * 2),
+        xTicks: getXTicks(labels.length),
+        categories: {
+          value: {
+            name: item.title,
+            color: item.color,
+          },
+        },
       };
     });
   });

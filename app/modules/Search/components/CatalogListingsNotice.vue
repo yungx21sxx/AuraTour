@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiAirplane } from '@mdi/js';
-  import { apiFetch } from '~/common/api/client';
+      import { apiFetch } from '~/common/api/client';
   import { parseLocalDate } from '#shared/booking/stayQuery';
   import type { CatalogKind } from '~/modules/Search/stores/useSearchStore';
 
@@ -82,37 +81,39 @@
 
 <template>
   <div v-if="listingsCount > 0 && !hasMore && !filtering" class="mt-8">
-    <v-alert
+    <UAlert
       v-if="filtersActive && listingsCount < 10"
-      type="warning"
-      color="secondaryContainer"
+      color="warning"
+      variant="soft"
       title="У вас есть активные фильтры!"
-      text="Попробуйте сбросить их, чтобы увидеть все объекты."
+      description="Попробуйте сбросить их, чтобы увидеть все объекты."
+      class="mb-4"
     >
-      <div class="mt-4">
-        <v-btn color="onSecondaryContainer" @click="emit('reset')">Сбросить фильтры</v-btn>
-      </div>
-    </v-alert>
-    <v-alert
+      <template #actions>
+        <UButton color="neutral" variant="soft" @click="emit('reset')">Сбросить фильтры</UButton>
+      </template>
+    </UAlert>
+    <UAlert
       v-else
       :title="catalogKind === 'tours' ? 'Туры закончились' : 'Объекты закончились'"
-      type="success"
+      color="success"
+      variant="soft"
     />
   </div>
   <section
     v-else-if="listingsCount === 0 && catalogKind === 'tours' && !filtering"
-    class="mx-auto mt-2 max-w-xl rounded-[28px] border border-solid border-md3-outlineVariant bg-md3-surface px-6 py-8 text-md3-onSurface sm:px-8"
+    class="mx-auto mt-2 max-w-xl rounded-[28px] border border-solid border-neutral-300 bg-neutral-50 px-6 py-8 text-secondary-900 sm:px-8"
   >
     <div
-      class="flex h-14 w-14 items-center justify-center rounded-2xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+      class="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-100 text-primary-800"
       aria-hidden="true"
     >
-      <v-icon :icon="mdiAirplane" size="28" />
+      <UIcon name="i-lucide-plane" class="size-7" />
     </div>
     <h2 class="mb-2 mt-5 text-[24px] font-semibold leading-tight tracking-[-0.03em]">
       {{ tourSearch ? 'На эти даты туров нет' : 'Маршрут ещё не задан' }}
     </h2>
-    <p class="m-0 max-w-md text-base leading-7 text-md3-onSurfaceVariant">
+    <p class="m-0 max-w-md text-base leading-7 text-secondary-500">
       {{
         !tourSearch
           ? 'Выберите, откуда вылетаете и куда прилетаете, укажите даты и нажмите «Найти туры».'
@@ -124,16 +125,16 @@
       }}
     </p>
     <div v-if="tourSearch && suggestions.length > 0" class="mt-5 flex flex-wrap gap-2">
-      <v-chip
+      <UButton
         v-for="day in suggestions"
         :key="day"
-        variant="outlined"
         color="primary"
-      
+        variant="outline"
+        size="sm"
         @click="emit('select-departure', day)"
       >
         {{ formatSuggestion(day) }}
-      </v-chip>
+      </UButton>
     </div>
   </section>
 </template>

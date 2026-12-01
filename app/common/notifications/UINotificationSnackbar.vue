@@ -1,68 +1,57 @@
 <script setup lang="ts">
-  import { mdiAlert, mdiAlertCircleCheck, mdiInformation, mdiClose } from '@mdi/js';
-  import { computed } from 'vue';
-
   import { useNotificationStore } from '~/common/notifications/useNotifications';
 
   const notificationStore = useNotificationStore();
+  const toast = useToast();
 
-  const snackbarModel = computed({
-    get: () => notificationStore.isVisible,
-    set: (value: boolean) => notificationStore.handleVisibilityChange(value),
-  });
+  const colorByType = {
+    success: 'success',
+    error: 'error',
+    warning: 'warning',
+    info: 'info',
+  } as const;
 
-  const currentNotification = computed(() => notificationStore.current);
+  const iconByType = {
+    success: 'i-lucide-circle-check',
+    error: 'i-lucide-triangle-exclamation-point',
+    warning: 'i-lucide-triangle-exclamation-point',
+    info: 'i-lucide-info',
+  } as const;
 
-  const notificationColor = computed(() => {
-    switch (currentNotification.value?.type) {
-      case 'success':
-        return 'success';
-      case 'error':
-        return 'error';
-      case 'warning':
-        return 'warning';
-      default:
-        return 'primary';
-    }
-  });
+  let activeToastId = 0;
 
-  const notificationIcon = computed(() => {
-    switch (currentNotification.value?.type) {
-      case 'success':
-        return mdiAlertCircleCheck;
-      case 'error':
-        return mdiAlert;
-      case 'warning':
-        return mdiAlert;
-      default:
-        return mdiInformation;
-    }
-  });
+  watch(
+    () => notificationStore.current,
+    (current) => {
+      if (!current || !notificationStore.isVisible) {
+        return;
+      }
+
+      activeToastId = current.id;
+      const duration = current.timeout;
+
+      toast.add({
+        id: `notification-${current.id}`,
+        title: current.title ?? undefined,
+        description: current.message,
+        color: colorByType[current.type] ?? 'primary',
+        duration,
+        icon: iconByType[current.type] ?? 'i-lucide-info',
+        close: true,
+        'onUpdate:open'(open: boolean) {
+          if (!open && notificationStore.current?.id === activeToastId) {
+            notificationStore.close();
+          }
+        },
+      });
+
+      window.setTimeout(() => {
+        if (notificationStore.current?.id === activeToastId && notificationStore.isVisible) {
+          notificationStore.close();
+        }
+      }, duration);
+    },
+  );
 </script>
 
-<template>
-  <v-snackbar
-    v-if="currentNotification"
-    v-model="snackbarModel"
-    :color="notificationColor"
-    :timeout="currentNotification.timeout"
-    location="bottom end"
-    max-width="420"
-    rounded="xl"
-    :prepend-icon="notificationIcon"
-    :title="currentNotification.title ?? undefined"
-    :text="currentNotification.message"
-    class="px-2"
-  >
-    <template #actions>
-      <v-icon-btn
-        :icon="mdiClose"
-        size="x-small"
-        variant="text"
-        color="on-surface"
-        @click="notificationStore.close()"
-      >
-      </v-icon-btn>
-    </template>
-  </v-snackbar>
-</template>
+<template />

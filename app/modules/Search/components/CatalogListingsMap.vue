@@ -1,10 +1,10 @@
 <script setup lang="ts">
+  import AppModal from '~/common/ui/base/AppModal.vue';
   import type {
     IListingItemResponse,
     ListingMapPoint,
   } from '#shared/types/response/listing.response';
-  import { mdiChevronLeft } from '@mdi/js';
-  import type { LngLatBounds, YMap } from '@yandex/ymaps3-types';
+      import type { LngLatBounds, YMap } from '@yandex/ymaps3-types';
   import {
     initYmaps,
     YandexMap,
@@ -282,7 +282,10 @@
         align-items: center;
       "
     >
-      <v-progress-circular color="primary" indeterminate></v-progress-circular>
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+        aria-hidden="true"
+      />
     </div>
     <div
       v-if="mapError"
@@ -294,21 +297,31 @@
         align-items: center;
       "
     >
-      <v-alert
+      <UAlert
         class="w-fit"
-        type="error"
+        color="error"
+        variant="soft"
         title="Ошибка загрузки карты!"
-        text="Попробуйте отключить VPN."
+        description="Попробуйте отключить VPN."
       />
     </div>
 
-    <v-dialog v-if="target === 'catalog'" v-model="listingModal" max-width="800px" scrollable>
-      <v-card>
-        <v-toolbar color="white">
-          <v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
-        </v-toolbar>
-        <v-card-item>
-          <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <AppModal v-model:open="listingModal" title="Объекты на карте" modal-class="max-w-[800px]">
+          <template #header="{ close }">
+            <div class="flex items-center justify-between gap-3">
+              <UButton color="neutral" variant="ghost" @click="close">
+                <template #leading>
+                  <UIcon name="i-lucide-chevron-left" class="size-6" />
+                </template>
+                Назад
+              </UButton>
+            </div>
+          </template>
+          <div
+            v-if="!listingsLoading"
+            class="grid grid-cols-1 gap-4 md:grid-cols-2"
+            :class="target === 'modal' ? 'p-4' : undefined"
+          >
             <ListingItemCatalog
               v-for="listing of currentListings"
               :key="listing.id"
@@ -319,38 +332,15 @@
           </div>
           <div
             v-else
-            style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px"
+            class="flex justify-center"
+            style="margin-top: 24px; margin-bottom: 56px"
           >
-            <v-progress-circular color="primary" indeterminate></v-progress-circular>
-          </div>
-        </v-card-item>
-      </v-card>
-    </v-dialog>
-
-    <v-dialog v-else v-model="listingModal" max-width="800px" scrollable>
-      <v-card style="border-radius: 16px">
-        <v-toolbar>
-          <v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
-        </v-toolbar>
-        <v-card-text style="padding: 0">
-          <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-            <ListingItemCatalog
-              v-for="listing of currentListings"
-              :key="listing.id"
-              open-blank
-              catalog-kind="housing"
-              :listing="listing"
+            <div
+              class="h-10 w-10 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+              aria-hidden="true"
             />
           </div>
-          <div
-            v-else
-            style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px"
-          >
-            <v-progress-circular color="primary" indeterminate></v-progress-circular>
-          </div>
-        </v-card-text>
-      </v-card>
-    </v-dialog>
+    </AppModal>
   </div>
 </template>
 
@@ -361,7 +351,7 @@
     right: 100%;
     border-radius: 12px;
     padding: 4px 8px;
-    @apply bg-md3-blue;
+    background-color: var(--color-primary-600);
     border: 1px solid #fff;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
     display: flex;

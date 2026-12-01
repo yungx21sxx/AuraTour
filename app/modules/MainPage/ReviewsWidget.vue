@@ -5,12 +5,9 @@
       v-show="loading && !error"
       class="flex justify-center items-center flex-col gap-4 h-[417px] max-[480px]:h-[621px]"
     >
-      <v-progress-circular
-        indeterminate
-        color="primaryContainer"
-        class="mb-2"
-        :size="70"
-        :width="7"
+      <div
+        class="mb-2 h-[70px] w-[70px] animate-spin rounded-full border-[7px] border-primary-200 border-t-primary-700"
+        aria-hidden="true"
       />
       <div>Загрузка отзывов…</div>
     </div>
@@ -19,11 +16,12 @@
     <div class="sw-app" data-app="1c8bed9b2859026f76458772d7114a34"></div>
 
     <!-- Ошибка -->
-    <v-alert
+    <UAlert
       v-show="error"
-      type="error"
+      color="error"
+      variant="soft"
       title="Ошибка загрузки отзывов"
-      text="К сожалению, не удалось загрузить отзывы. Пожалуйста, попробуйте позже."
+      description="К сожалению, не удалось загрузить отзывы. Пожалуйста, попробуйте позже."
     />
   </div>
 </template>

@@ -1,13 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiClock,
-    mdiHeart,
-    mdiHeartOutline,
-    mdiMapMarkerOutline,
-    mdiShareVariant,
-    mdiWaves,
-  } from '@mdi/js';
-  import { formatStayQuery } from '#shared/booking/stayQuery';
+      import { formatStayQuery } from '#shared/booking/stayQuery';
   import useFavorites from '~/common/stores/useFavorites';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { useListingPageContext } from '~/modules/Listing/features/listing-session';
@@ -34,6 +26,7 @@
   });
 
   const authUser = useAuthUser();
+  const shareOpen = ref(false);
 
   const { isMobile } = useDevice();
 
@@ -52,8 +45,13 @@
       params.set('checkOut', String(stayQuery.checkOut));
     }
 
-    for (const age of stayQuery.childrenAges) {
-      params.append('childrenAges', String(age));
+    const childrenAges = stayQuery.childrenAges;
+    if (Array.isArray(childrenAges)) {
+      for (const age of childrenAges) {
+        params.append('childrenAges', String(age));
+      }
+    } else if (childrenAges != null && childrenAges !== '') {
+      params.append('childrenAges', String(childrenAges));
     }
 
     for (const [key, value] of Object.entries(extra)) {
@@ -218,15 +216,27 @@
     <!-- top row -->
     <div class="flex items-start justify-between gap-4 mb-2">
       <div class="flex flex-wrap items-center gap-4 md:gap-3">
-        <v-breadcrumbs
-          class="text-sm md:text-base text-md3-on-surfaceVariant -ml-0.5"
-          :items="breadcrumbs"
-        />
+        <nav
+          class="-ml-0.5 flex flex-wrap items-center gap-1 text-sm text-secondary-500 md:text-base"
+          aria-label="Навигация"
+        >
+          <template v-for="(item, index) in breadcrumbs" :key="index">
+            <span v-if="index > 0" class="text-neutral-400">/</span>
+            <NuxtLink
+              v-if="item.href && !item.disabled"
+              :to="item.href"
+              class="hover:text-primary-700"
+            >
+              {{ item.title }}
+            </NuxtLink>
+            <span v-else>{{ item.title }}</span>
+          </template>
+        </nav>
       </div>
 
       <span
         v-show="!isMobile"
-        class="text-sm md:text-base text-md3-on-surfaceVariant whitespace-nowrap"
+        class="text-sm md:text-base text-secondary-500 whitespace-nowrap"
       >
         Объект №{{ headerData.id }}
       </span>
@@ -234,30 +244,31 @@
 
     <!-- title -->
     <h1
-      class="text-2xl md:text-3xl lg:text-[34px] font-semibold text-md3-primary mt-6 mb-6 md:mb-4 leading-tight"
+      class="text-2xl md:text-3xl lg:text-[34px] font-semibold text-primary-700 mt-6 mb-6 md:mb-4 leading-tight"
     >
       {{ headerData.title }}
     </h1>
 
     <!-- creation date -->
-    <v-chip
+    <UBadge
       v-if="authUser && authUser.role === 'ADMIN' && headerData.createdAt"
       class="mb-4"
       color="tertiary"
-      variant="flat"
-      :prepend-icon="mdiClock"
+      variant="solid"
     >
-      Дата создания:
-      {{ formattedCreatedAt }}
-    </v-chip>
+      <span class="inline-flex items-center gap-1">
+        <UIcon name="i-lucide-clock" class="size-4" />
+        Дата создания: {{ formattedCreatedAt }}
+      </span>
+    </UBadge>
 
     <!-- location block -->
     <div
-      class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 text-sm md:text-base text-md3-onSurfaceVariant"
+      class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 text-sm md:text-base text-secondary-500"
     >
       <!-- address -->
       <div class="flex items-center gap-2 min-w-0">
-        <v-icon :icon="mdiMapMarkerOutline" size="20" />
+        <UIcon name="i-lucide-map-pin" class="size-5" />
 
         <span>
           <template v-if="listingSourceType === 'MANUAL'">
@@ -271,45 +282,51 @@
 
       <!-- sea distance -->
       <div v-if="seaDistance" class="flex items-center gap-2">
-        <v-icon :icon="mdiWaves" size="20" />
+        <UIcon name="i-lucide-waves" class="size-5" />
         <span>{{ seaDistance }}</span>
       </div>
 
       <!-- mobile actions -->
       <div v-if="isMobile" class="flex flex-wrap items-center gap-2 mt-3 -ml-3">
-        <v-btn
+        <UButton
           v-if="!inFavorite"
-          variant="text"
-          :prepend-icon="mdiHeartOutline"
+          variant="ghost"
+          color="neutral"
           :disabled="headerListingId === null"
           @click="addCurrentListingToFavorites"
         >
+          <template #leading>
+            <UIcon name="i-lucide-heart" class="size-5" />
+          </template>
           Сохранить
-        </v-btn>
+        </UButton>
 
-        <v-btn
+        <UButton
           v-else
-          variant="text"
-          :prepend-icon="mdiHeart"
+          variant="ghost"
+          color="neutral"
           :disabled="headerListingId === null"
           @click="removeCurrentListingFromFavorites"
         >
-          Сохранено
-        </v-btn>
-
-        <v-menu>
-          <template #activator="{ props }">
-            <v-btn v-bind="props" variant="text" :prepend-icon="mdiShareVariant">
-              Поделиться
-            </v-btn>
+          <template #leading>
+            <UIcon name="i-lucide-heart" class="size-5 [&_path]:fill-current" />
           </template>
+          Сохранено
+        </UButton>
 
-          <v-list>
-            <v-list-item>
-              <v-btn @click="copyToClipboard"> Скопировать ссылку </v-btn>
-            </v-list-item>
-          </v-list>
-        </v-menu>
+        <UPopover v-model:open="shareOpen" :ui="{ content: 'p-1' }">
+          <UButton variant="ghost" color="neutral">
+            <template #leading>
+              <UIcon name="i-lucide-share-2" class="size-5" />
+            </template>
+            Поделиться
+          </UButton>
+          <template #content>
+            <UButton variant="ghost" color="neutral" class="w-full justify-start" @click="copyToClipboard">
+              Скопировать ссылку
+            </UButton>
+          </template>
+        </UPopover>
       </div>
     </div>
 
@@ -338,7 +355,7 @@
         display: flex;
         gap: 8px;
         align-items: center;
-        @apply text-md3-onSurfaceVariant;
+        color: var(--color-secondary-500);
       }
     }
 

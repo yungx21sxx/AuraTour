@@ -1,13 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiCancel,
-    mdiCheckCircle,
-    mdiCheckCircleOutline,
-    mdiClockOutline,
-    mdiClose,
-    mdiHelpCircle,
-  } from '@mdi/js';
-  import type { CloseDatesResponse } from '#shared/types/dto/booking.dto';
+      import type { CloseDatesResponse } from '#shared/types/dto/booking.dto';
   import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
   import { getAleanPaymentStatusText } from '~/modules/Admin/Booking/utils';
 
@@ -100,30 +92,30 @@
   function getStatusIcon(status: string) {
     switch (status) {
       case 'PENDING':
-        return mdiClockOutline;
+        return 'i-lucide-clock';
       case 'CONFIRMED':
-        return mdiCheckCircleOutline;
+        return 'i-lucide-circle-check';
       case 'CANCELLED':
-        return mdiCancel;
+        return 'i-lucide-ban';
       case 'COMPLETED':
-        return mdiCheckCircle;
+        return 'i-lucide-circle-check';
       default:
-        return mdiHelpCircle;
+        return 'i-lucide-circle-question-mark';
     }
   }
 
   function getStatusColor(status: string) {
     switch (status) {
       case 'PENDING':
-        return 'grey';
+        return 'neutral';
       case 'CONFIRMED':
-        return 'green';
+        return 'success';
       case 'CANCELLED':
-        return 'red';
+        return 'error';
       case 'COMPLETED':
-        return 'blue';
+        return 'info';
       default:
-        return 'grey';
+        return 'neutral';
     }
   }
 
@@ -209,45 +201,40 @@
             <template v-else>Даты закрыты</template>
           </h2>
           <div class="details-status">
-            <v-chip
+            <UBadge
               v-if="booking?.isLandlordCreated"
-              size="small"
-              variant="tonal"
-              :prepend-icon="getStatusIcon('CONFIRMED')"
+              size="sm"
+              variant="soft"
               :color="getStatusColor('CONFIRMED')"
             >
-              Закрыто владельцем
-            </v-chip>
-            <v-chip
+              <span class="inline-flex items-center gap-1">
+                <UIcon :name="getStatusIcon('CONFIRMED')" class="size-3.5" />
+                Закрыто владельцем
+              </span>
+            </UBadge>
+            <UBadge
               v-else-if="booking"
-              size="small"
-              variant="tonal"
-              :prepend-icon="getStatusIcon(booking.status)"
+              size="sm"
+              variant="soft"
               :color="getStatusColor(booking.status)"
             >
-              {{ getStatusText(booking.status) }}
-            </v-chip>
-            <v-chip
-              v-else-if="closedDate?.closedBy === 'ADMIN'"
-              size="small"
-              variant="tonal"
-              color="primary"
-            >
+              <span class="inline-flex items-center gap-1">
+                <UIcon :name="getStatusIcon(booking.status)" class="size-3.5" />
+                {{ getStatusText(booking.status) }}
+              </span>
+            </UBadge>
+            <UBadge v-else-if="closedDate?.closedBy === 'ADMIN'" size="sm" variant="soft" color="primary">
               Закрыто админом
-            </v-chip>
-            <v-chip v-else size="small" variant="tonal" color="primary">Закрыто отельером</v-chip>
+            </UBadge>
+            <UBadge v-else size="sm" variant="soft" color="primary">Закрыто отельером</UBadge>
             <span v-if="booking" class="details-meta"
               >Создана {{ formatFullDate(booking.createdAt) }}</span
             >
           </div>
         </div>
-        <v-btn
-          :icon="mdiClose"
-          size="small"
-          variant="text"
-          aria-label="Закрыть"
-          @click="emit('close')"
-        />
+        <UButton color="neutral" variant="ghost" square size="sm" aria-label="Закрыть" @click="emit('close')">
+          <UIcon name="i-lucide-x" class="size-5" />
+        </UButton>
       </div>
     </header>
 

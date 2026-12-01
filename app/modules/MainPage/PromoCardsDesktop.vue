@@ -1,31 +1,41 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+    </script>
 
 <template>
   <div class="wrapper cards">
-    <v-card class="card">
+    <UCard class="card">
       <NuxtIcon name="transfer" filled class="card__icon" />
       <p class="card__text">
         Предоставляем трансферы <br />
         из Сочи
       </p>
-      <VBtn variant="text" append-icon="mdi-chevron-right" color="#7059FF">Подробнее</VBtn>
-    </v-card>
-    <v-card class="card">
+      <UButton variant="link" color="primary">
+        Подробнее
+        <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+      </UButton>
+    </UCard>
+    <UCard class="card">
       <NuxtIcon name="photo" filled class="card__icon" />
       <p class="card__text">
         Проводим индивидуальные <br />
         и групповые экскурсии
       </p>
-      <VBtn variant="text" append-icon="mdi-chevron-right" color="#7059FF">Подробнее</VBtn>
-    </v-card>
-    <v-card class="card">
+      <UButton variant="link" color="primary">
+        Подробнее
+        <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+      </UButton>
+    </UCard>
+    <UCard class="card">
       <NuxtIcon name="promo" filled class="card__icon" />
       <p class="card__text">
         Бонусная программа, <br />
         бесплатные экскурсии
       </p>
-      <VBtn variant="text" append-icon="mdi-chevron-right" color="#7059FF">Подробнее</VBtn>
-    </v-card>
+      <UButton variant="link" color="primary">
+        Подробнее
+        <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+      </UButton>
+    </UCard>
   </div>
 </template>
 

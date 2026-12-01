@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import { mdiCalendarCheck, mdiCurrencyRub, mdiFileDocumentOutline, mdiWhatsapp } from '@mdi/js';
-  import { useDisplay } from 'vuetify';
-  import type {
+    import { useMediaQuery } from '@vueuse/core';
+    import type {
     StatisticsMetrics,
     StatisticsMonthlyPoint,
   } from '~/modules/Admin/Statistics/types/statistics.types';
@@ -10,7 +9,7 @@
     metrics: StatisticsMetrics;
     summaryCharts: StatisticsMonthlyPoint[];
   }>();
-  const { smAndDown } = useDisplay();
+  const smAndDown = useMediaQuery('(max-width: 959px)');
 
   interface SummaryChartItem {
     key: 'submits' | 'bookings' | 'whatsup' | 'revenue';
@@ -105,7 +104,7 @@
       {
         key: 'submits',
         title: 'Всего заявок',
-        icon: mdiFileDocumentOutline,
+        icon: 'i-lucide-file-text',
         color: '#f59e0b',
         gradient: ['#f59e0b88', '#f59e0b12'],
         iconClass: 'bg-amber-100 text-amber-700',
@@ -114,7 +113,7 @@
       {
         key: 'bookings',
         title: 'Всего броней',
-        icon: mdiCalendarCheck,
+        icon: 'i-lucide-calendar-check',
         color: '#10b981',
         gradient: ['#10b98188', '#10b98112'],
         iconClass: 'bg-emerald-100 text-emerald-700',
@@ -123,7 +122,7 @@
       {
         key: 'whatsup',
         title: 'Мессенджереры или звонки',
-        icon: mdiWhatsapp,
+        icon: 'i-lucide-message-circle',
         color: '#0ea5e9',
         gradient: ['#0ea5e988', '#0ea5e912'],
         iconClass: 'bg-sky-100 text-sky-700',
@@ -132,7 +131,7 @@
       {
         key: 'revenue',
         title: 'Общая прибыль',
-        icon: mdiCurrencyRub,
+        icon: 'i-lucide-russian-ruble',
         color: '#8b5cf6',
         gradient: ['#8b5cf688', '#8b5cf612'],
         iconClass: 'bg-violet-100 text-violet-700',
@@ -180,7 +179,7 @@
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <div v-for="item in summaryChartItems" :key="item.key">
-        <div class="flex align-center justify-between mb-4">
+        <div class="mb-4 flex items-center justify-between">
           <div>
             <div
               class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
@@ -194,9 +193,11 @@
               Пиковый период: {{ item.peakLabel }}
             </div>
           </div>
-          <v-avatar :class="['shrink-0', item.iconClass]" size="48">
-            <v-icon :icon="item.icon"></v-icon>
-          </v-avatar>
+          <UAvatar
+            :class="['inline-flex size-12 shrink-0 items-center justify-center', item.iconClass]"
+          >
+            <UIcon :name="item.icon" class="size-6" />
+          </UAvatar>
         </div>
 
         <div class="relative mt-4 overflow-hidden pb-2">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { mdiArrowLeftCircleOutline } from '@mdi/js';
-  import { DatePicker as VCalendarDatePicker } from 'v-calendar';
+      import { DatePicker as VCalendarDatePicker } from 'v-calendar';
   import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
+  import AppModal from '~/common/ui/base/AppModal.vue';
 
   const AsyncDatePicker = defineAsyncComponent(() =>
     import('v-calendar').then((m) => m.DatePicker),
@@ -25,13 +25,11 @@
   const isMobile = computed(() => Boolean(isMobileOrTablet));
   const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils();
 
-  const localModelValue = computed({
+  const isOpen = computed({
     get: () => props.modelValue,
     set: (value: boolean) => emit('update:modelValue', value),
   });
 
-  // Приводим модель диапазона к типу any, чтобы удовлетворить типизацию v-calendar
-  // и позволить значениям быть null до выбора пользователем
   const range = ref<any>({
     start: props.dateFrom ?? null,
     end: props.dateTo ?? null,
@@ -41,7 +39,6 @@
   const calendarReady = ref(!isMobile.value);
   const calendarDelayTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 
-  // Обновляем range при изменении пропсов
   watch(
     () => [props.dateFrom, props.dateTo],
     ([newFrom, newTo]) => {
@@ -74,7 +71,6 @@
       };
     }
 
-    // на десктопе можно позволить v-calendar самому
     return undefined;
   });
 
@@ -88,19 +84,19 @@
   );
 
   watch(
-    () => [localModelValue.value, isMobile.value],
-    ([isOpen, isMobile]) => {
+    () => [isOpen.value, isMobile.value],
+    ([open, mobile]) => {
       if (calendarDelayTimer.value) {
         clearTimeout(calendarDelayTimer.value);
         calendarDelayTimer.value = null;
       }
-      if (!isMobile) {
+      if (!mobile) {
         calendarReady.value = true;
         return;
       }
       calendarReady.value = false;
       calendarDelayTimer.value = setTimeout(() => {
-        calendarReady.value = Boolean(isOpen);
+        calendarReady.value = Boolean(open);
         calendarDelayTimer.value = null;
       }, 250);
     },
@@ -109,99 +105,55 @@
 </script>
 
 <template>
-  <v-dialog v-model="localModelValue" :fullscreen="isMobile" width="600px">
-    <v-card>
-      <v-card-item>
-        <div
-          :class="[
-            'modal',
-            {
-              modal_desktop: !isMobile,
-              modal_mobile: isMobile,
-            },
-          ]"
-        >
-          <div class="modal__header header">
-            <div class="header__title">
-              <v-btn
-                :icon="mdiArrowLeftCircleOutline"
-                variant="tonal"
-                @click="localModelValue = false"
-              />
-              <h3>Выберите даты</h3>
-            </div>
-            <div v-if="!range.start && !range.end" class="header__dates dates">
-              <h2 class="header__date">Заезд</h2>
-              <p>Введите даты поездки чтобы увидеть цены</p>
-            </div>
-            <div v-else class="header__dates">
-              <h2 class="header__date">
-                {{ beautifyDate(range.start || new Date()) }} -
-                {{ beautifyDate(range.end || new Date()) }}
-              </h2>
-              <p>
-                {{ calculateDaysBetweenDates(range.start || new Date(), range.end || new Date()) }}
-              </p>
-            </div>
-          </div>
+  <AppModal v-model:open="isOpen" title="Выберите даты" modal-class="max-w-[600px]">
+    <div v-if="!range.start && !range.end" class="mb-4">
+      <p class="m-0 text-sm text-secondary-500">Введите даты поездки чтобы увидеть цены</p>
+    </div>
+    <div v-else class="mb-4">
+      <p class="m-0 text-base font-semibold text-secondary-900">
+        {{ beautifyDate(range.start || new Date()) }} -
+        {{ beautifyDate(range.end || new Date()) }}
+      </p>
+      <p class="m-0 mt-1 text-sm text-secondary-500">
+        {{ calculateDaysBetweenDates(range.start || new Date(), range.end || new Date()) }}
+      </p>
+    </div>
 
-          <div class="modal__date">
-            <Suspense>
-              <template #default>
-                <component
-                  :is="datePickerComponent"
-                  v-if="calendarReady"
-                  v-model.range="range"
-                  transparent
-                  :min-date="today"
-                  :max-date="maxDate"
-                  :initial-page="initialPage"
-                  expanded
-                  :rows="isMobileOrTablet ? 12 : 1"
-                  :columns="isMobileOrTablet ? 1 : 2"
-                  :nav-visibility="isMobileOrTablet ? 'hidden' : 'visible'"
-                />
-              </template>
-              <template #fallback>
-                <div class="min-h-[270px]" />
-              </template>
-            </Suspense>
-          </div>
+    <div :class="isMobile ? 'max-h-[60vh] overflow-y-auto' : ''">
+      <Suspense>
+        <template #default>
+          <component
+            :is="datePickerComponent"
+            v-if="calendarReady"
+            v-model.range="range"
+            transparent
+            :min-date="today"
+            :max-date="maxDate"
+            :initial-page="initialPage"
+            expanded
+            :rows="isMobileOrTablet ? 12 : 1"
+            :columns="isMobileOrTablet ? 1 : 2"
+            :nav-visibility="isMobileOrTablet ? 'hidden' : 'visible'"
+          />
+        </template>
+        <template #fallback>
+          <div class="min-h-[270px]" />
+        </template>
+      </Suspense>
+    </div>
 
-          <v-alert v-if="error" type="error" class="mb-4">
-            Пожалуйста, выберите даты заезда и выезда
-          </v-alert>
+    <UAlert
+      v-if="error"
+      color="error"
+      variant="soft"
+      title="Пожалуйста, выберите даты заезда и выезда"
+      class="mt-4"
+    />
 
-          <v-btn v-if="calendarReady" class="modal__footer" @click="save">Сохранить</v-btn>
-        </div>
-      </v-card-item>
-    </v-card>
-  </v-dialog>
+    <template #footer>
+      <UButton v-if="calendarReady" color="primary" block class="rounded-full" @click="save">
+        Сохранить
+      </UButton>
+    </template>
+  </AppModal>
 </template>
-
-<style scoped lang="scss">
-  .header__title {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-  }
-
-  .header__dates {
-    margin-top: 8px;
-    margin-bottom: 16px;
-  }
-
-  .modal_mobile {
-    .modal__date {
-      max-height: calc(100svh - 16px - 116px - 85px);
-      overflow-y: scroll;
-    }
-  }
-
-  .modal__footer {
-    max-width: 400px;
-    width: 100%;
-    margin: 16px auto;
-    display: block;
-  }
-</style>

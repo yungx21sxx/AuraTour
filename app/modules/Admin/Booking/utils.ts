@@ -1,10 +1,3 @@
-import {
-  mdiCancel,
-  mdiCheckCircle,
-  mdiCheckCircleOutline,
-  mdiClockOutline,
-  mdiHelpCircle,
-} from '@mdi/js';
 
 export function getStatusText(status: string) {
   switch (status) {
@@ -24,15 +17,15 @@ export function getStatusText(status: string) {
 export function getStatusIcon(status: string) {
   switch (status) {
     case 'PENDING':
-      return mdiClockOutline;
+      return 'i-lucide-clock';
     case 'CONFIRMED':
-      return mdiCheckCircleOutline;
+      return 'i-lucide-circle-check';
     case 'CANCELLED':
-      return mdiCancel;
+      return 'i-lucide-ban';
     case 'COMPLETED':
-      return mdiCheckCircle;
+      return 'i-lucide-circle-check';
     default:
-      return mdiHelpCircle;
+      return 'i-lucide-circle-question-mark';
   }
 }
 

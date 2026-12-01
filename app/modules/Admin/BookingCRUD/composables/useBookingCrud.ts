@@ -583,6 +583,11 @@ export function useBookingCrud(
         packetName: offer.packetName.trim(),
         packetId: offer.packetId,
         roomPlacingId: offer.roomPlacingId,
+        available: null,
+        confirmRequired: false,
+        hotelOptionSpecial: null,
+        services: [],
+        mealServices: [],
       };
     }
 
@@ -599,6 +604,11 @@ export function useBookingCrud(
       packetName: packetName || 'Не указан',
       packetId: '',
       roomPlacingId: '',
+      available: null,
+      confirmRequired: false,
+      hotelOptionSpecial: null,
+      services: [],
+      mealServices: [],
     };
   }
 

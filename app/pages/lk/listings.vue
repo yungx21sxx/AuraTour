@@ -21,12 +21,13 @@
 <template>
   <div class="flex flex-col gap-6">
     <LkPageHeader />
-    <v-alert
+    <UAlert
       v-if="listingsList && listingsList.count === 0"
       class="mb-4"
-      type="info"
+      color="info"
+      variant="subtle"
       title="У вас пока нет объектов"
-    ></v-alert>
+    />
     <BtnPrimary class="mb-4" href="/lk/create-listing">Загрузить объект</BtnPrimary>
     <div v-if="listingsList" class="grid md:grid-cols-2 lg:grid-cols-3 grid-cols-1 gap-4">
       <ListingItemCatalog

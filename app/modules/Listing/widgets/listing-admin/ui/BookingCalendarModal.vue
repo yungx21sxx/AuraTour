@@ -1,136 +1,93 @@
 <script setup lang="ts">
-  import {
-    mdiCancel,
-    mdiCheckCircle,
-    mdiCheckCircleOutline,
-    mdiChevronLeft,
-    mdiChevronRight,
-    mdiClockOutline,
-    mdiClose,
-    mdiHelpCircle,
-    mdiMenuDown,
-    mdiPencil,
-  } from '@mdi/js';
+  import 'temporal-polyfill/global';
+  import '@schedule-x/theme-default/dist/index.css';
+  import type { CalendarApp } from '@schedule-x/calendar';
   import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
   import type { CloseDatesResponse } from '#shared/types/dto/booking.dto';
   import { apiFetch } from '~/common/api/client';
+  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+  import AppModal from '~/common/ui/base/AppModal.vue';
   import BookingStayDetails from '~/modules/Listing/widgets/listing-admin/ui/BookingStayDetails.vue';
+  import { bookingCalendarColors, bookingCalendarId } from '~/modules/Listing/widgets/listing-admin/ui/bookingCalendarColors';
 
   type CalendarBooking = ListingBookingItemAdminResponse & {
     sourceType?: 'MANUAL' | 'ALEAN' | null;
     aleanRoom?: { RoomCategoryName?: string | null } | null;
-    childrenAges?: number[] | null;
-    isAdminCreated?: boolean;
   };
 
-  interface LocalBookingItemAdminResponse extends CalendarBooking {
-    type: 'BOOKING';
-  }
+  type CalendarEntry =
+    | (CalendarBooking & { type: 'BOOKING' })
+    | (CloseDatesResponse & { type: 'CLOSED' });
 
-  interface LocalCloseDatesResponse extends CloseDatesResponse {
-    type: 'CLOSED';
-  }
-
-  type CalendarEntry = LocalBookingItemAdminResponse | LocalCloseDatesResponse;
-  type CalendarView = 'month' | 'week' | 'day' | '4day';
-  type BookingCalendarEvent = {
-    name: string;
-    start: Date;
-    end: Date;
-    color: string;
-    timed: false;
-    entry: CalendarEntry;
-  };
-  type CalendarExpose = {
-    title: string;
-    prev: () => void;
-    next: () => void;
-  };
-
-  const isOpen = defineModel<boolean>('isOpen');
-
-  const { bookings, closedDates } = defineProps<{
+  const { bookings } = defineProps<{
     bookings: ListingBookingItemAdminResponse[];
-    closedDates: CloseDatesResponse[];
   }>();
+
+  const { mainListingData } = useListing();
   const { isMobile } = useDevice();
-
-  const bookingsAndClosedDates = computed<CalendarEntry[]>(() => {
-    return [
-      ...bookings.map((i) => ({ ...i, type: 'BOOKING' as const })),
-      ...closedDates.map((i) => ({ ...i, type: 'CLOSED' as const })),
-    ];
-  });
-
-  const calendar = ref<CalendarExpose | null>(null);
-  const focus = ref('');
-  const type = ref<CalendarView>('month');
-  const typeToLabel: Record<CalendarView, string> = {
-    month: 'Месяц',
-    week: 'Неделя',
-    day: 'День',
-    '4day': '4 дня',
-  };
-
-  function toCalendarDate(value: Date | string) {
-    return value instanceof Date ? value : new Date(value);
-  }
-
-  const events = computed<BookingCalendarEvent[]>(() => {
-    return bookingsAndClosedDates.value.map((entry) => {
-      if (entry.type === 'BOOKING') {
-        const guestName = `${entry.userName} ${entry.userSurname}`.trim();
-        return {
-          name: guestName || 'Бронирование',
-          start: toCalendarDate(entry.checkIn),
-          end: toCalendarDate(entry.checkOut),
-          color: getStatusColor(entry.status),
-          timed: false,
-          entry,
-        };
-      }
-
-      return {
-        name: entry.roomName ? `Закрыто · ${entry.roomName}` : 'Закрытые даты',
-        start: toCalendarDate(entry.checkIn),
-        end: toCalendarDate(entry.checkOut),
-        color: 'grey',
-        timed: false,
-        entry,
-      };
-    });
-  });
-
-  function getEventColor(event: BookingCalendarEvent) {
-    return event.color;
-  }
-
-  function setToday() {
-    focus.value = '';
-  }
-
-  function prev() {
-    calendar.value?.prev();
-  }
-
-  function next() {
-    calendar.value?.next();
-  }
-
-  function viewDay(_nativeEvent: Event, day: { date?: string }) {
-    if (!day.date) return;
-    focus.value = day.date;
-    type.value = 'day';
-  }
+  const { data: closedDatesData } = await useAsyncData<CloseDatesResponse[]>(
+    'closed-dates',
+    async () => {
+      const id = mainListingData.value?.id;
+      if (!id) return [];
+      return apiFetch(`/api/bookings/closed-dates/${id}`);
+    },
+  );
 
   const booking = ref<CalendarBooking | null>(null);
-  const closedDateDetails = ref<LocalCloseDatesResponse | null>(null);
+  const closedDateDetails = ref<(CloseDatesResponse & { type: 'CLOSED' }) | null>(null);
   const detailsOpen = ref(false);
   const deleteConfirmOpen = ref(false);
+  const calendarApp = shallowRef<CalendarApp | null>(null);
+  const ScheduleXCalendar = defineAsyncComponent(() =>
+    import('@schedule-x/vue').then((module) => module.ScheduleXCalendar),
+  );
 
-  function showEvent(nativeEvent: Event, payload: { event: BookingCalendarEvent }) {
-    nativeEvent.stopPropagation();
-    const entry = payload.event.entry;
+  const entries = computed<CalendarEntry[]>(() => [
+    ...bookings.map((item) => ({ ...item, type: 'BOOKING' as const })),
+    ...(closedDatesData.value ?? []).map((item) => ({ ...item, type: 'CLOSED' as const })),
+  ]);
+
+  function plainDate(value: Date | string) {
+    const date = value instanceof Date ? value : new Date(value);
+    return Temporal.PlainDate.from({
+      year: date.getFullYear(),
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+    });
+  }
+
+  function scheduleEvents() {
+    return entries.value.map((entry) => {
+      const start = plainDate(entry.checkIn);
+      let end = plainDate(entry.checkOut);
+      if (Temporal.PlainDate.compare(end, start) <= 0) end = start.add({ days: 1 });
+      const id = entry.type === 'BOOKING' ? `booking-${entry.id}` : `closed-${entry.id}`;
+      const title =
+        entry.type === 'BOOKING'
+          ? `${entry.userName} ${entry.userSurname}`.trim() || 'Бронирование'
+          : entry.roomName
+            ? `Закрыто · ${entry.roomName}`
+            : 'Закрытые даты';
+
+      return {
+        id,
+        title,
+        start,
+        end,
+        calendarId: entry.type === 'BOOKING' ? bookingCalendarId(entry) : 'CLOSED',
+      };
+    });
+  }
+
+  const entryById = computed(() => new Map(entries.value.map((entry) => {
+    const id = entry.type === 'BOOKING' ? `booking-${entry.id}` : `closed-${entry.id}`;
+    return [id, entry] as const;
+  })));
+
+  function openById(id: string) {
+    const entry = entryById.value.get(id);
+    if (!entry) return;
     if (entry.type === 'BOOKING') {
       closedDateDetails.value = null;
       booking.value = entry;
@@ -141,161 +98,67 @@
     detailsOpen.value = true;
   }
 
-  function getStatusIcon(status: string) {
-    switch (status) {
-      case 'PENDING':
-        return mdiClockOutline;
-      case 'CONFIRMED':
-        return mdiCheckCircleOutline;
-      case 'CANCELLED':
-        return mdiCancel;
-      case 'COMPLETED':
-        return mdiCheckCircle;
-      default:
-        return mdiHelpCircle;
-    }
-  }
+  onMounted(async () => {
+    const { createCalendar, createViewDay, createViewMonthAgenda, createViewMonthGrid, createViewWeek } =
+      await import('@schedule-x/calendar');
+    const { translations } = await import('@schedule-x/translations');
+    const month = createViewMonthGrid();
 
-  function getStatusColor(status: string) {
-    switch (status) {
-      case 'PENDING':
-        return 'grey';
-      case 'CONFIRMED':
-        return 'green';
-      case 'CANCELLED':
-        return 'red';
-      case 'COMPLETED':
-        return 'blue';
-      default:
-        return 'grey';
-    }
-  }
-
-  const deleteClosedDates = async (closedDate: CloseDatesResponse) => {
-    detailsOpen.value = false;
-    await apiFetch(`/api/bookings/closed-dates/${closedDate.id}`, {
-      method: 'DELETE',
+    calendarApp.value = createCalendar({
+      locale: 'ru-RU',
+      translations,
+      selectedDate: Temporal.Now.plainDateISO(),
+      views: [month, createViewWeek(), createViewMonthAgenda(), createViewDay()],
+      defaultView: month.name,
+      events: scheduleEvents(),
+      calendars: Object.fromEntries(
+        bookingCalendarColors.map((item) => [
+          item.id,
+          tone(item.id, item.main, item.container, item.onContainer),
+        ]),
+      ),
+      callbacks: {
+        onEventClick(event) {
+          openById(String(event.id));
+        },
+      },
     });
-    await refreshNuxtData('closed-dates');
-  };
+  });
 
-  const deleteBooking = async () => {
+  watch(entries, () => {
+    calendarApp.value?.events.set(scheduleEvents());
+  });
+
+  function tone(colorName: string, main: string, container: string, onContainer: string) {
+    const colors = { main, container, onContainer };
+    return { colorName, lightColors: colors, darkColors: colors };
+  }
+
+  async function deleteClosedDates(closedDate: CloseDatesResponse) {
+    detailsOpen.value = false;
+    await apiFetch(`/api/bookings/closed-dates/${closedDate.id}`, { method: 'DELETE' });
+    await refreshNuxtData('closed-dates');
+  }
+
+  async function deleteBooking() {
     if (!booking.value) return;
     deleteConfirmOpen.value = false;
-    await apiFetch(`/api/bookings/${booking.value.id}`, {
-      method: 'DELETE',
-    });
+    await apiFetch(`/api/bookings/${booking.value.id}`, { method: 'DELETE' });
     detailsOpen.value = false;
     await refreshNuxtData('listing-bookings');
-  };
+  }
 </script>
 
 <template>
-  <v-dialog v-model="isOpen" fullscreen>
-    <v-card>
-      <v-toolbar>
-        <v-btn :icon="mdiClose" @click="isOpen = false"></v-btn>
-        <v-toolbar-title>Календарь бронирований</v-toolbar-title>
-      </v-toolbar>
-      <div class="mt-4">
-        <div class="wrapper overflow-visible overflow-y-scroll">
-          <div class="space-x-2 flex flex-nowrap">
-            <v-chip
-              :prepend-icon="getStatusIcon('PENDING')"
-              :color="getStatusColor('PENDING')"
-              class="w-fit"
-              block
-              >В ожидании</v-chip
-            >
-            <v-chip
-              :prepend-icon="getStatusIcon('CONFIRMED')"
-              :color="getStatusColor('CONFIRMED')"
-              block
-              >Подтверждено</v-chip
-            >
-            <v-chip
-              :prepend-icon="getStatusIcon('CANCELLED')"
-              :color="getStatusColor('CANCELLED')"
-              block
-              >Отменено</v-chip
-            >
-            <v-chip
-              :prepend-icon="getStatusIcon('COMPLETED')"
-              :color="getStatusColor('COMPLETED')"
-              block
-              >Завершено</v-chip
-            >
-          </div>
-          <p class="text-slate-600 text-sm mt-4">
-            Полоса на датах — бронь или закрытый период. Нажмите на неё, чтобы открыть карточку.
-          </p>
-          <v-divider class="my-4"></v-divider>
-          <v-sheet>
-            <v-toolbar flat density="comfortable" class="px-2">
-              <v-btn class="me-4" color="grey-darken-2" variant="outlined" @click="setToday">
-                Сегодня
-              </v-btn>
-              <v-btn color="grey-darken-2" size="small" variant="text" icon @click="prev">
-                <v-icon size="small" :icon="mdiChevronLeft" />
-              </v-btn>
-              <v-btn color="grey-darken-2" size="small" variant="text" icon @click="next">
-                <v-icon size="small" :icon="mdiChevronRight" />
-              </v-btn>
-              <v-toolbar-title v-if="calendar" class="text-capitalize">
-                {{ calendar.title }}
-              </v-toolbar-title>
-              <v-spacer />
-              <v-menu location="bottom end">
-                <template #activator="{ props }">
-                  <v-btn color="grey-darken-2" variant="outlined" v-bind="props">
-                    <span>{{ typeToLabel[type] }}</span>
-                    <v-icon end :icon="mdiMenuDown" />
-                  </v-btn>
-                </template>
-                <v-list>
-                  <v-list-item @click="type = 'day'">
-                    <v-list-item-title>День</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item @click="type = 'week'">
-                    <v-list-item-title>Неделя</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item @click="type = 'month'">
-                    <v-list-item-title>Месяц</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item @click="type = '4day'">
-                    <v-list-item-title>4 дня</v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-menu>
-            </v-toolbar>
-          </v-sheet>
-          <v-sheet class="calendar-sheet">
-            <v-calendar
-              ref="calendar"
-              v-model="focus"
-              :events="events"
-              :event-color="getEventColor"
-              :type="type"
-              color="primary"
-              locale="ru"
-              first-day-of-week="1"
-              event-more-text="ещё {0}"
-              @click:date="viewDay"
-              @click:event="showEvent"
-              @click:more="viewDay"
-            />
-          </v-sheet>
-        </div>
-      </div>
-    </v-card>
-  </v-dialog>
-  <v-dialog
-    v-model="detailsOpen"
-    max-width="680"
-    :fullscreen="isMobile"
-    scrollable
-    :aria-label="booking ? `Бронь №${booking.id}` : 'Закрытые даты'"
-  >
+  <ClientOnly>
+    <div class="sx-vue-calendar-wrapper h-[720px] max-h-[80vh] w-full">
+      <ScheduleXCalendar v-if="calendarApp" :calendar-app="calendarApp">
+        <template #eventModal />
+      </ScheduleXCalendar>
+    </div>
+  </ClientOnly>
+
+  <AppModal v-model:open="detailsOpen" bare modal-class="max-w-[680px] p-0">
     <BookingStayDetails
       v-if="booking || closedDateDetails"
       :booking="booking"
@@ -305,75 +168,40 @@
     >
       <template #footer>
         <template v-if="booking">
-          <v-btn variant="text" color="red" size="small" @click="deleteConfirmOpen = true">
+          <UButton variant="ghost" color="error" size="sm" @click="deleteConfirmOpen = true">
             Удалить
-          </v-btn>
-          <v-btn
-            color="primary"
-            variant="flat"
-            size="small"
-            class="ml-auto"
-            :prepend-icon="mdiPencil"
-            :to="`/admin/bookings/${booking.id}`"
-          >
+          </UButton>
+          <UButton color="primary" size="sm" class="ml-auto" :to="`/admin/bookings/${booking.id}`">
+            <template #leading>
+              <UIcon name="i-lucide-pencil" class="size-[18px]" />
+            </template>
             Редактировать
-          </v-btn>
+          </UButton>
         </template>
-        <v-btn
+        <UButton
           v-else-if="closedDateDetails"
-          variant="text"
-          color="red"
-          size="small"
+          variant="ghost"
+          color="error"
+          size="sm"
           @click="deleteClosedDates(closedDateDetails)"
         >
           Удалить период
-        </v-btn>
+        </UButton>
       </template>
     </BookingStayDetails>
-  </v-dialog>
-  <v-dialog v-model="deleteConfirmOpen" max-width="420">
-    <div class="confirm">
-      <h3>Удалить бронь №{{ booking?.id }}?</h3>
-      <p>Бронь исчезнет из календаря. Вернуть её отсюда нельзя.</p>
-      <div class="confirm__actions">
-        <v-btn variant="text" @click="deleteConfirmOpen = false">Отмена</v-btn>
-        <v-btn color="error" variant="flat" @click="deleteBooking">Удалить</v-btn>
+  </AppModal>
+
+  <AppModal
+    v-model:open="deleteConfirmOpen"
+    :title="`Удалить бронь №${booking?.id}?`"
+    description="Бронь исчезнет из календаря. Вернуть её отсюда нельзя."
+    modal-class="max-w-[420px]"
+  >
+    <template #footer>
+      <div class="flex justify-end gap-2">
+        <UButton variant="ghost" @click="deleteConfirmOpen = false">Отмена</UButton>
+        <UButton color="error" variant="solid" @click="deleteBooking">Удалить</UButton>
       </div>
-    </div>
-  </v-dialog>
+    </template>
+  </AppModal>
 </template>
-
-<style scoped lang="scss">
-  .calendar-sheet {
-    height: min(720px, calc(100vh - 280px));
-    min-height: 480px;
-  }
-
-  .calendar-sheet :deep(.v-calendar) {
-    height: 100%;
-  }
-
-  .confirm {
-    padding: 24px;
-    background: #fff;
-    border-radius: 20px;
-  }
-
-  .confirm h3 {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-
-  .confirm p {
-    margin: 8px 0 24px;
-    color: #5b5d72;
-    font-size: 0.875rem;
-  }
-
-  .confirm__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-</style>

@@ -28,11 +28,11 @@
   <section class="space-y-5">
     <LkPageHeader />
 
-    <v-alert
+    <UAlert
       v-if="user.userBookings.length === 0"
-      type="info"
-      variant="tonal"
-      text="Когда вы отправите заявку, бронь появится здесь."
+      color="info"
+      variant="subtle"
+      description="Когда вы отправите заявку, бронь появится здесь."
     />
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

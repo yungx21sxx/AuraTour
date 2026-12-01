@@ -4,30 +4,24 @@
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
   import { apiFetch, readApiErrorMessage } from '~/common/api/client';
 
-  type FormValidationResult = {
-    valid: boolean;
-  };
-
-  type FormInstance = {
-    validate: () => Promise<FormValidationResult>;
-  };
-
   const { listing, initListingData } = useListing();
 
   const loaded = ref(false);
-  const videoTitle = ref<string | null>(null);
-  const videoFile = ref<File | null>(null);
-  const formRef = ref<FormInstance | null>(null);
+  const uploadForm = reactive({
+    title: null as string | null,
+    file: null as File | null,
+  });
+  function validate(form: { title: string | null; file: File | null }) {
+    const errors: { name: string; message: string }[] = [];
+    if (!form.title?.trim()) errors.push({ name: 'title', message: 'Введите заголовок.' });
+    if (!(form.file instanceof File)) errors.push({ name: 'file', message: 'Загрузите видео.' });
+    return errors;
+  }
   const videoUploading = ref(false);
   const videoProcessing = ref(false);
   const uploadProgress = ref(0);
   const deleteLoading = ref(false);
   const currentVideos = computed(() => listing.value?.videos ?? []);
-
-  const formRules = {
-    title: [(value: string) => !!value || 'Введите заголовок.'],
-    video: [(value: File) => !!value || 'Загрузите видео.'],
-  };
 
   onMounted(() => {
     loaded.value = true;
@@ -43,24 +37,20 @@
   }
 
   async function onSubmit() {
-    if (!formRef.value) {
-      console.error('Form ref is not defined');
-      return;
-    }
-
-    const { valid } = await formRef.value.validate();
-    if (!valid) {
-      return;
-    }
-
-    if (!videoFile.value || !listing.value?.id || !videoTitle.value) {
+    if (!listing.value?.id) {
       alert('Заполните форму и выберите файл для загрузки.');
       return;
     }
 
+    const file = uploadForm.file;
+    const title = uploadForm.title;
+    if (!(file instanceof File) || !title) {
+      return;
+    }
+
     const formData = new FormData();
-    formData.append('video', videoFile.value);
-    formData.append('title', videoTitle.value);
+    formData.append('video', file);
+    formData.append('title', title);
     formData.append('listingId', String(listing.value.id));
 
     try {
@@ -103,8 +93,8 @@
       videoUploading.value = false;
       videoProcessing.value = false;
       uploadProgress.value = 0;
-      videoTitle.value = null;
-      videoFile.value = null;
+      uploadForm.title = null;
+      uploadForm.file = null;
     }
   }
 
@@ -128,74 +118,72 @@
 </script>
 
 <template>
-  <v-card v-if="loaded && listing" class="mb-4">
-    <v-card-title>Загрузка видео</v-card-title>
-    <v-card-text>
-      Видео загружать не обязательно. Введите заголовок для видео, затем загрузите сам файл. Видео
-      добавляются по одному. Максимальный размер файла 500 МБ. Пока видео не обработалось, больше
-      ничего не загружайте, это замедлит обработку в разы. Не спешите, когда оно обработается,
-      просто само появится на странице, можете периодически ее перезагружать.
-    </v-card-text>
-    <v-card-item>
-      <v-form ref="formRef" @submit.prevent="onSubmit">
-        <v-text-field
-          v-model="videoTitle"
-          :rules="formRules.title"
-          required
-          class="mt-2"
-          label="Заголовок"
-          variant="outlined"
-        />
-        <v-file-input
-          v-model="videoFile"
-          :rules="formRules.video"
-          show-size
-          required
-          label="Видео"
-          variant="outlined"
-          accept="video/*"
-        />
-        <div v-if="uploadProgress > 0" class="progress mt-2">
-          <v-progress-linear :model-value="uploadProgress" color="blue" />
-          <p>{{ uploadProgress }}% Загружено</p>
-        </div>
-        <div v-if="uploadProgress === 100" class="mt-2 text-info">
-          <p>Видео обрабатывается... Можете пока покинуть страницу</p>
-        </div>
-        <BtnPrimary :loading="videoUploading || videoProcessing" type="submit">
-          Загрузить
-        </BtnPrimary>
-      </v-form>
-    </v-card-item>
-    <div v-if="currentVideos.length > 0">
-      <v-card v-for="video of currentVideos" :key="video.id">
-        <v-card-title>{{ video.title }}</v-card-title>
-        <v-card-text>Длина: {{ video.formatedDuration }}</v-card-text>
+  <section v-if="loaded && listing" class="mb-8">
+    <h3 class="m-0 text-lg font-semibold text-secondary-900">Загрузка видео</h3>
+    <p class="mt-2 max-w-prose text-sm leading-6 text-secondary-500">
+      Видео загружать не обязательно. Введите заголовок, затем выберите файл. Видео добавляются по
+      одному, максимум 500 МБ. Пока файл обрабатывается, ничего больше не загружайте. Готовое видео
+      само появится на странице.
+    </p>
 
-        <video class="player" controls preload="metadata" playsinline>
+    <UForm
+      :validate="validate"
+      :state="uploadForm"
+      class="mt-4 flex max-w-xl flex-col gap-4"
+      @submit="onSubmit"
+    >
+      <UFormField name="title" label="Заголовок" required>
+        <UInput
+          :model-value="uploadForm.title ?? undefined"
+          color="neutral"
+          variant="outline"
+          size="md"
+          :ui="{ root: 'w-full' }"
+          @update:model-value="uploadForm.title = $event == null ? null : String($event)"
+        />
+      </UFormField>
+      <UFormField name="file" label="Видео" required>
+        <UFileUpload v-model="uploadForm.file" accept="video/*" class="w-full" />
+      </UFormField>
+      <div v-if="uploadProgress > 0">
+        <div class="h-1.5 overflow-hidden rounded-full bg-neutral-200">
+          <div
+            class="h-full rounded-full bg-primary-700"
+            role="progressbar"
+            :style="{ width: `${uploadProgress}%` }"
+          />
+        </div>
+        <p class="mt-1 text-sm text-secondary-500">{{ uploadProgress }}% загружено</p>
+      </div>
+      <p v-if="uploadProgress === 100" class="text-sm text-secondary-500">
+        Видео обрабатывается. Можно покинуть страницу.
+      </p>
+      <BtnPrimary :loading="videoUploading || videoProcessing" type="submit" class="w-full sm:w-auto">
+        Загрузить
+      </BtnPrimary>
+    </UForm>
+
+    <div v-if="currentVideos.length" class="mt-6 flex max-w-xl flex-col gap-6">
+      <article v-for="video of currentVideos" :key="video.id" class="border-t border-neutral-200 pt-6">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="m-0 text-base font-semibold text-secondary-900">{{ video.title }}</p>
+            <p class="mt-1 text-sm text-secondary-500">Длина: {{ video.formatedDuration }}</p>
+          </div>
+          <UButton
+            :loading="deleteLoading"
+            color="error"
+            variant="ghost"
+            @click="deleteVideo(video.id)"
+          >
+            Удалить
+          </UButton>
+        </div>
+        <video class="mt-3 aspect-video w-full rounded-xl" controls preload="metadata" playsinline>
           <source :src="video.url" type="video/mp4" />
           Ваш браузер не поддерживает HTML5-видео.
         </video>
-
-        <v-card-actions>
-          <v-btn :loading="deleteLoading" color="red" @click="deleteVideo(video.id)">
-            Удалить
-          </v-btn>
-        </v-card-actions>
-      </v-card>
+      </article>
     </div>
-  </v-card>
+  </section>
 </template>
-
-<style scoped lang="scss">
-  .player {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-
-  .progress {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-</style>

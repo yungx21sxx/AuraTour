@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiInstagram, mdiMapMarkerOutline, mdiPhoneOutline } from '@mdi/js';
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+    import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
   import CallBackForm from '~/common/ui/base/CallBackForm.vue';
   import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
   import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';

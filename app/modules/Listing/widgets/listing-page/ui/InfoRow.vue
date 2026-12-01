@@ -1,10 +1,10 @@
 <template>
   <div
     v-if="value"
-    class="list-element grid grid-cols-1 md:grid-cols-2 gap-2 items-center py-4 border-0 border-solid border-b border-md3-outlineVariant"
+    class="list-element grid grid-cols-1 md:grid-cols-2 gap-2 items-center py-4 border-0 border-solid border-b border-neutral-300"
   >
-    <span class="text-sm text-md3-on-surface-variant">{{ label }}</span>
-    <span class="text-base text-md3-on-background font-medium">{{ value }}</span>
+    <span class="text-sm text-secondary-500">{{ label }}</span>
+    <span class="text-base text-secondary-900 font-medium">{{ value }}</span>
   </div>
 </template>
 

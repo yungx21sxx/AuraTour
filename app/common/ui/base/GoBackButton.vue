@@ -1,12 +1,9 @@
 <script setup>
-  import { useRouter } from 'vue-router';
-  import { ref, onMounted } from 'vue';
-  import { mdiArrowLeft } from '@mdi/js';
-
+import { ref, onMounted } from 'vue';
+    
   const canGoBack = ref(false);
 
   onMounted(() => {
-    // Простая проверка: если history.length > 1, значит был предыдущий маршрут
     canGoBack.value = window.history.length > 1;
   });
 
@@ -18,13 +15,10 @@
 </script>
 
 <template>
-  <v-btn
-    :disabled="!canGoBack"
-    variant="outlined"
-    height="35px"
-    :prepend-icon="mdiArrowLeft"
-    @click="goBack"
-  >
+  <UButton variant="outline" class="h-[35px]" :disabled="!canGoBack" @click="goBack">
+    <template #leading>
+      <UIcon name="i-lucide-arrow-left" class="size-5" />
+    </template>
     Назад
-  </v-btn>
+  </UButton>
 </template>

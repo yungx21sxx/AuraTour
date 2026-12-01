@@ -139,11 +139,14 @@ export default defineEventHandler(async (event) => {
     // Создаем полный диапазон дат
     const getDatesInRange = (start: Date, end: Date): string[] => {
       const dates: string[] = [];
-      const currentDate = new Date(start);
+      const cursor = new Date(
+        Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()),
+      );
+      const last = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()));
 
-      while (currentDate <= end) {
-        dates.push(toDayKey(currentDate));
-        currentDate.setDate(currentDate.getDate() + 1);
+      while (cursor <= last) {
+        dates.push(toDayKey(cursor));
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
       }
 
       return dates;
@@ -153,12 +156,15 @@ export default defineEventHandler(async (event) => {
     if (startDate && endDate) {
       dateRange = getDatesInRange(startDate, endDate);
     } else {
-      // Если даты не указаны, используем все доступные даты
-      const allDates = new Set([
+      const knownDates = [
         ...Array.from(statisticsByDay.keys()),
         ...Array.from(bookingsByDay.keys()),
-      ]);
-      dateRange = Array.from(allDates).sort();
+      ].sort();
+      const today = new Date();
+      const rangeStart = knownDates[0]
+        ? new Date(`${knownDates[0]}T00:00:00.000Z`)
+        : today;
+      dateRange = getDatesInRange(rangeStart, today);
     }
 
     // Формируем итоговые данные по дням
@@ -209,9 +215,10 @@ export default defineEventHandler(async (event) => {
         chunks.push(dailyData.slice(i, i + chunkSize));
       }
 
-      groupedData = chunks.map((chunk) => {
+      groupedData = chunks.map((chunk, index) => {
+        const edge = index === chunks.length - 1 ? chunk[chunk.length - 1] : chunk[0];
         return {
-          date: chunk[0].date, // Берем дату первого элемента группы
+          date: edge.date,
           views: chunk.reduce((sum, item) => sum + item.views, 0),
           favorites: chunk.reduce((sum, item) => sum + item.favorites, 0),
           whatsup: chunk.reduce((sum, item) => sum + item.whatsup, 0),

@@ -1,6 +1,6 @@
-/* Global reset with safe defaults for Nuxt + Vuetify */
-
-@layer vuetify-core.reset {
+/* Global reset */
+/* 
+@layer reset {
   * {
     padding: 0;
     margin: 0;
@@ -53,4 +53,4 @@
     max-width: 100%;
     white-space: normal;
   }
-}
+} */

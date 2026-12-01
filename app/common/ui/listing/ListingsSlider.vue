@@ -1,10 +1,9 @@
 <script setup lang="ts">
   import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { mdiArrowLeft, mdiArrowRight } from '@mdi/js';
-  import createEmblaCarouselVue from 'embla-carousel-vue';
+    import createEmblaCarouselVue from 'embla-carousel-vue';
   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-  import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue';
+    import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue';
 
   type ListingGroup = {
     id: number;
@@ -235,12 +234,7 @@
       <div class="embla__container">
         <template v-if="!props.isLoaded">
           <div v-for="n in 5" :key="`skeleton-${n}`" class="embla__slide">
-            <v-skeleton-loader
-              class="listings-swiper__skeleton mr-4"
-              type="card, list-item-two-line"
-              width="280"
-              height="250"
-            />
+            <USkeleton class="listings-swiper__skeleton mr-4 h-[250px] w-[280px]" />
           </div>
         </template>
 
@@ -260,8 +254,12 @@
 
   <div class="listings-swiper__footer">
     <div class="btns">
-      <v-btn :icon="mdiArrowLeft" variant="tonal" aria-label="Влево" @click="scrollPrev" />
-      <v-btn :icon="mdiArrowRight" variant="tonal" aria-label="Вправо" @click="scrollNext" />
+      <UButton color="neutral" variant="soft" aria-label="Влево" @click="scrollPrev">
+        <UIcon name="i-lucide-arrow-left" class="size-5" />
+      </UButton>
+      <UButton color="neutral" variant="soft" aria-label="Вправо" @click="scrollNext">
+        <UIcon name="i-lucide-arrow-right" class="size-5" />
+      </UButton>
     </div>
     <div class="footer__action">
       <slot name="action" />

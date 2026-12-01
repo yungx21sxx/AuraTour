@@ -1,43 +1,41 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+    </script>
 
 <template>
-  <v-sheet class="mx-auto p" max-width="800">
-    <v-slide-group>
-      <v-slide-group-item v-slot="{ isSelected, toggle, selectedClass }">
-        <v-card class="card">
-          <NuxtIcon name="transfer" filled class="card__icon" />
-          <p class="card__text">
-            Трансферы <br />
-            из Сочи
-          </p>
-          <VBtn variant="text" append-icon="mdi-chevron-right" color="#7059FF" class="card__btn"
-            >Подробнее</VBtn
-          >
-        </v-card>
-      </v-slide-group-item>
-      <v-slide-group-item v-slot="{ isSelected, toggle, selectedClass }">
-        <v-card class="card">
-          <NuxtIcon name="photo" filled class="card__icon" />
-          <p class="card__text">Экскурсии</p>
-          <VBtn variant="text" append-icon="mdi-chevron-right" color="#7059FF" class="card__btn"
-            >Подробнее</VBtn
-          >
-        </v-card>
-      </v-slide-group-item>
-      <v-slide-group-item v-slot="{ isSelected, toggle, selectedClass }">
-        <v-card class="card">
-          <NuxtIcon name="promo" filled class="card__icon" />
-          <p class="card__text">
-            Бонусная <br />
-            программа
-          </p>
-          <VBtn variant="text" append-icon="mdi-chevron-right" color="#7059FF" class="card__btn"
-            >Подробнее</VBtn
-          >
-        </v-card>
-      </v-slide-group-item>
-    </v-slide-group>
-  </v-sheet>
+  <div class="mx-auto max-w-[800px] overflow-x-auto p-4">
+    <div class="flex gap-2 pb-2">
+      <UCard class="card min-w-[220px] shrink-0">
+        <NuxtIcon name="transfer" filled class="card__icon" />
+        <p class="card__text">
+          Трансферы <br />
+          из Сочи
+        </p>
+        <UButton variant="link" color="primary" class="card__btn">
+          Подробнее
+          <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+        </UButton>
+      </UCard>
+      <UCard class="card min-w-[220px] shrink-0">
+        <NuxtIcon name="photo" filled class="card__icon" />
+        <p class="card__text">Экскурсии</p>
+        <UButton variant="link" color="primary" class="card__btn">
+          Подробнее
+          <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+        </UButton>
+      </UCard>
+      <UCard class="card min-w-[220px] shrink-0">
+        <NuxtIcon name="promo" filled class="card__icon" />
+        <p class="card__text">
+          Бонусная <br />
+          программа
+        </p>
+        <UButton variant="link" color="primary" class="card__btn">
+          Подробнее
+          <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+        </UButton>
+      </UCard>
+    </div>
+  </div>
 </template>
 
 <style scoped lang="scss">
@@ -45,7 +43,6 @@
     text-align: center;
 
     padding: 8px;
-    margin: 8px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -55,9 +52,5 @@
       margin-top: 8px;
       margin-bottom: 4px;
     }
-  }
-
-  .p {
-    padding: 16px;
   }
 </style>

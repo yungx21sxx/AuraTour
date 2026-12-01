@@ -38,18 +38,18 @@
 
 <template>
   <div
-    class="flex flex-col items-center justify-center min-h-screen text-center bg-md3-surface text-md3-onSurface px-6"
+    class="flex flex-col items-center justify-center min-h-screen text-center bg-neutral-50 text-secondary-900 px-6"
   >
     <div
-      class="bg-md3-primaryContainer text-md3-onPrimaryContainer rounded-2xl p-6 max-w-md w-full shadow-md"
+      class="bg-primary-100 text-primary-800 rounded-2xl p-6 max-w-md w-full shadow-md"
     >
-      <h1 class="text-6xl font-bold mb-2 text-md3-onPrimaryContainer">{{ code }}</h1>
-      <h2 class="text-2xl font-semibold mb-4 text-md3-onPrimaryContainer">{{ title }}</h2>
-      <p class="text-md3-onPrimaryContainer/80 mb-6">{{ message }}</p>
+      <h1 class="text-6xl font-bold mb-2 text-primary-800">{{ code }}</h1>
+      <h2 class="text-2xl font-semibold mb-4 text-primary-800">{{ title }}</h2>
+      <p class="text-primary-800/80 mb-6">{{ message }}</p>
 
       <NuxtLink
         to="/"
-        class="inline-block bg-md3-primary text-md3-onPrimary hover:bg-md3-primary/90 transition rounded-full px-6 py-2 text-sm font-medium"
+        class="inline-block bg-primary-700 text-white hover:bg-primary-700/90 transition rounded-full px-6 py-2 text-sm font-medium"
       >
         Вернуться на главную
       </NuxtLink>
@@ -57,7 +57,7 @@
       <!-- Вывод stack-трейса, если ошибка программная -->
       <div
         v-if="props.error.stack"
-        class="mt-6 bg-md3-surfaceVariant text-md3-onSurfaceVariant rounded-lg p-4 text-left overflow-auto max-h-60 text-xs"
+        class="mt-6 bg-neutral-200 text-secondary-500 rounded-lg p-4 text-left overflow-auto max-h-60 text-xs"
       >
         <p class="mb-2 font-semibold">Лог ошибки:</p>
         <pre class="whitespace-pre-wrap">{{ props.error.stack }}</pre>

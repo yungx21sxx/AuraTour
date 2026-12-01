@@ -1,20 +1,18 @@
 <template>
-  <v-dialog v-model="isOpen" max-width="800px" :fullscreen="isMobile">
-    <v-card>
-      <v-toolbar>
-        <v-btn :icon="mdiClose" @click="closeDialog" />
-        <span class="text-h6">
-          {{ bookingToUpdate ? 'Обновить бронирование' : 'Создать бронирование' }}
-        </span>
-      </v-toolbar>
-      <v-card-text>
-        <v-form ref="formRef" v-model="isFormValid">
-          <v-alert v-if="isLandlordCreated" type="info" class="mb-4">
+  <AppModal
+    v-model:open="isOpen"
+    :title="bookingToUpdate ? 'Обновить бронирование' : 'Создать бронирование'"
+    modal-class="max-w-[800px]"
+  >
+      <UForm :validate="validate" :state="state" @submit="onSubmit">
+      <div class="p-4">
+          <UAlert color="info" variant="subtle" v-if="isLandlordCreated">
             Добавляйте только подтвержденнные бронирования
-          </v-alert>
+          </UAlert>
 
           <div>
-            <BtnPrimary block :prepend-icon="mdiMagnify" class="mb-4" @click="openUserSearchDialog">
+            <BtnPrimary block class="mb-4" @click="openUserSearchDialog">
+              <UIcon name="i-lucide-search" class="size-5" />
               {{ chosenUserId ? 'Обновить пользователя' : 'Найти пользователя' }}
             </BtnPrimary>
             <p class="mb-4 mt-4">
@@ -27,59 +25,62 @@
             @on-user-select="handleUserSelect"
           />
 
-          <v-text-field
-            v-model="formData.userName"
-            label="Имя"
-            :rules="[bookingFormRules.required, bookingFormRules.minLength(2)]"
-            required
-          />
+          <UFormField name="userName" label="Имя" required>
+            <UInput v-model="state.userName" class="w-full" />
+          </UFormField>
 
-          <v-text-field v-model="formData.userSurname" label="Фамилия" />
+          <UFormField name="userSurname" label="Фамилия">
+            <UInput v-model="state.userSurname" class="w-full" />
+          </UFormField>
 
-          <v-text-field v-model="formData.userPatronymic" label="Отчество" />
+          <UFormField name="userPatronymic" label="Отчество">
+            <UInput v-model="state.userPatronymic" class="w-full" />
+          </UFormField>
 
-          <v-text-field
-            v-model="formData.userPhone"
-            label="Телефон"
-            :rules="[bookingFormRules.required, bookingFormRules.phone]"
-            required
-          />
+          <UFormField name="userPhone" label="Телефон" required>
+            <UInput v-model="state.userPhone" class="w-full" />
+          </UFormField>
 
-          <v-alert type="info" class="mb-4">
+          <UAlert color="info" variant="subtle">
             Можно ввести почту пользователя, чтобы выслать ему ваучер на бронирование.
-          </v-alert>
-          <v-text-field v-model="userEmail" label="Почта (необязательно)" type="email" />
+          </UAlert>
+          <UFormField name="userEmail" label="Почта (необязательно)">
+            <UInput
+              :model-value="state.userEmail ?? undefined"
+              type="email"
+              class="w-full"
+              @update:model-value="state.userEmail = $event == null ? null : String($event)"
+            />
+          </UFormField>
 
-          <v-divider />
+          <USeparator />
 
-          <v-select
-            v-if="!isLandlordCreated"
-            v-model="formData.status"
-            label="Статус"
-            :items="BOOKING_STATUS_OPTIONS"
-            item-title="text"
-            item-value="value"
-            :rules="[bookingFormRules.required]"
-            required
-          />
+          <UFormField v-if="!isLandlordCreated" name="status" label="Статус" required>
+            <USelect
+              v-model="state.status"
+              :items="BOOKING_STATUS_OPTIONS.map((o) => ({ label: o.text, value: o.value }))"
+              value-key="value"
+              label-key="label"
+            />
+          </UFormField>
 
-          <v-select
-            v-if="showRoomSelect"
-            v-model="chosenRoomId"
-            :items="roomOptions"
-            item-title="name"
-            item-value="id"
-            label="Выберите номер"
-            required
-          />
+          <UFormField v-if="showRoomSelect" label="Выберите номер" required>
+            <USelect
+              :model-value="chosenRoomId ?? undefined"
+              @update:model-value="chosenRoomId = $event == null ? null : Number($event)"
+              :items="roomOptions.map((o) => ({ label: o.name, value: o.id }))"
+              value-key="value"
+              label-key="label"
+            />
+          </UFormField>
 
-          <v-card class="dates mb-8" @click="datePickerModal = true">
-            <v-icon :icon="mdiCalendarMonthOutline" />
+          <UCard class="dates mb-8" @click="datePickerModal = true">
+            <UIcon name="i-lucide-calendar" class="size-5" />
             <span v-if="dateRange.start && dateRange.end">
               {{ formatDate(dateRange.start) }} - {{ formatDate(dateRange.end) }}
             </span>
             <span v-else>Выберите даты проживания</span>
-          </v-card>
+          </UCard>
 
           <DateRangePickModal v-model:range="dateRangeModel" v-model:is-open="datePickerModal" />
 
@@ -106,64 +107,54 @@
             </div>
           </div>
 
-          <v-text-field
-            v-model.number="formData.adults"
-            label="Количество взрослых"
-            type="number"
-            min="1"
-            :rules="[bookingFormRules.required, bookingFormRules.minValue(1)]"
-            required
-          />
+          <UFormField name="adults" label="Количество взрослых" required>
+            <UInput v-model.number="state.adults" class="w-full" type="number" />
+          </UFormField>
 
-          <v-text-field
-            v-model.number="formData.childrens"
-            label="Количество детей"
-            type="number"
-            min="0"
-            :rules="[bookingFormRules.nonNegative]"
-          />
+          <UFormField name="childrens" label="Количество детей">
+            <UInput v-model.number="state.childrens" class="w-full" type="number" />
+          </UFormField>
 
-          <v-textarea v-model="formData.comment" label="Комментарий" />
+          <UFormField name="comment" label="Комментарий">
+            <UTextarea v-model="state.comment" class="w-full" />
+          </UFormField>
 
-          <v-checkbox v-model="formData.transfer" label="Требуется трансфер" />
+          <UCheckbox v-model="state.transfer" label="Требуется трансфер" />
 
-          <v-textarea
-            v-if="formData.transfer"
-            v-model="formData.transferComment"
-            label="Комментарий к трансферу"
-          />
-        </v-form>
-      </v-card-text>
-
-      <div v-if="serverErrors.length > 0">
-        <v-alert v-for="(error, index) in serverErrors" :key="index" type="error">
-          {{ error }}
-        </v-alert>
+          <UFormField v-if="state.transfer" name="transferComment" label="Комментарий к трансферу">
+            <UTextarea v-model="state.transferComment" class="w-full" />
+          </UFormField>
       </div>
 
-      <v-card-actions>
-        <v-spacer />
-        <v-btn color="grey" @click="closeDialog">Отмена</v-btn>
-        <v-btn :loading="pending" color="primary" :disabled="!isFormValid" @click="onSubmit">
+      <div v-if="serverErrors.length > 0">
+        <UAlert color="error" variant="subtle" v-for="(error, index) in serverErrors" :key="index">
+          {{ error }}
+        </UAlert>
+      </div>
+
+      <div class="flex gap-2 p-4">
+        <div class="flex-1" />
+        <UButton type="button" color="neutral" variant="ghost" @click="closeDialog">Отмена</UButton>
+        <UButton :loading="pending" color="primary" type="submit">
           {{ bookingToUpdate ? 'Сохранить изменения' : 'Создать бронирование' }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        </UButton>
+      </div>
+      </UForm>
+  </AppModal>
 </template>
 
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline, mdiClose, mdiMagnify } from '@mdi/js';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import AppModal from '~/common/ui/base/AppModal.vue';
+      import { useAuthUser } from '~/common/auth/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import {
     applySelectedUserToFormData,
     BOOKING_STATUS_OPTIONS,
-    bookingFormRules,
     buildBookingCreateDto,
     calculateBookingPrices,
     createBookingFormState,
     extractBookingErrorMessages,
+    type BookingFormData,
     type BookingFormState,
     type EditableListingBooking,
   } from '~/modules/Listing/features/booking-management/model/bookingCreateOrUpdateModal';
@@ -174,14 +165,6 @@
   import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
   import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue';
   import { formatDays } from '#shared/utils/wordForms';
-
-  type FormValidationResult = {
-    valid: boolean;
-  };
-
-  type FormInstance = {
-    validate: () => Promise<FormValidationResult>;
-  };
 
   type RoomOption = {
     id: number;
@@ -212,16 +195,33 @@
   const chosenUserId = ref<number | null>(null);
   const chosenUser = ref<ListingBookingUserResponse | null>(null);
   const bonusApplied = ref(false);
-  const userEmail = ref<string | null>(null);
-  const formData = ref<BookingFormState['formData']>(
-    createBookingFormState(null, 'MANUAL').formData,
-  );
-  const dateRange = ref<BookingFormState['dateRange']>(
-    createBookingFormState(null, 'MANUAL').dateRange,
-  );
-  const formRef = ref<FormInstance | null>(null);
-  const isFormValid = ref(false);
+  const emptyForm = createBookingFormState(null, 'MANUAL');
+  const state = reactive<BookingFormData & { userEmail: string | null }>({
+    ...emptyForm.formData,
+    userEmail: emptyForm.userEmail,
+  });
+  const dateRange = ref<BookingFormState['dateRange']>(emptyForm.dateRange);
   const pending = ref(false);
+
+  function validate(form: typeof state) {
+    const errors: { name: string; message: string }[] = [];
+    const name = form.userName.trim();
+    if (!name) errors.push({ name: 'userName', message: 'Обязательное поле' });
+    else if (name.length < 2) errors.push({ name: 'userName', message: 'Минимум 2 символа' });
+    if (!form.userPhone) errors.push({ name: 'userPhone', message: 'Обязательное поле' });
+    else if (!/^\+?\d{10,15}$/.test(form.userPhone)) {
+      errors.push({ name: 'userPhone', message: 'Некорректный формат телефона' });
+    }
+    if (!isLandlordCreated.value && !form.status) {
+      errors.push({ name: 'status', message: 'Обязательное поле' });
+    }
+    if (!form.adults) errors.push({ name: 'adults', message: 'Обязательное поле' });
+    else if (form.adults < 1) errors.push({ name: 'adults', message: 'Минимальное значение 1' });
+    if (form.childrens < 0) {
+      errors.push({ name: 'childrens', message: 'Значение не может быть отрицательным' });
+    }
+    return errors;
+  }
   const serverErrors = ref<string[]>([]);
   const dateRangeModel = computed({
     get: () => ({
@@ -302,14 +302,38 @@
     { immediate: true },
   );
 
-  function applyFormState(state: BookingFormState) {
-    formData.value = state.formData;
-    userEmail.value = state.userEmail;
-    bonusApplied.value = state.bonusApplied;
-    dateRange.value = state.dateRange;
-    chosenRoomId.value = state.chosenRoomId;
-    chosenUserId.value = state.chosenUserId;
-    chosenUser.value = state.chosenUser;
+  function bookingFormData(): BookingFormData {
+    return {
+      userName: state.userName,
+      userSurname: state.userSurname,
+      userPatronymic: state.userPatronymic,
+      userPhone: state.userPhone,
+      status: state.status,
+      adults: state.adults,
+      childrens: state.childrens,
+      comment: state.comment,
+      transfer: state.transfer,
+      transferComment: state.transferComment,
+    };
+  }
+
+  function applyFormState(next: BookingFormState) {
+    state.userName = next.formData.userName;
+    state.userSurname = next.formData.userSurname;
+    state.userPatronymic = next.formData.userPatronymic;
+    state.userPhone = next.formData.userPhone;
+    state.status = next.formData.status;
+    state.adults = next.formData.adults;
+    state.childrens = next.formData.childrens;
+    state.comment = next.formData.comment;
+    state.transfer = next.formData.transfer;
+    state.transferComment = next.formData.transferComment;
+    state.userEmail = next.userEmail;
+    bonusApplied.value = next.bonusApplied;
+    dateRange.value = next.dateRange;
+    chosenRoomId.value = next.chosenRoomId;
+    chosenUserId.value = next.chosenUserId;
+    chosenUser.value = next.chosenUser;
   }
 
   function openUserSearchDialog() {
@@ -317,8 +341,12 @@
   }
 
   function handleUserSelect(user: ListingBookingUserResponse) {
-    formData.value = applySelectedUserToFormData(formData.value, user);
-    userEmail.value = user.email;
+    const next = applySelectedUserToFormData(bookingFormData(), user);
+    state.userName = next.userName;
+    state.userSurname = next.userSurname;
+    state.userPatronymic = next.userPatronymic;
+    state.userPhone = next.userPhone;
+    state.userEmail = user.email;
     chosenUserId.value = user.id;
     chosenUser.value = user;
   }
@@ -329,16 +357,6 @@
   }
 
   async function onSubmit() {
-    if (!formRef.value) {
-      serverErrors.value = ['Форма не инициализирована'];
-      return;
-    }
-
-    const { valid } = await formRef.value.validate();
-    if (!valid) {
-      return;
-    }
-
     if (!dateRange.value.start || !dateRange.value.end) {
       serverErrors.value = ['Не указаны даты.'];
       return;
@@ -364,7 +382,7 @@
       serverErrors.value = [];
 
       const dto = buildBookingCreateDto({
-        formData: formData.value,
+        formData: bookingFormData(),
         dateRange: {
           start: dateRange.value.start,
           end: dateRange.value.end,
@@ -375,7 +393,7 @@
         calculatedPrices: calculatedPrices.value,
         listingId,
         roomId: chosenRoomId.value,
-        userEmail: userEmail.value,
+        userEmail: state.userEmail,
       });
 
       if (props.bookingToUpdate) {
@@ -403,7 +421,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    @apply bg-md3-surfaceVariant text-md3-onSurface;
+    background-color: var(--color-neutral-200);
+    color: var(--color-secondary-900);
     margin-bottom: 16px;
   }
 
@@ -414,12 +433,12 @@
   }
 
   .days {
-    @apply text-md3-onSurface;
+    color: var(--color-secondary-900);
     line-height: 24px;
   }
 
   .price-block {
-    @apply text-md3-onSurface;
+    color: var(--color-secondary-900);
     margin-bottom: 16px;
     display: flex;
     justify-content: space-between;

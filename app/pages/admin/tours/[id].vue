@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiAccountSearchOutline, mdiAirplane, mdiArrowLeft } from '@mdi/js';
-  import { SCOPES } from '#shared/auth/scopes';
+      import { SCOPES } from '#shared/auth/scopes';
   import type {
     AleanTourBookingAdminDetail,
     AleanTourBookingAdminStatus,
@@ -15,7 +14,6 @@
   import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue';
   import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import { useMutation } from '@pinia/colada';
-
   definePageMeta({
     layout: 'admin',
     requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
@@ -30,20 +28,20 @@
   const photoFailed = ref(false);
 
   const statusItems = [
-    { title: 'Не подтверждено', value: 'NOT_CONFIRMED' },
-    { title: 'Предоплата внесена', value: 'PREPAID' },
-    { title: 'Полностью оплачено', value: 'PAID' },
-    { title: 'Отменено', value: 'CANCELLED' },
-  ] satisfies Array<{ title: string; value: AleanTourBookingAdminStatus }>;
+    { label: 'Не подтверждено', value: 'NOT_CONFIRMED' },
+    { label: 'Предоплата внесена', value: 'PREPAID' },
+    { label: 'Полностью оплачено', value: 'PAID' },
+    { label: 'Отменено', value: 'CANCELLED' },
+  ] satisfies Array<{ label: string; value: AleanTourBookingAdminStatus }>;
 
   const genderItems = [
-    { title: 'Мужской', value: 'MALE' },
-    { title: 'Женский', value: 'FEMALE' },
+    { label: 'Мужской', value: 'MALE' },
+    { label: 'Женский', value: 'FEMALE' },
   ];
   const documentItems = [
-    { title: 'Паспорт РФ', value: 'PASSPORT' },
-    { title: 'Загранпаспорт', value: 'FOREIGN_PASSPORT' },
-    { title: 'Свидетельство о рождении', value: 'BIRTH_CERTIFICATE' },
+    { label: 'Паспорт РФ', value: 'PASSPORT' },
+    { label: 'Загранпаспорт', value: 'FOREIGN_PASSPORT' },
+    { label: 'Свидетельство о рождении', value: 'BIRTH_CERTIFICATE' },
   ];
 
   function documentTypeLabel(type: string) {
@@ -66,6 +64,23 @@
     year: 'numeric',
   });
 
+  function validate(state: typeof form) {
+    const errors: { name: string; message: string }[] = [];
+    const statuses = ['NOT_CONFIRMED', 'PREPAID', 'PAID', 'CANCELLED'];
+    const genders = ['MALE', 'FEMALE'];
+    const documents = ['PASSPORT', 'FOREIGN_PASSPORT', 'BIRTH_CERTIFICATE'];
+    if (!statuses.includes(state.status)) errors.push({ name: 'status', message: 'Выберите статус' });
+    state.tourists.forEach((tourist, index) => {
+      if (!genders.includes(tourist.gender)) {
+        errors.push({ name: `tourists.${index}.gender`, message: 'Выберите пол' });
+      }
+      if (!documents.includes(tourist.documentType)) {
+        errors.push({ name: `tourists.${index}.documentType`, message: 'Выберите документ' });
+      }
+    });
+    return errors;
+  }
+
   const form = reactive({
     status: 'NOT_CONFIRMED' as AleanTourBookingAdminStatus,
     userId: null as number | null,
@@ -78,10 +93,7 @@
   const linkedLabel = computed(() => accountLabel(form.user));
   const canReserve = computed(() =>
     Boolean(
-      tour.value &&
-      tour.value.searchToken &&
-      tour.value.abodeLine &&
-      tour.value.transportationLine,
+      tour.value && tour.value.searchToken && tour.value.abodeLine && tour.value.transportationLine,
     ),
   );
 
@@ -156,19 +168,19 @@
   }
 
   function statusLabel(value: AleanTourBookingAdminStatus) {
-    return statusItems.find((item) => item.value === value)?.title ?? value;
+    return statusItems.find((item) => item.value === value)?.label ?? value;
   }
 
   function statusColor(value: AleanTourBookingAdminStatus) {
     switch (value) {
       case 'NOT_CONFIRMED':
-        return 'orange';
+        return 'warning';
       case 'PREPAID':
-        return 'blue';
+        return 'info';
       case 'PAID':
-        return 'green';
+        return 'success';
       case 'CANCELLED':
-        return 'red';
+        return 'error';
     }
   }
 
@@ -284,19 +296,21 @@
   <div class="space-y-5">
     <NuxtLink
       to="/admin/tours"
-      class="inline-flex items-center gap-1 text-sm font-medium text-md3-primary no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+      class="inline-flex items-center gap-1 text-sm font-medium text-primary-700 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
     >
-      <v-icon :icon="mdiArrowLeft" size="18" />
+      <UIcon name="i-lucide-arrow-left" class="size-[18px]" />
       К списку туров
     </NuxtLink>
 
-    <v-alert v-if="error" type="error" variant="tonal" text="Не удалось загрузить заявку" />
+    <UAlert v-if="error" color="error" variant="subtle" description="Не удалось загрузить заявку" />
     <div v-else-if="status === 'pending' && !tour" class="flex justify-center py-12">
-      <v-progress-circular indeterminate color="primary" />
+      <div
+        class="size-8 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+      />
     </div>
 
     <template v-else-if="tour">
-      <header class="relative overflow-hidden rounded-[28px] bg-md3-primary text-md3-onPrimary">
+      <header class="relative overflow-hidden rounded-[28px] bg-primary-700 text-white">
         <img
           v-if="tour.photo && !photoFailed"
           :src="tour.photo"
@@ -306,7 +320,7 @@
         />
         <div
           v-if="tour.photo && !photoFailed"
-          class="absolute inset-0 bg-[linear-gradient(105deg,var(--md3-primary)_0%,color-mix(in_srgb,var(--md3-primary)_86%,transparent)_46%,color-mix(in_srgb,var(--md3-primary)_28%,transparent)_100%)]"
+          class="absolute inset-0 bg-[linear-gradient(105deg,var(--primary-700)_0%,color-mix(in_srgb,var(--primary-700)_86%,transparent)_46%,color-mix(in_srgb,var(--primary-700)_28%,transparent)_100%)]"
         />
         <svg
           v-else
@@ -314,15 +328,15 @@
           class="pointer-events-none absolute -right-6 -top-8 h-56 w-[28rem]"
           aria-hidden="true"
         >
-          <circle cx="230" cy="70" r="78" class="fill-md3-primaryContainer opacity-80" />
+          <circle cx="230" cy="70" r="78" class="fill-primary-100 opacity-80" />
           <path
             d="M18 132C88 132 120 64 214 42"
-            class="fill-none stroke-md3-primaryContainer"
+            class="fill-none stroke-primary-100"
             stroke-width="3"
             stroke-linecap="round"
           />
           <g transform="translate(214 42) rotate(68) scale(1.15)">
-            <path :d="mdiAirplane" class="fill-md3-primary" transform="translate(-12 -12)" />
+            <g transform="translate(-12 -12)" class="text-primary-700"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8L4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1l3 2l2 3l1-1v-3l3-2l3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></g>
           </g>
         </svg>
 
@@ -330,16 +344,16 @@
           class="relative flex flex-col gap-5 p-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:p-8"
         >
           <div class="min-w-0 max-w-3xl">
-            <v-chip :color="statusColor(tour.status)" variant="tonal" size="small">
+            <UBadge :color="statusColor(tour.status)" variant="soft" size="sm">
               {{ statusLabel(tour.status) }}
-            </v-chip>
+            </UBadge>
             <div
-              class="mt-3 flex flex-wrap items-center gap-2 text-xs text-md3-primaryContainer lg:mt-4 lg:gap-3 lg:text-sm"
+              class="mt-3 flex flex-wrap items-center gap-2 text-xs text-primary-100 lg:mt-4 lg:gap-3 lg:text-sm"
             >
               <span>{{ tour.departCityName }}</span>
-              <span class="h-px w-8 bg-md3-primaryContainer lg:w-10" />
-              <v-icon :icon="mdiAirplane" size="16" />
-              <span class="h-px w-8 bg-md3-primaryContainer lg:w-10" />
+              <span class="h-px w-8 bg-primary-100 lg:w-10" />
+              <UIcon name="i-lucide-plane" class="size-4" />
+              <span class="h-px w-8 bg-primary-100 lg:w-10" />
               <span>{{ tour.city || tour.hotelName }}</span>
             </div>
             <h1
@@ -347,33 +361,33 @@
             >
               {{ tour.hotelName }}
             </h1>
-            <p class="mb-0 mt-1 text-sm text-md3-primaryContainer lg:mt-2 lg:text-base">
+            <p class="mb-0 mt-1 text-sm text-primary-100 lg:mt-2 lg:text-base">
               {{ tour.roomName }}
             </p>
             <p class="mb-0 mt-3 text-sm font-semibold leading-5 lg:mt-4 lg:text-base lg:leading-6">
               {{ formatStayDate(tour.checkIn) }} — {{ formatStayDate(tour.checkOut) }}
             </p>
-            <p class="mb-0 mt-1 text-xs text-md3-primaryContainer lg:text-sm">
+            <p class="mb-0 mt-1 text-xs text-primary-100 lg:text-sm">
               {{ formatDays(tour.nights) }}
             </p>
           </div>
 
           <div
-            class="w-full rounded-2xl bg-md3-background p-4 text-md3-onSurface lg:w-80 lg:shrink-0 lg:p-5"
+            class="w-full rounded-2xl bg-white p-4 text-secondary-900 lg:w-80 lg:shrink-0 lg:p-5"
           >
             <p class="m-0 text-xl font-semibold tabular-nums leading-none lg:text-2xl">
               {{ money.format(tour.totalPrice) }} ₽
             </p>
-            <p class="mb-0 mt-3 text-sm tabular-nums text-md3-onSurfaceVariant">
+            <p class="mb-0 mt-3 text-sm tabular-nums text-secondary-500">
               Проживание {{ money.format(tour.stayPrice) }} ₽
             </p>
-            <p class="mb-0 mt-1 text-sm tabular-nums text-md3-onSurfaceVariant">
+            <p class="mb-0 mt-1 text-sm tabular-nums text-secondary-500">
               Перелёт {{ money.format(tour.flightPrice) }} ₽
             </p>
-            <p class="mb-0 mt-1 text-sm tabular-nums text-md3-onSurfaceVariant">
+            <p class="mb-0 mt-1 text-sm tabular-nums text-secondary-500">
               Трансфер {{ money.format(tour.transferPrice) }} ₽
             </p>
-            <p class="mb-0 mt-2 text-sm font-medium tabular-nums text-md3-onPrimaryContainer">
+            <p class="mb-0 mt-2 text-sm font-medium tabular-nums text-primary-800">
               Прибыль {{ money.format(tour.profit) }} ₽
             </p>
           </div>
@@ -381,40 +395,40 @@
       </header>
 
       <div class="flex flex-wrap gap-2">
-        <v-btn
-          :variant="mode === 'view' ? 'flat' : 'outlined'"
+        <UButton
+          :variant="mode === 'view' ? 'solid' : 'outline'"
           color="primary"
           @click="mode = 'view'"
         >
           Просмотр
-        </v-btn>
-        <v-btn :variant="mode === 'edit' ? 'flat' : 'outlined'" color="primary" @click="openEdit">
+        </UButton>
+        <UButton :variant="mode === 'edit' ? 'solid' : 'outline'" color="primary" @click="openEdit">
           Редактирование
-        </v-btn>
-        <v-btn
+        </UButton>
+        <UButton
           v-if="!tour.syncedWithAlean"
           color="primary"
-          variant="tonal"
+          variant="soft"
           :loading="reservePending"
           :disabled="!canReserve || reservePending"
           @click="reserveMutation.mutate(tour.id)"
         >
           Создать в Алеан
-        </v-btn>
+        </UButton>
       </div>
-      <v-alert
+      <UAlert
         v-if="tour.syncedWithAlean"
-        type="info"
-        variant="tonal"
-        text="Заявка создана в Алеане. Оплатите тур в личном кабинете Алеана."
+        color="info"
+        variant="subtle"
+        description="Заявка создана в Алеане. Оплатите тур в личном кабинете Алеана."
       />
-      <p v-else-if="!canReserve" class="m-0 text-sm text-md3-onSurfaceVariant">
+      <p v-else-if="!canReserve" class="m-0 text-sm text-secondary-500">
         Выбор тура для кабинета не сохранён
       </p>
 
       <section
         v-if="tour.syncedWithAlean"
-        class="rounded-3xl bg-md3-primaryContainer px-6 py-6 text-md3-onPrimaryContainer"
+        class="rounded-3xl bg-primary-100 px-6 py-6 text-primary-800"
       >
         <h2 class="m-0 text-base font-semibold">Кабинет Алеана</h2>
         <p class="mb-0 mt-2 text-sm">Синхронизировано с Алеаном</p>
@@ -477,17 +491,17 @@
       </section>
 
       <div v-if="mode === 'view'" class="grid gap-x-6 gap-y-6 lg:grid-cols-2">
-        <section class="rounded-3xl bg-md3-primaryContainer px-6 py-6 text-md3-onPrimaryContainer">
+        <section class="rounded-3xl bg-primary-100 px-6 py-6 text-primary-800">
           <h2 class="m-0 text-base font-semibold">Контакт</h2>
           <a
             :href="phoneHref(tour.contactPhone)"
-            class="mt-2 inline-block text-lg font-semibold text-md3-onPrimaryContainer no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+            class="mt-2 inline-block text-lg font-semibold text-primary-800 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
           >
             {{ tour.contactPhone }}
           </a>
           <a
             :href="`mailto:${tour.contactEmail}`"
-            class="mt-1 block text-sm text-md3-onPrimaryContainer no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+            class="mt-1 block text-sm text-primary-800 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
           >
             {{ tour.contactEmail }}
           </a>
@@ -496,51 +510,51 @@
           </p>
         </section>
 
-        <section class="rounded-3xl bg-md3-surface px-6 py-6">
-          <h2 class="m-0 text-base font-semibold text-md3-onSurface">Поездка</h2>
-          <div class="mt-3 space-y-1 text-sm leading-5 text-md3-onSurface">
+        <section class="rounded-3xl bg-neutral-50 px-6 py-6">
+          <h2 class="m-0 text-base font-semibold text-secondary-900">Поездка</h2>
+          <div class="mt-3 space-y-1 text-sm leading-5 text-secondary-900">
             <p class="m-0">{{ tour.packetName }}</p>
             <p v-if="tour.tourName" class="m-0">{{ tour.tourName }}</p>
             <p class="m-0">{{ tour.placing }}</p>
             <p class="m-0">{{ guestsPhrase(tour.adults, tour.childrenAges) }}</p>
             <p v-if="tour.city" class="m-0">{{ tour.city }}</p>
-            <p v-if="tour.confirmRequired" class="m-0 font-medium text-md3-primary">
+            <p v-if="tour.confirmRequired" class="m-0 font-medium text-primary-700">
               Подтверждение по запросу
             </p>
           </div>
         </section>
 
         <section class="lg:col-span-2">
-          <h2 class="m-0 text-base font-semibold text-md3-onSurface">Туристы</h2>
+          <h2 class="m-0 text-base font-semibold text-secondary-900">Туристы</h2>
           <div class="mt-4 grid gap-x-12 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
             <article
               v-for="(tourist, index) in tour.tourists"
               :key="tourist.id"
-              class="border-0 border-l-4 border-solid border-md3-primary pl-4"
+              class="border-0 border-l-4 border-solid border-primary-700 pl-4"
             >
-              <p class="m-0 text-sm text-md3-onSurfaceVariant">
+              <p class="m-0 text-sm text-secondary-500">
                 {{ touristTitle(tourist, index) }}
               </p>
-              <h3 class="mb-0 mt-1 text-base font-semibold leading-6 text-md3-onSurface">
+              <h3 class="mb-0 mt-1 text-base font-semibold leading-6 text-secondary-900">
                 {{ personName([tourist.lastName, tourist.firstName, tourist.middleName]) }}
               </h3>
-              <p class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+              <p class="mb-0 mt-1 text-sm text-secondary-500">
                 {{ personName([tourist.lastNameLat, tourist.firstNameLat, tourist.middleNameLat]) }}
               </p>
-              <p class="mb-0 mt-3 text-sm text-md3-onSurface">
+              <p class="mb-0 mt-3 text-sm text-secondary-900">
                 {{ tourist.gender === 'MALE' ? 'Мужской' : 'Женский' }},
                 {{ formatStayDate(tourist.birthday) }}
               </p>
-              <p class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+              <p class="mb-0 mt-1 text-sm text-secondary-500">
                 {{ documentTypeLabel(tourist.documentType) }}
                 {{ tourist.documentNumber }}
               </p>
-              <p class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+              <p class="mb-0 mt-1 text-sm text-secondary-500">
                 {{ tourist.documentCountry }}, выдан {{ formatStayDate(tourist.documentIssuedAt) }}
               </p>
               <a
                 :href="phoneHref(tourist.phone)"
-                class="mt-2 inline-block text-sm text-md3-onSurface no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+                class="mt-2 inline-block text-sm text-secondary-900 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
               >
                 {{ tourist.phone }}
               </a>
@@ -549,38 +563,36 @@
         </section>
 
         <section v-if="tour.flight" class="lg:col-span-2">
-          <h2 class="m-0 text-base font-semibold text-md3-onSurface">Перелёт</h2>
+          <h2 class="m-0 text-base font-semibold text-secondary-900">Перелёт</h2>
           <div class="mt-4 grid gap-x-12 gap-y-6 lg:grid-cols-3">
             <article
               v-for="leg in tour.flight.legs"
               :key="`${leg.direction}-${leg.flightNumber}`"
-              class="rounded-3xl bg-md3-surface px-5 py-5"
+              class="rounded-3xl bg-neutral-50 px-5 py-5"
             >
-              <h3 class="m-0 text-base font-semibold text-md3-onSurface">
+              <h3 class="m-0 text-base font-semibold text-secondary-900">
                 {{ flightTitle(leg.direction) }}
               </h3>
               <p
-                class="mb-0 mt-2 text-lg font-semibold tabular-nums leading-none text-md3-onSurface"
+                class="mb-0 mt-2 text-lg font-semibold tabular-nums leading-none text-secondary-900"
               >
                 {{ leg.departureTime }} — {{ leg.arrivalTime }}
               </p>
-              <p class="mb-0 mt-2 text-sm text-md3-onSurface">
+              <p class="mb-0 mt-2 text-sm text-secondary-900">
                 {{ leg.departureAirport }} — {{ leg.arrivalAirport }}
               </p>
-              <p class="mb-0 mt-2 text-sm text-md3-onSurfaceVariant">
+              <p class="mb-0 mt-2 text-sm text-secondary-500">
                 {{ formatStayDate(leg.date) }}
               </p>
-              <p class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">{{ leg.flightNumber }}</p>
-              <p v-if="leg.carrier" class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+              <p class="mb-0 mt-1 text-sm text-secondary-500">{{ leg.flightNumber }}</p>
+              <p v-if="leg.carrier" class="mb-0 mt-1 text-sm text-secondary-500">
                 {{ leg.carrier }}
               </p>
-              <p v-if="leg.duration" class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+              <p v-if="leg.duration" class="mb-0 mt-1 text-sm text-secondary-500">
                 {{ leg.duration }}
               </p>
             </article>
-            <div
-              class="space-y-1 rounded-3xl bg-md3-primaryContainer px-5 py-5 text-sm text-md3-onPrimaryContainer"
-            >
+            <div class="space-y-1 rounded-3xl bg-primary-100 px-5 py-5 text-sm text-primary-800">
               <p v-if="tour.flight.placeClass" class="m-0">{{ tour.flight.placeClass }}</p>
               <p class="m-0">Багаж туда: {{ tour.flight.withBaggage ? 'есть' : 'нет' }}</p>
               <p class="m-0">Багаж обратно: {{ tour.flight.backWithBaggage ? 'есть' : 'нет' }}</p>
@@ -604,39 +616,39 @@
           </ul>
         </section>
 
-        <section class="rounded-3xl bg-md3-surface px-6 py-6 lg:col-span-2">
-          <h2 class="m-0 text-base font-semibold text-md3-onSurface">Трансфер и услуги</h2>
+        <section class="rounded-3xl bg-neutral-50 px-6 py-6 lg:col-span-2">
+          <h2 class="m-0 text-base font-semibold text-secondary-900">Трансфер и услуги</h2>
           <div class="mt-4 grid gap-x-12 gap-y-6 lg:grid-cols-3">
             <div v-if="tour.transfer">
-              <p class="m-0 text-sm font-semibold text-md3-onSurface">{{ tour.transfer.name }}</p>
-              <p class="mb-0 mt-1 text-sm tabular-nums text-md3-onSurface">
+              <p class="m-0 text-sm font-semibold text-secondary-900">{{ tour.transfer.name }}</p>
+              <p class="mb-0 mt-1 text-sm tabular-nums text-secondary-900">
                 {{ money.format(tour.transfer.price) }} ₽
               </p>
               <a
                 v-if="tour.transfer.forConnect"
                 :href="phoneHref(tour.transfer.forConnect)"
-                class="mt-2 inline-block text-sm text-md3-onSurface no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+                class="mt-2 inline-block text-sm text-secondary-900 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
               >
                 Телефон для встречи {{ tour.transfer.forConnect }}
               </a>
-              <p v-if="tour.transfer.nameBoard" class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+              <p v-if="tour.transfer.nameBoard" class="mb-0 mt-1 text-sm text-secondary-500">
                 Табличка: {{ tour.transfer.nameBoard }}
               </p>
-              <p v-if="tour.transfer.wishes" class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+              <p v-if="tour.transfer.wishes" class="mb-0 mt-1 text-sm text-secondary-500">
                 Комментарий: {{ tour.transfer.wishes }}
               </p>
             </div>
-            <p v-else class="m-0 text-sm text-md3-onSurfaceVariant">Трансфер не выбран</p>
+            <p v-else class="m-0 text-sm text-secondary-500">Трансфер не выбран</p>
 
             <div v-if="tour.meals.length">
-              <h3 class="m-0 text-sm font-semibold text-md3-onSurface">Питание</h3>
-              <ul class="mb-0 mt-2 list-none space-y-1 p-0 text-sm text-md3-onSurface">
+              <h3 class="m-0 text-sm font-semibold text-secondary-900">Питание</h3>
+              <ul class="mb-0 mt-2 list-none space-y-1 p-0 text-sm text-secondary-900">
                 <li v-for="meal in tour.meals" :key="meal">{{ meal }}</li>
               </ul>
             </div>
             <div v-if="tour.services.length">
-              <h3 class="m-0 text-sm font-semibold text-md3-onSurface">Услуги</h3>
-              <ul class="mb-0 mt-2 list-none space-y-1 p-0 text-sm text-md3-onSurface">
+              <h3 class="m-0 text-sm font-semibold text-secondary-900">Услуги</h3>
+              <ul class="mb-0 mt-2 list-none space-y-1 p-0 text-sm text-secondary-900">
                 <li v-for="service in tour.services" :key="service">{{ service }}</li>
               </ul>
             </div>
@@ -644,10 +656,8 @@
         </section>
       </div>
 
-      <form v-else class="grid gap-6 lg:grid-cols-2" @submit.prevent="save">
-        <section
-          class="rounded-3xl bg-md3-primaryContainer px-6 py-6 text-md3-onPrimaryContainer lg:col-span-2"
-        >
+      <UForm v-else :validate="validate" :state="form" class="grid gap-6 lg:grid-cols-2" @submit="save">
+        <section class="rounded-3xl bg-primary-100 px-6 py-6 text-primary-800 lg:col-span-2">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 class="m-0 text-base font-semibold">Аккаунт</h2>
@@ -656,181 +666,139 @@
               </p>
             </div>
             <div class="flex gap-2">
-              <v-btn
-                size="small"
-                variant="flat"
-                color="primary"
-                :prepend-icon="mdiAccountSearchOutline"
-                @click="userSearchOpen = true"
-              >
+              <UButton size="sm" color="primary" @click="userSearchOpen = true">
+                <template #leading>
+                  <UIcon name="i-lucide-user-search" class="size-4" />
+                </template>
                 {{ linkedLabel ? 'Сменить' : 'Найти' }}
-              </v-btn>
-              <v-btn v-if="form.userId" size="small" variant="text" @click="unlinkUser">
+              </UButton>
+              <UButton v-if="form.userId" size="sm" variant="ghost" @click="unlinkUser">
                 Отвязать
-              </v-btn>
+              </UButton>
             </div>
           </div>
           <div class="mt-4 grid gap-x-4 gap-y-4 lg:grid-cols-3">
-            <v-select
-              v-model="form.status"
-              label="Статус"
-              :items="statusItems"
-              variant="outlined"
-              density="comfortable"
-              hide-details
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="form.contactEmail"
-              label="Email"
-              type="email"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <PhoneInput
-              v-model="form.contactPhone"
-              label="Телефон"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
+            <UFormField name="status" label="Статус">
+              <USelect
+                v-model="form.status"
+                :items="statusItems"
+                value-key="value"
+                label-key="label"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField name="contactEmail" label="Email">
+              <UInput v-model="form.contactEmail" type="email" class="w-full" />
+            </UFormField>
+            <PhoneInput v-model="form.contactPhone" name="contactPhone" label="Телефон" />
           </div>
         </section>
 
         <section
           v-for="(tourist, index) in form.tourists"
           :key="tourist.id"
-          class="rounded-3xl border-0 border-l-4 border-solid border-md3-primary bg-md3-surface px-6 py-6 lg:col-span-2"
+          class="rounded-3xl border-0 border-l-4 border-solid border-primary-700 bg-neutral-50 px-6 py-6 lg:col-span-2"
         >
-          <p class="m-0 text-sm text-md3-onSurfaceVariant">{{ touristTitle(tourist, index) }}</p>
-          <h2 class="mb-0 mt-1 text-lg font-semibold leading-tight text-md3-onSurface">
+          <p class="m-0 text-sm text-secondary-500">{{ touristTitle(tourist, index) }}</p>
+          <h2 class="mb-0 mt-1 text-lg font-semibold leading-tight text-secondary-900">
             {{
               personName([tourist.lastName, tourist.firstName, tourist.middleName]) ||
               'Имя не заполнено'
             }}
           </h2>
-          <p class="mb-0 mt-1 text-sm text-md3-onSurfaceVariant">
+          <p class="mb-0 mt-1 text-sm text-secondary-500">
             {{
               personName([tourist.lastNameLat, tourist.firstNameLat, tourist.middleNameLat]) ||
               'Латиница не заполнена'
             }}
           </p>
 
-          <h3 class="mb-0 mt-6 text-sm font-semibold text-md3-onSurface">Имя</h3>
-          <div class="mt-3 grid gap-x-4 lg:grid-cols-3">
-            <v-text-field
-              v-model="tourist.lastName"
-              label="Фамилия"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="tourist.firstName"
-              label="Имя"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="tourist.middleName"
-              label="Отчество"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
+          <h3 class="mb-0 mt-6 text-sm font-semibold text-secondary-900">Имя</h3>
+          <div class="mt-3 grid gap-4 lg:grid-cols-3">
+            <UFormField :name="`tourists.${index}.lastName`" label="Фамилия">
+              <UInput v-model="tourist.lastName" class="w-full" />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.firstName`" label="Имя">
+              <UInput v-model="tourist.firstName" class="w-full" />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.middleName`" label="Отчество">
+              <UInput
+                :model-value="tourist.middleName ?? undefined"
+                class="w-full"
+                @update:model-value="tourist.middleName = $event == null ? null : String($event)"
+              />
+            </UFormField>
           </div>
 
-          <h3 class="mb-0 mt-2 text-sm font-semibold text-md3-onSurface">Латиница</h3>
-          <div class="mt-3 grid gap-x-4 lg:grid-cols-3">
-            <v-text-field
-              v-model="tourist.lastNameLat"
-              label="Фамилия латиницей"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="tourist.firstNameLat"
-              label="Имя латиницей"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="tourist.middleNameLat"
-              label="Отчество латиницей"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
+          <h3 class="mb-0 mt-2 text-sm font-semibold text-secondary-900">Латиница</h3>
+          <div class="mt-3 grid gap-4 lg:grid-cols-3">
+            <UFormField :name="`tourists.${index}.lastNameLat`" label="Фамилия латиницей">
+              <UInput v-model="tourist.lastNameLat" class="w-full" />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.firstNameLat`" label="Имя латиницей">
+              <UInput v-model="tourist.firstNameLat" class="w-full" />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.middleNameLat`" label="Отчество латиницей">
+              <UInput
+                :model-value="tourist.middleNameLat ?? undefined"
+                class="w-full"
+                @update:model-value="tourist.middleNameLat = $event == null ? null : String($event)"
+              />
+            </UFormField>
           </div>
 
-          <h3 class="mb-0 mt-2 text-sm font-semibold text-md3-onSurface">Документ</h3>
-          <div class="mt-3 grid gap-x-4 lg:grid-cols-3">
-            <v-text-field
-              v-model="tourist.birthday"
-              label="Дата рождения"
-              type="date"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-select
-              v-model="tourist.gender"
-              label="Пол"
-              :items="genderItems"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-select
-              v-model="tourist.documentType"
-              label="Документ"
-              :items="documentItems"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="tourist.documentNumber"
-              label="Номер документа"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="tourist.documentIssuedAt"
-              label="Дата выдачи"
-              type="date"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
-            <v-text-field
-              v-model="tourist.documentCountry"
-              label="Страна документа"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
-            />
+          <h3 class="mb-0 mt-2 text-sm font-semibold text-secondary-900">Документ</h3>
+          <div class="mt-3 grid gap-4 lg:grid-cols-3">
+            <UFormField :name="`tourists.${index}.birthday`" label="Дата рождения">
+              <UInput v-model="tourist.birthday" type="date" class="w-full" />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.gender`" label="Пол">
+              <USelect
+                v-model="tourist.gender"
+                :items="genderItems"
+                value-key="value"
+                label-key="label"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.documentType`" label="Документ">
+              <USelect
+                v-model="tourist.documentType"
+                :items="documentItems"
+                value-key="value"
+                label-key="label"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.documentNumber`" label="Номер документа">
+              <UInput v-model="tourist.documentNumber" class="w-full" />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.documentIssuedAt`" label="Дата выдачи">
+              <UInput v-model="tourist.documentIssuedAt" type="date" class="w-full" />
+            </UFormField>
+            <UFormField :name="`tourists.${index}.documentCountry`" label="Страна документа">
+              <UInput v-model="tourist.documentCountry" class="w-full" />
+            </UFormField>
             <PhoneInput
               v-model="tourist.phone"
+              :name="`tourists.${index}.phone`"
               label="Телефон"
-              variant="outlined"
-              density="comfortable"
-              bg-color="surface"
               class="lg:col-span-3 lg:max-w-sm"
             />
           </div>
         </section>
 
         <div class="flex flex-wrap items-center gap-4 lg:col-span-2">
-          <v-btn color="primary" type="submit" size="large" :loading="saving">Сохранить</v-btn>
-          <v-alert v-if="saveError" class="m-0" type="error" variant="tonal" :text="saveError" />
+          <UButton color="primary" type="submit" size="lg" :loading="saving">Сохранить</UButton>
+          <UAlert
+            v-if="saveError"
+            class="m-0"
+            color="error"
+            variant="subtle"
+            :description="saveError"
+          />
         </div>
-      </form>
+      </UForm>
 
       <UserSearchDialog v-model:is-open="userSearchOpen" @on-user-select="applyUser" />
     </template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
   import type { ICitySearchItem } from '#shared/types/response/search.response';
-  import { mdiArrowLeftCircleOutline } from '@mdi/js';
-  import TourSearchLocation from '~/common/ui/booking/TourSearchLocation.vue';
+      import TourSearchLocation from '~/common/ui/booking/TourSearchLocation.vue';
+  import AppModal from '~/common/ui/base/AppModal.vue';
 
   interface Props {
     modelValue: boolean;
@@ -24,15 +24,13 @@
   const props = defineProps<Props>();
   const emit = defineEmits<Emits>();
 
-  const { isMobileOrTablet } = useDevice();
-
-  const localModelValue = computed({
+  const isOpen = computed({
     get: () => props.modelValue,
     set: (value: boolean) => emit('update:modelValue', value),
   });
 
   function close() {
-    localModelValue.value = false;
+    isOpen.value = false;
   }
 
   function handleDepartCitySelect(city: AleanDepartCityOption) {
@@ -57,73 +55,26 @@
 </script>
 
 <template>
-  <v-dialog v-model="localModelValue" :fullscreen="isMobileOrTablet" width="720px">
-    <v-card
-      :class="[
-        'modal',
-        {
-          modal_desktop: !isMobileOrTablet,
-          'h-full': isMobileOrTablet,
-        },
-      ]"
-    >
-      <v-card-item>
-        <div class="modal__header">
-          <v-btn :icon="mdiArrowLeftCircleOutline" variant="tonal" @click="close" />
-          <div>
-            <h3 class="font-bold">Маршрут</h3>
-            <p class="text-sm text-md3-onSurfaceVariant">Сначала вылет, потом куда прилетаем</p>
-          </div>
-        </div>
-
-        <div class="modal__content w-full min-w-0">
-          <TourSearchLocation
-            class="w-full min-w-0"
-            :depart-cities="departCities"
-            :cities="cities"
-            :selected-depart-city="selectedDepartCity"
-            :selected-city="selectedCity"
-            :tour-all-abkhazia="tourAllAbkhazia"
-            @depart-city-select="handleDepartCitySelect"
-            @city-select="handleCitySelect"
-            @all-abkhazia-select="handleAllAbkhaziaSelect"
-            @need-depart-city="handleNeedDepartCity"
-            @destination-selected="handleDestinationSelected"
-          />
-        </div>
-      </v-card-item>
-    </v-card>
-  </v-dialog>
+  <AppModal
+    v-model:open="isOpen"
+    title="Маршрут"
+    description="Сначала вылет, потом куда прилетаем"
+    modal-class="max-w-[720px]"
+  >
+    <div class="max-h-[70vh] w-full min-w-0 overflow-y-auto">
+      <TourSearchLocation
+        class="w-full min-w-0"
+        :depart-cities="departCities"
+        :cities="cities"
+        :selected-depart-city="selectedDepartCity"
+        :selected-city="selectedCity"
+        :tour-all-abkhazia="tourAllAbkhazia"
+        @depart-city-select="handleDepartCitySelect"
+        @city-select="handleCitySelect"
+        @all-abkhazia-select="handleAllAbkhaziaSelect"
+        @need-depart-city="handleNeedDepartCity"
+        @destination-selected="handleDestinationSelected"
+      />
+    </div>
+  </AppModal>
 </template>
-
-<style scoped lang="scss">
-  .modal__header {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    margin-bottom: 32px;
-  }
-
-  .modal__content {
-    overflow-y: auto;
-    scrollbar-width: thin;
-
-    &::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    &::-webkit-scrollbar-track {
-      border-radius: 10px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      border-radius: 10px;
-    }
-  }
-
-  .modal_desktop {
-    .modal__content {
-      height: 560px;
-    }
-  }
-</style>

@@ -1,45 +1,54 @@
 <template>
-  <v-form ref="formRef" @submit.prevent="submit">
-    <h2 class="title">Подтвердите ваш код</h2>
-    <p class="info">
-      Мы отправили код подтверждения на адрес
-      <span class="text-md3-primary">{{ maskEmail(currentEmail) }}</span
-      >. Пожалуйста, проверьте вашу почту и введите код ниже.
+  <UForm :validate="validate" :state="state" @submit="submit">
+    <p class="m-0 mb-5 text-sm leading-relaxed text-secondary-500">
+      Код отправили на
+      <span class="font-medium text-primary-700">{{ maskEmail(currentEmail) }}</span>.
+      Введите его ниже.
     </p>
-    <v-otp-input
-      v-model="otpCode"
-      length="6"
-      type="number"
-      :rules="otpRules"
-      auto-focus
-    ></v-otp-input>
+    <UFormField name="code" class="mb-5">
+      <div class="flex justify-center">
+        <UPinInput v-model="otpDigits" :length="6" size="lg" otp autofocus />
+      </div>
+    </UFormField>
 
-    <BtnPrimary type="submit" :loading="isLoading" class="btn mb-8" width="200px">
-      Подтвердить
-    </BtnPrimary>
-    <div class="text-caption action text-sm mb-4">
-      Не получили код?
-      <a href="#" @click.prevent="sendNewCode">{{
-        !isResendDisabled ? 'Отправить новый' : `Повторно отправить через ${remainingTime}с`
-      }}</a>
-    </div>
-    <div class="text-caption text-sm mb-4">
-      Изменить почту? <a href="#" @click.prevent="stepBack">Вернуться назад</a>
+    <BtnPrimary type="submit" :loading="isLoading" block class="rounded-full"> Подтвердить </BtnPrimary>
+    <div class="mt-4 flex flex-col gap-2 text-sm text-secondary-500">
+      <p class="m-0">
+        Не получили код?
+        <button
+          type="button"
+          class="cursor-pointer border-0 bg-transparent p-0 font-medium text-primary-700 disabled:cursor-default disabled:text-secondary-400"
+          :disabled="isResendDisabled"
+          @click="sendNewCode"
+        >
+          {{
+            !isResendDisabled ? 'Отправить новый' : `Повторно через ${remainingTime} с`
+          }}
+        </button>
+      </p>
+      <p class="m-0">
+        <button
+          type="button"
+          class="cursor-pointer border-0 bg-transparent p-0 font-medium text-primary-700"
+          @click="stepBack"
+        >
+          Изменить почту
+        </button>
+      </p>
     </div>
 
-    <div v-if="serverErrors.length" style="color: red; margin-top: 16px">
+    <div v-if="serverErrors.length" class="mt-4 text-error-700">
       <ul>
         <li v-for="(error, index) in serverErrors" :key="index">
           {{ error }}
         </li>
       </ul>
     </div>
-  </v-form>
+  </UForm>
 </template>
 
 <script lang="ts" setup>
-  import { computed, ref } from 'vue';
-  import type { VForm } from 'vuetify/components';
+  import { computed, reactive, ref, watch } from 'vue';
   import { ApiError, apiFetch, readApiErrorMessages } from '~/common/api/client';
   import { AuthAPI } from '~/modules/Auth/api/auth.api';
   import useAuthStep from '~/modules/Auth/composables/useAuthStep';
@@ -52,7 +61,6 @@
     if (!localPart || !domain) {
       return email;
     }
-    // Оставляем первые 2 символа локальной части и заменяем остальное на точки
     const maskedLocalPart = localPart.length > 2 ? `${localPart.substring(0, 2)}...` : localPart;
     return `${maskedLocalPart}@${domain}`;
   };
@@ -64,7 +72,6 @@
     onSuccess: [user: IAuthUser];
   }>();
 
-  const formRef = ref<InstanceType<typeof VForm>>();
   const isResendDisabled = ref(true);
   const remainingTime = ref(60);
   let resendInterval: NodeJS.Timeout | null = null;
@@ -113,26 +120,21 @@
     }
   }
 
-  const otpCode = ref('');
+  const otpDigits = ref<string[]>([]);
+  const state = reactive({ code: '' });
+  function validate(form: { code: string }) {
+    if (form.code.length === 6) return [];
+    return [{ name: 'code', message: 'Код должен содержать 6 цифр' }];
+  }
+
+  watch(otpDigits, (digits) => {
+    state.code = digits.join('');
+  }, { deep: true });
+
   const isLoading = ref(false);
   const serverErrors = ref<string[]>([]);
 
-  const otpRules = [
-    (v: string) => !!v || 'Код обязателен для заполнения',
-    (v: string) => v.length === 6 || 'Код должен содержать 6 цифр',
-  ];
-
   const submit = async () => {
-    if (formRef.value) {
-      const { valid } = await formRef.value.validate();
-      if (!valid) {
-        return;
-      }
-    } else {
-      console.error('Form ref is not defined');
-      return;
-    }
-
     isLoading.value = true;
     serverErrors.value = [];
 
@@ -144,7 +146,7 @@
 
       const user = await AuthAPI.verifyAuth(authStep.value.authType, {
         email: currentEmail.value,
-        code: otpCode.value,
+        code: state.code,
       });
       emit('onSuccess', user);
     } catch (error: unknown) {
@@ -158,16 +160,3 @@
     }
   };
 </script>
-
-<style scoped lang="scss">
-  .info {
-    font-size: 14px;
-    margin-top: 16px;
-    margin-bottom: 16px;
-    @apply text-md3-onSurfaceVariant;
-  }
-  .btn {
-    margin-top: 16px;
-    margin-bottom: 32px;
-  }
-</style>

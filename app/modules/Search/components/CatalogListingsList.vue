@@ -84,7 +84,10 @@
       />
     </div>
     <div v-if="hasMore && !filtering" class="loading-indicator">
-      <v-progress-circular color="#7059FF" indeterminate></v-progress-circular>
+      <div
+        class="h-8 w-8 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+        aria-hidden="true"
+      />
     </div>
     <div v-if="hasMore && !filtering && !listLoading" ref="observer" class="observer"></div>
   </div>

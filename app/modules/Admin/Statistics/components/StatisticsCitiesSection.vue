@@ -34,12 +34,22 @@
   function formatMetricValue(key: keyof StatisticsMetrics, value: number) {
     return key === 'revenue' ? currencyFormatter.format(value) : String(value);
   }
+
+  const cityAccordionItems = computed(() =>
+    props.cities.map((city) => ({
+      label: city.cityName,
+      value: city.cityName,
+      city,
+    })),
+  );
 </script>
 
 <template>
   <div class="mt-8">
     <div v-if="loading" class="mb-4 flex justify-center py-8">
-      <v-progress-circular indeterminate color="primary"></v-progress-circular>
+      <div
+        class="size-8 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+      />
     </div>
 
     <StatisticsSummaryCards v-if="!loading" :metrics="metrics" :summary-charts="summaryCharts" />
@@ -60,102 +70,76 @@
           </p>
         </div>
 
-        <v-chip color="primary" variant="tonal" size="small">
+        <UBadge color="primary" variant="soft" size="sm">
           {{ props.cities.length }} городов в выборке
-        </v-chip>
+        </UBadge>
       </div>
 
-      <v-expansion-panels class="city-list" variant="accordion" multiple>
-        <v-expansion-panel
-          v-for="city in props.cities"
-          :key="city.cityName"
-          class="city-panel"
-          elevation="0"
-        >
-          <v-expansion-panel-title class="city-panel__title">
-            <span class="city-head">
-              <span class="city-head__name">{{ city.cityName }}</span>
-              <span class="city-head__profit">
-                {{ formatMetricValue('revenue', city.metrics.revenue) }}
-              </span>
+      <UAccordion
+        type="multiple"
+        :items="cityAccordionItems"
+        :ui="{
+          item: 'rounded-none border-x-0 border-t-0 border-b border-slate-900/10 bg-transparent',
+          trigger:
+            'min-h-[52px] w-full touch-manipulation justify-between gap-2 px-0 py-3 hover:bg-slate-900/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#535a92] focus-visible:-outline-offset-2 motion-reduce:transition-none',
+          label: 'min-w-0 flex-1 text-left font-normal normal-case tracking-normal',
+          content: 'p-0',
+          body: 'px-0 pb-4 pt-0',
+        }"
+      >
+        <template #default="{ item }">
+          <span class="city-head">
+            <span class="city-head__name">{{ item.city.cityName }}</span>
+            <span class="city-head__profit">
+              {{ formatMetricValue('revenue', item.city.metrics.revenue) }}
             </span>
-          </v-expansion-panel-title>
+          </span>
+        </template>
 
-          <v-expansion-panel-text>
-            <dl class="city-metrics">
-              <div
-                v-for="metricCard in cityMetricCards"
-                :key="`${city.cityName}-${metricCard.key}`"
-              >
-                <dt>{{ metricCard.title }}</dt>
-                <dd>{{ formatMetricValue(metricCard.key, city.metrics[metricCard.key]) }}</dd>
-              </div>
-            </dl>
-
-            <div v-if="city.listingTypes.length > 0" class="city-types">
-              <h4>Типы жилья</h4>
-              <ul>
-                <li v-for="listingType in city.listingTypes" :key="listingType.listingType">
-                  <div class="city-type">
-                    <span class="city-type__name">{{ listingType.listingType }}</span>
-                    <span class="city-type__profit">
-                      {{ formatMetricValue('revenue', listingType.metrics.revenue) }}
-                    </span>
-                  </div>
-                  <p>
-                    {{ listingType.metrics.submits }} заявок,
-                    {{ listingType.metrics.bookings }} броней,
-                    {{ listingType.metrics.whatsup }} WhatsApp
-                  </p>
-                </li>
-              </ul>
+        <template #body="{ item }">
+          <dl class="city-metrics">
+            <div
+              v-for="metricCard in cityMetricCards"
+              :key="`${item.city.cityName}-${metricCard.key}`"
+            >
+              <dt>{{ metricCard.title }}</dt>
+              <dd>{{ formatMetricValue(metricCard.key, item.city.metrics[metricCard.key]) }}</dd>
             </div>
-          </v-expansion-panel-text>
-        </v-expansion-panel>
-      </v-expansion-panels>
+          </dl>
+
+          <div v-if="item.city.listingTypes.length > 0" class="city-types">
+            <h4>Типы жилья</h4>
+            <ul>
+              <li v-for="listingType in item.city.listingTypes" :key="listingType.listingType">
+                <div class="city-type">
+                  <span class="city-type__name">{{ listingType.listingType }}</span>
+                  <span class="city-type__profit">
+                    {{ formatMetricValue('revenue', listingType.metrics.revenue) }}
+                  </span>
+                </div>
+                <p>
+                  {{ listingType.metrics.submits }} заявок,
+                  {{ listingType.metrics.bookings }} броней,
+                  {{ listingType.metrics.whatsup }} WhatsApp
+                </p>
+              </li>
+            </ul>
+          </div>
+        </template>
+      </UAccordion>
     </section>
 
-    <v-alert
+    <UAlert
       v-if="!loading && cities.length === 0"
-      type="info"
-      variant="tonal"
+      color="info"
+      variant="subtle"
       class="mt-6 rounded-3xl border border-slate-200"
-    >
-      Нет данных для отображения за выбранный период
-    </v-alert>
+      description="Нет данных для отображения за выбранный период"
+    />
   </div>
 </template>
 
 <style scoped>
-  .city-list :deep(.v-expansion-panel) {
-    background: transparent;
-    border-radius: 0;
-  }
-
-  .city-list :deep(.v-expansion-panel::after) {
-    border-color: rgba(15, 23, 42, 0.12);
-  }
-
-  .city-list :deep(.v-expansion-panel-title) {
-    min-height: 52px;
-    padding: 12px 0;
-    letter-spacing: 0;
-    touch-action: manipulation;
-  }
-
-  .city-list :deep(.v-expansion-panel-title:hover) {
-    background: rgba(15, 23, 42, 0.03);
-  }
-
-  .city-list :deep(.v-expansion-panel-title:focus-visible) {
-    outline: 2px solid #535a92;
-    outline-offset: -2px;
-  }
-
-  .city-list :deep(.v-expansion-panel-text__wrapper) {
-    padding: 0 0 16px;
-  }
-
   .city-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -262,12 +246,6 @@
   @media (min-width: 720px) {
     .city-metrics {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .city-list :deep(.v-expansion-panel-title) {
-      transition: none;
     }
   }
 </style>

@@ -97,6 +97,13 @@ export default defineEventHandler(async (event) => {
       dailyPrice: selectedOffer.dailyPrice,
       placingName: selectedOffer.placingName,
       packetName: selectedOffer.packetName.trim(),
+      packetId: '',
+      roomPlacingId: '',
+      available: null,
+      confirmRequired: false,
+      hotelOptionSpecial: null,
+      services: [],
+      mealServices: [],
     },
   };
 

@@ -1,12 +1,9 @@
 <script setup lang="ts">
   import type { PricePeriodResponse } from '#shared/types/response/listing.response';
-  import { mdiCalendar } from '@mdi/js';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
-  import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
-  import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
   import { getRoomString, getWordWithProperEnding } from '#shared/utils/wordForms';
-
+  import VTitle from '~/common/ui/base/VTitle.vue';
+  import { chipIcon } from '~/modules/Listing/widgets/listing-page/lib/chipIcons';
   const { listing: listingState } = useListing();
   const listing = computed(() => {
     const currentListing = listingState.value;
@@ -124,151 +121,154 @@
 
     return result;
   });
+
+  const factChips = computed(() => {
+    const current = listing.value;
+    if (current.isHotelType) return [];
+
+    const chips: { key: string; icon: string; label: string }[] = [];
+    if (current.places) {
+      chips.push({
+        key: 'places',
+        icon: 'i-lucide-bed',
+        label: getWordWithProperEnding(current.places, 'место'),
+      });
+    }
+    if (current.area) {
+      chips.push({ key: 'area', icon: 'i-lucide-ruler', label: `${current.area} м²` });
+    }
+    if (current.roomCount) {
+      chips.push({
+        key: 'rooms',
+        icon: 'i-lucide-door-open',
+        label: getRoomString(current.roomCount),
+      });
+    }
+    if (current.flatProperties) {
+      chips.push({
+        key: 'floor',
+        icon: 'i-lucide-layers',
+        label: `Этаж: ${current.flatProperties.floor} из ${current.flatProperties.maxFloor}`,
+      });
+      if (current.flatProperties.elevator) {
+        chips.push({ key: 'elevator', icon: 'i-lucide-arrow-up-down', label: 'Есть лифт' });
+      }
+    }
+    return chips;
+  });
 </script>
 
 <template>
-  <div class="info mt-6">
-    <h2 class="info__title">Описание</h2>
-    <div v-if="!listing.isHotelType" class="info__chips">
-      <div v-if="listing.places" class="chip">
-        <BedIcon />
-        <span>
-          {{ getWordWithProperEnding(listing.places, 'место') }}
-        </span>
+  <div class="mt-6">
+    <VTitle title="Описание" align="left" />
+    <div v-if="factChips.length" class="mt-4 mb-4 flex flex-wrap gap-3">
+      <div
+        v-for="chip in factChips"
+        :key="chip.key"
+        class="inline-flex items-center gap-2 rounded-full border border-secondary-600 px-3 py-1.5 text-sm text-secondary-900"
+      >
+        <UIcon :name="chip.icon" class="size-4 shrink-0 text-primary-700" />
+        <span>{{ chip.label }}</span>
       </div>
-      <!-- Добавляем информацию о дополнительных местах -->
-
-      <div v-if="listing.area" class="chip">
-        <FitIcon />
-        <span> {{ listing.area }} м<sup>2</sup> </span>
-      </div>
-      <div v-if="listing.roomCount" class="chip">
-        <RoomsIcon />
-        <span>
-          {{ getRoomString(listing.roomCount) }}
-        </span>
-      </div>
-      <template v-if="listing.flatProperties">
-        <div class="chip">
-          <span>
-            Этаж: {{ listing.flatProperties.floor }} из {{ listing.flatProperties.maxFloor }}
-          </span>
-        </div>
-        <div v-if="listing.flatProperties.elevator" class="chip">
-          <span> Есть лифт </span>
-        </div>
-      </template>
     </div>
 
     <p
       id="descriptionRef"
-      class="info__text text-md3-onSurfaceVariant mb-6 mt-4"
-      style="white-space: pre-wrap"
-      :class="{ 'info__text--collapsed': !showFull && isTruncatable }"
+      class="mt-4 mb-6 text-sm leading-6 whitespace-pre-wrap text-secondary-500"
+      :class="
+        !showFull &&
+        isTruncatable &&
+        'max-h-[200px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]'
+      "
     >
       {{ listing.description }}
     </p>
-    <v-alert v-if="extraPlacesInfo" type="info" color="primary" :text="extraPlacesInfo"></v-alert>
-    <button v-if="isTruncatable" class="read-more-button text-md3-primary mb-4" @click="toggle">
+    <UAlert v-if="extraPlacesInfo" color="info" variant="subtle" :description="extraPlacesInfo" />
+    <button
+      v-if="isTruncatable"
+      type="button"
+      class="mb-4 cursor-pointer border-0 bg-transparent p-0 font-medium text-primary-700"
+      @click="toggle"
+    >
       {{ showFull ? 'Скрыть' : 'Показать ещё' }}
     </button>
 
-    <div class="info__amenities mt-4">
-      <h3 class="info__subtitle">Какие удобства вас ждут</h3>
-      <v-chip-group column>
-        <v-chip v-for="amenity of listing.amenities" :key="amenity" variant="outlined">{{
-          amenity
-        }}</v-chip>
-      </v-chip-group>
+    <div class="mt-4">
+      <h3 class="mb-3 text-base font-semibold text-secondary-900">Какие удобства вас ждут</h3>
+      <div class="flex flex-wrap gap-2">
+        <span
+          v-for="amenity of listing.amenities"
+          :key="amenity"
+          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 px-3 text-sm font-medium text-secondary-900"
+        >
+          <UIcon :name="chipIcon(amenity)" class="size-4 shrink-0 text-primary-700" />
+          {{ amenity }}
+        </span>
+      </div>
     </div>
-    <div v-if="listing.infrastructure.length > 0" class="info__amenities mt-4">
-      <h3 class="info__subtitle">Инфраструктура</h3>
-      <v-chip-group column>
-        <v-chip
+    <div v-if="listing.infrastructure.length > 0" class="mt-4">
+      <h3 class="mb-3 text-base font-semibold text-secondary-900">Инфраструктура</h3>
+      <div class="flex flex-wrap gap-2">
+        <span
           v-for="infrastructure of listing.infrastructure"
           :key="infrastructure"
-          variant="outlined"
+          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 px-3 text-sm font-medium text-secondary-900"
         >
+          <UIcon :name="chipIcon(infrastructure)" class="size-4 shrink-0 text-primary-700" />
           {{ infrastructure }}
-        </v-chip>
-      </v-chip-group>
-    </div>
-    <div v-if="listing.food.length > 0" class="info__food mt-4">
-      <h3 class="info__subtitle">Питание</h3>
-      <v-chip-group column>
-        <v-chip v-for="food of listing.food" :key="food" variant="outlined">{{ food }}</v-chip>
-      </v-chip-group>
-      <div v-if="listing.foodDescription" class="info__text">
-        <v-alert type="info" class="mt-4" color="primary" variant="outlined">
-          <template #text>
-            <p style="white-space: pre-wrap">{{ listing.foodDescription }}</p>
-          </template>
-        </v-alert>
+        </span>
       </div>
-      <div v-if="!listing.isHotelType && listing.pricePeriods.length > 0" class="mt-4 mb-6">
-        <v-btn
-          variant="tonal"
-          :prepend-icon="mdiCalendar"
-          style="margin-top: 8px"
-          @click="togglePrices"
+    </div>
+    <div v-if="listing.food.length > 0" class="mt-4">
+      <h3 class="mb-3 text-base font-semibold text-secondary-900">Питание</h3>
+      <div class="flex flex-wrap gap-2">
+        <span
+          v-for="food of listing.food"
+          :key="food"
+          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 px-3 text-sm font-medium text-secondary-900"
         >
-          <v-fade-transition mode="out-in">
-            <span :key="showPrices ? 'expanded' : 'collapsed'">{{
-              showPrices ? 'Скрыть цены' : 'См. все цены'
-            }}</span>
-          </v-fade-transition>
-        </v-btn>
-
-        <v-scroll-y-transition>
-          <div
-            ref="priceContainer"
-            :class="{ expanded: showPrices }"
-            style="overflow: hidden; max-height: 0; transition: max-height 0.3s ease-in-out"
-          >
-            <v-table>
-              <thead>
-                <tr>
-                  <th class="text-left">Дата</th>
-                  <th class="text-left">Цена</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="period of formattedPricePeriods" :key="period.range">
-                  <td>{{ period.range }}</td>
-                  <td>{{ period.price.toLocaleString('ru-RU') }} ₽</td>
-                </tr>
-              </tbody>
-            </v-table>
-          </div>
-        </v-scroll-y-transition>
+          <UIcon :name="chipIcon(food)" class="size-4 shrink-0 text-primary-700" />
+          {{ food }}
+        </span>
+      </div>
+      <UAlert
+        v-if="listing.foodDescription"
+        title="Описание питания"
+        :description="listing.foodDescription"
+        class="mt-4"
+        variant="subtle"
+      />
+    </div>
+    <div v-if="!listing.isHotelType && listing.pricePeriods.length > 0" class="mt-4 mb-6">
+      <UButton color="neutral" variant="soft" class="mt-2" @click="togglePrices">
+        <template #leading>
+          <UIcon name="i-lucide-calendar" class="size-[18px]" />
+        </template>
+        {{ showPrices ? 'Скрыть цены' : 'См. все цены' }}
+      </UButton>
+      <div
+        ref="priceContainer"
+        class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out"
+      >
+        <table class="mt-2 w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-neutral-300">
+              <th class="py-2 pr-4 font-medium">Дата</th>
+              <th class="py-2 font-medium">Цена</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="period of formattedPricePeriods"
+              :key="period.range"
+              class="border-b border-neutral-200"
+            >
+              <td class="py-2 pr-4">{{ period.range }}</td>
+              <td class="py-2">{{ period.price.toLocaleString('ru-RU') }} ₽</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-  .info__chips {
-    @apply my-4 flex flex-wrap gap-3;
-  }
-
-  .chip {
-    @apply flex items-center gap-2 px-3 py-1.5 rounded-full text-md3-onSurface text-sm border
-	border-md3-outline bg-transparent;
-    border: 1px solid #4f525a;
-  }
-
-  .info__text--collapsed {
-    max-height: 200px;
-    overflow: hidden;
-    position: relative;
-    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  }
-
-  .read-more-button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-weight: 500;
-    padding: 0;
-  }
-</style>

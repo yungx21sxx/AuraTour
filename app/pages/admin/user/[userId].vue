@@ -1,26 +1,18 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import type { IListingCatalogResponse } from '#shared/types/response/listing.response';
-  import type { UserAnalyticsResponse } from '#shared/types/response/user-analytics.response';
-  import type { BookingStatus } from '#shared/types/response/booking.response';
-  import {
-    USERS_TABLE_ROLES,
-    type UsersTableRole,
-  } from '#shared/types/response/users-table.response';
-  import {
-    mdiArrowLeft,
-    mdiEmailOutline,
-    mdiPhone,
-    mdiRotateLeft,
-    mdiRotateRight,
-    mdiWhatsapp,
-  } from '@mdi/js';
-  import { computed, nextTick, ref, watch } from 'vue';
+import { SCOPES } from '#shared/auth/scopes';
+import type { IListingCatalogResponse } from '#shared/types/response/listing.response';
+import type { UserAnalyticsResponse } from '#shared/types/response/user-analytics.response';
+import type { BookingStatus } from '#shared/types/response/booking.response';
+import {
+USERS_TABLE_ROLES,
+type UsersTableRole,
+} from '#shared/types/response/users-table.response';
+    import { computed, nextTick, ref, watch } from 'vue';
   import { apiFetch, readApiErrorMessage } from '~/common/api/client';
   import { useAuthUser } from '~/common/auth/useAuthUser';
   import { formatDate } from '~/common/lib/dateUtils';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+    import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
   import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
   import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
   import UserDossierAnalytics from '~/modules/Admin/User/components/UserDossierAnalytics.vue';
@@ -200,7 +192,7 @@
   const serverError = ref('');
   const saveMessage = ref('');
   const bookingFilter = ref<BookingFilter>('ALL');
-  const avatarFile = ref<File | File[] | null>(null);
+  const avatarFile = ref<File | null>(null);
   const uploadedPhoto = ref<PhotoUploadResponse | null>(null);
   const fileLoading = ref(false);
 
@@ -407,35 +399,29 @@
 <template>
   <div v-if="profile">
     <NuxtLink
-      class="mb-[18px] inline-flex items-center gap-1.5 font-semibold text-md3-onSurface no-underline hover:text-md3-primary focus-visible:text-md3-primary"
+      class="mb-[18px] inline-flex items-center gap-1.5 font-semibold text-secondary-900 no-underline hover:text-primary-700 focus-visible:text-primary-700"
       to="/admin/users"
     >
-      <v-icon :icon="mdiArrowLeft" size="18"></v-icon>
+      <UIcon name="i-lucide-arrow-left" class="size-[18px]" />
       Пользователи
     </NuxtLink>
 
     <header class="dossier-head">
       <div class="dossier-head__identity">
-        <v-avatar class="dossier-head__avatar" color="primary" variant="tonal" size="64">
-          <v-img v-if="profile.avatar" :src="profile.avatar" cover></v-img>
-          <span v-else>{{ initial }}</span>
-        </v-avatar>
+        <UAvatar
+          class="dossier-head__avatar size-16 bg-primary-100 text-2xl font-semibold text-primary-700"
+          :src="profile.avatar || undefined"
+          :alt="fullName"
+          :text="profile.avatar ? undefined : initial"
+        />
 
         <div class="dossier-head__body">
           <h1 class="dossier-head__name">{{ fullName }}</h1>
           <div class="dossier-head__tags">
-            <v-chip color="primary" variant="tonal" size="small" rounded="lg">{{
-              roleTitle
-            }}</v-chip>
-            <v-chip
-              v-if="profile.isTemporary"
-              color="secondary"
-              variant="tonal"
-              size="small"
-              rounded="lg"
-            >
+            <UBadge color="primary" variant="soft" size="sm">{{ roleTitle }}</UBadge>
+            <UBadge v-if="profile.isTemporary" color="secondary" variant="soft" size="sm">
               Временный
-            </v-chip>
+            </UBadge>
           </div>
           <p class="dossier-head__since">
             Зарегистрирован {{ formatDate(new Date(profile.createdAt)) }}
@@ -443,40 +429,44 @@
         </div>
       </div>
 
-      <div class="dossier-actions">
-        <v-btn
-          class="dossier-actions__btn"
+      <div class="mt-3.5 grid grid-cols-1 gap-2 min-[720px]:flex min-[720px]:flex-wrap">
+        <UButton
+          class="w-full flex-col gap-1 py-2 min-[720px]:h-10 min-[720px]:w-auto min-[720px]:flex-row min-[720px]:py-0"
           :href="phoneHref"
           :disabled="!phoneHref"
-          :prepend-icon="mdiPhone"
           color="primary"
-          variant="tonal"
-          rounded="lg"
+          variant="soft"
         >
+          <template #leading>
+            <UIcon name="i-lucide-phone" class="size-[18px]" />
+          </template>
           Позвонить
-        </v-btn>
-        <v-btn
-          class="dossier-actions__btn"
+        </UButton>
+        <UButton
+          class="w-full flex-col gap-1 py-2 min-[720px]:h-10 min-[720px]:w-auto min-[720px]:flex-row min-[720px]:py-0"
           :href="whatsappHref"
           :disabled="!whatsappHref"
-          :prepend-icon="mdiWhatsapp"
           color="success"
-          variant="tonal"
-          rounded="lg"
+          variant="soft"
           target="_blank"
         >
+          <template #leading>
+            <UIcon name="i-lucide-message-circle" class="size-[18px]" />
+          </template>
           WhatsApp
-        </v-btn>
-        <v-btn
-          class="dossier-actions__btn"
+        </UButton>
+        <UButton
+          class="w-full flex-col gap-1 py-2 min-[720px]:h-10 min-[720px]:w-auto min-[720px]:flex-row min-[720px]:py-0"
           :href="mailHref"
           :disabled="!mailHref"
-          :prepend-icon="mdiEmailOutline"
-          variant="tonal"
-          rounded="lg"
+          color="neutral"
+          variant="soft"
         >
+          <template #leading>
+            <UIcon name="i-lucide-mail" class="size-[18px]" />
+          </template>
           Написать
-        </v-btn>
+        </UButton>
       </div>
 
       <dl class="dossier-facts">
@@ -518,37 +508,45 @@
       </dl>
     </header>
 
-    <v-tabs
+    <UTabs
       v-model="tab"
-      class="dossier-tabs"
+      class="mt-[18px]"
       color="primary"
-      align-tabs="start"
-      density="comfortable"
-    >
-      <v-tab v-for="item in dossierTabs" :key="item.value" :value="item.value">
-        {{ item.label }}
-      </v-tab>
-    </v-tabs>
+      variant="link"
+      :content="false"
+      :items="dossierTabs"
+      :ui="{ list: 'overflow-x-auto', trigger: 'px-3 font-semibold' }"
+    />
 
-    <v-tabs-window v-model="tab" class="mt-5" :touch="false">
-      <v-tabs-window-item v-if="showKpi" value="kpi">
-        <v-alert v-if="analyticsErrorMessage" type="error" variant="tonal">
-          {{ analyticsErrorMessage }}
-        </v-alert>
+    <div class="mt-5">
+      <div v-if="showKpi" v-show="tab === 'kpi'">
+        <UAlert
+          v-if="analyticsErrorMessage"
+          color="error"
+          variant="subtle"
+          :description="analyticsErrorMessage"
+        />
         <UserDossierAnalytics v-else-if="analytics" :analytics="analytics" section="kpi" />
-      </v-tabs-window-item>
+      </div>
 
-      <v-tabs-window-item value="trips">
-        <v-alert v-if="analyticsErrorMessage" type="error" variant="tonal">
-          {{ analyticsErrorMessage }}
-        </v-alert>
+      <div v-show="tab === 'trips'">
+        <UAlert
+          v-if="analyticsErrorMessage"
+          color="error"
+          variant="subtle"
+          :description="analyticsErrorMessage"
+        />
         <UserDossierAnalytics v-else-if="analytics" :analytics="analytics" section="trips" />
-      </v-tabs-window-item>
+      </div>
 
-      <v-tabs-window-item v-if="showObjects" value="objects">
-        <v-alert v-if="listingsErrorMessage" class="mb-4" type="error" variant="tonal">
-          {{ listingsErrorMessage }}
-        </v-alert>
+      <div v-if="showObjects" v-show="tab === 'objects'">
+        <UAlert
+          v-if="listingsErrorMessage"
+          class="mb-4"
+          color="error"
+          variant="subtle"
+          :description="listingsErrorMessage"
+        />
         <UserDossierAnalytics v-if="analytics?.owner" :analytics="analytics" section="owner" />
         <div
           v-if="listings && listings.count > 0"
@@ -562,13 +560,13 @@
             target="lk"
           />
         </div>
-        <p v-else-if="!listingsErrorMessage && !analytics?.owner" class="m-0 text-md3-onSurface">
+        <p v-else-if="!listingsErrorMessage && !analytics?.owner" class="m-0 text-secondary-900">
           Объектов нет.
         </p>
-      </v-tabs-window-item>
+      </div>
 
-      <v-tabs-window-item value="bookings">
-        <h2 class="mb-3.5 mt-0 text-xl font-semibold text-md3-onSurface">
+      <div v-show="tab === 'bookings'">
+        <h2 class="mb-3.5 mt-0 text-xl font-semibold text-secondary-900">
           Бронирования · {{ bookings?.length ?? 0 }}
         </h2>
         <div class="mb-4 flex flex-wrap gap-2">
@@ -576,11 +574,11 @@
             v-for="filter in bookingFilters"
             :key="filter.value"
             type="button"
-            class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-solid bg-transparent px-3 py-[7px] text-md3-onSurface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-solid bg-transparent px-3 py-[7px] text-secondary-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
             :class="
               bookingFilter === filter.value
-                ? 'border-transparent bg-md3-primaryContainer text-md3-primary'
-                : 'border-md3-outlineVariant'
+                ? 'border-transparent bg-primary-100 text-primary-700'
+                : 'border-neutral-300'
             "
             @click="bookingFilter = filter.value"
           >
@@ -600,77 +598,70 @@
             @on-update="onBookingsUpdate"
           />
         </div>
-        <p v-else class="m-0 text-md3-onSurface">
+        <p v-else class="m-0 text-secondary-900">
           {{ bookingFilter === 'ALL' ? 'Броней пока нет.' : 'В этом статусе броней нет.' }}
         </p>
-      </v-tabs-window-item>
+      </div>
 
-      <v-tabs-window-item v-if="canEditProfile" value="data">
+      <div v-if="canEditProfile" v-show="tab === 'data'">
         <div class="grid grid-cols-1 gap-5 pt-2 min-[800px]:grid-cols-2">
-          <v-select
-            v-if="isAdmin"
-            v-model="userEditFromData.role"
-            :items="userRoles"
-            item-title="name"
-            item-value="value"
-            label="Роль"
-            variant="outlined"
-            flat
-            hide-details
-            rounded="lg"
-          ></v-select>
-          <v-text-field
-            v-model="userEditFromData.name"
-            label="Имя"
-            variant="outlined"
-            flat
-            hide-details
-            rounded="lg"
-          ></v-text-field>
-          <v-text-field
-            v-model="userEditFromData.surname"
-            label="Фамилия"
-            variant="outlined"
-            flat
-            hide-details
-            rounded="lg"
-          ></v-text-field>
-          <v-text-field
-            v-model="userEditFromData.patronymic"
-            label="Отчество"
-            variant="outlined"
-            flat
-            hide-details
-            rounded="lg"
-          ></v-text-field>
-          <v-text-field
-            v-model="userEditFromData.email"
-            label="Почта"
-            type="email"
-            variant="outlined"
-            flat
-            hide-details
-            rounded="lg"
-            :readonly="isOwnAccount"
-          ></v-text-field>
+          <UFormField v-if="isAdmin" label="Роль">
+            <USelect
+              v-model="userEditFromData.role"
+              :items="userRoles.map((role) => ({ label: role.name, value: role.value }))"
+              value-key="value"
+              label-key="label"
+              class="w-full"
+            />
+          </UFormField>
+          <UFormField label="Имя">
+            <UInput v-model="userEditFromData.name" class="w-full" />
+          </UFormField>
+          <UFormField label="Фамилия">
+            <UInput
+              :model-value="userEditFromData.surname ?? undefined"
+              class="w-full"
+              @update:model-value="userEditFromData.surname = $event == null ? null : String($event)"
+            />
+          </UFormField>
+          <UFormField label="Отчество">
+            <UInput
+              :model-value="userEditFromData.patronymic ?? undefined"
+              class="w-full"
+              @update:model-value="
+                userEditFromData.patronymic = $event == null ? null : String($event)
+              "
+            />
+          </UFormField>
+          <UFormField label="Почта">
+            <UInput
+              :model-value="userEditFromData.email ?? undefined"
+              type="email"
+              class="w-full"
+              :readonly="isOwnAccount"
+              @update:model-value="userEditFromData.email = $event == null ? null : String($event)"
+            />
+          </UFormField>
           <PhoneInput v-model="userEditPhone" label="Телефон"></PhoneInput>
           <template v-if="showKpi">
-            <v-text-field
-              v-model="userEditFromData.telegram"
-              label="Telegram без @"
-              variant="outlined"
-              flat
-              hide-details
-              rounded="lg"
-            ></v-text-field>
-            <v-text-field
-              v-model="userEditFromData.maxMessengerLink"
-              label="Ссылка на MAX"
-              variant="outlined"
-              flat
-              hide-details
-              rounded="lg"
-            ></v-text-field>
+            <UFormField label="Telegram без @">
+              <UInput
+                :model-value="userEditFromData.telegram ?? undefined"
+                class="w-full"
+                @update:model-value="
+                  userEditFromData.telegram = $event == null ? null : String($event)
+                "
+              />
+            </UFormField>
+            <UFormField label="Ссылка на MAX">
+              <UInput
+                :model-value="userEditFromData.maxMessengerLink ?? undefined"
+                class="w-full"
+                @update:model-value="
+                  userEditFromData.maxMessengerLink = $event == null ? null : String($event)
+                "
+              />
+            </UFormField>
           </template>
         </div>
 
@@ -688,34 +679,33 @@
               v-if="uploadedPhoto?.photoId || profile.avatarId"
               class="absolute inset-x-0 bottom-0 flex justify-between bg-black/45"
             >
-              <v-btn
-                :icon="mdiRotateLeft"
-                size="x-small"
-                variant="text"
-                color="white"
+              <UButton
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                square
+                class="text-white"
                 aria-label="Повернуть влево"
                 @click="rotateAvatar('left')"
-              />
-              <v-btn
-                :icon="mdiRotateRight"
-                size="x-small"
-                variant="text"
-                color="white"
+              >
+                <UIcon name="i-lucide-rotate-ccw" class="size-4" />
+              </UButton>
+              <UButton
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                square
+                class="text-white"
                 aria-label="Повернуть вправо"
                 @click="rotateAvatar('right')"
-              />
+              >
+                <UIcon name="i-lucide-rotate-cw" class="size-4" />
+              </UButton>
             </div>
           </div>
-          <v-file-input
-            v-model="avatarFile"
-            class="min-w-[220px] flex-1"
-            label="Аватар"
-            variant="solo-filled"
-            flat
-            hide-details
-            rounded="lg"
-            :show-size="1000"
-          />
+          <UFormField label="Аватар" class="min-w-[220px] flex-1">
+            <UFileUpload v-model="avatarFile" variant="button" class="w-full" />
+          </UFormField>
           <BtnPrimary type="button" :loading="fileLoading" @click="uploadAvatar">
             Загрузить аватар
           </BtnPrimary>
@@ -726,14 +716,22 @@
             {{ isSaving ? 'Сохраняем' : 'Сохранить изменения' }}
           </BtnPrimary>
         </div>
-        <v-alert v-if="saveMessage" class="mt-4" type="success" variant="tonal">
-          {{ saveMessage }}
-        </v-alert>
-        <v-alert v-if="isError" class="mt-4" type="error" variant="tonal">{{
-          serverError
-        }}</v-alert>
-      </v-tabs-window-item>
-    </v-tabs-window>
+        <UAlert
+          v-if="saveMessage"
+          class="mt-4"
+          color="success"
+          variant="subtle"
+          :description="saveMessage"
+        />
+        <UAlert
+          v-if="isError"
+          class="mt-4"
+          color="error"
+          variant="subtle"
+          :description="serverError"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -780,39 +778,9 @@
 
   .dossier-head__since {
     margin: 8px 0 0;
-    color: rgba(var(--v-theme-on-surface), 0.72);
+    color: color-mix(in srgb, var(--color-secondary-900) 72%, transparent);
     font-size: 0.92rem;
     line-height: 1.35;
-  }
-
-  .dossier-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-
-    @media (max-width: 768px) {
-      grid-template-columns: repeat(1, minmax(0, 1fr));
-    }
-
-    gap: 8px;
-    margin-top: 14px;
-  }
-
-  .dossier-actions__btn {
-    width: 100%;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .dossier-actions :deep(.v-btn__content) {
-    flex-direction: column;
-    gap: 4px;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.15;
-  }
-
-  .dossier-actions :deep(.v-btn__prepend) {
-    margin: 0;
   }
 
   .dossier-facts {
@@ -821,7 +789,7 @@
     gap: 14px 20px;
     margin: 16px 0 0;
     padding: 14px 0 0;
-    border-top: 1px solid var(--md3-outlineVariant);
+    border-top: 1px solid var(--neutral-300);
   }
 
   .dossier-facts div {
@@ -836,7 +804,7 @@
   .dossier-facts dt {
     font-size: 13px;
     line-height: 1.3;
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
   }
 
   .dossier-facts dd {
@@ -854,13 +822,13 @@
   }
 
   .dossier-facts a:hover {
-    color: var(--md3-primary);
+    color: var(--primary-700);
   }
 
   .dossier-facts a:focus-visible {
-    outline: 2px solid var(--md3-primary);
+    outline: 2px solid var(--primary-700);
     outline-offset: 2px;
-    color: var(--md3-primary);
+    color: var(--primary-700);
   }
 
   .dossier-facts__mark,
@@ -870,34 +838,12 @@
     font-size: 13px;
     font-weight: 500;
     line-height: 1.3;
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
   }
 
   .dossier-facts__empty {
     margin-top: 0;
     font-size: 15px;
-  }
-
-  .dossier-tabs {
-    margin-top: 18px;
-  }
-
-  .dossier-tabs :deep(.v-slide-group__container) {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .dossier-tabs :deep(.v-slide-group__content) {
-    transform: none !important;
-  }
-
-  .dossier-tabs :deep(.v-tab) {
-    flex: 0 0 auto;
-    min-width: 0;
-    padding-inline: 12px;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
   }
 
   @media (min-width: 720px) {
@@ -907,28 +853,6 @@
 
     .dossier-head__name {
       font-size: 2rem;
-    }
-
-    .dossier-actions {
-      display: flex;
-      flex-wrap: wrap;
-    }
-
-    .dossier-actions__btn {
-      width: auto;
-      height: 40px !important;
-      min-height: 40px;
-      padding-top: 0;
-      padding-bottom: 0;
-    }
-
-    .dossier-actions :deep(.v-btn__content) {
-      flex-direction: row;
-      white-space: nowrap;
-    }
-
-    .dossier-actions :deep(.v-btn__prepend) {
-      margin-inline-end: 8px;
     }
   }
 </style>

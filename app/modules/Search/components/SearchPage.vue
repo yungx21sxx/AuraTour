@@ -207,15 +207,24 @@
     class="flex min-h-[60vh] items-center justify-center max-md:min-h-[50vh] max-md:p-4"
   >
     <div class="p-8 text-center max-md:p-4">
-      <v-progress-circular color="primary" indeterminate size="64" />
+      <div
+        class="mx-auto h-16 w-16 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+        aria-hidden="true"
+      />
       <p class="mt-4 text-center">Загружаем результаты поиска...</p>
     </div>
   </div>
 
   <div v-else-if="pageError" class="py-8 max-md:min-h-[50vh] max-md:p-4">
     <div class="wrapper">
-      <v-alert type="error" title="Ошибка загрузки" :text="pageError.message" class="mb-4" />
-      <v-btn color="primary" @click="reloadPage">Обновить страницу</v-btn>
+      <UAlert
+        color="error"
+        variant="soft"
+        title="Ошибка загрузки"
+        :description="pageError.message"
+        class="mb-4"
+      />
+      <UButton color="primary" @click="reloadPage">Обновить страницу</UButton>
     </div>
   </div>
 
@@ -230,7 +239,7 @@
     >
       <aside
         v-if="showCatalogFilters"
-        class="relative hidden self-start overflow-visible rounded-xl border border-[rgba(106,109,117,0.3)] bg-md3-surface px-4 pb-6 pt-4 min-[951px]:block"
+        class="relative hidden self-start overflow-visible rounded-xl border border-[rgba(106,109,117,0.3)] bg-neutral-50 px-4 pb-6 pt-4 min-[951px]:block"
       >
         <div class="mb-6 flex items-center justify-between">
           <h3 class="font-bold">Фильтры</h3>
@@ -245,16 +254,15 @@
       </aside>
 
       <section class="min-h-[400px]">
-        <v-alert
+        <UAlert
           v-if="showVpnImagesAlert"
           class="mb-4"
-          type="info"
-          variant="outlined"
           color="primary"
-          closable
+          variant="outline"
+          close
           title="Если пользуетесь VPN"
-          text="Картинки объектов могут не отображаться при включённом VPN. Отключите VPN или обновите страницу."
-          @click:close="dismissVpnImagesAlert"
+          description="Картинки объектов могут не отображаться при включённом VPN. Отключите VPN или обновите страницу."
+          @update:open="(v) => !v && dismissVpnImagesAlert()"
         />
         <ChosenFiltersChips
           v-if="search.isAnyFilterSelected && !search.noToursFound"
@@ -269,31 +277,30 @@
           <div
             v-if="!search.noToursFound"
             id="listings"
-            class="text-lg font-semibold text-md3-onSurfaceVariant"
+            class="text-lg font-semibold text-secondary-500"
           >
             {{ search.listingsCountText }}
           </div>
-          <VSelect
+          <USelect
             v-if="!search.noToursFound"
             :model-value="search.sortBy"
-            hide-details
             class="inline-block max-w-[250px] max-[600px]:mb-4 max-[600px]:mt-4 max-[600px]:w-full max-[600px]:max-w-[500px]"
             :items="sortOptions"
-            item-title="text"
-            density="compact"
-            variant="outlined"
+            label-key="text"
+            value-key="value"
+        
             @update:model-value="catalogService.setSort"
           />
         </div>
 
-        <v-select
+        <USelect
           v-if="search.listingsCount > 0 && isAdmin && !managersPending"
-          :model-value="search.selectedManagerId"
-          clearable
-          :items="managers"
-          item-title="fullName"
-          item-value="id"
-          label="Администратор"
+          :model-value="search.selectedManagerId ?? undefined"
+          :items="(managers ?? []) as { id: number; fullName: string }[]"
+          label-key="fullName"
+          value-key="id"
+          placeholder="Администратор"
+          class="mb-4"
           @update:model-value="catalogService.setManager"
         />
         <CatalogMapButton
@@ -330,19 +337,19 @@
           @reset="catalogService.resetFiltersAndScroll"
           @select-departure="selectSuggestedDeparture"
         />
-        <v-alert
+        <UAlert
           v-if="search.listingsCount === 0 && search.catalogKind !== 'tours'"
-          type="warning"
-          color="secondaryContainer"
+          color="warning"
+          variant="soft"
           title="У вас есть активные фильтры!"
-          text="Попробуйте сбросить их, чтобы увидеть все объекты."
+          description="Попробуйте сбросить их, чтобы увидеть все объекты."
         >
-          <div class="mt-4">
-            <v-btn color="onSecondaryContainer" @click="catalogService.resetFiltersAndScroll"
-              >Сбросить фильтры</v-btn
-            >
-          </div>
-        </v-alert>
+          <template #actions>
+            <UButton color="neutral" variant="soft" @click="catalogService.resetFiltersAndScroll">
+              Сбросить фильтры
+            </UButton>
+          </template>
+        </UAlert>
       </section>
     </main>
 

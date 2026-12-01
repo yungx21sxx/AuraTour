@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline, mdiClose } from '@mdi/js';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
+  import AppModal from '~/common/ui/base/AppModal.vue';
+      import { useAuthUser } from '~/common/auth/useAuthUser';
   import useListing from '~/modules/Listing/entities/listing/model/useListing';
   import { formatDate } from '~/common/lib/listing/dates';
   import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
@@ -9,7 +9,6 @@
 
   const { listing, mainListingData } = useListing();
   const authUser = useAuthUser();
-  const { isMobile } = useDevice();
   const chosenRoomId = ref<number | null>(null);
   const isOpen = defineModel<boolean>({ required: true });
 
@@ -21,6 +20,10 @@
   const datePickerModal = ref(false);
   const isLoading = ref(false);
   const error = ref(false);
+
+  const roomItems = computed(() =>
+    (listing.value?.rooms ?? []).map((room) => ({ label: room.name, value: room.id })),
+  );
 
   const createCloseDates = async () => {
     const closedBy = authUser.value && authUser.value.role === 'ADMIN' ? 'ADMIN' : 'LANDLORD';
@@ -47,48 +50,50 @@
       dateRange.value.start = null;
       dateRange.value.end = null;
       isOpen.value = false;
-    } catch (e) {
+    } catch {
       error.value = true;
     }
   };
 </script>
 
 <template>
-  <v-dialog v-model="isOpen" :fullscreen="isMobile" max-width="500px">
-    <v-card>
-      <v-toolbar>
-        <v-btn :icon="mdiClose" @click="isOpen = false"></v-btn>
-        <v-toolbar-title>Добавить даты закрытия</v-toolbar-title>
-      </v-toolbar>
-      <v-card-text>
-        <div
-          class="bg-md3-surfaceVariant py-2 px-4 mb-4 flex items-center gap-4 rounded-xl"
-          @click="datePickerModal = true"
-        >
-          <v-icon :icon="mdiCalendarMonthOutline"></v-icon>
-          <span v-if="dateRange.start && dateRange.end"
-            >{{ formatDate(dateRange.start) }} - {{ formatDate(dateRange.end) }}</span
+  <AppModal v-model:open="isOpen" title="Добавить даты закрытия" modal-class="max-w-[500px]">
+        <div class="space-y-4">
+          <button
+            type="button"
+            class="mb-4 flex w-full cursor-pointer items-center gap-4 rounded-xl bg-neutral-200 px-4 py-2"
+            @click="datePickerModal = true"
           >
-          <span v-else>Выберите даты проживания</span>
-        </div>
-        <DateRangePickModal v-model:range="dateRange" v-model:is-open="datePickerModal" />
-        <v-textarea v-model="comment" label="Комментарий (необязательно)" />
-        <v-select
-          v-if="listing?.isHotelType"
-          v-model="chosenRoomId"
-          :items="listing?.rooms ?? []"
-          item-title="name"
-          item-value="id"
-          label="Выберите номер"
-          required
-        ></v-select>
-      </v-card-text>
-      <v-card-actions>
-        <v-btn color="primary" @click="createCloseDates">Создать</v-btn>
-      </v-card-actions>
-      <v-alert v-if="error" type="error">Что-то пошло не так</v-alert>
-    </v-card>
-  </v-dialog>
-</template>
+            <UIcon name="i-lucide-calendar" class="size-[22px]" />
+            <span v-if="dateRange.start && dateRange.end">
+              {{ formatDate(dateRange.start) }} - {{ formatDate(dateRange.end) }}
+            </span>
+            <span v-else>Выберите даты проживания</span>
+          </button>
+          <DateRangePickModal v-model:range="dateRange" v-model:is-open="datePickerModal" />
 
-<style scoped lang="scss"></style>
+          <UFormField label="Комментарий (необязательно)">
+            <UTextarea
+              :model-value="comment ?? undefined"
+              :rows="3"
+              @update:model-value="comment = $event == null ? null : String($event)"
+            />
+          </UFormField>
+
+          <UFormField v-if="listing?.isHotelType" label="Выберите номер" required>
+            <USelect
+              :model-value="chosenRoomId ?? undefined"
+              :items="roomItems"
+              @update:model-value="chosenRoomId = $event == null ? null : Number($event)"
+              value-key="value"
+              label-key="label"
+            />
+          </UFormField>
+        </div>
+
+        <UButton class="mt-4" color="primary" :loading="isLoading" @click="createCloseDates">
+          Создать
+        </UButton>
+        <UAlert v-if="error" color="error" variant="subtle" class="mt-4" description="Что-то пошло не так" />
+  </AppModal>
+</template>

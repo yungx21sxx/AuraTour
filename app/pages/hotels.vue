@@ -89,7 +89,11 @@
   <div class="booking-container">
     <div v-if="isLoading" class="loading-overlay">
       <div class="loading-content">
-        <v-progress-circular indeterminate color="#7059FF" size="64"></v-progress-circular>
+        <span
+          class="inline-block size-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-700"
+          role="status"
+          aria-label="Загрузка"
+        />
         <div class="loading-text">Загрузка модуля бронирования...</div>
       </div>
     </div>
@@ -214,7 +218,7 @@
       }
     }
     &__info {
-      border-left: 3px solid var(--md3-primary);
+      border-left: 3px solid var(--primary-700);
       padding: 4px 0 4px 12px;
       margin-bottom: 32px;
 
@@ -225,7 +229,7 @@
       }
 
       button {
-        color: var(--md3-primary);
+        color: var(--primary-700);
       }
     }
     &__body {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiAccountOutline, mdiCalendarMonthOutline } from '@mdi/js';
-  import { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils';
+      import { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils';
   import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
   import type {
     BookingDatesState,
@@ -34,12 +33,12 @@
     <div class="grid md:grid-cols-2" :class="compact ? 'gap-2' : 'gap-3'">
       <button
         type="button"
-        class="rounded-xl border border-md3-outlineVariant bg-md3-surface px-3 py-2 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+        class="rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 text-left transition hover:border-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
         @click="emit('open-date-modal')"
       >
-        <div class="text-sm text-md3-onSurfaceVariant">Даты</div>
-        <div class="mt-1 flex items-center gap-2 text-base font-medium text-md3-onSurface">
-          <v-icon :icon="mdiCalendarMonthOutline" size="18" />
+        <div class="text-sm text-secondary-500">Даты</div>
+        <div class="mt-1 flex items-center gap-2 text-base font-medium text-secondary-900">
+          <UIcon name="i-lucide-calendar" class="size-[18px]" />
           <span v-if="bookingDates.checkIn && bookingDates.checkOut">
             {{ beautifyDate(bookingDates.checkIn) }} -
             {{ beautifyDate(bookingDates.checkOut) }}
@@ -52,12 +51,12 @@
         <template #activator="{ activatorProps, describedGroup }">
           <button
             type="button"
-            class="rounded-xl border border-md3-outlineVariant bg-md3-surface px-3 py-2 text-left transition hover:border-md3-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-md3-primary"
+            class="rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 text-left transition hover:border-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
             v-bind="activatorProps"
           >
-            <div class="text-sm text-md3-onSurfaceVariant">Гости</div>
-            <div class="mt-1 flex items-center gap-2 text-base font-medium text-md3-onSurface">
-              <v-icon :icon="mdiAccountOutline" size="18" />
+            <div class="text-sm text-secondary-500">Гости</div>
+            <div class="mt-1 flex items-center gap-2 text-base font-medium text-secondary-900">
+              <UIcon name="i-lucide-user" class="size-[18px]" />
               <span>{{ describedGroup }}</span>
             </div>
           </button>

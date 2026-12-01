@@ -9,6 +9,7 @@ uploads
 videos
 .cursor
 .agents
+.claude
 server/routes
 prisma/dev.db
 

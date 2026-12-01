@@ -82,9 +82,13 @@
 <template>
   <div>
     <!-- Loading State -->
-    <div v-if="isLoading" class="loading-container">
-      <div class="loading-content">
-        <v-progress-circular color="primary" indeterminate size="64" />
+    <div v-if="isLoading" class="flex min-h-[60vh] items-center justify-center">
+      <div class="p-8 text-center">
+        <div
+          class="h-16 w-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-700"
+          role="status"
+          aria-label="Загрузка"
+        />
         <p class="mt-4 text-center">
           {{
             listingType === 'ALEAN'
@@ -108,16 +112,9 @@
         <!-- Listing Header -->
         <ListingHeader />
 
-        <section id="gallery" class="gallery-section">
-          <!-- Desktop Gallery -->
-          <div v-if="!isMobileOrTablet" class="gallery-desktop">
-            <GalleryDesktopPreviews />
-          </div>
-
-          <!-- Mobile Gallery -->
-          <div v-else class="gallery-mobile">
-            <GalleryMainSlider />
-          </div>
+        <section id="gallery" class="mb-8">
+          <GalleryDesktopPreviews v-if="!isMobileOrTablet" />
+          <GalleryMainSlider v-else />
 
           <!-- Gallery Modals -->
           <GalleryFullScreenModal />
@@ -126,13 +123,14 @@
       </div>
 
       <!-- Main Content Grid -->
-      <div class="content-grid wrapper">
-        <!-- Left Column -->
-        <div class="content-main">
+      <div
+        class="wrapper mt-8 grid grid-cols-1 gap-4 min-[951px]:grid-cols-[minmax(0,1fr)_340px] min-[951px]:gap-6"
+      >
+        <div class="min-w-0">
           <!-- Video Player (только для обычных листингов) -->
           <section
             v-if="listingType === 'REGULAR' && listing?.videos && listing.videos.length > 0"
-            class="section video-section"
+            class="mb-8"
           >
             <client-only>
               <Suspense>
@@ -141,7 +139,7 @@
             </client-only>
           </section>
 
-          <section v-if="listingType === 'REGULAR'" class="section">
+          <section v-if="listingType === 'REGULAR'" class="mb-8">
             <client-only>
               <Suspense>
                 <VideoUploader v-if="access.fullAccess || access.isListingOwner" />
@@ -150,35 +148,42 @@
           </section>
 
           <!-- Rooms -->
-          <section id="rooms" class="section">
+          <section id="rooms" class="mb-8 last:mb-0 md:mb-12 md:last:mb-0">
             <AleanRooms v-if="listingType === 'ALEAN'" />
             <ListingRooms v-else />
           </section>
 
           <!-- Description -->
-          <section id="description" class="section">
+          <section id="description" class="mb-8 last:mb-0 md:mb-12 md:last:mb-0">
             <AleanListingDescription v-if="listingType === 'ALEAN'" />
             <ListingDescription v-else />
           </section>
 
           <!-- Rules -->
-          <section id="rules" class="section">
+          <section id="rules" class="mb-8 last:mb-0 md:mb-12 md:last:mb-0">
             <ListingRules hydrate-never />
           </section>
 
           <!-- Map -->
-          <section id="map" class="section">
+          <section id="map" class="mb-8 last:mb-0 md:mb-12 md:last:mb-0">
             <ListingYMap v-if="mapLoaded" />
-            <div v-else class="map-placeholder">
-              <v-progress-circular color="primary" indeterminate />
+            <div
+              v-else
+              class="flex h-[300px] flex-col items-center justify-center rounded-xl border border-neutral-300 bg-neutral-50"
+            >
+              <div
+                class="h-10 w-10 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+                role="status"
+                aria-label="Загрузка карты"
+              />
               <p class="mt-2">Загружаем карту...</p>
             </div>
           </section>
         </div>
 
         <!-- Right Column - Booking Form -->
-        <div class="content-sidebar">
-          <div class="booking-form-sticky">
+        <div class="max-[950px]:order-first">
+          <div class="static min-[951px]:sticky min-[951px]:top-16">
             <ListingBookingForm />
           </div>
         </div>
@@ -193,103 +198,3 @@
     </template>
   </div>
 </template>
-
-<style scoped lang="scss">
-  .loading-container {
-    min-height: 60vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    .loading-content {
-      text-align: center;
-      padding: 2rem;
-    }
-  }
-
-  .error-container {
-    min-height: 60vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 2rem;
-  }
-
-  .gallery-section {
-    margin-bottom: 2rem;
-  }
-
-  .content-grid {
-    display: grid;
-    grid-template-columns: 1fr 340px;
-    gap: 24px;
-    margin-top: 2rem;
-
-    @media (max-width: 950px) {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-  }
-
-  .content-main {
-    min-width: 0; // Prevents grid blowout
-  }
-
-  .content-sidebar {
-    @media (max-width: 950px) {
-      order: -1; // Show booking form first on mobile
-    }
-  }
-
-  .booking-form-sticky {
-    position: sticky;
-    top: 4rem;
-
-    @media (max-width: 950px) {
-      position: static;
-    }
-  }
-
-  .section {
-    margin-bottom: 3rem;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    @media (max-width: 768px) {
-      margin-bottom: 2rem;
-    }
-  }
-
-  .section-header {
-    margin-bottom: 1.5rem;
-  }
-
-  .section-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: rgb(var(--v-theme-primary));
-    margin: 0;
-
-    @media (max-width: 768px) {
-      font-size: 1.25rem;
-    }
-  }
-
-  .video-section {
-    margin-bottom: 2rem;
-  }
-
-  .map-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 300px;
-    background: rgb(var(--v-theme-surface));
-    border-radius: 12px;
-    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  }
-</style>

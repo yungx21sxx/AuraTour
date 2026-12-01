@@ -38,28 +38,33 @@
   </swiper>
   <div class="swiper-multiply__footer mb-4">
     <div class="btns">
-      <v-btn
-        aria-label="Left"
-        :icon="mdiArrowLeft"
-        variant="tonal"
+      <UButton
+        color="neutral"
+        variant="soft"
+        square
+        aria-label="Назад"
         @click="swiperController.slidePrev()"
-      ></v-btn>
-      <v-btn
-        aria-label="Right"
-        :icon="mdiArrowRight"
-        variant="tonal"
+      >
+        <UIcon name="i-lucide-arrow-left" class="size-[22px]" />
+      </UButton>
+      <UButton
+        color="neutral"
+        variant="soft"
+        square
+        aria-label="Вперёд"
         @click="swiperController.slideNext()"
-      ></v-btn>
+      >
+        <UIcon name="i-lucide-arrow-right" class="size-[22px]" />
+      </UButton>
     </div>
 
     <div class="action">
-      <v-btn
-        variant="outlined"
-        class="gallery__btn"
-        :prepend-icon="mdiImage"
-        @click="galleyThumbsModalIsOpen = true"
-        >Показать все фото</v-btn
-      >
+      <UButton variant="outline" color="primary" @click="galleyThumbsModalIsOpen = true">
+        <template #leading>
+          <UIcon name="i-lucide-image" class="size-5" />
+        </template>
+        Показать все фото
+      </UButton>
     </div>
   </div>
 </template>
@@ -74,8 +79,6 @@
   import 'swiper/css/scrollbar';
 
   import 'swiper/css/mousewheel';
-
-  import { mdiArrowLeft, mdiArrowRight, mdiImage } from '@mdi/js';
 
   import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
 
@@ -132,10 +135,9 @@
     height: 10px !important;
   }
 
-  .swiper-button-next:after,
-  .swiper-button-prev:after {
-    color: white !important;
-    padding: 16px;
+  .swiper-button-next,
+  .swiper-button-prev {
+    color: white;
   }
 
   .swiper-multiply {

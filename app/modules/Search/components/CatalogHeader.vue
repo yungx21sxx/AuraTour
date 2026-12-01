@@ -1,13 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiAirplane,
-    mdiBedOutline,
-    mdiChevronRight,
-    mdiHomeOutline,
-    mdiMagnify,
-    mdiMapMarkerOutline,
-  } from '@mdi/js';
-
+    
   import type { BookingSearchMode } from '~/common/stores/useBookingData';
   import BookingSearchModeSwitch from '~/common/ui/booking/BookingSearchModeSwitch.vue';
   import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
@@ -35,6 +27,17 @@
 
   const breadcrumbItems = computed(() => (isToursPage.value ? tourBreadcrumbs : breadcrumbs.value));
 
+  const breadcrumbNavItems = computed(() =>
+    breadcrumbItems.value.map((item) => ({
+      label: item.title,
+      to: item.disabled ? undefined : item.href,
+      class: item.disabled
+        ? 'font-semibold text-secondary-900'
+        : 'text-secondary-500 hover:text-primary-700',
+      disabled: item.disabled,
+    })),
+  );
+
   const pageTitle = computed(() => {
     if (isToursPage.value) return 'Туры в Абхазию';
     return (
@@ -45,66 +48,52 @@
 
   function getBreadcrumbIcon(title: string, index: number) {
     if (title === 'Главная') {
-      return mdiHomeOutline;
+      return 'i-lucide-house';
     }
 
     if (title === 'Туры') {
-      return mdiAirplane;
+      return 'i-lucide-plane';
     }
 
     if (title === 'Поиск') {
-      return mdiMagnify;
+      return 'i-lucide-search';
     }
 
-    return index === breadcrumbs.value.length - 1 ? mdiBedOutline : mdiMapMarkerOutline;
+    return index === breadcrumbs.value.length - 1 ? 'i-lucide-bed' : 'i-lucide-map-pin';
   }
 </script>
 
 <template>
   <header class="flex flex-col justify-center">
     <div class="wrapper">
-      <v-breadcrumbs
-        :items="breadcrumbItems"
+      <UBreadcrumb
+        :items="breadcrumbNavItems"
         class="mt-10 overflow-x-auto px-0 py-1"
+        :ui="{ link: 'px-1 transition-colors gap-1.5' }"
       >
-        <template #item="{ item, index }">
-          <v-breadcrumbs-item
-            :href="item.href"
-            :disabled="item.disabled"
-            class="px-1 transition-colors"
-            :class="
-              item.disabled
-                ? 'font-semibold text-md3-onSurface'
-                : 'text-md3-onSurfaceVariant hover:text-md3-primary'
-            "
-          >
-            <span class="flex items-center gap-1.5 whitespace-nowrap">
-              <v-icon
-                :icon="getBreadcrumbIcon(item.title, index)"
-                :color="item.disabled ? 'primary' : undefined"
-                size="17"
-              />
-              <span>{{ item.title }}</span>
-            </span>
-          </v-breadcrumbs-item>
+        <template #item-leading="{ item, index }">
+          <UIcon
+            :name="getBreadcrumbIcon(item.label, index)"
+            class="size-[17px]"
+            :class="item.disabled ? 'text-primary' : undefined"
+          />
         </template>
-
-        <template #divider>
+        <template #separator>
           <span
-            class="mx-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-md3-primaryContainer"
+            class="mx-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100"
           >
-            <v-icon :icon="mdiChevronRight" class="text-md3-onPrimaryContainer" size="14" />
+            <UIcon name="i-lucide-chevron-right" class="size-3.5 text-primary-800" />
           </span>
         </template>
-      </v-breadcrumbs>
+      </UBreadcrumb>
 
       <div class="mb-6 mt-4 text-left">
-        <h1 class="mb-4 text-[28px] font-semibold md:text-[32px]">
+        <h1 class="mb-4 text-[28px] font-semibold md:text-[32px] text-primary-700">
           {{ pageTitle }}
         </h1>
         <p
           v-if="!isToursPage && seoPage?.description"
-          class="text-base leading-6 text-md3-onSurfaceVariant md:text-lg md:leading-7"
+          class="text-base leading-6 text-secondary-500 md:text-lg md:leading-7"
         >
           {{ seoPage.description }}
         </p>
@@ -120,9 +109,9 @@
       <div
         v-if="modeAlert"
         role="alert"
-        class="mb-4 flex items-start gap-3 rounded-2xl border border-solid border-md3-outlineVariant bg-md3-primaryContainer px-4 py-3 text-md3-onPrimaryContainer"
+        class="mb-4 flex items-start gap-3 rounded-2xl border border-solid border-neutral-300 bg-primary-100 px-4 py-3 text-primary-800"
       >
-        <v-icon :icon="mdiAirplane" class="mt-0.5 shrink-0" size="20" aria-hidden="true" />
+        <UIcon aria-hidden="true" name="i-lucide-plane" class="size-5 mt-0.5 shrink-0" />
         <p class="m-0 text-sm leading-6">{{ modeAlert }}</p>
       </div>
 

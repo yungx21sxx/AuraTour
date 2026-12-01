@@ -9,7 +9,6 @@
     YandexMapMarker,
     YandexMapZoomControl,
   } from 'vue-yandex-maps';
-  import { mdiHome } from '@mdi/js';
   import type { ManualListingDataResponse } from '#shared/types/response/listing.response';
   import type { AleanHotelDescription } from '#shared/types/response/alean.response';
 
@@ -44,7 +43,7 @@
       }"
     >
       <div class="marker">
-        <v-icon color="#fff" size="x-large" :icon="mdiHome"></v-icon>
+        <UIcon name="i-lucide-house" class="size-7 text-white" />
       </div>
     </yandex-map-marker>
   </yandex-map>
@@ -57,7 +56,7 @@
     right: 100%;
     width: 50px;
     height: 50px;
-    @apply bg-md3-blue;
+    background-color: var(--color-primary-600);
     border-radius: 50%;
     border: 2px solid #fff;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);

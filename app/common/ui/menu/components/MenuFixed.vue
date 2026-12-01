@@ -19,8 +19,7 @@
   );
 
   const handleScroll = () => {
-    // Vuetify fixes the document while a dialog is open, temporarily resetting scrollY.
-    if (document.documentElement.classList.contains('v-overlay-scroll-blocked')) {
+    if (document.body.hasAttribute('data-scroll-locked')) {
       return;
     }
 
@@ -65,7 +64,8 @@
     @media screen and (max-width: 730px) {
       padding: 2px 0;
     }
-    @apply bg-md3-primary shadow-2xl;
+    background-color: var(--color-primary-700);
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
     //box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
     z-index: 1000;
     transition: transform 0.3s ease-in-out;

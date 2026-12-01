@@ -2,7 +2,10 @@
 
 <template>
   <div class="loader">
-    <v-progress-circular indeterminate color="rgb(112, 89, 255)" />
+    <div
+      class="h-10 w-10 animate-spin rounded-full border-2 border-primary-700 border-t-transparent"
+      aria-hidden="true"
+    />
   </div>
 </template>
 

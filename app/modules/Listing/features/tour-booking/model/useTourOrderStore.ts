@@ -51,7 +51,7 @@ export interface TourOrderPackageInput {
 
 function emptyDocument(kind: AleanTourOrderTourist['kind'] = 'adult') {
   return {
-    type: (kind === 'child' ? 'BIRTH_CERTIFICATE' : 'PASSPORT') as const,
+    type: kind === 'child' ? ('BIRTH_CERTIFICATE' as const) : ('PASSPORT' as const),
     number: '',
     issuedAt: '',
     country: 'RU',

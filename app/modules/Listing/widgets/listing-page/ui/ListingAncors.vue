@@ -1,15 +1,21 @@
 <template>
-  <nav class="w-full overflow">
-    <v-tabs v-model="activeSectionId" color="primary" align-tabs="start">
-      <v-tab
+  <nav id="nav" class="w-full overflow-x-auto overflow-y-hidden">
+    <div class="flex gap-1 border-b border-neutral-300">
+      <button
         v-for="(link, index) in computedLinks"
         :key="index"
-        :value="link.id"
+        type="button"
+        class="shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition-colors"
+        :class="
+          activeSectionId === link.id
+            ? 'border-primary-700 text-primary-700'
+            : 'border-transparent text-secondary-500 hover:text-primary-700'
+        "
         @click.prevent="scrollToSection(link.id)"
       >
         {{ link.name }}
-      </v-tab>
-    </v-tabs>
+      </button>
+    </div>
   </nav>
 </template>
 
@@ -26,36 +32,15 @@
   }
 
   const links: Link[] = [
-    {
-      name: 'Фото',
-      id: 'gallery',
-      enable: true,
-    },
+    { name: 'Фото', id: 'gallery', enable: true },
     {
       name: 'Номера',
       id: 'rooms',
       enable: listingSourceType.value === 'ALEAN' || Boolean(listing.value?.isHotelType),
     },
-    {
-      name: 'Описание',
-      id: 'description',
-      enable: true,
-    },
-    {
-      name: 'Правила',
-      id: 'rules',
-      enable: true,
-    },
-    {
-      name: 'На карте',
-      id: 'map',
-      enable: true,
-    },
-    // {
-    // 	name: 'Отзывы',
-    // 	id: 'reviews',
-    // 	enable: true,
-    // },
+    { name: 'Описание', id: 'description', enable: true },
+    { name: 'Правила', id: 'rules', enable: true },
+    { name: 'На карте', id: 'map', enable: true },
   ];
 
   const computedLinks = computed(() => links.filter((link) => link.enable));
@@ -73,18 +58,13 @@
     if (element) {
       const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
       if (scrollContainer) {
-        scrollContainer.scrollTo({
-          top: elementPosition,
-          behavior: 'smooth',
-        });
+        scrollContainer.scrollTo({ top: elementPosition, behavior: 'smooth' });
       } else {
-        window.scrollTo({
-          top: elementPosition,
-          behavior: 'smooth',
-        });
+        window.scrollTo({ top: elementPosition, behavior: 'smooth' });
       }
     }
   };
+
   const onScroll = () => {
     const scrollPosition = window.pageYOffset + window.innerHeight / 2;
 
@@ -108,18 +88,16 @@
   const scrollNavToActiveLink = () => {
     const navRef = document.getElementById('nav');
     if (navRef) {
-      const activeLink = navRef.querySelector('.v-tab--selected') as HTMLElement | null;
+      const buttons = navRef.querySelectorAll('button');
+      const activeLink = Array.from(buttons).find((btn) =>
+        btn.classList.contains('border-primary-700'),
+      ) as HTMLElement | null;
       if (activeLink) {
         const navRect = navRef.getBoundingClientRect();
         const linkRect = activeLink.getBoundingClientRect();
-
         const offset = linkRect.left - navRect.left;
         const scrollPosition = navRef.scrollLeft + offset - navRect.width / 2 + linkRect.width / 2;
-
-        navRef.scrollTo({
-          left: scrollPosition,
-          behavior: 'smooth',
-        });
+        navRef.scrollTo({ left: scrollPosition, behavior: 'smooth' });
       }
     }
   };

@@ -3,9 +3,9 @@
     <div
       v-for="(item, index) in list"
       :key="`${item.Name}-${index}`"
-      class="list-element grid grid-cols-1 gap-2 py-4 border-0 border-solid border-b border-md3-outlineVariant md:grid-cols-2"
+      class="list-element grid grid-cols-1 gap-2 py-4 border-0 border-solid border-b border-neutral-300 md:grid-cols-2"
     >
-      <span class="text-sm text-md3-onSurfaceVariant">{{ item.Name }}</span>
+      <span class="text-sm text-secondary-500">{{ item.Name }}</span>
       <ContentTreeBranch :items="item.ContentList ?? []" />
     </div>
   </div>
@@ -30,7 +30,7 @@
       const renderItems = (items: ContentTreeType[]): VNode =>
         h(
           'ul',
-          { class: 'content-tree-list list-disc ml-4 text-base text-md3-onSurface font-medium' },
+          { class: 'content-tree-list list-disc ml-4 text-base text-secondary-900 font-medium' },
           items.map((item, index) =>
             h('li', { key: `${item.Name}-${index}`, class: 'content-tree-list__item' }, [
               h('div', { innerHTML: item.Name }),

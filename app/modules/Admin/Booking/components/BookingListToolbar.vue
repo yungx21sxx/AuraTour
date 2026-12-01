@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import { mdiFilterVariant, mdiPlus } from '@mdi/js';
-  import type { BookingListView } from '~/modules/Admin/Booking/model/bookingList.types';
-
+    import type { BookingListView } from '~/modules/Admin/Booking/model/bookingList.types';
+  
   defineProps<{
     activeFilterCount: number;
     filtersOpen: boolean;
@@ -16,37 +15,46 @@
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <v-btn-toggle
-      v-model="view"
-      mandatory
-      color="primary"
-      density="comfortable"
-      divided
-      variant="outlined"
-    >
-      <v-btn value="table">Таблица</v-btn>
-      <v-btn value="cards">Карточки</v-btn>
-    </v-btn-toggle>
+    <div class="flex gap-2">
+      <UButton
+        type="button"
+        color="primary"
+        :variant="view === 'table' ? 'solid' : 'outline'"
+        @click="view = 'table'"
+      >
+        Таблица
+      </UButton>
+      <UButton
+        type="button"
+        color="primary"
+        :variant="view === 'cards' ? 'solid' : 'outline'"
+        @click="view = 'cards'"
+      >
+        Карточки
+      </UButton>
+    </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <v-btn color="primary" variant="flat" to="/admin/bookings/create" :prepend-icon="mdiPlus">
+      <UButton color="primary" variant="solid" to="/admin/bookings/create">
+        <template #leading>
+          <UIcon name="i-lucide-plus" class="size-5" />
+        </template>
         Создать бронь
-      </v-btn>
-      <v-btn
-        variant="outlined"
-        color="primary"
-        :prepend-icon="mdiFilterVariant"
-        @click="emit('openFilters')"
-      >
+      </UButton>
+      <UButton variant="outline" color="primary" type="button" @click="emit('openFilters')">
+        <template #leading>
+          <UIcon name="i-lucide-funnel" class="size-5" />
+        </template>
         {{ filtersOpen ? 'Свернуть фильтры' : 'Фильтры' }}
-        <v-badge
+        <UBadge
           v-if="activeFilterCount"
-          :content="activeFilterCount"
+          :label="activeFilterCount"
           color="primary"
-          inline
+          variant="solid"
+          size="sm"
           class="ml-2"
         />
-      </v-btn>
+      </UButton>
     </div>
   </div>
 </template>

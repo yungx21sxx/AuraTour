@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import BonusIcon from './Icons/BonusIcon.vue';
-  import { mdiChevronRight } from '@mdi/js';
-  import TransferIcon from '../AboutPage/icons/TransferIcon.vue';
+      import TransferIcon from '../AboutPage/icons/TransferIcon.vue';
   import useAuthModal from '~/common/auth/useAuthModal';
   import ConsultSubmitModal from '~/common/ui/base/ConsultSubmitModal.vue';
   import ConsultingIcon from './Icons/ConsultingIcon.vue';
@@ -17,26 +16,26 @@
 
     <section class="promo" itemscope itemtype="https://schema.org/Offer">
       <ConsultingIcon />
-      <h3 itemprop="name" class="text-md3-onSecondaryContainer font-bold mb-3">
+      <h3 itemprop="name" class="text-secondary-700 font-bold mb-3">
         Персональный подбор жилья
       </h3>
       <p itemprop="description">Расскажем о всех доступных предложениях и подберем самое лучшее.</p>
-      <v-btn @click="consultModal = true">
+      <UButton color="primary" @click="consultModal = true">
         <span>Оставить заявку</span>
-        <v-icon :icon="mdiChevronRight" />
-      </v-btn>
+        <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+      </UButton>
     </section>
 
     <section class="promo" itemscope itemtype="https://schema.org/Offer">
       <TransferIcon />
-      <h3 itemprop="name" class="text-md3-onSecondaryContainer font-bold mb-3">
+      <h3 itemprop="name" class="text-secondary-700 font-bold mb-3">
         Бесплатная экскурсия
       </h3>
       <p itemprop="description">При бронировании жилья на срок от 10 дней, экскурсия в подарок.</p>
-      <v-btn itemprop="url" style="color: white" to="/search" external>
+      <UButton itemprop="url" class="text-white" color="primary" to="/search" external>
         <span>Смотреть жилье</span>
-        <v-icon :icon="mdiChevronRight" />
-      </v-btn>
+        <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
+      </UButton>
     </section>
   </div>
   <ConsultSubmitModal v-model="consultModal" />
@@ -51,8 +50,7 @@
   }
 
   .promo {
-    //background: linear-gradient(to bottom, #7059FF, #7E04A9);
-    @apply bg-md3-surfaceVariant;
+    background-color: var(--color-neutral-200);
     border-radius: 16px;
     padding: 20px;
     color: #fff;
@@ -62,7 +60,7 @@
       margin-bottom: 8px;
     }
     p {
-      @apply text-md3-onSurfaceVariant;
+      color: var(--color-secondary-500);
       margin-bottom: 16px;
       font-size: 14px;
     }

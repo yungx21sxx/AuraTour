@@ -1,15 +1,5 @@
 <script setup lang="ts">
-  import {
-    mdiAccountOutline,
-    mdiBabyCarriage,
-    mdiCardAccountDetailsOutline,
-    mdiCarOutline,
-    mdiEmailOutline,
-    mdiEarth,
-    mdiInformationOutline,
-    mdiTranslate,
-  } from '@mdi/js';
-  import type {
+      import type {
     AleanTouristDocumentType,
     AleanTourOrderTourist,
   } from '#shared/types/dto/alean-tour-order.dto';
@@ -25,8 +15,15 @@
 
   const orderStore = useTourOrderStore();
   const { order, personalDataConsent, submitting, submitError } = storeToRefs(orderStore);
-  const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null);
   const latinEdited = ref<Record<string, boolean>>({});
+  const controlUi = {
+    root: 'w-full',
+    base: 'h-11 w-full rounded-xl! bg-white px-3.5 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!',
+  };
+  const areaUi = {
+    root: 'w-full',
+    base: 'min-h-20 w-full rounded-xl! bg-white px-3.5 py-3 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!',
+  };
 
   const genderItems = [
     { title: 'Мужской', value: 'MALE' },
@@ -42,37 +39,95 @@
     { title: 'Загранпаспорт', value: 'FOREIGN_PASSPORT' },
   ];
 
-  const rules = {
-    required: (value: unknown) => {
-      if (typeof value === 'string') {
-        return Boolean(value.trim()) || 'Заполните поле';
+  function validate(form: {
+    contact: { email: string; phone: string };
+    tourists: Array<{
+      lastName: string;
+      firstName: string;
+      lastNameLat: string;
+      firstNameLat: string;
+      birthday: string;
+      gender: string | null;
+      phone: string;
+      document: { type: string; number: string | null; issuedAt: string; country: string };
+    }>;
+    package: { transfer: { forConnect: string; nameBoard: string } | null };
+    personalDataConsent: boolean;
+  }) {
+    const errors: { name: string; message: string }[] = [];
+    const email = form.contact.email.trim();
+    if (!email) errors.push({ name: 'contact.email', message: 'Заполните поле' });
+    else if (!/.+@.+\..+/.test(email)) errors.push({ name: 'contact.email', message: 'Введите email' });
+    if (!form.contact.phone.trim()) errors.push({ name: 'contact.phone', message: 'Заполните поле' });
+
+    form.tourists.forEach((tourist, index) => {
+      const prefix = `tourists.${index}`;
+      const requiredFields = [
+        ['lastName', tourist.lastName],
+        ['firstName', tourist.firstName],
+        ['lastNameLat', tourist.lastNameLat],
+        ['firstNameLat', tourist.firstNameLat],
+        ['document.country', tourist.document.country],
+      ] as const;
+      for (const [field, value] of requiredFields) {
+        if (!value?.trim()) errors.push({ name: `${prefix}.${field}`, message: 'Заполните поле' });
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tourist.birthday)) {
+        errors.push({ name: `${prefix}.birthday`, message: 'Укажите дату' });
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tourist.document.issuedAt)) {
+        errors.push({ name: `${prefix}.document.issuedAt`, message: 'Укажите дату' });
+      }
+      if (tourist.gender !== 'MALE' && tourist.gender !== 'FEMALE') {
+        errors.push({ name: `${prefix}.gender`, message: 'Заполните поле' });
+      }
+      if (index > 0 && !tourist.phone.trim()) {
+        errors.push({ name: `${prefix}.phone`, message: 'Заполните поле' });
       }
 
-      return value != null || 'Заполните поле';
-    },
-    email: (value: string) => /.+@.+\..+/.test(value) || 'Введите email',
-    date: (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) || 'Укажите дату',
-    passportRu: (value: string) =>
-      /^\d{10}$/.test((value ?? '').replace(/\D/g, '')) || 'Серия и номер: 10 цифр',
-    birthCertificate: (value: string) =>
-      /^[IVX]{2}[А-Я]{2}\d{6}$/.test((value ?? '').replace(/[-\s]/g, '')) ||
-      'Формат: IV-АА123456 (в Алеан без дефиса: IVАА123456)',
-    consent: (value: boolean) => value || 'Нужно согласие на обработку данных',
-  };
+      const number = tourist.document.number ?? '';
+      if (tourist.document.type === 'PASSPORT' && !/^\d{10}$/.test(number.replace(/\D/g, ''))) {
+        errors.push({ name: `${prefix}.document.number`, message: 'Серия и номер: 10 цифр' });
+      } else if (
+        tourist.document.type === 'BIRTH_CERTIFICATE' &&
+        !/^[IVX]{2}[А-Я]{2}\d{6}$/.test(number.replace(/[-\s]/g, ''))
+      ) {
+        errors.push({
+          name: `${prefix}.document.number`,
+          message: 'Формат: IV-АА123456 (в Алеан без дефиса: IVАА123456)',
+        });
+      } else if (
+        tourist.document.type !== 'PASSPORT' &&
+        tourist.document.type !== 'BIRTH_CERTIFICATE' &&
+        !number.trim()
+      ) {
+        errors.push({ name: `${prefix}.document.number`, message: 'Заполните поле' });
+      }
+    });
 
-  const birthCertificateMask = {
-    mask: 'RR-CC######',
-    tokens: {
-      R: {
-        pattern: /[IVXivx]/,
-        convert: (char: string) => char.toUpperCase(),
-      },
-      C: {
-        pattern: /[А-Яа-яЁё]/,
-        convert: (char: string) => char.toUpperCase().replace('Ё', 'Е'),
-      },
+    const transfer = form.package.transfer;
+    if (transfer) {
+      if (!transfer.forConnect.trim()) {
+        errors.push({ name: 'package.transfer.forConnect', message: 'Заполните поле' });
+      }
+      if (!transfer.nameBoard.trim()) {
+        errors.push({ name: 'package.transfer.nameBoard', message: 'Заполните поле' });
+      }
+    }
+    if (!form.personalDataConsent) {
+      errors.push({ name: 'personalDataConsent', message: 'Нужно согласие на обработку данных' });
+    }
+    return errors;
+  }
+
+  const formState = computed(() => ({
+    contact: order.value?.contact ?? { email: '', phone: '' },
+    tourists: order.value?.tourists ?? [],
+    package: {
+      transfer: order.value?.package.transfer ?? null,
     },
-  };
+    personalDataConsent: personalDataConsent.value,
+  }));
 
   function documentItems(tourist: AleanTourOrderTourist) {
     return tourist.kind === 'child' ? childDocumentItems : adultDocumentItems;
@@ -120,7 +175,7 @@
   }
 
   function touristIcon(tourist: AleanTourOrderTourist) {
-    return tourist.kind === 'child' ? mdiBabyCarriage : mdiAccountOutline;
+    return tourist.kind === 'child' ? 'i-lucide-baby' : 'i-lucide-user';
   }
 
   function setRuName(
@@ -149,34 +204,34 @@
     orderStore.patchTourist(tourist.touristId, { [field]: value });
   }
 
-  async function submit() {
-    const result = await formRef.value?.validate();
-
-    if (!result?.valid) {
-      return;
-    }
-
+  function submit() {
     emit('submit');
   }
 </script>
 
 <template>
-  <div v-if="!order" class="mt-5 text-[15px] text-md3-onSurfaceVariant">
+  <div v-if="!order" class="mt-5 text-[15px] text-secondary-500">
     Сначала выберите тариф
   </div>
-  <v-form v-else ref="formRef" class="mt-6 flex flex-col gap-8" @submit.prevent="submit">
+  <UForm
+    v-else
+    :validate="validate"
+    :state="formState"
+    class="mt-6 flex flex-col gap-8 [&_label]:text-sm [&_label]:font-medium [&_label]:text-secondary-800 [&_input]:h-11! [&_input]:rounded-xl! [&_input]:bg-white! [&_input]:text-sm! [&_input]:text-secondary-900! [&_input]:shadow-none! [&_input]:ring-1! [&_input]:ring-neutral-300! [&_input]:outline-none! [&_input]:focus-visible:ring-2! [&_input]:focus-visible:ring-primary-700! [&_input]:focus-visible:outline-none!"
+    @submit="submit"
+  >
     <div
       v-for="(tourist, index) in order.tourists"
       :key="tourist.touristId"
-      class="flex flex-col gap-5"
+      class="flex flex-col gap-6 sm:rounded-2xl sm:border sm:border-neutral-200 sm:p-5"
     >
       <div class="flex items-center gap-3 mb-2">
-        <v-icon class="text-md3-primary" :icon="touristIcon(tourist)" size="24" />
+        <UIcon :name="touristIcon(tourist)" class="size-6 text-primary-700" />
         <div class="min-w-0">
-          <h2 class="m-0 text-lg font-semibold text-md3-onSurface">
+          <h2 class="m-0 text-lg font-semibold text-secondary-900">
             {{ touristTitle(tourist, index) }}
           </h2>
-          <p class="mb-0 mt-0.5 text-sm text-md3-onSurfaceVariant">
+          <p class="mb-0 mt-0.5 text-sm text-secondary-500">
             Данные как в документе для бронирования
           </p>
         </div>
@@ -184,26 +239,22 @@
 
       <section v-if="index === 0" class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
-          <v-icon class="text-md3-primary" :icon="mdiEmailOutline" size="20" />
-          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">Контакты заказчика</h3>
+          <UIcon name="i-lucide-mail" class="size-5 text-primary-700" />
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">Контакты заказчика</h3>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
-          <v-text-field
-            :model-value="order.contact.email"
-            label="Email"
-            type="email"
-            variant="outlined"
-            density="comfortable"
-            persistent-hint
-            :rules="[rules.required, rules.email]"
-            @update:model-value="orderStore.patchContact({ email: String($event ?? '') })"
-          />
+          <UFormField name="contact.email" label="Email" required>
+            <UInput
+              :model-value="order.contact.email"
+              type="email"
+              class="w-full"
+              @update:model-value="orderStore.patchContact({ email: String($event ?? '') })"
+            />
+          </UFormField>
           <PhoneInput
             :model-value="order.contact.phone"
+            name="contact.phone"
             label="Телефон"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
             @update:model-value="setCustomerPhone(tourist.touristId, String($event ?? ''))"
           />
         </div>
@@ -211,67 +262,73 @@
 
       <section class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
-          <v-icon class="text-md3-primary" :icon="mdiAccountOutline" size="20" />
-          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">ФИО и персональные данные</h3>
+          <UIcon name="i-lucide-user" class="size-5 text-primary-700" />
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">ФИО и персональные данные</h3>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
-          <v-text-field
-            :model-value="tourist.lastName"
-            label="Фамилия"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
-            @update:model-value="
-              setRuName(tourist, 'lastName', 'lastNameLat', 'last', String($event ?? ''))
-            "
-          />
-          <v-text-field
-            :model-value="tourist.firstName"
-            label="Имя"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
-            @update:model-value="
-              setRuName(tourist, 'firstName', 'firstNameLat', 'first', String($event ?? ''))
-            "
-          />
-          <v-text-field
-            class="sm:col-span-2 lg:col-span-1"
-            :model-value="tourist.middleName"
+          <UFormField :name="`tourists.${index}.lastName`" label="Фамилия" required>
+            <UInput
+              :model-value="tourist.lastName"
+              class="w-full"
+              @update:model-value="
+                setRuName(tourist, 'lastName', 'lastNameLat', 'last', String($event ?? ''))
+              "
+            />
+          </UFormField>
+          <UFormField :name="`tourists.${index}.firstName`" label="Имя" required>
+            <UInput
+              :model-value="tourist.firstName"
+              class="w-full"
+              @update:model-value="
+                setRuName(tourist, 'firstName', 'firstNameLat', 'first', String($event ?? ''))
+              "
+            />
+          </UFormField>
+          <UFormField
+            :name="`tourists.${index}.middleName`"
             label="Отчество"
-            variant="outlined"
-            density="comfortable"
-            @update:model-value="
-              setRuName(tourist, 'middleName', 'middleNameLat', 'middle', String($event ?? ''))
-            "
-          />
-          <v-text-field
-            :model-value="tourist.birthday"
-            label="Дата рождения"
-            type="date"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.date]"
-            @update:model-value="
-              orderStore.patchTourist(tourist.touristId, { birthday: String($event ?? '') })
-            "
-          />
-          <v-select
-            :model-value="tourist.gender"
-            label="Пол"
-            :items="genderItems"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
-            @update:model-value="orderStore.patchTourist(tourist.touristId, { gender: $event })"
-          />
+            class="sm:col-span-2 lg:col-span-1"
+          >
+            <UInput
+              class="w-full"
+              :model-value="tourist.middleName ?? undefined"
+              @update:model-value="
+                setRuName(tourist, 'middleName', 'middleNameLat', 'middle', String($event ?? ''))
+              "
+            />
+          </UFormField>
+          <UFormField :name="`tourists.${index}.birthday`" label="Дата рождения" required>
+            <UInput
+              :model-value="tourist.birthday"
+              type="date"
+              class="w-full"
+              @update:model-value="
+                orderStore.patchTourist(tourist.touristId, { birthday: String($event ?? '') })
+              "
+            />
+          </UFormField>
+          <UFormField :name="`tourists.${index}.gender`" label="Пол" required>
+            <USelect
+              :model-value="tourist.gender ?? undefined"
+              :items="genderItems"
+              value-key="value"
+              label-key="title"
+              color="neutral"
+              variant="outline"
+              size="md"
+              :ui="controlUi"
+              @update:model-value="
+                orderStore.patchTourist(tourist.touristId, {
+                  gender: $event === 'MALE' || $event === 'FEMALE' ? $event : null,
+                })
+              "
+            />
+          </UFormField>
           <PhoneInput
             v-if="index > 0"
             :model-value="tourist.phone"
+            :name="`tourists.${index}.phone`"
             :label="tourist.kind === 'child' ? 'Телефон родителя' : 'Телефон'"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
             @update:model-value="
               orderStore.patchTourist(tourist.touristId, { phone: String($event ?? '') })
             "
@@ -281,132 +338,145 @@
 
       <section class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
-          <v-icon class="text-md3-primary" :icon="mdiTranslate" size="20" />
-          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">ФИО латиницей</h3>
+          <UIcon name="i-lucide-languages" class="size-5 text-primary-700" />
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">ФИО латиницей</h3>
         </div>
-        <p class="mb-0 flex items-start gap-2 text-sm text-md3-onSurfaceVariant">
-          <v-icon class="mt-0.5 shrink-0 text-md3-primary" :icon="mdiInformationOutline" size="18" />
+        <p class="mb-0 flex items-start gap-2 text-sm text-secondary-500">
+          <UIcon name="i-lucide-info" class="size-[18px] mt-0.5 shrink-0 text-primary-700" />
           <span>Латиница подставляется из русских полей — при необходимости поправьте вручную.</span>
         </p>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
-          <v-text-field
-            :model-value="tourist.lastNameLat"
-            label="Фамилия латиницей"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
-            @update:model-value="setLatinName(tourist, 'lastNameLat', 'last', String($event ?? ''))"
-          />
-          <v-text-field
-            :model-value="tourist.firstNameLat"
-            label="Имя латиницей"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
-            @update:model-value="
-              setLatinName(tourist, 'firstNameLat', 'first', String($event ?? ''))
-            "
-          />
-          <v-text-field
-            class="sm:col-span-2 lg:col-span-1"
-            :model-value="tourist.middleNameLat"
+          <UFormField :name="`tourists.${index}.lastNameLat`" label="Фамилия латиницей" required>
+            <UInput
+              :model-value="tourist.lastNameLat"
+              class="w-full"
+              @update:model-value="setLatinName(tourist, 'lastNameLat', 'last', String($event ?? ''))"
+            />
+          </UFormField>
+          <UFormField :name="`tourists.${index}.firstNameLat`" label="Имя латиницей" required>
+            <UInput
+              :model-value="tourist.firstNameLat"
+              class="w-full"
+              @update:model-value="
+                setLatinName(tourist, 'firstNameLat', 'first', String($event ?? ''))
+              "
+            />
+          </UFormField>
+          <UFormField
+            :name="`tourists.${index}.middleNameLat`"
             label="Отчество латиницей"
-            variant="outlined"
-            density="comfortable"
-            @update:model-value="
-              setLatinName(tourist, 'middleNameLat', 'middle', String($event ?? ''))
-            "
-          />
+            class="sm:col-span-2 lg:col-span-1"
+          >
+            <UInput
+              class="w-full"
+              :model-value="tourist.middleNameLat ?? undefined"
+              @update:model-value="
+                setLatinName(tourist, 'middleNameLat', 'middle', String($event ?? ''))
+              "
+            />
+          </UFormField>
         </div>
       </section>
 
       <section class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
-          <v-icon class="text-md3-primary" :icon="mdiCardAccountDetailsOutline" size="20" />
-          <h3 class="m-0 text-sm font-semibold text-md3-onSurface">Документ</h3>
+          <UIcon name="i-lucide-id-card" class="size-5 text-primary-700" />
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">Документ</h3>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
-          <v-select
-            :model-value="tourist.document.type"
-            label="Тип документа"
-            :items="documentItems(tourist)"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
-            @update:model-value="setDocumentType(tourist, $event)"
-          />
-          <v-mask-input
+          <UFormField :name="`tourists.${index}.document.type`" label="Тип документа" required>
+            <USelect
+              :model-value="tourist.document.type"
+              :items="documentItems(tourist)"
+              value-key="value"
+              label-key="title"
+              color="neutral"
+              variant="outline"
+              size="md"
+              :ui="controlUi"
+              @update:model-value="
+                setDocumentType(tourist, $event as AleanTouristDocumentType)
+              "
+            />
+          </UFormField>
+          <UFormField
             v-if="tourist.document.type === 'PASSPORT'"
-            :model-value="tourist.document.number"
-            mask="#### ######"
+            :name="`tourists.${index}.document.number`"
             label="Серия и номер"
-            placeholder="0000 000000"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.passportRu]"
-            @update:model-value="setPassportRu(tourist, String($event ?? ''))"
-          />
-          <v-mask-input
+            required
+          >
+            <UInput
+              :model-value="tourist.document.number"
+              placeholder="0000 000000"
+              class="w-full"
+              @update:model-value="setPassportRu(tourist, String($event ?? ''))"
+            />
+          </UFormField>
+          <UFormField
             v-else-if="tourist.document.type === 'BIRTH_CERTIFICATE'"
-            :model-value="tourist.document.number"
-            :mask="birthCertificateMask"
+            :name="`tourists.${index}.document.number`"
             label="Серия и номер свидетельства"
-            placeholder="IV-АА123456"
-            persistent-hint
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.birthCertificate]"
-            @update:model-value="setBirthCertificate(tourist, String($event ?? ''))"
-          />
-          <v-text-field
+            required
+          >
+            <UInput
+              :model-value="tourist.document.number"
+              placeholder="IV-АА123456"
+              class="w-full"
+              @update:model-value="setBirthCertificate(tourist, String($event ?? ''))"
+            />
+          </UFormField>
+          <UFormField
             v-else
-            :model-value="tourist.document.number"
+            :name="`tourists.${index}.document.number`"
             label="Номер документа"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.required]"
-            @update:model-value="
-              orderStore.patchTourist(tourist.touristId, {
-                document: { ...tourist.document, number: String($event ?? '') },
-              })
-            "
-          />
-          <v-text-field
-            :model-value="tourist.document.issuedAt"
-            label="Дата выдачи"
-            type="date"
-            variant="outlined"
-            density="comfortable"
-            :rules="[rules.date]"
-            @update:model-value="
-              orderStore.patchTourist(tourist.touristId, {
-                document: { ...tourist.document, issuedAt: String($event ?? '') },
-              })
-            "
-          />
-          <v-text-field
-            :model-value="tourist.document.country"
-            label="Страна документа"
-            variant="outlined"
-            density="comfortable"
-            :prepend-inner-icon="mdiEarth"
-            :rules="[rules.required]"
-            @update:model-value="
-              orderStore.patchTourist(tourist.touristId, {
-                document: { ...tourist.document, country: String($event ?? '') },
-              })
-            "
-          />
+            required
+          >
+            <UInput
+              :model-value="tourist.document.number"
+              class="w-full"
+              @update:model-value="
+                orderStore.patchTourist(tourist.touristId, {
+                  document: { ...tourist.document, number: String($event ?? '') },
+                })
+              "
+            />
+          </UFormField>
+          <UFormField :name="`tourists.${index}.document.issuedAt`" label="Дата выдачи" required>
+            <UInput
+              :model-value="tourist.document.issuedAt"
+              type="date"
+              class="w-full"
+              @update:model-value="
+                orderStore.patchTourist(tourist.touristId, {
+                  document: { ...tourist.document, issuedAt: String($event ?? '') },
+                })
+              "
+            />
+          </UFormField>
+          <UFormField :name="`tourists.${index}.document.country`" label="Страна документа" required>
+            <UInput
+              :model-value="tourist.document.country"
+              class="w-full"
+              @update:model-value="
+                orderStore.patchTourist(tourist.touristId, {
+                  document: { ...tourist.document, country: String($event ?? '') },
+                })
+              "
+            />
+          </UFormField>
         </div>
       </section>
     </div>
 
-    <section v-if="order.package.transfer" class="flex flex-col gap-3">
+    <section
+      v-if="order.package.transfer"
+      class="flex flex-col gap-4 sm:rounded-2xl sm:border sm:border-neutral-200 sm:p-5"
+    >
       <div class="flex items-center gap-3">
-        <v-icon class="text-md3-primary" :icon="mdiCarOutline" size="24" />
+        <UIcon name="i-lucide-car" class="size-6 text-primary-700" />
         <div class="min-w-0">
-          <h2 class="m-0 text-lg font-semibold text-md3-onSurface">Трансфер</h2>
-          <p class="mb-0 mt-0.5 text-sm text-md3-onSurfaceVariant">
+          <h2 class="m-0 text-lg font-semibold text-secondary-900">Трансфер</h2>
+          <p class="mb-0 mt-0.5 text-sm text-secondary-500">
             {{ order.package.transfer.name }} · телефон для встречи, табличка и комментарий
           </p>
         </div>
@@ -414,57 +484,55 @@
       <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
         <PhoneInput
           :model-value="order.package.transfer.forConnect"
+          name="package.transfer.forConnect"
           label="Телефон для встречи"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
           @update:model-value="orderStore.patchTransfer({ forConnect: String($event ?? '') })"
         />
-        <v-text-field
-          :model-value="order.package.transfer.nameBoard"
-          label="Табличка"
-          variant="outlined"
-          density="comfortable"
-          :rules="[rules.required]"
-          @update:model-value="orderStore.patchTransfer({ nameBoard: String($event ?? '') })"
-        />
-        <v-textarea
-          class="sm:col-span-2"
-          :model-value="order.package.transfer.wishes ?? ''"
-          label="Комментарий к трансферу"
-          placeholder="Например: детское кресло"
-          variant="outlined"
-          density="comfortable"
-          rows="2"
-          auto-grow
-          @update:model-value="orderStore.patchTransfer({ wishes: String($event ?? '') })"
-        />
+        <UFormField name="package.transfer.nameBoard" label="Табличка" required>
+          <UInput
+            :model-value="order.package.transfer.nameBoard"
+            class="w-full"
+            @update:model-value="orderStore.patchTransfer({ nameBoard: String($event ?? '') })"
+          />
+        </UFormField>
+        <UFormField name="package.transfer.wishes" label="Комментарий к трансферу" class="sm:col-span-2">
+          <UTextarea
+            :model-value="order.package.transfer.wishes ?? ''"
+            placeholder="Например: детское кресло"
+            :rows="2"
+            color="neutral"
+            variant="outline"
+            :ui="areaUi"
+            @update:model-value="orderStore.patchTransfer({ wishes: String($event ?? '') })"
+          />
+        </UFormField>
       </div>
     </section>
 
-    <v-checkbox
-      v-model="personalDataConsent"
-      color="primary"
-      :rules="[rules.consent]"
-      hide-details="auto"
-    >
+    <UFormField name="personalDataConsent">
+      <UCheckbox v-model="personalDataConsent" color="primary">
       <template #label>
-        <span class="text-sm text-md3-onSurfaceVariant">
+        <span class="text-sm text-secondary-500">
           Согласен с
-          <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-md3-primary">
+          <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary-700">
             обработкой персональных данных
           </NuxtLink>
         </span>
       </template>
-    </v-checkbox>
+      </UCheckbox>
+    </UFormField>
 
-    <v-alert v-if="submitError" type="error" variant="tonal" rounded="lg">
+    <UAlert color="error" variant="subtle" v-if="submitError">
       {{ submitError }}
-    </v-alert>
+    </UAlert>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <v-btn variant="outlined" :disabled="submitting" @click="emit('back')">Назад</v-btn>
-      <v-btn color="primary" type="submit" :loading="submitting">Отправить заявку</v-btn>
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <UButton variant="outline" color="neutral" :disabled="submitting" @click="emit('back')">
+        Назад
+      </UButton>
+      <UButton color="primary" type="submit" :loading="submitting" class="sm:min-w-52">
+        Отправить заявку
+      </UButton>
     </div>
-  </v-form>
+  </UForm>
 </template>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { mdiArrowLeft, mdiBedOutline } from '@mdi/js';
-  import { storeToRefs } from 'pinia';
+      import { storeToRefs } from 'pinia';
   import GuestForm from '~/common/ui/booking/GuestForm.vue';
   import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
   import {
@@ -75,25 +74,21 @@
 
 <template>
   <div v-if="listingError" class="checkout">
-    <v-alert
-      type="error"
-      variant="tonal"
-      rounded="lg"
-      text="Не удалось загрузить данные объекта для бронирования."
+    <UAlert
+      color="error"
+      variant="subtle"
+      description="Не удалось загрузить данные объекта для бронирования."
     />
   </div>
 
   <div v-else-if="listingData" class="checkout">
     <header class="checkout__head">
-      <v-btn
-        class="checkout__back"
-        variant="text"
-        color="primary"
-        :to="backLink"
-        :prepend-icon="mdiArrowLeft"
-      >
+      <UButton class="checkout__back" variant="ghost" color="primary" :to="backLink">
+        <template #leading>
+          <UIcon name="i-lucide-arrow-left" class="size-5" />
+        </template>
         Вернуться к объекту
-      </v-btn>
+      </UButton>
       <h1 class="checkout__title">{{ listingData.title }}</h1>
       <p class="checkout__lead">Проверьте даты и отправьте заявку. Менеджер подтвердит бронь.</p>
     </header>
@@ -101,7 +96,7 @@
     <section v-if="submitSuccess" class="checkout-sheet checkout__done">
       <h2>Заявка отправлена</h2>
       <p>Мы передали заявку менеджеру. Он свяжется с вами, чтобы подтвердить детали.</p>
-      <v-btn color="primary" variant="flat" :to="backLink">Вернуться к объекту</v-btn>
+      <UButton color="primary" :to="backLink">Вернуться к объекту</UButton>
     </section>
 
     <div v-else class="checkout-grid">
@@ -113,7 +108,7 @@
             :address="listingData.address"
             :image-url="selectedRoomPhoto"
             :image-alt="selectedRoom?.name"
-            :fallback-icon="mdiBedOutline"
+            fallback-icon="i-lucide-bed"
           />
           <BookingTripDetailsCard
             :booking-dates="bookingDates"
@@ -140,17 +135,10 @@
 
             <div v-if="priceLoading" class="price-wait">
               <p>Считаем стоимость</p>
-              <v-progress-linear indeterminate color="primary" rounded />
+              <div class="h-1 w-full animate-pulse rounded bg-primary-200" role="progressbar" />
             </div>
 
-            <v-alert
-              v-else-if="priceError"
-              type="warning"
-              variant="tonal"
-              density="compact"
-              rounded="lg"
-              :text="priceError"
-            />
+            <UAlert v-else-if="priceError" color="warning" variant="subtle" :description="priceError" />
 
             <dl v-else-if="priceResult" class="quote">
               <div class="quote__row">
@@ -222,7 +210,7 @@
   }
 
   .checkout-sheet {
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 16px;
     padding: 16px 16px 18px;
     background: #ffffff;
@@ -260,7 +248,7 @@
 
   .price-card {
     overflow: hidden;
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 16px;
     background: #ffffff;
   }
@@ -287,10 +275,6 @@
     line-height: 1.45;
   }
 
-  .price-wait .v-progress-linear {
-    margin-top: 10px;
-  }
-
   .quote {
     margin: 0;
   }
@@ -301,7 +285,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 8px 0;
-    border-top: 1px solid var(--md3-outlineVariant);
+    border-top: 1px solid var(--neutral-300);
   }
 
   .quote__row:first-child {
@@ -317,7 +301,7 @@
   }
 
   .quote dt {
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
   }
 
   .quote dd {
@@ -328,8 +312,8 @@
 
   .price-band {
     padding: 14px 16px 16px;
-    background: var(--md3-primaryContainer);
-    color: var(--md3-onPrimaryContainer);
+    background: var(--primary-100);
+    color: var(--primary-800);
   }
 
   .price-band__row,

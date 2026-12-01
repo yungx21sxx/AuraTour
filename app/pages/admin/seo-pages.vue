@@ -1,17 +1,7 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import {
-    mdiContentSaveOutline,
-    mdiFileDocumentOutline,
-    mdiMagnify,
-    mdiMapMarkerOutline,
-    mdiRefresh,
-    mdiShapeOutline,
-  } from '@mdi/js';
-  import { computed, ref, watch } from 'vue';
+import { SCOPES } from '#shared/auth/scopes';
+    import { computed, ref, watch } from 'vue';
   import { apiFetch } from '~/common/api/client';
-  import AdminPageHeader from '~/common/admin/AdminPageHeader.vue';
-
   definePageMeta({
     layout: 'admin',
     requiredScopes: [SCOPES.ADMIN],
@@ -163,11 +153,16 @@
     });
   }
 
-  function handleSuccessSnackbarUpdate(value: boolean) {
-    if (!value) {
-      successMessage.value = '';
+  const toast = useToast();
+
+  watch(successMessage, (message) => {
+    if (!message) {
+      return;
     }
-  }
+
+    toast.add({ title: message, color: 'success', duration: 2500 });
+    successMessage.value = '';
+  });
 </script>
 
 <template>
@@ -175,167 +170,149 @@
     <div
       class="seo-pages__header mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
     >
-      <AdminPageHeader />
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <UFormField label="Поиск по пути, заголовку или описанию" class="min-w-[320px]">
+          <UInput v-model="searchQuery" class="w-full">
+            <template #leading>
+              <UIcon name="i-lucide-search" class="size-4" />
+            </template>
+            <template v-if="searchQuery" #trailing>
+              <UButton
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                square
+                aria-label="Очистить"
+                @click="searchQuery = ''"
+              >
+                <UIcon name="i-lucide-x" class="size-3.5" />
+              </UButton>
+            </template>
+          </UInput>
+        </UFormField>
 
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <v-text-field
-          v-model="searchQuery"
-          :prepend-inner-icon="mdiMagnify"
-          label="Поиск по пути, заголовку или описанию"
-          variant="solo-filled"
-          flat
-          hide-details
-          clearable
-          rounded="lg"
-          class="min-w-[320px]"
-        />
-
-        <v-btn
-          :prepend-icon="mdiRefresh"
-          variant="outlined"
-          rounded="lg"
+        <UButton
+          color="neutral"
+          variant="outline"
           :loading="status === 'pending'"
           @click="refresh()"
         >
+          <template #leading>
+            <UIcon name="i-lucide-refresh-cw" class="size-[18px]" />
+          </template>
           Обновить
-        </v-btn>
+        </UButton>
       </div>
     </div>
 
-    <v-alert
+    <UAlert
       v-if="errorMessage"
-      type="error"
-      variant="tonal"
-      rounded="xl"
+      color="error"
+      variant="subtle"
       class="mb-4"
-      :text="errorMessage"
+      :description="errorMessage"
     />
 
     <div v-if="status === 'pending'" class="grid grid-cols-1 gap-4">
-      <v-skeleton-loader
+      <USkeleton
         v-for="index in 4"
         :key="index"
-        class="rounded-3xl border border-slate-200"
-        type="article"
+        class="h-48 rounded-3xl border border-slate-200"
       />
     </div>
 
-    <v-alert
+    <UAlert
       v-else-if="error"
-      type="error"
-      variant="tonal"
-      rounded="xl"
-      text="Не удалось загрузить SEO-страницы. Попробуйте обновить страницу или повторить запрос."
+      color="error"
+      variant="subtle"
+      description="Не удалось загрузить SEO-страницы. Попробуйте обновить страницу или повторить запрос."
     />
 
     <div v-else-if="filteredSeoPages.length" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-      <v-card
+      <div
         v-for="page in filteredSeoPages"
         :key="page.id"
-        class="rounded-3xl border border-slate-200 bg-white shadow-sm"
-        elevation="0"
+        class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
       >
-        <v-card-text class="p-5">
-          <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <v-chip color="primary" variant="tonal" rounded="lg" size="small">
-                  <template #prepend>
-                    <v-icon :icon="mdiFileDocumentOutline" size="16" />
-                  </template>
-                  {{ page.path }}
-                </v-chip>
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <UBadge color="primary" variant="soft" size="sm">
+                <template #leading>
+                  <UIcon name="i-lucide-file-text" class="size-4" />
+                </template>
+                {{ page.path }}
+              </UBadge>
 
-                <v-chip v-if="page.city" variant="outlined" rounded="lg" size="small">
-                  <template #prepend>
-                    <v-icon :icon="mdiMapMarkerOutline" size="16" />
-                  </template>
-                  {{ page.city.name }}
-                </v-chip>
+              <UBadge v-if="page.city" color="neutral" variant="outline" size="sm">
+                <template #leading>
+                  <UIcon name="i-lucide-map-pin" class="size-4" />
+                </template>
+                {{ page.city.name }}
+              </UBadge>
 
-                <v-chip v-if="page.ListingType" variant="outlined" rounded="lg" size="small">
-                  <template #prepend>
-                    <v-icon :icon="mdiShapeOutline" size="16" />
-                  </template>
-                  {{ page.ListingType.name }}
-                </v-chip>
-              </div>
-
-              <div v-if="page.smallTitle" class="mt-3 text-sm text-slate-500">
-                Короткий заголовок: {{ page.smallTitle }}
-              </div>
-              <div class="mt-2 text-sm text-slate-500">
-                Последнее изменение: {{ formatDate(page.lastModified) }}
-              </div>
+              <UBadge v-if="page.ListingType" color="neutral" variant="outline" size="sm">
+                <template #leading>
+                  <UIcon name="i-lucide-shapes" class="size-4" />
+                </template>
+                {{ page.ListingType.name }}
+              </UBadge>
             </div>
 
-            <v-chip v-if="isDirty(page)" color="warning" variant="tonal" rounded="lg" size="small">
-              Есть несохраненные изменения
-            </v-chip>
+            <div v-if="page.smallTitle" class="mt-3 text-sm text-slate-500">
+              Короткий заголовок: {{ page.smallTitle }}
+            </div>
+            <div class="mt-2 text-sm text-slate-500">
+              Последнее изменение: {{ formatDate(page.lastModified) }}
+            </div>
           </div>
 
-          <div class="space-y-4 mt-6">
-            <v-text-field
-              v-model="page.title"
-              label="Заголовок"
-              variant="outlined"
-              density="comfortable"
-              rounded="xl"
-              hide-details
-            />
-            <v-textarea
-              v-model="page.description"
-              label="Описание"
-              variant="outlined"
-              density="comfortable"
-              rounded="xl"
-              rows="4"
-              auto-grow
-              hide-details
-            />
-          </div>
+          <UBadge v-if="isDirty(page)" color="warning" variant="soft" size="sm">
+            Есть несохраненные изменения
+          </UBadge>
+        </div>
 
-          <div class="mt-4 flex flex-wrap gap-3">
-            <v-btn
-              color="primary"
-              variant="flat"
-              rounded="xl"
-              :prepend-icon="mdiContentSaveOutline"
-              :loading="page.saving"
-              :disabled="!isDirty(page)"
-              @click="savePage(page)"
-            >
-              Сохранить
-            </v-btn>
+        <div class="mt-6 space-y-4">
+          <UFormField label="Заголовок">
+            <UInput v-model="page.title" class="w-full" />
+          </UFormField>
+          <UFormField label="Описание">
+            <UTextarea v-model="page.description" :rows="4" autoresize class="w-full" />
+          </UFormField>
+        </div>
 
-            <v-btn
-              variant="outlined"
-              rounded="xl"
-              :disabled="page.saving || !isDirty(page)"
-              @click="resetPage(page)"
-            >
-              Сбросить
-            </v-btn>
-          </div>
-        </v-card-text>
-      </v-card>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <UButton
+            color="primary"
+            variant="solid"
+            :loading="page.saving"
+            :disabled="!isDirty(page)"
+            @click="savePage(page)"
+          >
+            <template #leading>
+              <UIcon name="i-lucide-save" class="size-[18px]" />
+            </template>
+            Сохранить
+          </UButton>
+
+          <UButton
+            color="neutral"
+            variant="outline"
+            :disabled="page.saving || !isDirty(page)"
+            @click="resetPage(page)"
+          >
+            Сбросить
+          </UButton>
+        </div>
+      </div>
     </div>
 
-    <v-empty-state
-      v-else
-      class="mt-8"
-      headline="SEO-страницы не найдены"
-      title="Нет данных для отображения"
-      text="Попробуйте очистить поиск или проверьте наличие SEO-страниц в базе."
-    />
-
-    <v-snackbar
-      :model-value="Boolean(successMessage)"
-      color="success"
-      timeout="2500"
-      @update:model-value="handleSuccessSnackbarUpdate"
-    >
-      {{ successMessage }}
-    </v-snackbar>
+    <div v-else class="mt-8 text-center">
+      <p class="text-sm font-semibold text-neutral-500">SEO-страницы не найдены</p>
+      <p class="mt-2 text-lg font-medium text-secondary-900">Нет данных для отображения</p>
+      <p class="mt-1 text-sm text-neutral-500">
+        Попробуйте очистить поиск или проверьте наличие SEO-страниц в базе.
+      </p>
+    </div>
   </div>
 </template>

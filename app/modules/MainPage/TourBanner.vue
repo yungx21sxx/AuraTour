@@ -11,19 +11,18 @@
         Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий.
         Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.
       </p>
-      <v-btn
-        color="white"
-        elevation="0"
+      <UButton
+        color="neutral"
+        variant="solid"
         href="https://t.me/laura_tour"
         target="_blank"
-        external
         itemprop="url"
       >
-        <template #prepend>
+        <template #leading>
           <TelegramIcon />
         </template>
         Подписаться
-      </v-btn>
+      </UButton>
     </div>
   </div>
 </template>

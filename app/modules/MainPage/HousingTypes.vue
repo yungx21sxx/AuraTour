@@ -78,14 +78,14 @@
             :is-loaded="loaded"
           >
             <template #action>
-              <v-btn
+              <UButton
                 color="primary"
-                variant="outlined"
+                variant="outline"
                 :to="`/search/type/${housingType.slug}`"
                 class="types__btn btn-outlined"
               >
                 Смотреть {{ numberToVariantsString(housingType.listingsCount) }}
-              </v-btn>
+              </UButton>
             </template>
           </ListingsSlider>
         </div>
@@ -108,7 +108,7 @@
 
     &__heading {
       font-size: 32px;
-      color: var(--md3-onSurface);
+      color: var(--secondary-900);
       margin-bottom: 24px;
       font-weight: 500;
     }

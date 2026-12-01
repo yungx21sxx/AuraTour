@@ -1,10 +1,9 @@
 <script setup lang="ts">
-  import { storeToRefs } from 'pinia';
-
-  import { mdiBedOutline, mdiClose } from '@mdi/js';
-  import { getPlacesString, getRoomString } from '#shared/utils/wordForms';
+  import AppModal from '~/common/ui/base/AppModal.vue';
+import { storeToRefs } from 'pinia';
+    import { getPlacesString, getRoomString } from '#shared/utils/wordForms';
   import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
+    import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
   import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
   import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
   import FileUploader from '~/modules/Admin/ListingCRUD/components/FileUploader.vue';
@@ -16,22 +15,21 @@
   const listingFormStore = useListingFormStore();
   const { formData } = storeToRefs(listingFormStore);
 
-  const { isMobile } = useDevice();
-
-  const formRules = {
-    name: [(value: string | null) => Boolean(value) || 'Введите название номера.'],
-    places: [(value: number | null) => Boolean(value) || 'Введите количество мест.'],
-    area: [(value: number | null) => Boolean(value) || 'Введите площадь.'],
-    roomCount: [(value: number | null) => Boolean(value) || 'Введите количество комнат.'],
-    minPrice: [(value: number | null) => Boolean(value) || 'Введите минимальную цену.'],
-    amenities: [(value: string[]) => value.length > 0 || 'Укажите удобства'],
-  };
+  function validateRoom(form: RoomCreateFormData) {
+    const errors: { name: string; message: string }[] = [];
+    if (!form.name?.trim()) errors.push({ name: 'name', message: 'Введите название номера.' });
+    if (!form.places) errors.push({ name: 'places', message: 'Введите количество мест.' });
+    if (!form.area) errors.push({ name: 'area', message: 'Введите площадь.' });
+    if (!form.roomCount) errors.push({ name: 'roomCount', message: 'Введите количество комнат.' });
+    if (!form.minPrice) errors.push({ name: 'minPrice', message: 'Введите минимальную цену.' });
+    if (!form.amenities.length) errors.push({ name: 'amenities', message: 'Укажите удобства' });
+    if (!form.photos.length) errors.push({ name: 'photos', message: 'Фотографии не загружены' });
+    return errors;
+  }
 
   const roomFormData = ref<RoomCreateFormData>(createDefaultRoomFormData());
-  const errors = ref<string[]>([]);
   const roomToEditId = ref<number | null>(null);
   const roomFormModal = ref(false);
-  const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null);
 
   function copyRoom(room: RoomCreateFormData): RoomCreateFormData {
     return {
@@ -45,7 +43,6 @@
   function resetRoomForm() {
     roomFormData.value = createDefaultRoomFormData();
     roomToEditId.value = null;
-    errors.value = [];
   }
 
   function syncListingMinPrice() {
@@ -69,39 +66,13 @@
     formData.value.minPrice = minRoomPrice;
   }
 
-  async function validateRoomForm() {
-    const validationResult = formRef.value ? await formRef.value.validate() : { valid: false };
-    if (!validationResult.valid) {
-      return false;
-    }
-
-    if (roomFormData.value.photos.length === 0) {
-      errors.value = ['Фотографии не загружены'];
-      return false;
-    }
-
-    if (roomFormData.value.amenities.length === 0) {
-      errors.value = ['Удобства не указаны'];
-      return false;
-    }
-
-    errors.value = [];
-    return true;
-  }
-
   const startRoomEdit = (room: RoomCreateFormData) => {
     roomFormData.value = copyRoom(room);
     roomToEditId.value = room.id;
-    errors.value = [];
     roomFormModal.value = true;
   };
 
   async function saveRoom() {
-    const isValid = await validateRoomForm();
-    if (!isValid) {
-      return;
-    }
-
     const roomPayload = copyRoom(roomFormData.value);
 
     if (roomToEditId.value === null) {
@@ -133,6 +104,11 @@
     'Балкон / Терраса',
   ];
 
+  const amenityItems = roomsAmenities.map((amenity) => ({
+    label: amenity,
+    value: amenity,
+  }));
+
   const deleteRoom = (id: number) => {
     formData.value.rooms = formData.value.rooms.filter((room) => room.id !== id);
     syncListingMinPrice();
@@ -144,119 +120,112 @@
 </script>
 
 <template>
-  <v-dialog v-model="roomFormModal" :fullscreen="isMobile" max-width="850px">
-    <v-card
-      :class="[
-        'flex flex-col overflow-hidden bg-white',
-        isMobile ? 'h-full max-h-screen rounded-none' : 'max-h-[90vh] rounded-3xl',
-      ]"
-    >
-      <v-toolbar :title="roomToEditId !== null ? 'Редактировать номер' : 'Создать номер'">
-        <v-btn :icon="mdiClose" @click="roomFormModal = false" />
-      </v-toolbar>
-
-      <v-card-text class="min-h-0 flex-1 overflow-y-auto !p-0">
-        <v-form
-          ref="formRef"
-          class="flex flex-col gap-3 p-5 [&_.v-input__details]:min-h-3 [&_.v-input__details]:pt-0.5"
-          @submit.prevent="onSubmit"
-        >
-          <v-text-field
-            v-model="roomFormData.name"
-            :rules="formRules.name"
-            variant="outlined"
-            label="Название номера"
-          />
-          <div class="flex flex-col gap-2 min-[501px]:flex-row min-[501px]:gap-3">
-            <v-number-input
-              v-model.number="roomFormData.places"
-              label="Количество мест"
-              type="number"
-              variant="outlined"
-              :rules="formRules.places"
-            />
-            <v-number-input
-              v-model.number="roomFormData.roomCount"
-              label="Количество комнат"
-              type="number"
-              variant="outlined"
-              :rules="formRules.roomCount"
-            />
-          </div>
-          <v-number-input
-            v-model.number="roomFormData.extraPlaces"
-            label="Количество дополнительных мест"
-            type="number"
-            variant="outlined"
-          />
-          <v-text-field
-            v-model="roomFormData.includedDescription"
-            variant="outlined"
-            label="Включено в стоимость (опционально)"
-          ></v-text-field>
-          <v-number-input
-            v-model.number="roomFormData.area"
-            label="Площадь (в кв. метрах)"
-            type="number"
-            variant="outlined"
-            :rules="formRules.area"
-          />
-          <v-autocomplete
-            v-model="roomFormData.amenities"
-            variant="outlined"
-            :items="roomsAmenities"
-            label="Удобства"
-            chips
-            multiple
-            clearable
-            :rules="formRules.amenities"
-          ></v-autocomplete>
-          <v-divider />
-          <FileUploader v-model="roomFormData.photos" />
-          <v-divider />
-          <p class="m-0 text-center text-[#6a6d81]">
-            В котологе будет отображаться цена за самый дешевый номер.
-          </p>
-          <h3>Цены</h3>
-          <p>Укажите минимальную цену, после чего добавьте периоды цен.</p>
-          <v-text-field
-            v-model.number="roomFormData.minPrice"
-            :rules="formRules.minPrice"
-            variant="outlined"
-            type="number"
-            label="Минимальная цена"
-          />
-          <h3>Периоды цен</h3>
-          <p>
-            Нужны для того, чтобы пользователь видел актуальную цену в зависимости от выбранных дат.
-          </p>
-          <PeriodsCreater v-model="roomFormData.pricePeriods" />
-          <v-divider />
-          <BtnPrimary width="100%" type="submit">Сохранить номер</BtnPrimary>
-          <ul>
-            <li v-for="error of errors" :key="error" class="ml-4 mt-4 text-red-600">
-              {{ error }}
-            </li>
-          </ul>
-        </v-form>
-      </v-card-text>
-    </v-card>
-  </v-dialog>
+  <AppModal
+    v-model:open="roomFormModal"
+    :title="roomToEditId !== null ? 'Редактировать номер' : 'Создать номер'"
+    modal-class="max-w-[850px]"
+  >
+        <div>
+          <UForm
+            :validate="validateRoom"
+            :state="roomFormData"
+            class="flex flex-col gap-3"
+            @submit="onSubmit"
+          >
+            <UFormField name="name" label="Название номера" required class="w-full">
+              <UInput
+                :model-value="roomFormData.name ?? undefined"
+                class="w-full"
+                @update:model-value="roomFormData.name = $event == null ? null : String($event)"
+              />
+            </UFormField>
+            <div class="flex flex-col gap-2 min-[501px]:flex-row min-[501px]:gap-3">
+              <UFormField
+                name="places"
+                label="Количество мест"
+                required
+                class="w-full min-w-0 min-[501px]:flex-1"
+              >
+                <UInputNumber v-model="roomFormData.places" class="w-full" />
+              </UFormField>
+              <UFormField
+                name="roomCount"
+                label="Количество комнат"
+                required
+                class="w-full min-w-0 min-[501px]:flex-1"
+              >
+                <UInputNumber v-model="roomFormData.roomCount" class="w-full" />
+              </UFormField>
+            </div>
+            <UFormField label="Количество дополнительных мест" class="w-full">
+              <UInputNumber
+                :model-value="roomFormData.extraPlaces"
+                class="w-full"
+                @update:model-value="roomFormData.extraPlaces = $event ?? 0"
+              />
+            </UFormField>
+            <UFormField label="Включено в стоимость (опционально)" class="w-full">
+              <UInput
+                :model-value="roomFormData.includedDescription ?? undefined"
+                class="w-full"
+                @update:model-value="
+                  roomFormData.includedDescription = $event == null ? null : String($event)
+                "
+              />
+            </UFormField>
+            <UFormField name="area" label="Площадь (в кв. метрах)" required class="w-full">
+              <UInputNumber v-model="roomFormData.area" class="w-full" />
+            </UFormField>
+            <UFormField name="amenities" label="Удобства" required class="w-full">
+              <USelectMenu
+                v-model="roomFormData.amenities"
+                :items="amenityItems"
+                value-key="value"
+                label-key="label"
+                multiple
+                clear
+                class="w-full"
+              />
+            </UFormField>
+            <USeparator />
+            <UFormField name="photos">
+              <FileUploader v-model="roomFormData.photos" />
+            </UFormField>
+            <USeparator />
+            <p class="m-0 text-center text-[#6a6d81]">
+              В котологе будет отображаться цена за самый дешевый номер.
+            </p>
+            <h3>Цены</h3>
+            <p>Укажите минимальную цену, после чего добавьте периоды цен.</p>
+            <UFormField name="minPrice" label="Минимальная цена" required class="w-full">
+              <UInput v-model.number="roomFormData.minPrice" type="number" class="w-full" />
+            </UFormField>
+            <h3>Периоды цен</h3>
+            <p>
+              Нужны для того, чтобы пользователь видел актуальную цену в зависимости от выбранных
+              дат.
+            </p>
+            <PeriodsCreater v-model="roomFormData.pricePeriods" />
+            <USeparator />
+            <BtnPrimary width="100%" type="submit">Сохранить номер</BtnPrimary>
+          </UForm>
+        </div>
+  </AppModal>
 
   <section class="mt-4 flex flex-col gap-3 rounded-3xl bg-[#f7f8fc] p-6">
     <div class="flex items-center gap-3">
       <span
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-onPrimaryContainer"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-primary-800"
       >
-        <v-icon :icon="mdiBedOutline" size="21" />
+        <UIcon name="i-lucide-bed" class="size-[21px]" />
       </span>
       <h3 class="m-0 text-[22px] font-semibold leading-tight max-[500px]:text-xl">
         Создание номеров
       </h3>
     </div>
     <p class="m-0 text-[#6a6d81]">Загрузка номеров и заполнение всех полей обязательны</p>
-    <div class="flex flex-col gap-3">
-      <BtnPrimary @click="roomFormModal = true">Добавить номер</BtnPrimary>
+    <div class="space-y-3">
+      <UButton @click="roomFormModal = true">Добавить номер</UButton>
     </div>
   </section>
 
@@ -276,20 +245,15 @@
         room.photos.length === 0 ? 'block' : 'grid-cols-[250px_1fr] max-[640px]:grid-cols-1',
       ]"
     >
-      <v-carousel
+      <UCarousel
         v-if="room.photos.length > 0"
-        class="overflow-hidden rounded-[7px]"
-        height="200px"
-        hide-delimiters
-        show-arrows="hover"
+        v-slot="{ item }"
+        :items="room.photos.map((photo) => photo.urlMin)"
+        arrows
+        class="w-full overflow-hidden rounded-[7px]"
       >
-        <v-carousel-item
-          v-for="photo of room.photos"
-          :key="photo.photoId"
-          :src="photo.urlMin"
-          cover
-        ></v-carousel-item>
-      </v-carousel>
+        <img :src="item" alt="" class="h-[200px] w-full object-cover" />
+      </UCarousel>
       <div>
         <h3 class="mb-2">{{ room.name }}</h3>
         <div class="mb-4 flex flex-wrap">

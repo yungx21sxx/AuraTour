@@ -318,7 +318,7 @@
   .dossier-block + .dossier-block {
     margin-top: 28px;
     padding-top: 28px;
-    border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+    border-top: 1px solid var(--color-neutral-200);
   }
 
   .dossier-block h2 {
@@ -333,7 +333,7 @@
   .figure-note {
     max-width: 38rem;
     margin: 6px 0 0;
-    color: rgba(var(--v-theme-on-surface), 0.72);
+    color: color-mix(in srgb, var(--color-secondary-900) 72%, transparent);
     font-size: 0.92rem;
     line-height: 1.45;
   }
@@ -366,7 +366,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     margin: 14px 0 0;
-    border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+    border-top: 1px solid var(--color-neutral-200);
   }
 
   .ledger__cell {
@@ -376,13 +376,13 @@
     justify-content: space-between;
     gap: 3px;
     padding: 12px 14px 12px 0;
-    border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+    border-bottom: 1px solid var(--color-neutral-200);
   }
 
   .ledger__cell:nth-child(even) {
     padding-right: 0;
     padding-left: 14px;
-    border-left: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+    border-left: 1px solid var(--color-neutral-200);
   }
 
   .ledger__cell:last-child:nth-child(odd) {
@@ -394,7 +394,7 @@
 
   .ledger__cell dt {
     margin: 0;
-    color: rgba(var(--v-theme-on-surface), 0.72);
+    color: color-mix(in srgb, var(--color-secondary-900) 72%, transparent);
     font-size: 0.84rem;
     font-weight: 400;
     line-height: 1.35;
@@ -442,7 +442,7 @@
   }
 
   .months__label {
-    color: rgba(var(--v-theme-on-surface), 0.72);
+    color: color-mix(in srgb, var(--color-secondary-900) 72%, transparent);
     font-size: 0.84rem;
     line-height: 1;
   }
@@ -451,28 +451,28 @@
     height: 7px;
     overflow: hidden;
     border-radius: 999px;
-    background: rgba(var(--v-theme-on-surface), 0.08);
+    background: color-mix(in srgb, var(--color-secondary-900) 8%, transparent);
   }
 
   .months__fill {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: rgba(var(--v-theme-primary), 0.38);
+    background: color-mix(in srgb, var(--color-primary-700) 38%, transparent);
   }
 
   .months__row.is-current .months__fill {
-    background: rgb(var(--v-theme-primary));
+    background: var(--color-primary-700);
   }
 
   .months__row.is-current .months__label,
   .months__row.is-current .months__value {
-    color: rgb(var(--v-theme-on-surface));
+    color: var(--color-secondary-900);
     font-weight: 600;
   }
 
   .months__value {
-    color: rgba(var(--v-theme-on-surface), 0.72);
+    color: color-mix(in srgb, var(--color-secondary-900) 72%, transparent);
     font-size: 0.84rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;

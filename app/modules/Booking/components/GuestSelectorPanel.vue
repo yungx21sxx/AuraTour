@@ -1,7 +1,6 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Common/Booking/GuestSelectorPanel.vue -->
 <script setup lang="ts">
-  import { mdiMinus, mdiPlus } from '@mdi/js';
-
+    
   interface IPeopleCount {
     adults: number;
     children: number;
@@ -57,59 +56,57 @@
     <div class="flex justify-between items-center mb-4">
       <div>
         <strong>Взрослые</strong>
-        <span class="block text-sm text-md3-onSurfaceVariant">от 18 лет</span>
+        <span class="block text-sm text-secondary-500">от 18 лет</span>
       </div>
       <div class="flex gap-2 items-center">
-        <v-btn
-          :icon="mdiMinus"
-          density="comfortable"
-          variant="tonal"
+        <UButton
+          color="neutral"
+          variant="soft"
           :disabled="localPeopleCount.adults === 1"
           @click="removeAdult()"
-        />
+        >
+          <UIcon name="i-lucide-minus" class="size-[18px]" />
+        </UButton>
         <strong>{{ localPeopleCount.adults }}</strong>
-        <v-btn :icon="mdiPlus" density="comfortable" variant="tonal" @click="addAdult()" />
+        <UButton color="neutral" variant="soft" @click="addAdult()">
+          <UIcon name="i-lucide-plus" class="size-[18px]" />
+        </UButton>
       </div>
     </div>
 
     <div class="mb-4">
       <div class="mb-2">
         <strong>Дети</strong>
-        <span class="block text-sm text-md3-onSurfaceVariant">от 0 до 17 лет</span>
+        <span class="block text-sm text-secondary-500">от 0 до 17 лет</span>
       </div>
 
       <div v-if="localPeopleCount.childrenAges.length > 0" class="flex flex-col gap-3 mb-3">
         <div
-          v-for="(age, index) in localPeopleCount.childrenAges"
+          v-for="(_, index) in localPeopleCount.childrenAges"
           :key="index"
           class="flex items-center gap-2"
         >
-          <v-select
-            v-model="localPeopleCount.childrenAges[index]"
+          <USelect
+            :model-value="localPeopleCount.childrenAges[index] ?? undefined"
             :items="ageOptions"
-            label="Возраст"
-            variant="outlined"
-            :hide-details="true"
-            density="compact"
+            @update:model-value="
+              localPeopleCount.childrenAges[index] = $event == null ? null : Number($event)
+            "
+            placeholder="Возраст"
             class="flex-1"
-            :error="localPeopleCount.childrenAges[index] === null"
-            :error-messages="localPeopleCount.childrenAges[index] === null ? 'Укажите возраст' : ''"
           />
-          <v-btn
-            :icon="mdiMinus"
-            density="comfortable"
-            variant="tonal"
-            size="small"
-            @click="removeChild(index)"
-          />
+          <UButton color="neutral" variant="soft" size="sm" @click="removeChild(index)">
+            <UIcon name="i-lucide-minus" class="size-4" />
+          </UButton>
         </div>
       </div>
 
-      <v-btn prepend-icon="mdiPlus" variant="outlined" class="mt-2" block @click="addChild()"
-        >Добавить ребенка</v-btn
-      >
+      <UButton color="neutral" variant="outline" class="mt-2" block @click="addChild()">
+        <UIcon name="i-lucide-plus" class="size-4 mr-1" />
+        Добавить ребенка
+      </UButton>
 
-      <div v-if="!isValid" class="mt-2 text-center text-md3-error">
+      <div v-if="!isValid" class="mt-2 text-center text-error-700">
         Пожалуйста, укажите возраст для всех детей
       </div>
     </div>
