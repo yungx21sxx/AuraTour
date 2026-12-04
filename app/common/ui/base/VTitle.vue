@@ -1,23 +1,23 @@
 <script setup lang="ts">
-  import { useId } from 'vue';
+import { useId } from 'vue'
 
-  const gradientId = useId();
+withDefaults(
+  defineProps<{
+    title: string
+    align?: 'center' | 'left' | 'right'
+    text?: string | undefined
+    decoration?: boolean
+    fontSize?: 'md' | 'xl'
+  }>(),
+  {
+    align: 'center',
+    text: undefined,
+    decoration: true,
+    fontSize: 'md'
+  }
+)
 
-  withDefaults(
-    defineProps<{
-      title: string;
-      align?: 'center' | 'left' | 'right';
-      text?: string | undefined;
-      decoration?: boolean;
-      fontSize?: 'md' | 'xl';
-    }>(),
-    {
-      align: 'center',
-      text: undefined,
-      decoration: true,
-      fontSize: 'md',
-    },
-  );
+const gradientId = useId()
 </script>
 
 <template>
@@ -27,12 +27,12 @@
       viewBox="0 0 64 8"
       fill="none"
       aria-hidden="true"
-      :class="['h-2 w-16', align === 'center' ? 'mx-auto' : '', align === 'right' ? 'ml-auto' : '']"
+      class="h-2 w-16 mb-2" :class="[align === 'center' ? 'mx-auto' : '', align === 'right' ? 'ml-auto' : '']"
     >
       <defs>
         <linearGradient :id="gradientId" x1="0" y1="0" x2="64" y2="0">
-          <stop stop-color="var(--md3-primary)" />
-          <stop offset="1" stop-color="var(--md3-secondary)" />
+          <stop stop-color="var(--primary-600)" />
+          <stop offset="1" stop-color="var(--secondary-500)" />
         </linearGradient>
       </defs>
       <path
@@ -43,14 +43,13 @@
       />
     </svg>
     <h2
-      :class="[
-        'mb-4 font-semibold',
-        fontSize === 'xl' ? 'text-[28px] md:text-[32px]' : 'text-[22px] md:text-[24px]',
+      class="mb-4 font-semibold text-primary-600" :class="[
+        fontSize === 'xl' ? 'text-[28px] md:text-[32px]' : 'text-[22px] md:text-[24px]'
       ]"
     >
       {{ title }}
     </h2>
-    <p v-if="text" class="text-base leading-6 text-md3-onSurfaceVariant md:text-lg md:leading-7">
+    <p v-if="text" class="text-base leading-6 text-secondary-500 md:text-lg md:leading-7">
       {{ text }}
     </p>
   </div>

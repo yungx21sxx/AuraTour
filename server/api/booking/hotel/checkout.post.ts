@@ -1,12 +1,12 @@
-import { z } from 'zod';
-import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { calculateHotelBookingOffers, createBookingFromDto } from '#server/modules/booking';
+import type { BookingCreateDTO } from '#shared/types/dto/booking.dto'
+import { z } from 'zod'
+import { calculateHotelBookingOffers, createBookingFromDto } from '#server/modules/booking'
 
 const guestSchema = z.object({
   name: z.string().trim().min(1),
   surname: z.string().trim().min(1),
-  patronymic: z.string().trim().nullable().optional(),
-});
+  patronymic: z.string().trim().nullable().optional()
+})
 
 const checkoutHotelBookingSchema = z.object({
   cid: z.string().trim().min(1),
@@ -24,19 +24,19 @@ const checkoutHotelBookingSchema = z.object({
   comment: z.string().default(''),
   transfer: z.boolean().default(false),
   transferComment: z.string().default(''),
-  guests: z.array(guestSchema).optional(),
-});
+  guests: z.array(guestSchema).optional()
+})
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  const parsed = checkoutHotelBookingSchema.safeParse(body);
+  const body = await readBody(event)
+  const parsed = checkoutHotelBookingSchema.safeParse(body)
 
   if (!parsed.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Некорректные данные бронирования отеля',
-      data: parsed.error.issues,
-    });
+      data: parsed.error.issues
+    })
   }
 
   const calculation = await calculateHotelBookingOffers({
@@ -45,23 +45,23 @@ export default defineEventHandler(async (event) => {
     checkIn: parsed.data.checkIn,
     checkOut: parsed.data.checkOut,
     adults: parsed.data.adults,
-    childrenAges: parsed.data.childrenAges,
-  });
+    childrenAges: parsed.data.childrenAges
+  })
 
-  const selectedOffer = calculation.offers.find((offer) => offer.offerKey === parsed.data.offerKey);
+  const selectedOffer = calculation.offers.find(offer => offer.offerKey === parsed.data.offerKey)
 
   if (!selectedOffer) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Выбранный тариф больше недоступен. Обновите страницу бронирования.',
-    });
+      statusMessage: 'Выбранный тариф больше недоступен. Обновите страницу бронирования.'
+    })
   }
 
   if (!selectedOffer.packetName.trim()) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Не удалось определить название пакета. Обновите страницу бронирования.',
-    });
+      statusMessage: 'Не удалось определить название пакета. Обновите страницу бронирования.'
+    })
   }
 
   const bookingDto: BookingCreateDTO = {
@@ -97,8 +97,15 @@ export default defineEventHandler(async (event) => {
       dailyPrice: selectedOffer.dailyPrice,
       placingName: selectedOffer.placingName,
       packetName: selectedOffer.packetName.trim(),
-    },
-  };
+      packetId: '',
+      roomPlacingId: '',
+      available: null,
+      confirmRequired: false,
+      hotelOptionSpecial: null,
+      services: [],
+      mealServices: []
+    }
+  }
 
-  return await createBookingFromDto(bookingDto, event.context.user || null);
-});
+  return await createBookingFromDto(bookingDto, event.context.user || null)
+})

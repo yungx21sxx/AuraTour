@@ -1,45 +1,46 @@
 <script setup lang="ts">
-  import { mdiCalendarMonthOutline } from '@mdi/js';
-  import { computed } from 'vue';
-  import type { StatisticsDateRange } from '~/modules/Admin/Statistics/types/statistics.types';
-  import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
+import type { StatisticsDateRange } from '~/modules/Admin/Statistics/types/statistics.types'
+import { computed } from 'vue'
+import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue'
 
-  const props = defineProps<{
-    datePickerModal: boolean;
-    dateRange: StatisticsDateRange;
-    formatDate: (date: Date | string) => string;
-  }>();
+const props = defineProps<{
+  datePickerModal: boolean
+  dateRange: StatisticsDateRange
+  formatDate: (date: Date | string) => string
+}>()
 
-  const emit = defineEmits<{
-    'update:datePickerModal': [value: boolean];
-    'update:dateRange': [value: StatisticsDateRange];
-    reset: [];
-  }>();
+const emit = defineEmits<{
+  'update:datePickerModal': [value: boolean]
+  'update:dateRange': [value: StatisticsDateRange]
+  'reset': []
+}>()
 
-  const datePickerModalModel = computed({
-    get: () => props.datePickerModal,
-    set: (value: boolean) => emit('update:datePickerModal', value),
-  });
+const datePickerModalModel = computed({
+  get: () => props.datePickerModal,
+  set: (value: boolean) => emit('update:datePickerModal', value)
+})
 
-  const dateRangeModel = computed({
-    get: () => props.dateRange,
-    set: (value: StatisticsDateRange) => emit('update:dateRange', value),
-  });
+const dateRangeModel = computed({
+  get: () => props.dateRange,
+  set: (value: StatisticsDateRange) => emit('update:dateRange', value)
+})
 
-  const calendarRange = computed({
-    get: () => dateRangeModel.value as never,
-    set: (value) => emit('update:dateRange', value as StatisticsDateRange),
-  });
+const calendarRange = computed({
+  get: () => dateRangeModel.value as never,
+  set: value => emit('update:dateRange', value as StatisticsDateRange)
+})
 
-  const normalizedDateRange = computed(() => {
-    const { start, end } = dateRangeModel.value;
+const normalizedDateRange = computed(() => {
+  const { start, end } = dateRangeModel.value
 
-    if (!start || !end) {
-      return dateRangeModel.value;
-    }
+  if (!start || !end) {
+    return dateRangeModel.value
+  }
 
-    return start <= end ? dateRangeModel.value : { start: end, end: start };
-  });
+  return start <= end
+    ? dateRangeModel.value
+    : { start: end, end: start }
+})
 </script>
 
 <template>
@@ -49,7 +50,7 @@
       class="flex w-full items-center gap-4 rounded-3xl border border-slate-200 bg-surface px-4 py-4 text-left shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
       @click="datePickerModalModel = true"
     >
-      <v-icon :icon="mdiCalendarMonthOutline" size="22"></v-icon>
+      <UIcon name="i-lucide-calendar" class="size-[22px]" />
       <div class="min-w-0 flex-1">
         <div
           class="text-[11px] font-semibold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-[0.18em]"
@@ -67,14 +68,16 @@
         </div>
       </div>
 
-      <v-chip size="small" variant="tonal" color="primary" class="hidden sm:inline-flex">
+      <UBadge size="sm" variant="soft" color="primary" class="hidden sm:inline-flex">
         Изменить
-      </v-chip>
+      </UBadge>
     </button>
 
     <DateRangePickModal v-model:range="calendarRange" v-model:is-open="datePickerModalModel" />
 
-    <v-btn variant="outlined" color="secondary" @click="emit('reset')">Сбросить даты</v-btn>
+    <UButton variant="outline" color="secondary" @click="emit('reset')">
+      Сбросить даты
+    </UButton>
   </div>
 </template>
 

@@ -1,17 +1,19 @@
-import { searchFilteredListings } from '#server/modules/listing';
-import type { GetAvailableListingsDTO } from '~/modules/Search/types/dto.types';
-import type { IListingCatalogResponse } from '#shared/types/response/listing.response';
+import type { IListingCatalogResponse } from '#shared/types/response/listing.response'
+import type { GetAvailableListingsDTO } from '~/modules/Search/types/dto.types'
+import { searchFilteredListings } from '#server/modules/listing'
 
 export default defineEventHandler(async (event) => {
-  const { filters, booking, sortBy, managerId } = await readBody<GetAvailableListingsDTO>(event);
-  const { page: pageQuery } = getQuery(event);
-  const page = pageQuery ? parseInt(<string>pageQuery) : 1;
+  const { filters, booking, sortBy, managerId } = await readBody<GetAvailableListingsDTO>(event)
+  const { page: pageQuery } = getQuery(event)
+  const page = pageQuery
+    ? parseInt(<string>pageQuery)
+    : 1
   return searchFilteredListings<IListingCatalogResponse>(
     booking,
     filters,
     sortBy,
     'list',
     page,
-    managerId,
-  );
-});
+    managerId
+  )
+})

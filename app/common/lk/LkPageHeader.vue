@@ -1,33 +1,32 @@
 <script setup lang="ts">
-  import { mdiHomeEditOutline } from '@mdi/js';
-  import { LK_NAVIGATION_ITEMS } from '~/common/lk/navigation';
+import { LK_NAVIGATION_ITEMS } from '~/common/lk/navigation'
 
-  const route = useRoute();
+const route = useRoute()
 
-  const item = computed(() => {
-    if (route.path.startsWith('/lk/edit-listing/')) {
-      return {
-        title: 'Редактировать объект',
-        description: 'Фото, цены и описание вашего жилья.',
-        icon: mdiHomeEditOutline,
-      };
+const item = computed(() => {
+  if (route.path.startsWith('/lk/edit-listing/')) {
+    return {
+      title: 'Редактировать объект',
+      description: 'Фото, цены и описание вашего жилья.',
+      icon: 'i-lucide-house'
     }
+  }
 
-    return LK_NAVIGATION_ITEMS.find((entry) => entry.to === route.path) ?? null;
-  });
+  return LK_NAVIGATION_ITEMS.find(entry => entry.to === route.path) ?? null
+})
 
-  useHead(() => ({
-    title: item.value?.title,
-  }));
+useHead(() => ({
+  title: item.value?.title
+}))
 </script>
 
 <template>
   <header v-if="item" class="flex items-start gap-4">
     <span
-      class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-md3-primaryContainer text-md3-primary"
+      class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-100 text-primary-700"
       aria-hidden="true"
     >
-      <v-icon :icon="item.icon" size="25" />
+      <UIcon :name="item.icon" class="size-[25px]" />
     </span>
     <div class="min-w-0">
       <h1
@@ -35,7 +34,9 @@
       >
         {{ item.title }}
       </h1>
-      <p class="mb-0 mt-1 text-sm leading-6 text-[#1b1b21]">{{ item.description }}</p>
+      <p class="mb-0 mt-1 text-sm leading-6 text-[#1b1b21]">
+        {{ item.description }}
+      </p>
     </div>
   </header>
 </template>

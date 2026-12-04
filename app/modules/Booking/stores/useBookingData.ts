@@ -1,1 +1,1 @@
-export { useBookingData } from '~/common/stores/useBookingData';
+export { useBookingData } from '~/common/stores/useBookingData'

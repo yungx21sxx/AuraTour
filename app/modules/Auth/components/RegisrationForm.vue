@@ -1,83 +1,111 @@
+<script lang="ts" setup>
+import { reactive, ref } from 'vue'
+
+import { readApiErrorMessages } from '~/common/api/client'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
+import { AuthAPI } from '~/modules/Auth/api/auth.api'
+
+const emit = defineEmits<{
+  onSuccess: [email: string]
+}>()
+
+const inputUi = {
+  root: 'w-full',
+  base: 'h-11 w-full rounded-xl bg-neutral-50 text-sm ring-neutral-300 placeholder:text-secondary-400 focus-visible:bg-white focus-visible:ring-primary-700'
+}
+
+function validate(form: typeof state) {
+  const errors: { name: string, message: string }[] = []
+  const email = form.email.trim()
+  if (!email) {
+    errors.push({ name: 'email', message: 'Почта обязательна для заполнения' })
+  } else if (!/.[^\n\r@\u2028\u2029]*@.+\..+/.test(email)) {
+    errors.push({ name: 'email', message: 'Некорректный формат почты' })
+  }
+  if (!form.firstName.trim()) {
+    errors.push({ name: 'firstName', message: 'Поле обязательно для заполнения' })
+  }
+  if (!form.lastName.trim()) {
+    errors.push({ name: 'lastName', message: 'Поле обязательно для заполнения' })
+  }
+  if (form.phone && !/^\+?\d{10,15}$/.test(form.phone)) {
+    errors.push({ name: 'phone', message: 'Введите номер телефона' })
+  }
+  return errors
+}
+
+const state = reactive({
+  email: '',
+  firstName: '',
+  lastName: '',
+  patronymic: '',
+  phone: ''
+})
+
+const isLoading = ref(false)
+const serverErrors = ref<string[]>([])
+
+async function submit() {
+  isLoading.value = true
+  serverErrors.value = []
+  const email = state.email.toLowerCase().trim()
+  try {
+    const response = (await AuthAPI.registration({
+      email,
+      name: state.firstName.trim(),
+      surname: state.lastName.trim(),
+      patronymic: state.patronymic.trim() || undefined,
+      phone: state.phone || undefined
+    })) as { email?: string | null }
+    emit('onSuccess', response.email ?? email)
+  } catch (error: unknown) {
+    serverErrors.value = readApiErrorMessages(error, 'Произошла ошибка при регистрации')
+  } finally {
+    isLoading.value = false
+  }
+}
+</script>
+
 <template>
-  <v-form ref="formRef" style="margin: 24px 0" @submit.prevent="submit">
-    <v-text-field v-model="emailInput" label="Почта" :rules="emailRules" required></v-text-field>
+  <UForm :validate="validate" :state="state" class="flex flex-col gap-4" @submit="submit">
+    <UFormField name="email" label="Почта" required>
+      <UInput
+        v-model="state.email"
+        type="email"
+        placeholder="name@mail.ru"
+        autocomplete="email"
+        :ui="inputUi"
+      />
+    </UFormField>
 
-    <v-text-field v-model="firstName" label="Имя" :rules="nameRules" required></v-text-field>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <UFormField name="firstName" label="Имя" required>
+        <UInput v-model="state.firstName" autocomplete="given-name" :ui="inputUi" />
+      </UFormField>
+      <UFormField name="lastName" label="Фамилия" required>
+        <UInput v-model="state.lastName" autocomplete="family-name" :ui="inputUi" />
+      </UFormField>
+    </div>
 
-    <v-text-field v-model="lastName" label="Фамилия" :rules="nameRules" required></v-text-field>
+    <UFormField name="patronymic" label="Отчество">
+      <UInput v-model="state.patronymic" autocomplete="additional-name" :ui="inputUi" />
+    </UFormField>
 
-    <v-text-field v-model="patronymic" label="Отчество"></v-text-field>
+    <div class="[&_[data-slot=root]]:w-full [&_input]:h-11 [&_input]:rounded-xl [&_input]:bg-neutral-50 [&_input]:text-sm [&_input]:ring-neutral-300">
+      <PhoneInput v-model="state.phone" name="phone" label="Телефон" />
+    </div>
 
-    <PhoneInput v-model="phone" :rules="nameRules" required label="Номер телефона" type="tel"></PhoneInput>
+    <BtnPrimary type="submit" :loading="isLoading" block class="rounded-full">
+      Зарегистрироваться
+    </BtnPrimary>
 
-    <BtnPrimary type="submit" :loading="isLoading" block> Зарегистрироваться </BtnPrimary>
-
-    <div v-if="serverErrors.length" style="color: red; margin-top: 16px">
+    <div v-if="serverErrors.length" class="text-error-700">
       <ul>
         <li v-for="(error, index) in serverErrors" :key="index">
           {{ error }}
         </li>
       </ul>
     </div>
-  </v-form>
+  </UForm>
 </template>
-
-<script lang="ts" setup>
-  import { ref } from 'vue';
-
-  import { readApiErrorMessages } from '~/common/api/client';
-  import { AuthAPI } from '~/modules/Auth/api/auth.api';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-
-  const emit = defineEmits<{
-    onSuccess: [email: string];
-  }>();
-
-  const formRef = ref();
-
-  const emailInput = ref('');
-  const firstName = ref('');
-  const lastName = ref('');
-  const patronymic = ref('');
-  const phone = ref('');
-
-  const isLoading = ref(false);
-  const serverErrors = ref<string[]>([]);
-
-  const emailRules = [
-    (v: string) => !!v || 'Почта обязательна для заполнения',
-    (v: string) => /.+@.+\..+/.test(v) || 'Некорректный формат почты',
-  ];
-
-  const nameRules = [(v: string) => !!v || 'Поле обязательно для заполнения'];
-
-  const submit = async () => {
-    if (formRef.value) {
-      const { valid } = await formRef.value.validate();
-      if (!valid) {
-        return;
-      }
-    } else {
-      console.error('Form ref is not defined');
-      return;
-    }
-
-    isLoading.value = true;
-    serverErrors.value = [];
-    try {
-      const response = (await AuthAPI.registration({
-        email: emailInput.value.toLowerCase().trim(),
-        name: firstName.value.trim(),
-        surname: lastName.value.trim(),
-        patronymic: patronymic.value.trim() || undefined,
-        phone: phone.value || undefined,
-      })) as { email?: string | null };
-      emit('onSuccess', response.email ?? emailInput.value.toLowerCase().trim());
-    } catch (error: unknown) {
-      serverErrors.value = readApiErrorMessages(error, 'Произошла ошибка при регистрации');
-    } finally {
-      isLoading.value = false;
-    }
-  };
-</script>

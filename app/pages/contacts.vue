@@ -1,15 +1,13 @@
 <script setup lang="ts">
-  import { mdiInstagram, mdiMapMarkerOutline, mdiPhoneOutline } from '@mdi/js';
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-  import CallBackForm from '~/common/ui/base/CallBackForm.vue';
-  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
-  import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';
+import CallBackForm from '~/common/ui/base/CallBackForm.vue'
+import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue'
+import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue'
 
-  useSeoMeta({
-    title: 'Контакты и реквизиты — свяжитесь с нами для бронирования жилья в Абхазии',
-    description:
-      'Контактная информация и реквизиты. Наши телефоны, электронная почта и адрес для связи. Мы поможем с бронированием жилья, трансферами и ответим на все ваши вопросы. Работаем 24/7!',
-  });
+useSeoMeta({
+  title: 'Контакты и реквизиты — свяжитесь с нами для бронирования жилья в Абхазии',
+  description:
+      'Контактная информация и реквизиты. Наши телефоны, электронная почта и адрес для связи. Мы поможем с бронированием жилья, трансферами и ответим на все ваши вопросы. Работаем 24/7!'
+})
 </script>
 
 <template>

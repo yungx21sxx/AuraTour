@@ -1,35 +1,62 @@
-import { prisma } from '#server/db/prisma';
-import { getManualReviewSummary } from '#server/modules/listing/reviews';
 import type {
   ManualListingDataResponse,
   PhotoResponse,
-  PricePeriodResponse,
-} from '#shared/types/response/listing.response';
+  PricePeriodResponse
+} from '#shared/types/response/listing.response'
+import { prisma } from '#server/db/prisma'
+import { getManualReviewSummary } from '#server/modules/listing/reviews'
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id');
+  const id = getRouterParam(event, 'id')
   const listing = await prisma.listing.findUnique({
-    where: { id: parseInt(id as string) },
+    where: {
+      id: parseInt(id as string)
+    },
     include: {
       manualListingData: {
         include: {
           flatProperties: true,
           videos: true,
-          photos: { select: { id: true, urlMin: true, urlFull: true, position: true } },
+          photos: {
+            select: {
+              id: true,
+              urlMin: true,
+              urlFull: true,
+              position: true
+            }
+          },
           pricePeriods: true,
           rooms: {
             include: {
               pricePeriods: true,
-              amenities: { select: { name: true } },
-              photos: { select: { id: true, position: true, urlMin: true, urlFull: true } },
-            },
-          },
-        },
+              amenities: {
+                select: { name: true }
+              },
+              photos: {
+                select: {
+                  id: true,
+                  position: true,
+                  urlMin: true,
+                  urlFull: true
+                }
+              }
+            }
+          }
+        }
       },
       city: {
-        select: { id: true, name: true, slug: true, region: { select: { id: true, name: true } } },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          region: {
+            select: { id: true, name: true }
+          }
+        }
       },
-      type: { select: { id: true, name: true, value: true } },
+      type: {
+        select: { id: true, name: true, value: true }
+      },
       manager: {
         select: {
           id: true,
@@ -38,55 +65,80 @@ export default defineEventHandler(async (event) => {
           phone: true,
           avatar: true,
           maxMessengerLink: true,
-          telegram: true,
-        },
+          telegram: true
+        }
       },
-      owner: { select: { id: true, name: true, surname: true, phone: true } },
-      amenities: { include: { amenity: { select: { name: true } } } },
-      infrastructure: { include: { infrastructure: { select: { name: true } } } },
-      food: { include: { food: { select: { name: true } } } },
+      owner: {
+        select: {
+          id: true,
+          name: true,
+          surname: true,
+          phone: true
+        }
+      },
+      amenities: {
+        include: {
+          amenity: {
+            select: { name: true }
+          }
+        }
+      },
+      infrastructure: {
+        include: {
+          infrastructure: {
+            select: { name: true }
+          }
+        }
+      },
+      food: {
+        include: {
+          food: {
+            select: { name: true }
+          }
+        }
+      }
       // Другие необходимые поля
-    },
-  });
+    }
+  })
 
   if (!listing || !listing.manualListingData)
-    throw createError({ statusCode: 404, message: 'Listing not found' });
+    throw createError({ statusCode: 404, message: 'Listing not found' })
 
   if (listing.manualListingData?.rooms.length === 0) {
-    setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow');
+    setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
   }
 
   const mapPhoto = (photo: {
-    id: number;
-    position: number | null;
-    urlMin: string;
-    urlFull: string;
+    id: number
+    position: number | null
+    urlMin: string
+    urlFull: string
   }): PhotoResponse => ({
     id: photo.id,
     index: photo.position ?? 0,
     urlMin: photo.urlMin,
-    urlFull: photo.urlFull,
-  });
+    urlFull: photo.urlFull
+  })
 
   const mapPricePeriod = (pp: any): PricePeriodResponse => ({
     startDay: pp.startDay,
     endDay: pp.endDay,
     startMonth: pp.startMonth,
     endMonth: pp.endMonth,
-    price: pp.price,
-  });
+    price: pp.price
+  })
 
   const lowestRatedListing = await prisma.listing.findFirst({
     orderBy: {
-      score: 'asc',
-    },
-  });
+      score: 'asc'
+    }
+  })
 
   const highestRatedListing = await prisma.listing.findFirst({
     orderBy: {
-      score: 'desc',
-    },
-  });
+      score: 'desc'
+    }
+  })
 
   const response: ManualListingDataResponse = {
     id: listing.id,
@@ -102,7 +154,7 @@ export default defineEventHandler(async (event) => {
       id: listing.city.id,
       name: listing.city.name,
       slug: listing.city.slug,
-      region: { id: listing.city.region.id, name: listing.city.region.name },
+      region: { id: listing.city.region.id, name: listing.city.region.name }
     },
     type: { id: listing.type.id, name: listing.type.name, value: listing.type.value },
     seaDistance: listing.seaDistance ?? null,
@@ -119,19 +171,19 @@ export default defineEventHandler(async (event) => {
           name: listing.manager.name,
           phone: listing.manager.phone,
           maxMessengerLink: listing.manager.maxMessengerLink,
-          telegram: listing.manager.telegram,
+          telegram: listing.manager.telegram
         }
       : undefined,
     owner: listing.owner
       ? {
           id: listing.owner.id,
           name: listing.owner.name,
-          phone: listing.owner.phone ?? '',
+          phone: listing.owner.phone ?? ''
         }
       : undefined,
-    amenities: listing.amenities.map((a) => a.amenity.name),
-    food: listing.food.map((f) => f.food.name),
-    infrastructure: listing.infrastructure.map((i) => i.infrastructure.name),
+    amenities: listing.amenities.map(a => a.amenity.name),
+    food: listing.food.map(f => f.food.name),
+    infrastructure: listing.infrastructure.map(i => i.infrastructure.name),
     calculatedPrices: null,
 
     description: listing.manualListingData.description,
@@ -140,7 +192,7 @@ export default defineEventHandler(async (event) => {
       ? {
           maxFloor: listing.manualListingData.flatProperties.maxFloor,
           elevator: listing.manualListingData.flatProperties.elevator,
-          floor: listing.manualListingData.flatProperties.floor,
+          floor: listing.manualListingData.flatProperties.floor
         }
       : null,
     places: listing.manualListingData.places ?? null,
@@ -149,19 +201,19 @@ export default defineEventHandler(async (event) => {
     photos: listing.manualListingData.photos
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
       .map(mapPhoto),
-    videos: listing.manualListingData.videos.map((v) => ({
+    videos: listing.manualListingData.videos.map(v => ({
       id: v.id,
       url: v.url,
       title: v.title ?? '',
       duration: String(v.duration ?? ''),
-      formatedDuration: v.formatedDuration,
+      formatedDuration: v.formatedDuration
     })),
     extraPlacePrice: listing.manualListingData.extraPlacePrice ?? null,
     extraPlaceFreeAge: listing.manualListingData.extraPlaceFreeAge ?? null,
     extraPlacesCount: listing.manualListingData.extraPlacesCount ?? null,
     pricePeriods: listing.manualListingData.pricePeriods.map(mapPricePeriod),
     foodDescription: listing.manualListingData.foodDescription ?? null,
-    rooms: listing.manualListingData.rooms.map((room) => ({
+    rooms: listing.manualListingData.rooms.map(room => ({
       id: room.id,
       name: room.name,
       places: room.places,
@@ -171,12 +223,12 @@ export default defineEventHandler(async (event) => {
       minPrice: room.minPrice,
       calculatedPrices: null,
       pricePeriods: room.pricePeriods.map(mapPricePeriod),
-      amenities: room.amenities.map((a) => a.name),
+      amenities: room.amenities.map(a => a.name),
       photos: room.photos.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map(mapPhoto),
-      includedDescription: room.includedDescription,
+      includedDescription: room.includedDescription
     })),
-    ...(await getManualReviewSummary(listing.id)),
-  };
+    ...(await getManualReviewSummary(listing.id))
+  }
 
-  return response;
-});
+  return response
+})

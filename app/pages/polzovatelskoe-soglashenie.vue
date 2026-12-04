@@ -1,35 +1,41 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+const links: { title: string, href?: string, disabled?: boolean }[] = [
+  {
+    title: 'Главная',
+    href: '/'
+  },
+  {
+    title: 'Пользовательское соглашение',
+    disabled: true
+  }
+]
 
-  const links = [
-    {
-      title: 'Главная',
-      href: '/',
-    },
-    {
-      title: 'Пользовательское соглашение',
-      disabled: true,
-    },
-  ];
+const breadcrumbItems = links.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  useSeoMeta({
-    title: 'Пользовательское соглашение | Аура Тур',
-    description:
-      'Правила использования сайта Аура Тур для гостей, арендодателей, отельеров и иных пользователей сервиса.',
-  });
+useSeoMeta({
+  title: 'Пользовательское соглашение | Аура Тур',
+  description:
+      'Правила использования сайта Аура Тур для гостей, арендодателей, отельеров и иных пользователей сервиса.'
+})
 </script>
 
 <template>
   <div class="wrapper">
-    <v-breadcrumbs :items="links" class="mt-12 mb-6" />
+    <UBreadcrumb :items="breadcrumbItems" class="mt-12 mb-6" />
 
     <article class="space-y-6">
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-md3-primary">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-primary-700">
           Юридический документ
         </p>
-        <h1 class="mt-3 text-3xl font-semibold text-md3-onSurface">Пользовательское соглашение</h1>
-        <p class="mt-4 max-w-3xl leading-7 text-md3-onSurfaceVariant">
+        <h1 class="mt-3 text-3xl font-semibold text-secondary-900">
+          Пользовательское соглашение
+        </h1>
+        <p class="mt-4 max-w-3xl leading-7 text-secondary-500">
           Настоящее Соглашение регулирует порядок использования сайта `aura-tour-abkhazia.ru`,
           личного кабинета, форм заявок, разделов размещения объектов и иных сервисов платформы
           «Аура Тур».
@@ -37,9 +43,11 @@
       </section>
 
       <section class="grid gap-4 md:grid-cols-2">
-        <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-          <h2 class="text-xl font-semibold text-md3-onSurface">1. Статус сайта</h2>
-          <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+          <h2 class="text-xl font-semibold text-secondary-900">
+            1. Статус сайта
+          </h2>
+          <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Сайт является информационным сервисом, предназначенным для публикации объектов
               размещения, приема заявок, организации коммуникации между гостями, арендодателями,
@@ -53,9 +61,11 @@
           </div>
         </div>
 
-        <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-          <h2 class="text-xl font-semibold text-md3-onSurface">2. Принятие условий</h2>
-          <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+          <h2 class="text-xl font-semibold text-secondary-900">
+            2. Принятие условий
+          </h2>
+          <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Использование сайта, регистрация, размещение объекта, направление заявки на
               бронирование, обращение через формы или иные интерфейсы сайта означает согласие
@@ -69,44 +79,46 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">3. Участники сервиса</h2>
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          3. Участники сервиса
+        </h2>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
-            <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
+          <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
+            <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
               Пользователь / гость
             </div>
-            <p class="mt-3 leading-7 text-md3-onSurface">
+            <p class="mt-3 leading-7 text-secondary-900">
               Посетитель сайта, который просматривает предложения, направляет заявки, общается с
               менеджером или пользуется личным кабинетом.
             </p>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
-            <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
+          <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
+            <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
               Арендодатель / отельер
             </div>
-            <p class="mt-3 leading-7 text-md3-onSurface">
+            <p class="mt-3 leading-7 text-secondary-900">
               Лицо, размещающее на сайте объект проживания, сведения о нем, фотографии, правила
               проживания, цены и иные условия.
             </p>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
-            <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
+          <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
+            <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
               Менеджер сервиса
             </div>
-            <p class="mt-3 leading-7 text-md3-onSurface">
+            <p class="mt-3 leading-7 text-secondary-900">
               Представитель сайта, который сопровождает заявки, уточняет условия проживания,
               помогает в коммуникации и управляет публикациями на платформе.
             </p>
           </div>
 
-          <div class="rounded-2xl border border-md3-outlineVariant bg-md3-surface p-5">
-            <div class="text-sm font-semibold uppercase tracking-wide text-md3-onSurfaceVariant">
+          <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
+            <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
               Администратор сайта
             </div>
-            <p class="mt-3 leading-7 text-md3-onSurface">
+            <p class="mt-3 leading-7 text-secondary-900">
               Лицо, управляющее работой платформы, модерацией контента, доступами, правилами
               использования и юридическими документами сайта.
             </p>
@@ -114,9 +126,11 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">4. Размещение объектов на сайте</h2>
-        <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-md3-onSurfaceVariant">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          4. Размещение объектов на сайте
+        </h2>
+        <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
           <li>
             Арендодатель или отельер обязуется размещать достоверную, актуальную и законную
             информацию.
@@ -137,11 +151,11 @@
         </ul>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
           5. Заявка на бронирование и порядок взаимодействия
         </h2>
-        <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Отправка заявки на сайте означает только намерение пользователя получить информацию,
             проверить наличие свободных мест и согласовать условия проживания.
@@ -160,11 +174,11 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
           5.1. Оформление тура и документные данные туристов
         </h2>
-        <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             При оформлении заявки на тур (пакетный тур с размещением и/или перелётом) пользователь
             обязан указать достоверные персональные данные туристов, включая сведения документа,
@@ -185,16 +199,17 @@
           <p>
             Отправка формы бронирования тура означает согласие пользователя на обработку и передачу
             указанных данных в объёме и целях, описанных в
-            <NuxtLink class="text-md3-primary underline" to="/obrabotka-personalnyh-dannyh">
-              Политике обработки персональных данных </NuxtLink
-            >.
+            <NuxtLink class="text-primary-700 underline" to="/obrabotka-personalnyh-dannyh">
+              Политике обработки персональных данных </NuxtLink>.
           </p>
         </div>
       </section>
 
       <section class="grid gap-4 md:grid-cols-2">
         <div class="rounded-3xl border border-amber-300 bg-amber-50 p-6">
-          <h2 class="text-xl font-semibold text-amber-900">6. Важное уточнение по оплате</h2>
+          <h2 class="text-xl font-semibold text-amber-900">
+            6. Важное уточнение по оплате
+          </h2>
           <p class="mt-4 leading-7 text-amber-900/80">
             На сайте отсутствует функционал онлайн-оплаты. Размещенная информация, включая цены, не
             образует автоматического платежного обязательства и не считается акцептом публичной
@@ -202,9 +217,11 @@
           </p>
         </div>
 
-        <div class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-          <h2 class="text-xl font-semibold text-md3-onSurface">7. Что запрещено пользователю</h2>
-          <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-md3-onSurfaceVariant">
+        <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+          <h2 class="text-xl font-semibold text-secondary-900">
+            7. Что запрещено пользователю
+          </h2>
+          <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
             <li>предоставлять ложные сведения о себе или об объекте размещения;</li>
             <li>размещать чужой контент без прав на его использование;</li>
             <li>
@@ -219,9 +236,11 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">8. Права администратора</h2>
-        <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-md3-onSurfaceVariant">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          8. Права администратора
+        </h2>
+        <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
           <li>
             модерировать, скрывать, удалять и редактировать публикации и пользовательский контент;
           </li>
@@ -239,9 +258,11 @@
         </ul>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">9. Ограничение ответственности</h2>
-        <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          9. Ограничение ответственности
+        </h2>
+        <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Администратор не гарантирует отсутствие технических сбоев, ошибок в отображении
             информации, временной недоступности сайта либо задержек при передаче заявок.
@@ -259,16 +280,15 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-md3-onSurface">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
+        <h2 class="text-2xl font-semibold text-secondary-900">
           10. Персональные данные и сообщения
         </h2>
-        <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+        <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Обработка персональных данных осуществляется в соответствии с
-            <NuxtLink class="text-md3-primary underline" to="/obrabotka-personalnyh-dannyh">
-              Политикой обработки персональных данных </NuxtLink
-            >.
+            <NuxtLink class="text-primary-700 underline" to="/obrabotka-personalnyh-dannyh">
+              Политикой обработки персональных данных </NuxtLink>.
           </p>
           <p>
             Направляя заявку, регистрируясь на сайте и оставляя контактные данные, пользователь
@@ -283,9 +303,11 @@
         </div>
       </section>
 
-      <section class="rounded-3xl border border-md3-outlineVariant bg-md3-surface p-6">
-        <h2 class="text-xl font-semibold text-md3-onSurface">11. Заключительные положения</h2>
-        <div class="mt-4 space-y-3 leading-7 text-md3-onSurfaceVariant">
+      <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
+        <h2 class="text-xl font-semibold text-secondary-900">
+          11. Заключительные положения
+        </h2>
+        <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Администратор вправе изменять настоящее Соглашение в одностороннем порядке. Новая
             редакция вступает в силу с момента ее размещения на сайте.

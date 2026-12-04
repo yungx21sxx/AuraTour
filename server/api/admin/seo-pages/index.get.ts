@@ -1,18 +1,18 @@
-import { prisma } from '#server/db/prisma';
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const user = event.context.user
 
   if (!user || user.role !== 'ADMIN') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
-    });
+      statusMessage: 'Forbidden'
+    })
   }
 
   const items = await prisma.seoPage.findMany({
     orderBy: {
-      path: 'asc',
+      path: 'asc'
     },
     select: {
       id: true,
@@ -25,20 +25,20 @@ export default defineEventHandler(async (event) => {
         select: {
           id: true,
           name: true,
-          slug: true,
-        },
+          slug: true
+        }
       },
       ListingType: {
         select: {
           id: true,
           name: true,
-          value: true,
-        },
-      },
-    },
-  });
+          value: true
+        }
+      }
+    }
+  })
 
   return {
-    items,
-  };
-});
+    items
+  }
+})

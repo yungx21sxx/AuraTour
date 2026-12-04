@@ -1,1 +1,1 @@
-export { telegramService } from './bot';
+export { telegramService } from './bot'

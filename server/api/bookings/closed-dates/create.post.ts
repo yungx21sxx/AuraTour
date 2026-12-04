@@ -1,9 +1,9 @@
-import type { CloseDatesDTO } from '#shared/types/dto/booking.dto';
-import { prisma } from '#server/db/prisma';
+import type { CloseDatesDTO } from '#shared/types/dto/booking.dto'
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event) => {
-  const { checkIn, checkOut, closedBy, comment, listingId, roomId } =
-    await readBody<CloseDatesDTO>(event);
+  const { checkIn, checkOut, closedBy, comment, listingId, roomId }
+    = await readBody<CloseDatesDTO>(event)
 
   const data: any = {
     checkIn,
@@ -12,20 +12,20 @@ export default defineEventHandler(async (event) => {
     comment,
     listing: {
       connect: {
-        id: listingId,
-      },
-    },
-  };
+        id: listingId
+      }
+    }
+  }
 
   if (roomId) {
     data.room = {
       connect: {
-        id: roomId,
-      },
-    };
+        id: roomId
+      }
+    }
   }
 
   return prisma.closedDates.create({
-    data,
-  });
-});
+    data
+  })
+})

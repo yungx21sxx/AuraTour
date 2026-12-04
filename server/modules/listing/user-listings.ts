@@ -1,22 +1,22 @@
 import type {
   IListingCatalogResponse,
-  ListingSourceType,
-} from '#shared/types/response/listing.response';
-import type { CatalogCalculatedPrices } from '#shared/utils/price.utils';
-import { PriceUtils } from '#shared/utils/price.utils';
-import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
+  ListingSourceType
+} from '#shared/types/response/listing.response'
+import type { CatalogCalculatedPrices } from '#shared/utils/price.utils'
+import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types'
+import { prisma } from '#server/db/prisma'
 
-import { prisma } from '#server/db/prisma';
+import { PriceUtils } from '#shared/utils/price.utils'
 
-import { catalogDisplayRating, mapDistanceList, serializeDate } from './map';
+import { catalogDisplayRating, mapDistanceList, serializeDate } from './map'
 
-const priceUtils = new PriceUtils();
+const priceUtils = new PriceUtils()
 
 export async function getUserListings(id: number) {
   // Получаем объявления пользователя с полными данными
   const listings = await prisma.listing.findMany({
     where: {
-      ownerId: id,
+      ownerId: id
     },
     include: {
       manualListingData: {
@@ -25,49 +25,49 @@ export async function getUserListings(id: number) {
           pricePeriods: true,
           rooms: {
             include: {
-              pricePeriods: true,
-            },
+              pricePeriods: true
+            }
           },
-          flatProperties: true,
-        },
+          flatProperties: true
+        }
       },
       aleanListingData: {
         include: {
           HotelImageList: true,
           RoomCategoryList: {
             include: {
-              pricePeriods: true,
-            },
+              pricePeriods: true
+            }
           },
-          DistanceList: true,
-        },
+          DistanceList: true
+        }
       },
       amenities: {
         include: {
-          amenity: true,
-        },
+          amenity: true
+        }
       },
       city: true,
-      reviews: true,
-    },
-  });
+      reviews: true
+    }
+  })
 
   // Создаем фиктивные данные для bookingInfo, так как они нужны для расчета цен
   const defaultBookingInfo: BookingInfoDTO = {
     checkIn: new Date(),
     checkOut: new Date(Date.now() + 86400000), // +1 день
     citySlug: null,
-    peoples: 2,
-  };
+    peoples: 2
+  }
 
   // Обрабатываем данные объявлений аналогично методу searchFilteredListings
   const calculatedListings = listings.map((listing) => {
     // Определяем тип объекта
-    const isManual = !!listing.manualListingData;
-    const aleanData = listing.aleanListingData;
-    const manualData = listing.manualListingData;
-    const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0);
-    let calculatedMinPrice: null | number = null;
+    const isManual = !!listing.manualListingData
+    const aleanData = listing.aleanListingData
+    const manualData = listing.manualListingData
+    const isHotelType = !!(isManual && manualData && manualData?.rooms?.length > 0)
+    let calculatedMinPrice: null | number = null
 
     // Общие поля
     const baseData = {
@@ -83,45 +83,47 @@ export async function getUserListings(id: number) {
       latitude: listing.latitude,
       type: isManual ? 'manual' : 'partner',
       createdAt: listing.createdAt,
-      validated: listing.validated,
-    };
+      validated: listing.validated
+    }
 
     const averageRating = catalogDisplayRating(
       isManual,
       listing.averageRating,
-      listing.reviews.map((review) => review.rating),
-    );
+      listing.reviews.map(review => review.rating)
+    )
 
     // Обработка медиа
     const photos = isManual
-      ? manualData?.photos.map((p) => p.urlMin) || []
-      : aleanData?.HotelImageList.map((img) => img.Url) || [];
+      ? manualData?.photos.map(p => p.urlMin) || []
+      : aleanData?.HotelImageList.map(img => img.Url) || []
 
     // Обработка цен
-    let priceData: CatalogCalculatedPrices | null = null;
+    let priceData: CatalogCalculatedPrices | null = null
     if (isManual) {
-      const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? [];
-      const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice;
+      const pricePeriods = manualData?.rooms?.[0]?.pricePeriods ?? manualData?.pricePeriods ?? []
+      const listingMinPrice = manualData?.rooms?.[0]?.minPrice ?? listing.minPrice
       priceData = priceUtils.calculateManualPrices(
         pricePeriods,
         listingMinPrice,
         defaultBookingInfo.checkIn,
-        defaultBookingInfo.checkOut,
-      );
-      calculatedMinPrice = listingMinPrice;
+        defaultBookingInfo.checkOut
+      )
+      calculatedMinPrice = listingMinPrice
     } else {
-      const firstCategory = aleanData?.RoomCategoryList?.[0];
+      const firstCategory = aleanData?.RoomCategoryList?.[0]
       priceData = priceUtils.calculateAleanPrices(
         firstCategory?.pricePeriods ?? [],
         firstCategory?.minPrice ?? null,
         defaultBookingInfo.checkIn,
-        defaultBookingInfo.checkOut,
-      );
-      calculatedMinPrice = firstCategory?.minPrice ?? null;
+        defaultBookingInfo.checkOut
+      )
+      calculatedMinPrice = firstCategory?.minPrice ?? null
     }
 
     // Получаем расстояние до моря
-    const distanceList = !isManual ? mapDistanceList(aleanData?.DistanceList) : null;
+    const distanceList = !isManual
+      ? mapDistanceList(aleanData?.DistanceList)
+      : null
 
     // Формирование объекта
     return {
@@ -129,21 +131,25 @@ export async function getUserListings(id: number) {
       minPrice: calculatedMinPrice ?? listing.minPrice ?? 0,
       calculatedPrices: priceData,
       photos,
-      title: isManual ? listing.title : aleanData?.HotelName || '',
+      title: isManual
+        ? listing.title
+        : aleanData?.HotelName || '',
       places: isManual ? manualData?.places : null,
-      roomCount: isManual ? (manualData?.roomCount ?? null) : null,
+      roomCount: isManual
+        ? (manualData?.roomCount ?? null)
+        : null,
       seaDistance: listing.seaDistance,
       distanceList,
       isHotelType,
       sourceType: isManual ? 'MANUAL' : ('ALEAN' as ListingSourceType),
-      averageRating,
-    };
-  });
+      averageRating
+    }
+  })
 
   // Возвращаем результат в формате, аналогичном searchFilteredListings
   return {
     count: calculatedListings.length,
-    listings: calculatedListings.map((listing) => ({
+    listings: calculatedListings.map(listing => ({
       CID: listing.CID,
       address: listing.address,
       city: listing.city,
@@ -165,7 +171,7 @@ export async function getUserListings(id: number) {
       sourceType: listing.sourceType,
       distanceList: listing.distanceList ?? null,
       validated: listing.validated,
-      infrastructure: null,
-    })),
-  } as IListingCatalogResponse;
+      infrastructure: null
+    }))
+  } as IListingCatalogResponse
 }

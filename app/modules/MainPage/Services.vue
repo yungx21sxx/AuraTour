@@ -1,31 +1,38 @@
 <script setup lang="ts">
-  import TransferIcon from '../AboutPage/icons/TransferIcon.vue';
-  import AccessIcon from '../AboutPage/icons/AccessIcon.vue';
-  import ConsultingIcon from '~/modules/MainPage/Icons/ConsultingIcon.vue';
+import AccessIcon from '../AboutPage/icons/AccessIcon.vue'
+import TransferIcon from '../AboutPage/icons/TransferIcon.vue'
 </script>
 
 <template>
   <div class="wrapper" itemscope itemtype="https://schema.org/ItemList">
-    <meta itemprop="name" content="Наши услуги" />
-    <h2 class="title">Наши услуги</h2>
+    <meta itemprop="name" content="Наши услуги">
+    <h2 class="title">
+      Наши услуги
+    </h2>
     <div class="services" itemprop="itemListElement">
       <div class="service" itemscope itemtype="https://schema.org/Service">
         <AccessIcon />
-        <h4 class="service__title" itemprop="name">Персональный подбор жилья</h4>
+        <h4 class="service__title" itemprop="name">
+          Персональный подбор жилья
+        </h4>
         <p class="service__text" itemprop="description">
           Поможем вам найти идеальное место для отдыха.
         </p>
       </div>
       <div class="service" itemscope itemtype="https://schema.org/Service">
         <TransferIcon />
-        <h4 class="service__title" itemprop="name">Трансферы и экскурсии</h4>
+        <h4 class="service__title" itemprop="name">
+          Трансферы и экскурсии
+        </h4>
         <p class="service__text" itemprop="description">
           Организуем трансферы и экскурсии через наших надежных партнеров.
         </p>
       </div>
       <div class="service" itemscope itemtype="https://schema.org/Service">
         <ConsultIcon />
-        <h4 class="service__title" itemprop="name">Бесплатные консультации</h4>
+        <h4 class="service__title" itemprop="name">
+          Бесплатные консультации
+        </h4>
         <p class="service__text" itemprop="description">
           Бесплатные советы по всем вопросам: куда сходить, что посмотреть.
         </p>
@@ -59,14 +66,20 @@
   }
 
   .service {
-    @apply bg-gradient-to-br from-md3-primaryContainer via-md3-surface to-md3-surfaceVariant p-6 rounded-xl border border-md3-outlineVariant;
+    background-image: linear-gradient(
+      to bottom right,
+      var(--color-primary-100),
+      var(--color-neutral-50),
+      var(--color-neutral-200)
+    );
+    border: 1px solid var(--color-neutral-300);
     border-radius: 12px;
     padding: 24px 16px;
     &__icon {
       display: block;
     }
     &__text {
-      @apply text-md3-onSurface;
+      color: var(--color-secondary-900);
     }
 
     &__title {
@@ -74,7 +87,7 @@
       font-weight: 600;
       margin-bottom: 8px;
       margin-top: 16px;
-      @apply text-md3-onSurfaceVariant;
+      color: var(--color-secondary-500);
     }
   }
 </style>

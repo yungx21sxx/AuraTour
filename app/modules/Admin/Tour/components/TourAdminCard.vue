@@ -1,86 +1,78 @@
 <script setup lang="ts">
-  import {
-    mdiAccountOutline,
-    mdiAirplane,
-    mdiCalendarMonthOutline,
-    mdiClockOutline,
-    mdiHomeCityOutline,
-    mdiMapMarkerOutline,
-  } from '@mdi/js';
-  import type { AleanTourBookingAdminListItem } from '#shared/types/response/alean-tour-booking-admin.response';
-  import { beautifyDates } from '~/modules/Admin/Booking/utils';
+import type { AleanTourBookingAdminListItem } from '#shared/types/response/alean-tour-booking-admin.response'
+import { beautifyDates } from '~/modules/Admin/Booking/utils'
 
-  const { tour } = defineProps<{
-    tour: AleanTourBookingAdminListItem;
-  }>();
+const { tour } = defineProps<{
+  tour: AleanTourBookingAdminListItem
+}>()
 
-  const priceFormatter = new Intl.NumberFormat('ru-RU');
-  const photoFailed = ref(false);
+const priceFormatter = new Intl.NumberFormat('ru-RU')
+const photoFailed = ref(false)
 
-  watch(
-    () => tour.photo,
-    () => {
-      photoFailed.value = false;
-    },
-  );
+watch(
+  () => tour.photo,
+  () => {
+    photoFailed.value = false
+  }
+)
 
-  const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: '2-digit',
-  });
-  const createdDate = computed(() => createdDateFormatter.format(new Date(tour.createdAt)));
+const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit'
+})
+const createdDate = computed(() => createdDateFormatter.format(new Date(tour.createdAt)))
 
-  const statusText = computed(() => {
-    switch (tour.status) {
-      case 'NOT_CONFIRMED':
-        return 'Не подтверждено';
-      case 'PREPAID':
-        return 'Предоплата внесена';
-      case 'PAID':
-        return 'Полностью оплачено';
-      case 'CANCELLED':
-        return 'Отменено';
-      default:
-        return 'Неизвестно';
-    }
-  });
+const statusText = computed(() => {
+  switch (tour.status) {
+    case 'NOT_CONFIRMED':
+      return 'Не подтверждено'
+    case 'PREPAID':
+      return 'Предоплата внесена'
+    case 'PAID':
+      return 'Полностью оплачено'
+    case 'CANCELLED':
+      return 'Отменено'
+    default:
+      return 'Неизвестно'
+  }
+})
 
-  const statusColor = computed(() => {
-    switch (tour.status) {
-      case 'NOT_CONFIRMED':
-        return 'orange';
-      case 'PREPAID':
-        return 'blue';
-      case 'PAID':
-        return 'green';
-      case 'CANCELLED':
-        return 'red';
-      default:
-        return 'grey';
-    }
-  });
+const statusColor = computed(() => {
+  switch (tour.status) {
+    case 'NOT_CONFIRMED':
+      return 'warning'
+    case 'PREPAID':
+      return 'info'
+    case 'PAID':
+      return 'success'
+    case 'CANCELLED':
+      return 'error'
+    default:
+      return 'neutral'
+  }
+})
 
-  const statusAccent = computed(
-    () =>
-      ({
-        orange: 'bg-amber-400',
-        green: 'bg-emerald-400',
-        red: 'bg-rose-400',
-        blue: 'bg-sky-400',
-        grey: 'bg-slate-300',
-      })[statusColor.value],
-  );
+const statusAccent = computed(
+  () =>
+    ({
+      warning: 'bg-amber-400',
+      success: 'bg-emerald-400',
+      error: 'bg-rose-400',
+      info: 'bg-sky-400',
+      neutral: 'bg-slate-300'
+    })[statusColor.value]
+)
 
-  const guestsLabel = computed(() => {
-    const parts = [`${tour.adults} взр.`];
+const guestsLabel = computed(() => {
+  const parts = [`${tour.adults} взр.`]
 
-    if (tour.childrenAges.length) {
-      parts.push(`дети ${tour.childrenAges.join(', ')}`);
-    }
+  if (tour.childrenAges.length) {
+    parts.push(`дети ${tour.childrenAges.join(', ')}`)
+  }
 
-    return parts.join(' · ');
-  });
+  return parts.join(' · ')
+})
 </script>
 
 <template>
@@ -92,11 +84,11 @@
     <div class="mb-4 flex w-full flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-xs font-medium">
         <span class="rounded-md bg-slate-100 px-2 py-1 text-slate-600">№{{ tour.id }}</span>
-        <span class="text-md3-primary">Тур</span>
+        <span class="text-primary-700">Тур</span>
       </div>
-      <v-chip :color="statusColor" variant="tonal" size="small">
+      <UBadge :color="statusColor" variant="soft" size="sm">
         {{ statusText }}
-      </v-chip>
+      </UBadge>
     </div>
 
     <div class="flex w-full items-start gap-3">
@@ -109,23 +101,23 @@
         loading="lazy"
         class="h-14 w-14 shrink-0 rounded-xl object-cover"
         @error="photoFailed = true"
-      />
+      >
       <div
         v-else
         class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
         aria-hidden="true"
       >
-        <v-icon :icon="mdiHomeCityOutline" size="24" />
+        <UIcon name="i-lucide-building" class="size-6" />
       </div>
       <div class="min-w-0">
         <h2 class="m-0 line-clamp-2 text-lg font-semibold leading-6">
           {{ tour.hotelName }}
         </h2>
-        <p v-if="tour.roomName" class="mb-0 mt-1 text-sm font-medium leading-5 text-md3-onSurface">
+        <p v-if="tour.roomName" class="mb-0 mt-1 text-sm font-medium leading-5 text-secondary-900">
           {{ tour.roomName }}
         </p>
         <p v-if="tour.city" class="mb-0 mt-2 flex items-center gap-1 text-xs text-slate-500">
-          <v-icon :icon="mdiMapMarkerOutline" size="15" />
+          <UIcon name="i-lucide-map-pin" class="size-[15px]" />
           {{ tour.city }}
         </p>
       </div>
@@ -134,24 +126,22 @@
     <div
       class="mt-4 flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-slate-50 px-3 py-2.5 text-sm leading-5"
     >
-      <v-icon :icon="mdiCalendarMonthOutline" size="18" class="text-md3-primary" />
+      <UIcon name="i-lucide-calendar" class="size-[18px] text-primary-700" />
       <span>{{ beautifyDates(tour.checkIn) }} - {{ beautifyDates(tour.checkOut) }}</span>
       <span class="text-slate-500">· {{ tour.nights }} ночей</span>
     </div>
 
     <p class="mb-0 mt-3 flex w-full items-center gap-2 text-sm text-slate-600">
-      <v-icon :icon="mdiAirplane" size="18" class="shrink-0 text-slate-400" />
+      <UIcon name="i-lucide-plane" class="size-[18px] shrink-0 text-slate-400" />
       <span class="truncate">Вылет из {{ tour.departCityName }}</span>
     </p>
     <p class="mb-0 mt-2 flex w-full items-center gap-2 text-sm text-slate-600">
-      <v-icon :icon="mdiAccountOutline" size="18" class="shrink-0 text-slate-400" />
+      <UIcon name="i-lucide-user" class="size-[18px] shrink-0 text-slate-400" />
       <span class="truncate">{{ tour.guestName || 'Гость не указан' }} · {{ guestsLabel }}</span>
     </p>
     <p class="mb-4 mt-2 flex items-center gap-2 text-xs text-slate-500">
-      <v-icon :icon="mdiClockOutline" size="16" class="shrink-0 text-slate-400" />
-      <span
-        >Создано <time :datetime="tour.createdAt">{{ createdDate }}</time></span
-      >
+      <UIcon name="i-lucide-clock" class="size-4 shrink-0 text-slate-400" />
+      <span>Создано <time :datetime="tour.createdAt">{{ createdDate }}</time></span>
     </p>
 
     <div

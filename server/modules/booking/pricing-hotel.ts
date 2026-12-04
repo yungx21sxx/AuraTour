@@ -1,62 +1,63 @@
-import { getAleanAvailabilityWithRetry } from '#server/modules/alean';
-import { prisma } from '#server/db/prisma';
-import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
-import { mapAleanRoomOffers as mapSharedAleanRoomOffers } from '#shared/booking/mapAleanOffers';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap'
+import type { BookingGuestsInput } from './pricing-shared'
+import { prisma } from '#server/db/prisma'
+import { getAleanAvailabilityWithRetry } from '#server/modules/alean'
 
-import { parseAndValidateDates, type BookingGuestsInput } from './pricing-shared';
+import { mapAleanRoomOffers as mapSharedAleanRoomOffers } from '#shared/booking/mapAleanOffers'
+import { parseAndValidateDates } from './pricing-shared'
 
 interface HotelBookingCalculationInput extends BookingGuestsInput {
-  cid: string;
-  roomId: number;
-  checkIn: string;
-  checkOut: string;
+  cid: string
+  roomId: number
+  checkIn: string
+  checkOut: string
 }
 
 export interface HotelBookingOffer {
-  offerKey: string;
-  totalPrice: number;
-  dailyPrice: number;
-  nightsCount: number;
-  packetName: string;
-  placingName: string;
-  packetId: string;
-  roomPlacingId: string;
-  available: number | null;
-  confirmRequired: boolean;
-  hotelOptionSpecial: string | null;
+  offerKey: string
+  totalPrice: number
+  dailyPrice: number
+  nightsCount: number
+  packetName: string
+  placingName: string
+  packetId: string
+  roomPlacingId: string
+  available: number | null
+  confirmRequired: boolean
+  hotelOptionSpecial: string | null
   services: Array<{
-    id: string;
-    name: string;
-    typeCid: string;
-    typeName: string;
-    method: string;
-  }>;
+    id: string
+    name: string
+    typeCid: string
+    typeName: string
+    method: string
+  }>
   mealServices: Array<{
-    id: string;
-    name: string;
-    typeCid: string;
-    typeName: string;
-    method: string;
-  }>;
+    id: string
+    name: string
+    typeCid: string
+    typeName: string
+    method: string
+  }>
 }
 
 export interface HotelBookingCalculationResult {
-  listingId: number;
-  cid: string;
-  hotelTitle: string;
-  roomId: number;
-  roomName: string | null;
-  offers: HotelBookingOffer[];
+  listingId: number
+  cid: string
+  hotelTitle: string
+  roomId: number
+  roomName: string | null
+  offers: HotelBookingOffer[]
 }
 
 function mapAleanRoomOffers(
   availableRooms: ReservationAbodeTable,
   reservationParams: ReservationParams,
   roomCategoryCID: string,
-  roomId: number,
+  roomId: number
 ) {
   return mapSharedAleanRoomOffers(availableRooms, reservationParams, roomCategoryCID).map(
-    (offer) =>
+    offer =>
       ({
         ...offer,
         offerKey: [
@@ -64,44 +65,44 @@ function mapAleanRoomOffers(
           offer.packetId,
           offer.roomPlacingId,
           reservationParams.checkInDate,
-          reservationParams.checkOutDate,
-        ].join(':'),
-      }) satisfies HotelBookingOffer,
-  );
+          reservationParams.checkOutDate
+        ].join(':')
+      }) satisfies HotelBookingOffer
+  )
 }
 
 export async function calculateHotelBookingOffers(
-  input: HotelBookingCalculationInput,
+  input: HotelBookingCalculationInput
 ): Promise<HotelBookingCalculationResult> {
-  parseAndValidateDates(input.checkIn, input.checkOut);
+  parseAndValidateDates(input.checkIn, input.checkOut)
 
   const listing = await prisma.listing.findUnique({
     where: {
-      CID: input.cid,
+      CID: input.cid
     },
     include: {
       aleanListingData: {
         include: {
-          RoomCategoryList: true,
-        },
-      },
-    },
-  });
+          RoomCategoryList: true
+        }
+      }
+    }
+  })
 
   if (!listing || !listing.aleanListingData) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Отель не найден',
-    });
+      statusMessage: 'Отель не найден'
+    })
   }
 
-  const room = listing.aleanListingData.RoomCategoryList.find((item) => item.id === input.roomId);
+  const room = listing.aleanListingData.RoomCategoryList.find(item => item.id === input.roomId)
 
   if (!room || !room.RoomCategoryCID) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Категория номера не найдена',
-    });
+      statusMessage: 'Категория номера не найдена'
+    })
   }
 
   const reservationParams: ReservationParams = {
@@ -109,16 +110,16 @@ export async function calculateHotelBookingOffers(
     checkInDate: input.checkIn,
     checkOutDate: input.checkOut,
     adults: input.adults,
-    childrenAges: input.childrenAges ?? [],
-  };
+    childrenAges: input.childrenAges ?? []
+  }
 
-  const availableRooms = await getAleanAvailabilityWithRetry(reservationParams);
+  const availableRooms = await getAleanAvailabilityWithRetry(reservationParams)
   const offers = mapAleanRoomOffers(
     availableRooms,
     reservationParams,
     room.RoomCategoryCID,
-    room.id,
-  );
+    room.id
+  )
 
   return {
     listingId: listing.id,
@@ -126,6 +127,6 @@ export async function calculateHotelBookingOffers(
     hotelTitle: listing.title,
     roomId: room.id,
     roomName: room.RoomCategoryName || room.RoomCategoryShortName || null,
-    offers,
-  };
+    offers
+  }
 }

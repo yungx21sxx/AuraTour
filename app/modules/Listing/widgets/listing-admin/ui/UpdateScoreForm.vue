@@ -1,292 +1,241 @@
-<template>
-  <v-card
-    class="update-score-form rounded-[28px] border border-slate-200 bg-white shadow-sm"
-    max-width="560"
-    elevation="0"
-  >
-    <v-card-text class="pa-6 pa-md-7">
-      <div class="mb-6 flex items-start gap-4">
-        <v-avatar color="amber-lighten-4" size="52">
-          <v-icon :icon="mdiFormatListNumbered" color="amber-darken-2" size="26" />
-        </v-avatar>
-
-        <div>
-          <div class="text-overline text-slate-500">Управление каталогом</div>
-          <h3 class="text-h5 font-weight-bold text-slate-900">Позиция объекта</h3>
-          <p class="mt-2 text-body-2 text-slate-500">
-            Укажите место объекта в каталоге. Рейтинг будет рассчитан автоматически.
-          </p>
-        </div>
-      </div>
-
-      <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div class="rounded-3xl border border-amber-200 bg-amber-50/80 p-4">
-          <div class="mb-2 flex items-center gap-2 text-caption font-weight-bold text-amber-800">
-            <v-icon :icon="mdiMapMarkerPath" size="16" />
-            Текущая позиция
-          </div>
-          <div class="text-h5 font-weight-bold text-slate-900">
-            {{ currentPosition ?? '...' }}
-          </div>
-        </div>
-
-        <div class="rounded-3xl border border-sky-200 bg-sky-50/80 p-4">
-          <div class="mb-2 flex items-center gap-2 text-caption font-weight-bold text-sky-800">
-            <v-icon :icon="mdiViewList" size="16" />
-            Объектов в каталоге
-          </div>
-          <div class="text-h5 font-weight-bold text-slate-900">
-            {{ positionPreview?.totalListings ?? '...' }}
-          </div>
-        </div>
-      </div>
-
-      <div class="mb-6 rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
-        <div class="mb-3 text-subtitle-1 font-weight-medium text-slate-900">Новая позиция</div>
-
-        <v-number-input
-          v-model="position"
-          label="Место в каталоге"
-          :min="1"
-          :max="positionPreview?.totalListings"
-          :loading="previewMutation.isLoading.value"
-          variant="outlined"
-          density="comfortable"
-          rounded="xl"
-          hide-details
-          :prepend-inner-icon="mdiFormatListNumbered"
-          class="mb-3"
-          @update:model-value="onPositionInput"
-        />
-
-        <div class="flex flex-wrap gap-2 text-body-2 text-slate-500">
-          <v-chip size="small" variant="tonal" color="primary" rounded="lg">
-            Диапазон: 1-{{ positionPreview?.totalListings ?? '...' }}
-          </v-chip>
-          <v-chip v-if="isChanged" size="small" variant="tonal" color="warning" rounded="lg">
-            Есть несохраненные изменения
-          </v-chip>
-        </div>
-      </div>
-
-      <v-alert
-        v-if="previewMutation.error.value"
-        class="mb-6"
-        type="error"
-        variant="tonal"
-        text="Не удалось получить соседей для выбранной позиции"
-      />
-
-      <div v-if="visiblePreview" class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div class="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div class="mb-3 flex items-center gap-2 font-weight-bold text-emerald-800">
-            <v-icon :icon="mdiArrowUpBold" size="18" />
-            Сверху
-          </div>
-          <div v-if="visiblePreview.neighbors.above.length" class="space-y-2">
-            <div
-              v-for="neighbor in visiblePreview.neighbors.above"
-              :key="neighbor.id"
-              class="flex items-start gap-3 rounded-2xl bg-white/80 p-3"
-            >
-              <v-chip size="x-small" color="emerald" variant="tonal">
-                {{ neighbor.position }}
-              </v-chip>
-              <span class="text-body-2 text-slate-700">{{ neighbor.title }}</span>
-            </div>
-          </div>
-          <div v-else class="text-body-2 text-slate-500">Выше объектов нет</div>
-        </div>
-
-        <div class="rounded-3xl border border-rose-200 bg-rose-50/70 p-4">
-          <div class="mb-3 flex items-center gap-2 font-weight-bold text-rose-800">
-            <v-icon :icon="mdiArrowDownBold" size="18" />
-            Снизу
-          </div>
-          <div v-if="visiblePreview.neighbors.below.length" class="space-y-2">
-            <div
-              v-for="neighbor in visiblePreview.neighbors.below"
-              :key="neighbor.id"
-              class="flex items-start gap-3 rounded-2xl bg-white/80 p-3"
-            >
-              <v-chip size="x-small" color="rose" variant="tonal">
-                {{ neighbor.position }}
-              </v-chip>
-              <span class="text-body-2 text-slate-700">{{ neighbor.title }}</span>
-            </div>
-          </div>
-          <div v-else class="text-body-2 text-slate-500">Ниже объектов нет</div>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <v-btn
-          block
-          color="primary"
-          variant="flat"
-          rounded="xl"
-          size="large"
-          :loading="saveMutation.isLoading.value"
-          :disabled="!isValidPosition || !isChanged"
-          @click="savePosition"
-        >
-          Сохранить
-        </v-btn>
-
-        <v-btn
-          block
-          variant="outlined"
-          rounded="xl"
-          size="large"
-          :disabled="saveMutation.isLoading.value || !isChanged"
-          @click="resetPosition"
-        >
-          Сбросить
-        </v-btn>
-      </div>
-    </v-card-text>
-
-    <v-snackbar v-model="successSnackbar" color="success" timeout="2500">
-      Позиция объекта успешно обновлена
-    </v-snackbar>
-
-    <v-snackbar v-model="errorSnackbar" color="error" timeout="3000">
-      Не удалось сохранить позицию
-    </v-snackbar>
-  </v-card>
-</template>
-
 <script setup lang="ts">
-  import { useMutation } from '@pinia/colada';
-  import {
-    mdiArrowDownBold,
-    mdiArrowUpBold,
-    mdiFormatListNumbered,
-    mdiMapMarkerPath,
-    mdiViewList,
-  } from '@mdi/js';
+import type { ListingPositionResponse } from '#shared/types/response/listing-position.response'
+import { reactive } from 'vue'
+import { apiFetch } from '~/common/api/client'
+import useListing from '~/modules/Listing/entities/listing/model/useListing'
+import PositionScopeCard from './PositionScopeCard.vue'
 
-  import type { ListingPositionResponse } from '#shared/types/response/listing-position.response';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import { apiFetch } from '~/common/api/client';
+interface ScopeState {
+  position: number | null
+  currentPosition: number | null
+  totalListings: number | null
+  neighbors: ListingPositionResponse['neighbors'] | null
+  previewPosition: number | null
+  previewLoading: boolean
+  saveLoading: boolean
+  previewError: boolean
+  saveError: boolean
+  saved: boolean
+}
 
-  const { mainListingData } = useListing();
+type PositionScope = 'catalog' | 'city'
 
-  const position = ref<number | null>(null);
-  const currentPosition = ref<number | null>(null);
-  const successSnackbar = ref(false);
-  const errorSnackbar = ref(false);
-  let previewTimer: ReturnType<typeof setTimeout> | null = null;
+const listingState = useListing()
+const catalog = reactive<ScopeState>(emptyScope())
+const city = reactive<ScopeState>(emptyScope())
+const previewTimers: Record<PositionScope, ReturnType<typeof setTimeout> | null> = {
+  catalog: null,
+  city: null
+}
 
-  const previewMutation = useMutation({
-    mutation: (requestedPosition: number | null) => {
-      const listingId = mainListingData.value?.id;
-      if (!listingId) {
-        return Promise.reject(new Error('Объект не загружен'));
-      }
+function emptyScope(): ScopeState {
+  return {
+    position: null,
+    currentPosition: null,
+    totalListings: null,
+    neighbors: null,
+    previewPosition: null,
+    previewLoading: false,
+    saveLoading: false,
+    previewError: false,
+    saveError: false,
+    saved: false
+  }
+}
 
-      return apiFetch<ListingPositionResponse>(`/api/listing/${listingId}/listing-position`, {
-        method: 'POST',
-        body: requestedPosition === null ? {} : { position: requestedPosition },
-      });
-    },
-  });
+function scopeState(scope: PositionScope) {
+  return scope === 'catalog'
+    ? catalog
+    : city
+}
 
-  const saveMutation = useMutation({
-    mutation: (requestedPosition: number) => {
-      const listingId = mainListingData.value?.id;
-      if (!listingId) {
-        return Promise.reject(new Error('Объект не загружен'));
-      }
+function listingId() {
+  return listingState.mainListingData.value?.id ?? null
+}
 
-      return apiFetch<ListingPositionResponse>(`/api/listing/${listingId}/update-score`, {
-        method: 'POST',
-        body: { position: requestedPosition },
-      });
-    },
-  });
-
-  const positionPreview = computed(() => previewMutation.data.value);
-  const isValidPosition = computed(
-    () =>
-      Number.isInteger(position.value) &&
-      position.value !== null &&
-      position.value >= 1 &&
-      position.value <= (positionPreview.value?.totalListings ?? 0),
-  );
-  const isChanged = computed(
-    () => position.value !== null && position.value !== currentPosition.value,
-  );
-  const visiblePreview = computed(() =>
-    positionPreview.value?.position === position.value ? positionPreview.value : null,
-  );
-
-  async function loadPositionPreview(requestedPosition: number | null) {
-    try {
-      return await previewMutation.mutateAsync(requestedPosition);
-    } catch (error) {
-      console.error('Ошибка при получении позиции:', error);
-      return null;
-    }
+function endpoint(scope: PositionScope, action: 'preview' | 'save') {
+  const id = listingId()
+  if (scope === 'catalog') {
+    return action === 'preview'
+      ? `/api/listing/${id}/listing-position`
+      : `/api/listing/${id}/update-score`
   }
 
-  function onPositionInput(value: number | null) {
-    if (previewTimer) {
-      clearTimeout(previewTimer);
-    }
+  return action === 'preview'
+    ? `/api/listing/${id}/city-position-preview`
+    : `/api/listing/${id}/update-city-position`
+}
 
-    if (
-      !Number.isInteger(value) ||
-      value === null ||
-      value < 1 ||
-      value > (positionPreview.value?.totalListings ?? 0)
-    ) {
-      return;
-    }
+function isPositionInRange(state: ScopeState, value: number | null) {
+  return Number.isInteger(value)
+    && value !== null
+    && value >= 1
+    && value <= (state.totalListings ?? 0)
+}
 
-    previewTimer = setTimeout(() => {
-      void loadPositionPreview(value);
-    }, 300);
+async function loadPreview(scope: PositionScope, requestedPosition: number | null) {
+  const id = listingId()
+  const state = scopeState(scope)
+  if (!id)
+    return null
+
+  state.previewLoading = true
+  state.previewError = false
+
+  try {
+    const result = await apiFetch<ListingPositionResponse>(endpoint(scope, 'preview'), {
+      method: 'POST',
+      body: requestedPosition === null
+        ? {}
+        : { position: requestedPosition }
+    })
+    state.totalListings = result.totalListings
+    state.previewPosition = result.position
+    state.neighbors = result.neighbors
+    return result
+  } catch (error) {
+    console.error('Ошибка при получении позиции:', error)
+    state.previewError = true
+    state.neighbors = null
+    return null
+  } finally {
+    state.previewLoading = false
+  }
+}
+
+function onPositionInput(scope: PositionScope, value: number | string | null) {
+  const state = scopeState(scope)
+  const nextPosition = typeof value === 'number'
+    ? value
+    : value === null || value === ''
+      ? null
+      : Number(value)
+  state.position = Number.isInteger(nextPosition)
+    ? nextPosition
+    : null
+  state.saved = false
+
+  if (previewTimers[scope])
+    clearTimeout(previewTimers[scope])
+  if (!isPositionInRange(state, state.position)) {
+    state.neighbors = null
+    return
   }
 
-  async function resetPosition() {
-    position.value = currentPosition.value;
-    await loadPositionPreview(currentPosition.value);
+  previewTimers[scope] = setTimeout(() => {
+    void loadPreview(scope, state.position)
+  }, 300)
+}
+
+async function resetPosition(scope: PositionScope) {
+  const state = scopeState(scope)
+  state.position = state.currentPosition
+  state.saved = false
+  await loadPreview(scope, state.currentPosition)
+}
+
+async function savePosition(scope: PositionScope) {
+  const state = scopeState(scope)
+  const id = listingId()
+  if (!id || !isPositionInRange(state, state.position) || state.position === null)
+    return
+
+  state.saveLoading = true
+  state.saveError = false
+
+  try {
+    const result = await apiFetch<ListingPositionResponse>(endpoint(scope, 'save'), {
+      method: 'POST',
+      body: { position: state.position }
+    })
+    state.currentPosition = result.position
+    state.position = result.position
+    state.totalListings = result.totalListings
+    state.previewPosition = result.position
+    state.neighbors = result.neighbors
+    state.saved = true
+  } catch (error) {
+    console.error('Ошибка при сохранении позиции:', error)
+    state.saveError = true
+  } finally {
+    state.saveLoading = false
+  }
+}
+
+function cardProps(scope: PositionScope) {
+  const state = scopeState(scope)
+  return {
+    position: state.position,
+    currentPosition: state.currentPosition,
+    totalListings: state.totalListings,
+    neighbors: state.previewPosition === state.position
+      ? state.neighbors
+      : null,
+    previewLoading: state.previewLoading,
+    saveLoading: state.saveLoading,
+    previewError: state.previewError,
+    saveError: state.saveError,
+    saved: state.saved,
+    changed: state.position !== null && state.position !== state.currentPosition,
+    valid: isPositionInRange(state, state.position)
+  }
+}
+
+onMounted(async () => {
+  const catalogResult = await loadPreview('catalog', null)
+  if (catalogResult) {
+    catalog.currentPosition = catalogResult.position
+    catalog.position = catalogResult.position
   }
 
-  async function savePosition() {
-    if (!isValidPosition.value || position.value === null) {
-      return;
-    }
-
-    try {
-      const result = await saveMutation.mutateAsync(position.value);
-      currentPosition.value = result.position;
-      position.value = result.position;
-      if (mainListingData.value) {
-        mainListingData.value.score = result.score;
-      }
-      await loadPositionPreview(result.position);
-      successSnackbar.value = true;
-    } catch (error) {
-      console.error('Ошибка при сохранении позиции:', error);
-      errorSnackbar.value = true;
-    }
+  const cityResult = await loadPreview('city', null)
+  if (cityResult) {
+    city.currentPosition = cityResult.position
+    city.position = cityResult.position
   }
+})
 
-  onMounted(async () => {
-    const result = await loadPositionPreview(null);
-    if (!result) {
-      return;
-    }
-
-    currentPosition.value = result.position;
-    position.value = result.position;
-  });
-
-  onBeforeUnmount(() => {
-    if (previewTimer) {
-      clearTimeout(previewTimer);
-    }
-  });
+onBeforeUnmount(() => {
+  if (previewTimers.catalog)
+    clearTimeout(previewTimers.catalog)
+  if (previewTimers.city)
+    clearTimeout(previewTimers.city)
+})
 </script>
+
+<template>
+  <div >
+    <div>
+      <div class="mb-6">
+        <div class="text-xs font-medium uppercase tracking-wider text-slate-500">
+          Управление каталогом
+        </div>
+        <h3 class="text-2xl font-bold text-slate-900">
+          Позиция объекта
+        </h3>
+        <p class="mt-2 text-sm text-slate-500">
+          Укажите место в общем каталоге и в каталоге города. 1 — первое место.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <PositionScopeCard
+          title="Общий каталог"
+          description="Это место используется в общем каталоге, на страницах типов и в турах."
+          v-bind="cardProps('catalog')"
+          @update:position="onPositionInput('catalog', $event)"
+          @save="savePosition('catalog')"
+          @reset="resetPosition('catalog')"
+        />
+        <PositionScopeCard
+          title="Каталог города"
+          description="Это место используется на странице города без фильтра по типу жилья."
+          v-bind="cardProps('city')"
+          @update:position="onPositionInput('city', $event)"
+          @save="savePosition('city')"
+          @reset="resetPosition('city')"
+        />
+      </div>
+    </div>
+  </div>
+</template>

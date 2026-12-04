@@ -1,20 +1,20 @@
-import { prisma } from '#server/db/prisma';
-import { upsertListingStatistic } from '#server/modules/statistics';
-import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { Prisma } from '~~/prisma/generated/client';
-import { z } from 'zod';
-import { toPublicError } from '#server/modules/booking/publicError';
+import type { BookingCreateDTO } from '#shared/types/dto/booking.dto'
+import { z } from 'zod'
+import { Prisma } from '~~/prisma/generated/client'
+import { prisma } from '#server/db/prisma'
+import { toPublicError } from '#server/modules/booking/publicError'
+import { upsertListingStatistic } from '#server/modules/statistics'
 
 export default defineEventHandler(async (event) => {
   try {
-    const bookingIdParam = event.context.params?.bookingId;
-    const bookingId = Number.parseInt(bookingIdParam ?? '', 10);
+    const bookingIdParam = event.context.params?.bookingId
+    const bookingId = Number.parseInt(bookingIdParam ?? '', 10)
 
     if (isNaN(bookingId)) {
-      throw createError({ statusCode: 400, statusMessage: 'Некорректный ID бронирования' });
+      throw createError({ statusCode: 400, statusMessage: 'Некорректный ID бронирования' })
     }
 
-    const body = await readBody<BookingCreateDTO>(event);
+    const body = await readBody<BookingCreateDTO>(event)
 
     const {
       userName,
@@ -43,14 +43,14 @@ export default defineEventHandler(async (event) => {
       childrenAges,
       aleanRoomId,
       aleanBookingPacket,
-      guests,
-    } = body;
+      guests
+    } = body
 
     // Получаем текущее бронирование
     const currentBooking = await prisma.booking.findUnique({
       where: { id: bookingId },
-      include: { user: true, aleanBookingPacket: true },
-    });
+      include: { user: true, aleanBookingPacket: true }
+    })
 
     const listing = await prisma.listing.findUnique({
       where: { id: listingId },
@@ -58,25 +58,25 @@ export default defineEventHandler(async (event) => {
         manager: true,
         manualListingData: {
           include: {
-            rooms: true,
-          },
-        },
-      },
-    });
+            rooms: true
+          }
+        }
+      }
+    })
     if (!listing) {
-      throw createError({ statusCode: 404, statusMessage: 'Объект не найден' });
+      throw createError({ statusCode: 404, statusMessage: 'Объект не найден' })
     }
 
     if (!currentBooking) {
-      throw createError({ statusCode: 404, statusMessage: 'Бронирование не найдено' });
+      throw createError({ statusCode: 404, statusMessage: 'Бронирование не найдено' })
     }
 
     if (userEmail && userEmail.length > 1) {
       const userFromDB = await prisma.user.findUnique({
         where: {
-          email: userEmail,
-        },
-      });
+          email: userEmail
+        }
+      })
       if (!userFromDB) {
         await prisma.user.create({
           data: {
@@ -84,9 +84,9 @@ export default defineEventHandler(async (event) => {
             name: userName,
             surname: userSurname,
             patronymic: userPatronymic?.trim() || null,
-            phone: userPhone,
-          },
-        });
+            phone: userPhone
+          }
+        })
       }
     }
 
@@ -97,13 +97,21 @@ export default defineEventHandler(async (event) => {
         userPhone,
         userSurname,
         userPatronymic: userPatronymic?.trim() || null,
-        ...('userEmail' in body ? { userEmail: userEmail || null } : {}),
+        ...('userEmail' in body
+          ? { userEmail: userEmail || null }
+          : {}),
         listingId,
         roomId,
-        ...('aleanRoomId' in body ? { aleanRoomId: aleanRoomId ?? null } : {}),
+        ...('aleanRoomId' in body
+          ? { aleanRoomId: aleanRoomId ?? null }
+          : {}),
         status,
-        checkIn: checkIn ? new Date(checkIn) : undefined,
-        checkOut: checkOut ? new Date(checkOut) : undefined,
+        checkIn: checkIn
+          ? new Date(checkIn)
+          : undefined,
+        checkOut: checkOut
+          ? new Date(checkOut)
+          : undefined,
         adults,
         childrens,
         comment,
@@ -117,19 +125,19 @@ export default defineEventHandler(async (event) => {
         prepayWithBonus,
         totalPriceWithBonus,
         nightsCount,
-        userId: userId,
+        userId,
         ...(Array.isArray(guests)
           ? {
               guests: {
                 deleteMany: {},
                 create: guests
-                  .filter((guest) => guest.name?.trim() && guest.surname?.trim())
-                  .map((guest) => ({
+                  .filter(guest => guest.name?.trim() && guest.surname?.trim())
+                  .map(guest => ({
                     name: guest.name.trim(),
                     surname: guest.surname.trim(),
-                    patronymic: guest.patronymic?.trim() || null,
-                  })),
-              },
+                    patronymic: guest.patronymic?.trim() || null
+                  }))
+              }
             }
           : {}),
         ...(aleanBookingPacket
@@ -141,21 +149,23 @@ export default defineEventHandler(async (event) => {
                     nightsCount: aleanBookingPacket.nightsCount,
                     dailyPrice: aleanBookingPacket.dailyPrice,
                     placingName: aleanBookingPacket.placingName,
-                    packetName: aleanBookingPacket.packetName.trim(),
+                    packetName: aleanBookingPacket.packetName.trim()
                   },
                   update: {
                     totalPrice: aleanBookingPacket.totalPrice,
                     nightsCount: aleanBookingPacket.nightsCount,
                     dailyPrice: aleanBookingPacket.dailyPrice,
                     placingName: aleanBookingPacket.placingName,
-                    packetName: aleanBookingPacket.packetName.trim(),
-                  },
-                },
-              },
+                    packetName: aleanBookingPacket.packetName.trim()
+                  }
+                }
+              }
             }
           : aleanBookingPacket === null && currentBooking.aleanBookingPacket
-            ? { aleanBookingPacket: { delete: true } }
-            : {}),
+            ? {
+                aleanBookingPacket: { delete: true }
+              }
+            : {})
       },
       include: {
         managedBy: true,
@@ -166,12 +176,12 @@ export default defineEventHandler(async (event) => {
         aleanRoom: true,
         listing: {
           include: {
-            manualListingData: true,
-          },
+            manualListingData: true
+          }
         },
-        guests: true,
-      },
-    });
+        guests: true
+      }
+    })
 
     // if (currentBooking.status === 'PENDING' && status === 'CONFIRMED' && bonusApplied && booking.userId && bonusAppliedCount && userId) {
     //     await prisma.bonusTransaction.create({
@@ -193,17 +203,17 @@ export default defineEventHandler(async (event) => {
     // }
 
     if (booking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
-      await sendBookingVoucherEmail(booking);
+      await sendBookingVoucherEmail(booking)
     }
     // Если статус изменился на 'COMPLETED', начисляем бонусы
     if (
-      status === 'COMPLETED' &&
-      currentBooking.status !== 'COMPLETED' &&
-      booking.userId &&
-      !bonusApplied &&
-      userId
+      status === 'COMPLETED'
+      && currentBooking.status !== 'COMPLETED'
+      && booking.userId
+      && !bonusApplied
+      && userId
     ) {
-      const revenue = Math.floor((booking.totalPrice || currentBooking.totalPrice) * 0.1);
+      const revenue = Math.floor((booking.totalPrice || currentBooking.totalPrice) * 0.1)
       // Создаем запись о бонусной транзакции
       // await prisma.bonusTransaction.create({
       //     data: {
@@ -213,8 +223,8 @@ export default defineEventHandler(async (event) => {
       //         description: `Начисление бонусов за завершенное бронирование №${booking.id}`,
       //     },
       // });
-      await upsertListingStatistic(listingId, 'bookings', 1);
-      await upsertListingStatistic(listingId, 'revenue', revenue);
+      await upsertListingStatistic(listingId, 'bookings', 1)
+      await upsertListingStatistic(listingId, 'revenue', revenue)
 
       // Обновляем бонусный счет пользователя
       // await prisma.user.update({
@@ -229,25 +239,25 @@ export default defineEventHandler(async (event) => {
 
     return {
       success: true,
-      booking: booking,
-    };
+      booking
+    }
   } catch (error) {
-    console.error(error);
+    console.error(error)
 
     // Обработка ошибок валидации Zod
     if (error instanceof z.ZodError) {
-      const validationErrors = error.issues.map((err) => ({
+      const validationErrors = error.issues.map(err => ({
         field: err.path.join('.'),
-        message: err.message,
-      }));
+        message: err.message
+      }))
       return sendError(
         event,
         createError({
           statusCode: 400,
           statusMessage: 'Ошибка валидации',
-          data: validationErrors,
-        }),
-      );
+          data: validationErrors
+        })
+      )
     }
 
     // Обработка ошибок Prisma
@@ -256,11 +266,11 @@ export default defineEventHandler(async (event) => {
         event,
         createError({
           statusCode: 400,
-          statusMessage: `Ошибка базы данных: ${error.message}`,
-        }),
-      );
+          statusMessage: `Ошибка базы данных: ${error.message}`
+        })
+      )
     }
 
-    return sendError(event, toPublicError(error));
+    return sendError(event, toPublicError(error))
   }
-});
+})

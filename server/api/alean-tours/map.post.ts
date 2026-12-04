@@ -1,18 +1,18 @@
-import { searchAleanTourMap } from '#server/modules/alean/tours/catalog';
-import { aleanTourCatalogBodySchema } from '#server/modules/alean/tours/schema';
+import { searchAleanTourMap } from '#server/modules/alean/tours/catalog'
+import { aleanTourCatalogBodySchema } from '#server/modules/alean/tours/schema'
 
 export default defineEventHandler(async (event) => {
-  const parsed = aleanTourCatalogBodySchema.safeParse(await readBody(event));
+  const parsed = aleanTourCatalogBodySchema.safeParse(await readBody(event))
 
   if (!parsed.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Некорректные параметры каталога туров',
-      data: parsed.error.issues,
-    });
+      data: parsed.error.issues
+    })
   }
 
-  const { booking, filters, sortBy, managerId } = parsed.data;
+  const { booking, filters, sortBy, managerId } = parsed.data
 
-  return searchAleanTourMap(booking, filters, sortBy, managerId);
-});
+  return searchAleanTourMap(booking, filters, sortBy, managerId)
+})

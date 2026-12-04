@@ -1,13 +1,11 @@
 <script setup lang="ts">
-  import { mdiMapOutline } from '@mdi/js';
+const { mobile = false } = defineProps<{
+  mobile?: boolean
+}>()
 
-  const { mobile = false } = defineProps<{
-    mobile?: boolean;
-  }>();
-
-  const emit = defineEmits<{
-    open: [];
-  }>();
+const emit = defineEmits<{
+  open: []
+}>()
 </script>
 
 <template>
@@ -19,8 +17,11 @@
         : 'border border-white/80 p-8 shadow-[0_2px_8px_rgba(0,0,0,0.1)] transition-transform duration-200 hover:-translate-y-0.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary'
     "
   >
-    <v-btn :prepend-icon="mdiMapOutline" color="tertiaryContainer" block @click="emit('open')">
+    <UButton color="tertiary" block @click="emit('open')">
+      <template #leading>
+        <UIcon name="i-lucide-map" class="size-6" />
+      </template>
       Показать на карте
-    </v-btn>
+    </UButton>
   </div>
 </template>

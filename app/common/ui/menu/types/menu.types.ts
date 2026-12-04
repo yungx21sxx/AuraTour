@@ -1,1 +1,1 @@
-export type MenuVariants = 'dark' | 'light';
+export type MenuVariants = 'dark' | 'light'

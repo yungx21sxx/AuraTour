@@ -1,4 +1,4 @@
-import { setCookie } from 'h3';
+import { setCookie } from 'h3'
 
 export default defineEventHandler(async (event) => {
   // Очищаем cookie с токеном
@@ -6,8 +6,8 @@ export default defineEventHandler(async (event) => {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
-    maxAge: -1, // Удаляем cookie
-  });
+    maxAge: -1 // Удаляем cookie
+  })
 
-  return { message: 'Вы успешно вышли из системы' };
-});
+  return { message: 'Вы успешно вышли из системы' }
+})

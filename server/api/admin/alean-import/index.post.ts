@@ -1,25 +1,25 @@
-import { setResponseStatus } from 'h3';
+import { setResponseStatus } from 'h3'
 
-import { aleanImportService } from '#server/modules/alean';
+import { aleanImportService } from '#server/modules/alean'
 
 export default defineEventHandler((event) => {
-  const user = event.context.user;
+  const user = event.context.user
 
   if (!user || user.role !== 'ADMIN') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
-    });
+      statusMessage: 'Forbidden'
+    })
   }
 
-  const started = aleanImportService.start();
+  const started = aleanImportService.start()
 
   if (started) {
-    setResponseStatus(event, 202);
+    setResponseStatus(event, 202)
   }
 
   return {
     started,
-    snapshot: aleanImportService.getSnapshot(),
-  };
-});
+    snapshot: aleanImportService.getSnapshot()
+  }
+})

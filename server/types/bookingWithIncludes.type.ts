@@ -1,4 +1,4 @@
-import type { Prisma } from '~~/prisma/generated/client';
+import type { Prisma } from '~~/prisma/generated/client'
 
 const bookingsWithIncludes = {
   include: {
@@ -10,11 +10,11 @@ const bookingsWithIncludes = {
     aleanPaymentInfo: true,
     listing: {
       include: {
-        manualListingData: true,
-      },
+        manualListingData: true
+      }
     },
-    guests: true,
-  },
-} satisfies Prisma.BookingDefaultArgs;
+    guests: true
+  }
+} satisfies Prisma.BookingDefaultArgs
 
-export type BookingWithAllRelations = Prisma.BookingGetPayload<typeof bookingsWithIncludes>;
+export type BookingWithAllRelations = Prisma.BookingGetPayload<typeof bookingsWithIncludes>

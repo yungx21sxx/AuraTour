@@ -1,12 +1,12 @@
-import { z } from 'zod';
-import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { calculateManualBookingPrice, createBookingFromDto } from '#server/modules/booking';
+import type { BookingCreateDTO } from '#shared/types/dto/booking.dto'
+import { z } from 'zod'
+import { calculateManualBookingPrice, createBookingFromDto } from '#server/modules/booking'
 
 const guestSchema = z.object({
   name: z.string().trim().min(1),
   surname: z.string().trim().min(1),
-  patronymic: z.string().trim().nullable().optional(),
-});
+  patronymic: z.string().trim().nullable().optional()
+})
 
 const checkoutListingBookingSchema = z.object({
   listingId: z.number().int().positive(),
@@ -23,19 +23,19 @@ const checkoutListingBookingSchema = z.object({
   comment: z.string().default(''),
   transfer: z.boolean().default(false),
   transferComment: z.string().default(''),
-  guests: z.array(guestSchema).optional(),
-});
+  guests: z.array(guestSchema).optional()
+})
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  const parsed = checkoutListingBookingSchema.safeParse(body);
+  const body = await readBody(event)
+  const parsed = checkoutListingBookingSchema.safeParse(body)
 
   if (!parsed.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Некорректные данные бронирования',
-      data: parsed.error.issues,
-    });
+      data: parsed.error.issues
+    })
   }
 
   const priceResult = await calculateManualBookingPrice({
@@ -44,8 +44,8 @@ export default defineEventHandler(async (event) => {
     checkIn: parsed.data.checkIn,
     checkOut: parsed.data.checkOut,
     adults: parsed.data.adults,
-    childrenAges: parsed.data.childrenAges,
-  });
+    childrenAges: parsed.data.childrenAges
+  })
 
   const bookingDto: BookingCreateDTO = {
     status: 'PENDING',
@@ -71,8 +71,8 @@ export default defineEventHandler(async (event) => {
     nightsCount: priceResult.price.nightsCount,
     prepayWithBonus: priceResult.price.prepay,
     totalPriceWithBonus: priceResult.price.totalPrice,
-    guests: parsed.data.guests,
-  };
+    guests: parsed.data.guests
+  }
 
-  return await createBookingFromDto(bookingDto, event.context.user || null);
-});
+  return await createBookingFromDto(bookingDto, event.context.user || null)
+})

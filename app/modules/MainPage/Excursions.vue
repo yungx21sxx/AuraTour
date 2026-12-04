@@ -1,77 +1,72 @@
 <script setup lang="ts">
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import { useTelegram } from '~/common/lib/useTelegram';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+import { useTelegram } from '~/common/lib/useTelegram'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 
-  const formDataDefault = {
-    phone: '',
-    name: '',
-  };
+function validate(form: typeof state) {
+  const errors: { name: string, message: string }[] = []
+  if (!form.name.trim())
+    errors.push({ name: 'name', message: 'Введите имя' })
+  if (!/^\+?\d{10,15}$/.test(form.phone)) {
+    errors.push({ name: 'phone', message: 'Введите номер телефона' })
+  }
+  return errors
+}
 
-  const { fetchForCallData } = useTelegram();
+const state = reactive({
+  phone: '',
+  name: ''
+})
 
-  const btnText = ref('Отправить заявку');
+const { fetchForCallData } = useTelegram()
 
-  let formDataRequest = reactive(formDataDefault);
-  function completeRequest() {
-    btnText.value = 'Заявка отправлена';
-    setTimeout(() => {
-      btnText.value = 'Отправить заявку';
-      formDataRequest = formDataDefault;
-    }, 2000);
+const btnText = ref('Отправить заявку')
+
+function completeRequest() {
+  btnText.value = 'Заявка отправлена'
+  setTimeout(() => {
+    btnText.value = 'Отправить заявку'
+  }, 2000)
+}
+
+const pending = ref(false)
+
+async function sendRequest() {
+  pending.value = true
+  const { name, phone } = state
+  try {
+    await fetchForCallData(phone, name, null)
+    pending.value = false
+    state.name = ''
+    state.phone = ''
+  } catch (e) {
+    console.log(e)
   }
 
-  const form = ref();
-  const pending = ref(false);
-  async function sendRequest() {
-    pending.value = true;
-    const { valid } = await form.value.validate();
-    if (!valid) return;
-    const { phone, name } = formDataRequest;
-    try {
-      await fetchForCallData(phone, name, null);
-      pending.value = false;
-      formDataRequest = {
-        phone: '',
-        name: '',
-      };
-    } catch (e) {
-      console.log(e);
-    }
-
-    completeRequest();
-  }
-
-  const phone = ref('');
+  completeRequest()
+}
 </script>
 
 <template>
   <div class="wrapper">
     <div class="form block">
-      <v-form ref="form" class="form__body" @submit.prevent="sendRequest">
-        <h3 class="form__title">Служба бронирования</h3>
+      <UForm :validate="validate" :state="state" class="form__body" @submit="sendRequest">
+        <h3 class="form__title">
+          Служба бронирования
+        </h3>
         <p class="form__info">
           Мы берем на себя все вопросы по организации вашего отдыха. Оставьте заявку и мы расскажем
           о всех доступных предложених и подберем самое лучшее для Вас.
         </p>
-        <v-text-field
-          v-model="formDataRequest.name"
-          variant="outlined"
-          required
-          :rules="[(v: string) => !!v || 'Введите имя']"
-          label="Как вас зовут?"
-        />
-        <PhoneInput
-          v-model="phone"
-          variant="outlined"
-          required
-          :rules="[(v: string) => !!v || 'Введите номер']"
-        />
-        <BtnPrimary color="#7059FF" type="submit" block :loading="pending">{{
-          btnText
-        }}</BtnPrimary>
-      </v-form>
-      <v-img src="/main-page/submit.webp" class="form__img" cover />
+        <UFormField name="name" label="Как вас зовут?" required class="mb-4">
+          <UInput v-model="state.name" class="w-full" />
+        </UFormField>
+        <PhoneInput v-model="state.phone" name="phone" class="mb-4" />
+        <BtnPrimary type="submit" block :loading="pending">
+          {{ btnText }}
+        </BtnPrimary>
+      </UForm>
+      <NuxtImg src="/main-page/submit.webp" class="form__img object-cover" alt="" />
     </div>
   </div>
 </template>

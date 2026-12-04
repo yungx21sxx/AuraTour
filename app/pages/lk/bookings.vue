@@ -1,38 +1,38 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import { apiFetch } from '~/common/api/client';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import LkPageHeader from '~/common/lk/LkPageHeader.vue';
-  import LkBookingCard, { type LkBookingCardItem } from '~/modules/Lk/components/LkBookingCard.vue';
+import type { LkBookingCardItem } from '~/modules/Lk/components/LkBookingCard.vue'
+import { SCOPES } from '#shared/auth/scopes'
+import { apiFetch } from '~/common/api/client'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import LkPageHeader from '~/common/lk/LkPageHeader.vue'
+import LkBookingCard from '~/modules/Lk/components/LkBookingCard.vue'
 
-  definePageMeta({
-    layout: 'lk',
-    requiredScopes: [SCOPES.AUTH],
-  });
+definePageMeta({
+  layout: 'lk',
+  requiredScopes: [SCOPES.AUTH]
+})
 
-  const authUser = useAuthUser();
+const authUser = useAuthUser()
 
-  const { data: user } = await useAsyncData('user-full-info', () =>
-    apiFetch<{ userBookings: LkBookingCardItem[] }>(`/api/users/${authUser.value?.id}/main-info`),
-  );
+const { data: user } = await useAsyncData('user-full-info', () =>
+  apiFetch<{ userBookings: LkBookingCardItem[] }>(`/api/users/${authUser.value?.id}/main-info`))
 
-  if (!user.value) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Пользователь не найден',
-    });
-  }
+if (!user.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Пользователь не найден'
+  })
+}
 </script>
 
 <template>
   <section class="space-y-5">
     <LkPageHeader />
 
-    <v-alert
+    <UAlert
       v-if="user.userBookings.length === 0"
-      type="info"
-      variant="tonal"
-      text="Когда вы отправите заявку, бронь появится здесь."
+      color="info"
+      variant="subtle"
+      description="Когда вы отправите заявку, бронь появится здесь."
     />
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

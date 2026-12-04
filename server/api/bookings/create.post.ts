@@ -1,46 +1,46 @@
-import { z } from 'zod';
-import { Prisma } from '~~/prisma/generated/client';
-import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { createBookingFromDto } from '#server/modules/booking';
-import { toPublicError } from '#server/modules/booking/publicError';
+import type { BookingCreateDTO } from '#shared/types/dto/booking.dto'
+import { z } from 'zod'
+import { Prisma } from '~~/prisma/generated/client'
+import { createBookingFromDto } from '#server/modules/booking'
+import { toPublicError } from '#server/modules/booking/publicError'
 
 export default defineEventHandler(async (event) => {
   try {
-    const body = await readBody<BookingCreateDTO>(event);
-    return await createBookingFromDto(body, event.context.user || null);
+    const body = await readBody<BookingCreateDTO>(event)
+    return await createBookingFromDto(body, event.context.user || null)
   } catch (error) {
-    console.error(error);
+    console.error(error)
 
     // Обработка ошибок валидации Zod
     if (error instanceof z.ZodError) {
-      const validationErrors = error.issues.map((err) => ({
+      const validationErrors = error.issues.map(err => ({
         field: err.path.join('.'),
-        message: err.message,
-      }));
+        message: err.message
+      }))
       return sendError(
         event,
         createError({
           statusCode: 400,
           statusMessage: 'Ошибка валидации',
-          data: validationErrors,
-        }),
-      );
+          data: validationErrors
+        })
+      )
     }
 
     // Обработка ошибок Prisma
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2002') {
-        const target = error.meta?.target;
+        const target = error.meta?.target
         return sendError(
           event,
           createError({
             statusCode: 400,
-            statusMessage: `Уникальное ограничение нарушено для полей: ${target}`,
-          }),
-        );
+            statusMessage: `Уникальное ограничение нарушено для полей: ${target}`
+          })
+        )
       }
     }
 
-    return sendError(event, toPublicError(error));
+    return sendError(event, toPublicError(error))
   }
-});
+})

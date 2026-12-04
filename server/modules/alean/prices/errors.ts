@@ -1,54 +1,56 @@
 export function serializeUnknown(value: unknown): string {
   if (typeof value === 'string') {
-    return value;
+    return value
   }
 
   if (value === null || value === undefined) {
-    return '';
+    return ''
   }
 
   try {
-    return JSON.stringify(value);
+    return JSON.stringify(value)
   } catch {
-    return String(value);
+    return String(value)
   }
 }
 
 export function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
-    return error.message;
+    return error.message
   }
 
   if (typeof error === 'object' && error !== null) {
-    const maybeError = error as Record<string, unknown>;
-    const statusMessage =
-      maybeError.statusMessage ?? maybeError.message ?? maybeError.statusText ?? maybeError.data;
+    const maybeError = error as Record<string, unknown>
+    const statusMessage
+      = maybeError.statusMessage ?? maybeError.message ?? maybeError.statusText ?? maybeError.data
 
-    const serialized = serializeUnknown(statusMessage);
+    const serialized = serializeUnknown(statusMessage)
     if (serialized) {
-      return serialized;
+      return serialized
     }
   }
 
-  return serializeUnknown(error) || 'Неизвестная ошибка';
+  return serializeUnknown(error) || 'Неизвестная ошибка'
 }
 
 export function createAbortError(message = 'Выгрузка цен остановлена пользователем') {
-  const error = new Error(message);
-  error.name = 'AbortError';
-  return error;
+  const error = new Error(message)
+  error.name = 'AbortError'
+  return error
 }
 
 export function isAbortError(error: unknown) {
   if (error instanceof Error) {
-    return error.name === 'AbortError' || error.message === 'The operation was aborted';
+    return error.name === 'AbortError' || error.message === 'The operation was aborted'
   }
 
-  return false;
+  return false
 }
 
 export function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) {
-    throw createAbortError(typeof signal.reason === 'string' ? signal.reason : undefined);
+    throw createAbortError(typeof signal.reason === 'string'
+      ? signal.reason
+      : undefined)
   }
 }

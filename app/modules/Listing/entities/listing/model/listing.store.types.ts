@@ -1,1 +1,1 @@
-export type ListingSourceType = 'MANUAL' | 'ALEAN';
+export type ListingSourceType = 'MANUAL' | 'ALEAN'

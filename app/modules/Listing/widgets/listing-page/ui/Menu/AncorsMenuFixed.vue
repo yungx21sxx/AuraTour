@@ -1,28 +1,29 @@
 <script setup lang="ts">
-  import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue';
-  const isMenuVisible = ref(false);
-  let lastScrollY = 0;
+import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue'
 
-  const handleScroll = () => {
-    const currentScrollY = window.scrollY;
+const isMenuVisible = ref(false)
+let lastScrollY = 0
 
-    // Показываем меню, если скроллим вниз и скрываем только при старте страницы
-    if (currentScrollY > lastScrollY && currentScrollY > 300) {
-      isMenuVisible.value = true;
-    } else if (currentScrollY < 330) {
-      isMenuVisible.value = false;
-    }
+function handleScroll() {
+  const currentScrollY = window.scrollY
 
-    lastScrollY = currentScrollY;
-  };
+  // Показываем меню, если скроллим вниз и скрываем только при старте страницы
+  if (currentScrollY > lastScrollY && currentScrollY > 300) {
+    isMenuVisible.value = true
+  } else if (currentScrollY < 330) {
+    isMenuVisible.value = false
+  }
 
-  onMounted(() => {
-    window.addEventListener('scroll', handleScroll);
-  });
+  lastScrollY = currentScrollY
+}
 
-  onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll);
-  });
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 </script>
 
 <template>

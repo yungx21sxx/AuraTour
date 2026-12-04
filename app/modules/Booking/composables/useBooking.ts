@@ -1,16 +1,16 @@
 // Временный файл для обратной совместимости
 // TODO: Удалить после обновления всех компонентов
 
-import { useBookingData } from '../stores/useBookingData';
-import { useBookingUI } from '../stores/useBookingUI';
-import { useBookingQueryUtils } from './useBookingQueryUtils';
-import { useBookingService } from '~/common/services/BookingService';
+import { useBookingService } from '~/common/services/BookingService'
+import { useBookingData } from '../stores/useBookingData'
+import { useBookingUI } from '../stores/useBookingUI'
+import { useBookingQueryUtils } from './useBookingQueryUtils'
 
 export function useBooking() {
-  const bookingData = useBookingData();
-  const bookingUI = useBookingUI();
-  const queryUtils = useBookingQueryUtils();
-  const bookingService = useBookingService();
+  const bookingData = useBookingData()
+  const bookingUI = useBookingUI()
+  const queryUtils = useBookingQueryUtils()
+  const bookingService = useBookingService()
 
   return {
     // Из useBookingData
@@ -54,9 +54,9 @@ export function useBooking() {
 
     // Алиасы для обратной совместимости
     chosenCity: bookingData.selectedCity,
-    dates: bookingData.bookingDates,
-  };
+    dates: bookingData.bookingDates
+  }
 }
 
 // Default export для обратной совместимости
-export default useBooking;
+export default useBooking

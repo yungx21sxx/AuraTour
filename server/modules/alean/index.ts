@@ -1,13 +1,13 @@
-export { getAleanAvailabilityWithRetry } from './availability';
+export { getAleanAvailabilityWithRetry } from './availability'
+export { toTourCard } from './hotel/card'
+export { getAleanRoomFlightFares, searchAleanRoomFlights } from './hotel/flight-catalog'
+export { matchTour } from './hotel/match'
+export { parseTourPackageRooms } from './hotel/rooms'
 export {
   getAleanRoomFlightsWithRetry,
-  getAleanTourAvailabilityWithRetry,
-} from './hotel/tour-availability';
-export { getAleanRoomFlightFares, searchAleanRoomFlights } from './hotel/flight-catalog';
-export { aleanImportService } from './import/service';
-export { aleanPriceImportService } from './prices/service';
-export { loadAleanTourFilters, searchAleanTourCatalog } from './tours/catalog';
-export { toTourCard } from './hotel/card';
-export { parseTourPackageRooms } from './hotel/rooms';
-export { matchTour } from './hotel/match';
-export { syncDepartCities } from './reference/sync-depart-cities';
+  getAleanTourAvailabilityWithRetry
+} from './hotel/tour-availability'
+export { aleanImportService } from './import/service'
+export { aleanPriceImportService } from './prices/service'
+export { syncDepartCities } from './reference/sync-depart-cities'
+export { loadAleanTourFilters, searchAleanTourCatalog } from './tours/catalog'

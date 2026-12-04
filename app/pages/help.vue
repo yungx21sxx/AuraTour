@@ -1,54 +1,64 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+const breadcrumbs = [
+  {
+    title: 'Главная',
+    disabled: false,
+    href: '/'
+  },
+  {
+    title: 'Помощь',
+    disabled: true,
+    href: ''
+  }
+]
 
-  const breadcrumbs = [
-    {
-      title: 'Главная',
-      disabled: false,
-      href: '/',
-    },
-    {
-      title: 'Помощь',
-      disabled: true,
-      href: '',
-    },
-  ];
+const breadcrumbItems = breadcrumbs.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  useSeoMeta({
-    title: 'Помощь | АураТур',
-    description:
-      'Добро пожаловать в центр помощи. Здесь вы найдете ответы на популярные вопросы от туристов и владельцев жилья.',
-  });
+useSeoMeta({
+  title: 'Помощь | АураТур',
+  description:
+      'Добро пожаловать в центр помощи. Здесь вы найдете ответы на популярные вопросы от туристов и владельцев жилья.'
+})
 </script>
 
 <template>
   <div class="help wrapper">
-    <v-breadcrumbs :items="breadcrumbs" class="mb-4"></v-breadcrumbs>
-    <v-card class="mb-4">
-      <v-card-text class="text">
-        <h2 class="mb-4">Как оплатить бронирование?</h2>
+    <UBreadcrumb :items="breadcrumbItems" class="mb-4" />
+    <UCard class="mb-4">
+      <div class="text">
+        <h2 class="mb-4">
+          Как оплатить бронирование?
+        </h2>
         <p>
           Порядок оплаты за бронирование определяется только после личного общения гостя и менеджера
           объекта размещения. Как правило, после обсуждения согласования всех существенных условий,
           указанных в заявке гостя (стоимость, условия размещения, срок проживания и прочее)
           менеджер выставит счет на предоплату, которая составляет 20% от стоимости проживания.
         </p>
-      </v-card-text>
-    </v-card>
-    <v-card class="mb-4">
-      <v-card-text class="text">
-        <h2 class="mb-4">Как заселиться?</h2>
+      </div>
+    </UCard>
+    <UCard class="mb-4">
+      <div class="text">
+        <h2 class="mb-4">
+          Как заселиться?
+        </h2>
         <p>
           Время заезда и выезда, стоимость, опции, питание, правила бронирования и распорядка на
           территории объекта указаны в карточке объекта. Мы настоятельно рекомендуем вам
           дополнительно обсудить все интересующие вопросы по заселению и проживанию при бронировании
           с помощью телефона или мессенджеров.
         </p>
-      </v-card-text>
-    </v-card>
-    <v-card>
-      <v-card-text class="text">
-        <h2 class="mb-4">Как отменить бронирование, если я уже внёс предоплату?</h2>
+      </div>
+    </UCard>
+    <UCard>
+      <div class="text">
+        <h2 class="mb-4">
+          Как отменить бронирование, если я уже внёс предоплату?
+        </h2>
         <p>
           1. При отмене бронирования в период бесплатной отмены брони, отельер обязуется вернуть
           деньги в течение 30 рабочих дней на карту туриста, в рублях.
@@ -65,8 +75,8 @@
           сумму предоплаты у себя. Обычно это происходит при отмене за последние несколько дней до
           заезда.
         </p>
-      </v-card-text>
-    </v-card>
+      </div>
+    </UCard>
   </div>
 </template>
 

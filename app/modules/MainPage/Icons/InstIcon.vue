@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  const { fill = 'white' } = defineProps<{
-    fill?: string;
-  }>();
+const { fill = 'white' } = defineProps<{
+  fill?: string
+}>()
 </script>
 
 <template>

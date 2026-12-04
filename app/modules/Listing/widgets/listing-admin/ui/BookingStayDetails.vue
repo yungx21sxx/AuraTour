@@ -1,192 +1,204 @@
 <script setup lang="ts">
-  import {
-    mdiCancel,
-    mdiCheckCircle,
-    mdiCheckCircleOutline,
-    mdiClockOutline,
-    mdiClose,
-    mdiHelpCircle,
-  } from '@mdi/js';
-  import type { CloseDatesResponse } from '#shared/types/dto/booking.dto';
-  import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
-  import { getAleanPaymentStatusText } from '~/modules/Admin/Booking/utils';
+import type { CloseDatesResponse } from '#shared/types/dto/booking.dto'
+import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin'
+import { getAleanPaymentStatusText } from '~/modules/Admin/Booking/utils'
 
-  export type StayBooking = ListingBookingItemAdminResponse & {
-    sourceType?: 'MANUAL' | 'ALEAN' | null;
-    aleanRoom?: { RoomCategoryName?: string | null } | null;
-    childrenAges?: number[] | null;
-    isAdminCreated?: boolean;
-  };
+export type StayBooking = ListingBookingItemAdminResponse & {
+  sourceType?: 'MANUAL' | 'ALEAN' | null
+  aleanRoom?: { RoomCategoryName?: string | null } | null
+  childrenAges?: number[] | null
+  isAdminCreated?: boolean
+}
 
-  const props = withDefaults(
-    defineProps<{
-      booking?: StayBooking | null;
-      closedDate?: CloseDatesResponse | null;
-      sourceType?: 'MANUAL' | 'ALEAN' | null;
-      showUserProfile?: boolean;
-      mobile?: boolean;
-    }>(),
-    {
-      booking: null,
-      closedDate: null,
-      sourceType: null,
-      showUserProfile: true,
-      mobile: false,
-    },
-  );
-
-  const emit = defineEmits<{
-    close: [];
-  }>();
-
-  const currencyFormatter = new Intl.NumberFormat('ru-RU');
-
-  function ruCount(count: number, one: string, few: string, many: string) {
-    const n = Math.abs(count) % 100;
-    const last = n % 10;
-    if (n > 10 && n < 20) return `${count} ${many}`;
-    if (last > 1 && last < 5) return `${count} ${few}`;
-    if (last === 1) return `${count} ${one}`;
-    return `${count} ${many}`;
+const props = withDefaults(
+  defineProps<{
+    booking?: StayBooking | null
+    closedDate?: CloseDatesResponse | null
+    sourceType?: 'MANUAL' | 'ALEAN' | null
+    showUserProfile?: boolean
+    mobile?: boolean
+  }>(),
+  {
+    booking: null,
+    closedDate: null,
+    sourceType: null,
+    showUserProfile: true,
+    mobile: false
   }
+)
 
-  function formatMoney(value?: number | null) {
-    return `${currencyFormatter.format(value || 0)} ₽`;
+const emit = defineEmits<{
+  close: []
+}>()
+
+const currencyFormatter = new Intl.NumberFormat('ru-RU')
+
+function ruCount(count: number, one: string, few: string, many: string) {
+  const n = Math.abs(count) % 100
+  const last = n % 10
+  if (n > 10 && n < 20)
+    return `${count} ${many}`
+  if (last > 1 && last < 5)
+    return `${count} ${few}`
+  if (last === 1)
+    return `${count} ${one}`
+  return `${count} ${many}`
+}
+
+function formatMoney(value?: number | null) {
+  return `${currencyFormatter.format(value || 0)} ₽`
+}
+
+function formatStayDate(value: Date | string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime()))
+    return ''
+  const withYear = date.getFullYear() !== new Date().getFullYear()
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: withYear ? 'numeric' : undefined
+  }).format(date)
+}
+
+function formatWeekday(value: Date | string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime()))
+    return ''
+  return new Intl.DateTimeFormat('ru-RU', { weekday: 'long' }).format(date)
+}
+
+function formatFullDate(value: Date | string | null | undefined) {
+  if (!value)
+    return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime()))
+    return ''
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).format(date)
+}
+
+function getStatusText(status: string) {
+  switch (status) {
+    case 'PENDING':
+      return 'В ожидании'
+    case 'CONFIRMED':
+      return 'Подтверждено'
+    case 'CANCELLED':
+      return 'Отменено'
+    case 'COMPLETED':
+      return 'Завершено'
+    default:
+      return 'Неизвестно'
   }
+}
 
-  function formatStayDate(value: Date | string) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    const withYear = date.getFullYear() !== new Date().getFullYear();
-    return new Intl.DateTimeFormat('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: withYear ? 'numeric' : undefined,
-    }).format(date);
+function getStatusIcon(status: string) {
+  switch (status) {
+    case 'PENDING':
+      return 'i-lucide-clock'
+    case 'CONFIRMED':
+      return 'i-lucide-circle-check'
+    case 'CANCELLED':
+      return 'i-lucide-ban'
+    case 'COMPLETED':
+      return 'i-lucide-circle-check'
+    default:
+      return 'i-lucide-circle-question-mark'
   }
+}
 
-  function formatWeekday(value: Date | string) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('ru-RU', { weekday: 'long' }).format(date);
+function getStatusColor(status: string) {
+  switch (status) {
+    case 'PENDING':
+      return 'neutral'
+    case 'CONFIRMED':
+      return 'success'
+    case 'CANCELLED':
+      return 'error'
+    case 'COMPLETED':
+      return 'info'
+    default:
+      return 'neutral'
   }
+}
 
-  function formatFullDate(value: Date | string | null | undefined) {
-    if (!value) return '';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(date);
+const guestName = computed(() =>
+  [props.booking?.userName, props.booking?.userSurname].filter(Boolean).join(' ')
+)
+const roomName = computed(
+  () =>
+    props.booking?.room?.name
+    || props.booking?.aleanRoom?.RoomCategoryName
+    || props.booking?.aleanBookingPacket?.placingName
+    || ''
+)
+const guestsLabel = computed(() => {
+  if (!props.booking)
+    return ''
+  const parts = [
+    ruCount(props.booking.adults, 'взрослый', 'взрослых', 'взрослых')
+  ]
+  if (props.booking.childrens > 0) {
+    parts.push(ruCount(props.booking.childrens, 'ребёнок', 'ребёнка', 'детей'))
   }
-
-  function getStatusText(status: string) {
-    switch (status) {
-      case 'PENDING':
-        return 'В ожидании';
-      case 'CONFIRMED':
-        return 'Подтверждено';
-      case 'CANCELLED':
-        return 'Отменено';
-      case 'COMPLETED':
-        return 'Завершено';
-      default:
-        return 'Неизвестно';
-    }
+  return parts.join(', ')
+})
+const childrenAgesLabel = computed(() => {
+  const ages = props.booking?.childrenAges
+  if (!Array.isArray(ages) || ages.length === 0)
+    return ''
+  return ages.filter(age => typeof age === 'number').join(', ')
+})
+const nightsLabel = computed(() =>
+  props.booking
+    ? ruCount(props.booking.nightsCount, 'ночь', 'ночи', 'ночей')
+    : ''
+)
+const closedNightsLabel = computed(() => {
+  if (!props.closedDate)
+    return ''
+  const start = new Date(props.closedDate.checkIn)
+  const end = new Date(props.closedDate.checkOut)
+  const nights = Math.max(0, Math.round((end.getTime() - start.getTime()) / 86_400_000))
+  return ruCount(nights, 'ночь', 'ночи', 'ночей')
+})
+const chargedTotal = computed(() => {
+  if (!props.booking)
+    return 0
+  return props.booking.bonusApplied
+    ? props.booking.totalPriceWithBonus
+    : props.booking.totalPrice
+})
+const chargedPrepay = computed(() => {
+  if (!props.booking)
+    return 0
+  return props.booking.bonusApplied ? props.booking.prepayWithBonus : props.booking.prepay
+})
+const dueOnArrival = computed(() => Math.max(0, chargedTotal.value - chargedPrepay.value))
+const phoneHref = computed(() => {
+  const phone = props.booking?.userPhone?.replace(/[^\d+]/g, '')
+  return phone
+    ? `tel:${phone}`
+    : undefined
+})
+const resolvedSource = computed(() => props.sourceType ?? props.booking?.sourceType ?? null)
+const accentColor = computed(() => {
+  if (!props.booking)
+    return '#777680'
+  if (props.booking.isLandlordCreated)
+    return '#3d8c3d'
+  const colors: Record<string, string> = {
+    green: '#3d8c3d',
+    red: '#CF2C27',
+    blue: '#415F91',
+    grey: '#757575'
   }
-
-  function getStatusIcon(status: string) {
-    switch (status) {
-      case 'PENDING':
-        return mdiClockOutline;
-      case 'CONFIRMED':
-        return mdiCheckCircleOutline;
-      case 'CANCELLED':
-        return mdiCancel;
-      case 'COMPLETED':
-        return mdiCheckCircle;
-      default:
-        return mdiHelpCircle;
-    }
-  }
-
-  function getStatusColor(status: string) {
-    switch (status) {
-      case 'PENDING':
-        return 'grey';
-      case 'CONFIRMED':
-        return 'green';
-      case 'CANCELLED':
-        return 'red';
-      case 'COMPLETED':
-        return 'blue';
-      default:
-        return 'grey';
-    }
-  }
-
-  const guestName = computed(() =>
-    [props.booking?.userName, props.booking?.userSurname].filter(Boolean).join(' '),
-  );
-  const roomName = computed(
-    () =>
-      props.booking?.room?.name ||
-      props.booking?.aleanRoom?.RoomCategoryName ||
-      props.booking?.aleanBookingPacket?.placingName ||
-      '',
-  );
-  const guestsLabel = computed(() => {
-    if (!props.booking) return '';
-    const parts = [ruCount(props.booking.adults, 'взрослый', 'взрослых', 'взрослых')];
-    if (props.booking.childrens > 0) {
-      parts.push(ruCount(props.booking.childrens, 'ребёнок', 'ребёнка', 'детей'));
-    }
-    return parts.join(', ');
-  });
-  const childrenAgesLabel = computed(() => {
-    const ages = props.booking?.childrenAges;
-    if (!Array.isArray(ages) || ages.length === 0) return '';
-    return ages.filter((age) => typeof age === 'number').join(', ');
-  });
-  const nightsLabel = computed(() =>
-    props.booking ? ruCount(props.booking.nightsCount, 'ночь', 'ночи', 'ночей') : '',
-  );
-  const closedNightsLabel = computed(() => {
-    if (!props.closedDate) return '';
-    const start = new Date(props.closedDate.checkIn);
-    const end = new Date(props.closedDate.checkOut);
-    const nights = Math.max(0, Math.round((end.getTime() - start.getTime()) / 86_400_000));
-    return ruCount(nights, 'ночь', 'ночи', 'ночей');
-  });
-  const chargedTotal = computed(() => {
-    if (!props.booking) return 0;
-    return props.booking.bonusApplied
-      ? props.booking.totalPriceWithBonus
-      : props.booking.totalPrice;
-  });
-  const chargedPrepay = computed(() => {
-    if (!props.booking) return 0;
-    return props.booking.bonusApplied ? props.booking.prepayWithBonus : props.booking.prepay;
-  });
-  const dueOnArrival = computed(() => Math.max(0, chargedTotal.value - chargedPrepay.value));
-  const phoneHref = computed(() => {
-    const phone = props.booking?.userPhone?.replace(/[^\d+]/g, '');
-    return phone ? `tel:${phone}` : undefined;
-  });
-  const resolvedSource = computed(() => props.sourceType ?? props.booking?.sourceType ?? null);
-  const accentColor = computed(() => {
-    if (!props.booking) return '#777680';
-    if (props.booking.isLandlordCreated) return '#3d8c3d';
-    const colors: Record<string, string> = {
-      green: '#3d8c3d',
-      red: '#CF2C27',
-      blue: '#415F91',
-      grey: '#757575',
-    };
-    return colors[getStatusColor(props.booking.status)] ?? '#535A92';
-  });
+  return colors[getStatusColor(props.booking.status)] ?? '#535A92'
+})
 </script>
 
 <template>
@@ -200,54 +212,59 @@
       <div class="details-head__row">
         <div class="min-w-0">
           <p class="details-meta">
-            <template v-if="booking">Бронь №{{ booking.id }}</template>
-            <template v-else>Закрытый период</template>
+            <template v-if="booking">
+              Бронь №{{ booking.id }}
+            </template>
+            <template v-else>
+              Закрытый период
+            </template>
           </p>
           <h2 class="details-title">
-            <template v-if="booking">{{ guestName || 'Гость не указан' }}</template>
-            <template v-else-if="closedDate?.roomName">{{ closedDate.roomName }}</template>
-            <template v-else>Даты закрыты</template>
+            <template v-if="booking">
+              {{ guestName || 'Гость не указан' }}
+            </template>
+            <template v-else-if="closedDate?.roomName">
+              {{ closedDate.roomName }}
+            </template>
+            <template v-else>
+              Даты закрыты
+            </template>
           </h2>
           <div class="details-status">
-            <v-chip
+            <UBadge
               v-if="booking?.isLandlordCreated"
-              size="small"
-              variant="tonal"
-              :prepend-icon="getStatusIcon('CONFIRMED')"
+              size="sm"
+              variant="soft"
               :color="getStatusColor('CONFIRMED')"
             >
-              Закрыто владельцем
-            </v-chip>
-            <v-chip
+              <span class="inline-flex items-center gap-1">
+                <UIcon :name="getStatusIcon('CONFIRMED')" class="size-3.5" />
+                Закрыто владельцем
+              </span>
+            </UBadge>
+            <UBadge
               v-else-if="booking"
-              size="small"
-              variant="tonal"
-              :prepend-icon="getStatusIcon(booking.status)"
+              size="sm"
+              variant="soft"
               :color="getStatusColor(booking.status)"
             >
-              {{ getStatusText(booking.status) }}
-            </v-chip>
-            <v-chip
-              v-else-if="closedDate?.closedBy === 'ADMIN'"
-              size="small"
-              variant="tonal"
-              color="primary"
-            >
+              <span class="inline-flex items-center gap-1">
+                <UIcon :name="getStatusIcon(booking.status)" class="size-3.5" />
+                {{ getStatusText(booking.status) }}
+              </span>
+            </UBadge>
+            <UBadge v-else-if="closedDate?.closedBy === 'ADMIN'" size="sm" variant="soft" color="primary">
               Закрыто админом
-            </v-chip>
-            <v-chip v-else size="small" variant="tonal" color="primary">Закрыто отельером</v-chip>
-            <span v-if="booking" class="details-meta"
-              >Создана {{ formatFullDate(booking.createdAt) }}</span
-            >
+            </UBadge>
+            <UBadge v-else size="sm" variant="soft" color="primary">
+              Закрыто отельером
+            </UBadge>
+            <span v-if="booking" class="details-meta">Создана {{ formatFullDate(booking.createdAt) }}</span>
           </div>
         </div>
-        <v-btn
-          :icon="mdiClose"
-          size="small"
-          variant="text"
-          aria-label="Закрыть"
-          @click="emit('close')"
-        />
+        <UButton color="neutral" variant="ghost" square size="sm" aria-label="Закрыть" @click="emit('close')">
+          <UIcon name="i-lucide-x" class="size-5" />
+        </UButton>
       </div>
     </header>
 
@@ -255,15 +272,29 @@
       <template v-if="booking">
         <div class="stay">
           <div>
-            <div class="stay__label">Заезд</div>
-            <div class="stay__date">{{ formatStayDate(booking.checkIn) }}</div>
-            <div class="stay__weekday">{{ formatWeekday(booking.checkIn) }}</div>
+            <div class="stay__label">
+              Заезд
+            </div>
+            <div class="stay__date">
+              {{ formatStayDate(booking.checkIn) }}
+            </div>
+            <div class="stay__weekday">
+              {{ formatWeekday(booking.checkIn) }}
+            </div>
           </div>
-          <div class="stay__span">{{ nightsLabel }}</div>
+          <div class="stay__span">
+            {{ nightsLabel }}
+          </div>
           <div class="stay__out">
-            <div class="stay__label">Выезд</div>
-            <div class="stay__date">{{ formatStayDate(booking.checkOut) }}</div>
-            <div class="stay__weekday">{{ formatWeekday(booking.checkOut) }}</div>
+            <div class="stay__label">
+              Выезд
+            </div>
+            <div class="stay__date">
+              {{ formatStayDate(booking.checkOut) }}
+            </div>
+            <div class="stay__weekday">
+              {{ formatWeekday(booking.checkOut) }}
+            </div>
           </div>
         </div>
 
@@ -301,7 +332,9 @@
             <dt>Гости</dt>
             <dd>
               {{ guestsLabel
-              }}<template v-if="childrenAgesLabel">, возраст {{ childrenAgesLabel }}</template>
+              }}<template v-if="childrenAgesLabel">
+                , возраст {{ childrenAgesLabel }}
+              </template>
             </dd>
           </div>
           <div class="facts__row">
@@ -312,7 +345,9 @@
             <dt>Телефон</dt>
             <dd>
               <a v-if="phoneHref" :href="phoneHref" class="details-link">{{ booking.userPhone }}</a>
-              <template v-else>Не указан</template>
+              <template v-else>
+                Не указан
+              </template>
             </dd>
           </div>
           <div v-if="booking.userEmail" class="facts__row">
@@ -341,7 +376,9 @@
           <p v-if="booking.transfer && booking.transferComment">
             <span>Трансфер. </span>{{ booking.transferComment }}
           </p>
-          <p v-if="booking.comment"><span>Комментарий. </span>{{ booking.comment }}</p>
+          <p v-if="booking.comment">
+            <span>Комментарий. </span>{{ booking.comment }}
+          </p>
         </div>
 
         <section v-if="booking.aleanBookingPacket || booking.aleanPaymentInfo" class="packet">
@@ -411,15 +448,29 @@
       <template v-else-if="closedDate">
         <div class="stay">
           <div>
-            <div class="stay__label">С</div>
-            <div class="stay__date">{{ formatStayDate(closedDate.checkIn) }}</div>
-            <div class="stay__weekday">{{ formatWeekday(closedDate.checkIn) }}</div>
+            <div class="stay__label">
+              С
+            </div>
+            <div class="stay__date">
+              {{ formatStayDate(closedDate.checkIn) }}
+            </div>
+            <div class="stay__weekday">
+              {{ formatWeekday(closedDate.checkIn) }}
+            </div>
           </div>
-          <div class="stay__span">{{ closedNightsLabel }}</div>
+          <div class="stay__span">
+            {{ closedNightsLabel }}
+          </div>
           <div class="stay__out">
-            <div class="stay__label">По</div>
-            <div class="stay__date">{{ formatStayDate(closedDate.checkOut) }}</div>
-            <div class="stay__weekday">{{ formatWeekday(closedDate.checkOut) }}</div>
+            <div class="stay__label">
+              По
+            </div>
+            <div class="stay__date">
+              {{ formatStayDate(closedDate.checkOut) }}
+            </div>
+            <div class="stay__weekday">
+              {{ formatWeekday(closedDate.checkOut) }}
+            </div>
           </div>
         </div>
         <dl class="facts">

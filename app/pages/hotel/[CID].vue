@@ -1,12 +1,12 @@
 <script setup lang="ts">
-  import UnifiedListingPageContent from '~/modules/Listing/widgets/listing-page/ui/UnifiedListingPageContent.vue';
+import UnifiedListingPageContent from '~/modules/Listing/widgets/listing-page/ui/UnifiedListingPageContent.vue'
 
-  const route = useRoute();
-  const { CID } = route.params;
+const route = useRoute()
+const { CID } = route.params
 
-  definePageMeta({
-    scrollToTop: true,
-  });
+definePageMeta({
+  scrollToTop: true
+})
 </script>
 
 <template>

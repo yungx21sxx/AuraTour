@@ -1,38 +1,40 @@
 // Страница бронирования тура: query → search params → Pinia-стор перелётов.
 
-import { formatLocalDate, formatStayQuery, parseStayQuery } from '#shared/booking/stayQuery';
-import type { LocationQueryValue } from 'vue-router';
-import { useTourFlightsStore } from '~/modules/Listing/features/tour-booking';
+import type { LocationQueryValue } from 'vue-router'
+import { formatLocalDate, formatStayQuery, parseStayQuery } from '#shared/booking/stayQuery'
+import { useTourFlightsStore } from '~/modules/Listing/features/tour-booking'
 
 function readQueryString(value: LocationQueryValue | LocationQueryValue[] | undefined) {
-  const raw = Array.isArray(value) ? value[0] : value;
+  const raw = Array.isArray(value)
+    ? value[0]
+    : value
 
   if (raw == null) {
-    return null;
+    return null
   }
 
-  const text = raw.toString().trim();
+  const text = raw.toString().trim()
 
-  return text || null;
+  return text || null
 }
 
 export function useTourBookingPage() {
-  const route = useRoute();
-  const flightsStore = useTourFlightsStore();
-  const cid = computed(() => readQueryString(route.query.cid));
-  const roomKey = computed(() => readQueryString(route.query.roomKey));
-  const departCityCid = computed(() => readQueryString(route.query.departCityCid));
-  const tourCid = computed(() => readQueryString(route.query.tourCid));
-  const stay = computed(() => parseStayQuery(route.query));
+  const route = useRoute()
+  const flightsStore = useTourFlightsStore()
+  const cid = computed(() => readQueryString(route.query.cid))
+  const roomKey = computed(() => readQueryString(route.query.roomKey))
+  const departCityCid = computed(() => readQueryString(route.query.departCityCid))
+  const tourCid = computed(() => readQueryString(route.query.tourCid))
+  const stay = computed(() => parseStayQuery(route.query))
   const paramsReady = computed(() =>
     Boolean(
-      cid.value &&
-      roomKey.value &&
-      departCityCid.value &&
-      stay.value.checkIn &&
-      stay.value.checkOut,
-    ),
-  );
+      cid.value
+      && roomKey.value
+      && departCityCid.value
+      && stay.value.checkIn
+      && stay.value.checkOut
+    )
+  )
 
   const searchKey = computed(() =>
     [
@@ -40,27 +42,31 @@ export function useTourBookingPage() {
       roomKey.value ?? 'none',
       departCityCid.value ?? 'none',
       tourCid.value ?? 'none',
-      stay.value.checkIn ? formatLocalDate(stay.value.checkIn) : 'none',
-      stay.value.checkOut ? formatLocalDate(stay.value.checkOut) : 'none',
+      stay.value.checkIn
+        ? formatLocalDate(stay.value.checkIn)
+        : 'none',
+      stay.value.checkOut
+        ? formatLocalDate(stay.value.checkOut)
+        : 'none',
       stay.value.adults,
-      stay.value.childrenAges.join(','),
-    ].join(':'),
-  );
+      stay.value.childrenAges.join(',')
+    ].join(':')
+  )
 
   watch(
     searchKey,
     () => {
       if (!paramsReady.value || !cid.value || !roomKey.value || !departCityCid.value) {
-        void flightsStore.setSearchParams(null);
-        return;
+        void flightsStore.setSearchParams(null)
+        return
       }
 
-      const checkIn = stay.value.checkIn;
-      const checkOut = stay.value.checkOut;
+      const checkIn = stay.value.checkIn
+      const checkOut = stay.value.checkOut
 
       if (!checkIn || !checkOut) {
-        void flightsStore.setSearchParams(null);
-        return;
+        void flightsStore.setSearchParams(null)
+        return
       }
 
       void flightsStore.setSearchParams({
@@ -71,46 +77,52 @@ export function useTourBookingPage() {
         checkOutDate: formatLocalDate(checkOut),
         adults: stay.value.adults,
         childrenAges: stay.value.childrenAges,
-        ...(tourCid.value ? { tourCid: tourCid.value } : {}),
-      });
+        ...(tourCid.value
+          ? { tourCid: tourCid.value }
+          : {})
+      })
     },
-    { immediate: true },
-  );
+    { immediate: true }
+  )
 
-  const isLoading = computed(() => paramsReady.value && flightsStore.loading);
+  const isLoading = computed(() => paramsReady.value && flightsStore.loading)
   const hasError = computed(() => {
     if (isLoading.value) {
-      return false;
+      return false
     }
 
     if (!paramsReady.value) {
-      return true;
+      return true
     }
 
-    return flightsStore.error;
-  });
+    return flightsStore.error
+  })
 
   const backTo = computed(() => {
-    const stayQuery = formatStayQuery(stay.value);
-    const query: Record<string, string | string[]> = {};
+    const stayQuery = formatStayQuery(stay.value)
+    const query: Record<string, string | string[]> = {}
 
     for (const [key, value] of Object.entries(stayQuery)) {
-      query[key] = Array.isArray(value) ? value.map(String) : String(value);
+      query[key] = Array.isArray(value)
+        ? value.map(String)
+        : String(value)
     }
 
     if (departCityCid.value) {
-      query.departCityCid = departCityCid.value;
+      query.departCityCid = departCityCid.value
     }
 
     if (tourCid.value) {
-      query.tourCid = tourCid.value;
+      query.tourCid = tourCid.value
     }
 
     return {
-      path: cid.value ? `/hotel/${cid.value}` : '/hotels',
-      query,
-    };
-  });
+      path: cid.value
+        ? `/hotel/${cid.value}`
+        : '/hotels',
+      query
+    }
+  })
 
   return {
     cid,
@@ -125,6 +137,6 @@ export function useTourBookingPage() {
     tourName: computed(() => flightsStore.tourName),
     isLoading,
     hasError,
-    backTo,
-  };
+    backTo
+  }
 }

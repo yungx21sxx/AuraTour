@@ -1,139 +1,157 @@
 <script setup lang="ts">
-  import { mdiAirplane } from '@mdi/js';
-  import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
-  import type { TourFlightRow } from '~/modules/Listing/features/tour-booking';
+import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto'
+import type { TourFlightRow } from '~/modules/Listing/features/tour-booking'
 
-  const props = defineProps<{
-    rows: TourFlightRow[];
-    selectedKey: string | null;
-    basePrice: number;
-  }>();
+const props = defineProps<{
+  rows: TourFlightRow[]
+  selectedKey: string | null
+  basePrice: number
+}>()
 
-  const emit = defineEmits<{
-    select: [key: string];
-    choose: [key: string];
-  }>();
+const emit = defineEmits<{
+  select: [key: string]
+  choose: [key: string]
+}>()
 
-  const months = [
-    'янв.',
-    'фев.',
-    'мар.',
-    'апр.',
-    'мая',
-    'июн.',
-    'июл.',
-    'авг.',
-    'сен.',
-    'окт.',
-    'ноя.',
-    'дек.',
-  ];
+const months = [
+  'янв.',
+  'фев.',
+  'мар.',
+  'апр.',
+  'мая',
+  'июн.',
+  'июл.',
+  'авг.',
+  'сен.',
+  'окт.',
+  'ноя.',
+  'дек.'
+]
 
-  function legs(row: TourFlightRow) {
-    const flight = row.tourPackage.flight;
+function legs(row: TourFlightRow) {
+  const flight = row.tourPackage.flight
 
-    if (!flight) {
-      return [];
-    }
-
-    return [flight.outbound, flight.inbound];
+  if (!flight) {
+    return []
   }
 
-  function knownPrice(row: TourFlightRow) {
-    return row.tourPackage.priceKnown === false ? null : row.tourPackage.totalPrice;
+  return [flight.outbound, flight.inbound]
+}
+
+function knownPrice(row: TourFlightRow) {
+  return row.tourPackage.priceKnown === false
+    ? null
+    : row.tourPackage.totalPrice
+}
+
+function formatMoney(total: number) {
+  return `${total.toLocaleString('ru-RU')} ₽`
+}
+
+function formatDelta(total: number | null) {
+  if (total == null || props.basePrice <= 0) {
+    return ''
   }
 
-  function formatMoney(total: number) {
-    return `${total.toLocaleString('ru-RU')} ₽`;
+  const delta = total - props.basePrice
+
+  if (delta <= 0) {
+    return ''
   }
 
-  function formatDelta(total: number | null) {
-    if (total == null || props.basePrice <= 0) {
-      return '';
-    }
+  return `+ ${delta.toLocaleString('ru-RU')} ₽ к минимуму`
+}
 
-    const delta = total - props.basePrice;
+function formatShortDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
+  const month = match
+    ? months[Number(match[2]) - 1]
+    : ''
 
-    if (delta <= 0) {
-      return '';
-    }
-
-    return `+ ${delta.toLocaleString('ru-RU')} ₽ к минимуму`;
+  if (!match || !month) {
+    return value
   }
 
-  function formatShortDate(value: string) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-    const month = match ? months[Number(match[2]) - 1] : '';
+  return `${match[3]} ${month}`
+}
 
-    if (!match || !month) {
-      return value;
-    }
+function formatDuration(value: string) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(value.trim())
 
-    return `${match[3]} ${month}`;
+  if (!match) {
+    return value.trim()
   }
 
-  function formatDuration(value: string) {
-    const match = /^(\d{1,2}):(\d{2})/.exec(value.trim());
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
 
-    if (!match) {
-      return value.trim();
-    }
+  return [
+    hours
+      ? `${hours} ч`
+      : '',
+    minutes
+      ? `${minutes} м`
+      : ''
+  ].filter(Boolean).join(' ')
+}
 
-    const hours = Number(match[1]);
-    const minutes = Number(match[2]);
+function flightNumberLabel(value: string) {
+  const number = value.trim()
 
-    return [hours ? `${hours} ч` : '', minutes ? `${minutes} м` : ''].filter(Boolean).join(' ');
+  if (!number || /^рейс\b/i.test(number)) {
+    return number
   }
 
-  function flightNumberLabel(value: string) {
-    const number = value.trim();
+  return `Рейс №${number.replace(/^№\s*/, '')}`
+}
 
-    if (!number || /^рейс\b/i.test(number)) {
-      return number;
-    }
+function airportName(value: string) {
+  return value.replace(/^аэропорт\s+/i, '').trim()
+}
 
-    return `Рейс №${number.replace(/^№\s*/, '')}`;
+function point(leg: AleanTourFlightLeg, kind: 'departure' | 'arrival') {
+  const airport = kind === 'departure'
+    ? leg.departureAirport
+    : leg.arrivalAirport
+  const time = kind === 'departure'
+    ? leg.departureTime
+    : leg.arrivalTime
+
+  return {
+    time,
+    airport: airportName(airport),
+    date: formatShortDate(leg.date),
+    number: flightNumberLabel(leg.flightNumber)
   }
+}
 
-  function airportName(value: string) {
-    return value.replace(/^аэропорт\s+/i, '').trim();
-  }
-
-  function point(leg: AleanTourFlightLeg, kind: 'departure' | 'arrival') {
-    const airport = kind === 'departure' ? leg.departureAirport : leg.arrivalAirport;
-    const time = kind === 'departure' ? leg.departureTime : leg.arrivalTime;
+const cards = computed(() =>
+  props.rows.map((row) => {
+    const price = knownPrice(row)
 
     return {
-      time,
-      airport: airportName(airport),
-      date: formatShortDate(leg.date),
-      number: flightNumberLabel(leg.flightNumber),
-    };
-  }
-
-  const cards = computed(() =>
-    props.rows.map((row) => {
-      const price = knownPrice(row);
-
-      return {
-        key: row.key,
-        price,
-        priceLabel: price == null ? null : formatMoney(price),
-        delta: formatDelta(price),
-        legs: legs(row).map((leg) => ({
-          carrier: leg.carrier || 'Рейс',
-          duration: formatDuration(leg.duration),
-          from: point(leg, 'departure'),
-          to: point(leg, 'arrival'),
-        })),
-      };
-    }),
-  );
+      key: row.key,
+      price,
+      priceLabel: price == null
+        ? null
+        : formatMoney(price),
+      delta: formatDelta(price),
+      legs: legs(row).map(leg => ({
+        carrier: leg.carrier || 'Рейс',
+        duration: formatDuration(leg.duration),
+        from: point(leg, 'departure'),
+        to: point(leg, 'arrival')
+      }))
+    }
+  })
+)
 </script>
 
 <template>
   <div class="flight-list">
-    <p v-if="!cards.length" class="flight-list__empty">Нет рейсов</p>
+    <p v-if="!cards.length" class="flight-list__empty">
+      Нет рейсов
+    </p>
     <article
       v-for="card of cards"
       :key="card.key"
@@ -143,9 +161,13 @@
     >
       <div class="flight-card__body">
         <div class="flight-card__legs">
-          <p v-if="!card.legs.length" class="flight-card__missing">Рейс уточняется</p>
+          <p v-if="!card.legs.length" class="flight-card__missing">
+            Рейс уточняется
+          </p>
           <div v-for="(leg, index) of card.legs" :key="index" class="leg">
-            <p class="leg__carrier text-md3-primary">{{ leg.carrier }}</p>
+            <p class="leg__carrier text-primary-700">
+              {{ leg.carrier }}
+            </p>
             <div class="leg__point leg__point--from">
               <span class="leg__time">{{ leg.from.time || '—' }}</span>
               <template v-if="leg.from.airport">
@@ -159,7 +181,7 @@
               <div class="leg__line" aria-hidden="true">
                 <span class="leg__dot" />
                 <span class="leg__rule" />
-                <v-icon class="leg__plane" :icon="mdiAirplane" size="16" />
+                <UIcon name="i-lucide-plane" class="size-4 leg__plane" />
                 <span class="leg__rule" />
                 <span class="leg__dot" />
               </div>
@@ -186,9 +208,9 @@
             </template>
             <span v-else class="flight-card__delta">Цена по запросу</span>
           </p>
-          <v-btn type="button" @click.stop="emit('choose', card.key)">
+          <UButton type="button" color="primary" @click.stop="emit('choose', card.key)">
             Выбрать билет
-          </v-btn>
+          </UButton>
         </div>
       </div>
     </article>

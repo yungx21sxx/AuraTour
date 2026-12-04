@@ -1,115 +1,123 @@
-import { FetchError } from 'ofetch';
-import { useNotificationStore } from '../notifications/useNotifications';
+import { FetchError } from 'ofetch'
+import { useNotificationStore } from '../notifications/useNotifications'
 
-const GENERIC_STATUS_MESSAGE = 'Server Error';
+const GENERIC_STATUS_MESSAGE = 'Server Error'
 
-type ApiAlertOptions = {
-  alerts?: boolean | { error?: boolean; success?: boolean };
-  successMessege?: string;
-  errorMessage?: string;
-};
+interface ApiAlertOptions {
+  alerts?: boolean | { error?: boolean, success?: boolean }
+  successMessege?: string
+  errorMessage?: string
+}
 
-type NuxtFetchOptions = NonNullable<Parameters<typeof $fetch>[1]>;
+type NuxtFetchOptions = NonNullable<Parameters<typeof $fetch>[1]>
 
-export type ApiOptions = NuxtFetchOptions & ApiAlertOptions;
+export type ApiOptions = NuxtFetchOptions & ApiAlertOptions
 
-type NitroErrorBody<T = unknown> = {
-  url?: string;
-  statusCode?: number;
-  statusMessage?: string;
-  message?: string;
-  data?: T;
-  stack?: string[];
-};
+interface NitroErrorBody<T = unknown> {
+  url?: string
+  statusCode?: number
+  statusMessage?: string
+  message?: string
+  data?: T
+  stack?: string[]
+}
 
 export class ApiError<T = unknown> extends Error {
-  readonly error = true as const;
-  readonly url: string;
-  readonly statusCode: number;
-  readonly statusMessage: string;
-  readonly data?: T;
+  readonly error = true as const
+  readonly url: string
+  readonly statusCode: number
+  readonly statusMessage: string
+  readonly data?: T
 
   constructor(
     body: NitroErrorBody<T>,
     options?: {
-      cause?: unknown;
-    },
+      cause?: unknown
+    }
   ) {
-    const statusMessage =
-      meaningfulText(body.statusMessage) ?? meaningfulText(body.message) ?? GENERIC_STATUS_MESSAGE;
-    const message = meaningfulText(body.message) ?? statusMessage;
+    const statusMessage
+      = meaningfulText(body.statusMessage) ?? meaningfulText(body.message) ?? GENERIC_STATUS_MESSAGE
+    const message = meaningfulText(body.message) ?? statusMessage
 
-    super(message, options);
-    this.name = 'ApiError';
-    this.url = body.url ?? '';
-    this.statusCode = body.statusCode ?? 500;
-    this.statusMessage = statusMessage;
-    this.data = body.data;
+    super(message, options)
+    this.name = 'ApiError'
+    this.url = body.url ?? ''
+    this.statusCode = body.statusCode ?? 500
+    this.statusMessage = statusMessage
+    this.data = body.data
 
     if (body.stack?.length) {
-      this.stack = body.stack.join('\n');
+      this.stack = body.stack.join('\n')
     }
   }
 }
 
 function meaningfulText(value: unknown) {
   if (typeof value !== 'string') {
-    return undefined;
+    return undefined
   }
 
-  const text = value.trim();
+  const text = value.trim()
   if (!text || text === GENERIC_STATUS_MESSAGE) {
-    return undefined;
+    return undefined
   }
 
-  return text;
+  return text
 }
 
 function readStack(value: unknown) {
   if (!Array.isArray(value)) {
-    return undefined;
+    return undefined
   }
 
-  const lines = value.filter((line): line is string => typeof line === 'string' && !!line.trim());
-  return lines.length ? lines : undefined;
+  const lines = value.filter((line): line is string => typeof line === 'string' && !!line.trim())
+  return lines.length ? lines : undefined
 }
 
 function readNitroBody(value: unknown): NitroErrorBody | null {
   if (!value || typeof value !== 'object') {
-    return null;
+    return null
   }
 
-  const record = value as Record<string, unknown>;
-  const looksLikeNitroError =
-    record.error === true ||
-    typeof record.statusCode === 'number' ||
-    typeof record.statusMessage === 'string';
+  const record = value as Record<string, unknown>
+  const looksLikeNitroError
+    = record.error === true
+      || typeof record.statusCode === 'number'
+      || typeof record.statusMessage === 'string'
 
   if (!looksLikeNitroError) {
-    return null;
+    return null
   }
 
   return {
-    url: typeof record.url === 'string' ? record.url : undefined,
-    statusCode: typeof record.statusCode === 'number' ? record.statusCode : undefined,
-    statusMessage: typeof record.statusMessage === 'string' ? record.statusMessage : undefined,
-    message: typeof record.message === 'string' ? record.message : undefined,
+    url: typeof record.url === 'string'
+      ? record.url
+      : undefined,
+    statusCode: typeof record.statusCode === 'number'
+      ? record.statusCode
+      : undefined,
+    statusMessage: typeof record.statusMessage === 'string'
+      ? record.statusMessage
+      : undefined,
+    message: typeof record.message === 'string'
+      ? record.message
+      : undefined,
     data: record.data,
-    stack: readStack(record.stack),
-  };
+    stack: readStack(record.stack)
+  }
 }
 
 function isFetchError(error: unknown): error is FetchError {
-  return error instanceof FetchError || (error instanceof Error && error.name === 'FetchError');
+  return error instanceof FetchError || (error instanceof Error && error.name === 'FetchError')
 }
 
 function toApiError(error: unknown, request: string) {
   if (error instanceof ApiError) {
-    return error;
+    return error
   }
 
   if (isFetchError(error)) {
-    const body = readNitroBody(error.data);
+    const body = readNitroBody(error.data)
 
     return new ApiError(
       {
@@ -118,10 +126,10 @@ function toApiError(error: unknown, request: string) {
         statusMessage: body?.statusMessage ?? error.statusMessage ?? error.statusText,
         message: body?.message,
         data: body ? body.data : error.data,
-        stack: body?.stack,
+        stack: body?.stack
       },
-      { cause: error },
-    );
+      { cause: error }
+    )
   }
 
   if (error instanceof Error) {
@@ -129,55 +137,55 @@ function toApiError(error: unknown, request: string) {
       {
         url: request,
         message: error.message,
-        statusMessage: error.message,
+        statusMessage: error.message
       },
-      { cause: error },
-    );
+      { cause: error }
+    )
   }
 
   return new ApiError({
     url: request,
     message: 'Не удалось выполнить операцию',
-    statusMessage: 'Не удалось выполнить операцию',
-  });
+    statusMessage: 'Не удалось выполнить операцию'
+  })
 }
 
 function mergeHeaders(
   baseHeaders?: HeadersInit | null,
-  overrideHeaders?: HeadersInit | null,
+  overrideHeaders?: HeadersInit | null
 ): HeadersInit | undefined {
   if (!baseHeaders && !overrideHeaders) {
-    return undefined;
+    return undefined
   }
 
-  const headers = new Headers(baseHeaders ?? undefined);
+  const headers = new Headers(baseHeaders ?? undefined)
 
   if (overrideHeaders) {
     new Headers(overrideHeaders).forEach((value, key) => {
-      headers.set(key, value);
-    });
+      headers.set(key, value)
+    })
   }
 
-  return headers;
+  return headers
 }
 
 function resolveRequestHeaders(inputHeaders?: NuxtFetchOptions['headers']) {
   if (!import.meta.server) {
-    return inputHeaders;
+    return inputHeaders
   }
 
-  return mergeHeaders(useRequestHeaders(['cookie']), inputHeaders);
+  return mergeHeaders(useRequestHeaders(['cookie']), inputHeaders)
 }
 
 function getNotificationStore() {
   if (typeof window === 'undefined') {
-    return null;
+    return null
   }
 
   try {
-    return useNotificationStore();
+    return useNotificationStore()
   } catch {
-    return null;
+    return null
   }
 }
 
@@ -202,93 +210,107 @@ const SERVER_FIELD_LABELS: Record<string, string> = {
   surname: 'Фамилия',
   comment: 'Комментарий',
   status: 'Статус',
-  cid: 'Отель',
-};
+  cid: 'Отель'
+}
 
 function fieldLabel(path: unknown) {
-  const raw =
-    typeof path === 'string'
+  const raw
+    = typeof path === 'string'
       ? path
       : Array.isArray(path)
-        ? path.filter((part) => typeof part === 'string' || typeof part === 'number').join('.')
-        : '';
-  const parts = raw.split('.').filter((part) => part && !/^\d+$/.test(part));
-  if (!parts.length) return undefined;
-  return parts.map((part) => SERVER_FIELD_LABELS[part] ?? part).join(', ');
+        ? path.filter(part => typeof part === 'string' || typeof part === 'number').join('.')
+        : ''
+  const parts = raw.split('.').filter(part => part && !/^\d+$/.test(part))
+  if (!parts.length)
+    return undefined
+  return parts.map(part => SERVER_FIELD_LABELS[part] ?? part).join(', ')
 }
 
 function readPayloadMessages(data: unknown, depth = 0): string[] {
-  if (!data || depth > 4) return [];
+  if (!data || depth > 4)
+    return []
 
   if (Array.isArray(data)) {
-    return data.flatMap((item) => readPayloadMessages(item, depth + 1));
+    return data.flatMap(item => readPayloadMessages(item, depth + 1))
   }
 
-  if (typeof data !== 'object') return [];
+  if (typeof data !== 'object')
+    return []
 
-  const record = data as Record<string, unknown>;
-  const message = meaningfulText(record.message) ?? meaningfulText(record.statusMessage);
-  const lines: string[] = [];
+  const record = data as Record<string, unknown>
+  const message = meaningfulText(record.message) ?? meaningfulText(record.statusMessage)
+  const lines: string[] = []
 
   if (message) {
-    const field = meaningfulText(record.field) ? fieldLabel(record.field) : fieldLabel(record.path);
-    lines.push(field ? `${field}: ${message}` : message);
+    const field = meaningfulText(record.field)
+      ? fieldLabel(record.field)
+      : fieldLabel(record.path)
+    lines.push(field
+      ? `${field}: ${message}`
+      : message)
   }
 
-  if (Array.isArray(record.issues)) lines.push(...readPayloadMessages(record.issues, depth + 1));
-  if (Array.isArray(record.errors)) lines.push(...readPayloadMessages(record.errors, depth + 1));
+  if (Array.isArray(record.issues))
+    lines.push(...readPayloadMessages(record.issues, depth + 1))
+  if (Array.isArray(record.errors))
+    lines.push(...readPayloadMessages(record.errors, depth + 1))
   if (record.data && record.data !== data)
-    lines.push(...readPayloadMessages(record.data, depth + 1));
+    lines.push(...readPayloadMessages(record.data, depth + 1))
 
-  return [...new Set(lines)];
+  return [
+    ...new Set(lines)
+  ]
 }
 
 export function readApiErrorMessages(error: unknown, fallback: string) {
   if (!(error instanceof ApiError)) {
-    return [fallback];
+    return [fallback]
   }
 
-  const lines = readPayloadMessages(error.data);
-  const headline = meaningfulText(error.message);
-  if (headline && !lines.includes(headline)) lines.unshift(headline);
+  const lines = readPayloadMessages(error.data)
+  const headline = meaningfulText(error.message)
+  if (headline && !lines.includes(headline))
+    lines.unshift(headline)
 
-  return lines.length ? lines : [fallback];
+  return lines.length
+    ? lines
+    : [fallback]
 }
 
 export function readApiErrorMessage(error: unknown, fallback: string) {
-  return readApiErrorMessages(error, fallback).join('\n');
+  return readApiErrorMessages(error, fallback).join('\n')
 }
 
 function resolveErrorMessage(options: ApiAlertOptions, error: ApiError) {
   if (options.errorMessage) {
-    return options.errorMessage;
+    return options.errorMessage
   }
 
-  return readApiErrorMessages(error, 'Не удалось выполнить операцию').join('\n');
+  return readApiErrorMessages(error, 'Не удалось выполнить операцию').join('\n')
 }
 
 function resolveAlertFlags(alerts: ApiAlertOptions['alerts']) {
   if (typeof alerts === 'boolean') {
     return {
       error: alerts,
-      success: alerts,
-    };
+      success: alerts
+    }
   }
 
   return {
     error: alerts?.error ?? false,
-    success: alerts?.success ?? false,
-  };
+    success: alerts?.success ?? false
+  }
 }
 
 function logApiCall(method: string, request: string, error?: ApiError) {
   if (!import.meta.dev) {
-    return;
+    return
   }
 
   if (!error) {
-    console.info(`[api] ${method} ${request}`);
-    return;
+    console.info(`[api] ${method} ${request}`)
+    return
   }
 
   console.error(`[api] ${method} ${request} failed`, {
@@ -296,8 +318,8 @@ function logApiCall(method: string, request: string, error?: ApiError) {
     statusMessage: error.statusMessage,
     message: error.message,
     url: error.url,
-    data: error.data,
-  });
+    data: error.data
+  })
 }
 
 export async function apiFetch<T = any>(request: string, options?: ApiOptions): Promise<T> {
@@ -307,35 +329,35 @@ export async function apiFetch<T = any>(request: string, options?: ApiOptions): 
     errorMessage,
     headers: inputHeaders,
     ...fetchOptions
-  } = options ?? {};
-  const alertFlags = resolveAlertFlags(alerts);
-  const method = String(fetchOptions.method ?? 'GET').toUpperCase();
+  } = options ?? {}
+  const alertFlags = resolveAlertFlags(alerts)
+  const method = String(fetchOptions.method ?? 'GET').toUpperCase()
 
   try {
     const response = await $fetch<T>(request, {
       headers: resolveRequestHeaders(inputHeaders),
-      ...fetchOptions,
-    });
+      ...fetchOptions
+    })
 
-    logApiCall(method, request);
+    logApiCall(method, request)
 
     if (alertFlags.success) {
-      const notificationStore = getNotificationStore();
-      notificationStore?.success(successMessege ?? 'Операция выполнена успешно');
+      const notificationStore = getNotificationStore()
+      notificationStore?.success(successMessege ?? 'Операция выполнена успешно')
     }
 
-    return response;
+    return response
   } catch (error) {
-    const apiError = toApiError(error, request);
-    logApiCall(method, request, apiError);
+    const apiError = toApiError(error, request)
+    logApiCall(method, request, apiError)
 
     if (alertFlags.error) {
-      const notificationStore = getNotificationStore();
+      const notificationStore = getNotificationStore()
       notificationStore?.error(
-        resolveErrorMessage({ alerts, successMessege, errorMessage }, apiError),
-      );
+        resolveErrorMessage({ alerts, successMessege, errorMessage }, apiError)
+      )
     }
 
-    throw apiError;
+    throw apiError
   }
 }

@@ -1,358 +1,311 @@
 <script setup lang="ts">
-  import { mdiCarOutline, mdiEmailOutline } from '@mdi/js';
-  import type { PropType } from 'vue';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import type {
-    BookingFormData,
-    BookingGuest,
-    BookingPeopleCount,
-  } from '~/modules/Listing/entities/booking/model/checkout.types';
+import type { PropType } from 'vue'
+import type {
+  BookingFormData,
+  BookingGuest,
+  BookingPeopleCount
+} from '~/modules/Listing/entities/booking/model/checkout.types'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 
-  const props = defineProps({
-    submitButtonText: {
-      type: String,
-      default: 'Отправить заявку',
-    },
-    pending: {
-      type: Boolean,
-      default: false,
-    },
-    submitError: {
-      type: Boolean,
-      default: false,
-    },
-    initialData: {
-      type: Object as PropType<Partial<BookingFormData>>,
-      default: () => ({}),
-    },
-    isAlean: {
-      type: Boolean,
-      default: false,
-    },
-    peopleCount: {
-      type: Object as PropType<BookingPeopleCount>,
-      default: () => ({
-        adults: 1,
-        children: 0,
-        childrenAges: [],
-      }),
-    },
-  });
+const props = defineProps({
+  submitButtonText: {
+    type: String,
+    default: 'Отправить заявку'
+  },
+  pending: {
+    type: Boolean,
+    default: false
+  },
+  submitError: {
+    type: Boolean,
+    default: false
+  },
+  initialData: {
+    type: Object as PropType<Partial<BookingFormData>>,
+    default: () => ({})
+  },
+  isAlean: {
+    type: Boolean,
+    default: false
+  },
+  peopleCount: {
+    type: Object as PropType<BookingPeopleCount>,
+    default: () => ({
+      adults: 1,
+      children: 0,
+      childrenAges: []
+    })
+  }
+})
 
-  const emit = defineEmits<{
-    (event: 'submit', value: BookingFormData): void;
-  }>();
+const emit = defineEmits<{
+  (event: 'submit', value: BookingFormData): void
+}>()
 
-  const authUser = useAuthUser();
-  const personalDataConsent = ref(false);
-  const additionalGuestsCount = ref(0);
+const authUser = useAuthUser()
+const additionalGuestsCount = ref(0)
+const fieldUi = {
+  root: 'w-full',
+  base: 'h-11 w-full rounded-xl! bg-white px-3.5 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!'
+}
+const areaUi = {
+  root: 'w-full',
+  base: 'min-h-28 w-full rounded-xl! bg-white px-3.5 py-3 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!'
+}
 
-  const formRules = {
-    name: [(value: string) => Boolean(value) || 'Введите имя'],
-    surname: [(value: string) => Boolean(value) || 'Введите фамилию'],
-    phone: [(value: string) => Boolean(value) || 'Введите номер'],
-    email: [(value: string) => Boolean(value) || 'Введите email'],
-    personalDataConsent: [(value: boolean) => value || 'Необходимо согласие на обработку данных'],
-  };
+function validate(form: BookingFormData & { consent: boolean }) {
+  const errors: { name: string, message: string }[] = []
+  if (!form.userName.trim())
+    errors.push({ name: 'userName', message: 'Введите имя' })
+  if (!form.userSurname.trim())
+    errors.push({ name: 'userSurname', message: 'Введите фамилию' })
+  if (!/^\+?\d{10,15}$/.test(form.userPhone)) {
+    errors.push({ name: 'userPhone', message: 'Введите номер телефона' })
+  }
+  if (!form.userEmail.trim())
+    errors.push({ name: 'userEmail', message: 'Введите email' })
+  if (!form.consent) {
+    errors.push({ name: 'consent', message: 'Необходимо согласие на обработку данных' })
+  }
+  if (props.isAlean) {
+    form.guests.forEach((guest, index) => {
+      if (!guest.name.trim())
+        errors.push({ name: `guests.${index}.name`, message: 'Введите имя' })
+      if (!guest.surname.trim()) {
+        errors.push({ name: `guests.${index}.surname`, message: 'Введите фамилию' })
+      }
+    })
+  }
+  return errors
+}
 
-  const formRef = ref<{
-    validate: () => Promise<{ valid: boolean }>;
-  } | null>(null);
+const formData = reactive<BookingFormData & { consent: boolean }>({
+  userName: props.initialData.userName || authUser.value?.name || '',
+  userSurname: props.initialData.userSurname || authUser.value?.surname || '',
+  userPatronymic: props.initialData.userPatronymic || authUser.value?.patronymic || '',
+  userPhone: props.initialData.userPhone || authUser.value?.phone || '',
+  userEmail: props.initialData.userEmail || authUser.value?.email || '',
+  comment: props.initialData.comment || '',
+  transfer: props.initialData.transfer || false,
+  transferComment: props.initialData.transferComment || '',
+  guests: props.initialData.guests || [],
+  consent: false
+})
 
-  const formData = ref<BookingFormData>({
-    userName: props.initialData.userName || authUser.value?.name || '',
-    userSurname: props.initialData.userSurname || authUser.value?.surname || '',
-    userPatronymic:
-      props.initialData.userPatronymic || authUser.value?.patronymic || '',
-    userPhone: props.initialData.userPhone || authUser.value?.phone || '',
-    userEmail: props.initialData.userEmail || authUser.value?.email || '',
-    comment: props.initialData.comment || '',
-    transfer: props.initialData.transfer || false,
-    transferComment: props.initialData.transferComment || '',
-    guests: props.initialData.guests || [],
-  });
+function syncGuests() {
+  const guests: BookingGuest[] = [...formData.guests]
 
-  function syncGuests() {
-    const guests: BookingGuest[] = [...formData.value.guests];
-
-    while (guests.length < additionalGuestsCount.value) {
-      guests.push({
-        name: '',
-        surname: '',
-        patronymic: '',
-      });
-    }
-
-    formData.value.guests = guests.slice(0, additionalGuestsCount.value);
+  while (guests.length < additionalGuestsCount.value) {
+    guests.push({
+      name: '',
+      surname: '',
+      patronymic: ''
+    })
   }
 
-  watch(
-    () => props.peopleCount,
-    (value) => {
-      if (!props.isAlean) {
-        return;
-      }
+  formData.guests = guests.slice(0, additionalGuestsCount.value)
+}
 
-      additionalGuestsCount.value = value.adults + value.childrenAges.length - 1;
-      syncGuests();
-    },
-    {
-      immediate: true,
-      deep: true,
-    },
-  );
-
-  async function submitForm() {
-    if (!formRef.value) {
-      console.error('Форма бронирования недоступна');
-      return;
+watch(
+  () => props.peopleCount,
+  (value) => {
+    if (!props.isAlean) {
+      return
     }
 
-    const { valid } = await formRef.value.validate();
-    if (!valid) {
-      return;
-    }
-
-    if (props.isAlean && additionalGuestsCount.value > 0) {
-      const hasEmptyGuest = formData.value.guests.some((guest) => {
-        return !guest.name.trim() || !guest.surname.trim();
-      });
-
-      if (hasEmptyGuest) {
-        return;
-      }
-    }
-
-    emit('submit', formData.value);
+    additionalGuestsCount.value = value.adults + value.childrenAges.length - 1
+    syncGuests()
+  },
+  {
+    immediate: true,
+    deep: true
   }
+)
+
+function submitForm() {
+  emit('submit', {
+    userName: formData.userName,
+    userSurname: formData.userSurname,
+    userPatronymic: formData.userPatronymic,
+    userPhone: formData.userPhone,
+    userEmail: formData.userEmail,
+    comment: formData.comment,
+    transfer: formData.transfer,
+    transferComment: formData.transferComment,
+    guests: formData.guests
+  })
+}
 </script>
 
 <template>
-  <v-form ref="formRef" class="guest-form" @submit.prevent="submitForm">
+  <UForm
+    :validate="validate"
+    :state="formData"
+    class="flex flex-col gap-8 [&_label]:text-sm [&_label]:font-medium [&_label]:text-secondary-800"
+    @submit="submitForm"
+  >
     <div>
-      <h2 class="guest-form__title">Данные гостя</h2>
-      <p class="guest-form__lead">На этого человека оформим заявку.</p>
+      <h2 class="m-0 text-lg font-semibold tracking-tight text-secondary-900">
+        Данные гостя
+      </h2>
+      <p class="mt-1 mb-4 text-sm leading-6 text-secondary-500">
+        На этого человека оформим заявку.
+      </p>
 
-      <div class="grid gap-0 md:gap-4 md:grid-cols-3">
-        <v-text-field
-          v-model="formData.userName"
-          variant="outlined"
-          density="comfortable"
-          rounded="xl"
-          required
-          label="Имя"
-          :rules="formRules.name"
-        />
-        <v-text-field
-          v-model="formData.userSurname"
-          variant="outlined"
-          density="comfortable"
-          rounded="xl"
-          required
-          label="Фамилия"
-          :rules="formRules.surname"
-        />
-        <v-text-field
-          v-model="formData.userPatronymic"
-          variant="outlined"
-          density="comfortable"
-          rounded="xl"
-          label="Отчество"
-        />
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <UFormField name="userName" label="Имя" required>
+          <UInput v-model="formData.userName" color="neutral" variant="outline" size="md" :ui="fieldUi" />
+        </UFormField>
+        <UFormField name="userSurname" label="Фамилия" required>
+          <UInput v-model="formData.userSurname" color="neutral" variant="outline" size="md" :ui="fieldUi" />
+        </UFormField>
+        <UFormField name="userPatronymic" label="Отчество">
+          <UInput
+            :model-value="formData.userPatronymic ?? undefined"
+            color="neutral"
+            variant="outline"
+            size="md"
+            :ui="fieldUi"
+            @update:model-value="formData.userPatronymic = $event == null ? null : String($event)"
+          />
+        </UFormField>
       </div>
 
-      <PhoneInput
-        v-model="formData.userPhone"
-        variant="outlined"
-        density="comfortable"
-        rounded="xl"
-        required
-        :rules="formRules.phone"
-      />
-      <v-text-field
-        v-model="formData.userEmail"
-        variant="outlined"
-        density="comfortable"
-        rounded="xl"
-        required
-        label="Email"
-        :prepend-inner-icon="mdiEmailOutline"
-        :rules="formRules.email"
-      />
+      <div class="mt-4 flex flex-col gap-4">
+        <PhoneInput v-model="formData.userPhone" name="userPhone" :ui="fieldUi" />
+        <UFormField name="userEmail" label="Email" required>
+          <UInput v-model="formData.userEmail" color="neutral" variant="outline" size="md" :ui="fieldUi" placeholder="example@example.com" />
+        </UFormField>
+      </div>
 
-      <p class="guest-form__note">После подтверждения ваучер придёт на эту почту.</p>
+      <p class="mt-2 text-sm leading-6 text-secondary-500">
+        После подтверждения ваучер придёт на эту почту.
+      </p>
     </div>
 
-    <div v-if="isAlean && additionalGuestsCount > 0" class="guest-form__block">
-      <h3 class="guest-form__title">Остальные гости</h3>
-      <p class="guest-form__lead">Имя и фамилия каждого, кто едет вместе с вами.</p>
+    <div v-if="isAlean && additionalGuestsCount > 0">
+      <h3 class="m-0 text-lg font-semibold tracking-tight text-secondary-900">
+        Остальные гости
+      </h3>
+      <p class="mt-1 mb-4 text-sm leading-6 text-secondary-500">
+        Имя и фамилия каждого, кто едет вместе с вами.
+      </p>
 
       <div class="space-y-4">
         <div v-for="(guest, index) in formData.guests" :key="index">
-          <div class="mb-3 text-sm font-semibold text-[#1b1b21]">Гость {{ index + 2 }}</div>
+          <div class="mb-3 text-sm font-semibold text-secondary-900">
+            Гость {{ index + 2 }}
+          </div>
 
-          <div class="grid gap-0 md:gap-4 md:grid-cols-3">
-            <v-text-field
-              v-model="guest.name"
-              variant="outlined"
-              density="comfortable"
-              rounded="xl"
-              required
-              label="Имя"
-              :rules="formRules.name"
-            />
-            <v-text-field
-              v-model="guest.surname"
-              variant="outlined"
-              density="comfortable"
-              rounded="xl"
-              required
-              label="Фамилия"
-              :rules="formRules.surname"
-            />
-            <v-text-field
-              v-model="guest.patronymic"
-              variant="outlined"
-              density="comfortable"
-              rounded="xl"
-              label="Отчество"
-            />
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <UFormField :name="`guests.${index}.name`" label="Имя" required>
+              <UInput v-model="guest.name" color="neutral" variant="outline" size="md" :ui="fieldUi" />
+            </UFormField>
+            <UFormField :name="`guests.${index}.surname`" label="Фамилия" required>
+              <UInput v-model="guest.surname" color="neutral" variant="outline" size="md" :ui="fieldUi" />
+            </UFormField>
+            <UFormField :name="`guests.${index}.patronymic`" label="Отчество">
+              <UInput
+                :model-value="guest.patronymic ?? undefined"
+                color="neutral"
+                variant="outline"
+                size="md"
+                :ui="fieldUi"
+                @update:model-value="guest.patronymic = $event == null ? null : String($event)"
+              />
+            </UFormField>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="guest-form__block">
-      <h3 class="guest-form__title">Пожелания</h3>
+    <div>
+      <h3 class="m-0 mb-4 text-lg font-semibold tracking-tight text-secondary-900">
+        Пожелания
+      </h3>
 
-      <v-textarea
-        v-model="formData.comment"
-        variant="outlined"
-        rounded="xl"
-        rows="5"
-        auto-grow
-        placeholder="Дополнительная информация и ваши пожелания"
-        label="Комментарий"
-      />
+      <UFormField name="comment" label="Комментарий">
+        <UTextarea
+          v-model="formData.comment"
+          color="neutral"
+          variant="outline"
+          :rows="5"
+          :ui="areaUi"
+          autoresize
+          placeholder="Дополнительная информация и ваши пожелания"
+        />
+      </UFormField>
 
       <div>
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="inline-flex items-center gap-3 text-sm font-medium text-slate-900">
-            <v-icon :icon="mdiCarOutline" size="20" />
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-neutral-100 px-4 py-3">
+          <div class="inline-flex items-center gap-3 text-sm font-medium text-secondary-900">
+            <UIcon name="i-lucide-car" class="size-5 text-primary-700" />
             <span>Нужен ли вам трансфер?</span>
           </div>
-          <v-switch v-model="formData.transfer" hide-details="auto" color="primary" inset />
+          <USwitch v-model="formData.transfer" color="primary" />
         </div>
 
         <div v-if="formData.transfer" class="mt-4">
-          <v-textarea
-            v-model="formData.transferComment"
-            variant="outlined"
-            rounded="xl"
-            rows="3"
-            auto-grow
-            placeholder="Напишите, откуда вас встретить, время прибытия и другие детали"
-            label="Детали трансфера"
-          />
+          <UFormField name="transferComment" label="Детали трансфера">
+            <UTextarea
+              v-model="formData.transferComment"
+              color="neutral"
+              variant="outline"
+              :rows="3"
+              :ui="areaUi"
+              autoresize
+              placeholder="Напишите, откуда вас встретить, время прибытия и другие детали"
+            />
+          </UFormField>
         </div>
       </div>
     </div>
 
-    <div class="guest-form__block">
-      <v-checkbox
-        v-model="personalDataConsent"
-        :rules="formRules.personalDataConsent"
-        color="primary"
-        hide-details="auto"
-      >
-        <template #label>
-          <span class="text-sm text-slate-600">
-            Я соглашаюсь с
-            <NuxtLink to="/obrabotka-personalnyh-dannyh" class="ml-1 text-primary">
-              обработкой персональных данных
-            </NuxtLink>
-          </span>
-        </template>
-      </v-checkbox>
+    <div>
+      <UFormField name="consent">
+        <UCheckbox v-model="formData.consent" color="primary">
+          <template #label>
+            <span class="text-sm leading-6 text-secondary-500">
+              Я соглашаюсь с
+              <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary-700">
+                обработкой персональных данных
+              </NuxtLink>
+            </span>
+          </template>
+        </UCheckbox>
+      </UFormField>
 
-      <div class="mt-4 flex justify-center">
-        <v-btn
-          width="100%"
-          rounded="xl"
-          size="large"
+      <div class="mt-4">
+        <UButton
+          class="w-full justify-center"
+          size="lg"
           color="primary"
           type="submit"
           :loading="pending"
         >
           {{ submitButtonText }}
-        </v-btn>
+        </UButton>
       </div>
 
-      <v-alert
+      <UAlert
         v-if="submitError"
-        class="mt-4"
-        type="error"
-        variant="tonal"
-        rounded="xl"
-        text="Заявка не отправлена, возникла ошибка"
+        class="mt-4 rounded-xl"
+        color="error"
+        variant="subtle"
+        description="Заявка не отправлена, возникла ошибка"
       />
     </div>
 
-    <p class="guest-form__legal">
+    <p class="m-0 text-sm leading-6 text-secondary-500">
       Отправляя заявку на бронирование, вы соглашаетесь с
-      <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary">
+      <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary-700">
         обработкой персональных данных
       </NuxtLink>
       и
-      <NuxtLink to="/polzovatelskoe-soglashenie" class="text-primary">
+      <NuxtLink to="/polzovatelskoe-soglashenie" class="text-primary-700">
         условиями пользовательских соглашений
       </NuxtLink>
     </p>
-  </v-form>
+  </UForm>
 </template>
-
-<style scoped lang="scss">
-  .guest-form {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-
-  .guest-form__block {
-    padding-top: 4px;
-  }
-
-  .guest-form__title {
-    margin: 0 0 12px;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.3;
-    color: #1b1b21;
-  }
-
-  .guest-form__lead,
-  .guest-form__note,
-  .guest-form__legal {
-    font-size: 14px;
-    line-height: 1.45;
-    color: var(--md3-onSurfaceVariant);
-  }
-
-  .guest-form__lead {
-    margin: -8px 0 14px;
-  }
-
-  .guest-form__note {
-    margin: 8px 0 0;
-  }
-
-  .guest-form__legal {
-    margin: 0;
-  }
-
-  .guest-form__legal :deep(a),
-  .guest-form :deep(.v-label a) {
-    color: var(--md3-primary);
-  }
-</style>

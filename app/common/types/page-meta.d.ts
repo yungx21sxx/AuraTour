@@ -1,15 +1,15 @@
-import type { SCOPES } from '#shared/auth/scopes';
+import type { SCOPES } from '#shared/auth/scopes'
 
 declare module '#app' {
   interface PageMeta {
-    requiredScopes?: SCOPES[];
+    requiredScopes?: SCOPES[]
   }
 }
 
 declare module 'vue-router' {
   interface RouteMeta {
-    requiredScopes?: SCOPES[];
+    requiredScopes?: SCOPES[]
   }
 }
 
-export {};
+export {}

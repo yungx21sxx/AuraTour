@@ -1,125 +1,94 @@
 <script setup lang="ts">
-  import { mdiArrowRight, mdiCalendarSearch } from '@mdi/js';
-  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
-  import AleanRoomItem from '~/modules/Listing/widgets/alean-listing/ui/AleanRoomItem.vue';
-  import AleanTourSearchForm from '~/modules/Listing/widgets/alean-listing/ui/AleanTourSearchForm.vue';
-  import AleanAvailabilityCheckModal from '~/modules/Listing/widgets/listing-booking/ui/AleanAvailabilityCheckModal.vue';
+import VTitle from '~/common/ui/base/VTitle.vue'
+import { useListingPageContext } from '~/modules/Listing/features/listing-session'
+import AleanRoomItem from '~/modules/Listing/widgets/alean-listing/ui/AleanRoomItem.vue'
+import AleanTourSearchForm from '~/modules/Listing/widgets/alean-listing/ui/AleanTourSearchForm.vue'
+import AleanAvailabilityCheckModal from '~/modules/Listing/widgets/listing-booking/ui/AleanAvailabilityCheckModal.vue'
 
-  const { document, stay, quote, openDatePicker, availability } = useListingPageContext();
-  const aleanListing = computed(() =>
-    document.value?.source === 'ALEAN' ? document.value.listing : null,
-  );
-  const stayRooms = computed(() =>
-    quote.value?.source === 'ALEAN' && quote.value.mode === 'stay' ? quote.value.rooms : [],
-  );
-  const tourRooms = computed(() =>
-    quote.value?.source === 'ALEAN' && quote.value.mode === 'tour' ? quote.value.rooms : [],
-  );
-  const tourDepartCityName = computed(() =>
-    quote.value?.source === 'ALEAN' && quote.value.mode === 'tour'
-      ? quote.value.departCityName
-      : null,
-  );
-  const hasOffers = computed(() => quote.value?.source === 'ALEAN' && quote.value.hasOffers);
-  const isTourMode = computed(() => availability.mode.value === 'tour');
-  const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut));
-  const isAvailabilityLoading = availability.isLoading;
-  const hasAvailabilityResolved = availability.hasResolved;
-  const hasAvailabilityError = availability.hasError;
-  const stayHasOffers = availability.stayHasOffers;
-  const availabilityCheckModal = ref(false);
-  const showChooseDatesAlert = computed(() => !hasBookingDates.value);
-  const showAvailabilityLoading = computed(
-    () => hasBookingDates.value && isAvailabilityLoading.value,
-  );
-  const showAvailabilityFallback = computed(
-    () =>
-      hasBookingDates.value &&
-      !isTourMode.value &&
-      hasAvailabilityResolved.value &&
-      (hasAvailabilityError.value || !hasOffers.value),
-  );
-  const showTourSearchForm = computed(
-    () => Boolean(aleanListing.value?.CID) && (stayHasOffers.value || isTourMode.value),
-  );
-  // Пока тур грузится и quote ещё пустой — номера из каталога, чтобы список не пропадал.
-  const visibleTourRooms = computed(() => {
-    if (tourRooms.value.length) {
-      return tourRooms.value;
-    }
+const { document, stay, quote, openDatePicker, availability } = useListingPageContext()
+const aleanListing = computed(() =>
+  document.value?.source === 'ALEAN'
+    ? document.value.listing
+    : null
+)
+const stayRooms = computed(() =>
+  quote.value?.source === 'ALEAN' && quote.value.mode === 'stay'
+    ? quote.value.rooms
+    : []
+)
+const tourRooms = computed(() =>
+  quote.value?.source === 'ALEAN' && quote.value.mode === 'tour'
+    ? quote.value.rooms
+    : []
+)
+const tourDepartCityName = computed(() =>
+  quote.value?.source === 'ALEAN' && quote.value.mode === 'tour'
+    ? quote.value.departCityName
+    : null
+)
+const hasOffers = computed(() => quote.value?.source === 'ALEAN' && quote.value.hasOffers)
+const isTourMode = computed(() => availability.mode.value === 'tour')
+const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut))
+const isAvailabilityLoading = availability.isLoading
+const hasAvailabilityResolved = availability.hasResolved
+const hasAvailabilityError = availability.hasError
+const stayHasOffers = availability.stayHasOffers
+const availabilityCheckModal = ref(false)
+const showChooseDatesAlert = computed(() => !hasBookingDates.value)
+const showAvailabilityLoading = computed(
+  () => hasBookingDates.value && isAvailabilityLoading.value
+)
+const showAvailabilityFallback = computed(
+  () =>
+    hasBookingDates.value
+    && !isTourMode.value
+    && hasAvailabilityResolved.value
+    && (hasAvailabilityError.value || !hasOffers.value)
+)
+const showTourSearchForm = computed(
+  () => Boolean(aleanListing.value?.CID) && (stayHasOffers.value || isTourMode.value)
+)
+// Пока тур грузится и quote ещё пустой — номера из каталога, чтобы список не пропадал.
+const visibleTourRooms = computed(() => {
+  if (tourRooms.value.length) {
+    return tourRooms.value
+  }
 
-    if (!isTourMode.value || stayRooms.value.length || !aleanListing.value) {
-      return [];
-    }
+  if (!isTourMode.value || stayRooms.value.length || !aleanListing.value) {
+    return []
+  }
 
-    if (!showAvailabilityLoading.value && hasAvailabilityResolved.value) {
-      return [];
-    }
+  if (!showAvailabilityLoading.value && hasAvailabilityResolved.value) {
+    return []
+  }
 
-    return aleanListing.value.RoomCategoryList.map((room) => ({
-      key: room.RoomCategoryCID || String(room.id),
-      room,
-      packages: [],
-    }));
-  });
+  return aleanListing.value.RoomCategoryList.map(room => ({
+    key: room.RoomCategoryCID || String(room.id),
+    room,
+    packages: []
+  }))
+})
 </script>
 
 <template>
   <div v-if="aleanListing && aleanListing.RoomCategoryList?.length" class="rooms">
-    <h2 class="rooms__title">Номера и цены</h2>
-    <v-alert v-if="showChooseDatesAlert" class="mb-4" type="info" color="primary" variant="tonal">
-      <template #text>
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p class="font-semibold text-slate-900">Выберите даты проживания</p>
-            <p class="mt-1 text-sm text-slate-600">Чтобы посмотреть доступность и цены номеров</p>
-          </div>
-          <v-btn
-            color="primary"
-            variant="flat"
-            class="w-full shrink-0 sm:w-auto"
-            @click="openDatePicker()"
-          >
-            Выбрать даты
-          </v-btn>
-        </div>
+    <VTitle align="left" title="Номера и цены" />
+    <UAlert v-if="showChooseDatesAlert" title="Выберите даты проживания" description="Чтобы посмотреть доступность и цены номеров" class="mb-4" variant="subtle">
+      <template #actions>
+        <UButton color="primary" class="w-full shrink-0 sm:w-auto" @click="openDatePicker()">
+          Выбрать даты
+        </UButton>
       </template>
-    </v-alert>
-
-    <v-alert
-      v-else-if="showAvailabilityLoading && !isTourMode"
-      class="mb-4"
-      type="info"
-      color="primary"
-    >
-      <template #text>
-        <h3 class="mb-4 text-md3-onPrimary">Загрузка цен</h3>
-        <v-progress-linear indeterminate color="white" />
-      </template>
-    </v-alert>
-    <v-alert
-      v-else-if="showAvailabilityLoading && isTourMode"
-      class="mb-4"
-      type="info"
-      color="primary"
-      variant="tonal"
-    >
-      <template #text>
-        <div class="flex items-center gap-3">
-          <v-progress-circular indeterminate color="primary" size="22" width="2" />
-          <p class="m-0 font-semibold text-slate-900">Загрузка тура</p>
-        </div>
-      </template>
-    </v-alert>
+    </UAlert>
     <div
       v-else-if="showAvailabilityFallback"
       class="mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-4 rounded-2xl bg-[#f5f4fb] p-5 sm:gap-x-4 sm:p-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6"
     >
       <div
-        class="flex h-11 w-11 items-center justify-center rounded-xl bg-md3-primaryContainer text-md3-primary sm:h-12 sm:w-12"
+        class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-100 text-primary-700 sm:h-12 sm:w-12"
         aria-hidden="true"
       >
-        <v-icon :icon="mdiCalendarSearch" size="24" />
+        <UIcon name="i-lucide-calendar-search" class="size-6" />
       </div>
       <div role="status">
         <h3 class="m-0 text-lg font-semibold leading-6 text-slate-900">
@@ -130,15 +99,16 @@
           предложить варианты и уточнить цены.
         </p>
       </div>
-      <v-btn
+      <UButton
         color="primary"
-        variant="flat"
-        :append-icon="mdiArrowRight"
-        class="col-span-2 !h-12 !rounded-xl !px-5 !text-sm !font-semibold !normal-case sm:col-span-1 sm:col-start-2 sm:justify-self-start lg:col-start-3 lg:row-start-1"
+        class="col-span-2 h-12 rounded-xl px-5 text-sm font-semibold sm:col-span-1 sm:col-start-2 sm:justify-self-start lg:col-start-3 lg:row-start-1"
         @click="availabilityCheckModal = true"
       >
         Отправить заявку
-      </v-btn>
+        <template #trailing>
+          <UIcon name="i-lucide-arrow-right" class="size-5" />
+        </template>
+      </UButton>
     </div>
     <AleanAvailabilityCheckModal v-model="availabilityCheckModal" />
     <div
@@ -151,7 +121,7 @@
       :hotel-cid="aleanListing.CID"
     />
     <div class="rooms__wrapper">
-      <v-expansion-panels multiple class="room-panels">
+      <div class="room-panels space-y-2">
         <AleanRoomItem v-for="room of stayRooms" :key="room.id" :room="room" />
         <AleanRoomItem
           v-for="item of visibleTourRooms"
@@ -161,7 +131,7 @@
           :tour-packages="item.packages"
           :depart-city-name="tourDepartCityName"
         />
-      </v-expansion-panels>
+      </div>
     </div>
   </div>
 </template>
@@ -181,28 +151,28 @@
       width: calc(100% + 32px);
     }
 
-    .room-panels :deep(.v-expansion-panel:not(:first-child)) {
+    .room-panels > *:not(:first-child) {
       border-top: 1px solid rgba(106, 109, 117, 0.2);
     }
   }
 
   .room-panels {
-    :deep(.v-expansion-panel) {
-      border-radius: 0 !important;
+    > * {
+      border-radius: 0;
     }
 
-    :deep(.v-expansion-panel:first-child) {
-      border-top-left-radius: 16px !important;
-      border-top-right-radius: 16px !important;
+    > *:first-child {
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
     }
 
-    :deep(.v-expansion-panel:last-child) {
-      border-bottom-left-radius: 16px !important;
-      border-bottom-right-radius: 16px !important;
+    > *:last-child {
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
     }
 
-    :deep(.v-expansion-panel:only-child) {
-      border-radius: 16px !important;
+    > *:only-child {
+      border-radius: 16px;
     }
   }
 

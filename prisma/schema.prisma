@@ -149,6 +149,8 @@ model Listing {
   score                  Float     @default(0) // Рейтинг объекта
   fixScore               Boolean   @default(false)
   freshnessOverrideStart DateTime? // Кастомная дата для расчета "свежести" предложения
+  catalogPosition        Int? // Место в общем каталоге, 1 = первое
+  cityPosition           Int? // Место в каталоге города, 1 = первое
   note                   String? // Внутренние заметки по объекту
 
   // === Временные данные ===
@@ -552,7 +554,7 @@ model Review {
   source          ReviewSource
   text            String
   userName        String?
-  rating          Int?
+  rating          Float?
   serviceLiked    Boolean?
   reviewedAt      DateTime
   createdAt       DateTime     @default(now())

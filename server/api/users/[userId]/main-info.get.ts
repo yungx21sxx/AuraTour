@@ -1,31 +1,33 @@
-import { prisma } from '#server/db/prisma';
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event) => {
-  const userId = Number.parseInt(event.context.params?.userId ?? '', 10);
+  const userId = Number.parseInt(event.context.params?.userId ?? '', 10)
 
   if (Number.isNaN(userId)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Invalid user ID',
-    });
+      statusMessage: 'Invalid user ID'
+    })
   }
 
   const user = await prisma.user.findUnique({
     where: {
-      id: userId,
+      id: userId
     },
     include: {
       BonusTransaction: {
         orderBy: {
-          createdAt: 'desc',
-        },
+          createdAt: 'desc'
+        }
       },
       userBookings: {
         orderBy: {
-          createdAt: 'desc',
+          createdAt: 'desc'
         },
         include: {
-          room: { select: { name: true } },
+          room: {
+            select: { name: true }
+          },
           listing: {
             include: {
               city: true,
@@ -33,17 +35,17 @@ export default defineEventHandler(async (event) => {
                 include: {
                   photos: {
                     select: {
-                      urlMin: true,
-                    },
-                  },
-                },
+                      urlMin: true
+                    }
+                  }
+                }
               },
               aleanListingData: {
                 include: {
-                  HotelImageList: true,
-                },
-              },
-            },
+                  HotelImageList: true
+                }
+              }
+            }
           },
           managedBy: {
             select: {
@@ -52,25 +54,25 @@ export default defineEventHandler(async (event) => {
               id: true,
               phone: true,
               avatar: true,
-              telegram: true,
-            },
-          },
-        },
-      },
-    },
-  });
+              telegram: true
+            }
+          }
+        }
+      }
+    }
+  })
 
   if (!user) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'User not found',
-    });
+      statusMessage: 'User not found'
+    })
   }
 
-  const { userBookings, ...userInfo } = user;
+  const { userBookings, ...userInfo } = user
 
   const parsedBookings = userBookings.map((booking) => {
-    const { listing, ...bookingData } = booking;
+    const { listing, ...bookingData } = booking
     return {
       ...bookingData,
       listing: {
@@ -81,13 +83,13 @@ export default defineEventHandler(async (event) => {
           : listing?.aleanListingData?.HotelImageList?.[0]?.Url,
         city: listing?.city?.name || null,
         address: listing?.address || null,
-        title: listing?.title || null,
-      },
-    };
-  });
+        title: listing?.title || null
+      }
+    }
+  })
 
   return {
     ...userInfo,
-    userBookings: parsedBookings,
-  };
-});
+    userBookings: parsedBookings
+  }
+})

@@ -1,124 +1,120 @@
 <script setup lang="ts">
-  import type {
-    ICitySearchItem,
-    IListingTypeSearchItem,
-  } from '#shared/types/response/search.response';
-  import { mdiArrowRightCircleOutline, mdiChevronLeft, mdiMagnify } from '@mdi/js';
-  import useShowListingCount from '~/common/lib/useShowListingCount';
+import type {
+  ICitySearchItem,
+  IListingTypeSearchItem
+} from '#shared/types/response/search.response'
+import useShowListingCount from '~/common/lib/useShowListingCount'
 
-  interface Props {
-    cities: ICitySearchItem[];
-    listingTypes: IListingTypeSearchItem[];
-    excludeTypes?: boolean;
-  }
+interface Props {
+  cities: ICitySearchItem[]
+  listingTypes: IListingTypeSearchItem[]
+  excludeTypes?: boolean
+}
 
-  interface Emits {
-    (e: 'citySelect', city: ICitySearchItem): void;
-    (e: 'listingTypeSelect', type: IListingTypeSearchItem): void;
-  }
+interface Emits {
+  (e: 'citySelect', city: ICitySearchItem): void
+  (e: 'listingTypeSelect', type: IListingTypeSearchItem): void
+}
 
-  const props = withDefaults(defineProps<Props>(), { excludeTypes: false });
-  const emit = defineEmits<Emits>();
+const props = withDefaults(defineProps<Props>(), { excludeTypes: false })
+const emit = defineEmits<Emits>()
 
-  const showListingCount = useShowListingCount();
-  const slide = ref(1);
+const showListingCount = useShowListingCount()
+const slide = ref(1)
 
-  function onCitySelect(city: ICitySearchItem) {
-    emit('citySelect', city);
-  }
+function onCitySelect(city: ICitySearchItem) {
+  emit('citySelect', city)
+}
 
-  function onListingTypeSelect(type: IListingTypeSearchItem) {
-    emit('listingTypeSelect', type);
-  }
+function onListingTypeSelect(type: IListingTypeSearchItem) {
+  emit('listingTypeSelect', type)
+}
 </script>
 
 <template>
-  <v-window v-model="slide">
-    <v-window-item :value="1">
-      <h4 class="mt-4">Популярные направления</h4>
-      <v-card
+  <div>
+    <div v-show="slide === 1">
+      <h4 class="mt-4">
+        Популярные направления
+      </h4>
+      <div
         v-for="city in cities.slice(0, 6)"
         :key="city.id"
-        elevation="0"
-        class="suggestion-card"
+        class="suggestion-card cursor-pointer rounded-lg transition-all duration-200"
         @click="onCitySelect(city)"
       >
         <div class="search-res">
-          <v-icon :icon="mdiMagnify" color="onSurfaceVariant"></v-icon>
+          <UIcon name="i-lucide-search" class="size-5 text-secondary-500" />
           <p>
             {{ city.cityName }}, <span>{{ city.regionName }}</span>
           </p>
-          <p v-if="showListingCount" class="ml-auto">{{ city.listingsCount }}</p>
+          <p v-if="showListingCount" class="ml-auto">
+            {{ city.listingsCount }}
+          </p>
         </div>
-      </v-card>
-      <v-chip
-        class="mt-2 mb-2"
-        color="primary"
-        :append-icon="mdiArrowRightCircleOutline"
-        @click="slide = 2"
-      >
+      </div>
+      <UButton color="primary" variant="soft" class="mt-2 mb-2" @click="slide = 2">
         Все направления
-      </v-chip>
+        <UIcon name="i-lucide-circle-arrow-right" class="size-4 ml-1 inline" />
+      </UButton>
       <div v-if="!excludeTypes">
-        <h4 class="mt-4">Типы жилья</h4>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px">
-          <v-chip
+        <h4 class="mt-4">
+          Типы жилья
+        </h4>
+        <div class="flex flex-wrap gap-3">
+          <UButton
             v-for="type in listingTypes"
             :key="type.id"
-            elevation="0"
-            variant="outlined"
             color="primary"
+            variant="outline"
+            size="sm"
             class="listing-type-chip"
             @click="onListingTypeSelect(type)"
           >
             {{ type.name }}
-          </v-chip>
+          </UButton>
         </div>
       </div>
-    </v-window-item>
+    </div>
 
-    <v-window-item :value="2">
-      <v-chip class="mt-2 mb-2" color="primary" :prepend-icon="mdiChevronLeft" @click="slide = 1">
+    <div v-show="slide === 2">
+      <UButton color="primary" variant="soft" class="mt-2 mb-2" @click="slide = 1">
+        <UIcon name="i-lucide-chevron-left" class="size-4 mr-1 inline" />
         Популярные направления
-      </v-chip>
-      <v-card
+      </UButton>
+      <div
         v-for="city in cities"
         :key="city.id"
-        elevation="0"
-        class="suggestion-card"
+        class="suggestion-card cursor-pointer rounded-lg transition-all duration-200"
         @click="onCitySelect(city)"
       >
         <div class="search-res">
-          <v-icon :icon="mdiMagnify" color="#6a6d81"></v-icon>
+          <UIcon name="i-lucide-search" class="size-5 text-secondary-500" />
           <p>
             {{ city.cityName }}, <span>{{ city.regionName }}</span>
           </p>
-          <p v-if="showListingCount" class="ml-auto">{{ city.listingsCount }}</p>
+          <p v-if="showListingCount" class="ml-auto">
+            {{ city.listingsCount }}
+          </p>
         </div>
-      </v-card>
-    </v-window-item>
-  </v-window>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped lang="scss">
   h4 {
     margin-bottom: 16px;
-    @apply text-md3-onSurfaceVariant;
+    color: var(--color-secondary-500);
   }
 
   .suggestion-card {
-    transition: all 0.2s ease;
-    border-radius: 8px;
-    cursor: pointer;
-
     &:hover {
       background-color: rgba(112, 89, 255, 0.05);
     }
   }
 
   .listing-type-chip {
-    cursor: pointer;
-
     &:hover {
       background-color: rgba(112, 89, 255, 0.05);
     }
@@ -138,7 +134,7 @@
     }
 
     span {
-      @apply text-md3-onSurfaceVariant;
+      color: var(--color-secondary-500);
       font-weight: normal;
     }
   }

@@ -1,34 +1,37 @@
-import { prisma } from '#server/db/prisma';
-import { telegramService } from '#server/modules/telegram';
-import { createError, defineEventHandler, readBody, sendError } from 'h3';
-import { v1 as uuidv1 } from 'uuid';
-import { z } from 'zod';
+import { createError, defineEventHandler, readBody, sendError } from 'h3'
+import { v1 as uuidv1 } from 'uuid'
+import { z } from 'zod'
+import { prisma } from '#server/db/prisma'
+import { telegramService } from '#server/modules/telegram'
 
 const documentSchema = z
   .object({
     type: z.enum(['PASSPORT', 'FOREIGN_PASSPORT', 'BIRTH_CERTIFICATE']),
     number: z.string().min(1),
     issuedAt: z.string().min(1),
-    country: z.string().min(1),
+    country: z.string().min(1)
   })
   .superRefine((document, ctx) => {
     if (document.type !== 'BIRTH_CERTIFICATE') {
-      return;
+      return
     }
 
     if (!/^[IVX]{1,5}[А-Я]{2}\d{6}$/.test(document.number.replace(/[-\s]/g, ''))) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Свидетельство: формат IVАА123456 (без дефиса)',
-        path: ['number'],
-      });
+        path: ['number']
+      })
     }
   })
-  .transform((document) =>
+  .transform(document =>
     document.type === 'BIRTH_CERTIFICATE'
-      ? { ...document, number: document.number.replace(/[-\s]/g, '') }
-      : document,
-  );
+      ? {
+          ...document,
+          number: document.number.replace(/[-\s]/g, '')
+        }
+      : document
+  )
 
 const touristSchema = z.object({
   touristId: z.string().min(1),
@@ -43,8 +46,8 @@ const touristSchema = z.object({
   birthday: z.string().min(1),
   gender: z.enum(['MALE', 'FEMALE']),
   document: documentSchema,
-  phone: z.string().min(1),
-});
+  phone: z.string().min(1)
+})
 
 const flightLegSchema = z.object({
   date: z.string().min(1),
@@ -54,16 +57,16 @@ const flightLegSchema = z.object({
   arrivalAirport: z.string(),
   departureTime: z.string(),
   arrivalTime: z.string(),
-  duration: z.string(),
-});
+  duration: z.string()
+})
 
 const serviceSchema = z.object({
   id: z.string(),
   name: z.string(),
   typeCid: z.string(),
   typeName: z.string(),
-  method: z.string(),
-});
+  method: z.string()
+})
 
 const bodySchema = z.object({
   package: z.object({
@@ -103,7 +106,7 @@ const bodySchema = z.object({
         baggagePlaces: z.number().int().nullable(),
         services: z.array(z.string()),
         outbound: flightLegSchema,
-        inbound: flightLegSchema,
+        inbound: flightLegSchema
       })
       .nullable(),
     transfer: z
@@ -115,52 +118,52 @@ const bodySchema = z.object({
         line: z.string(),
         forConnect: z.string().min(1),
         nameBoard: z.string().min(1),
-        wishes: z.string().default(''),
+        wishes: z.string().default('')
       })
       .nullable(),
     services: z.array(serviceSchema),
-    mealServices: z.array(serviceSchema),
+    mealServices: z.array(serviceSchema)
   }),
   tourists: z.array(touristSchema).min(1),
   contact: z.object({
     email: z.string().email(),
-    phone: z.string().min(1),
+    phone: z.string().min(1)
   }),
-  personalDataConsent: z.literal(true),
-});
+  personalDataConsent: z.literal(true)
+})
 
 function parseLocalDate(value: string) {
-  const date = new Date(`${value}T12:00:00`);
+  const date = new Date(`${value}T12:00:00`)
 
   if (Number.isNaN(date.getTime())) {
-    throw createError({ statusCode: 400, statusMessage: 'Некорректная дата' });
+    throw createError({ statusCode: 400, statusMessage: 'Некорректная дата' })
   }
 
-  return date;
+  return date
 }
 
 export default defineEventHandler(async (event) => {
   try {
-    const body = bodySchema.parse(await readBody(event));
-    const checkIn = parseLocalDate(body.package.checkIn);
-    const checkOut = parseLocalDate(body.package.checkOut);
+    const body = bodySchema.parse(await readBody(event))
+    const checkIn = parseLocalDate(body.package.checkIn)
+    const checkOut = parseLocalDate(body.package.checkOut)
 
     if (checkOut <= checkIn) {
-      throw createError({ statusCode: 400, statusMessage: 'Дата выезда должна быть позже заезда' });
+      throw createError({ statusCode: 400, statusMessage: 'Дата выезда должна быть позже заезда' })
     }
 
     const listing = await prisma.listing.findFirst({
       where: { CID: body.package.hotelCid },
-      select: { id: true, title: true, CID: true },
-    });
+      select: { id: true, title: true, CID: true }
+    })
 
     const aleanRoom = await prisma.roomCategory.findUnique({
       where: { RoomCategoryCID: body.package.roomCategoryCid },
-      select: { id: true, RoomCategoryName: true, RoomCategoryShortName: true },
-    });
+      select: { id: true, RoomCategoryName: true, RoomCategoryShortName: true }
+    })
 
-    const pkg = body.package;
-    const flight = pkg.flight;
+    const pkg = body.package
+    const flight = pkg.flight
 
     const booking = await prisma.aleanTourBooking.create({
       data: {
@@ -176,10 +179,10 @@ export default defineEventHandler(async (event) => {
         hotelName: pkg.hotelName || listing?.title || pkg.hotelCid,
         roomCategoryCid: pkg.roomCategoryCid,
         roomName:
-          pkg.roomName ||
-          aleanRoom?.RoomCategoryName ||
-          aleanRoom?.RoomCategoryShortName ||
-          pkg.roomCategoryCid,
+          pkg.roomName
+          || aleanRoom?.RoomCategoryName
+          || aleanRoom?.RoomCategoryShortName
+          || pkg.roomCategoryCid,
         departCityCid: pkg.departCityCid,
         departCityName: pkg.departCityName,
         tourCid: pkg.tourCid,
@@ -199,12 +202,14 @@ export default defineEventHandler(async (event) => {
         contactPhone: body.contact.phone,
         personalDataConsent: body.personalDataConsent,
         childAges: {
-          create: pkg.childrenAges.map((age, position) => ({ age, position })),
+          create: pkg.childrenAges.map((age, position) => ({ age, position }))
         },
         tourists: {
           create: body.tourists.map((tourist, position) => ({
             touristKey: tourist.touristId,
-            kind: tourist.kind === 'child' ? 'CHILD' : 'ADULT',
+            kind: tourist.kind === 'child'
+              ? 'CHILD'
+              : 'ADULT',
             childAge: tourist.childAge,
             position,
             lastName: tourist.lastName,
@@ -219,8 +224,8 @@ export default defineEventHandler(async (event) => {
             documentNumber: tourist.document.number,
             documentIssuedAt: parseLocalDate(tourist.document.issuedAt),
             documentCountry: tourist.document.country,
-            phone: tourist.phone || body.contact.phone,
-          })),
+            phone: tourist.phone || body.contact.phone
+          }))
         },
         flight: flight
           ? {
@@ -238,18 +243,18 @@ export default defineEventHandler(async (event) => {
                   create: [
                     {
                       direction: 'OUTBOUND',
-                      ...flight.outbound,
+                      ...flight.outbound
                     },
                     {
                       direction: 'INBOUND',
-                      ...flight.inbound,
-                    },
-                  ],
+                      ...flight.inbound
+                    }
+                  ]
                 },
                 services: {
-                  create: flight.services.map((name) => ({ name })),
-                },
-              },
+                  create: flight.services.map(name => ({ name }))
+                }
+              }
             }
           : undefined,
         transfer: pkg.transfer
@@ -262,49 +267,54 @@ export default defineEventHandler(async (event) => {
                 line: pkg.transfer.line,
                 forConnect: pkg.transfer.forConnect,
                 nameBoard: pkg.transfer.nameBoard,
-                wishes: pkg.transfer.wishes.trim(),
-              },
+                wishes: pkg.transfer.wishes.trim()
+              }
             }
           : undefined,
         services: {
           create: [
-            ...pkg.services.map((service) => ({
+            ...pkg.services.map(service => ({
               serviceKey: service.id,
               name: service.name,
               typeCid: service.typeCid,
               typeName: service.typeName,
               method: service.method,
-              isMeal: false,
+              isMeal: false
             })),
-            ...pkg.mealServices.map((service) => ({
+            ...pkg.mealServices.map(service => ({
               serviceKey: service.id,
               name: service.name,
               typeCid: service.typeCid,
               typeName: service.typeName,
               method: service.method,
-              isMeal: true,
-            })),
-          ],
-        },
+              isMeal: true
+            }))
+          ]
+        }
       },
       include: {
-        flight: { include: { legs: true } },
+        flight: {
+          include: { legs: true }
+        },
         transfer: true,
-        tourists: true,
-      },
-    });
+        tourists: true
+      }
+    })
 
     const admins = await prisma.user.findMany({
-      where: { role: 'ADMIN', telegramId: { not: null } },
-      select: { telegramId: true },
-    });
+      where: {
+        role: 'ADMIN',
+        telegramId: { not: null }
+      },
+      select: { telegramId: true }
+    })
     const adminIds = admins
-      .map((admin) => admin.telegramId)
-      .filter((id): id is number => id !== null);
+      .map(admin => admin.telegramId)
+      .filter((id): id is number => id !== null)
 
     if (adminIds.length > 0) {
-      const outbound = booking.flight?.legs.find((leg) => leg.direction === 'OUTBOUND');
-      const inbound = booking.flight?.legs.find((leg) => leg.direction === 'INBOUND');
+      const outbound = booking.flight?.legs.find(leg => leg.direction === 'OUTBOUND')
+      const inbound = booking.flight?.legs.find(leg => leg.direction === 'INBOUND')
 
       await telegramService.notifyAleanTourBookingAdmins(adminIds, {
         hotelTitle: booking.hotelName,
@@ -325,7 +335,7 @@ export default defineEventHandler(async (event) => {
               departureAirport: outbound.departureAirport,
               arrivalAirport: outbound.arrivalAirport,
               departureTime: outbound.departureTime,
-              arrivalTime: outbound.arrivalTime,
+              arrivalTime: outbound.arrivalTime
             }
           : null,
         flightInbound: inbound
@@ -335,32 +345,34 @@ export default defineEventHandler(async (event) => {
               departureAirport: inbound.departureAirport,
               arrivalAirport: inbound.arrivalAirport,
               departureTime: inbound.departureTime,
-              arrivalTime: inbound.arrivalTime,
+              arrivalTime: inbound.arrivalTime
             }
           : null,
-        tourists: booking.tourists.map((tourist) => ({
-          kind: tourist.kind === 'CHILD' ? 'child' : 'adult',
+        tourists: booking.tourists.map(tourist => ({
+          kind: tourist.kind === 'CHILD'
+            ? 'child'
+            : 'adult',
           lastName: tourist.lastName,
           firstName: tourist.firstName,
-          middleName: tourist.middleName,
+          middleName: tourist.middleName
         })),
         transfer: booking.transfer
           ? {
               forConnect: booking.transfer.forConnect,
               nameBoard: booking.transfer.nameBoard,
               name: booking.transfer.name,
-              wishes: booking.transfer.wishes,
+              wishes: booking.transfer.wishes
             }
-          : null,
-      });
+          : null
+      })
     }
 
     return {
       id: booking.id,
-      uuid: booking.uuid,
-    };
+      uuid: booking.uuid
+    }
   } catch (error) {
-    console.error('Error in alean-tours booking create:', error);
+    console.error('Error in alean-tours booking create:', error)
 
     if (error instanceof z.ZodError) {
       return sendError(
@@ -368,18 +380,18 @@ export default defineEventHandler(async (event) => {
         createError({
           statusCode: 400,
           statusMessage: 'Ошибка валидации',
-          data: error.issues,
-        }),
-      );
+          data: error.issues
+        })
+      )
     }
 
-    const apiError = error as { statusCode?: number; statusMessage?: string };
+    const apiError = error as { statusCode?: number, statusMessage?: string }
     return sendError(
       event,
       createError({
         statusCode: apiError.statusCode || 500,
-        statusMessage: apiError.statusMessage || 'Внутренняя ошибка сервера',
-      }),
-    );
+        statusMessage: apiError.statusMessage || 'Внутренняя ошибка сервера'
+      })
+    )
   }
-});
+})

@@ -1,69 +1,69 @@
 // types/api/users/[id]/bonus/deduct.post.ts
 
-import { defineEventHandler, readBody, createError } from 'h3';
-import { prisma } from '#server/db/prisma';
-import { bonusUpdateSchema } from '#server/schemas/bonus.schemas';
+import { createError, defineEventHandler, readBody } from 'h3'
+import { prisma } from '#server/db/prisma'
+import { bonusUpdateSchema } from '#server/schemas/bonus.schemas'
 
 export default defineEventHandler(async (event) => {
-  const id = event.context.params?.userId;
-  const userId = Number.parseInt(id ?? '', 10);
+  const id = event.context.params?.userId
+  const userId = Number.parseInt(id ?? '', 10)
 
   if (isNaN(userId)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Invalid user ID',
-    });
+      statusMessage: 'Invalid user ID'
+    })
   }
 
-  const currentUser = event.context?.user;
+  const currentUser = event.context?.user
 
   if (!currentUser) {
     throw createError({
       statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
+      statusMessage: 'Unauthorized'
+    })
   }
 
   // Проверка роли
   if (currentUser.role !== 'ADMIN' && currentUser.role !== 'MANAGER') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden: Only ADMIN and MANAGER can deduct bonuses',
-    });
+      statusMessage: 'Forbidden: Only ADMIN and MANAGER can deduct bonuses'
+    })
   }
 
   // Валидация тела запроса
-  const body = await readBody(event);
-  const parsedData = bonusUpdateSchema.safeParse(body);
+  const body = await readBody(event)
+  const parsedData = bonusUpdateSchema.safeParse(body)
 
   if (!parsedData.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Validation Error',
-      data: parsedData.error.issues,
-    });
+      data: parsedData.error.issues
+    })
   }
 
-  const { amount, description } = parsedData.data;
+  const { amount, description } = parsedData.data
 
   // Проверка существования пользователя
   const user = await prisma.user.findUnique({
-    where: { id: userId },
-  });
+    where: { id: userId }
+  })
 
   if (!user) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'User not found',
-    });
+      statusMessage: 'User not found'
+    })
   }
 
   // Проверка, достаточно ли бонусных баллов для списания
   if (user.bonusPoints < amount) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Insufficient bonus points',
-    });
+      statusMessage: 'Insufficient bonus points'
+    })
   }
 
   // Начало транзакции для обеспечения целостности данных
@@ -73,25 +73,25 @@ export default defineEventHandler(async (event) => {
       data: {
         userId,
         amount: -amount, // Отрицательное значение для списания
-        description: description ? description : 'Списание бонусов.',
-      },
-    });
+        description: description || 'Списание бонусов.'
+      }
+    })
 
     // Обновление бонусных баллов пользователя
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: {
         bonusPoints: {
-          decrement: amount,
-        },
-      },
-    });
+          decrement: amount
+        }
+      }
+    })
 
-    return { bonusTransaction, updatedUser };
-  });
+    return { bonusTransaction, updatedUser }
+  })
 
   return {
     message: 'Bonus points deducted successfully',
-    data: transaction,
-  };
-});
+    data: transaction
+  }
+})

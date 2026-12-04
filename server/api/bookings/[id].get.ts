@@ -1,40 +1,43 @@
-import { prisma } from '#server/db/prisma';
-import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes';
-import type { BookingAdminDetailResponse } from '#shared/types/response/booking.response';
-import type { ListingSourceType } from '#shared/types/response/listing.response';
-import type { Prisma } from '~~/prisma/generated/client';
+import type { Prisma } from '~~/prisma/generated/client'
+import type { BookingAdminDetailResponse } from '#shared/types/response/booking.response'
+import type { ListingSourceType } from '#shared/types/response/listing.response'
+import { prisma } from '#server/db/prisma'
+import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes'
 
-const REQUIRED_SCOPES = [SCOPES.ADMIN, SCOPES.MANAGER] as const;
+const REQUIRED_SCOPES = [SCOPES.ADMIN, SCOPES.MANAGER] as const
 
 function readChildrenAges(value: Prisma.JsonValue | null): number[] {
-  const source = typeof value === 'string' ? parseJsonArray(value) : value;
-  if (!Array.isArray(source)) return [];
+  const source = typeof value === 'string'
+    ? parseJsonArray(value)
+    : value
+  if (!Array.isArray(source))
+    return []
 
-  return source.filter((item): item is number => typeof item === 'number' && Number.isFinite(item));
+  return source.filter((item): item is number => typeof item === 'number' && Number.isFinite(item))
 }
 
 function parseJsonArray(value: string): unknown {
   try {
-    return JSON.parse(value);
+    return JSON.parse(value)
   } catch {
-    return null;
+    return null
   }
 }
 
 export default defineEventHandler(async (event): Promise<BookingAdminDetailResponse> => {
-  const actor = event.context.user;
+  const actor = event.context.user
 
   if (!actor) {
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized: User not found' });
+    throw createError({ statusCode: 401, statusMessage: 'Unauthorized: User not found' })
   }
 
   if (!hasRequiredScopes(REQUIRED_SCOPES, actor)) {
-    throw createError({ statusCode: 403, statusMessage: 'Forbidden: Access is denied' });
+    throw createError({ statusCode: 403, statusMessage: 'Forbidden: Access is denied' })
   }
 
-  const bookingId = Number.parseInt(getRouterParam(event, 'id') ?? '', 10);
+  const bookingId = Number.parseInt(getRouterParam(event, 'id') ?? '', 10)
   if (!Number.isFinite(bookingId) || bookingId <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'Некорректный ID бронирования' });
+    throw createError({ statusCode: 400, statusMessage: 'Некорректный ID бронирования' })
   }
 
   const booking = await prisma.booking.findUnique({
@@ -44,8 +47,8 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
         select: {
           name: true,
           surname: true,
-          patronymic: true,
-        },
+          patronymic: true
+        }
       },
       aleanBookingPacket: true,
       listing: {
@@ -57,16 +60,16 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
           address: true,
           city: {
             select: {
-              name: true,
-            },
-          },
-        },
-      },
-    },
-  });
+              name: true
+            }
+          }
+        }
+      }
+    }
+  })
 
   if (!booking) {
-    throw createError({ statusCode: 404, statusMessage: 'Бронирование не найдено' });
+    throw createError({ statusCode: 404, statusMessage: 'Бронирование не найдено' })
   }
 
   return {
@@ -93,10 +96,10 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
     listingId: booking.listingId,
     roomId: booking.roomId,
     aleanRoomId: booking.aleanRoomId,
-    guests: booking.guests.map((guest) => ({
+    guests: booking.guests.map(guest => ({
       name: guest.name,
       surname: guest.surname,
-      patronymic: guest.patronymic ?? null,
+      patronymic: guest.patronymic ?? null
     })),
     aleanBookingPacket: booking.aleanBookingPacket
       ? {
@@ -104,7 +107,7 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
           placingName: booking.aleanBookingPacket.placingName,
           totalPrice: booking.aleanBookingPacket.totalPrice,
           dailyPrice: booking.aleanBookingPacket.dailyPrice,
-          nightsCount: booking.aleanBookingPacket.nightsCount,
+          nightsCount: booking.aleanBookingPacket.nightsCount
         }
       : null,
     listing: {
@@ -113,7 +116,7 @@ export default defineEventHandler(async (event): Promise<BookingAdminDetailRespo
       CID: booking.listing.CID,
       sourceType: booking.listing.sourceType as ListingSourceType,
       address: booking.listing.address,
-      city: booking.listing.city.name,
-    },
-  };
-});
+      city: booking.listing.city.name
+    }
+  }
+})

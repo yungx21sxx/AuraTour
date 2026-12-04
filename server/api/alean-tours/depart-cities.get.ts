@@ -1,7 +1,7 @@
-import { prisma } from '#server/db/prisma';
-import type { AleanDepartCitiesResponse } from '#shared/types/dto/alean-tour-catalog.dto';
+import type { AleanDepartCitiesResponse } from '#shared/types/dto/alean-tour-catalog.dto'
+import { prisma } from '#server/db/prisma'
 
-const ABKHAZIA_CID = 'abhaziya';
+const ABKHAZIA_CID = 'abhaziya'
 
 export default defineEventHandler(async (): Promise<AleanDepartCitiesResponse> => {
   const cities = await prisma.aleanDepartCity.findMany({
@@ -9,18 +9,18 @@ export default defineEventHandler(async (): Promise<AleanDepartCitiesResponse> =
       countries: {
         some: {
           direction: 'TO',
-          countryCid: ABKHAZIA_CID,
-        },
-      },
+          countryCid: ABKHAZIA_CID
+        }
+      }
     },
     select: {
       id: true,
       cid: true,
-      name: true,
-    },
-  });
+      name: true
+    }
+  })
 
-  cities.sort((left, right) => left.name.localeCompare(right.name, 'ru'));
+  cities.sort((left, right) => left.name.localeCompare(right.name, 'ru'))
 
-  return { cities };
-});
+  return { cities }
+})

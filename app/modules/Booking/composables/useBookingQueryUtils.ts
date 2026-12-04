@@ -1,1 +1,1 @@
-export { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils';
+export { useBookingQueryUtils } from '~/common/lib/useBookingQueryUtils'

@@ -1,14 +1,14 @@
 // Адаптеры списка перелётов для UI. Фильтры живут в shared + на сервере.
 
-import type { AleanRoomFlightOption } from '#shared/types/dto/alean-tour-availability.dto';
+import type { AleanRoomFlightOption } from '#shared/types/dto/alean-tour-availability.dto'
 import type {
   AleanTourFlightListItem,
   TourFlightFilterOptions,
-  TourFlightFilters,
-} from '#shared/types/dto/alean-tour-flights.dto';
-import { createDefaultTourFlightFilters } from '#shared/types/dto/alean-tour-flights.dto';
-import { flightPackageKey } from '#shared/utils/tourFlightFilters';
-import type { AleanTourQuotedPackage } from '~/modules/Listing/entities/listing/lib/quoteAleanTour';
+  TourFlightFilters
+} from '#shared/types/dto/alean-tour-flights.dto'
+import type { AleanTourQuotedPackage } from '~/modules/Listing/entities/listing/lib/quoteAleanTour'
+import { createDefaultTourFlightFilters } from '#shared/types/dto/alean-tour-flights.dto'
+import { flightPackageKey } from '#shared/utils/tourFlightFilters'
 
 export type {
   TourBaggageFilter,
@@ -16,16 +16,16 @@ export type {
   TourFlightFilterOptions,
   TourFlightFilters,
   TourFlightSort,
-  TourRefundFilter,
-} from '#shared/types/dto/alean-tour-flights.dto';
+  TourRefundFilter
+} from '#shared/types/dto/alean-tour-flights.dto'
 
 export interface TourFlightRow {
-  key: string;
-  tourPackage: AleanTourQuotedPackage;
+  key: string
+  tourPackage: AleanTourQuotedPackage
 }
 
 export function createTourFlightFilters(priceMin: number, priceMax: number): TourFlightFilters {
-  return createDefaultTourFlightFilters(priceMin, priceMax);
+  return createDefaultTourFlightFilters(priceMin, priceMax)
 }
 
 export function emptyTourFlightFilterOptions(): TourFlightFilterOptions {
@@ -35,8 +35,8 @@ export function emptyTourFlightFilterOptions(): TourFlightFilterOptions {
     departureAirports: [],
     arrivalAirports: [],
     priceMin: 0,
-    priceMax: 0,
-  };
+    priceMax: 0
+  }
 }
 
 export function tourPackageKey(tourPackage: AleanTourQuotedPackage, index: number) {
@@ -47,15 +47,15 @@ export function tourPackageKey(tourPackage: AleanTourQuotedPackage, index: numbe
     tourPackage.checkOut,
     tourPackage.packetName,
     tourPackage.placing,
-    tourPackage.totalPrice,
-  ].join(':');
+    tourPackage.totalPrice
+  ].join(':')
 }
 
 export function tourFlightRows(packages: AleanTourQuotedPackage[]): TourFlightRow[] {
   return packages.map((tourPackage, index) => ({
     key: tourPackageKey(tourPackage, index),
-    tourPackage,
-  }));
+    tourPackage
+  }))
 }
 
 export function listItemToRow(item: AleanTourFlightListItem): TourFlightRow {
@@ -85,9 +85,9 @@ export function listItemToRow(item: AleanTourFlightListItem): TourFlightRow {
       priceKnown: item.priceKnown,
       searchToken: null,
       abodeLine: null,
-      transportationLine: null,
-    },
-  };
+      transportationLine: null
+    }
+  }
 }
 
 export function fareToRow(tourPackage: AleanRoomFlightOption): TourFlightRow {
@@ -98,7 +98,7 @@ export function fareToRow(tourPackage: AleanRoomFlightOption): TourFlightRow {
       priceKnown: tourPackage.priceKnown,
       searchToken: tourPackage.searchToken,
       abodeLine: tourPackage.abodeLine,
-      transportationLine: tourPackage.transportationLine,
-    },
-  };
+      transportationLine: tourPackage.transportationLine
+    }
+  }
 }

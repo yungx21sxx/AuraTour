@@ -1,6 +1,6 @@
-import { useAuth } from '~/common/auth/useAuth';
+import { useAuth } from '~/common/auth/useAuth'
 
 export default defineNuxtPlugin(async () => {
-  const auth = useAuth();
-  await auth.refreshAuthUser();
-});
+  const auth = useAuth()
+  await auth.refreshAuthUser()
+})

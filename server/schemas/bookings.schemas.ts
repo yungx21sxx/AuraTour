@@ -1,10 +1,10 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 const guestSchema = z.object({
   name: z.string().min(2, 'Имя обязательно для заполнения'),
   surname: z.string(),
-  patronymic: z.string().nullable().optional(),
-});
+  patronymic: z.string().nullable().optional()
+})
 
 // amount: number
 // totalPrice: number
@@ -18,21 +18,26 @@ const aleanBookingPacketSchema = z.object({
   nightsCount: z.number(),
   dailyPrice: z.number(),
   placingName: z.string(),
-  packetName: z.string(),
-});
+  packetName: z.string()
+})
 
 export const bookingSchema = z.object({
   userName: z.string().min(2, 'Имя обязательно для заполнения'),
-  status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED']).optional(),
+  status: z.enum([
+    'PENDING',
+    'CONFIRMED',
+    'CANCELLED',
+    'COMPLETED'
+  ]).optional(),
   userSurname: z.string(),
   userPatronymic: z.string().nullable().optional(),
   userPhone: z.string().min(1, 'Телефон обязателен для заполнения'),
   userEmail: z.string().email('Некорректный email').optional(),
-  checkIn: z.string().refine((date) => !isNaN(Date.parse(date)), {
-    message: 'Некорректная дата заезда',
+  checkIn: z.string().refine(date => !isNaN(Date.parse(date)), {
+    message: 'Некорректная дата заезда'
   }),
-  checkOut: z.string().refine((date) => !isNaN(Date.parse(date)), {
-    message: 'Некорректная дата выезда',
+  checkOut: z.string().refine(date => !isNaN(Date.parse(date)), {
+    message: 'Некорректная дата выезда'
   }),
   childrenAges: z.array(z.number()).nullable().optional(),
   aleanRoomId: z.number().int().nullable().optional(),
@@ -53,8 +58,8 @@ export const bookingSchema = z.object({
   totalPriceWithBonus: z.number().nonnegative().optional(),
   prepayWithBonus: z.number().nonnegative().optional(),
   guests: z.array(guestSchema).optional().nullable(),
-  aleanBookingPacket: aleanBookingPacketSchema.optional().nullable(),
-});
+  aleanBookingPacket: aleanBookingPacketSchema.optional().nullable()
+})
 
 export const bookingUpdateSchema = z.object({
   userName: z.string().min(2, 'Имя обязательно для заполнения'),
@@ -64,18 +69,23 @@ export const bookingUpdateSchema = z.object({
   userPhone: z.string().min(1, 'Телефон обязателен для заполнения'),
   listingId: z.number().int().positive(),
   roomId: z.number().int().nullable().optional(),
-  status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED']).optional(),
+  status: z.enum([
+    'PENDING',
+    'CONFIRMED',
+    'CANCELLED',
+    'COMPLETED'
+  ]).optional(),
   // Другие поля, которые можно редактировать
   checkIn: z
     .string()
-    .refine((date) => !isNaN(Date.parse(date)), {
-      message: 'Некорректная дата заезда',
+    .refine(date => !isNaN(Date.parse(date)), {
+      message: 'Некорректная дата заезда'
     })
     .optional(),
   checkOut: z
     .string()
-    .refine((date) => !isNaN(Date.parse(date)), {
-      message: 'Некорректная дата выезда',
+    .refine(date => !isNaN(Date.parse(date)), {
+      message: 'Некорректная дата выезда'
     })
     .optional(),
   adults: z.number().int().min(1).optional(),
@@ -90,5 +100,5 @@ export const bookingUpdateSchema = z.object({
   bonusAppliedCount: z.number().optional(),
   totalPriceWithBonus: z.number().nonnegative().optional(),
   prepayWithBonus: z.number().nonnegative().optional(),
-  nightsCount: z.number().int(),
-});
+  nightsCount: z.number().int()
+})

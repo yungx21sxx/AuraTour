@@ -1,10 +1,10 @@
 <!-- /Users/sergeymolchanov/WebstormProjects/AuraTour/app/modules/Booking/components/BookingDatePicker.vue -->
 <script setup lang="ts">
-  const DatePicker = defineAsyncComponent(() => import('v-calendar').then((m) => m.DatePicker));
-  const range = defineModel<any>('range', {
-    default: { start: null, end: null },
-  });
-  const { isMobileOrTablet } = useDevice();
+const DatePicker = defineAsyncComponent(() => import('v-calendar').then(m => m.DatePicker))
+const range = defineModel<any>('range', {
+  default: { start: null, end: null }
+})
+const { isMobileOrTablet } = useDevice()
 </script>
 
 <template>

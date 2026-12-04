@@ -2,11 +2,11 @@
 // Календарь, галерея и чекаут здесь не живут.
 // На /booking/* эти данные читаются заново из query, а не из этого стора.
 
-import { defineStore } from 'pinia';
+import type { Stay } from '#shared/booking/stayQuery'
 
-import type { Stay } from '#shared/booking/stayQuery';
+import { defineStore } from 'pinia'
 
-export type ListingBookingState = Stay;
+export type ListingBookingState = Stay
 
 function createDefaultStay(): Stay {
   return {
@@ -14,12 +14,12 @@ function createDefaultStay(): Stay {
     checkOut: null,
     adults: 2,
     children: 0,
-    childrenAges: [],
-  };
+    childrenAges: []
+  }
 }
 
 export const useListingBookingStore = defineStore('listing-booking', () => {
-  const booking = ref<Stay>(createDefaultStay());
+  const booking = ref<Stay>(createDefaultStay())
 
   const bookingInfo = computed<Stay>(() => {
     return {
@@ -27,37 +27,41 @@ export const useListingBookingStore = defineStore('listing-booking', () => {
       checkOut: booking.value.checkOut,
       adults: booking.value.adults,
       children: booking.value.children,
-      childrenAges: booking.value.childrenAges,
-    };
-  });
+      childrenAges: booking.value.childrenAges
+    }
+  })
 
   const hasBookingDates = computed(() => {
-    return Boolean(booking.value.checkIn && booking.value.checkOut);
-  });
+    return Boolean(booking.value.checkIn && booking.value.checkOut)
+  })
 
   function setStay(nextStay: Stay) {
     booking.value = {
       checkIn: nextStay.checkIn,
       checkOut: nextStay.checkOut,
-      adults: nextStay.adults > 0 ? nextStay.adults : 2,
+      adults: nextStay.adults > 0
+        ? nextStay.adults
+        : 2,
       children: nextStay.childrenAges.length,
-      childrenAges: [...nextStay.childrenAges],
-    };
+      childrenAges: [...nextStay.childrenAges]
+    }
   }
 
   function setDates(checkIn: Date | null, checkOut: Date | null) {
-    booking.value.checkIn = checkIn;
-    booking.value.checkOut = checkOut;
+    booking.value.checkIn = checkIn
+    booking.value.checkOut = checkOut
   }
 
   function setGuests(guests: Pick<Stay, 'adults' | 'children' | 'childrenAges'>) {
-    booking.value.adults = guests.adults > 0 ? guests.adults : 2;
-    booking.value.childrenAges = [...guests.childrenAges];
-    booking.value.children = guests.childrenAges.length;
+    booking.value.adults = guests.adults > 0
+      ? guests.adults
+      : 2
+    booking.value.childrenAges = [...guests.childrenAges]
+    booking.value.children = guests.childrenAges.length
   }
 
   function resetBookingState() {
-    booking.value = createDefaultStay();
+    booking.value = createDefaultStay()
   }
 
   return {
@@ -67,6 +71,6 @@ export const useListingBookingStore = defineStore('listing-booking', () => {
     setStay,
     setDates,
     setGuests,
-    resetBookingState,
-  };
-});
+    resetBookingState
+  }
+})

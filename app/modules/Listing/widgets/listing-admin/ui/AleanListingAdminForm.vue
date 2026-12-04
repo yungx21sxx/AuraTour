@@ -1,161 +1,164 @@
 <!-- app/modules/Listing/widgets/listing-admin/ui/AleanListingAdminForm.vue -->
 <script setup lang="ts">
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
+import { apiFetch, readApiErrorMessage } from '~/common/api/client'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import useListing from '~/modules/Listing/entities/listing/model/useListing'
 
-  const authUser = useAuthUser();
-  const { mainListingData } = useListing();
+const authUser = useAuthUser()
+const { mainListingData } = useListing()
 
-  type Option = { id: number; name: string; value: string };
+interface Option { id: number, name: string, value: string }
 
-  const isAdmin = computed(() => authUser.value?.role === 'ADMIN');
+const isAdmin = computed(() => authUser.value?.role === 'ADMIN')
 
-  const initialData = ref<{
-    amenities: Option[];
-    foodOptions: Option[];
-    housingTypes: Option[];
-    infrastructure: Option[];
-  } | null>(null);
+const initialData = ref<{
+  amenities: Option[]
+  foodOptions: Option[]
+  housingTypes: Option[]
+  infrastructure: Option[]
+} | null>(null)
 
-  const form = ref({
-    minPrice: 0,
-    typeId: 0,
-    amenities: [] as number[],
-    foodOptions: [] as number[],
-    infrastructure: [] as number[],
-  });
+const form = ref({
+  minPrice: 0,
+  typeId: 0,
+  amenities: [] as number[],
+  foodOptions: [] as number[],
+  infrastructure: [] as number[]
+})
 
-  const loading = ref(false);
-  const success = ref(false);
-  const error = ref<string | null>(null);
-  const listingData = computed(() => mainListingData.value);
+const loading = ref(false)
+const success = ref(false)
+const error = ref<string | null>(null)
+const listingData = computed(() => mainListingData.value)
 
-  function mapNamesToIds(names: string[], options: Option[]): number[] {
-    const namesSet = new Set(names);
-    return options.filter((o) => namesSet.has(o.name)).map((o) => o.id);
+function mapNamesToIds(names: string[], options: Option[]): number[] {
+  const namesSet = new Set(names)
+  return options.filter(o => namesSet.has(o.name)).map(o => o.id)
+}
+
+const data = await apiFetch('/api/listing/admin/create-initial-data')
+initialData.value = {
+  amenities: data.amenities,
+  foodOptions: data.foodOptions,
+  housingTypes: data.housingTypes,
+  infrastructure: data.infrastructure
+}
+
+watchEffect(() => {
+  if (!listingData.value || !initialData.value) {
+    return
   }
 
-  const data = await apiFetch('/api/listing/admin/create-initial-data');
-  initialData.value = {
-    amenities: data.amenities,
-    foodOptions: data.foodOptions,
-    housingTypes: data.housingTypes,
-    infrastructure: data.infrastructure,
-  };
+  form.value.minPrice = listingData.value.minPrice || 0
+  form.value.typeId = listingData.value.type.id
+  form.value.amenities = mapNamesToIds(
+    listingData.value.amenities || [],
+    initialData.value.amenities
+  )
+  form.value.foodOptions = mapNamesToIds(
+    listingData.value.food || [],
+    initialData.value.foodOptions
+  )
+  form.value.infrastructure = mapNamesToIds(
+    listingData.value.infrastructure || [],
+    initialData.value.infrastructure
+  )
+})
 
-  watchEffect(() => {
-    if (!listingData.value || !initialData.value) {
-      return;
-    }
+async function save() {
+  if (!isAdmin.value || !listingData.value?.CID)
+    return
 
-    form.value.minPrice = listingData.value.minPrice || 0;
-    form.value.typeId = listingData.value.type.id;
-    form.value.amenities = mapNamesToIds(
-      listingData.value.amenities || [],
-      initialData.value.amenities,
-    );
-    form.value.foodOptions = mapNamesToIds(
-      listingData.value.food || [],
-      initialData.value.foodOptions,
-    );
-    form.value.infrastructure = mapNamesToIds(
-      listingData.value.infrastructure || [],
-      initialData.value.infrastructure,
-    );
-  });
+  loading.value = true
+  error.value = null
+  success.value = false
 
-  async function save() {
-    if (!isAdmin.value || !listingData.value?.CID) return;
-
-    loading.value = true;
-    error.value = null;
-    success.value = false;
-
-    try {
-      await apiFetch('/api/listing/admin/update-alean-listing', {
-        method: 'PUT',
-        body: {
-          listingCID: listingData.value.CID,
-          minPrice: form.value.minPrice,
-          typeId: form.value.typeId,
-          amenities: form.value.amenities,
-          foodOptions: form.value.foodOptions,
-          infrastructure: form.value.infrastructure,
-        },
-      });
-      success.value = true;
-    } catch (caughtError: unknown) {
-      error.value = readApiErrorMessage(caughtError, 'Ошибка сохранения');
-    } finally {
-      loading.value = false;
-    }
+  try {
+    await apiFetch('/api/listing/admin/update-alean-listing', {
+      method: 'PUT',
+      body: {
+        listingCID: listingData.value.CID,
+        minPrice: form.value.minPrice,
+        typeId: form.value.typeId,
+        amenities: form.value.amenities,
+        foodOptions: form.value.foodOptions,
+        infrastructure: form.value.infrastructure
+      }
+    })
+    success.value = true
+  } catch (caughtError: unknown) {
+    error.value = readApiErrorMessage(caughtError, 'Ошибка сохранения')
+  } finally {
+    loading.value = false
   }
+}
 </script>
 
 <template>
   <div>
-    <v-alert v-if="!isAdmin" type="error" text="Доступно только администраторам" class="mb-4" />
-    <v-card v-else-if="mainListingData && initialData">
-      <v-card-title>Редактирование базовых данных отеля</v-card-title>
-      <v-card-item>
-        <v-text-field
+    <UAlert v-if="!isAdmin" color="error" variant="subtle" description="Доступно только администраторам" />
+    <div v-else-if="mainListingData && initialData">
+      <div class="text-lg font-semibold pb-0">
+        Редактирование базовых данных отеля
+      </div>
+      <div>
+        <UInput
           v-model.number="form.minPrice"
           type="number"
           label="Минимальная цена"
-          variant="outlined"
-          class="mt-2"
+
+          class="mt-2 max-w-xl"
         />
-        <v-select
-          v-model="form.typeId"
-          :items="initialData?.housingTypes || []"
-          item-title="name"
-          item-value="id"
-          label="Тип объекта"
-          variant="outlined"
-          class="mt-4"
-        />
-        <v-select
-          v-model="form.amenities"
-          :items="initialData?.amenities || []"
-          item-title="name"
-          item-value="id"
-          label="Удобства"
-          variant="outlined"
-          multiple
-          chips
-          class="mt-4"
-        />
-        <v-select
-          v-model="form.foodOptions"
-          :items="initialData?.foodOptions || []"
-          item-title="name"
-          item-value="id"
-          label="Питание"
-          variant="outlined"
-          multiple
-          chips
-          class="mt-4"
-        />
-        <v-select
-          v-model="form.infrastructure"
-          :items="initialData?.infrastructure || []"
-          item-title="name"
-          item-value="id"
-          label="Инфраструктура"
-          variant="outlined"
-          multiple
-          chips
-          class="mt-4"
-        />
-      </v-card-item>
-      <v-card-actions>
-        <BtnPrimary :loading="loading" @click="save">Сохранить</BtnPrimary>
-      </v-card-actions>
-      <v-alert v-if="success" type="success" text="Сохранено" class="mt-4" />
-      <v-alert v-if="error" type="error" :text="error" class="mt-4" />
-    </v-card>
-    <v-alert v-else type="warning" text="Данные объекта еще не загружены" class="mb-4" />
+        <UFormField label="Тип объекта" class="mt-4 max-w-xl">
+          <USelect
+            v-model="form.typeId"
+            :items="(initialData?.housingTypes || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+        <UFormField label="Удобства" class="mt-4 max-w-xl">
+          <USelect
+            v-model="form.amenities"
+            multiple
+            :items="(initialData?.amenities || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+        <UFormField label="Питание" class="mt-4 max-w-xl">
+          <USelect
+            v-model="form.foodOptions"
+            multiple
+            :items="(initialData?.foodOptions || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+        <UFormField label="Инфраструктура" class="mt-4 max-w-xl">
+          <USelect
+            v-model="form.infrastructure"
+            multiple
+            :items="(initialData?.infrastructure || []).map((o) => ({ label: o.name, value: o.id }))"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
+      </div>
+      <div class="flex gap-2 p-4">
+        <BtnPrimary :loading="loading" @click="save">
+          Сохранить
+        </BtnPrimary>
+      </div>
+      <UAlert v-if="success" color="success" variant="subtle" description="Сохранено" />
+      <UAlert v-if="error" color="error" variant="subtle" :description="error" />
+    </div>
+    <UAlert
+      v-else
+      color="warning"
+      variant="subtle"
+      description="Данные объекта еще не загружены"
+    />
   </div>
 </template>

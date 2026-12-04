@@ -1,88 +1,93 @@
-import * as uuid from 'uuid';
-import { writeFile, unlink } from 'fs/promises';
-import ffmpeg from 'fluent-ffmpeg';
-import { prisma } from '#server/db/prisma';
-import { ensureVideoDir, VIDEO_PUBLIC_PREFIX, videoPath } from '#server/utils/media-storage';
+import { unlink, writeFile } from 'node:fs/promises'
+import ffmpeg from 'fluent-ffmpeg'
+import * as uuid from 'uuid'
+import { prisma } from '#server/db/prisma'
+import { ensureVideoDir, VIDEO_PUBLIC_PREFIX, videoPath } from '#server/utils/media-storage'
 
 function createFileURL(fileNameOriginal: string) {
-  const videoHash = uuid.v4();
-  const fileNameCompressed = videoHash + '.mp4';
-  ensureVideoDir();
+  const videoHash = uuid.v4()
+  const fileNameCompressed = `${videoHash}.mp4`
+  ensureVideoDir()
 
   return {
     filePathOriginal: videoPath(fileNameOriginal),
     filePathCompressed: videoPath(fileNameCompressed),
-    fileUrl: VIDEO_PUBLIC_PREFIX + fileNameCompressed,
-  };
+    fileUrl: VIDEO_PUBLIC_PREFIX + fileNameCompressed
+  }
 }
 
 function getVideoDuration(filePath: string): Promise<number> {
   return new Promise((resolve, reject) => {
     ffmpeg.ffprobe(filePath, (err, metadata) => {
       if (err) {
-        return reject(err);
+        return reject(err)
       }
-      const duration = metadata.format.duration; // Длительность в секундах
+      const duration = metadata.format.duration // Длительность в секундах
 
-      if (!duration) reject();
-      else resolve(duration);
-    });
-  });
+      if (!duration)
+        reject()
+      else resolve(duration)
+    })
+  })
 }
 
 function formatTime(seconds: number): string {
-  if (seconds < 0) throw new Error('Время не может быть отрицательным');
+  if (seconds < 0)
+    throw new Error('Время не может быть отрицательным')
 
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
+  const minutes = Math.floor(seconds / 60)
+  const remainingSeconds = seconds % 60
 
-  const minutePart =
-    minutes > 0 ? `${minutes} ${getPluralForm(minutes, ['минута', 'минуты', 'минут'])}` : '';
-  const secondPart = `${remainingSeconds} ${getPluralForm(Math.round(remainingSeconds), ['секунда', 'секунды', 'секунд'])}`;
+  const minutePart
+    = minutes > 0
+      ? `${minutes} ${getPluralForm(minutes, ['минута', 'минуты', 'минут'])}`
+      : ''
+  const secondPart = `${remainingSeconds} ${getPluralForm(Math.round(remainingSeconds), ['секунда', 'секунды', 'секунд'])}`
 
-  return [minutePart, secondPart].filter(Boolean).join(' ');
+  return [minutePart, secondPart].filter(Boolean).join(' ')
 }
 
 function getPluralForm(number: number, forms: string[]) {
-  const absNumber = Math.abs(number);
-  if (absNumber % 10 === 1 && absNumber % 100 !== 11) return forms[0];
+  const absNumber = Math.abs(number)
+  if (absNumber % 10 === 1 && absNumber % 100 !== 11)
+    return forms[0]
   if ([2, 3, 4].includes(absNumber % 10) && ![12, 13, 14].includes(absNumber % 100))
-    return forms[1];
-  return forms[2];
+    return forms[1]
+  return forms[2]
 }
 
 export async function writeVideo(file: File, title: string, listingId: number) {
-  const { filePathCompressed, fileUrl, filePathOriginal } = createFileURL(file.name);
+  const { filePathCompressed, fileUrl, filePathOriginal } = createFileURL(file.name)
 
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
     include: {
-      manualListingData: true,
-    },
-  });
+      manualListingData: true
+    }
+  })
 
   if (!listing?.manualListingData) {
-    throw new Error(`Listing с ID ${listingId} не найден`);
+    throw new Error(`Listing с ID ${listingId} не найден`)
   }
 
   try {
     // console.time("01: Write original video file");
 
-    const videoBuffer = await file.arrayBuffer();
-    await writeFile(filePathOriginal, Buffer.from(videoBuffer));
+    const videoBuffer = await file.arrayBuffer()
+    await writeFile(filePathOriginal, Buffer.from(videoBuffer))
 
     // console.timeEnd("01: Write original video file");
 
     // console.time("02: Get video duration");
 
-    const videoDuration = await getVideoDuration(filePathOriginal);
-    const formatedDuration = formatTime(Math.round(videoDuration));
+    const videoDuration = await getVideoDuration(filePathOriginal)
+    const formatedDuration = formatTime(Math.round(videoDuration))
 
     // console.timeEnd("02: Get video duration");
 
-    const videoCodec = 'libx264';
-    const audioCodec = 'aac';
-    const videoBitrate = '4000k';
+    const videoCodec = 'libx264'
+    const audioCodec = 'aac'
+    const videoBitrate = '4000k'
 
     // console.time("03: Compress video with ffmpeg");
 
@@ -90,7 +95,7 @@ export async function writeVideo(file: File, title: string, listingId: number) {
       ffmpeg()
         .input(filePathOriginal)
         .videoFilters(
-          'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2',
+          'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2'
         )
         .videoCodec(videoCodec)
         .audioCodec(audioCodec)
@@ -108,20 +113,20 @@ export async function writeVideo(file: File, title: string, listingId: number) {
           '-movflags',
           'faststart',
           '-pix_fmt',
-          'yuv420p',
+          'yuv420p'
         ])
         .format('mp4')
         .output(filePathCompressed)
         .on('end', resolve)
         .on('error', reject)
-        .run();
-    });
+        .run()
+    })
 
     // console.timeEnd("03: Compress video with ffmpeg");
 
     // console.time("04: Delete original file");
 
-    await unlink(filePathOriginal);
+    await unlink(filePathOriginal)
 
     // console.timeEnd("04: Delete original file");
 
@@ -133,9 +138,9 @@ export async function writeVideo(file: File, title: string, listingId: number) {
         title,
         url: fileUrl,
         duration: Math.round(videoDuration),
-        formatedDuration: formatedDuration,
-      },
-    });
+        formatedDuration
+      }
+    })
 
     // console.timeEnd("05: Save video metadata to database");
 
@@ -145,10 +150,10 @@ export async function writeVideo(file: File, title: string, listingId: number) {
       title,
       url: fileUrl,
       formatedDuration: createdVideo.formatedDuration,
-      videoId: createdVideo.id,
-    };
+      videoId: createdVideo.id
+    }
   } catch (e: any) {
-    console.log(e);
-    throw new Error(e, { cause: e });
+    console.log(e)
+    throw new Error(e, { cause: e })
   }
 }

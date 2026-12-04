@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 export const userCreateSchema = z.object({
   name: z.string().min(1, 'Имя обязательно для заполнения'),
@@ -6,8 +6,13 @@ export const userCreateSchema = z.object({
   patronymic: z.string().nullable().optional(),
   email: z.string().email('Некорректный email').optional(),
   phone: z.string().min(1, 'Телефон обязателен для заполнения').optional(),
-  role: z.enum(['ADMIN', 'MANAGER', 'TOURIST', 'LANDLORD']),
-});
+  role: z.enum([
+    'ADMIN',
+    'MANAGER',
+    'TOURIST',
+    'LANDLORD'
+  ])
+})
 
 export const userUpdateSchema = z.object({
   name: z.string().min(1, 'Имя обязательно для заполнения'),
@@ -15,8 +20,13 @@ export const userUpdateSchema = z.object({
   patronymic: z.string().nullable().optional(),
   email: z.string().email('Некорректный email').optional(),
   phone: z.string().min(1, 'Телефон обязателен для заполнения').nullable().optional(),
-  role: z.enum(['ADMIN', 'MANAGER', 'TOURIST', 'LANDLORD']).optional(),
+  role: z.enum([
+    'ADMIN',
+    'MANAGER',
+    'TOURIST',
+    'LANDLORD'
+  ]).optional(),
   avatarId: z.number().int().optional(),
   telegram: z.string().optional(),
-  maxMessengerLink: z.string().nullable().optional(),
-});
+  maxMessengerLink: z.string().nullable().optional()
+})

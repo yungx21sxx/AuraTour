@@ -1,15 +1,15 @@
-import { getAleanAvailabilityWithRetry } from '#server/modules/alean';
-import type { ReservationParams } from '#server/types/alean.soap';
+import type { ReservationParams } from '#server/types/alean.soap'
+import { getAleanAvailabilityWithRetry } from '#server/modules/alean'
 
 export default defineEventHandler(async (event) => {
-  const dto = await readBody<ReservationParams>(event);
+  const dto = await readBody<ReservationParams>(event)
   try {
-    return await getAleanAvailabilityWithRetry(dto);
+    return await getAleanAvailabilityWithRetry(dto)
   } catch (retryError) {
-    console.error('Повторная попытка также завершилась ошибкой:', retryError);
+    console.error('Повторная попытка также завершилась ошибкой:', retryError)
     throw createError({
       statusCode: 500,
-      message: 'Ошибка при получении данных о доступности после повторной попытки',
-    });
+      message: 'Ошибка при получении данных о доступности после повторной попытки'
+    })
   }
-});
+})

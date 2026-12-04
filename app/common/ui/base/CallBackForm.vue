@@ -1,233 +1,192 @@
 <script setup lang="ts">
-  import { mdiCheckCircle } from '@mdi/js';
-  import { ref } from 'vue';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-  import AddressIcon from '~/common/ui/icons/contacts/AddressIcon.vue';
-  import MailIcon from '~/common/ui/icons/contacts/MailIcon.vue';
-  import PhoneIcon from '~/common/ui/icons/contacts/PhoneIcon.vue';
-  import TelegaIcon from '~/common/ui/icons/contacts/TelegaIcon.vue';
-  import WhatsIcon from '~/common/ui/icons/contacts/WhatsIcon.vue';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import VTitle from '~/common/ui/base/VTitle.vue';
-  import { apiFetch } from '~/common/api/client';
+import { reactive, ref } from 'vue'
+import { apiFetch } from '~/common/api/client'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import VTitle from '~/common/ui/base/VTitle.vue'
+import AddressIcon from '~/common/ui/icons/contacts/AddressIcon.vue'
+import MailIcon from '~/common/ui/icons/contacts/MailIcon.vue'
+import PhoneIcon from '~/common/ui/icons/contacts/PhoneIcon.vue'
+import TelegaIcon from '~/common/ui/icons/contacts/TelegaIcon.vue'
+import WhatsIcon from '~/common/ui/icons/contacts/WhatsIcon.vue'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 
-  const snackbar = ref(false);
-  const rule = [(v: string) => !!v || 'Поле обязательно для заполнения'];
-  const formRef = ref();
-  const isLoading = ref(false);
-  const personalDataConsent = ref(false);
-  const personalDataConsentRules = [(v: boolean) => v || 'Необходимо согласие на обработку данных'];
+const inputUi = {
+  root: 'w-full',
+  base: 'h-11 w-full rounded-xl bg-white text-sm ring-neutral-300 placeholder:text-secondary-400 focus-visible:ring-primary-700'
+}
 
-  const formData = ref({
-    name: '',
-    phone: '',
-    question: '',
-  });
+const toast = useToast()
+const isLoading = ref(false)
+function validate(form: typeof state) {
+  const errors: { name: string, message: string }[] = []
+  if (!form.name.trim())
+    errors.push({ name: 'name', message: 'Введите имя' })
+  if (!/^\+?\d{10,15}$/.test(form.phone)) {
+    errors.push({ name: 'phone', message: 'Введите номер телефона' })
+  }
+  if (!form.consent) {
+    errors.push({ name: 'consent', message: 'Необходимо согласие на обработку данных' })
+  }
+  return errors
+}
 
-  const submit = async () => {
-    if (formRef.value) {
-      const { valid } = await formRef.value.validate();
-      if (!valid) {
-        return;
+const state = reactive({
+  name: '',
+  phone: '',
+  question: '',
+  consent: false
+})
+
+async function submit() {
+  isLoading.value = true
+
+  try {
+    await apiFetch('/api/telegram/callback-submit', {
+      method: 'POST',
+      body: {
+        phone: state.phone,
+        name: state.name.trim(),
+        question: state.question
       }
-    } else {
-      console.error('Form ref is not defined');
-      return;
-    }
-    isLoading.value = true;
-
-    try {
-      await apiFetch('/api/telegram/callback-submit', {
-        method: 'POST',
-        body: {
-          phone: String(formData.value.phone || ''),
-          name: String(formData.value.name || ''),
-          question: String(formData.value.question || ''),
-        },
-      });
-      snackbar.value = true;
-      // Reset form after successful submission
-      formData.value = { name: '', phone: '', question: '' };
-      personalDataConsent.value = false;
-    } catch {
-      alert('Произошла ошибка при отправке!');
-    } finally {
-      isLoading.value = false;
-    }
-  };
+    })
+    toast.add({ title: 'Заявка успешно отправлена!', color: 'success', duration: 4000 })
+    state.name = ''
+    state.phone = ''
+    state.question = ''
+    state.consent = false
+  } catch {
+    toast.add({ title: 'Не удалось отправить заявку', color: 'error', duration: 4000 })
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
-  <v-snackbar v-model="snackbar" color="success" timeout="4000" location="top">
-    <div class="flex items-center gap-2">
-      <v-icon :icom="mdiCheckCircle" />
-      <span>Заявка успешно отправлена!</span>
-    </div>
+  <section class="text-secondary-900">
+    <div class="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+      <div>
+        <VTitle
+          title="Служба бронирования"
+          text="Расскажем о предложениях и подберём жильё под ваш отдых"
+          align="left"
+          font-size="xl"
+        />
 
-    <template #actions>
-      <v-btn color="white" variant="text" @click="snackbar = false">Закрыть</v-btn>
-    </template>
-  </v-snackbar>
-
-  <section class="text-md3-onSurface">
-    <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-      <section class="space-y-7">
-        <header class="space-y-2">
-          <VTitle
-            title="Служба бронирования"
-            text="Расскажем о всех доступных предложениях и подберем самое лучшее для вашего идеального отдыха"
-            align="left"
-            font-size="xl"
-          />
-        </header>
-
-        <ul class="space-y-4 list-none">
-          <li
-            class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
-          >
-            <div class="flex gap-4">
-              <PhoneIcon class="h-12 w-12 text-md3-tertiary" />
-
-              <div class="space-y-2">
-                <div class="text-xs mb-2 font-semibold uppercase tracking-wide text-md3-primary/90">
-                  Телефон
-                </div>
-                <NuxtLink
-                  external
+        <ul class="m-0 flex list-none flex-col gap-6 p-0">
+          <li class="flex gap-4">
+            <PhoneIcon class="h-11 w-11 shrink-0 text-primary-700" />
+            <div>
+              <p class="m-0 text-sm text-secondary-500">
+                Телефон
+              </p>
+              <NuxtLink
+                external
+                href="tel:+79409976702"
+                class="mt-1 block text-xl font-semibold text-secondary-900 no-underline hover:text-primary-700"
+              >
+                +7 (940) 997-67-02
+              </NuxtLink>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <a
                   target="_blank"
-                  href="tel://+79409976702"
-                  class="text-lg font-semibold text-md3-onSurface transition-colors hover:text-md3-primary"
+                  rel="noopener"
+                  href="https://wa.me/79409976702"
+                  class="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium text-primary-700 no-underline hover:bg-primary-50"
                 >
-                  +7 (940) 997-67-02
-                </NuxtLink>
-
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <a
-                    target="_blank"
-                    rel="noopener"
-                    href="https://wa.me/79409976702"
-                    class="inline-flex items-center gap-2 rounded-full border border-md3-outlineVariant px-3 py-1 text-xs font-semibold text-md3-primary transition-colors hover:bg-md3-primaryContainer/40 md:text-sm"
-                  >
-                    <WhatsIcon class="h-4 w-4" />
-                    <span>WhatsApp</span>
-                  </a>
-
-                  <a
-                    target="_blank"
-                    rel="noopener"
-                    href="https://t.me/Laura555auratur"
-                    class="inline-flex items-center gap-2 rounded-full border border-md3-outlineVariant px-3 py-1 text-xs font-semibold text-md3-primary transition-colors hover:bg-md3-primaryContainer/40 md:text-sm"
-                  >
-                    <TelegaIcon class="h-4 w-4" />
-                    <span>Telegram</span>
-                  </a>
-                </div>
+                  <WhatsIcon class="h-4 w-4" />
+                  WhatsApp
+                </a>
+                <a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://t.me/Laura555auratur"
+                  class="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium text-primary-700 no-underline hover:bg-primary-50"
+                >
+                  <TelegaIcon class="h-4 w-4" />
+                  Telegram
+                </a>
               </div>
             </div>
           </li>
-
-          <li
-            class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
-          >
-            <div class="flex gap-4">
-              <AddressIcon class="h-12 w-12 text-md3-primary" />
-
-              <div class="space-y-2">
-                <div class="text-xs mb-2 font-semibold uppercase tracking-wide text-md3-primary/90">
-                  Адрес
-                </div>
-                <div
-                  class="text-lg font-semibold text-md3-onSurface transition-colors hover:text-md3-primary"
-                >
-                  г. Гудаута, Очамчирская 89
-                </div>
-              </div>
+          <li class="flex gap-4">
+            <AddressIcon class="h-11 w-11 shrink-0 text-primary-700" />
+            <div>
+              <p class="m-0 text-sm text-secondary-500">
+                Адрес
+              </p>
+              <p class="m-0 mt-1 text-lg font-semibold">
+                г. Гудаута, Очамчирская 89
+              </p>
             </div>
           </li>
-
-          <li
-            class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-4 py-4 md:px-5 md:py-5"
-          >
-            <div class="flex gap-4">
-              <MailIcon class="h-12 w-12 text-md3-primary" />
-
-              <div class="space-y-2">
-                <div class="text-xs mb-2 font-semibold uppercase tracking-wide text-md3-primary/90">
-                  Почта
-                </div>
-                <NuxtLink
-                  to="mailto:lana.2015lana@mail.ru"
-                  external
-                  target="_blank"
-                  class="text-lg font-semibold text-md3-onSurface transition-colors hover:text-md3-primary"
-                >
-                  lana.2015lana@mail.ru
-                </NuxtLink>
-              </div>
+          <li class="flex gap-4">
+            <MailIcon class="h-11 w-11 shrink-0 text-primary-700" />
+            <div>
+              <p class="m-0 text-sm text-secondary-500">
+                Почта
+              </p>
+              <NuxtLink
+                to="mailto:lana.2015lana@mail.ru"
+                external
+                class="mt-1 block text-lg font-semibold text-secondary-900 no-underline hover:text-primary-700"
+              >
+                lana.2015lana@mail.ru
+              </NuxtLink>
             </div>
           </li>
         </ul>
-      </section>
+      </div>
 
-      <section class="rounded-2xl border border-md3-outlineVariant bg-md3-surface px-6 py-8">
-        <header class="space-y-2 text-center">
-          <h3 class="text-xl font-semibold text-md3-onSurface md:text-2xl">Оставить заявку</h3>
-          <p class="text-sm text-md3-onSurfaceVariant md:text-base">
-            Мы свяжемся с вами в течение 15 минут
-          </p>
-        </header>
+      <div class="rounded-3xl bg-neutral-50 px-6 py-7 md:px-8 md:py-8">
+        <h3 class="m-0 text-2xl font-semibold tracking-tight">
+          Оставить заявку
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-secondary-500">
+          Перезвоним в течение 15 минут
+        </p>
 
-        <div class="mt-6 space-y-4 md:mt-7">
-          <v-form ref="formRef" @submit.prevent="submit">
-            <v-text-field
-              v-model="formData.name"
-              :rules="rule"
-              variant="outlined"
-              label="Ваше имя"
+        <UForm :validate="validate" :state="state" class="mt-6 space-y-4" @submit="submit">
+          <UFormField name="name" label="Ваше имя" required>
+            <UInput v-model="state.name" autocomplete="name" placeholder="Как к вам обращаться" :ui="inputUi" />
+          </UFormField>
+          <div class="[&_[data-slot=root]]:w-full [&_input]:h-11 [&_input]:rounded-xl [&_input]:bg-white [&_input]:ring-neutral-300">
+            <PhoneInput v-model="state.phone" name="phone" label="Телефон" />
+          </div>
+          <UFormField name="question" label="Пожелания">
+            <UTextarea
+              v-model="state.question"
+              :rows="3"
+              autoresize
+              placeholder="Даты, город, сколько человек"
+              :ui="{ root: 'w-full', base: 'w-full rounded-xl bg-white ring-neutral-300 placeholder:text-secondary-400 focus-visible:ring-primary-700' }"
             />
-            <PhoneInput
-              v-model="formData.phone"
-              label="Номер телефона"
-              :rules="rule"
-              variant="outlined"
-            />
-            <v-textarea
-              v-model="formData.question"
-              label="Пожелания (необязательно)"
-              variant="outlined"
-              rows="3"
-              auto-grow
-            />
+          </UFormField>
 
-            <v-checkbox
-              v-model="personalDataConsent"
-              :rules="personalDataConsentRules"
-              color="primary"
-              hide-details="auto"
-              class="mt-2"
-            >
+          <UFormField name="consent">
+            <UCheckbox v-model="state.consent">
               <template #label>
-                <span class="text-sm text-md3-onSurfaceVariant">
-                  Я соглашаюсь с
-                  <NuxtLink to="/obrabotka-personalnyh-dannyh" class="ml-1">
-                    обработкой персональных данных
+                <span class="text-sm leading-snug text-secondary-500">
+                  Соглашаюсь на
+                  <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary-700">
+                    обработку персональных данных
                   </NuxtLink>
                 </span>
               </template>
-            </v-checkbox>
+            </UCheckbox>
+          </UFormField>
 
-            <BtnPrimary :loading="isLoading" type="submit" block>Отправить заявку</BtnPrimary>
-            <p class="text-[14px] text-md3-onSurfaceVariant text-center mt-6">
-              Отправляя заявку на бронирование, вы соглашаетесь c
-              <NuxtLink to="/obrabotka-personalnyh-dannyh">обработкой персональных данных</NuxtLink>
-              и
-              <NuxtLink to="/polzovatelskoe-soglashenie"
-                >условиями пользовательских соглашений</NuxtLink
-              >
-            </p>
-          </v-form>
-        </div>
-      </section>
+          <BtnPrimary :loading="isLoading" type="submit" block class="rounded-full">
+            Отправить заявку
+          </BtnPrimary>
+          <p class="m-0 text-center text-xs leading-relaxed text-secondary-500">
+            Отправляя заявку, вы соглашаетесь с
+            <NuxtLink to="/polzovatelskoe-soglashenie" class="text-primary-700">
+              пользовательским соглашением
+            </NuxtLink>
+          </p>
+        </UForm>
+      </div>
     </div>
   </section>
 </template>

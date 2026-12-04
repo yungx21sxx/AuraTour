@@ -1,114 +1,135 @@
 <script setup lang="ts">
-  import type {
-    ICitySearchItem,
-    IHotelSearchItem,
-    IListingTypeSearchItem,
-    IMultiSearchResponse,
-  } from '#shared/types/response/search.response';
-  import { mdiBed, mdiCityVariantOutline, mdiHomeOutline, mdiMagnify } from '@mdi/js';
-  import { apiFetch } from '~/common/api/client';
-  import { useDebounce } from '~/common/lib/useDebounce';
-  import useShowListingCount from '~/common/lib/useShowListingCount';
-  import BookingSuggestion from './BookingSuggestion.vue';
+import type {
+  ICitySearchItem,
+  IHotelSearchItem,
+  IListingTypeSearchItem,
+  IMultiSearchResponse
+} from '#shared/types/response/search.response'
+import { apiFetch } from '~/common/api/client'
+import { useDebounce } from '~/common/lib/useDebounce'
+import useShowListingCount from '~/common/lib/useShowListingCount'
+import BookingSuggestion from './BookingSuggestion.vue'
 
-  interface Props {
-    cities: ICitySearchItem[];
-    listingTypes: IListingTypeSearchItem[];
-    onlySearch?: boolean;
+interface Props {
+  cities: ICitySearchItem[]
+  listingTypes: IListingTypeSearchItem[]
+  onlySearch?: boolean
+}
+
+interface Emits {
+  (e: 'citySelect', city: ICitySearchItem): void
+  (e: 'listingTypeSelect', type: IListingTypeSearchItem): void
+  (e: 'hotelSelect', hotel: IHotelSearchItem): void
+  (e: 'input', value: string): void
+  (e: 'active'): void
+}
+
+defineProps<Props>()
+const emit = defineEmits<Emits>()
+
+const searchQuery = ref<string>('')
+const isLoading = ref(false)
+const multiSearchResults = ref<IMultiSearchResponse | null>(null)
+const showListingCount = useShowListingCount()
+
+// Функция для выполнения поиска с debounce
+const debouncedSearch = useDebounce(async () => {
+  if (!searchQuery.value?.trim()) {
+    multiSearchResults.value = null
+    return
   }
 
-  interface Emits {
-    (e: 'citySelect', city: ICitySearchItem): void;
-    (e: 'listingTypeSelect', type: IListingTypeSearchItem): void;
-    (e: 'hotelSelect', hotel: IHotelSearchItem): void;
-    (e: 'input', value: string): void;
-    (e: 'active'): void;
+  try {
+    isLoading.value = true
+    const response = await apiFetch<IMultiSearchResponse>(
+      `/api/search/multi?query=${encodeURIComponent(searchQuery.value)}`
+    )
+    multiSearchResults.value = response
+  } catch (error) {
+    console.error('Ошибка при поиске:', error)
+  } finally {
+    isLoading.value = false
   }
+}, 300)
 
-  defineProps<Props>();
-  const emit = defineEmits<Emits>();
+// Отслеживаем изменения в поисковом запросе
+watch(searchQuery, (newValue) => {
+  emit('input', newValue)
+  debouncedSearch()
+})
 
-  const searchQuery = ref<string>('');
-  const isLoading = ref(false);
-  const multiSearchResults = ref<IMultiSearchResponse | null>(null);
-  const showListingCount = useShowListingCount();
+// Вычисляемое свойство для проверки наличия результатов поиска
+const hasSearchResults = computed(() => {
+  if (!multiSearchResults.value)
+    return false
 
-  // Функция для выполнения поиска с debounce
-  const debouncedSearch = useDebounce(async () => {
-    if (!searchQuery.value?.trim()) {
-      multiSearchResults.value = null;
-      return;
-    }
+  const { cities, listingTypes, hotels } = multiSearchResults.value
+  return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0
+})
 
-    try {
-      isLoading.value = true;
-      const response = await apiFetch<IMultiSearchResponse>(
-        `/api/search/multi?query=${encodeURIComponent(searchQuery.value)}`,
-      );
-      multiSearchResults.value = response;
-    } catch (error) {
-      console.error('Ошибка при поиске:', error);
-    } finally {
-      isLoading.value = false;
-    }
-  }, 300);
+const clearSearchQuery = () => (searchQuery.value = '')
 
-  // Отслеживаем изменения в поисковом запросе
-  watch(searchQuery, (newValue) => {
-    emit('input', newValue);
-    debouncedSearch();
-  });
+function onCitySelect(city: ICitySearchItem) {
+  clearSearchQuery()
+  emit('citySelect', city)
+}
 
-  // Вычисляемое свойство для проверки наличия результатов поиска
-  const hasSearchResults = computed(() => {
-    if (!multiSearchResults.value) return false;
+function onListingTypeSelect(type: IListingTypeSearchItem) {
+  clearSearchQuery()
+  emit('listingTypeSelect', type)
+}
 
-    const { cities, listingTypes, hotels } = multiSearchResults.value;
-    return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0;
-  });
+function onHotelSelect(hotel: IHotelSearchItem) {
+  clearSearchQuery()
+  emit('hotelSelect', hotel)
+}
 
-  const clearSearchQuery = () => (searchQuery.value = '');
-
-  function onCitySelect(city: ICitySearchItem) {
-    clearSearchQuery();
-    emit('citySelect', city);
-  }
-
-  function onListingTypeSelect(type: IListingTypeSearchItem) {
-    clearSearchQuery();
-    emit('listingTypeSelect', type);
-  }
-
-  function onHotelSelect(hotel: IHotelSearchItem) {
-    clearSearchQuery();
-    emit('hotelSelect', hotel);
-  }
-
-  function onInputFocus() {
-    emit('input', searchQuery.value);
-  }
+function onInputFocus() {
+  emit('input', searchQuery.value)
+}
 </script>
 
 <template>
   <div class="booking-search-location">
     <div class="search-input">
-      <v-text-field
+      <UInput
         v-model="searchQuery"
-        :clearable="true"
+        size="lg"
         placeholder="Найти город, тип жилья или отель"
-        :prepend-inner-icon="mdiMagnify"
-        variant="outlined"
-        hide-details
-        color="md3-primary"
-        class="search-field"
+        class="w-full"
+        :ui="{
+          root: 'w-full',
+          base: 'h-11 rounded-full bg-neutral-50 ps-11 text-sm ring-neutral-300 placeholder:text-secondary-400 hover:bg-white focus-visible:bg-white focus-visible:ring-primary-700',
+          leading: 'ps-4',
+          trailing: 'pe-1.5'
+        }"
         @input="onInputFocus"
-        @click:clear="searchQuery = ''"
-      ></v-text-field>
+      >
+        <template #leading>
+          <UIcon name="i-lucide-search" class="size-[18px] text-primary-700" />
+        </template>
+        <template v-if="searchQuery" #trailing>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            square
+            aria-label="Очистить"
+            class="rounded-full text-secondary-500"
+            @click="searchQuery = ''"
+          >
+            <UIcon name="i-lucide-x" class="size-4" />
+          </UButton>
+        </template>
+      </UInput>
     </div>
 
     <div class="search-results">
       <div v-if="isLoading" class="loading">
-        <v-progress-circular indeterminate color="md3-primary" size="32"></v-progress-circular>
+        <span
+          class="h-8 w-8 animate-spin rounded-full border-2 border-primary-700 border-t-transparent"
+          aria-hidden="true"
+        />
       </div>
 
       <div v-else-if="searchQuery.length > 0 && multiSearchResults" class="mt-8">
@@ -116,11 +137,7 @@
           <!-- Результаты поиска городов -->
           <div v-if="multiSearchResults.cities.length > 0" class="search-section">
             <h4 class="section-title">
-              <v-icon
-                :icon="mdiCityVariantOutline"
-                size="18"
-                class="text-md3-primary mr-2"
-              ></v-icon>
+              <UIcon name="i-lucide-building" class="size-[18px] mr-2 text-primary-700" />
               Города
             </h4>
             <div class="results-list">
@@ -135,15 +152,15 @@
                     <span class="result-title">{{ city.cityName }}</span>
                     <span class="result-subtitle">{{ city.regionName }}</span>
                   </div>
-                  <v-chip
+                  <UBadge
                     v-if="showListingCount"
-                    size="small"
-                    color="md3-primary"
-                    variant="tonal"
+                    size="sm"
+                    color="primary"
+                    variant="soft"
                     class="result-count"
                   >
                     {{ city.listingsCount }}
-                  </v-chip>
+                  </UBadge>
                 </div>
               </div>
             </div>
@@ -152,7 +169,7 @@
           <!-- Результаты поиска типов жилья -->
           <div v-if="multiSearchResults.listingTypes.length > 0" class="search-section">
             <h4 class="section-title">
-              <v-icon :icon="mdiHomeOutline" size="18" class="text-md3-primary mr-2"></v-icon>
+              <UIcon name="i-lucide-house" class="size-[18px] mr-2 text-primary-700" />
               Типы жилья
             </h4>
             <div class="results-list">
@@ -166,15 +183,15 @@
                   <div class="result-info">
                     <span class="result-title">{{ type.name }}</span>
                   </div>
-                  <v-chip
+                  <UBadge
                     v-if="showListingCount"
-                    size="small"
-                    color="md3-primary"
-                    variant="tonal"
+                    size="sm"
+                    color="primary"
+                    variant="soft"
                     class="result-count"
                   >
                     {{ type.listingsCount }}
-                  </v-chip>
+                  </UBadge>
                 </div>
               </div>
             </div>
@@ -183,7 +200,7 @@
           <!-- Результаты поиска отелей -->
           <div v-if="multiSearchResults.hotels.length > 0" class="search-section">
             <h4 class="section-title">
-              <v-icon :icon="mdiBed" size="18" class="text-md3-primary mr-2"></v-icon>
+              <UIcon name="i-lucide-bed" class="size-[18px] mr-2 text-primary-700" />
               Отели
             </h4>
             <div class="results-list">
@@ -203,8 +220,10 @@
           </div>
         </div>
         <div v-else class="no-results">
-          <v-icon :icon="mdiMagnify" size="48" class="text-md3-outline mb-2"></v-icon>
-          <p class="text-md3-onSurfaceVariant">Ничего не найдено по запросу "{{ searchQuery }}"</p>
+          <UIcon name="i-lucide-search" class="size-12 mb-2 text-secondary-400" />
+          <p class="text-secondary-500">
+            Ничего не найдено по запросу "{{ searchQuery }}"
+          </p>
         </div>
       </div>
 
@@ -222,16 +241,6 @@
 
 <style scoped lang="scss">
   .booking-search-location {
-    .search-field {
-      :deep(.v-field__outline) {
-        --v-field-border-opacity: 0.12;
-      }
-
-      :deep(.v-field--focused .v-field__outline) {
-        --v-field-border-width: 2px;
-      }
-    }
-
     .loading {
       display: flex;
       justify-content: center;
@@ -240,8 +249,7 @@
     }
 
     .results-container {
-      //max-height: 400px;
-      overflow-y: auto;
+      overflow: visible;
 
       &::-webkit-scrollbar {
         width: 4px;
@@ -252,7 +260,7 @@
       }
 
       &::-webkit-scrollbar-thumb {
-        background: rgba(var(--v-theme-md3-outline), 0.3);
+        background: color-mix(in srgb, var(--color-secondary-400) 30%, transparent);
         border-radius: 2px;
       }
     }
@@ -270,7 +278,7 @@
       align-items: center;
       font-size: 14px;
       font-weight: 600;
-      color: rgb(var(--v-theme-md3-onSurface));
+      color: var(--color-secondary-900);
       margin-bottom: 8px;
       letter-spacing: 0.1px;
     }
@@ -289,7 +297,7 @@
       background: transparent;
 
       &:active {
-        background: rgba(var(--v-theme-md3-primary), 0.12);
+        background: color-mix(in srgb, var(--color-primary-700) 12%, transparent);
         transform: translateY(0);
       }
     }
@@ -312,7 +320,7 @@
     .result-title {
       font-size: 14px;
       font-weight: 500;
-      color: rgb(var(--v-theme-md3-onSurface));
+      color: var(--color-secondary-900);
       line-height: 1.4;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -321,7 +329,7 @@
 
     .result-subtitle {
       font-size: 12px;
-      color: rgb(var(--v-theme-md3-onSurfaceVariant));
+      color: var(--color-secondary-500);
       line-height: 1.3;
       overflow: hidden;
       text-overflow: ellipsis;

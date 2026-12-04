@@ -1,15 +1,15 @@
-import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
-import type { FiltersDTO } from '#shared/types/dto/filters.dto';
+import type { FiltersDTO } from '#shared/types/dto/filters.dto'
+import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types'
 
-export type { FiltersDTO };
+export type { FiltersDTO }
 
 export interface IFiltersInput extends Omit<FiltersDTO, 'priceFrom' | 'priceTo'> {
-  priceRange: [number, number] | null;
+  priceRange: [number, number] | null
 }
 
 export interface GetAvailableListingsDTO {
-  booking: BookingInfoDTO;
-  filters: FiltersDTO;
-  sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early';
-  managerId: null | number;
+  booking: BookingInfoDTO
+  filters: FiltersDTO
+  sortBy: 'increase' | 'decrease' | 'popularity' | 'sea-distance' | 'last' | 'early'
+  managerId: null | number
 }

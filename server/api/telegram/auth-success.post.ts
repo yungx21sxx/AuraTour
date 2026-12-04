@@ -1,35 +1,35 @@
-import { defineEventHandler, readBody } from 'h3';
-import { telegramService } from '#server/modules/telegram';
-import { prisma } from '#server/db/prisma';
+import { defineEventHandler, readBody } from 'h3'
+import { prisma } from '#server/db/prisma'
+import { telegramService } from '#server/modules/telegram'
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody<{ telegramId: number }>(event);
+  const body = await readBody<{ telegramId: number }>(event)
 
-  const user = event.context.user;
+  const user = event.context.user
 
   if (!user) {
-    throw createError({ statusCode: 401, message: 'Пользователь не авторизован' });
+    throw createError({ statusCode: 401, message: 'Пользователь не авторизован' })
   }
 
   const userFromDb = await prisma.user.findUnique({
     where: {
-      id: user.id,
-    },
-  });
+      id: user.id
+    }
+  })
 
   if (!userFromDb) {
-    throw createError({ statusCode: 404, message: 'Пользователь не найден' });
+    throw createError({ statusCode: 404, message: 'Пользователь не найден' })
   }
 
   await prisma.user.update({
     where: {
-      id: user.id,
+      id: user.id
     },
     data: {
-      telegramId: body.telegramId,
-    },
-  });
+      telegramId: body.telegramId
+    }
+  })
 
-  await telegramService.notifyUserAuthSuccess(body.telegramId);
-  return { success: true };
-});
+  await telegramService.notifyUserAuthSuccess(body.telegramId)
+  return { success: true }
+})

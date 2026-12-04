@@ -1,10 +1,10 @@
-import { getAuthorizedAleanService } from './session';
-import { AleanService } from './soap';
-import { prisma } from '#server/db/prisma';
-import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap'
+import { prisma } from '#server/db/prisma'
+import { getAuthorizedAleanService } from './session'
+import { AleanService } from './soap'
 
 function normalizeDate(dateValue: string) {
-  return dateValue.split('T')[0] ?? dateValue;
+  return dateValue.split('T')[0] ?? dateValue
 }
 
 function normalizeReservationParams(params: ReservationParams): ReservationParams {
@@ -13,35 +13,35 @@ function normalizeReservationParams(params: ReservationParams): ReservationParam
     checkInDate: normalizeDate(params.checkInDate),
     checkOutDate: normalizeDate(params.checkOutDate),
     adults: params.adults,
-    childrenAges: params.childrenAges ?? [],
-  };
+    childrenAges: params.childrenAges ?? []
+  }
 }
 
 export async function getAleanAvailabilityWithRetry(
   params: ReservationParams,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ReservationAbodeTable> {
-  const normalizedParams = normalizeReservationParams(params);
+  const normalizedParams = normalizeReservationParams(params)
 
-  const { aleanService, sessionId } = await getAuthorizedAleanService(signal);
+  const { aleanService, sessionId } = await getAuthorizedAleanService(signal)
 
   try {
-    return await aleanService.getAvailability(normalizedParams, sessionId, signal);
+    return await aleanService.getAvailability(normalizedParams, sessionId, signal)
   } catch (error) {
-    console.error('Ошибка при получении данных о доступности:', error);
+    console.error('Ошибка при получении данных о доступности:', error)
 
-    const newAleanService = new AleanService('');
-    const newSessionId = await newAleanService.login(signal);
+    const newAleanService = new AleanService('')
+    const newSessionId = await newAleanService.login(signal)
 
     if (!newSessionId) {
-      throw new Error('Не удалось получить новую сессию Alean');
+      throw new Error('Не удалось получить новую сессию Alean')
     }
 
     await prisma.aleanSession.create({
-      data: { sessionId: newSessionId },
-    });
+      data: { sessionId: newSessionId }
+    })
 
-    const retryAleanService = new AleanService(newSessionId);
-    return await retryAleanService.getAvailability(normalizedParams, newSessionId, signal);
+    const retryAleanService = new AleanService(newSessionId)
+    return await retryAleanService.getAvailability(normalizedParams, newSessionId, signal)
   }
 }

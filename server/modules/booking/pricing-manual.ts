@@ -1,40 +1,41 @@
-import { prisma } from '#server/db/prisma';
-import { calculateExtraPlaceCost } from '#shared/booking/extraPlaceCost';
-import { PriceUtils } from '#shared/utils/price.utils';
+import type { BookingGuestsInput, CalculatedPriceSummary } from './pricing-shared'
+import { prisma } from '#server/db/prisma'
+import { calculateExtraPlaceCost } from '#shared/booking/extraPlaceCost'
 
+import { PriceUtils } from '#shared/utils/price.utils'
 import {
+
   buildPriceSummary,
-  parseAndValidateDates,
-  type BookingGuestsInput,
-  type CalculatedPriceSummary,
-} from './pricing-shared';
+
+  parseAndValidateDates
+} from './pricing-shared'
 
 interface ManualBookingCalculationInput extends BookingGuestsInput {
-  listingId: number;
-  roomId?: number | null;
-  checkIn: string;
-  checkOut: string;
+  listingId: number
+  roomId?: number | null
+  checkIn: string
+  checkOut: string
 }
 
 export interface ManualBookingCalculationResult {
-  listingId: number;
-  roomId: number | null;
-  listingTitle: string;
-  roomName: string | null;
-  isHotelType: boolean;
-  price: CalculatedPriceSummary;
+  listingId: number
+  roomId: number | null
+  listingTitle: string
+  roomName: string | null
+  isHotelType: boolean
+  price: CalculatedPriceSummary
 }
 
-const priceUtils = new PriceUtils();
+const priceUtils = new PriceUtils()
 
 export async function calculateManualBookingPrice(
-  input: ManualBookingCalculationInput,
+  input: ManualBookingCalculationInput
 ): Promise<ManualBookingCalculationResult> {
-  const { checkInDate, checkOutDate } = parseAndValidateDates(input.checkIn, input.checkOut);
+  const { checkInDate, checkOutDate } = parseAndValidateDates(input.checkIn, input.checkOut)
 
   const listing = await prisma.listing.findUnique({
     where: {
-      id: input.listingId,
+      id: input.listingId
     },
     include: {
       manualListingData: {
@@ -42,70 +43,70 @@ export async function calculateManualBookingPrice(
           pricePeriods: true,
           rooms: {
             include: {
-              pricePeriods: true,
-            },
-          },
-        },
-      },
-    },
-  });
+              pricePeriods: true
+            }
+          }
+        }
+      }
+    }
+  })
 
   if (!listing || !listing.manualListingData) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Объект не найден',
-    });
+      statusMessage: 'Объект не найден'
+    })
   }
 
-  const isHotelType = listing.manualListingData.rooms.length > 0;
+  const isHotelType = listing.manualListingData.rooms.length > 0
   const extraPlaceOptions = {
     extraPlaceFreeAge: listing.manualListingData.extraPlaceFreeAge,
-    extraPlacePrice: listing.manualListingData.extraPlacePrice,
-  };
+    extraPlacePrice: listing.manualListingData.extraPlacePrice
+  }
 
   if (isHotelType) {
     if (!input.roomId) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Не указан номер для бронирования',
-      });
+        statusMessage: 'Не указан номер для бронирования'
+      })
     }
 
-    const room = listing.manualListingData.rooms.find((item) => item.id === input.roomId);
+    const room = listing.manualListingData.rooms.find(item => item.id === input.roomId)
 
     if (!room) {
       throw createError({
         statusCode: 404,
-        statusMessage: 'Номер не найден',
-      });
+        statusMessage: 'Номер не найден'
+      })
     }
 
     const extraCost = calculateExtraPlaceCost(
       extraPlaceOptions,
       input,
       room.places ?? 0,
-      room.extraPlaces ?? 0,
-    );
+      room.extraPlaces ?? 0
+    )
 
     if (extraCost === null) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Номер недоступен для выбранного количества гостей',
-      });
+        statusMessage: 'Номер недоступен для выбранного количества гостей'
+      })
     }
 
     const basePrice = priceUtils.calculateManualPrices(
       room.pricePeriods,
       room.minPrice,
       checkInDate,
-      checkOutDate,
-    );
+      checkOutDate
+    )
 
     if (!basePrice) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Не удалось рассчитать стоимость бронирования',
-      });
+        statusMessage: 'Не удалось рассчитать стоимость бронирования'
+      })
     }
 
     return {
@@ -114,36 +115,36 @@ export async function calculateManualBookingPrice(
       listingTitle: listing.title,
       roomName: room.name,
       isHotelType: true,
-      price: buildPriceSummary(basePrice.totalPrice + extraCost, basePrice.nightsCount),
-    };
+      price: buildPriceSummary(basePrice.totalPrice + extraCost, basePrice.nightsCount)
+    }
   }
 
   const extraCost = calculateExtraPlaceCost(
     extraPlaceOptions,
     input,
     listing.manualListingData.places ?? 0,
-    listing.manualListingData.extraPlacesCount ?? 0,
-  );
+    listing.manualListingData.extraPlacesCount ?? 0
+  )
 
   if (extraCost === null) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Объект недоступен для выбранного количества гостей',
-    });
+      statusMessage: 'Объект недоступен для выбранного количества гостей'
+    })
   }
 
   const basePrice = priceUtils.calculateManualPrices(
     listing.manualListingData.pricePeriods,
     listing.minPrice,
     checkInDate,
-    checkOutDate,
-  );
+    checkOutDate
+  )
 
   if (!basePrice) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Не удалось рассчитать стоимость бронирования',
-    });
+      statusMessage: 'Не удалось рассчитать стоимость бронирования'
+    })
   }
 
   return {
@@ -152,6 +153,6 @@ export async function calculateManualBookingPrice(
     listingTitle: listing.title,
     roomName: null,
     isHotelType: false,
-    price: buildPriceSummary(basePrice.totalPrice + extraCost, basePrice.nightsCount),
-  };
+    price: buildPriceSummary(basePrice.totalPrice + extraCost, basePrice.nightsCount)
+  }
 }

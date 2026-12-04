@@ -1,53 +1,31 @@
 <script setup lang="ts">
-  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
-  import GalleryToolbar from '~/modules/Listing/widgets/gallery/ui/GalleryToolbar.vue';
-  const { currentPhoto, galleyThumbsModalIsOpen, previewPhotos: photos } = useListingGallery();
+import AppModal from '~/common/ui/base/AppModal.vue'
+import { useListingGallery } from '~/modules/Listing/features/listing-gallery'
 
-  function openGalleryModal(index: number) {
-    currentPhoto.value.index = index;
-    currentPhoto.value.modal = true;
-  }
+const { currentPhoto, galleyThumbsModalIsOpen, previewPhotos: photos } = useListingGallery()
+
+function openGalleryModal(index: number) {
+  currentPhoto.value.index = index
+  currentPhoto.value.modal = true
+}
 </script>
 
 <template>
-  <v-dialog v-model="galleyThumbsModalIsOpen" scrollable fullscreen>
-    <v-card rounded="0">
-      <GalleryToolbar class="fixed top-0" @on-close="galleyThumbsModalIsOpen = false" />
-      <div class="wrapper gallery-thumbs">
-        <img
-          v-for="(photo, index) of photos"
-          :key="index"
-          loading="lazy"
-          :src="photo.url"
-          class="gallery__img"
-          @click="openGalleryModal(index)"
-        />
-      </div>
-    </v-card>
-  </v-dialog>
+  <AppModal
+    v-model:open="galleyThumbsModalIsOpen"
+    title="Все фото"
+    modal-class="w-[min(960px,calc(100vw-2rem))] max-w-none"
+  >
+    <div class="grid grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 sm:gap-3">
+      <button
+        v-for="(photo, index) of photos"
+        :key="index"
+        type="button"
+        class="overflow-hidden rounded-xl"
+        @click="openGalleryModal(index)"
+      >
+        <img :src="photo.url" alt="" class="aspect-[4/3] w-full object-cover" loading="lazy">
+      </button>
+    </div>
+  </AppModal>
 </template>
-
-<style scoped lang="scss">
-  .gallery-thumbs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 16px;
-    align-items: center;
-    padding: 102px 0 32px 0;
-
-    @media screen and (max-width: 650px) {
-      padding: 80px 0 32px 0;
-      gap: 8px;
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  .gallery__img {
-    width: 100%;
-    height: 267px;
-    object-fit: cover;
-    @media screen and (max-width: 650px) {
-      height: 180px;
-    }
-  }
-</style>

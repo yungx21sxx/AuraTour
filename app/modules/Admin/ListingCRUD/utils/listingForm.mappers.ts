@@ -1,20 +1,20 @@
-import type { Feature } from '@yandex/ymaps3-types';
+import type { Feature } from '@yandex/ymaps3-types'
 
 import type {
   ListingOwnerData,
-  ListingUpdateDataResponse,
-} from '#shared/types/response/listing-update-data.response';
-import type { ListingCreateFormData } from '~/modules/Admin/ListingCRUD/types/form-data.types';
+  ListingUpdateDataResponse
+} from '#shared/types/response/listing-update-data.response'
+import type { ListingCreateFormData } from '~/modules/Admin/ListingCRUD/types/form-data.types'
 
 function sortPhotosByPosition<T extends { position?: number }>(photos: T[]): T[] {
-  return [...photos].sort((left, right) => (left.position ?? 0) - (right.position ?? 0));
+  return [...photos].sort((left, right) => (left.position ?? 0) - (right.position ?? 0))
 }
 
 export function mapUpdateDataToFormData(response: ListingUpdateDataResponse): {
-  formData: ListingCreateFormData;
-  ownerData: ListingOwnerData | null;
-  listingToUpdateId: number;
-  manualListingId: number | null;
+  formData: ListingCreateFormData
+  ownerData: ListingOwnerData | null
+  listingToUpdateId: number
+  manualListingId: number | null
 } {
   return {
     formData: {
@@ -36,7 +36,7 @@ export function mapUpdateDataToFormData(response: ListingUpdateDataResponse): {
       flatProperties: response.flatProperties ?? {
         elevator: false,
         floor: null,
-        maxFloor: null,
+        maxFloor: null
       },
       seaDistance: response.seaDistance,
       area: response.area,
@@ -48,24 +48,24 @@ export function mapUpdateDataToFormData(response: ListingUpdateDataResponse): {
       photos: sortPhotosByPosition(response.photos),
       videos: [...response.videos],
       pricePeriods: [...response.pricePeriods],
-      rooms: response.rooms.map((room) => ({
+      rooms: response.rooms.map(room => ({
         ...room,
         photos: sortPhotosByPosition(room.photos),
         pricePeriods: [...room.pricePeriods],
-        amenities: [...room.amenities],
-      })),
+        amenities: [...room.amenities]
+      }))
     },
     ownerData: response.owner,
     listingToUpdateId: response.id,
-    manualListingId: response.manualListingId,
-  };
+    manualListingId: response.manualListingId
+  }
 }
 
 export function setAddressFromFeature(formData: ListingCreateFormData, address: Feature) {
-  formData.address = address.properties.name;
+  formData.address = address.properties.name
 
   if (address.geometry) {
-    formData.coords.longitude = address.geometry.coordinates[0];
-    formData.coords.width = address.geometry.coordinates[1];
+    formData.coords.longitude = address.geometry.coordinates[0]
+    formData.coords.width = address.geometry.coordinates[1]
   }
 }

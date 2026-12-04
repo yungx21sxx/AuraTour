@@ -1,106 +1,94 @@
-import { defineStore } from 'pinia';
+export type NotificationType = 'success' | 'error' | 'info' | 'warning'
 
-export type NotificationType = 'success' | 'error' | 'info' | 'warning';
+export interface NotificationInput {
+  title: string
+  message?: string
+  type?: NotificationType
+  timeout?: number
+}
 
-export type NotificationInput = {
-  title?: string;
-  message: string;
-  type?: NotificationType;
-  timeout?: number;
-};
+function resolveToastColor(type: NotificationType) {
+  switch (type) {
+    case 'success':
+      return 'success'
+    case 'error':
+      return 'error'
+    case 'warning':
+      return 'warning'
+    case 'info':
+    default:
+      return 'info'
+  }
+}
 
-type NotificationItem = {
-  id: number;
-  title: string | null;
-  message: string;
-  type: NotificationType;
-  timeout: number;
-};
+function normalizeTitle(title?: string) {
+  return title?.trim() || undefined
+}
 
-export const useNotificationStore = defineStore('notificationStore', {
-  state: () => ({
-    current: null as NotificationItem | null,
-    isVisible: false,
-    queue: [] as NotificationItem[],
-    nextId: 1,
-  }),
+function normalizeMessage(message?: string) {
+  return message?.trim() || undefined
+}
 
-  actions: {
-    push(input: NotificationInput) {
-      const item: NotificationItem = {
-        id: this.nextId++,
-        title: input.title?.trim() || null,
-        message: input.message,
-        type: input.type ?? 'info',
-        timeout: input.timeout ?? (input.type === 'error' ? 5000 : 3200),
-      };
+export function useNotificationStore() {
+  const toast = useToast()
 
-      this.queue.push(item);
+  const push = (input: NotificationInput) => {
+    const type = input.type ?? 'info'
+    const description = normalizeMessage(input.message)
+    const item = toast.add({
+      title: normalizeTitle(input.title),
+      ...(description ? { description } : {}),
+      orientation: description ? 'vertical' : 'horizontal',
+      close: {
+        size: 'xs'
+      },
+      color: resolveToastColor(type),
+      duration: input.timeout ?? 5000
+    })
 
-      if (!this.current) {
-        this.showNext();
+    return item.id
+  }
+
+  return {
+    push,
+    success(title: string, message?: string) {
+      return push({
+        title,
+        message,
+        type: 'success'
+      })
+    },
+    error(title: string, message?: string) {
+      return push({
+        title,
+        message,
+        type: 'error'
+      })
+    },
+    info(title: string, message?: string) {
+      return push({
+        title,
+        message,
+        type: 'info'
+      })
+    },
+    warning(title: string, message?: string) {
+      return push({
+        title,
+        message,
+        type: 'warning'
+      })
+    },
+    close(id?: string | number) {
+      if (id !== undefined) {
+        toast.remove(id)
+        return
       }
 
-      return item.id;
+      toast.clear()
     },
-
-    success(message: string, title?: string) {
-      return this.push({
-        title,
-        message,
-        type: 'success',
-      });
-    },
-
-    error(message: string, title?: string) {
-      return this.push({
-        title,
-        message,
-        type: 'error',
-      });
-    },
-
-    info(message: string, title?: string) {
-      return this.push({
-        title,
-        message,
-        type: 'info',
-      });
-    },
-
-    warning(message: string, title?: string) {
-      return this.push({
-        title,
-        message,
-        type: 'warning',
-      });
-    },
-
-    close() {
-      this.handleVisibilityChange(false);
-    },
-
-    handleVisibilityChange(value: boolean) {
-      if (value) {
-        this.isVisible = true;
-        return;
-      }
-
-      this.isVisible = false;
-      this.current = null;
-      this.showNext();
-    },
-
     clear() {
-      this.current = null;
-      this.isVisible = false;
-      this.queue = [];
-    },
-
-    showNext() {
-      const nextItem = this.queue.shift() ?? null;
-      this.current = nextItem;
-      this.isVisible = Boolean(nextItem);
-    },
-  },
-});
+      toast.clear()
+    }
+  }
+}

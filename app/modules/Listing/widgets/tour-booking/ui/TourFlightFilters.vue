@@ -1,309 +1,234 @@
 <script setup lang="ts">
-  import type {
-    TourBaggageFilter,
-    TourDeparturePeriod,
-    TourFlightFilterOptions,
-    TourFlightFilters,
-    TourFlightSort,
-    TourRefundFilter,
-  } from '~/modules/Listing/features/tour-booking';
+import type {
+  TourBaggageFilter,
+  TourDeparturePeriod,
+  TourFlightFilterOptions,
+  TourFlightFilters,
+  TourRefundFilter
+} from '~/modules/Listing/features/tour-booking'
 
-  const filters = defineModel<TourFlightFilters>({ required: true });
+const props = defineProps<{
+  options: TourFlightFilterOptions
+}>()
 
-  const props = defineProps<{
-    options: TourFlightFilterOptions;
-  }>();
+const filters = defineModel<TourFlightFilters>({ required: true })
 
-  const emit = defineEmits<{
-    reset: [];
-  }>();
+const sortOptions = [
+  { value: 'cheapest', label: 'Сначала дешевле' },
+  { value: 'expensive', label: 'Сначала дороже' },
+  { value: 'earliest', label: 'Ранний вылет' },
+  { value: 'latest', label: 'Поздний вылет' }
+]
 
-  const baggageOptions: Array<{ value: TourBaggageFilter; label: string }> = [
-    { value: 'any', label: 'Не важно' },
-    { value: 'included', label: 'Багаж включён' },
-    { value: 'none', label: 'Без багажа' },
-  ];
+const baggageOptions: Array<{ value: TourBaggageFilter, label: string }> = [
+  { value: 'any', label: 'Не важно' },
+  { value: 'included', label: 'Багаж включён' },
+  { value: 'none', label: 'Без багажа' }
+]
 
-  const refundOptions: Array<{ value: TourRefundFilter; label: string }> = [
-    { value: 'any', label: 'Не важно' },
-    { value: 'refundable', label: 'Возвратный' },
-    { value: 'nonrefundable', label: 'Невозвратный' },
-  ];
+const refundOptions: Array<{ value: TourRefundFilter, label: string }> = [
+  { value: 'any', label: 'Не важно' },
+  { value: 'refundable', label: 'Возвратный' },
+  { value: 'nonrefundable', label: 'Невозвратный' }
+]
 
-  const periodOptions: Array<{ value: TourDeparturePeriod; label: string }> = [
-    { value: 'morning', label: 'Утро, 05:00–11:59' },
-    { value: 'day', label: 'День, 12:00–17:59' },
-    { value: 'evening', label: 'Вечер и ночь, 18:00–04:59' },
-  ];
+const periodOptions: Array<{ value: TourDeparturePeriod, label: string }> = [
+  { value: 'morning', label: 'Утро, 05:00–11:59' },
+  { value: 'day', label: 'День, 12:00–17:59' },
+  { value: 'evening', label: 'Вечер и ночь, 18:00–04:59' }
+]
 
-  const sortOptions: Array<{ value: TourFlightSort; title: string }> = [
-    { value: 'cheapest', title: 'Сначала дешевле' },
-    { value: 'expensive', title: 'Сначала дороже' },
-    { value: 'earliest', title: 'Ранний вылет' },
-    { value: 'latest', title: 'Поздний вылет' },
-  ];
+const showPrice = computed(() => props.options.priceMax > props.options.priceMin)
+const showDepartureCarriers = computed(() => props.options.departureCarriers.length > 0)
+const showArrivalCarriers = computed(() => props.options.arrivalCarriers.length > 0)
+const showDepartureAirports = computed(() => props.options.departureAirports.length > 1)
+const showArrivalAirports = computed(() => props.options.arrivalAirports.length > 1)
 
-  const showPrice = computed(() => props.options.priceMax > props.options.priceMin);
-  const showDepartureCarriers = computed(() => props.options.departureCarriers.length > 0);
-  const showArrivalCarriers = computed(() => props.options.arrivalCarriers.length > 0);
-  const showDepartureAirports = computed(() => props.options.departureAirports.length > 1);
-  const showArrivalAirports = computed(() => props.options.arrivalAirports.length > 1);
-  const priceRange = computed(() => [filters.value.priceFrom, filters.value.priceTo]);
-
-  function formatMoney(value: number) {
-    return `${value.toLocaleString('ru-RU')} ₽`;
+function toggleDepartureCarrier(carrier: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    departureCarriers: selected
+      ? [...filters.value.departureCarriers, carrier]
+      : filters.value.departureCarriers.filter(item => item !== carrier)
   }
+}
 
-  function toggleDepartureCarrier(carrier: string, selected: boolean | null) {
+function toggleArrivalCarrier(carrier: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    arrivalCarriers: selected
+      ? [...filters.value.arrivalCarriers, carrier]
+      : filters.value.arrivalCarriers.filter(item => item !== carrier)
+  }
+}
+
+function toggleDepartureAirport(airport: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    departureAirports: selected
+      ? [...filters.value.departureAirports, airport]
+      : filters.value.departureAirports.filter(item => item !== airport)
+  }
+}
+
+function toggleArrivalAirport(airport: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    arrivalAirports: selected
+      ? [...filters.value.arrivalAirports, airport]
+      : filters.value.arrivalAirports.filter(item => item !== airport)
+  }
+}
+
+function togglePeriod(period: TourDeparturePeriod, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    departurePeriods: selected
+      ? [...filters.value.departurePeriods, period]
+      : filters.value.departurePeriods.filter(item => item !== period)
+  }
+}
+
+const priceInputsValues = computed<[number, number]>({
+  get() {
+    return [filters.value.priceFrom, filters.value.priceTo]
+  },
+  set(value) {
     filters.value = {
       ...filters.value,
-      departureCarriers: selected
-        ? [...filters.value.departureCarriers, carrier]
-        : filters.value.departureCarriers.filter((item) => item !== carrier),
-    };
-  }
-
-  function toggleArrivalCarrier(carrier: string, selected: boolean | null) {
-    filters.value = {
-      ...filters.value,
-      arrivalCarriers: selected
-        ? [...filters.value.arrivalCarriers, carrier]
-        : filters.value.arrivalCarriers.filter((item) => item !== carrier),
-    };
-  }
-
-  function toggleDepartureAirport(airport: string, selected: boolean | null) {
-    filters.value = {
-      ...filters.value,
-      departureAirports: selected
-        ? [...filters.value.departureAirports, airport]
-        : filters.value.departureAirports.filter((item) => item !== airport),
-    };
-  }
-
-  function toggleArrivalAirport(airport: string, selected: boolean | null) {
-    filters.value = {
-      ...filters.value,
-      arrivalAirports: selected
-        ? [...filters.value.arrivalAirports, airport]
-        : filters.value.arrivalAirports.filter((item) => item !== airport),
-    };
-  }
-
-  function togglePeriod(period: TourDeparturePeriod, selected: boolean | null) {
-    filters.value = {
-      ...filters.value,
-      departurePeriods: selected
-        ? [...filters.value.departurePeriods, period]
-        : filters.value.departurePeriods.filter((item) => item !== period),
-    };
-  }
-
-  function updatePrice(value: number[]) {
-    const [priceFrom, priceTo] = value;
-
-    if (priceFrom == null || priceTo == null) {
-      return;
+      priceFrom: Number(value[0]),
+      priceTo: Number(value[1])
     }
-
-    filters.value = {
-      ...filters.value,
-      priceFrom,
-      priceTo,
-    };
   }
-
-  function updateSort(value: TourFlightSort | null) {
-    if (!value) return;
-    filters.value = { ...filters.value, sort: value };
-  }
-
-  function updateBaggage(value: TourBaggageFilter | null) {
-    if (!value) return;
-    filters.value = { ...filters.value, baggage: value };
-  }
-
-  function updateRefund(value: TourRefundFilter | null) {
-    if (!value) return;
-    filters.value = { ...filters.value, refund: value };
-  }
+})
 </script>
 
 <template>
-  <aside
-    class="flex flex-col h-fit gap-5 rounded-2xl border border-md3-outlineVariant/40 bg-md3-surface p-5"
-  >
-    <div class="flex items-center justify-between gap-3">
-      <h2 class="m-0 text-base font-semibold leading-6 text-md3-onSurface">Фильтры</h2>
-      <button
-        type="button"
-        class="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium leading-5 text-md3-primary"
-        @click="emit('reset')"
-      >
-        Сбросить
-      </button>
-    </div>
-
+  <div class="flex flex-col gap-5">
     <section class="flex min-w-0 flex-col gap-2">
-      <p class="m-0 text-sm font-semibold leading-5 text-md3-onSurface">Сортировка</p>
-      <v-select
-        :model-value="filters.sort"
-        :items="sortOptions"
-        item-title="title"
-        item-value="value"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-        @update:model-value="updateSort"
-      />
+      <p class="m-0 text-sm font-semibold leading-5 text-secondary-900">
+        Сортировка
+      </p>
+      <USelect v-model="filters.sort" :items="sortOptions" value-key="value" label-key="label" />
     </section>
 
-    <section v-if="showPrice" class="flex min-w-0 flex-col gap-2">
-      <p class="m-0 text-sm font-semibold leading-5 text-md3-onSurface">Цена тура</p>
-      <p class="m-0 text-sm leading-5 text-md3-onSurfaceVariant">
-        {{ formatMoney(filters.priceFrom) }} — {{ formatMoney(filters.priceTo) }}
+    <section v-if="showPrice" class="flex min-w-0 flex-col gap-3">
+      <p class="m-0 text-sm font-semibold leading-5 text-secondary-900">
+        Цена тура
       </p>
-      <v-range-slider
-        class="mx-1 mt-1"
-        :model-value="priceRange"
+      <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+        <UInput
+          :model-value="priceInputsValues[0]"
+          type="number"
+          aria-label="Минимальная цена"
+          :min="options.priceMin"
+          :max="options.priceMax"
+          @update:model-value="priceInputsValues = [Number($event), priceInputsValues[1]]"
+        />
+        <span class="text-sm text-secondary-400" aria-hidden="true">—</span>
+        <UInput
+          :model-value="priceInputsValues[1]"
+          type="number"
+          aria-label="Максимальная цена"
+          :min="options.priceMin"
+          :max="options.priceMax"
+          @update:model-value="priceInputsValues = [priceInputsValues[0], Number($event)]"
+        />
+      </div>
+      <USlider
+        v-model="priceInputsValues"
         :min="options.priceMin"
         :max="options.priceMax"
         :step="1"
         color="primary"
-        hide-details
-        @update:model-value="updatePrice"
+        size="sm"
+        class="px-2"
+        aria-label="Диапазон цены"
       />
     </section>
 
-    <fieldset
-      v-if="showDepartureCarriers"
-      class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
-    >
-      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-md3-onSurface">
+    <fieldset v-if="showDepartureCarriers" class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
+      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-secondary-900">
         Авиакомпания туда
       </legend>
-      <v-checkbox
+      <UCheckbox
         v-for="carrier of options.departureCarriers"
         :key="`out-${carrier}`"
         :model-value="filters.departureCarriers.includes(carrier)"
         :label="carrier"
-        density="compact"
-        hide-details
         color="primary"
-        @update:model-value="toggleDepartureCarrier(carrier, $event)"
+        @update:model-value="toggleDepartureCarrier(carrier, Boolean($event))"
       />
     </fieldset>
 
-    <fieldset
-      v-if="showArrivalCarriers"
-      class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
-    >
-      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-md3-onSurface">
+    <fieldset v-if="showArrivalCarriers" class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
+      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-secondary-900">
         Авиакомпания обратно
       </legend>
-      <v-checkbox
+      <UCheckbox
         v-for="carrier of options.arrivalCarriers"
         :key="`in-${carrier}`"
         :model-value="filters.arrivalCarriers.includes(carrier)"
         :label="carrier"
-        density="compact"
-        hide-details
         color="primary"
-        @update:model-value="toggleArrivalCarrier(carrier, $event)"
+        @update:model-value="toggleArrivalCarrier(carrier, Boolean($event))"
       />
     </fieldset>
 
     <fieldset class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
-      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-md3-onSurface">
+      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-secondary-900">
         Багаж
       </legend>
-      <v-radio-group
-        :model-value="filters.baggage"
-        hide-details
-        color="primary"
-        class="mt-0"
-        @update:model-value="updateBaggage"
-      >
-        <v-radio
-          v-for="option of baggageOptions"
-          :key="option.value"
-          :label="option.label"
-          :value="option.value"
-          density="compact"
-        />
-      </v-radio-group>
+      <URadioGroup v-model="filters.baggage" :items="baggageOptions" value-key="value" label-key="label" color="primary" />
     </fieldset>
 
     <fieldset class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
-      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-md3-onSurface">
+      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-secondary-900">
         Билет
       </legend>
-      <v-radio-group
-        :model-value="filters.refund"
-        hide-details
-        color="primary"
-        class="mt-0"
-        @update:model-value="updateRefund"
-      >
-        <v-radio
-          v-for="option of refundOptions"
-          :key="option.value"
-          :label="option.label"
-          :value="option.value"
-          density="compact"
-        />
-      </v-radio-group>
+      <URadioGroup v-model="filters.refund" :items="refundOptions" value-key="value" label-key="label" color="primary" />
     </fieldset>
 
     <fieldset class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
-      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-md3-onSurface">
+      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-secondary-900">
         Вылет туда
       </legend>
-      <v-checkbox
+      <UCheckbox
         v-for="option of periodOptions"
         :key="option.value"
         :model-value="filters.departurePeriods.includes(option.value)"
         :label="option.label"
-        density="compact"
-        hide-details
         color="primary"
-        @update:model-value="togglePeriod(option.value, $event)"
+        @update:model-value="togglePeriod(option.value, Boolean($event))"
       />
     </fieldset>
 
-    <fieldset
-      v-if="showDepartureAirports"
-      class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
-    >
-      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-md3-onSurface">
+    <fieldset v-if="showDepartureAirports" class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
+      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-secondary-900">
         Аэропорт вылета
       </legend>
-      <v-checkbox
+      <UCheckbox
         v-for="airport of options.departureAirports"
         :key="airport"
         :model-value="filters.departureAirports.includes(airport)"
         :label="airport"
-        density="compact"
-        hide-details
         color="primary"
-        @update:model-value="toggleDepartureAirport(airport, $event)"
+        @update:model-value="toggleDepartureAirport(airport, Boolean($event))"
       />
     </fieldset>
 
     <fieldset v-if="showArrivalAirports" class="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
-      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-md3-onSurface">
+      <legend class="mb-2 float-none w-full p-0 text-sm font-semibold leading-5 text-secondary-900">
         Аэропорт прилёта
       </legend>
-      <v-checkbox
+      <UCheckbox
         v-for="airport of options.arrivalAirports"
         :key="airport"
         :model-value="filters.arrivalAirports.includes(airport)"
         :label="airport"
-        density="compact"
-        hide-details
         color="primary"
-        @update:model-value="toggleArrivalAirport(airport, $event)"
+        @update:model-value="toggleArrivalAirport(airport, Boolean($event))"
       />
     </fieldset>
-  </aside>
+  </div>
 </template>

@@ -1,27 +1,77 @@
+<script setup lang="ts">
+// Import Swiper Vue.js components
+import { FreeMode, Mousewheel, Navigation, Pagination, Scrollbar } from 'swiper/modules'
+import { Swiper, SwiperSlide } from 'swiper/vue'
+import { useListingGallery } from '~/modules/Listing/features/listing-gallery'
+import 'swiper/css'
+import 'swiper/css/free-mode'
+import 'swiper/css/navigation'
+
+import 'swiper/css/scrollbar'
+
+import 'swiper/css/mousewheel'
+
+const { isMobile } = useDevice()
+
+const { currentPhoto, galleyThumbsModalIsOpen, previewPhotos: photos } = useListingGallery()
+const modules = [
+  Pagination,
+  Navigation,
+  Scrollbar,
+  FreeMode,
+  Scrollbar,
+  Mousewheel
+]
+
+function openGalleryModal(index: number) {
+  currentPhoto.value.index = index
+  currentPhoto.value.room = null
+  currentPhoto.value.modal = true
+}
+
+const swiperController = ref()
+function getSwiperInstance(swiper: {
+  slidePrev: () => void
+  slideNext: () => void
+  slideTo: (index: number) => void
+}) {
+  swiperController.value = swiper
+}
+
+watch(
+  () => currentPhoto.value.index,
+  (newIndex) => {
+    if (swiperController.value && newIndex !== null) {
+      swiperController.value.slideTo(newIndex)
+    }
+  }
+)
+</script>
+
 <template>
-  <swiper
+  <Swiper
     slides-per-view="auto"
     :navigation="true"
     :scrollbar="{
       enabled: true,
       // dragClass: 'swiper-multiply__scrollbar',
       draggable: true,
-      dragSize: isMobile ? 40 : 'auto',
+      dragSize: isMobile ? 40 : 'auto'
     }"
     :mousewheel="{
       forceToAxis: true,
       releaseOnEdges: true,
-      sensitivity: 1,
+      sensitivity: 1
     }"
     :free-mode="{
-      enabled: !isMobile,
+      enabled: !isMobile
     }"
     :lazy="true"
     :modules="modules"
     class="swiper-multiply"
     @swiper="getSwiperInstance"
   >
-    <swiper-slide
+    <SwiperSlide
       v-for="(photo, index) in photos"
       :key="index"
       class="swiper-multiply__slide"
@@ -33,81 +83,41 @@
         :src="photo.url"
         loading="lazy"
         :alt="photo.alt"
-      />
-    </swiper-slide>
-  </swiper>
+      >
+    </SwiperSlide>
+  </Swiper>
   <div class="swiper-multiply__footer mb-4">
     <div class="btns">
-      <v-btn
-        aria-label="Left"
-        :icon="mdiArrowLeft"
-        variant="tonal"
+      <UButton
+        color="neutral"
+        variant="soft"
+        square
+        aria-label="Назад"
         @click="swiperController.slidePrev()"
-      ></v-btn>
-      <v-btn
-        aria-label="Right"
-        :icon="mdiArrowRight"
-        variant="tonal"
+      >
+        <UIcon name="i-lucide-arrow-left" class="size-[22px]" />
+      </UButton>
+      <UButton
+        color="neutral"
+        variant="soft"
+        square
+        aria-label="Вперёд"
         @click="swiperController.slideNext()"
-      ></v-btn>
+      >
+        <UIcon name="i-lucide-arrow-right" class="size-[22px]" />
+      </UButton>
     </div>
 
     <div class="action">
-      <v-btn
-        variant="outlined"
-        class="gallery__btn"
-        :prepend-icon="mdiImage"
-        @click="galleyThumbsModalIsOpen = true"
-        >Показать все фото</v-btn
-      >
+      <UButton variant="outline" color="primary" @click="galleyThumbsModalIsOpen = true">
+        <template #leading>
+          <UIcon name="i-lucide-image" class="size-5" />
+        </template>
+        Показать все фото
+      </UButton>
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-  // Import Swiper Vue.js components
-  import { FreeMode, Mousewheel, Navigation, Pagination, Scrollbar } from 'swiper/modules';
-  import { Swiper, SwiperSlide } from 'swiper/vue';
-  import 'swiper/css';
-  import 'swiper/css/free-mode';
-  import 'swiper/css/navigation';
-  import 'swiper/css/scrollbar';
-
-  import 'swiper/css/mousewheel';
-
-  import { mdiArrowLeft, mdiArrowRight, mdiImage } from '@mdi/js';
-
-  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
-
-  const { isMobile } = useDevice();
-
-  const { currentPhoto, galleyThumbsModalIsOpen, previewPhotos: photos } = useListingGallery();
-  const modules = [Pagination, Navigation, Scrollbar, FreeMode, Scrollbar, Mousewheel];
-
-  function openGalleryModal(index: number) {
-    currentPhoto.value.index = index;
-    currentPhoto.value.room = null;
-    currentPhoto.value.modal = true;
-  }
-
-  const swiperController = ref();
-  const getSwiperInstance = (swiper: {
-    slidePrev: () => void;
-    slideNext: () => void;
-    slideTo: (index: number) => void;
-  }) => {
-    swiperController.value = swiper;
-  };
-
-  watch(
-    () => currentPhoto.value.index,
-    (newIndex) => {
-      if (swiperController.value && newIndex !== null) {
-        swiperController.value.slideTo(newIndex);
-      }
-    },
-  );
-</script>
 
 <style lang="scss">
   .swiper-scrollbar-drag {
@@ -132,10 +142,9 @@
     height: 10px !important;
   }
 
-  .swiper-button-next:after,
-  .swiper-button-prev:after {
-    color: white !important;
-    padding: 16px;
+  .swiper-button-next,
+  .swiper-button-prev {
+    color: white;
   }
 
   .swiper-multiply {

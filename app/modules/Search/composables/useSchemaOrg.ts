@@ -1,135 +1,135 @@
-import type { ISeoPage } from '~/modules/Search/types/response.types';
+import type { ISeoPage } from '~/modules/Search/types/response.types'
 
-export type BreadcrumbItem = {
-  title: string;
-  disabled: boolean;
-  href: string;
-};
+export interface BreadcrumbItem {
+  title: string
+  disabled: boolean
+  href: string
+}
 
-const BASE_URL = 'https://aura-tour-abkhazia.ru';
+const BASE_URL = 'https://aura-tour-abkhazia.ru'
 
 export default function useSchemaOrg() {
   const buildBreadcrumbSchema = (breadcrumbs: BreadcrumbItem[]) => ({
     '@type': 'BreadcrumbList',
-    itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+    'itemListElement': breadcrumbs.map((breadcrumb, index) => ({
       '@type': 'ListItem',
-      position: index + 1,
-      name: breadcrumb.title,
-      item: BASE_URL + breadcrumb.href,
-    })),
-  });
+      'position': index + 1,
+      'name': breadcrumb.title,
+      'item': BASE_URL + breadcrumb.href
+    }))
+  })
 
   const buildDefaultSchema = ({
     title,
     description,
     breadcrumbs,
-    canonicalUrl,
+    canonicalUrl
   }: {
-    title: string;
-    description: string;
-    breadcrumbs: BreadcrumbItem[];
-    canonicalUrl?: string;
+    title: string
+    description: string
+    breadcrumbs: BreadcrumbItem[]
+    canonicalUrl?: string
   }) => ({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: title,
+    'name': title,
     description,
-    url: canonicalUrl || BASE_URL,
-    breadcrumb: buildBreadcrumbSchema(breadcrumbs),
-  });
+    'url': canonicalUrl || BASE_URL,
+    'breadcrumb': buildBreadcrumbSchema(breadcrumbs)
+  })
 
   const buildSeoPageSchema = ({
     seoPage,
-    breadcrumbs,
+    breadcrumbs
   }: {
-    seoPage: ISeoPage;
-    breadcrumbs: BreadcrumbItem[];
+    seoPage: ISeoPage
+    breadcrumbs: BreadcrumbItem[]
   }) => ({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: seoPage.title,
-    description: seoPage.description,
-    url: `${BASE_URL}${seoPage.path}`,
-    lastReviewed: seoPage.lastModified,
-    isPartOf: {
+    'name': seoPage.title,
+    'description': seoPage.description,
+    'url': `${BASE_URL}${seoPage.path}`,
+    'lastReviewed': seoPage.lastModified,
+    'isPartOf': {
       '@type': 'WebSite',
-      name: 'Аура Тур Абхазия',
-      url: `${BASE_URL}/`,
+      'name': 'Аура Тур Абхазия',
+      'url': `${BASE_URL}/`
     },
-    breadcrumb: buildBreadcrumbSchema(breadcrumbs),
-    contactPoint: {
+    'breadcrumb': buildBreadcrumbSchema(breadcrumbs),
+    'contactPoint': {
       '@type': 'ContactPoint',
-      telephone: '+7 (940) 997-67-02',
-      contactType: 'customer service',
-      email: 'lana.2015lana@mail.ru',
-      availableLanguage: ['Russian'],
+      'telephone': '+7 (940) 997-67-02',
+      'contactType': 'customer service',
+      'email': 'lana.2015lana@mail.ru',
+      'availableLanguage': ['Russian']
     },
-    makesOffer: [
+    'makesOffer': [
       {
         '@type': 'Offer',
-        itemOffered: {
+        'itemOffered': {
           '@type': 'Service',
-          name: 'Авторские туры по Абхазии',
-          description:
-            'Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий. Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.',
-        },
+          'name': 'Авторские туры по Абхазии',
+          'description':
+            'Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий. Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.'
+        }
       },
       {
         '@type': 'Offer',
-        itemOffered: {
+        'itemOffered': {
           '@type': 'Service',
-          name: 'Трансферы',
-          description: 'Организация трансферов из Адлера и Сочи, а также передвижение по Абхазии.',
-        },
+          'name': 'Трансферы',
+          'description': 'Организация трансферов из Адлера и Сочи, а также передвижение по Абхазии.'
+        }
       },
       {
         '@type': 'Offer',
-        itemOffered: {
+        'itemOffered': {
           '@type': 'Service',
-          name: 'Персональный подбор жилья',
-          description:
-            'Индивидуальный подбор квартир, гостевых домов и отелей в Абхазии под бюджет и цели поездки.',
-        },
+          'name': 'Персональный подбор жилья',
+          'description':
+            'Индивидуальный подбор квартир, гостевых домов и отелей в Абхазии под бюджет и цели поездки.'
+        }
       },
       {
         '@type': 'Offer',
-        itemOffered: {
+        'itemOffered': {
           '@type': 'Service',
-          name: 'Экскурсии по Абхазии',
-          description:
-            'Индивидуальные и групповые экскурсии по природным и культурным достопримечательностям Абхазии.',
-        },
+          'name': 'Экскурсии по Абхазии',
+          'description':
+            'Индивидуальные и групповые экскурсии по природным и культурным достопримечательностям Абхазии.'
+        }
       },
       {
         '@type': 'Offer',
-        itemOffered: {
+        'itemOffered': {
           '@type': 'Service',
-          name: 'Трансферы',
-          description: 'Организация трансферов из Адлера и Сочи, а также передвижение по Абхазии.',
-        },
-      },
+          'name': 'Трансферы',
+          'description': 'Организация трансферов из Адлера и Сочи, а также передвижение по Абхазии.'
+        }
+      }
     ],
-    sameAs: [
+    'sameAs': [
       'https://www.instagram.com/aura_tur_abkhazia',
       'https://vk.com/aura_tourr',
-      'https://t.me/laura_tour',
+      'https://t.me/laura_tour'
     ],
-    about: {
+    'about': {
       '@type': 'LodgingBusiness',
-      name: seoPage.title,
-      address: seoPage.city
+      'name': seoPage.title,
+      'address': seoPage.city
         ? {
             '@type': 'PostalAddress',
-            addressLocality: seoPage.city.name,
-            addressCountry: 'Абхазия',
+            'addressLocality': seoPage.city.name,
+            'addressCountry': 'Абхазия'
           }
-        : undefined,
-    },
-  });
+        : undefined
+    }
+  })
 
   return {
     buildBreadcrumbSchema,
     buildDefaultSchema,
-    buildSeoPageSchema,
-  };
+    buildSeoPageSchema
+  }
 }

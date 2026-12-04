@@ -1,90 +1,105 @@
 <script setup lang="ts">
-  import type { ManualRoomDataResponse } from '#shared/types/response/listing.response';
-  import { mdiCalendar } from '@mdi/js';
-  import type { IPhoto } from '~/modules/Listing/entities/listing/model/response.types';
-  import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
-  import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import BedIcon from '~/common/ui/icons/listing/BedIcon.vue';
-  import FitIcon from '~/common/ui/icons/listing/FitIcon.vue';
-  import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue';
-  import { formatDays, getRoomString, getPlacesString } from '#shared/utils/wordForms';
+import type { ManualRoomDataResponse } from '#shared/types/response/listing.response'
+import type { IPhoto } from '~/modules/Listing/entities/listing/model/response.types'
+import { formatDays, getPlacesString, getRoomString } from '#shared/utils/wordForms'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import BedIcon from '~/common/ui/icons/listing/BedIcon.vue'
+import FitIcon from '~/common/ui/icons/listing/FitIcon.vue'
+import RoomsIcon from '~/common/ui/icons/listing/RoomsIcon.vue'
+import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation'
+import RoomPhotoSlider from '~/modules/Listing/widgets/gallery/ui/RoomPhotoSlider.vue'
+import { chipIcon } from '~/modules/Listing/widgets/listing-page/lib/chipIcons'
 
-  const { openListingCheckout } = useBookingCheckoutNavigation();
+const props = defineProps<{
+  room: ManualRoomDataResponse
+}>()
 
-  const props = defineProps<{
-    room: ManualRoomDataResponse;
-  }>();
+const { openListingCheckout } = useBookingCheckoutNavigation()
 
-  const showPrices = ref(false);
-  const priceContainer = ref<HTMLElement | null>(null);
-  watch(showPrices, async (newValue) => {
-    await nextTick();
+const showPrices = ref(false)
+const roomItems = computed(() => [
+  { label: props.room.name, value: 'room' }
+])
+const roomAccordionUi = {
+  item: 'overflow-hidden rounded-xl border border-neutral-300 bg-neutral-50 last:border-b',
+  trigger: 'rounded-none items-start gap-2 px-4 py-4 text-left',
+  label: 'min-w-0 flex-1',
+  trailingIcon: 'mt-1 size-5 shrink-0 text-secondary-500',
+  body: 'border-t border-neutral-300 px-4 pb-4'
+}
+const priceContainer = ref<HTMLElement | null>(null)
+watch(showPrices, async (newValue) => {
+  await nextTick()
 
-    if (!priceContainer.value) {
-      return;
-    }
+  if (!priceContainer.value) {
+    return
+  }
 
-    if (newValue) {
-      priceContainer.value.style.maxHeight = `${priceContainer.value.scrollHeight}px`;
-    } else {
-      priceContainer.value.style.maxHeight = '0px';
-    }
-  });
+  if (newValue) {
+    priceContainer.value.style.maxHeight = `${priceContainer.value.scrollHeight}px`
+  } else {
+    priceContainer.value.style.maxHeight = '0px'
+  }
+})
 
-  const togglePrices = () => (showPrices.value = !showPrices.value);
+const togglePrices = () => (showPrices.value = !showPrices.value)
 
-  const months = [
-    'января',
-    'февраля',
-    'марта',
-    'апреля',
-    'мая',
-    'июня',
-    'июля',
-    'августа',
-    'сентября',
-    'октября',
-    'ноября',
-    'декабря',
-  ];
+const months = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря'
+]
 
-  const formattedPricePeriods = computed(() => {
-    if (!props.room.pricePeriods || props.room.pricePeriods.length === 0) return [];
+const formattedPricePeriods = computed(() => {
+  if (!props.room.pricePeriods || props.room.pricePeriods.length === 0)
+    return []
 
-    const { pricePeriods } = props.room;
-    return pricePeriods
-      .map(({ price, startDay, endDay, startMonth, endMonth }) => {
-        const start = `${startDay} ${months[startMonth - 1]}`;
-        const end = `${endDay} ${months[endMonth - 1]}`;
-        const range = startMonth === endMonth ? `${start} - ${end}` : `${start} - ${end}`;
-        return { price, range };
-      })
-      .sort((a, b) => {
-        const aStartMonth = pricePeriods.find((p) => p.price === a.price)?.startMonth || 0;
-        const bStartMonth = pricePeriods.find((p) => p.price === b.price)?.startMonth || 0;
-        const aStartDay = pricePeriods.find((p) => p.price === a.price)?.startDay || 0;
-        const bStartDay = pricePeriods.find((p) => p.price === b.price)?.startDay || 0;
-        return aStartMonth - bStartMonth || aStartDay - bStartDay;
-      });
-  });
+  const { pricePeriods } = props.room
+  return pricePeriods
+    .map(({ price, startDay, endDay, startMonth, endMonth }) => {
+      const start = `${startDay} ${months[startMonth - 1]}`
+      const end = `${endDay} ${months[endMonth - 1]}`
+      const range = startMonth === endMonth
+        ? `${start} - ${end}`
+        : `${start} - ${end}`
+      return { price, range }
+    })
+    .sort((a, b) => {
+      const aStartMonth = pricePeriods.find(p => p.price === a.price)?.startMonth || 0
+      const bStartMonth = pricePeriods.find(p => p.price === b.price)?.startMonth || 0
+      const aStartDay = pricePeriods.find(p => p.price === a.price)?.startDay || 0
+      const bStartDay = pricePeriods.find(p => p.price === b.price)?.startDay || 0
+      return aStartMonth - bStartMonth || aStartDay - bStartDay
+    })
+})
 
-  const roomPhotos = computed<IPhoto[]>(() => {
-    return props.room.photos.map((photo, index) => ({
-      id: photo.id,
-      index: photo.index,
-      urlFull: photo.urlFull,
-      urlMin: photo.urlMin,
-      position: index,
-    }));
-  });
+const roomPhotos = computed<IPhoto[]>(() => {
+  return props.room.photos.map((photo, index) => ({
+    id: photo.id,
+    index: photo.index,
+    urlFull: photo.urlFull,
+    urlMin: photo.urlMin,
+    position: index
+  }))
+})
 </script>
 
 <template>
-  <v-expansion-panel :key="room.id" tag="div">
-    <v-expansion-panel-title>
-      <div class="flex-1 w-full">
-        <h3 class="room__title mb-1 text-lg font-semibold text-md3-onSurface">{{ room.name }}</h3>
+  <UAccordion :key="room.id" type="single" collapsible :items="roomItems" :ui="roomAccordionUi">
+    <template #default>
+      <div class="w-full">
+        <h3 class="mb-1 text-lg font-semibold text-secondary-900">
+          {{ room.name }}
+        </h3>
         <div class="listing-chips">
           <div class="chip">
             <BedIcon />
@@ -111,72 +126,76 @@
           >
             <div class="order__info">
               <div class="order__price">
-                <div class="price font-bold text-xl text-md3-primary">
+                <div class="price font-bold text-xl text-primary-700">
                   {{ room.calculatedPrices?.totalPrice?.toLocaleString('ru-RU') }} ₽
                 </div>
-                <span class="order__price_info"
-                  >Цена за {{ formatDays(room.calculatedPrices?.nightsCount) }}</span
-                >
+                <span class="order__price_info">Цена за {{ formatDays(room.calculatedPrices?.nightsCount) }}</span>
               </div>
             </div>
             <div class="flex gap-4 max-md:flex-col-reverse max-md:gap-2">
-              <v-btn variant="tonal" class="order__btn"> Подробнее </v-btn>
-              <BtnPrimary class="order__btn z-[100]" @click.stop="openListingCheckout(room.id)">
+              <BtnPrimary class="z-[100]" @click.stop="openListingCheckout(room.id)">
                 Забронировать
               </BtnPrimary>
             </div>
           </div>
         </client-only>
       </div>
-    </v-expansion-panel-title>
-
-    <v-expansion-panel-text class="room-content">
-      <div class="room__main">
+    </template>
+    <template #body>
+      <div>
         <client-only>
-          <div class="w-[800px] max-[1100px]:w-full">
-            <RoomPhotoSlider
-              :manual-listing-photos="roomPhotos"
-              source-type="MANUAL"
-              :room-id="room.id"
-            />
-          </div>
+          <RoomPhotoSlider
+            class="-mx-4 w-[calc(100%+2rem)]"
+            :manual-listing-photos="roomPhotos"
+            source-type="MANUAL"
+            :room-id="room.id"
+          />
         </client-only>
-        <div class="p-4">
-          <v-btn
+        <div>
+          <UButton
             v-if="room.pricePeriods && room.pricePeriods.length > 0"
-            variant="tonal"
-            :prepend-icon="mdiCalendar"
+            color="neutral"
+            variant="soft"
             class="mt-2"
             @click="togglePrices"
           >
-            <v-fade-transition mode="out-in">
-              <span :key="showPrices ? 'open' : 'closed'">
-                {{ showPrices ? 'Скрыть цены' : 'См. все цены' }}
-              </span>
-            </v-fade-transition>
-          </v-btn>
-          <v-scroll-y-transition>
-            <div
-              ref="priceContainer"
-              :class="{ expanded: showPrices }"
-              class="overflow-hidden max-h-0 transition-all duration-300 ease-in-out"
-            >
-              <v-table>
-                <thead>
-                  <tr>
-                    <th class="text-left">Дата</th>
-                    <th class="text-left">Цена</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="period of formattedPricePeriods" :key="period.range">
-                    <td>{{ period.range }}</td>
-                    <td>{{ period.price.toLocaleString('ru-RU') }} ₽</td>
-                  </tr>
-                </tbody>
-              </v-table>
-            </div>
-          </v-scroll-y-transition>
+            <template #leading>
+              <UIcon name="i-lucide-calendar" class="size-[18px]" />
+            </template>
+            {{ showPrices ? 'Скрыть цены' : 'См. все цены' }}
+          </UButton>
+          <div
+            ref="priceContainer"
+            :class="{ expanded: showPrices }"
+            class="overflow-hidden max-h-0 transition-all duration-300 ease-in-out"
+          >
+            <table class="mt-2 w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-neutral-300">
+                  <th class="py-2 pr-4 font-medium">
+                    Дата
+                  </th>
+                  <th class="py-2 font-medium">
+                    Цена
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="period of formattedPricePeriods"
+                  :key="period.range"
+                  class="border-b border-neutral-200"
+                >
+                  <td class="py-2 pr-4">
+                    {{ period.range }}
+                  </td>
+                  <td class="py-2">
+                    {{ period.price.toLocaleString('ru-RU') }} ₽
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <div class="mt-6">
             <div class="">
@@ -187,122 +206,31 @@
               />
               <InfoRow v-if="room.area" label="Площадь" :value="`${room.area} м²`" />
             </div>
-            <v-chip-group multiple column class="mt-4">
-              <v-chip v-for="amenity of room.amenities" :key="amenity">{{ amenity }}</v-chip>
-            </v-chip-group>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span
+                v-for="amenity of room.amenities"
+                :key="amenity"
+                class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 px-3 text-sm font-medium text-secondary-900"
+              >
+                <UIcon :name="chipIcon(amenity)" class="size-4 shrink-0 text-primary-700" />
+                {{ amenity }}
+              </span>
+            </div>
           </div>
         </div>
       </div>
-    </v-expansion-panel-text>
-  </v-expansion-panel>
+    </template>
+  </UAccordion>
 </template>
 
 <style scoped lang="scss">
-  //.room-panels {
-  //   margin-bottom: 16px;
-  //
-  //   :deep(.v-expansion-panel-title) {
-  //      padding: 16px;
-  //   }
-  //
-  //   :deep(.v-expansion-panel-text__wrapper) {
-  //      padding: 0 16px 16px;
-  //   }
-  //}
-
   .chip {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 14px;
     border-radius: 999px;
-    @apply text-md3-onSurfaceVariant;
-  }
-
-  .rooms__title {
-    margin-bottom: 8px;
-  }
-
-  .room {
-    &.no-photos &__main {
-      display: block !important;
-    }
-
-    &__included {
-      margin-top: 8px;
-      color: #6a6d81 !important;
-      font-size: 14px;
-      text-wrap: wrap;
-      width: 100%;
-    }
-
-    &__title {
-      margin-bottom: 4px;
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    &__title-info {
-      display: flex;
-      gap: 16px;
-      color: #6a6d81;
-      font-size: 14px;
-    }
-
-    &__carousel {
-      height: 320px !important;
-      border-radius: 16px;
-      @media screen and (max-width: 600px) {
-        height: 220px !important;
-      }
-    }
-
-    &__amenities {
-      display: flex;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    &__amenity {
-      color: #6a6d81;
-      //margin-right: 8px;
-      display: flex;
-      align-items: center;
-      font-size: 14px;
-      &:not(&_last)::after {
-        align-items: center;
-        content: '·';
-        display: flex;
-        height: 14px;
-        font-size: 20px;
-        justify-content: center;
-        left: -14px;
-        width: 14px;
-      }
-    }
-
-    &__amenities-tree {
-      margin-bottom: 16px;
-      margin-top: 16px;
-
-      .amenities-title {
-        margin-bottom: 8px;
-        font-size: 16px;
-        font-weight: 500;
-      }
-    }
-  }
-
-  .order {
-    display: flex;
-    margin-top: 16px;
-    flex-wrap: wrap;
-    gap: 16px;
-    justify-content: space-between;
-    align-items: center;
-    .price {
-      font-weight: bold;
-      font-size: 20px;
-    }
+    color: var(--color-secondary-500);
   }
 
   .listing-chips {

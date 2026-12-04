@@ -1,22 +1,24 @@
 <script setup lang="ts">
-  import useSearch from '~/common/stores/useSearchInitData';
-  import { mdiArrowRight } from '@mdi/js';
-  import useShowListingCount from '~/common/lib/useShowListingCount';
+import useShowListingCount from '~/common/lib/useShowListingCount'
+import useSearch from '~/common/stores/useSearchInitData'
 
-  const { popularCitiesWithPhoto } = useSearch();
+const { popularCitiesWithPhoto } = useSearch()
 
-  const showListingCount = useShowListingCount();
+const showListingCount = useShowListingCount()
 
-  function formatVariants(count: number) {
-    const wordForms = ['вариант', 'варианта', 'вариантов'];
-    const n = Math.abs(count) % 100;
-    const n1 = n % 10;
+function formatVariants(count: number) {
+  const wordForms = ['вариант', 'варианта', 'вариантов']
+  const n = Math.abs(count) % 100
+  const n1 = n % 10
 
-    if (n > 10 && n < 20) return `${count} ${wordForms[2]}`;
-    if (n1 > 1 && n1 < 5) return `${count} ${wordForms[1]}`;
-    if (n1 === 1) return `${count} ${wordForms[0]}`;
-    return `${count} ${wordForms[2]}`;
-  }
+  if (n > 10 && n < 20)
+    return `${count} ${wordForms[2]}`
+  if (n1 > 1 && n1 < 5)
+    return `${count} ${wordForms[1]}`
+  if (n1 === 1)
+    return `${count} ${wordForms[0]}`
+  return `${count} ${wordForms[2]}`
+}
 </script>
 
 <template>
@@ -32,9 +34,9 @@
           :key="city.cityName"
           class="rounded-xl overflow-hidden relative"
         >
-          <v-card :to="`/search/city/${city.slug}`" class="rounded-xl overflow-hidden">
-            <v-img :src="city.photo" cover class="rounded-xl img" />
-          </v-card>
+          <NuxtLink :to="`/search/city/${city.slug}`" class="block rounded-xl overflow-hidden">
+            <NuxtImg :src="city.photo" class="rounded-xl img object-cover w-full" alt="" />
+          </NuxtLink>
 
           <h4 class="mt-2 text-center text-base md:text-lg text-secondary">
             {{ city.cityName }}

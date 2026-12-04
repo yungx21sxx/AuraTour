@@ -1,179 +1,184 @@
 <script setup lang="ts">
-  import {
-    mdiArrowRight,
-    mdiCheckCircleOutline,
-    mdiHomePlusOutline,
-    mdiShieldCheckOutline,
-  } from '@mdi/js';
-  import useAuthModal from '~/common/auth/useAuthModal';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+import useAuthModal from '~/common/auth/useAuthModal'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import MenuMain from '~/common/ui/menu/components/MenuMain.vue'
 
-  const authUser = useAuthUser();
-  const { openAuthModal } = useAuthModal();
+const authUser = useAuthUser()
+const { openAuthModal } = useAuthModal()
 
-  const breadcrumbs = [
-    {
-      title: 'Главная',
-      disabled: false,
-      href: '/',
-    },
-    {
-      title: 'Сдать жилье',
-      disabled: true,
-      href: '/sdat-zhile',
-    },
-  ];
+const breadcrumbs = [
+  {
+    title: 'Главная',
+    disabled: false,
+    href: '/'
+  },
+  {
+    title: 'Сдать жилье',
+    disabled: true,
+    href: '/sdat-zhile'
+  }
+]
 
-  const canonicalUrl = 'https://aura-tour-abkhazia.ru/sdat-zhile';
-  const pageTitle = 'Сдать жилье в Абхазии через Аура Тур';
-  const pageDescription =
-    'SEO-лендинг для владельцев жилья в Абхазии: как зарегистрироваться, загрузить объект через личный кабинет, отправить его на модерацию и разместить на Аура Тур.';
+const breadcrumbItems = breadcrumbs.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  const steps = [
-    {
-      title: '1. Зарегистрируйтесь',
-      text: 'Сначала создайте аккаунт на сайте. После регистрации вы получите доступ к личному кабинету владельца.',
-    },
-    {
-      title: '2. Загрузите объект через личный кабинет',
-      text: 'Перейдите в личный кабинет, заполните карточку объекта, добавьте описание, фотографии, адрес, цены и правила проживания.',
-    },
-    {
-      title: '3. Отправьте объект на модерацию',
-      text: 'После заполнения карточки отправьте объект на проверку. Мы смотрим корректность данных и качество оформления.',
-    },
-    {
-      title: '4. Дождитесь размещения',
-      text: 'После успешной модерации объект публикуется на сайте и становится доступен гостям для бронирования.',
-    },
-  ];
+const canonicalUrl = 'https://aura-tour-abkhazia.ru/sdat-zhile'
+const pageTitle = 'Сдать жилье в Абхазии через Аура Тур'
+const pageDescription
+  = 'SEO-лендинг для владельцев жилья в Абхазии: как зарегистрироваться, загрузить объект через личный кабинет, отправить его на модерацию и разместить на Аура Тур.'
 
-  const benefits = [
-    'Размещение на площадке, ориентированной на отдых в Абхазии',
-    'Понятный путь публикации: регистрация, загрузка, модерация, размещение',
-    'Прозрачная проверка объекта перед публикацией',
-    'Удобное управление карточкой объекта через личный кабинет',
-  ];
+const steps = [
+  {
+    title: '1. Зарегистрируйтесь',
+    text: 'Сначала создайте аккаунт на сайте. После регистрации вы получите доступ к личному кабинету владельца.'
+  },
+  {
+    title: '2. Загрузите объект через личный кабинет',
+    text: 'Перейдите в личный кабинет, заполните карточку объекта, добавьте описание, фотографии, адрес, цены и правила проживания.'
+  },
+  {
+    title: '3. Отправьте объект на модерацию',
+    text: 'После заполнения карточки отправьте объект на проверку. Мы смотрим корректность данных и качество оформления.'
+  },
+  {
+    title: '4. Дождитесь размещения',
+    text: 'После успешной модерации объект публикуется на сайте и становится доступен гостям для бронирования.'
+  }
+]
 
-  const faqItems = [
+const benefits = [
+  'Размещение на площадке, ориентированной на отдых в Абхазии',
+  'Понятный путь публикации: регистрация, загрузка, модерация, размещение',
+  'Прозрачная проверка объекта перед публикацией',
+  'Удобное управление карточкой объекта через личный кабинет'
+]
+
+const faqItems = [
+  {
+    question: 'Что нужно сделать перед добавлением объекта?',
+    answer:
+        'Перед добавлением объекта нужно зарегистрироваться на сайте. Без аккаунта доступ к личному кабинету и созданию карточки объекта недоступен.'
+  },
+  {
+    question: 'Куда загружать объект после регистрации?',
+    answer:
+        'После регистрации перейдите в личный кабинет, откройте раздел с объектами и загрузите новый объект, заполнив всю необходимую информацию.'
+  },
+  {
+    question: 'Когда объект появится на сайте?',
+    answer:
+        'Объект появляется на сайте после прохождения модерации. Сначала он отправляется на проверку, затем размещается после одобрения.'
+  }
+]
+
+const faqAccordionItems = faqItems.map(item => ({
+  label: item.question,
+  content: item.answer
+}))
+
+useSeoMeta({
+  title: `${pageTitle} | Аура Тур`,
+  ogTitle: `${pageTitle} | Аура Тур`,
+  description: pageDescription,
+  ogDescription: pageDescription,
+  ogUrl: canonicalUrl,
+  ogType: 'website'
+})
+
+useHead({
+  link: [
     {
-      question: 'Что нужно сделать перед добавлением объекта?',
-      answer:
-        'Перед добавлением объекта нужно зарегистрироваться на сайте. Без аккаунта доступ к личному кабинету и созданию карточки объекта недоступен.',
-    },
-    {
-      question: 'Куда загружать объект после регистрации?',
-      answer:
-        'После регистрации перейдите в личный кабинет, откройте раздел с объектами и загрузите новый объект, заполнив всю необходимую информацию.',
-    },
-    {
-      question: 'Когда объект появится на сайте?',
-      answer:
-        'Объект появляется на сайте после прохождения модерации. Сначала он отправляется на проверку, затем размещается после одобрения.',
-    },
-  ];
-
-  useSeoMeta({
-    title: `${pageTitle} | Аура Тур`,
-    ogTitle: `${pageTitle} | Аура Тур`,
-    description: pageDescription,
-    ogDescription: pageDescription,
-    ogUrl: canonicalUrl,
-    ogType: 'website',
-  });
-
-  useHead({
-    link: [
-      {
-        rel: 'canonical',
-        href: canonicalUrl,
-      },
-    ],
-    script: [
-      {
-        type: 'application/ld+json',
-        innerHTML: JSON.stringify({
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'WebPage',
-              '@id': `${canonicalUrl}#webpage`,
-              url: canonicalUrl,
-              name: pageTitle,
-              description: pageDescription,
-              breadcrumb: {
-                '@id': `${canonicalUrl}#breadcrumbs`,
-              },
-            },
-            {
-              '@type': 'BreadcrumbList',
-              '@id': `${canonicalUrl}#breadcrumbs`,
-              itemListElement: [
-                {
-                  '@type': 'ListItem',
-                  position: 1,
-                  name: 'Главная',
-                  item: 'https://aura-tour-abkhazia.ru/',
-                },
-                {
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: 'Сдать жилье',
-                  item: canonicalUrl,
-                },
-              ],
-            },
-            {
-              '@type': 'Service',
-              name: 'Размещение жилья на Аура Тур',
-              description:
-                'Услуга для владельцев жилья: регистрация, загрузка объекта через личный кабинет, модерация и размещение на сайте.',
-              provider: {
-                '@type': 'Organization',
-                name: 'Аура Тур',
-                url: 'https://aura-tour-abkhazia.ru/',
-              },
-              areaServed: 'Абхазия',
-            },
-            {
-              '@type': 'HowTo',
-              name: 'Как разместить жилье на Аура Тур',
-              description:
-                'Пошаговая инструкция для владельцев жилья: зарегистрироваться, загрузить объект, отправить на модерацию и дождаться размещения.',
-              step: steps.map((step, index) => ({
-                '@type': 'HowToStep',
-                position: index + 1,
-                name: step.title,
-                text: step.text,
-                url: canonicalUrl,
-              })),
-            },
-            {
-              '@type': 'FAQPage',
-              mainEntity: faqItems.map((item) => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: item.answer,
-                },
-              })),
-            },
-          ],
-        }),
-      },
-    ],
-  });
-
-  const handlePrimaryAction = async () => {
-    if (authUser.value) {
-      await navigateTo('/lk/listings');
-      return;
+      rel: 'canonical',
+      href: canonicalUrl
     }
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            '@id': `${canonicalUrl}#webpage`,
+            'url': canonicalUrl,
+            'name': pageTitle,
+            'description': pageDescription,
+            'breadcrumb': {
+              '@id': `${canonicalUrl}#breadcrumbs`
+            }
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonicalUrl}#breadcrumbs`,
+            'itemListElement': [
+              {
+                '@type': 'ListItem',
+                'position': 1,
+                'name': 'Главная',
+                'item': 'https://aura-tour-abkhazia.ru/'
+              },
+              {
+                '@type': 'ListItem',
+                'position': 2,
+                'name': 'Сдать жилье',
+                'item': canonicalUrl
+              }
+            ]
+          },
+          {
+            '@type': 'Service',
+            'name': 'Размещение жилья на Аура Тур',
+            'description':
+                'Услуга для владельцев жилья: регистрация, загрузка объекта через личный кабинет, модерация и размещение на сайте.',
+            'provider': {
+              '@type': 'Organization',
+              'name': 'Аура Тур',
+              'url': 'https://aura-tour-abkhazia.ru/'
+            },
+            'areaServed': 'Абхазия'
+          },
+          {
+            '@type': 'HowTo',
+            'name': 'Как разместить жилье на Аура Тур',
+            'description':
+                'Пошаговая инструкция для владельцев жилья: зарегистрироваться, загрузить объект, отправить на модерацию и дождаться размещения.',
+            'step': steps.map((step, index) => ({
+              '@type': 'HowToStep',
+              'position': index + 1,
+              'name': step.title,
+              'text': step.text,
+              'url': canonicalUrl
+            }))
+          },
+          {
+            '@type': 'FAQPage',
+            'mainEntity': faqItems.map(item => ({
+              '@type': 'Question',
+              'name': item.question,
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': item.answer
+              }
+            }))
+          }
+        ]
+      })
+    }
+  ]
+})
 
-    openAuthModal();
-  };
+async function handlePrimaryAction() {
+  if (authUser.value) {
+    await navigateTo('/lk/listings')
+    return
+  }
+
+  openAuthModal()
+}
 </script>
 
 <template>
@@ -181,32 +186,33 @@
     <MenuMain variant="light" class="hero__menu" />
     <div class="wrapper hero__wrapper">
       <div class="hero__content">
-        <v-breadcrumbs :items="breadcrumbs" class="hero__breadcrumbs" />
-        <div class="hero__badge">Для владельцев жилья в Абхазии</div>
-        <h1 class="hero__title">Сдайте жилье через Аура Тур</h1>
+        <UBreadcrumb :items="breadcrumbItems" class="hero__breadcrumbs" />
+        <div class="hero__badge">
+          Для владельцев жилья в Абхазии
+        </div>
+        <h1 class="hero__title">
+          Сдайте жилье через Аура Тур
+        </h1>
         <p class="hero__text">
           Начните с регистрации, затем загрузите объект через личный кабинет, отправьте его на
           модерацию и дождитесь размещения на сайте.
         </p>
         <div class="hero__actions">
-          <v-btn
-            color="primary"
-            size="large"
-            class="hero__btn"
-            :append-icon="mdiArrowRight"
-            @click="handlePrimaryAction"
-          >
+          <UButton color="primary" size="lg" class="hero__btn" @click="handlePrimaryAction">
             {{ authUser ? 'Перейти в личный кабинет' : 'Зарегистрироваться' }}
-          </v-btn>
-          <v-btn
-            variant="outlined"
-            size="large"
+            <template #trailing>
+              <UIcon name="i-lucide-arrow-right" class="size-6" />
+            </template>
+          </UButton>
+          <UButton
+            variant="outline"
+            size="lg"
             class="hero__btn"
             href="/lk/create-listing"
             :disabled="!authUser"
           >
             Загрузить объект
-          </v-btn>
+          </UButton>
         </div>
       </div>
     </div>
@@ -216,15 +222,21 @@
     <section class="wrapper mt-8">
       <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div class="panel">
-          <h2 class="section-title">Как разместить объект</h2>
+          <h2 class="section-title">
+            Как разместить объект
+          </h2>
           <div class="steps">
             <article v-for="step in steps" :key="step.title" class="step-card">
               <div class="step-card__icon">
-                <v-icon :icon="mdiCheckCircleOutline" color="primary" />
+                <UIcon name="i-lucide-circle-check" class="size-6 text-primary-700" />
               </div>
               <div>
-                <h3 class="step-card__title">{{ step.title }}</h3>
-                <p class="step-card__text">{{ step.text }}</p>
+                <h3 class="step-card__title">
+                  {{ step.title }}
+                </h3>
+                <p class="step-card__text">
+                  {{ step.text }}
+                </p>
               </div>
             </article>
           </div>
@@ -233,8 +245,10 @@
         <div class="stack">
           <section class="panel">
             <div class="panel__head">
-              <v-icon :icon="mdiHomePlusOutline" color="primary" />
-              <h2 class="section-title mb-0">Что подготовить для публикации</h2>
+              <UIcon name="i-lucide-house-plus" class="size-6 text-primary-700" />
+              <h2 class="section-title mb-0">
+                Что подготовить для публикации
+              </h2>
             </div>
             <ul class="feature-list">
               <li>Название и тип объекта</li>
@@ -247,11 +261,15 @@
 
           <section class="panel panel_accent">
             <div class="panel__head">
-              <v-icon :icon="mdiShieldCheckOutline" color="primary" />
-              <h2 class="section-title mb-0">Почему это удобно</h2>
+              <UIcon name="i-lucide-shield-check" class="size-6 text-primary-700" />
+              <h2 class="section-title mb-0">
+                Почему это удобно
+              </h2>
             </div>
             <ul class="feature-list">
-              <li v-for="benefit in benefits" :key="benefit">{{ benefit }}</li>
+              <li v-for="benefit in benefits" :key="benefit">
+                {{ benefit }}
+              </li>
             </ul>
           </section>
         </div>
@@ -261,42 +279,44 @@
     <section class="wrapper mt-8">
       <div class="panel cta">
         <div>
-          <h2 class="section-title mb-2">Коротко о процессе</h2>
+          <h2 class="section-title mb-2">
+            Коротко о процессе
+          </h2>
           <p class="cta__text">
             Зарегистрируйтесь, откройте личный кабинет, загрузите объект, отправьте его на модерацию
             и после одобрения он будет размещен на сайте.
           </p>
         </div>
         <div class="cta__actions">
-          <v-btn color="primary" size="large" @click="handlePrimaryAction">
+          <UButton color="primary" size="lg" @click="handlePrimaryAction">
             {{ authUser ? 'Открыть личный кабинет' : 'Создать аккаунт' }}
-          </v-btn>
-          <v-btn
+          </UButton>
+          <UButton
             v-if="authUser"
-            variant="outlined"
-            size="large"
+            variant="outline"
+            size="lg"
             href="/lk/create-listing"
-            :append-icon="mdiArrowRight"
           >
             Перейти к загрузке
-          </v-btn>
+            <template #trailing>
+              <UIcon name="i-lucide-arrow-right" class="size-6" />
+            </template>
+          </UButton>
         </div>
       </div>
     </section>
 
     <section class="wrapper mt-8">
       <div class="panel">
-        <h2 class="section-title">Частые вопросы</h2>
-        <v-expansion-panels variant="accordion">
-          <v-expansion-panel v-for="item in faqItems" :key="item.question">
-            <v-expansion-panel-title>{{ item.question }}</v-expansion-panel-title>
-            <v-expansion-panel-text>{{ item.answer }}</v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
+        <h2 class="section-title">
+          Частые вопросы
+        </h2>
+        <UAccordion :items="faqAccordionItems" />
       </div>
     </section>
   </main>
 </template>
+
 <style scoped lang="scss">
   .hero {
     background-image:
@@ -326,8 +346,8 @@
       max-width: 760px;
       border-radius: 28px;
       padding: 28px;
-      background: color-mix(in srgb, var(--md3-surface) 88%, transparent);
-      border: 1px solid color-mix(in srgb, var(--md3-outlineVariant) 70%, transparent);
+      background: color-mix(in srgb, var(--neutral-50) 88%, transparent);
+      border: 1px solid color-mix(in srgb, var(--neutral-300) 70%, transparent);
       backdrop-filter: blur(10px);
       box-shadow:
         0 24px 60px rgba(0, 0, 0, 0.3),
@@ -342,8 +362,8 @@
       display: inline-flex;
       align-items: center;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--md3-primaryContainer) 75%, transparent);
-      color: var(--md3-onPrimaryContainer);
+      background: color-mix(in srgb, var(--primary-100) 75%, transparent);
+      color: var(--primary-800);
       font-size: 13px;
       font-weight: 600;
       padding: 8px 14px;
@@ -354,7 +374,7 @@
       font-size: 42px;
       line-height: 1.15;
       font-weight: 800;
-      color: var(--md3-onSurface);
+      color: var(--secondary-900);
     }
 
     &__text {
@@ -362,7 +382,7 @@
       max-width: 620px;
       font-size: 18px;
       line-height: 1.6;
-      color: var(--md3-onSurfaceVariant);
+      color: var(--secondary-500);
     }
 
     &__actions {
@@ -380,14 +400,14 @@
   }
 
   .panel {
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 28px;
-    background: var(--md3-surface);
+    background: var(--neutral-50);
     padding: 24px;
     box-shadow: 0 8px 24px rgba(0, 36, 70, 0.05);
 
     &_accent {
-      background: color-mix(in srgb, var(--md3-primaryContainer) 28%, var(--md3-surface));
+      background: color-mix(in srgb, var(--primary-100) 28%, var(--neutral-50));
     }
 
     &__head {
@@ -402,7 +422,7 @@
     margin: 0 0 20px;
     font-size: 30px;
     line-height: 1.2;
-    color: var(--md3-onSurface);
+    color: var(--secondary-900);
   }
 
   .steps {
@@ -416,8 +436,8 @@
     gap: 14px;
     padding: 18px;
     border-radius: 22px;
-    border: 1px solid var(--md3-outlineVariant);
-    background: color-mix(in srgb, var(--md3-surfaceVariant) 42%, white);
+    border: 1px solid var(--neutral-300);
+    background: color-mix(in srgb, var(--neutral-200) 42%, white);
 
     &__icon {
       width: 40px;
@@ -426,21 +446,21 @@
       align-items: center;
       justify-content: center;
       border-radius: 999px;
-      background: var(--md3-primaryContainer);
+      background: var(--primary-100);
       flex-shrink: 0;
     }
 
     &__title {
       margin: 0 0 8px;
       font-size: 20px;
-      color: var(--md3-onSurface);
+      color: var(--secondary-900);
     }
 
     &__text {
       margin: 0;
       font-size: 16px;
       line-height: 1.6;
-      color: var(--md3-onSurfaceVariant);
+      color: var(--secondary-500);
     }
   }
 
@@ -454,7 +474,7 @@
     padding-left: 20px;
     display: grid;
     gap: 10px;
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
     line-height: 1.6;
     font-size: 16px;
   }
@@ -470,7 +490,7 @@
       max-width: 720px;
       font-size: 17px;
       line-height: 1.6;
-      color: var(--md3-onSurfaceVariant);
+      color: var(--secondary-500);
     }
 
     &__actions {

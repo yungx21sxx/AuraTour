@@ -1,211 +1,224 @@
 <script setup lang="ts">
-  import type {
-    IListingItemResponse,
-    ListingMapPoint,
-  } from '#shared/types/response/listing.response';
-  import { mdiChevronLeft } from '@mdi/js';
-  import type { LngLatBounds, YMap } from '@yandex/ymaps3-types';
-  import {
-    initYmaps,
-    YandexMap,
-    YandexMapClusterer,
-    YandexMapControls,
-    YandexMapDefaultFeaturesLayer,
-    YandexMapDefaultSchemeLayer,
-    YandexMapMarker,
-    YandexMapZoomControl,
-  } from 'vue-yandex-maps';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-  import { ApiError } from '~/common/api/client';
-  import { useDebounce } from '~/common/lib/useDebounce';
-  import { fetchListingsFromPoint } from '~/modules/Search/services/CatalogApiService';
-  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
+import type { LngLatBounds, YMap } from '@yandex/ymaps3-types'
+import type {
+  IListingItemResponse,
+  ListingMapPoint
+} from '#shared/types/response/listing.response'
+import {
+  initYmaps,
+  YandexMap,
+  YandexMapClusterer,
+  YandexMapControls,
+  YandexMapDefaultFeaturesLayer,
+  YandexMapDefaultSchemeLayer,
+  YandexMapMarker,
+  YandexMapZoomControl
+} from 'vue-yandex-maps'
+import { ApiError } from '~/common/api/client'
+import { useDebounce } from '~/common/lib/useDebounce'
+import AppModal from '~/common/ui/base/AppModal.vue'
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue'
+import { fetchListingsFromPoint } from '~/modules/Search/services/CatalogApiService'
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore'
 
-  const search = useSearchStore();
+const props = withDefaults(
+  defineProps<{
+    target?: 'modal' | 'catalog'
+    active?: boolean
+  }>(),
+  {
+    target: 'catalog',
+    active: false
+  }
+)
 
-  const emit = defineEmits<{
-    error: [error: ApiError];
-  }>();
+const emit = defineEmits<{
+  error: [error: ApiError]
+  openPoint: [ids: number[]]
+}>()
 
-  type Coordinates = [number, number];
+const search = useSearchStore()
 
-  export interface ListingMapPointFormatted {
-    id: number[];
-    longitude: number;
-    latitude: number;
-    address: string;
-    priceStr: string;
+type Coordinates = [number, number]
+
+export interface ListingMapPointFormatted {
+  id: number[]
+  longitude: number
+  latitude: number
+  address: string
+  priceStr: string
+}
+
+const map = shallowRef<null | YMap>(null)
+const clusterer = shallowRef(null)
+const trueBounds = ref<LngLatBounds>([
+  [0, 0],
+  [0, 0]
+])
+
+const { data: mapListingsList } = await useAsyncData('map-listings-list', () =>
+  search.fetchMapListings())
+
+const refreshMapPoints = useDebounce(() => {
+  if (!props.active)
+    return
+  void refreshNuxtData('map-listings-list')
+}, 500)
+
+watch(
+  () => [search.filtersDto, search.booking],
+  () => {
+    if (!props.active)
+      return
+    refreshMapPoints()
+  }
+)
+function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormatted[] {
+  const map = new Map<string, ListingMapPointFormatted>()
+
+  items.forEach((item) => {
+    const existingEntry = map.get(item.address)
+    const getPriceStr = () => {
+      if (!item.isHotelType && item.calculatedPrices) {
+        return `${item.calculatedPrices.totalPrice.toLocaleString()} ₽`
+      }
+      if (item.isHotelType && item.calculatedPrices) {
+        return `от ${item.calculatedPrices.totalPrice.toLocaleString()} ₽`
+      }
+      if (item.isHotelType && !item.calculatedPrices) {
+        return `от ${item.minPrice?.toLocaleString() ?? 0} ₽`
+      }
+      return `${item.minPrice?.toLocaleString() ?? 0} ₽`
+    }
+    if (existingEntry) {
+      // Если адрес уже есть, добавляем id в массив и обновляем минимальную цену
+      existingEntry.id.push(item.id)
+
+      // Определяем минимальную цену среди всех totalPrice (если не null) и minPrice
+      const currentMinPrice = Math.min(
+        ...existingEntry.id.map((id) => {
+          const listing = items.find(i => i.id === id)
+          if (!listing)
+            return 0
+          return listing?.calculatedPrices !== null
+            ? listing.calculatedPrices.totalPrice
+            : listing?.minPrice
+        })
+      )
+
+      // Обновляем строку с ценой с префиксом "от"
+      existingEntry.priceStr = `от ${currentMinPrice.toLocaleString()} ₽`
+    } else {
+      // Если это первый объект с данным адресом, добавляем его в Map
+      map.set(item.address, {
+        id: [item.id],
+        longitude: item.longitude,
+        latitude: item.latitude,
+        address: item.address,
+        priceStr: getPriceStr()
+      })
+    }
+  })
+
+  return Array.from(map.values())
+}
+
+const mapPoints = computed<ListingMapPoint[]>(() => mapListingsList.value?.points ?? [])
+const groupedListings = computed<ListingMapPointFormatted[]>(() =>
+  groupListingsByAddress(mapPoints.value)
+)
+
+const listingModal = ref(false)
+const currentListings = ref<IListingItemResponse[]>([])
+const listingsLoading = ref(false)
+
+async function openListingModal(ids: number[]): Promise<void> {
+  if (props.target === 'modal') {
+    emit('openPoint', ids)
+    return
   }
 
-  const props = withDefaults(
-    defineProps<{
-      target?: 'modal' | 'catalog';
-      active?: boolean;
-    }>(),
-    {
-      target: 'catalog',
-      active: false,
-    },
-  );
-  const map = shallowRef<null | YMap>(null);
-  const clusterer = shallowRef(null);
-  const trueBounds = ref<LngLatBounds>([
-    [0, 0],
-    [0, 0],
-  ]);
+  listingModal.value = true
+  listingsLoading.value = true
 
-  const { data: mapListingsList } = await useAsyncData('map-listings-list', () =>
-    search.fetchMapListings(),
-  );
+  try {
+    const listings = await fetchListingsFromPoint(ids, search.booking)
 
-  const refreshMapPoints = useDebounce(() => {
-    if (!props.active) return;
-    void refreshNuxtData('map-listings-list');
-  }, 500);
-
-  watch(
-    () => [search.filtersDto, search.booking],
-    () => {
-      if (!props.active) return;
-      refreshMapPoints();
-    },
-  );
-  function groupListingsByAddress(items: ListingMapPoint[]): ListingMapPointFormatted[] {
-    const map = new Map<string, ListingMapPointFormatted>();
-
-    items.forEach((item) => {
-      const existingEntry = map.get(item.address);
-      const getPriceStr = () => {
-        if (!item.isHotelType && item.calculatedPrices) {
-          return `${item.calculatedPrices.totalPrice.toLocaleString()} ₽`;
-        }
-        if (item.isHotelType && item.calculatedPrices) {
-          return `от ${item.calculatedPrices.totalPrice.toLocaleString()} ₽`;
-        }
-        if (item.isHotelType && !item.calculatedPrices) {
-          return `от ${item.minPrice?.toLocaleString() ?? 0} ₽`;
-        }
-        return `${item.minPrice?.toLocaleString() ?? 0} ₽`;
-      };
-      if (existingEntry) {
-        // Если адрес уже есть, добавляем id в массив и обновляем минимальную цену
-        existingEntry.id.push(item.id);
-
-        // Определяем минимальную цену среди всех totalPrice (если не null) и minPrice
-        const currentMinPrice = Math.min(
-          ...existingEntry.id.map((id) => {
-            const listing = items.find((i) => i.id === id);
-            if (!listing) return 0;
-            return listing?.calculatedPrices !== null
-              ? listing.calculatedPrices.totalPrice
-              : listing?.minPrice;
-          }),
-        );
-
-        // Обновляем строку с ценой с префиксом "от"
-        existingEntry.priceStr = `от ${currentMinPrice.toLocaleString()} ₽`;
-      } else {
-        // Если это первый объект с данным адресом, добавляем его в Map
-        map.set(item.address, {
-          id: [item.id],
-          longitude: item.longitude,
-          latitude: item.latitude,
-          address: item.address,
-          priceStr: getPriceStr(),
-        });
+    currentListings.value = listings.sort((a, b) => {
+      if (a.calculatedPrices && b.calculatedPrices) {
+        return a.calculatedPrices.totalPrice - b.calculatedPrices.totalPrice
       }
-    });
-
-    return Array.from(map.values());
+      return a.minPrice - b.minPrice
+    })
+  } catch (error) {
+    currentListings.value = []
+    if (!(error instanceof ApiError))
+      throw error
+    emit('error', error)
+  } finally {
+    listingsLoading.value = false
   }
+}
 
-  const mapPoints = computed<ListingMapPoint[]>(() => mapListingsList.value?.points ?? []);
-  const groupedListings = computed<ListingMapPointFormatted[]>(() =>
-    groupListingsByAddress(mapPoints.value),
-  );
+const mapLoading = ref(true)
+const mapError = ref(false)
+const isYmapsReady = ref(false)
 
-  const listingModal = ref(false);
-  const currentListings = ref<IListingItemResponse[]>([]);
-  const listingsLoading = ref(false);
+watch(map, () => {
+  mapLoading.value = false
+})
 
-  const openListingModal = async (ids: number[]): Promise<void> => {
-    listingModal.value = true;
-    listingsLoading.value = true;
-
-    try {
-      const listings = await fetchListingsFromPoint(ids, search.booking);
-
-      currentListings.value = listings.sort((a, b) => {
-        if (a.calculatedPrices && b.calculatedPrices) {
-          return a.calculatedPrices.totalPrice - b.calculatedPrices.totalPrice;
-        }
-        return a.minPrice - b.minPrice;
-      });
-    } catch (error) {
-      currentListings.value = [];
-      if (!(error instanceof ApiError)) throw error;
-      emit('error', error);
-    } finally {
-      listingsLoading.value = false;
+watch(
+  YandexMap.loadStatus,
+  (status) => {
+    if (status === 'loaded') {
+      mapLoading.value = false
+      isYmapsReady.value = true
     }
-  };
-
-  const mapLoading = ref(true);
-  const mapError = ref(false);
-  const isYmapsReady = ref(false);
-
-  watch(map, () => {
-    mapLoading.value = false;
-  });
-
-  watch(
-    YandexMap.loadStatus,
-    (status) => {
-      if (status === 'loaded') {
-        mapLoading.value = false;
-        isYmapsReady.value = true;
-      }
-      if (YandexMap.loadError.value || status === 'error') {
-        mapError.value = true;
-        mapLoading.value = false;
-      }
-    },
-    { deep: true },
-  );
-
-  const coords = ref<Coordinates>([40.983, 43.003]);
-
-  let script: HTMLElement | null = null;
-  const handleScriptError = () => {
-    mapError.value = true;
-    mapLoading.value = false;
-  };
-  onMounted(async () => {
-    if (!import.meta.client) return;
-    try {
-      const first = mapListingsList.value?.points?.[0];
-      coords.value = first ? [first.longitude, first.latitude] : [40.983, 43.003];
-      await initYmaps();
-      isYmapsReady.value = true;
-      mapLoading.value = false;
-    } catch {
-      mapError.value = true;
-      mapLoading.value = false;
+    if (YandexMap.loadError.value || status === 'error') {
+      mapError.value = true
+      mapLoading.value = false
     }
-    script = document.getElementById('vue-yandex-maps');
-    if (script) {
-      script.addEventListener('error', handleScriptError);
-    }
-  });
+  },
+  { deep: true }
+)
 
-  onUnmounted(() => {
-    if (script) {
-      script.removeEventListener('error', handleScriptError);
-    }
-    map.value = null;
-    clusterer.value = null;
-    clearNuxtData('map-listings-list');
-  });
+const coords = ref<Coordinates>([40.983, 43.003])
+
+let script: HTMLElement | null = null
+function handleScriptError() {
+  mapError.value = true
+  mapLoading.value = false
+}
+onMounted(async () => {
+  if (!import.meta.client)
+    return
+  try {
+    const first = mapListingsList.value?.points?.[0]
+    coords.value = first
+      ? [first.longitude, first.latitude]
+      : [40.983, 43.003]
+    await initYmaps()
+    isYmapsReady.value = true
+    mapLoading.value = false
+  } catch {
+    mapError.value = true
+    mapLoading.value = false
+  }
+  script = document.getElementById('vue-yandex-maps')
+  if (script) {
+    script.addEventListener('error', handleScriptError)
+  }
+})
+
+onUnmounted(() => {
+  if (script) {
+    script.removeEventListener('error', handleScriptError)
+  }
+  map.value = null
+  clusterer.value = null
+  clearNuxtData('map-listings-list')
+})
 </script>
 
 <template>
@@ -213,23 +226,22 @@
     :class="[
       {
         'map-catalog': target === 'catalog',
-        'map-modal': target === 'modal',
-      },
+        'map-modal': target === 'modal'
+      }
     ]"
   >
     <div
       id="map"
-      :class="[
-        'map',
+      class="map" :class="[
         {
-          map_modal: target === 'modal',
-        },
+          map_modal: target === 'modal'
+        }
       ]"
       :style="{
-        display: mapLoading ? 'none' : 'block',
+        display: mapLoading ? 'none' : 'block'
       }"
     >
-      <yandex-map
+      <YandexMap
         v-if="isYmapsReady && !mapError"
         id="map__canvas"
         v-model="map"
@@ -237,28 +249,28 @@
         :settings="{
           location: {
             center: coords,
-            zoom: 14,
-          },
+            zoom: 14
+          }
         }"
         width="100%"
       >
-        <yandex-map-default-scheme-layer />
-        <yandex-map-default-features-layer />
-        <yandex-map-controls :settings="{ position: 'right' }">
-          <yandex-map-zoom-control />
-        </yandex-map-controls>
-        <yandex-map-clusterer
+        <YandexMapDefaultSchemeLayer />
+        <YandexMapDefaultFeaturesLayer />
+        <YandexMapControls :settings="{ position: 'right' }">
+          <YandexMapZoomControl />
+        </YandexMapControls>
+        <YandexMapClusterer
           v-model="clusterer"
           :grid-size="2 ** 4"
           zoom-on-cluster-click
           @true-bounds="trueBounds = $event"
         >
-          <yandex-map-marker
+          <YandexMapMarker
             v-for="listing of groupedListings"
             :key="listing.id[0]"
             position="top left-center"
             :settings="{
-              coordinates: [listing.longitude, listing.latitude],
+              coordinates: [listing.longitude, listing.latitude]
             }"
             @click="openListingModal(listing.id)"
           >
@@ -268,9 +280,9 @@
                 listing.id.length
               }}</span>
             </div>
-          </yandex-map-marker>
-        </yandex-map-clusterer>
-      </yandex-map>
+          </YandexMapMarker>
+        </YandexMapClusterer>
+      </YandexMap>
     </div>
     <div
       v-if="mapLoading && !mapError"
@@ -282,7 +294,10 @@
         align-items: center;
       "
     >
-      <v-progress-circular color="primary" indeterminate></v-progress-circular>
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+        aria-hidden="true"
+      />
     </div>
     <div
       v-if="mapError"
@@ -294,63 +309,50 @@
         align-items: center;
       "
     >
-      <v-alert
+      <UAlert
         class="w-fit"
-        type="error"
+        color="error"
+        variant="soft"
         title="Ошибка загрузки карты!"
-        text="Попробуйте отключить VPN."
+        description="Попробуйте отключить VPN."
       />
     </div>
 
-    <v-dialog v-if="target === 'catalog'" v-model="listingModal" max-width="800px" scrollable>
-      <v-card>
-        <v-toolbar color="white">
-          <v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
-        </v-toolbar>
-        <v-card-item>
-          <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ListingItemCatalog
-              v-for="listing of currentListings"
-              :key="listing.id"
-              open-blank
-              catalog-kind="housing"
-              :listing="listing"
-            />
-          </div>
-          <div
-            v-else
-            style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px"
-          >
-            <v-progress-circular color="primary" indeterminate></v-progress-circular>
-          </div>
-        </v-card-item>
-      </v-card>
-    </v-dialog>
-
-    <v-dialog v-else v-model="listingModal" max-width="800px" scrollable>
-      <v-card style="border-radius: 16px">
-        <v-toolbar>
-          <v-btn :prepend-icon="mdiChevronLeft" @click="listingModal = false">Назад</v-btn>
-        </v-toolbar>
-        <v-card-text style="padding: 0">
-          <div v-if="!listingsLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-            <ListingItemCatalog
-              v-for="listing of currentListings"
-              :key="listing.id"
-              open-blank
-              catalog-kind="housing"
-              :listing="listing"
-            />
-          </div>
-          <div
-            v-else
-            style="display: flex; justify-content: center; margin-top: 24px; margin-bottom: 56px"
-          >
-            <v-progress-circular color="primary" indeterminate></v-progress-circular>
-          </div>
-        </v-card-text>
-      </v-card>
-    </v-dialog>
+    <AppModal v-model:open="listingModal" title="Объекты на карте" modal-class="max-w-[800px]">
+      <template #header="{ close }">
+        <div class="flex items-center justify-between gap-3">
+          <UButton color="neutral" variant="ghost" @click="close">
+            <template #leading>
+              <UIcon name="i-lucide-chevron-left" class="size-6" />
+            </template>
+            Назад
+          </UButton>
+        </div>
+      </template>
+      <div
+        v-if="!listingsLoading"
+        class="grid grid-cols-1 gap-4 md:grid-cols-2"
+        :class="target === 'modal' ? 'p-4' : undefined"
+      >
+        <ListingItemCatalog
+          v-for="listing of currentListings"
+          :key="listing.id"
+          open-blank
+          catalog-kind="housing"
+          :listing="listing"
+        />
+      </div>
+      <div
+        v-else
+        class="flex justify-center"
+        style="margin-top: 24px; margin-bottom: 56px"
+      >
+        <div
+          class="h-10 w-10 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
+          aria-hidden="true"
+        />
+      </div>
+    </AppModal>
   </div>
 </template>
 
@@ -361,7 +363,7 @@
     right: 100%;
     border-radius: 12px;
     padding: 4px 8px;
-    @apply bg-md3-blue;
+    background-color: var(--color-primary-600);
     border: 1px solid #fff;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
     display: flex;

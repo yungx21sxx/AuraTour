@@ -1,13 +1,13 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+defineProps<{
+  loading?: boolean
+  block?: boolean
+  type?: 'button' | 'submit' | 'reset'
+}>()
+</script>
 
 <template>
-  <v-btn :elevation="0">
+  <UButton color="primary" variant="solid" :loading="loading" :block="block" :type="type ?? 'button'">
     <slot />
-  </v-btn>
+  </UButton>
 </template>
-
-<style lang="scss">
-  //.btn-primary {
-  //	border-radius: 8px !important;
-  //}
-</style>

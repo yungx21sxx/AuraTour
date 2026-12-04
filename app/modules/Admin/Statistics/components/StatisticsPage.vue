@@ -1,26 +1,26 @@
 <script setup lang="ts">
-  import StatisticsCitiesSection from '~/modules/Admin/Statistics/components/StatisticsCitiesSection.vue';
-  import StatisticsDateFilter from '~/modules/Admin/Statistics/components/StatisticsDateFilter.vue';
-  import StatisticsListingsTable from '~/modules/Admin/Statistics/components/StatisticsListingsTable.vue';
-  import useStatisticsPage from '~/modules/Admin/Statistics/composables/useStatisticsPage';
+import StatisticsCitiesSection from '~/modules/Admin/Statistics/components/StatisticsCitiesSection.vue'
+import StatisticsDateFilter from '~/modules/Admin/Statistics/components/StatisticsDateFilter.vue'
+import StatisticsListingsTable from '~/modules/Admin/Statistics/components/StatisticsListingsTable.vue'
+import useStatisticsPage from '~/modules/Admin/Statistics/composables/useStatisticsPage'
 
-  const {
-    allStatistics,
-    citiesData,
-    citiesLoading,
-    datePickerModal,
-    dateRange,
-    formatStatisticsDate,
-    headers,
-    itemsPerPage,
-    loadListings,
-    loading,
-    openListing,
-    resetDates,
-    serverItems,
-    summaryCharts,
-    totalItems,
-  } = useStatisticsPage();
+const {
+  allStatistics,
+  citiesData,
+  citiesLoading,
+  datePickerModal,
+  dateRange,
+  formatStatisticsDate,
+  headers,
+  itemsPerPage,
+  loadListings,
+  loading,
+  openListing,
+  resetDates,
+  serverItems,
+  summaryCharts,
+  totalItems
+} = useStatisticsPage()
 </script>
 
 <template>
@@ -42,16 +42,15 @@
         class="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm"
       >
         <div class="mb-6">
-          <v-skeleton-loader type="heading" class="mb-2" />
-          <v-skeleton-loader type="text" />
+          <USkeleton class="mb-2 h-8 w-48" />
+          <USkeleton class="h-4 w-full" />
         </div>
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <v-skeleton-loader
+          <USkeleton
             v-for="index in 4"
             :key="`summary-loader-${index}`"
-            class="rounded-3xl border border-slate-200"
-            type="article"
+            class="h-32 w-full rounded-2xl border border-slate-200"
           />
         </div>
       </div>
@@ -71,20 +70,19 @@
         class="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm"
       >
         <div class="mb-6">
-          <v-skeleton-loader type="heading" class="mb-2" />
-          <v-skeleton-loader type="text" />
+          <USkeleton class="mb-2 h-8 w-48" />
+          <USkeleton class="h-4 w-full" />
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <v-skeleton-loader
+          <USkeleton
             v-for="index in 3"
             :key="`table-metric-loader-${index}`"
-            class="rounded-3xl border border-slate-200"
-            type="list-item-two-line"
+            class="h-32 w-full rounded-2xl border border-slate-200"
           />
         </div>
 
-        <v-skeleton-loader class="mt-6 rounded-3xl border border-slate-200" type="table" />
+        <USkeleton class="mt-6 h-64 w-full rounded-2xl border border-slate-200" />
       </div>
 
       <StatisticsListingsTable
@@ -117,15 +115,7 @@
     h3,
     h4,
     h5 {
-      color: rgb(var(--md3-onSurface));
-    }
-
-    .v-btn {
-      border-radius: 20px;
-    }
-
-    .v-progress-circular {
-      color: rgb(var(--md3-primary));
+      color: rgb(var(--secondary-900));
     }
   }
 </style>

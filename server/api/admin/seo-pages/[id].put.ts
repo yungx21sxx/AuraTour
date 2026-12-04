@@ -1,58 +1,58 @@
-import { prisma } from '#server/db/prisma';
-import { z } from 'zod';
+import { z } from 'zod'
+import { prisma } from '#server/db/prisma'
 
 const updateSeoPageSchema = z.object({
   title: z.string().trim().min(1, 'Укажите заголовок'),
-  description: z.string().trim().min(1, 'Укажите описание'),
-});
+  description: z.string().trim().min(1, 'Укажите описание')
+})
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const user = event.context.user
 
   if (!user || user.role !== 'ADMIN') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
-    });
+      statusMessage: 'Forbidden'
+    })
   }
 
-  const id = Number(event.context.params?.id);
+  const id = Number(event.context.params?.id)
 
   if (!Number.isInteger(id) || id <= 0) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Invalid SEO page id',
-    });
+      statusMessage: 'Invalid SEO page id'
+    })
   }
 
-  const body = await readBody(event);
-  const parsedBody = updateSeoPageSchema.safeParse(body);
+  const body = await readBody(event)
+  const parsedBody = updateSeoPageSchema.safeParse(body)
 
   if (!parsedBody.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Validation Error',
-      data: parsedBody.error.issues,
-    });
+      data: parsedBody.error.issues
+    })
   }
 
   const existingSeoPage = await prisma.seoPage.findUnique({
     where: { id },
-    select: { id: true },
-  });
+    select: { id: true }
+  })
 
   if (!existingSeoPage) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'SEO page not found',
-    });
+      statusMessage: 'SEO page not found'
+    })
   }
 
   const item = await prisma.seoPage.update({
     where: { id },
     data: {
       title: parsedBody.data.title,
-      description: parsedBody.data.description,
+      description: parsedBody.data.description
     },
     select: {
       id: true,
@@ -65,20 +65,20 @@ export default defineEventHandler(async (event) => {
         select: {
           id: true,
           name: true,
-          slug: true,
-        },
+          slug: true
+        }
       },
       ListingType: {
         select: {
           id: true,
           name: true,
-          value: true,
-        },
-      },
-    },
-  });
+          value: true
+        }
+      }
+    }
+  })
 
   return {
-    item,
-  };
-});
+    item
+  }
+})

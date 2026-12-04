@@ -1,25 +1,25 @@
-import type { H3Event } from 'h3';
-import { defineEventHandler } from 'h3';
-import { writeVideo } from '#server/modules/media';
+import type { H3Event } from 'h3'
+import { defineEventHandler } from 'h3'
+import { writeVideo } from '#server/modules/media'
 
 export default defineEventHandler(async (event: H3Event) => {
-  const formData = await readFormData(event);
+  const formData = await readFormData(event)
 
-  const video: File = formData.get('video') as File;
-  const title: string = formData.get('title') as string;
-  const listingId: string = formData.get('listingId') as string;
+  const video: File = formData.get('video') as File
+  const title: string = formData.get('title') as string
+  const listingId: string = formData.get('listingId') as string
 
   if (video.size > 505848766) {
     return createError({
       message: 'Максимальный допустимый размер файла - 500 мб.',
-      statusCode: 415,
-    });
+      statusCode: 415
+    })
   }
   if (!video.type.startsWith('video')) {
     return createError({
       message: 'Файл должен быть видео.',
-      statusCode: 415,
-    });
+      statusCode: 415
+    })
   }
-  return writeVideo(video, title, parseInt(listingId));
-});
+  return writeVideo(video, title, parseInt(listingId))
+})

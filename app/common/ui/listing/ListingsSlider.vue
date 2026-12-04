@@ -1,232 +1,243 @@
 <script setup lang="ts">
-  import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { mdiArrowLeft, mdiArrowRight } from '@mdi/js';
-  import createEmblaCarouselVue from 'embla-carousel-vue';
-  import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
-  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-  import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue';
+import type { IListingItemResponse } from '#shared/types/response/listing.response'
+import createEmblaCarouselVue from 'embla-carousel-vue'
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import ListingItemSmall from '~/common/ui/listing/ListingItemSmall.vue'
 
-  type ListingGroup = {
-    id: number;
-    name: string;
-    value: string;
-    listings: IListingItemResponse[];
-    totalCount?: number;
-  };
+interface ListingGroup {
+  id: number
+  name: string
+  value: string
+  listings: IListingItemResponse[]
+  totalCount?: number
+}
 
-  const props = defineProps<{
-    allTypesWithListings: ListingGroup[] | null;
-    typeId: number;
-    isLoaded: boolean;
-  }>();
+const props = defineProps<{
+  allTypesWithListings: ListingGroup[] | null
+  typeId: number
+  isLoaded: boolean
+}>()
 
-  const listings = computed(() => {
-    if (!props.allTypesWithListings) return [];
-    const type = props.allTypesWithListings.find((t) => t.id === props.typeId);
-    return type?.listings || [];
-  });
+const listings = computed(() => {
+  if (!props.allTypesWithListings)
+    return []
+  const type = props.allTypesWithListings.find(t => t.id === props.typeId)
+  return type?.listings || []
+})
 
-  // Уникальный ключ для сохранения позиции этого слайдера
-  const storageKey = computed(() => `listings-slider-position-${props.typeId}`);
+// Уникальный ключ для сохранения позиции этого слайдера
+const storageKey = computed(() => `listings-slider-position-${props.typeId}`)
 
-  // Флаг для отслеживания готовности к восстановлению позиции
-  const isReadyToRestore = ref(false);
-  const restorationAttempts = ref(0);
-  const maxRestorationAttempts = 3;
+// Флаг для отслеживания готовности к восстановлению позиции
+const isReadyToRestore = ref(false)
+const restorationAttempts = ref(0)
+const maxRestorationAttempts = 3
 
-  // ВНИМАНИЕ: вызываем createEmblaCarouselVue СРАЗУ, не в onMounted
-  const [emblaRef, emblaApi] = createEmblaCarouselVue(
-    {
-      align: 'start',
-      containScroll: 'trimSnaps',
-      dragFree: true,
-    },
-    [WheelGesturesPlugin()],
-  );
+// ВНИМАНИЕ: вызываем createEmblaCarouselVue СРАЗУ, не в onMounted
+const [emblaRef, emblaApi] = createEmblaCarouselVue(
+  {
+    align: 'start',
+    containScroll: 'trimSnaps',
+    dragFree: true
+  },
+  [
+    WheelGesturesPlugin()
+  ]
+)
 
-  // Функция для проверки доступности sessionStorage (Safari может блокировать в приватном режиме)
-  const isSessionStorageAvailable = () => {
-    try {
-      if (typeof sessionStorage === 'undefined') return false;
-      const test = '__storage_test__';
-      sessionStorage.setItem(test, test);
-      sessionStorage.removeItem(test);
-      return true;
-    } catch (e) {
-      return false;
+// Функция для проверки доступности sessionStorage (Safari может блокировать в приватном режиме)
+function isSessionStorageAvailable() {
+  try {
+    if (typeof sessionStorage === 'undefined')
+      return false
+    const test = '__storage_test__'
+    sessionStorage.setItem(test, test)
+    sessionStorage.removeItem(test)
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
+// Функция для сохранения текущей позиции с дополнительными проверками для Safari
+function saveScrollPosition() {
+  if (!emblaApi.value || !import.meta.client || !isSessionStorageAvailable())
+    return
+
+  try {
+    const scrollProgress = emblaApi.value.scrollProgress()
+    const slideIndex = emblaApi.value.selectedScrollSnap()
+
+    // Сохраняем и прогресс, и индекс слайда для большей надежности
+    const positionData = {
+      progress: scrollProgress,
+      slideIndex,
+      timestamp: Date.now()
     }
-  };
 
-  // Функция для сохранения текущей позиции с дополнительными проверками для Safari
-  const saveScrollPosition = () => {
-    if (!emblaApi.value || !import.meta.client || !isSessionStorageAvailable()) return;
+    sessionStorage.setItem(storageKey.value, JSON.stringify(positionData))
+  } catch (error) {
+    console.warn('Failed to save scroll position:', error)
+  }
+}
 
-    try {
-      const scrollProgress = emblaApi.value.scrollProgress();
-      const slideIndex = emblaApi.value.selectedScrollSnap();
+// Функция для восстановления позиции с улучшенной логикой для Safari
+function restoreScrollPosition() {
+  if (!emblaApi.value || !import.meta.client || !isSessionStorageAvailable())
+    return
 
-      // Сохраняем и прогресс, и индекс слайда для большей надежности
-      const positionData = {
-        progress: scrollProgress,
-        slideIndex: slideIndex,
-        timestamp: Date.now(),
-      };
+  try {
+    const savedData = sessionStorage.getItem(storageKey.value)
+    if (!savedData)
+      return
 
-      sessionStorage.setItem(storageKey.value, JSON.stringify(positionData));
-    } catch (error) {
-      console.warn('Failed to save scroll position:', error);
+    const positionData = JSON.parse(savedData)
+    const { progress, slideIndex, timestamp } = positionData
+
+    // Проверяем, что данные не слишком старые (24 часа)
+    if (Date.now() - timestamp > 24 * 60 * 60 * 1000) {
+      sessionStorage.removeItem(storageKey.value)
+      return
     }
-  };
 
-  // Функция для восстановления позиции с улучшенной логикой для Safari
-  const restoreScrollPosition = () => {
-    if (!emblaApi.value || !import.meta.client || !isSessionStorageAvailable()) return;
+    // Ждем, пока слайдер полностью инициализируется
+    const attemptRestore = () => {
+      if (!emblaApi.value || restorationAttempts.value >= maxRestorationAttempts)
+        return
 
-    try {
-      const savedData = sessionStorage.getItem(storageKey.value);
-      if (!savedData) return;
-
-      const positionData = JSON.parse(savedData);
-      const { progress, slideIndex, timestamp } = positionData;
-
-      // Проверяем, что данные не слишком старые (24 часа)
-      if (Date.now() - timestamp > 24 * 60 * 60 * 1000) {
-        sessionStorage.removeItem(storageKey.value);
-        return;
+      const snapList = emblaApi.value.scrollSnapList()
+      if (snapList.length === 0) {
+        restorationAttempts.value++
+        setTimeout(attemptRestore, 200)
+        return
       }
 
-      // Ждем, пока слайдер полностью инициализируется
-      const attemptRestore = () => {
-        if (!emblaApi.value || restorationAttempts.value >= maxRestorationAttempts) return;
+      // Используем slideIndex как основной метод, progress как fallback
+      if (slideIndex >= 0 && slideIndex < snapList.length) {
+        emblaApi.value.scrollTo(slideIndex, false) // false = без анимации
+      } else if (progress >= 0 && progress <= 1) {
+        const targetSlide = Math.round(progress * (snapList.length - 1))
+        emblaApi.value.scrollTo(targetSlide, false)
+      }
 
-        const snapList = emblaApi.value.scrollSnapList();
-        if (snapList.length === 0) {
-          restorationAttempts.value++;
-          setTimeout(attemptRestore, 200);
-          return;
-        }
-
-        // Используем slideIndex как основной метод, progress как fallback
-        if (slideIndex >= 0 && slideIndex < snapList.length) {
-          emblaApi.value.scrollTo(slideIndex, false); // false = без анимации
-        } else if (progress >= 0 && progress <= 1) {
-          const targetSlide = Math.round(progress * (snapList.length - 1));
-          emblaApi.value.scrollTo(targetSlide, false);
-        }
-
-        isReadyToRestore.value = true;
-      };
-
-      // Для Safari используем более длительную задержку
-      const delay = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? 300 : 100;
-      setTimeout(attemptRestore, delay);
-    } catch (error) {
-      console.warn('Failed to restore scroll position:', error);
+      isReadyToRestore.value = true
     }
-  };
 
-  // Дебаунс функция для сохранения позиции
-  let saveTimeout: ReturnType<typeof setTimeout> | null = null;
-  const debouncedSavePosition = () => {
-    if (saveTimeout) clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(saveScrollPosition, 150);
-  };
+    // Для Safari используем более длительную задержку
+    const delay = /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
+      ? 300
+      : 100
+    setTimeout(attemptRestore, delay)
+  } catch (error) {
+    console.warn('Failed to restore scroll position:', error)
+  }
+}
 
-  const scrollPrev = () => {
-    emblaApi.value?.scrollPrev();
-    debouncedSavePosition();
-  };
+// Дебаунс функция для сохранения позиции
+let saveTimeout: ReturnType<typeof setTimeout> | null = null
+function debouncedSavePosition() {
+  if (saveTimeout)
+    clearTimeout(saveTimeout)
+  saveTimeout = setTimeout(saveScrollPosition, 150)
+}
 
-  const scrollNext = () => {
-    emblaApi.value?.scrollNext();
-    debouncedSavePosition();
-  };
+function scrollPrev() {
+  emblaApi.value?.scrollPrev()
+  debouncedSavePosition()
+}
 
-  // Отслеживаем изменения в API и настраиваем обработчики
-  watch(emblaApi, (api) => {
-    if (api) {
-      // Добавляем обработчики с дебаунсом для Safari
-      api.on('scroll', debouncedSavePosition);
-      api.on('settle', saveScrollPosition);
+function scrollNext() {
+  emblaApi.value?.scrollNext()
+  debouncedSavePosition()
+}
 
-      // Дополнительные события для Safari
-      api.on('select', saveScrollPosition);
-      api.on('resize', () => {
-        if (isReadyToRestore.value) {
-          setTimeout(restoreScrollPosition, 100);
-        }
-      });
+// Отслеживаем изменения в API и настраиваем обработчики
+watch(emblaApi, (api) => {
+  if (api) {
+    // Добавляем обработчики с дебаунсом для Safari
+    api.on('scroll', debouncedSavePosition)
+    api.on('settle', saveScrollPosition)
 
-      // Восстанавливаем позицию после инициализации
+    // Дополнительные события для Safari
+    api.on('select', saveScrollPosition)
+    api.on('resize', () => {
+      if (isReadyToRestore.value) {
+        setTimeout(restoreScrollPosition, 100)
+      }
+    })
+
+    // Восстанавливаем позицию после инициализации
+    nextTick(() => {
+      setTimeout(() => {
+        restoreScrollPosition()
+      }, 50)
+    })
+  }
+})
+
+// Восстанавливаем позицию когда данные загружены
+watch(
+  () => props.isLoaded,
+  (isLoaded) => {
+    if (isLoaded && emblaApi.value) {
+      restorationAttempts.value = 0
       nextTick(() => {
         setTimeout(() => {
-          restoreScrollPosition();
-        }, 50);
-      });
+          restoreScrollPosition()
+        }, 100)
+      })
     }
-  });
-
-  // Восстанавливаем позицию когда данные загружены
-  watch(
-    () => props.isLoaded,
-    (isLoaded) => {
-      if (isLoaded && emblaApi.value) {
-        restorationAttempts.value = 0;
-        nextTick(() => {
-          setTimeout(() => {
-            restoreScrollPosition();
-          }, 100);
-        });
-      }
-    },
-  );
-
-  // Следим за изменениями в списке объявлений
-  watch(
-    () => listings.value.length,
-    (newLength, oldLength) => {
-      if (newLength > 0 && newLength !== oldLength && emblaApi.value) {
-        restorationAttempts.value = 0;
-        setTimeout(() => {
-          restoreScrollPosition();
-        }, 200);
-      }
-    },
-  );
-
-  onMounted(() => {
-    // Восстанавливаем позицию при монтировании компонента
-    if (emblaApi.value) {
-      setTimeout(() => {
-        restoreScrollPosition();
-      }, 100);
-    }
-  });
-
-  onBeforeUnmount(() => {
-    // Сохраняем позицию перед размонтированием
-    saveScrollPosition();
-
-    // Очищаем таймауты
-    if (saveTimeout) clearTimeout(saveTimeout);
-
-    // Очищаем обработчики событий
-    if (emblaApi.value) {
-      emblaApi.value.off('scroll', debouncedSavePosition);
-      emblaApi.value.off('settle', saveScrollPosition);
-      emblaApi.value.off('select', saveScrollPosition);
-    }
-  });
-
-  // Обработчик для события beforeunload (когда пользователь покидает страницу)
-  if (import.meta.client) {
-    window.addEventListener('beforeunload', saveScrollPosition);
-
-    // Очищаем обработчик при размонтировании
-    onBeforeUnmount(() => {
-      window.removeEventListener('beforeunload', saveScrollPosition);
-    });
   }
+)
+
+// Следим за изменениями в списке объявлений
+watch(
+  () => listings.value.length,
+  (newLength, oldLength) => {
+    if (newLength > 0 && newLength !== oldLength && emblaApi.value) {
+      restorationAttempts.value = 0
+      setTimeout(() => {
+        restoreScrollPosition()
+      }, 200)
+    }
+  }
+)
+
+onMounted(() => {
+  // Восстанавливаем позицию при монтировании компонента
+  if (emblaApi.value) {
+    setTimeout(() => {
+      restoreScrollPosition()
+    }, 100)
+  }
+})
+
+onBeforeUnmount(() => {
+  // Сохраняем позицию перед размонтированием
+  saveScrollPosition()
+
+  // Очищаем таймауты
+  if (saveTimeout)
+    clearTimeout(saveTimeout)
+
+  // Очищаем обработчики событий
+  if (emblaApi.value) {
+    emblaApi.value.off('scroll', debouncedSavePosition)
+    emblaApi.value.off('settle', saveScrollPosition)
+    emblaApi.value.off('select', saveScrollPosition)
+  }
+})
+
+// Обработчик для события beforeunload (когда пользователь покидает страницу)
+if (import.meta.client) {
+  window.addEventListener('beforeunload', saveScrollPosition)
+
+  // Очищаем обработчик при размонтировании
+  onBeforeUnmount(() => {
+    window.removeEventListener('beforeunload', saveScrollPosition)
+  })
+}
 </script>
 
 <template>
@@ -235,12 +246,7 @@
       <div class="embla__container">
         <template v-if="!props.isLoaded">
           <div v-for="n in 5" :key="`skeleton-${n}`" class="embla__slide">
-            <v-skeleton-loader
-              class="listings-swiper__skeleton mr-4"
-              type="card, list-item-two-line"
-              width="280"
-              height="250"
-            />
+            <USkeleton class="listings-swiper__skeleton mr-4 h-[250px] w-[280px]" />
           </div>
         </template>
 
@@ -260,8 +266,12 @@
 
   <div class="listings-swiper__footer">
     <div class="btns">
-      <v-btn :icon="mdiArrowLeft" variant="tonal" aria-label="Влево" @click="scrollPrev" />
-      <v-btn :icon="mdiArrowRight" variant="tonal" aria-label="Вправо" @click="scrollNext" />
+      <UButton color="neutral" variant="soft" aria-label="Влево" @click="scrollPrev">
+        <UIcon name="i-lucide-arrow-left" class="size-5" />
+      </UButton>
+      <UButton color="neutral" variant="soft" aria-label="Вправо" @click="scrollNext">
+        <UIcon name="i-lucide-arrow-right" class="size-5" />
+      </UButton>
     </div>
     <div class="footer__action">
       <slot name="action" />

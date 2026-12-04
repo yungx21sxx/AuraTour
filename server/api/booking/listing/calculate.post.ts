@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { calculateManualBookingPrice } from '#server/modules/booking';
+import { z } from 'zod'
+import { calculateManualBookingPrice } from '#server/modules/booking'
 
 const calculateListingBookingSchema = z.object({
   listingId: z.number().int().positive(),
@@ -7,20 +7,20 @@ const calculateListingBookingSchema = z.object({
   checkIn: z.string().min(1),
   checkOut: z.string().min(1),
   adults: z.number().int().positive(),
-  childrenAges: z.array(z.number().int().min(0)).default([]),
-});
+  childrenAges: z.array(z.number().int().min(0)).default([])
+})
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  const parsed = calculateListingBookingSchema.safeParse(body);
+  const body = await readBody(event)
+  const parsed = calculateListingBookingSchema.safeParse(body)
 
   if (!parsed.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Некорректные параметры бронирования',
-      data: parsed.error.issues,
-    });
+      data: parsed.error.issues
+    })
   }
 
-  return await calculateManualBookingPrice(parsed.data);
-});
+  return await calculateManualBookingPrice(parsed.data)
+})

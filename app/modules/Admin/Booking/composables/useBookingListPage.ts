@@ -1,26 +1,26 @@
-import type { BookingAdminListItemResponse } from '#shared/types/response/booking.response';
-import { ref } from 'vue';
-import useBookingListFilters from '~/modules/Admin/Booking/composables/useBookingListFilters';
-import useBookingListQuery from '~/modules/Admin/Booking/composables/useBookingListQuery';
-import type { BookingListView } from '~/modules/Admin/Booking/model/bookingList.types';
+import type { BookingAdminListItemResponse } from '#shared/types/response/booking.response'
+import type { BookingListView } from '~/modules/Admin/Booking/model/bookingList.types'
+import { ref } from 'vue'
+import useBookingListFilters from '~/modules/Admin/Booking/composables/useBookingListFilters'
+import useBookingListQuery from '~/modules/Admin/Booking/composables/useBookingListQuery'
 
 export default function useBookingListPage() {
-  const view = ref<BookingListView>('table');
-  const filtersOpen = ref(false);
-  const selectedBooking = ref<BookingAdminListItemResponse | null>(null);
-  const detailsOpen = ref(false);
-  const filters = useBookingListFilters();
+  const view = ref<BookingListView>('table')
+  const filtersOpen = ref(false)
+  const selectedBooking = ref<BookingAdminListItemResponse | null>(null)
+  const detailsOpen = ref(false)
+  const filters = useBookingListFilters()
   const list = useBookingListQuery({
     view,
     filters: filters.bookingFilters,
     filterKey: filters.filterKey,
     sortBy: filters.sortBy,
-    sortOrder: filters.sortOrder,
-  });
+    sortOrder: filters.sortOrder
+  })
 
   function openTableRow(_event: Event, row: { item: BookingAdminListItemResponse }) {
-    selectedBooking.value = row.item;
-    detailsOpen.value = true;
+    selectedBooking.value = row.item
+    detailsOpen.value = true
   }
 
   return {
@@ -30,6 +30,6 @@ export default function useBookingListPage() {
     detailsOpen,
     openTableRow,
     ...filters,
-    ...list,
-  };
+    ...list
+  }
 }

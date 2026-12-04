@@ -1,39 +1,45 @@
 <script setup lang="tsx">
-  import { hydrateOnVisible } from 'vue';
-  import { VProgressCircular } from 'vuetify/components';
-  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
+import { hydrateOnVisible } from 'vue'
+import VTitle from '~/common/ui/base/VTitle.vue'
+import { useListingPageContext } from '~/modules/Listing/features/listing-session'
 
-  const { document } = useListingPageContext();
-  const listingSourceType = computed(() => document.value?.source ?? 'MANUAL');
-  const mainListingData = computed(() => document.value?.listing ?? null);
+const { document } = useListingPageContext()
+const listingSourceType = computed(() => document.value?.source ?? 'MANUAL')
+const mainListingData = computed(() => document.value?.listing ?? null)
 
-  const LazyAsyncMap = defineAsyncComponent({
-    loader: () => import('./AsyncMap.vue'),
-    loadingComponent: {
-      setup() {
-        return () => (
-          <div class="map-loading">
-            <VProgressCircular indeterminate size="64" color="primary" />
-          </div>
-        );
-      },
-    },
-    delay: 500,
-    timeout: 10000,
-    hydrate: hydrateOnVisible({
-      threshold: 0.5,
-    }),
-  });
+const LazyAsyncMap = defineAsyncComponent({
+  loader: () => import('./AsyncMap.vue'),
+  loadingComponent: {
+    setup() {
+      return () => (
+        <div class="map-loading">
+          <div
+            class="h-16 w-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-700"
+            role="status"
+            aria-label="Загрузка карты"
+          />
+        </div>
+      )
+    }
+  },
+  delay: 500,
+  timeout: 10000,
+  hydrate: hydrateOnVisible({
+    threshold: 0.5
+  })
+})
+
+const mapDescription = computed(() => {
+  if (mainListingData.value && listingSourceType.value === 'MANUAL') {
+    return `${mainListingData.value.city.name}, ${mainListingData.value.address}`
+  }
+  return mainListingData.value?.address
+})
 </script>
 
 <template>
   <div class="map mt-8">
-    <h2 class="mb-2">Жилье на карте</h2>
-    <p v-if="mainListingData && listingSourceType === 'MANUAL'" class="mb-6">
-      {{ mainListingData.city.name }}, {{ mainListingData.address }}
-    </p>
-    <p v-else-if="mainListingData" class="mb-6">{{ mainListingData.address }}</p>
-
+    <VTitle title="Жилье на карте" :description="mapDescription" align="left" />
     <LazyAsyncMap
       v-if="mainListingData"
       :listing="mainListingData"
@@ -53,10 +59,6 @@
     @media screen and (max-width: 600px) {
       height: 350px;
     }
-  }
-
-  .marker {
-    /* сохраните существующие стили маркера */
   }
 
   .map__canvas {

@@ -1,53 +1,52 @@
 <!-- AsyncMap.vue -->
 <script setup lang="ts">
-  import type { YMap } from '@yandex/ymaps3-types';
-  import {
-    YandexMap,
-    YandexMapControls,
-    YandexMapDefaultFeaturesLayer,
-    YandexMapDefaultSchemeLayer,
-    YandexMapMarker,
-    YandexMapZoomControl,
-  } from 'vue-yandex-maps';
-  import { mdiHome } from '@mdi/js';
-  import type { ManualListingDataResponse } from '#shared/types/response/listing.response';
-  import type { AleanHotelDescription } from '#shared/types/response/alean.response';
+import type { YMap } from '@yandex/ymaps3-types'
+import type { AleanHotelDescription } from '#shared/types/response/alean.response'
+import type { ManualListingDataResponse } from '#shared/types/response/listing.response'
+import {
+  YandexMap,
+  YandexMapControls,
+  YandexMapDefaultFeaturesLayer,
+  YandexMapDefaultSchemeLayer,
+  YandexMapMarker,
+  YandexMapZoomControl
+} from 'vue-yandex-maps'
 
-  defineProps<{
-    listing: ManualListingDataResponse | AleanHotelDescription;
-  }>();
+defineProps<{
+  listing: ManualListingDataResponse | AleanHotelDescription
+}>()
 
-  const map = shallowRef<YMap | null>(null);
+const map = shallowRef<YMap | null>(null)
 </script>
 
 <template>
-  <yandex-map
+  <YandexMap
     v-model="map"
     class="map__canvas"
     :settings="{
       location: {
         center: [listing.longitude, listing.latitude],
-        zoom: 17,
-      },
+        zoom: 17
+      }
     }"
     width="100%"
   >
-    <yandex-map-default-scheme-layer />
-    <yandex-map-default-features-layer />
-    <yandex-map-controls :settings="{ position: 'right' }">
-      <yandex-map-zoom-control />
-    </yandex-map-controls>
-    <yandex-map-marker
+    <YandexMapDefaultSchemeLayer />
+    <YandexMapDefaultFeaturesLayer />
+    <YandexMapControls :settings="{ position: 'right' }">
+      <YandexMapZoomControl />
+    </YandexMapControls>
+    <YandexMapMarker
       position="top left-center"
       :settings="{
-        coordinates: [listing.longitude, listing.latitude],
+        coordinates: [listing.longitude, listing.latitude]
       }"
     >
       <div class="marker">
-        <v-icon color="#fff" size="x-large" :icon="mdiHome"></v-icon>
+        <UIcon name="i-lucide-house" class="size-7 text-white" />
       </div>
-    </yandex-map-marker>
-  </yandex-map>
+    </YandexMapMarker>
+  </YandexMap>
 </template>
 
 <style scoped lang="scss">
@@ -57,7 +56,7 @@
     right: 100%;
     width: 50px;
     height: 50px;
-    @apply bg-md3-blue;
+    background-color: var(--color-primary-600);
     border-radius: 50%;
     border: 2px solid #fff;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);

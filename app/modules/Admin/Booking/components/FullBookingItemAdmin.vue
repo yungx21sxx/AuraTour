@@ -1,17 +1,17 @@
 <script setup lang="ts">
-  import BookingAdminCard from '~/modules/Admin/Booking/components/BookingAdminCard.vue';
-  import BookingDetailsAdmin from '~/modules/Admin/Booking/components/BookingDetailsAdmin.vue';
-  import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
+import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types'
+import BookingAdminCard from '~/modules/Admin/Booking/components/BookingAdminCard.vue'
+import BookingDetailsAdmin from '~/modules/Admin/Booking/components/BookingDetailsAdmin.vue'
 
-  const { booking } = defineProps<{
-    booking: BookingItemWithListingAdminResponse;
-  }>();
+const { booking } = defineProps<{
+  booking: BookingItemWithListingAdminResponse
+}>()
 
-  const emit = defineEmits<{
-    (e: 'onUpdate'): void;
-  }>();
+const emit = defineEmits<{
+  (e: 'onUpdate'): void
+}>()
 
-  const detailsOpen = ref(false);
+const detailsOpen = ref(false)
 </script>
 
 <template>

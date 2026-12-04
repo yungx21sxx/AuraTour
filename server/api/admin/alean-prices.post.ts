@@ -1,39 +1,39 @@
-import { setResponseStatus } from 'h3';
+import { setResponseStatus } from 'h3'
 
-import { aleanPriceImportService } from '#server/modules/alean';
+import { aleanPriceImportService } from '#server/modules/alean'
 
 interface UpdateAleanPricesBody {
-  startDate: string;
-  endDate: string;
+  startDate: string
+  endDate: string
 }
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const user = event.context.user
 
   if (!user || user.role !== 'ADMIN') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
-    });
+      statusMessage: 'Forbidden'
+    })
   }
 
-  const body = await readBody<UpdateAleanPricesBody>(event, { strict: true });
+  const body = await readBody<UpdateAleanPricesBody>(event, { strict: true })
 
   if (!body?.startDate || !body?.endDate) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Необходимо передать startDate и endDate',
-    });
+      statusMessage: 'Необходимо передать startDate и endDate'
+    })
   }
 
-  const started = aleanPriceImportService.start(body);
+  const started = aleanPriceImportService.start(body)
 
   if (started) {
-    setResponseStatus(event, 202);
+    setResponseStatus(event, 202)
   }
 
   return {
     started,
-    snapshot: aleanPriceImportService.getSnapshot(),
-  };
-});
+    snapshot: aleanPriceImportService.getSnapshot()
+  }
+})

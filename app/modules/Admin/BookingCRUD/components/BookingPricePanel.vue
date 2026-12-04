@@ -1,73 +1,78 @@
 <script setup lang="ts">
-  import type { HotelBookingOffer } from '~/modules/Listing/entities/booking/model/checkout.types';
-  import BookingErrorAlert from '~/modules/Admin/BookingCRUD/components/BookingErrorAlert.vue';
-  import type { BookingPriceView } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud';
+import type { BookingPriceView } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud'
+import type { HotelBookingOffer } from '~/modules/Listing/entities/booking/model/checkout.types'
+import BookingErrorAlert from '~/modules/Admin/BookingCRUD/components/BookingErrorAlert.vue'
 
-  const props = defineProps<{
-    isAlean: boolean;
-    offers: HotelBookingOffer[];
-    offersLoading: boolean;
-    offersError: string;
-    offerMissing: boolean;
-    priceLoading: boolean;
-    priceError: string;
-    calculatedPrice: BookingPriceView | null;
-    customTotal: number | null;
-    customPrepay: number | null;
-    effectiveTotal: number | null;
-    effectivePrepay: number | null;
-    effectiveDaily: number | null;
-    stayNights: number;
-    hasRoomChoice: boolean;
-    roomSelected: boolean;
-    datesReady: boolean;
-    formatAccommodation: (value: string) => string;
-  }>();
+const props = defineProps<{
+  isAlean: boolean
+  offers: HotelBookingOffer[]
+  offersLoading: boolean
+  offersError: string
+  offerMissing: boolean
+  priceLoading: boolean
+  priceError: string
+  calculatedPrice: BookingPriceView | null
+  customTotal: number | null
+  customPrepay: number | null
+  effectiveTotal: number | null
+  effectivePrepay: number | null
+  effectiveDaily: number | null
+  stayNights: number
+  hasRoomChoice: boolean
+  roomSelected: boolean
+  datesReady: boolean
+  formatAccommodation: (value: string) => string
+}>()
 
-  const selectedOfferKey = defineModel<string | null>('selectedOfferKey', { required: true });
-  const manualPacketName = defineModel<string>('manualPacketName', { required: true });
-  const manualPlacingName = defineModel<string>('manualPlacingName', { required: true });
+const emit = defineEmits<{
+  totalInput: [value: string | number | null]
+  prepayInput: [value: string | number | null]
+  resetPrices: []
+}>()
+const selectedOfferKey = defineModel<string | null>('selectedOfferKey', { required: true })
+const manualPacketName = defineModel<string>('manualPacketName', { required: true })
+const manualPlacingName = defineModel<string>('manualPlacingName', { required: true })
 
-  const emit = defineEmits<{
-    totalInput: [value: string | number | null];
-    prepayInput: [value: string | number | null];
-    resetPrices: [];
-  }>();
+const priceFormatter = new Intl.NumberFormat('ru-RU')
 
-  const priceFormatter = new Intl.NumberFormat('ru-RU');
+function money(value: number | null) {
+  if (value == null)
+    return '—'
+  return `${priceFormatter.format(value)} ₽`
+}
 
-  function money(value: number | null) {
-    if (value == null) return '—';
-    return `${priceFormatter.format(value)} ₽`;
-  }
+function nightsLabel(count: number) {
+  const mod10 = count % 10
+  const mod100 = count % 100
 
-  function nightsLabel(count: number) {
-    const mod10 = count % 10;
-    const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11)
+    return `${count} ночь`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+    return `${count} ночи`
+  return `${count} ночей`
+}
 
-    if (mod10 === 1 && mod100 !== 11) return `${count} ночь`;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} ночи`;
-    return `${count} ночей`;
-  }
-
-  const showCustomReset = () => props.customTotal != null || props.customPrepay != null;
-  const waitingForInput = () => !props.calculatedPrice && !props.offersError && !props.priceError;
-  const manualOffer = () =>
-    props.isAlean &&
-    props.datesReady &&
-    (!props.hasRoomChoice || props.roomSelected) &&
-    !props.offersLoading &&
-    !props.offers.length;
+const showCustomReset = () => props.customTotal != null || props.customPrepay != null
+const waitingForInput = () => !props.calculatedPrice && !props.offersError && !props.priceError
+function manualOffer() {
+  return props.isAlean
+    && props.datesReady
+    && (!props.hasRoomChoice || props.roomSelected)
+    && !props.offersLoading
+    && !props.offers.length
+}
 </script>
 
 <template>
   <section class="price-card" aria-label="Стоимость">
     <div class="price-card__body">
-      <h2 class="price-card__title">Стоимость</h2>
+      <h2 class="price-card__title">
+        Стоимость
+      </h2>
 
       <div v-if="offersLoading || priceLoading" class="price-wait">
         <p>Считаем стоимость</p>
-        <v-progress-linear indeterminate color="primary" rounded />
+        <div class="mt-2.5 h-1 w-full animate-pulse rounded bg-primary-200" />
       </div>
 
       <BookingErrorAlert
@@ -76,20 +81,20 @@
         :message="offersError || priceError"
       />
 
-      <v-radio-group
-        v-else-if="isAlean && offers.length"
-        v-model="selectedOfferKey"
-        class="offers"
-        color="primary"
-        hide-details
-      >
+      <div v-else-if="isAlean && offers.length" class="offers" role="radiogroup">
         <label
           v-for="offer in offers"
           :key="offer.offerKey"
           class="offer"
-          :class="{ 'is-selected': selectedOfferKey === offer.offerKey }"
+          :class="{ 'is-selected ring-2 ring-primary-700': selectedOfferKey === offer.offerKey }"
         >
-          <v-radio :value="offer.offerKey" density="compact" />
+          <input
+            v-model="selectedOfferKey"
+            class="offer__radio"
+            type="radio"
+            name="booking-offer"
+            :value="offer.offerKey"
+          >
           <span class="offer__body">
             <span class="offer__top">
               <span class="offer__price">{{ money(offer.totalPrice) }}</span>
@@ -99,7 +104,7 @@
             <span class="offer__placing">{{ formatAccommodation(offer.placingName) }}</span>
           </span>
         </label>
-      </v-radio-group>
+      </div>
 
       <dl v-else-if="!isAlean && calculatedPrice" class="quote">
         <div class="quote__row">
@@ -127,22 +132,12 @@
       <div v-if="manualOffer()" class="manual">
         <p>Alean не вернул варианты. Укажите цену, бронь можно сохранить без пакета.</p>
         <div class="manual__fields">
-          <v-text-field
-            class="min-w-0"
-            v-model="manualPacketName"
-            label="Пакет"
-            variant="outlined"
-            density="compact"
-            hide-details
-          />
-          <v-text-field
-            class="min-w-0"
-            v-model="manualPlacingName"
-            label="Размещение"
-            variant="outlined"
-            density="compact"
-            hide-details
-          />
+          <UFormField label="Пакет" class="min-w-0 w-full">
+            <UInput v-model="manualPacketName" class="w-full" />
+          </UFormField>
+          <UFormField label="Размещение" class="min-w-0 w-full">
+            <UInput v-model="manualPlacingName" class="w-full" />
+          </UFormField>
         </div>
       </div>
 
@@ -151,54 +146,79 @@
       </p>
 
       <div class="override">
-        <p class="override__title">Своя сумма</p>
-        <p class="override__hint">Пустые поля оставляют расчёт.</p>
+        <p class="override__title">
+          Своя сумма
+        </p>
+        <p class="override__hint">
+          Пустые поля оставляют расчёт.
+        </p>
         <div class="override__fields">
-          <v-text-field
-            class="min-w-0"
-            :model-value="customTotal ?? ''"
-            label="Итого, ₽"
-            type="number"
-            min="0"
-            variant="outlined"
-            density="compact"
-            hide-details
-            clearable
-            :placeholder="calculatedPrice ? String(calculatedPrice.totalPrice) : ''"
-            @update:model-value="emit('totalInput', $event)"
-          />
-          <v-text-field
-            class="min-w-0"
-            :model-value="customPrepay ?? ''"
-            label="Предоплата, ₽"
-            type="number"
-            min="0"
-            variant="outlined"
-            density="compact"
-            hide-details
-            clearable
-            :placeholder="calculatedPrice ? String(calculatedPrice.prepay) : ''"
-            @update:model-value="emit('prepayInput', $event)"
-          />
+          <UFormField label="Итого, ₽" class="min-w-0 w-full">
+            <UInput
+              class="w-full"
+              :model-value="customTotal ?? undefined"
+              type="number"
+              min="0"
+              :placeholder="calculatedPrice ? String(calculatedPrice.totalPrice) : ''"
+              @update:model-value="emit('totalInput', $event)"
+            >
+              <template v-if="customTotal != null" #trailing>
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="ghost"
+                  square
+                  size="xs"
+                  aria-label="Очистить"
+                  @click="emit('totalInput', null)"
+                >
+                  <UIcon name="i-lucide-x" class="size-4" />
+                </UButton>
+              </template>
+            </UInput>
+          </UFormField>
+          <UFormField label="Предоплата, ₽" class="min-w-0 w-full">
+            <UInput
+              class="w-full"
+              :model-value="customPrepay ?? undefined"
+              type="number"
+              min="0"
+              :placeholder="calculatedPrice ? String(calculatedPrice.prepay) : ''"
+              @update:model-value="emit('prepayInput', $event)"
+            >
+              <template v-if="customPrepay != null" #trailing>
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="ghost"
+                  square
+                  size="xs"
+                  aria-label="Очистить"
+                  @click="emit('prepayInput', null)"
+                >
+                  <UIcon name="i-lucide-x" class="size-4" />
+                </UButton>
+              </template>
+            </UInput>
+          </UFormField>
         </div>
-        <v-btn
+        <UButton
           v-if="showCustomReset()"
           class="override__reset"
-          size="small"
-          variant="text"
+          size="sm"
+          variant="ghost"
           color="primary"
+          type="button"
           @click="emit('resetPrices')"
         >
           Вернуть расчёт
-        </v-btn>
+        </UButton>
       </div>
     </div>
 
     <div class="price-band">
       <div class="price-band__row">
-        <span
-          >К сохранению<span v-if="stayNights">, {{ nightsLabel(stayNights) }}</span></span
-        >
+        <span>К сохранению<span v-if="stayNights">, {{ nightsLabel(stayNights) }}</span></span>
         <strong>{{ money(effectiveTotal) }}</strong>
       </div>
       <div class="price-band__meta">
@@ -212,7 +232,7 @@
 <style scoped lang="scss">
   .price-card {
     overflow: hidden;
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 16px;
     background: #ffffff;
   }
@@ -244,10 +264,6 @@
     color: #1b1b21;
   }
 
-  .price-wait .v-progress-linear {
-    margin-top: 10px;
-  }
-
   .quote {
     margin: 0;
   }
@@ -258,7 +274,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 8px 0;
-    border-top: 1px solid var(--md3-outlineVariant);
+    border-top: 1px solid var(--neutral-300);
   }
 
   .quote__row:first-child {
@@ -274,7 +290,7 @@
   }
 
   .quote dt {
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
   }
 
   .quote dd {
@@ -283,38 +299,39 @@
     text-align: right;
   }
 
-  .offers :deep(.v-selection-control-group) {
+  .offers {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
   }
 
   .offer {
     display: flex;
     align-items: flex-start;
-    gap: 4px;
+    gap: 8px;
     padding: 10px 12px 10px 8px;
-    border: 1px solid var(--md3-outlineVariant);
+    border: 1px solid var(--neutral-300);
     border-radius: 12px;
     background: #ffffff;
     cursor: pointer;
   }
 
   .offer.is-selected {
-    border-color: var(--md3-primary);
-    background: var(--md3-primaryContainer);
+    border-color: var(--primary-700);
+    background: var(--primary-100);
   }
 
   .offer:focus-within {
-    outline: 2px solid var(--md3-primary);
+    outline: 2px solid var(--primary-700);
     outline-offset: 2px;
   }
 
-  .offer :deep(.v-selection-control) {
+  .offer__radio {
     flex: 0 0 auto;
-    min-height: 0;
-  }
-
-  .offer :deep(.v-label) {
-    display: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    accent-color: var(--primary-700);
   }
 
   .offer__body {
@@ -322,7 +339,6 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
-    padding-top: 6px;
   }
 
   .offer__top {
@@ -344,7 +360,7 @@
   .offer__placing {
     font-size: 13px;
     line-height: 1.4;
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
   }
 
   .offer__placing {
@@ -356,7 +372,7 @@
     margin-top: 12px;
     padding: 10px 12px;
     border-radius: 12px;
-    background: var(--md3-surface);
+    background: var(--neutral-50);
     color: #1b1b21;
     font-size: 13px;
     line-height: 1.45;
@@ -380,7 +396,7 @@
   .override {
     margin-top: 16px;
     padding-top: 14px;
-    border-top: 1px solid var(--md3-outlineVariant);
+    border-top: 1px solid var(--neutral-300);
   }
 
   .override__title {
@@ -395,7 +411,7 @@
     margin-bottom: 10px;
     font-size: 13px;
     line-height: 1.4;
-    color: var(--md3-onSurfaceVariant);
+    color: var(--secondary-500);
   }
 
   .override__reset {
@@ -406,8 +422,8 @@
 
   .price-band {
     padding: 14px 16px 16px;
-    background: var(--md3-primaryContainer);
-    color: var(--md3-onPrimaryContainer);
+    background: var(--primary-100);
+    color: var(--primary-800);
   }
 
   .price-band__row,

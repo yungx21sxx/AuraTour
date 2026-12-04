@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { getAleanRoomFlightFares } from '#server/modules/alean/hotel/flight-catalog';
+import { z } from 'zod'
+import { getAleanRoomFlightFares } from '#server/modules/alean/hotel/flight-catalog'
 
 const faresSchema = z.object({
   hotelCID: z.string().trim().min(1),
@@ -10,33 +10,33 @@ const faresSchema = z.object({
   adults: z.number().int().positive(),
   childrenAges: z.array(z.number().int().min(0)).default([]),
   tourCid: z.string().trim().min(1).optional(),
-  itineraryKey: z.string().trim().min(1),
-});
+  itineraryKey: z.string().trim().min(1)
+})
 
 export default defineEventHandler(async (event) => {
-  const parsed = faresSchema.safeParse(await readBody(event));
+  const parsed = faresSchema.safeParse(await readBody(event))
 
   if (!parsed.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Некорректные параметры тарифов перелёта',
-      data: parsed.error.issues,
-    });
+      data: parsed.error.issues
+    })
   }
 
-  const { itineraryKey, ...params } = parsed.data;
+  const { itineraryKey, ...params } = parsed.data
 
   try {
-    return await getAleanRoomFlightFares(params, itineraryKey);
+    return await getAleanRoomFlightFares(params, itineraryKey)
   } catch (error) {
     if (error && typeof error === 'object' && 'statusCode' in error) {
-      throw error;
+      throw error
     }
 
-    console.error('Не удалось получить тарифы перелёта:', error);
+    console.error('Не удалось получить тарифы перелёта:', error)
     throw createError({
       statusCode: 502,
-      statusMessage: 'Не удалось получить тарифы перелёта Алеан',
-    });
+      statusMessage: 'Не удалось получить тарифы перелёта Алеан'
+    })
   }
-});
+})

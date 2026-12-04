@@ -1,15 +1,15 @@
-import { defineStore } from 'pinia';
+import type { Feature } from '@yandex/ymaps3-types'
 
-import type { Feature } from '@yandex/ymaps3-types';
-
-import type { ListingCreateFormData } from '~/modules/Admin/ListingCRUD/types/form-data.types';
 import type {
   InitialDataResponse,
   ListingFormInitialData,
   ListingOwnerData,
   ListingUpdateDataResponse,
-  ManagerOption,
-} from '#shared/types/response/listing-update-data.response';
+  ManagerOption
+} from '#shared/types/response/listing-update-data.response'
+
+import type { ListingCreateFormData } from '~/modules/Admin/ListingCRUD/types/form-data.types'
+import { defineStore } from 'pinia'
 import {
   clearListingFormDataStorage,
   createDefaultInitialData,
@@ -19,86 +19,86 @@ import {
   mapUpdateDataToFormData,
   persistListingFormDataToStorage,
   restoreListingFormDataFromStorage,
-  setAddressFromFeature,
-} from '~/modules/Admin/ListingCRUD/utils/listingForm';
+  setAddressFromFeature
+} from '~/modules/Admin/ListingCRUD/utils/listingForm'
 
 export const useListingFormStore = defineStore('admin-listing-form', () => {
-  const formData = ref<ListingCreateFormData>(createDefaultListingFormData());
-  const initialData = ref<ListingFormInitialData>(createDefaultInitialData());
-  const ownerData = ref<ListingOwnerData | null>(null);
-  const errorMessages = ref<string[]>([]);
-  const isLoading = ref(false);
-  const listingToUpdateId = ref<number | null>(null);
-  const manualListingId = ref<number | null>(null);
+  const formData = ref<ListingCreateFormData>(createDefaultListingFormData())
+  const initialData = ref<ListingFormInitialData>(createDefaultInitialData())
+  const ownerData = ref<ListingOwnerData | null>(null)
+  const errorMessages = ref<string[]>([])
+  const isLoading = ref(false)
+  const listingToUpdateId = ref<number | null>(null)
+  const manualListingId = ref<number | null>(null)
 
   const isHotelListing = computed(() =>
-    isRoomsListing(formData.value.typeId, formData.value.hasRooms),
-  );
-  const canChooseRooms = computed(() => isWithOptionalRooms(formData.value.typeId));
+    isRoomsListing(formData.value.typeId, formData.value.hasRooms)
+  )
+  const canChooseRooms = computed(() => isWithOptionalRooms(formData.value.typeId))
 
   function resetState() {
-    formData.value = createDefaultListingFormData();
-    initialData.value = createDefaultInitialData();
-    ownerData.value = null;
-    errorMessages.value = [];
-    isLoading.value = false;
-    listingToUpdateId.value = null;
-    manualListingId.value = null;
+    formData.value = createDefaultListingFormData()
+    initialData.value = createDefaultInitialData()
+    ownerData.value = null
+    errorMessages.value = []
+    isLoading.value = false
+    listingToUpdateId.value = null
+    manualListingId.value = null
   }
 
   function setInitialData(baseInitialData: InitialDataResponse, managers: ManagerOption[]) {
     initialData.value = {
       ...baseInitialData,
-      managers,
-    };
+      managers
+    }
   }
 
   function applyUpdateData(updateData: ListingUpdateDataResponse) {
-    const mappedState = mapUpdateDataToFormData(updateData);
+    const mappedState = mapUpdateDataToFormData(updateData)
 
-    formData.value = mappedState.formData;
-    ownerData.value = mappedState.ownerData;
-    listingToUpdateId.value = mappedState.listingToUpdateId;
-    manualListingId.value = mappedState.manualListingId;
+    formData.value = mappedState.formData
+    ownerData.value = mappedState.ownerData
+    listingToUpdateId.value = mappedState.listingToUpdateId
+    manualListingId.value = mappedState.manualListingId
   }
 
   function setAddress(address: Feature) {
-    setAddressFromFeature(formData.value, address);
+    setAddressFromFeature(formData.value, address)
   }
 
   function setOwner(owner: ListingOwnerData | null) {
-    ownerData.value = owner;
-    formData.value.ownerId = owner?.id ?? null;
+    ownerData.value = owner
+    formData.value.ownerId = owner?.id ?? null
   }
 
   function setManagerId(managerId: number | null) {
-    formData.value.managerId = managerId;
+    formData.value.managerId = managerId
   }
 
   function setErrorMessages(messages: string[]) {
-    errorMessages.value = [...messages];
+    errorMessages.value = [...messages]
   }
 
   function clearErrorMessages() {
-    errorMessages.value = [];
+    errorMessages.value = []
   }
 
   function restoreDraft() {
-    const restoredDraft = restoreListingFormDataFromStorage();
+    const restoredDraft = restoreListingFormDataFromStorage()
     if (!restoredDraft) {
-      return false;
+      return false
     }
 
-    formData.value = restoredDraft;
-    return true;
+    formData.value = restoredDraft
+    return true
   }
 
   function persistDraft() {
-    persistListingFormDataToStorage(formData.value);
+    persistListingFormDataToStorage(formData.value)
   }
 
   function clearDraft() {
-    clearListingFormDataStorage();
+    clearListingFormDataStorage()
   }
 
   return {
@@ -121,6 +121,6 @@ export const useListingFormStore = defineStore('admin-listing-form', () => {
     clearErrorMessages,
     restoreDraft,
     persistDraft,
-    clearDraft,
-  };
-});
+    clearDraft
+  }
+})
