@@ -3,6 +3,7 @@ import type { IListingItemResponse } from '#shared/types/response/listing.respon
 import type { IFiltersInput } from '~/modules/Search/types/dto.types'
 import type { IFiltersResponse } from '~/modules/Search/types/response.types'
 import { numberToVariantsString } from '#shared/utils/wordForms'
+import { ApiError } from '~/common/api/client'
 import AppModal from '~/common/ui/base/AppModal.vue'
 import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue'
 import CatalogListingsMap from '~/modules/Search/components/CatalogListingsMap.vue'
