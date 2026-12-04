@@ -1,238 +1,239 @@
 <script setup lang="ts">
-import { SCOPES } from '#shared/auth/scopes';
 import type {
-AleanPricesEvent,
-AleanPricesLogItem,
-AleanPricesSnapshot,
-} from '#shared/types/admin/alean-prices';
-    import { apiFetch } from '~/common/api/client';
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN],
-  });
+  AleanPricesEvent,
+  AleanPricesLogItem,
+  AleanPricesSnapshot
+} from '#shared/types/admin/alean-prices'
+import { SCOPES } from '#shared/auth/scopes'
+import { apiFetch } from '~/common/api/client'
 
-  function createEmptySnapshot(): AleanPricesSnapshot {
-    return {
-      runId: null,
-      isRunning: false,
-      startedAt: null,
-      finishedAt: null,
-      startDate: null,
-      endDate: null,
-      tomorrowDate: null,
-      totalListings: 0,
-      processedListings: 0,
-      updatedListings: 0,
-      skippedListings: 0,
-      failedListings: 0,
-      createdPeriods: 0,
-      error: null,
-      logs: [],
-    };
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN]
+})
+
+function createEmptySnapshot(): AleanPricesSnapshot {
+  return {
+    runId: null,
+    isRunning: false,
+    startedAt: null,
+    finishedAt: null,
+    startDate: null,
+    endDate: null,
+    tomorrowDate: null,
+    totalListings: 0,
+    processedListings: 0,
+    updatedListings: 0,
+    skippedListings: 0,
+    failedListings: 0,
+    createdPeriods: 0,
+    error: null,
+    logs: []
+  }
+}
+
+const isPricesStarting = ref(false)
+const isPricesStopping = ref(false)
+const isStreamConnected = ref(false)
+const streamError = ref('')
+const pricesError = ref('')
+const pricesSuccess = ref('')
+const pricesSnapshot = ref<AleanPricesSnapshot>(createEmptySnapshot())
+const eventSource = ref<EventSource | null>(null)
+const pricesForm = ref({
+  startDate: '',
+  endDate: ''
+})
+const MAX_VISIBLE_LOGS = 100
+
+const progressPercent = computed(() => {
+  if (!pricesSnapshot.value.totalListings) {
+    return 0
   }
 
-  const isPricesStarting = ref(false);
-  const isPricesStopping = ref(false);
-  const isStreamConnected = ref(false);
-  const streamError = ref('');
-  const pricesError = ref('');
-  const pricesSuccess = ref('');
-  const pricesSnapshot = ref<AleanPricesSnapshot>(createEmptySnapshot());
-  const eventSource = ref<EventSource | null>(null);
-  const pricesForm = ref({
-    startDate: '',
-    endDate: '',
-  });
-  const MAX_VISIBLE_LOGS = 100;
+  return Math.min(
+    100,
+    Math.round(
+      (pricesSnapshot.value.processedListings / pricesSnapshot.value.totalListings) * 100
+    )
+  )
+})
 
-  const progressPercent = computed(() => {
-    if (!pricesSnapshot.value.totalListings) {
-      return 0;
-    }
+const visibleLogs = computed(() => pricesSnapshot.value.logs.slice(-MAX_VISIBLE_LOGS).reverse())
 
-    return Math.min(
-      100,
-      Math.round(
-        (pricesSnapshot.value.processedListings / pricesSnapshot.value.totalListings) * 100,
-      ),
-    );
-  });
+function getTomorrowDateString() {
+  const tomorrow = new Date()
+  tomorrow.setHours(0, 0, 0, 0)
+  tomorrow.setDate(tomorrow.getDate() + 1)
 
-  const visibleLogs = computed(() => pricesSnapshot.value.logs.slice(-MAX_VISIBLE_LOGS).reverse());
+  return tomorrow.toISOString().slice(0, 10)
+}
 
-  function getTomorrowDateString() {
-    const tomorrow = new Date();
-    tomorrow.setHours(0, 0, 0, 0);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    return tomorrow.toISOString().slice(0, 10);
+function applyEvent(event: AleanPricesEvent) {
+  if (event.type === 'snapshot') {
+    pricesSnapshot.value = event.payload
+    return
   }
 
-  function applyEvent(event: AleanPricesEvent) {
-    if (event.type === 'snapshot') {
-      pricesSnapshot.value = event.payload;
-      return;
+  if (event.type === 'summary') {
+    pricesSnapshot.value = {
+      ...pricesSnapshot.value,
+      ...event.payload
     }
 
-    if (event.type === 'summary') {
-      pricesSnapshot.value = {
-        ...pricesSnapshot.value,
-        ...event.payload,
-      };
-
-      if (!event.payload.isRunning && !event.payload.error && event.payload.finishedAt) {
-        pricesSuccess.value = `Выгрузка цен завершена. Обновлено объектов: ${event.payload.updatedListings}, создано периодов: ${event.payload.createdPeriods}.`;
-      }
-
-      return;
+    if (!event.payload.isRunning && !event.payload.error && event.payload.finishedAt) {
+      pricesSuccess.value = `Выгрузка цен завершена. Обновлено объектов: ${event.payload.updatedListings}, создано периодов: ${event.payload.createdPeriods}.`
     }
 
-    if (event.type === 'log') {
-      pricesSnapshot.value = {
-        ...pricesSnapshot.value,
-        logs: [...pricesSnapshot.value.logs, event.payload],
-      };
-    }
+    return
   }
 
-  function connectToStream() {
-    if (!import.meta.client) {
-      return;
+  if (event.type === 'log') {
+    pricesSnapshot.value = {
+      ...pricesSnapshot.value,
+      logs: [...pricesSnapshot.value.logs, event.payload]
     }
+  }
+}
 
-    eventSource.value?.close();
-    streamError.value = '';
-
-    const stream = new EventSource('/api/admin/alean-prices/stream');
-
-    stream.onopen = () => {
-      isStreamConnected.value = true;
-      streamError.value = '';
-    };
-
-    stream.onmessage = (message) => {
-      try {
-        const parsed = JSON.parse(message.data) as AleanPricesEvent;
-        applyEvent(parsed);
-      } catch (error) {
-        console.error('Ошибка парсинга SSE Alean prices:', error);
-      }
-    };
-
-    stream.onerror = () => {
-      isStreamConnected.value = false;
-      streamError.value =
-        'Нет соединения со стримом статусов. Браузер попытается переподключиться автоматически.';
-    };
-
-    eventSource.value = stream;
+function connectToStream() {
+  if (!import.meta.client) {
+    return
   }
 
-  async function startPricesImport() {
-    if (!pricesForm.value.endDate || isPricesStarting.value || pricesSnapshot.value.isRunning) {
-      return;
-    }
+  eventSource.value?.close()
+  streamError.value = ''
 
-    isPricesStarting.value = true;
-    pricesError.value = '';
-    pricesSuccess.value = '';
+  const stream = new EventSource('/api/admin/alean-prices/stream')
 
+  stream.onopen = () => {
+    isStreamConnected.value = true
+    streamError.value = ''
+  }
+
+  stream.onmessage = (message) => {
     try {
-      const response = await apiFetch<{ started: boolean; snapshot: AleanPricesSnapshot }>(
-        '/api/admin/alean-prices',
-        {
-          method: 'POST',
-          body: {
-            startDate: pricesForm.value.startDate,
-            endDate: pricesForm.value.endDate,
-          },
-        },
-      );
-
-      pricesSnapshot.value = response.snapshot;
-      pricesForm.value.startDate = response.snapshot.startDate || getTomorrowDateString();
-
-      if (!response.started) {
-        pricesError.value = 'Выгрузка цен уже выполняется в другом окне или запросе.';
-      }
+      const parsed = JSON.parse(message.data) as AleanPricesEvent
+      applyEvent(parsed)
     } catch (error) {
-      console.error('Ошибка запуска выгрузки цен Alean:', error);
-      pricesError.value = 'Не удалось запустить выгрузку цен. Проверьте даты и попробуйте снова.';
-    } finally {
-      isPricesStarting.value = false;
+      console.error('Ошибка парсинга SSE Alean prices:', error)
     }
   }
 
-  async function stopPricesImport() {
-    if (!pricesSnapshot.value.isRunning || isPricesStopping.value) {
-      return;
-    }
+  stream.onerror = () => {
+    isStreamConnected.value = false
+    streamError.value
+      = 'Нет соединения со стримом статусов. Браузер попытается переподключиться автоматически.'
+  }
 
-    isPricesStopping.value = true;
-    pricesError.value = '';
+  eventSource.value = stream
+}
 
-    try {
-      const response = await apiFetch<{ stopped: boolean; snapshot: AleanPricesSnapshot }>(
-        '/api/admin/alean-prices/stop',
-        {
-          method: 'POST',
-        },
-      );
+async function startPricesImport() {
+  if (!pricesForm.value.endDate || isPricesStarting.value || pricesSnapshot.value.isRunning) {
+    return
+  }
 
-      pricesSnapshot.value = response.snapshot;
+  isPricesStarting.value = true
+  pricesError.value = ''
+  pricesSuccess.value = ''
 
-      if (!response.stopped) {
-        pricesError.value = 'Сейчас нет активной выгрузки цен.';
+  try {
+    const response = await apiFetch<{ started: boolean, snapshot: AleanPricesSnapshot }>(
+      '/api/admin/alean-prices',
+      {
+        method: 'POST',
+        body: {
+          startDate: pricesForm.value.startDate,
+          endDate: pricesForm.value.endDate
+        }
       }
-    } catch (error) {
-      console.error('Ошибка остановки выгрузки цен Alean:', error);
-      pricesError.value = 'Не удалось остановить выгрузку цен.';
-    } finally {
-      isPricesStopping.value = false;
+    )
+
+    pricesSnapshot.value = response.snapshot
+    pricesForm.value.startDate = response.snapshot.startDate || getTomorrowDateString()
+
+    if (!response.started) {
+      pricesError.value = 'Выгрузка цен уже выполняется в другом окне или запросе.'
     }
+  } catch (error) {
+    console.error('Ошибка запуска выгрузки цен Alean:', error)
+    pricesError.value = 'Не удалось запустить выгрузку цен. Проверьте даты и попробуйте снова.'
+  } finally {
+    isPricesStarting.value = false
+  }
+}
+
+async function stopPricesImport() {
+  if (!pricesSnapshot.value.isRunning || isPricesStopping.value) {
+    return
   }
 
-  onMounted(() => {
-    pricesForm.value.startDate = getTomorrowDateString();
-    pricesForm.value.endDate = getTomorrowDateString();
-    connectToStream();
-  });
+  isPricesStopping.value = true
+  pricesError.value = ''
 
-  onBeforeUnmount(() => {
-    eventSource.value?.close();
-    eventSource.value = null;
-  });
+  try {
+    const response = await apiFetch<{ stopped: boolean, snapshot: AleanPricesSnapshot }>(
+      '/api/admin/alean-prices/stop',
+      {
+        method: 'POST'
+      }
+    )
 
-  function formatDate(date: string | null) {
-    if (!date) {
-      return 'Не запущено';
+    pricesSnapshot.value = response.snapshot
+
+    if (!response.stopped) {
+      pricesError.value = 'Сейчас нет активной выгрузки цен.'
     }
+  } catch (error) {
+    console.error('Ошибка остановки выгрузки цен Alean:', error)
+    pricesError.value = 'Не удалось остановить выгрузку цен.'
+  } finally {
+    isPricesStopping.value = false
+  }
+}
 
-    return new Date(date).toLocaleString('ru-RU', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
+onMounted(() => {
+  pricesForm.value.startDate = getTomorrowDateString()
+  pricesForm.value.endDate = getTomorrowDateString()
+  connectToStream()
+})
+
+onBeforeUnmount(() => {
+  eventSource.value?.close()
+  eventSource.value = null
+})
+
+function formatDate(date: string | null) {
+  if (!date) {
+    return 'Не запущено'
   }
 
-  function getLogColor(level: AleanPricesLogItem['level']) {
-    if (level === 'success') {
-      return 'success';
-    }
+  return new Date(date).toLocaleString('ru-RU', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+}
 
-    if (level === 'warning') {
-      return 'warning';
-    }
-
-    if (level === 'error') {
-      return 'error';
-    }
-
-    return 'info';
+function getLogColor(level: AleanPricesLogItem['level']) {
+  if (level === 'success') {
+    return 'success'
   }
+
+  if (level === 'warning') {
+    return 'warning'
+  }
+
+  if (level === 'error') {
+    return 'error'
+  }
+
+  return 'info'
+}
 </script>
 
 <template>
@@ -272,7 +273,9 @@ AleanPricesSnapshot,
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-4">
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Соединение</div>
+        <div class="text-sm text-slate-500">
+          Соединение
+        </div>
         <div class="mt-2 flex items-center gap-2 text-base font-medium">
           <UIcon
             :name="isStreamConnected ? 'i-lucide-plug' : 'i-lucide-unplug'"
@@ -284,21 +287,27 @@ AleanPricesSnapshot,
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Прогресс</div>
+        <div class="text-sm text-slate-500">
+          Прогресс
+        </div>
         <div class="mt-2 text-base font-medium">
           {{ pricesSnapshot.processedListings }} / {{ pricesSnapshot.totalListings || '0' }}
         </div>
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Обновлено</div>
+        <div class="text-sm text-slate-500">
+          Обновлено
+        </div>
         <div class="mt-2 text-base font-medium text-success">
           {{ pricesSnapshot.updatedListings }}
         </div>
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Ошибки / пропуски</div>
+        <div class="text-sm text-slate-500">
+          Ошибки / пропуски
+        </div>
         <div class="mt-2 text-base font-medium">
           {{ pricesSnapshot.failedListings }} / {{ pricesSnapshot.skippedListings }}
         </div>
@@ -324,9 +333,11 @@ AleanPricesSnapshot,
           aria-valuemin="0"
           aria-valuemax="100"
         >
-          <div class="h-full bg-primary-700" :style="{ width: `${progressPercent}%` }"></div>
+          <div class="h-full bg-primary-700" :style="{ width: `${progressPercent}%` }" />
         </div>
-        <div class="mt-2 text-sm text-slate-500">Выполнено {{ progressPercent }}%</div>
+        <div class="mt-2 text-sm text-slate-500">
+          Выполнено {{ progressPercent }}%
+        </div>
       </div>
 
       <div class="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -360,69 +371,79 @@ AleanPricesSnapshot,
         </UButton>
       </div>
 
-        <UAlert
-          v-if="streamError"
-          class="mt-4"
-          color="warning"
-          variant="subtle"
-          :description="streamError"
-        />
+      <UAlert
+        v-if="streamError"
+        class="mt-4"
+        color="warning"
+        variant="subtle"
+        :description="streamError"
+      />
 
-        <UAlert
-          v-if="pricesSuccess"
-          class="mt-4"
-          color="success"
-          variant="subtle"
-          :description="pricesSuccess"
-        />
+      <UAlert
+        v-if="pricesSuccess"
+        class="mt-4"
+        color="success"
+        variant="subtle"
+        :description="pricesSuccess"
+      />
 
-        <UAlert
-          v-if="pricesError"
-          class="mt-4"
-          color="error"
-          variant="subtle"
-          :description="pricesError"
-        />
+      <UAlert
+        v-if="pricesError"
+        class="mt-4"
+        color="error"
+        variant="subtle"
+        :description="pricesError"
+      />
 
-        <UAlert
-          v-if="pricesSnapshot.error"
-          class="mt-4"
-          color="error"
-          variant="subtle"
-          :description="pricesSnapshot.error"
-        />
+      <UAlert
+        v-if="pricesSnapshot.error"
+        class="mt-4"
+        color="error"
+        variant="subtle"
+        :description="pricesSnapshot.error"
+      />
 
-        <div v-if="pricesSnapshot.runId" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div class="rounded-2xl border border-slate-200 p-4">
-            <div class="text-sm text-slate-500">Диапазон</div>
-            <div class="mt-2 text-sm">
-              {{ pricesSnapshot.startDate }} - {{ pricesSnapshot.endDate }}
-            </div>
+      <div v-if="pricesSnapshot.runId" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <div class="text-sm text-slate-500">
+            Диапазон
           </div>
-
-          <div class="rounded-2xl border border-slate-200 p-4">
-            <div class="text-sm text-slate-500">Объекты</div>
-            <div class="mt-2 text-sm">
-              {{ pricesSnapshot.updatedListings }} обновлено / {{ pricesSnapshot.totalListings }}
-            </div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-200 p-4">
-            <div class="text-sm text-slate-500">Периоды</div>
-            <div class="mt-2 text-sm">
-              {{ pricesSnapshot.createdPeriods }} создано,
-              {{ pricesSnapshot.failedListings }} ошибок,
-              {{ pricesSnapshot.skippedListings }} пропусков
-            </div>
+          <div class="mt-2 text-sm">
+            {{ pricesSnapshot.startDate }} - {{ pricesSnapshot.endDate }}
           </div>
         </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <div class="text-sm text-slate-500">
+            Объекты
+          </div>
+          <div class="mt-2 text-sm">
+            {{ pricesSnapshot.updatedListings }} обновлено / {{ pricesSnapshot.totalListings }}
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <div class="text-sm text-slate-500">
+            Периоды
+          </div>
+          <div class="mt-2 text-sm">
+            {{ pricesSnapshot.createdPeriods }} создано,
+            {{ pricesSnapshot.failedListings }} ошибок,
+            {{ pricesSnapshot.skippedListings }} пропусков
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="rounded-3xl border border-slate-200 bg-white p-5">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-medium">Логи выгрузки цен</h2>
-          <p class="mt-1 text-sm text-slate-500">События приходят в реальном времени через SSE.</p>
+          <h2 class="text-lg font-medium">
+            Логи выгрузки цен
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            События приходят в реальном времени через SSE.
+          </p>
         </div>
         <UBadge color="neutral" variant="outline" size="sm">
           {{ pricesSnapshot.logs.length }} записей
@@ -441,13 +462,19 @@ AleanPricesSnapshot,
             </UBadge>
             <span class="text-sm text-slate-500">{{ formatDate(log.timestamp) }}</span>
           </div>
-          <div class="mt-2 text-sm">{{ log.message }}</div>
+          <div class="mt-2 text-sm">
+            {{ log.message }}
+          </div>
         </div>
       </div>
 
       <div v-else class="mt-6 text-center">
-        <p class="text-sm font-semibold text-neutral-500">Логов пока нет</p>
-        <p class="mt-2 text-lg font-medium text-secondary-900">Выгрузка еще не запускалась</p>
+        <p class="text-sm font-semibold text-neutral-500">
+          Логов пока нет
+        </p>
+        <p class="mt-2 text-lg font-medium text-secondary-900">
+          Выгрузка еще не запускалась
+        </p>
         <p class="mt-1 text-sm text-neutral-500">
           Нажмите кнопку «Выгрузить цены», чтобы начать процесс и увидеть статусы.
         </p>

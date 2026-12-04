@@ -1,136 +1,150 @@
 <script setup lang="ts">
-      import { formatDays } from '#shared/utils/wordForms';
-  import type { TourFlightRow } from '~/modules/Listing/features/tour-booking';
-  import TourFlightRoute from './TourFlightRoute.vue';
+import type { TourFlightRow } from '~/modules/Listing/features/tour-booking'
+import { formatDays } from '#shared/utils/wordForms'
+import TourFlightRoute from './TourFlightRoute.vue'
 
-  const props = defineProps<{
-    itinerary: TourFlightRow | null;
-    fares: TourFlightRow[];
-    selectedKey: string | null;
-    transferChoice: string | null | undefined;
-  }>();
+const props = defineProps<{
+  itinerary: TourFlightRow | null
+  fares: TourFlightRow[]
+  selectedKey: string | null
+  transferChoice: string | null | undefined
+}>()
 
-  const emit = defineEmits<{
-    select: [key: string];
-    transfer: [id: string | null];
-    back: [];
-    continue: [];
-  }>();
+const emit = defineEmits<{
+  select: [key: string]
+  transfer: [id: string | null]
+  back: []
+  continue: []
+}>()
 
-  const selected = computed(
-    () => props.fares.find((fare) => fare.key === props.selectedKey) ?? null,
-  );
+const selected = computed(
+  () => props.fares.find(fare => fare.key === props.selectedKey) ?? null
+)
 
-  const total = computed(() => {
-    const fare = selected.value;
+const total = computed(() => {
+  const fare = selected.value
 
-    if (!fare) {
-      return 0;
-    }
-
-    const transfer =
-      fare.tourPackage.transfers?.find((item) => item.id === props.transferChoice)?.price ?? 0;
-
-    return fare.tourPackage.totalPrice + transfer;
-  });
-
-  const selectedLegs = computed(() => {
-    const flight = props.itinerary?.tourPackage.flight;
-
-    return flight ? [flight.outbound, flight.inbound] : [];
-  });
-
-  const transfers = computed(() => selected.value?.tourPackage.transfers ?? []);
-  const transferRequired = computed(() => transfers.value.some((transfer) => transfer.required));
-  const transferItems = computed(() => {
-    const items: Array<{ value: string; label: string }> = [];
-    if (!transferRequired.value) {
-      items.push({ value: 'none', label: 'Без трансфера · 0 ₽' });
-    }
-    for (const transfer of transfers.value) {
-      items.push({
-        value: transfer.id,
-        label: `${transfer.name} · ${formatMoney(transfer.price)}`,
-      });
-    }
-    return items;
-  });
-
-  const transferModel = computed({
-    get: () => {
-      if (props.transferChoice) return props.transferChoice;
-      return transferRequired.value ? undefined : 'none';
-    },
-    set: (value: string | undefined) => emit('transfer', !value || value === 'none' ? null : value),
-  });
-
-  watch(
-    () => [props.selectedKey, props.transferChoice, transferRequired.value, transfers.value.length] as const,
-    () => {
-      if (!props.selectedKey || !transfers.value.length || transferRequired.value) return;
-      if (props.transferChoice === undefined) emit('transfer', null);
-    },
-    { immediate: true },
-  );
-
-  const canContinue = computed(() => {
-    if (!selected.value) {
-      return false;
-    }
-
-    if (!transfers.value.length) {
-      return true;
-    }
-
-    if (props.transferChoice === undefined) {
-      return false;
-    }
-
-    if (transferRequired.value && props.transferChoice == null) {
-      return false;
-    }
-
-    return true;
-  });
-
-  const fareBase = computed(() => {
-    let cheapest = Number.POSITIVE_INFINITY;
-
-    for (const fare of props.fares) {
-      if (fare.tourPackage.priceKnown === false) {
-        continue;
-      }
-
-      cheapest = Math.min(cheapest, fare.tourPackage.totalPrice);
-    }
-
-    return Number.isFinite(cheapest) ? cheapest : 0;
-  });
-
-  function formatMoney(value: number) {
-    return `${value.toLocaleString('ru-RU')} ₽`;
+  if (!fare) {
+    return 0
   }
 
-  function formatRubles(value: number) {
-    return `${value.toLocaleString('ru-RU')} р.`;
+  const transfer
+    = fare.tourPackage.transfers?.find(item => item.id === props.transferChoice)?.price ?? 0
+
+  return fare.tourPackage.totalPrice + transfer
+})
+
+const selectedLegs = computed(() => {
+  const flight = props.itinerary?.tourPackage.flight
+
+  return flight
+    ? [flight.outbound, flight.inbound]
+    : []
+})
+
+const transfers = computed(() => selected.value?.tourPackage.transfers ?? [])
+const transferRequired = computed(() => transfers.value.some(transfer => transfer.required))
+const transferItems = computed(() => {
+  const items: Array<{ value: string, label: string }> = []
+  if (!transferRequired.value) {
+    items.push({ value: 'none', label: 'Без трансфера · 0 ₽' })
+  }
+  for (const transfer of transfers.value) {
+    items.push({
+      value: transfer.id,
+      label: `${transfer.name} · ${formatMoney(transfer.price)}`
+    })
+  }
+  return items
+})
+
+const transferModel = computed({
+  get: () => {
+    if (props.transferChoice)
+      return props.transferChoice
+    return transferRequired.value ? undefined : 'none'
+  },
+  set: (value: string | undefined) => emit('transfer', !value || value === 'none'
+    ? null
+    : value)
+})
+
+watch(
+  () => [
+    props.selectedKey,
+    props.transferChoice,
+    transferRequired.value,
+    transfers.value.length
+  ] as const,
+  () => {
+    if (!props.selectedKey || !transfers.value.length || transferRequired.value)
+      return
+    if (props.transferChoice === undefined)
+      emit('transfer', null)
+  },
+  { immediate: true }
+)
+
+const canContinue = computed(() => {
+  if (!selected.value) {
+    return false
   }
 
-  function baggageText(included: boolean, refundable: boolean) {
-    if (!included) {
-      return 'Без багажа';
-    }
-
-    // Как у Алеана: 10 кг обычный, 20 кг у возвратного. Веса в SOAP нет.
-    return refundable ? 'Багаж: 20 кг' : 'Багаж: 10 кг';
+  if (!transfers.value.length) {
+    return true
   }
 
-  function fareDelta(fare: TourFlightRow) {
+  if (props.transferChoice === undefined) {
+    return false
+  }
+
+  if (transferRequired.value && props.transferChoice == null) {
+    return false
+  }
+
+  return true
+})
+
+const fareBase = computed(() => {
+  let cheapest = Number.POSITIVE_INFINITY
+
+  for (const fare of props.fares) {
     if (fare.tourPackage.priceKnown === false) {
-      return null;
+      continue
     }
 
-    return fare.tourPackage.totalPrice - fareBase.value;
+    cheapest = Math.min(cheapest, fare.tourPackage.totalPrice)
   }
+
+  return Number.isFinite(cheapest)
+    ? cheapest
+    : 0
+})
+
+function formatMoney(value: number) {
+  return `${value.toLocaleString('ru-RU')} ₽`
+}
+
+function formatRubles(value: number) {
+  return `${value.toLocaleString('ru-RU')} р.`
+}
+
+function baggageText(included: boolean, refundable: boolean) {
+  if (!included) {
+    return 'Без багажа'
+  }
+
+  // Как у Алеана: 10 кг обычный, 20 кг у возвратного. Веса в SOAP нет.
+  return refundable ? 'Багаж: 20 кг' : 'Багаж: 10 кг'
+}
+
+function fareDelta(fare: TourFlightRow) {
+  if (fare.tourPackage.priceKnown === false) {
+    return null
+  }
+
+  return fare.tourPackage.totalPrice - fareBase.value
+}
 </script>
 
 <template>
@@ -162,7 +176,9 @@
           авиакомпании.
         </span>
       </p>
-      <h2 class="m-0 mt-1 text-[22px] font-bold text-secondary-900">Выберите тариф</h2>
+      <h2 class="m-0 mt-1 text-[22px] font-bold text-secondary-900">
+        Выберите тариф
+      </h2>
       <article
         v-for="fare of fares"
         :key="fare.key"
@@ -175,7 +191,9 @@
       >
         <template v-if="fare.tourPackage.flight && fare.tourPackage.flight.fareKnown !== false">
           <div>
-            <p class="mb-1 mt-0 text-sm text-secondary-500">Перелёт туда</p>
+            <p class="mb-1 mt-0 text-sm text-secondary-500">
+              Перелёт туда
+            </p>
             <p
               class="m-0 flex items-center gap-2 text-[15px] leading-[1.4]"
               :class="
@@ -201,13 +219,15 @@
               {{
                 baggageText(
                   fare.tourPackage.flight.withBaggage,
-                  fare.tourPackage.flight.refundable,
+                  fare.tourPackage.flight.refundable
                 )
               }}
             </p>
           </div>
           <div>
-            <p class="mb-1 mt-0 text-sm text-secondary-500">Перелёт обратно</p>
+            <p class="mb-1 mt-0 text-sm text-secondary-500">
+              Перелёт обратно
+            </p>
             <p
               class="m-0 flex items-center gap-2 text-[15px] leading-[1.4]"
               :class="
@@ -237,7 +257,7 @@
               {{
                 baggageText(
                   fare.tourPackage.flight.backWithBaggage,
-                  fare.tourPackage.flight.backRefundable,
+                  fare.tourPackage.flight.backRefundable
                 )
               }}
             </p>
@@ -284,7 +304,9 @@
     </section>
 
     <section v-if="selectedKey && selected && transfers.length" class="flex flex-col gap-2.5">
-      <h2 class="mb-0 mt-2 text-[22px] font-bold text-secondary-900">Трансфер</h2>
+      <h2 class="mb-0 mt-2 text-[22px] font-bold text-secondary-900">
+        Трансфер
+      </h2>
       <p class="m-0 text-sm text-secondary-500">
         {{
           transferRequired

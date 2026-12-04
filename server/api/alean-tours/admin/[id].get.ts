@@ -1,63 +1,87 @@
-import { prisma } from '#server/db/prisma';
-import type { AleanTourBookingAdminDetail } from '#shared/types/response/alean-tour-booking-admin.response';
-import { createError, defineEventHandler, getRouterParam } from 'h3';
-import type { Prisma } from '~~/prisma/generated/client';
+import type { Prisma } from '~~/prisma/generated/client'
+import type { AleanTourBookingAdminDetail } from '#shared/types/response/alean-tour-booking-admin.response'
+import { createError, defineEventHandler, getRouterParam } from 'h3'
+import { prisma } from '#server/db/prisma'
 
-const TOUR_PROFIT_RATE = 0.1;
+const TOUR_PROFIT_RATE = 0.1
 
 const tourDetailInclude = {
-  childAges: { orderBy: { position: 'asc' as const } },
-  tourists: { orderBy: { position: 'asc' as const } },
-  flight: { include: { legs: true, services: true } },
+  childAges: {
+    orderBy: { position: 'asc' as const }
+  },
+  tourists: {
+    orderBy: { position: 'asc' as const }
+  },
+  flight: {
+    include: { legs: true, services: true }
+  },
   transfer: true,
   services: true,
-  user: { select: { id: true, name: true, surname: true, email: true, phone: true } },
+  user: {
+    select: {
+      id: true,
+      name: true,
+      surname: true,
+      email: true,
+      phone: true
+    }
+  },
   listing: {
     select: {
-      city: { select: { name: true } },
+      city: {
+        select: { name: true }
+      },
       manualListingData: {
         select: {
-          photos: { select: { urlMin: true }, take: 1, orderBy: { id: 'asc' as const } },
-        },
+          photos: {
+            select: { urlMin: true },
+            take: 1,
+            orderBy: { id: 'asc' as const }
+          }
+        }
       },
       aleanListingData: {
         select: {
-          HotelImageList: { select: { Url: true }, take: 1, orderBy: { Index: 'asc' as const } },
-        },
-      },
-    },
-  },
-} satisfies Prisma.AleanTourBookingInclude;
+          HotelImageList: {
+            select: { Url: true },
+            take: 1,
+            orderBy: { Index: 'asc' as const }
+          }
+        }
+      }
+    }
+  }
+} satisfies Prisma.AleanTourBookingInclude
 
-type TourDetailRecord = Prisma.AleanTourBookingGetPayload<{ include: typeof tourDetailInclude }>;
+type TourDetailRecord = Prisma.AleanTourBookingGetPayload<{ include: typeof tourDetailInclude }>
 
 function toIsoDate(value: Date) {
-  return value.toISOString().slice(0, 10);
+  return value.toISOString().slice(0, 10)
 }
 
 function assertStaff(event: { context: { user?: { role?: string } | null } }) {
-  const user = event.context.user;
+  const user = event.context.user
 
   if (!user || !['ADMIN', 'MANAGER'].includes(user.role ?? '')) {
-    throw createError({ statusCode: 403, statusMessage: 'Недостаточно прав' });
+    throw createError({ statusCode: 403, statusMessage: 'Недостаточно прав' })
   }
 }
 
 function readId(event: Parameters<typeof getRouterParam>[0]) {
-  const id = Number.parseInt(getRouterParam(event, 'id') ?? '', 10);
+  const id = Number.parseInt(getRouterParam(event, 'id') ?? '', 10)
 
   if (!Number.isInteger(id) || id <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'Некорректный номер заявки' });
+    throw createError({ statusCode: 400, statusMessage: 'Некорректный номер заявки' })
   }
 
-  return id;
+  return id
 }
 
 export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminDetail {
-  const photo =
-    booking.listing?.manualListingData?.photos[0]?.urlMin ??
-    booking.listing?.aleanListingData?.HotelImageList[0]?.Url ??
-    null;
+  const photo
+    = booking.listing?.manualListingData?.photos[0]?.urlMin
+      ?? booking.listing?.aleanListingData?.HotelImageList[0]?.Url
+      ?? null
 
   return {
     id: booking.id,
@@ -78,7 +102,7 @@ export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminD
     checkOut: toIsoDate(booking.checkOut),
     nights: booking.nights,
     adults: booking.adults,
-    childrenAges: booking.childAges.map((item) => item.age),
+    childrenAges: booking.childAges.map(item => item.age),
     stayPrice: booking.stayPrice,
     flightPrice: booking.flightPrice,
     transferPrice: booking.transferPrice,
@@ -88,7 +112,7 @@ export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminD
     contactEmail: booking.contactEmail,
     contactPhone: booking.contactPhone,
     user: booking.user,
-    tourists: booking.tourists.map((tourist) => ({
+    tourists: booking.tourists.map(tourist => ({
       id: tourist.id,
       kind: tourist.kind,
       childAge: tourist.childAge,
@@ -104,7 +128,7 @@ export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminD
       documentNumber: tourist.documentNumber,
       documentIssuedAt: toIsoDate(tourist.documentIssuedAt),
       documentCountry: tourist.documentCountry,
-      phone: tourist.phone,
+      phone: tourist.phone
     })),
     flight: booking.flight
       ? {
@@ -114,7 +138,7 @@ export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminD
           backWithBaggage: booking.flight.backWithBaggage,
           backRefundable: booking.flight.backRefundable,
           baggagePlaces: booking.flight.baggagePlaces,
-          legs: booking.flight.legs.map((leg) => ({
+          legs: booking.flight.legs.map(leg => ({
             direction: leg.direction,
             date: leg.date,
             carrier: leg.carrier,
@@ -123,9 +147,9 @@ export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminD
             arrivalAirport: leg.arrivalAirport,
             departureTime: leg.departureTime,
             arrivalTime: leg.arrivalTime,
-            duration: leg.duration,
+            duration: leg.duration
           })),
-          services: booking.flight.services.map((service) => service.name),
+          services: booking.flight.services.map(service => service.name)
         }
       : null,
     transfer: booking.transfer
@@ -135,11 +159,11 @@ export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminD
           required: booking.transfer.required,
           forConnect: booking.transfer.forConnect,
           nameBoard: booking.transfer.nameBoard,
-          wishes: booking.transfer.wishes,
+          wishes: booking.transfer.wishes
         }
       : null,
-    meals: booking.services.filter((service) => service.isMeal).map((service) => service.name),
-    services: booking.services.filter((service) => !service.isMeal).map((service) => service.name),
+    meals: booking.services.filter(service => service.isMeal).map(service => service.name),
+    services: booking.services.filter(service => !service.isMeal).map(service => service.name),
     searchToken: booking.searchToken,
     abodeLine: booking.abodeLine,
     transportationLine: booking.transportationLine,
@@ -156,24 +180,24 @@ export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminD
     aleanFullPayment: booking.aleanFullPayment,
     aleanPenalty: booking.aleanPenalty,
     aleanCanAvoid: booking.aleanCanAvoid,
-    aleanAvoidSum: booking.aleanAvoidSum,
-  };
+    aleanAvoidSum: booking.aleanAvoidSum
+  }
 }
 
 export async function loadTourDetail(id: number) {
   const booking = await prisma.aleanTourBooking.findUnique({
     where: { id },
-    include: tourDetailInclude,
-  });
+    include: tourDetailInclude
+  })
 
   if (!booking) {
-    throw createError({ statusCode: 404, statusMessage: 'Заявка не найдена' });
+    throw createError({ statusCode: 404, statusMessage: 'Заявка не найдена' })
   }
 
-  return mapTourDetail(booking);
+  return mapTourDetail(booking)
 }
 
 export default defineEventHandler(async (event) => {
-  assertStaff(event as unknown as { context: { user?: { role?: string } | null } });
-  return loadTourDetail(readId(event));
-});
+  assertStaff(event as unknown as { context: { user?: { role?: string } | null } })
+  return loadTourDetail(readId(event))
+})

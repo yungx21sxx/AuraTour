@@ -1,33 +1,33 @@
 <script setup lang="ts">
-      import type { AleanTourBookingAdminListItem } from '#shared/types/response/alean-tour-booking-admin.response';
-  import TourAdminCard from '~/modules/Admin/Tour/components/TourAdminCard.vue';
+import type { AleanTourBookingAdminListItem } from '#shared/types/response/alean-tour-booking-admin.response'
+import TourAdminCard from '~/modules/Admin/Tour/components/TourAdminCard.vue'
 
-  const props = defineProps<{
-    tours: AleanTourBookingAdminListItem[];
-  }>();
+const props = defineProps<{
+  tours: AleanTourBookingAdminListItem[]
+}>()
 
-  const currentPage = ref(1);
-  const itemsPerPage = 6;
+const currentPage = ref(1)
+const itemsPerPage = 6
 
-  const totalPages = computed(() => Math.max(1, Math.ceil(props.tours.length / itemsPerPage)));
+const totalPages = computed(() => Math.max(1, Math.ceil(props.tours.length / itemsPerPage)))
 
-  const paginatedTours = computed(() => {
-    const start = (currentPage.value - 1) * itemsPerPage;
-    return props.tours.slice(start, start + itemsPerPage);
-  });
+const paginatedTours = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage
+  return props.tours.slice(start, start + itemsPerPage)
+})
 
-  watch(
-    () => props.tours.length,
-    () => {
-      currentPage.value = 1;
-    },
-  );
-
-  function goToPage(page: number) {
-    if (page >= 1 && page <= totalPages.value) {
-      currentPage.value = page;
-    }
+watch(
+  () => props.tours.length,
+  () => {
+    currentPage.value = 1
   }
+)
+
+function goToPage(page: number) {
+  if (page >= 1 && page <= totalPages.value) {
+    currentPage.value = page
+  }
+}
 </script>
 
 <template>

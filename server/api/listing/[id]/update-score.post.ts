@@ -1,24 +1,22 @@
-import { updateListingPosition } from '#server/modules/listing';
-import { CacheUtils } from '#server/utils/cache.utils';
+import { updateListingPosition } from '#server/modules/listing'
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const user = event.context.user
   if (!user || user.role !== 'ADMIN') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
-    });
+      statusMessage: 'Forbidden'
+    })
   }
 
-  const listingId = Number(getRouterParam(event, 'id'));
+  const listingId = Number(getRouterParam(event, 'id'))
   if (!Number.isInteger(listingId)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Некорректный идентификатор объекта',
-    });
+      statusMessage: 'Некорректный идентификатор объекта'
+    })
   }
 
-  const { position } = await readBody<{ position: number }>(event, { strict: true });
-  await CacheUtils.updateCache();
-  return updateListingPosition(listingId, position);
-});
+  const { position } = await readBody<{ position: number }>(event, { strict: true })
+  return updateListingPosition(listingId, position, 'catalog')
+})

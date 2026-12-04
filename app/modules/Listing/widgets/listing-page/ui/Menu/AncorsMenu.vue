@@ -1,24 +1,24 @@
 <script setup lang="ts">
-      import ListingAncors from '~/modules/Listing/widgets/listing-page/ui/ListingAncors.vue';
-  import useFavorites from '~/common/stores/useFavorites';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
+import useFavorites from '~/common/stores/useFavorites'
+import useListing from '~/modules/Listing/entities/listing/model/useListing'
+import ListingAncors from '~/modules/Listing/widgets/listing-page/ui/ListingAncors.vue'
 
-  const { isMobile } = useDevice();
-  const { mainListingData } = useListing();
-  const shareOpen = ref(false);
-  const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
-  const listingId = computed(() => mainListingData.value?.id ?? 0);
-  const inFavorite = computed(() => listingId.value > 0 && favoriteListingIDs.value.includes(listingId.value));
+const { isMobile } = useDevice()
+const { mainListingData } = useListing()
+const shareOpen = ref(false)
+const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites()
+const listingId = computed(() => mainListingData.value?.id ?? 0)
+const inFavorite = computed(() => listingId.value > 0 && favoriteListingIDs.value.includes(listingId.value))
 
-  async function copyToClipboard() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      alert('Ссылка скопирована в буфер обмена');
-      shareOpen.value = false;
-    } catch (err) {
-      console.error('Ошибка при копировании: ', err);
-    }
+async function copyToClipboard() {
+  try {
+    await navigator.clipboard.writeText(window.location.href)
+    alert('Ссылка скопирована в буфер обмена')
+    shareOpen.value = false
+  } catch (err) {
+    console.error('Ошибка при копировании: ', err)
   }
+}
 </script>
 
 <template>

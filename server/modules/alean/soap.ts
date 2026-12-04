@@ -1,31 +1,31 @@
-import { XMLParser } from 'fast-xml-parser';
-import { XmlUtils } from '~~/server/utils/xml.utils';
-import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap';
+import type { ReservationAbodeTable, ReservationParams } from '#server/types/alean.soap'
+import { XMLParser } from 'fast-xml-parser'
+import { XmlUtils } from '~~/server/utils/xml.utils'
 
 function escapeTourXml(value: string) {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+    .replaceAll('"', '&quot;')
 }
 
 export interface TourPackageQuery {
-  sessionId: string;
-  hotelCid: string;
-  departureTownCid: string;
-  beginDateFrom: string;
-  beginDateTill: string;
-  durationFrom: number;
-  durationTill: number;
-  touristAges?: number[];
+  sessionId: string
+  hotelCid: string
+  departureTownCid: string
+  beginDateFrom: string
+  beginDateTill: string
+  durationFrom: number
+  durationTill: number
+  touristAges?: number[]
 }
 
 export class AleanService {
-  private readonly authEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/IewsServer';
-  private readonly apiEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/';
-  private readonly ReservationMethod = 'ItwsReservation2Service';
-  private readonly sessionId: string | null;
+  private readonly authEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/IewsServer'
+  private readonly apiEndpoint = 'https://ksb3.alean.ru/webservice/ewebsvc.dll/soap/'
+  private readonly ReservationMethod = 'ItwsReservation2Service'
+  private readonly sessionId: string | null
 
   /**
    * Создает экземпляр SoapApi
@@ -33,7 +33,7 @@ export class AleanService {
    * @param apiEndpoint Endpoint для API запросов
    */
   constructor(sessionId = '') {
-    this.sessionId = sessionId || null;
+    this.sessionId = sessionId || null
   }
 
   async pingSession(sessionId = this.sessionId ?? '', signal?: AbortSignal): Promise<string> {
@@ -45,17 +45,18 @@ export class AleanService {
                     </m:Ping>
                 </SOAP-ENV:Body>
             </SOAP-ENV:Envelope>
-        `;
+        `
     return await $fetch<string>(this.authEndpoint, {
       method: 'POST',
       body: xmlBody,
       signal,
       responseType: 'text',
       headers: {
-        'Content-Type': 'text/xml; charset=utf-8',
-      },
-    });
+        'Content-Type': 'text/xml; charset=utf-8'
+      }
+    })
   }
+
   async login(signal?: AbortSignal): Promise<string> {
     const xmlBody = `
           <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
@@ -68,7 +69,7 @@ export class AleanService {
               </Login>
             </soap:Body>
           </soap:Envelope>
-        `;
+        `
 
     // Отправка запроса
     const response = await $fetch<string>(this.authEndpoint, {
@@ -78,56 +79,57 @@ export class AleanService {
       responseType: 'text',
       headers: {
         'Content-Type': 'text/xml; charset=utf-8',
-        SOAPAction: 'urn:webservice-electrasoft-ru:types-ewsServerIntf-IewsServer',
-      },
-    });
+        'SOAPAction': 'urn:webservice-electrasoft-ru:types-ewsServerIntf-IewsServer'
+      }
+    })
 
     // Парсинг SessionID из ответа
     const parser = new XMLParser({
       ignoreAttributes: false,
       attributeNamePrefix: '',
       parseAttributeValue: true,
-      trimValues: true,
-    });
-    const doc = parser.parse(response);
+      trimValues: true
+    })
+    const doc = parser.parse(response)
 
     // Проверяем наличие ошибок в ответе
-    const errorElement = doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['Error'];
+    const errorElement = doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.Error
     if (errorElement) {
-      throw new Error('Ошибка при авторизации');
+      throw new Error('Ошибка при авторизации')
     }
 
-    const sessionIdNode =
-      doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['NS1:LoginResponse']?.SessionID;
-    const sessionId =
-      typeof sessionIdNode === 'string'
+    const sessionIdNode
+      = doc['SOAP-ENV:Envelope']?.['SOAP-ENV:Body']?.['NS1:LoginResponse']?.SessionID
+    const sessionId
+      = typeof sessionIdNode === 'string'
         ? sessionIdNode
         : typeof sessionIdNode?.['#text'] === 'string'
           ? sessionIdNode['#text']
-          : null;
+          : null
 
     if (!sessionId) {
-      throw new Error('SessionID не найден в ответе');
+      throw new Error('SessionID не найден в ответе')
     }
 
-    return sessionId;
+    return sessionId
   }
+
   async getAvailability(
     params: ReservationParams,
     sessionId = this.sessionId ?? '',
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ): Promise<ReservationAbodeTable> {
     const duration = Math.ceil(
-      (new Date(params.checkOutDate).getTime() - new Date(params.checkInDate).getTime()) /
-      (1000 * 3600 * 24),
-    );
+      (new Date(params.checkOutDate).getTime() - new Date(params.checkInDate).getTime())
+      / (1000 * 3600 * 24)
+    )
     const escapeXml = (unsafe: string) =>
       unsafe
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
+        .replace(/'/g, '&apos;')
 
     const xmlBody = `
             <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
@@ -138,15 +140,18 @@ export class AleanService {
                   <HotelTypeCIDArray/>
                   <HotelGroupCIDArray/>
                   <HotelCIDArray>
-                    ${params.hotelCIDs.map((id) => `<string>${escapeXml(id)}</string>`).join('')}
+                    ${params.hotelCIDs.map(id => `<string>${escapeXml(id)}</string>`).join('')}
                   </HotelCIDArray>
                   <RoomTypeCIDArray/>
                   <BaseSeatQuantity>-1</BaseSeatQuantity>
                   <ExtSeatQuantity>-1</ExtSeatQuantity>
                   <TouristAgeArray>
-                      ${[...(params.childrenAges ?? []), ...Array(params.adults).fill(-1)]
-        .map((age) => `<int>${age}</int>`)
-        .join('')}
+                      ${[
+                        ...(params.childrenAges ?? []),
+                        ...new Array(params.adults).fill(-1)
+                      ]
+                        .map(age => `<int>${age}</int>`)
+                        .join('')}
                   </TouristAgeArray>
                   <MinPrice>-1</MinPrice>
                   <MaxPrice>-1</MaxPrice>
@@ -158,18 +163,18 @@ export class AleanService {
                 </GetAbodeReservationTable>
               </soap:Body>
             </soap:Envelope>
-        `;
+        `
     const responseText = await $fetch<string>(this.apiEndpoint + this.ReservationMethod, {
       method: 'POST',
       body: xmlBody,
       signal,
       responseType: 'text',
       headers: {
-        'Content-Type': 'text/xml; charset=utf-8',
-      },
-    });
+        'Content-Type': 'text/xml; charset=utf-8'
+      }
+    })
     // Парсим XML в объект
-    return XmlUtils.parseXmlToObject(responseText)?.ReservationAbodeTable;
+    return XmlUtils.parseXmlToObject(responseText)?.ReservationAbodeTable
   }
 
   /**
@@ -179,10 +184,10 @@ export class AleanService {
    */
   async getTourPackageReservationTable(
     query: TourPackageQuery,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ): Promise<string> {
-    const touristAges = query.touristAges ?? [-1, -1];
-    const ageItems = touristAges.map((age) => `<item xsi:type="xsd:int">${age}</item>`).join('');
+    const touristAges = query.touristAges ?? [-1, -1]
+    const ageItems = touristAges.map(age => `<item xsi:type="xsd:int">${age}</item>`).join('')
     const xmlBody = `
       <SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/">
         <SOAP-ENV:Body SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" xmlns:NS2="urn:webservice-electrasoft-ru:types-twsCommonTypes">
@@ -219,7 +224,7 @@ export class AleanService {
           </NS1:GetTourPackageReservationTable>
         </SOAP-ENV:Body>
       </SOAP-ENV:Envelope>
-    `;
+    `
 
     return $fetch<string>(`${this.apiEndpoint}${this.ReservationMethod}`, {
       method: 'POST',
@@ -229,25 +234,25 @@ export class AleanService {
       responseType: 'text',
       headers: {
         'Content-Type': 'text/xml; charset=utf-8',
-        SOAPAction:
-          'urn:webservice-electrasoft-ru:types-twsReservation2ServiceIntf-ItwsReservation2Service',
-      },
-    });
+        'SOAPAction':
+          'urn:webservice-electrasoft-ru:types-twsReservation2ServiceIntf-ItwsReservation2Service'
+      }
+    })
   }
 
   async getAbodeReservationLineTourPackage(
     query: {
-      sessionId: string;
-      reservationLine: string;
-      searchToken: string;
-      beginDateFrom: string;
-      beginDateTill: string;
-      durationFrom: number;
-      durationTill: number;
-      departureTownCid: string;
-      baggagePlaces: number;
+      sessionId: string
+      reservationLine: string
+      searchToken: string
+      beginDateFrom: string
+      beginDateTill: string
+      durationFrom: number
+      durationTill: number
+      departureTownCid: string
+      baggagePlaces: number
     },
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ): Promise<string> {
     const xmlBody = `
       <SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/">
@@ -270,7 +275,7 @@ export class AleanService {
           </NS1:GetAbodeReservationLineTourPackage>
         </SOAP-ENV:Body>
       </SOAP-ENV:Envelope>
-    `;
+    `
 
     return $fetch<string>(`${this.apiEndpoint}${this.ReservationMethod}`, {
       method: 'POST',
@@ -280,16 +285,16 @@ export class AleanService {
       responseType: 'text',
       headers: {
         'Content-Type': 'text/xml; charset=utf-8',
-        SOAPAction:
-          'urn:webservice-electrasoft-ru:types-twsReservation2ServiceIntf-ItwsReservation2Service',
-      },
-    });
+        'SOAPAction':
+          'urn:webservice-electrasoft-ru:types-twsReservation2ServiceIntf-ItwsReservation2Service'
+      }
+    })
   }
 
   async makeTourPackageReservation(
     sessionId: string,
     reservationDataXml: string,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) {
     return this.reservationCall(
       'MakeTourPackageReservation',
@@ -298,19 +303,19 @@ export class AleanService {
         <ReservationDataXML xsi:type="xsd:string">${escapeTourXml(reservationDataXml)}</ReservationDataXML>
         <MakeCustomerInvoice xsi:type="xsd:boolean">false</MakeCustomerInvoice>
       `,
-      signal,
-    );
+      signal
+    )
   }
 
   async makeCustomerInvoice(
     sessionId: string,
     orderBookNumber: string,
     orderNumbers: string[],
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) {
     const items = orderNumbers
-      .map((number) => `<item xsi:type="xsd:int">${escapeTourXml(number)}</item>`)
-      .join('');
+      .map(number => `<item xsi:type="xsd:int">${escapeTourXml(number)}</item>`)
+      .join('')
 
     return this.reservationCall(
       'MakeCustomerInvoice',
@@ -321,8 +326,8 @@ export class AleanService {
         <ReInvoice xsi:type="xsd:boolean">false</ReInvoice>
         <PromoCodeArray xsi:type="SOAP-ENC:Array" SOAP-ENC:arrayType="xsd:string[0]"/>
       `,
-      signal,
-    );
+      signal
+    )
   }
 
   async getCustomerInvoiceDetail(sessionId: string, invoiceNumber: string, signal?: AbortSignal) {
@@ -332,8 +337,8 @@ export class AleanService {
         <SessionID xsi:type="xsd:string">${escapeTourXml(sessionId)}</SessionID>
         <CustomerInvoiceNumber xsi:type="xsd:int">${escapeTourXml(invoiceNumber)}</CustomerInvoiceNumber>
       `,
-      signal,
-    );
+      signal
+    )
   }
 
   /**
@@ -342,18 +347,18 @@ export class AleanService {
    */
   async getTransportationTimetable(
     query: {
-      sessionId: string;
-      tourCids: string[];
-      departureBeginDate: string;
-      departureEndDate: string;
-      departureTownCid: string;
-      transportTypeCid?: string;
-      tripDetail?: boolean;
+      sessionId: string
+      tourCids: string[]
+      departureBeginDate: string
+      departureEndDate: string
+      departureTownCid: string
+      transportTypeCid?: string
+      tripDetail?: boolean
     },
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ): Promise<string> {
-    const tourItems = query.tourCids.map((cid) => `<item>${escapeTourXml(cid)}</item>`).join('');
-    const tripDetail = query.tripDetail ?? false;
+    const tourItems = query.tourCids.map(cid => `<item>${escapeTourXml(cid)}</item>`).join('')
+    const tripDetail = query.tripDetail ?? false
 
     return this.reservationCall(
       'GetTransportationTimetable',
@@ -369,8 +374,8 @@ export class AleanService {
         <TransportTypeCID xsi:type="xsd:string">${escapeTourXml(query.transportTypeCid ?? 'samolet')}</TransportTypeCID>
         <TripDetail xsi:type="xsd:boolean">${tripDetail}</TripDetail>
       `,
-      signal,
-    );
+      signal
+    )
   }
 
   async checkAvoidOrderBook(sessionId: string, orderBookNumber: string, signal?: AbortSignal) {
@@ -380,8 +385,8 @@ export class AleanService {
         <SessionID xsi:type="xsd:string">${escapeTourXml(sessionId)}</SessionID>
         <OrderBookNumber xsi:type="xsd:int">${escapeTourXml(orderBookNumber)}</OrderBookNumber>
       `,
-      signal,
-    );
+      signal
+    )
   }
 
   private reservationCall(method: string, inner: string, signal?: AbortSignal) {
@@ -393,7 +398,7 @@ export class AleanService {
           </NS1:${method}>
         </SOAP-ENV:Body>
       </SOAP-ENV:Envelope>
-    `;
+    `
 
     return $fetch<string>(`${this.apiEndpoint}${this.ReservationMethod}`, {
       method: 'POST',
@@ -403,8 +408,8 @@ export class AleanService {
       responseType: 'text',
       headers: {
         'Content-Type': 'text/xml; charset=utf-8',
-        SOAPAction: `urn:webservice-electrasoft-ru:types-twsReservation2ServiceIntf-ItwsReservation2Service#${method}`,
-      },
-    });
+        'SOAPAction': `urn:webservice-electrasoft-ru:types-twsReservation2ServiceIntf-ItwsReservation2Service#${method}`
+      }
+    })
   }
 }

@@ -1,16 +1,16 @@
 <script setup lang="ts">
-    import type { BookingListView } from '~/modules/Admin/Booking/model/bookingList.types';
-  
-  defineProps<{
-    activeFilterCount: number;
-    filtersOpen: boolean;
-  }>();
+import type { BookingListView } from '~/modules/Admin/Booking/model/bookingList.types'
 
-  const view = defineModel<BookingListView>('view', { required: true });
+defineProps<{
+  activeFilterCount: number
+  filtersOpen: boolean
+}>()
 
-  const emit = defineEmits<{
-    openFilters: [];
-  }>();
+const emit = defineEmits<{
+  openFilters: []
+}>()
+
+const view = defineModel<BookingListView>('view', { required: true })
 </script>
 
 <template>

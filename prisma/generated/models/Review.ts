@@ -276,7 +276,7 @@ export type ReviewWhereInput = {
   source?: Prisma.EnumReviewSourceFilter<"Review"> | $Enums.ReviewSource
   text?: Prisma.StringFilter<"Review"> | string
   userName?: Prisma.StringNullableFilter<"Review"> | string | null
-  rating?: Prisma.IntNullableFilter<"Review"> | number | null
+  rating?: Prisma.FloatNullableFilter<"Review"> | number | null
   serviceLiked?: Prisma.BoolNullableFilter<"Review"> | boolean | null
   reviewedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
@@ -313,7 +313,7 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   source?: Prisma.EnumReviewSourceFilter<"Review"> | $Enums.ReviewSource
   text?: Prisma.StringFilter<"Review"> | string
   userName?: Prisma.StringNullableFilter<"Review"> | string | null
-  rating?: Prisma.IntNullableFilter<"Review"> | number | null
+  rating?: Prisma.FloatNullableFilter<"Review"> | number | null
   serviceLiked?: Prisma.BoolNullableFilter<"Review"> | boolean | null
   reviewedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
@@ -353,7 +353,7 @@ export type ReviewScalarWhereWithAggregatesInput = {
   source?: Prisma.EnumReviewSourceWithAggregatesFilter<"Review"> | $Enums.ReviewSource
   text?: Prisma.StringWithAggregatesFilter<"Review"> | string
   userName?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
-  rating?: Prisma.IntNullableWithAggregatesFilter<"Review"> | number | null
+  rating?: Prisma.FloatNullableWithAggregatesFilter<"Review"> | number | null
   serviceLiked?: Prisma.BoolNullableWithAggregatesFilter<"Review"> | boolean | null
   reviewedAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
@@ -396,7 +396,7 @@ export type ReviewUpdateInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -411,7 +411,7 @@ export type ReviewUncheckedUpdateInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -440,7 +440,7 @@ export type ReviewUpdateManyMutationInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,7 +453,7 @@ export type ReviewUncheckedUpdateManyInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -680,7 +680,7 @@ export type ReviewScalarWhereInput = {
   source?: Prisma.EnumReviewSourceFilter<"Review"> | $Enums.ReviewSource
   text?: Prisma.StringFilter<"Review"> | string
   userName?: Prisma.StringNullableFilter<"Review"> | string | null
-  rating?: Prisma.IntNullableFilter<"Review"> | number | null
+  rating?: Prisma.FloatNullableFilter<"Review"> | number | null
   serviceLiked?: Prisma.BoolNullableFilter<"Review"> | boolean | null
   reviewedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
@@ -760,7 +760,7 @@ export type ReviewUpdateWithoutListingInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -774,7 +774,7 @@ export type ReviewUncheckedUpdateWithoutListingInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -788,7 +788,7 @@ export type ReviewUncheckedUpdateManyWithoutListingInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -815,7 +815,7 @@ export type ReviewUpdateWithoutUserInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -829,7 +829,7 @@ export type ReviewUncheckedUpdateWithoutUserInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -843,7 +843,7 @@ export type ReviewUncheckedUpdateManyWithoutUserInput = {
   source?: Prisma.EnumReviewSourceFieldUpdateOperationsInput | $Enums.ReviewSource
   text?: Prisma.StringFieldUpdateOperationsInput | string
   userName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rating?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   serviceLiked?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   reviewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1382,7 +1382,7 @@ export interface ReviewFieldRefs {
   readonly source: Prisma.FieldRef<"Review", 'ReviewSource'>
   readonly text: Prisma.FieldRef<"Review", 'String'>
   readonly userName: Prisma.FieldRef<"Review", 'String'>
-  readonly rating: Prisma.FieldRef<"Review", 'Int'>
+  readonly rating: Prisma.FieldRef<"Review", 'Float'>
   readonly serviceLiked: Prisma.FieldRef<"Review", 'Boolean'>
   readonly reviewedAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Review", 'DateTime'>

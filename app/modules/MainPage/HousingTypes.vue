@@ -1,64 +1,65 @@
 <script setup lang="ts">
-  import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import { numberToVariantsString } from '#shared/utils/wordForms';
-  import useSearch from '~/common/stores/useSearchInitData';
-  import VTitle from '~/common/ui/base/VTitle.vue';
-  import ListingsSlider from '~/common/ui/listing/ListingsSlider.vue';
-  import { apiFetch } from '~/common/api/client';
+import type { IListingItemResponse } from '#shared/types/response/listing.response'
+import { numberToVariantsString } from '#shared/utils/wordForms'
+import { apiFetch } from '~/common/api/client'
+import useSearch from '~/common/stores/useSearchInitData'
+import VTitle from '~/common/ui/base/VTitle.vue'
+import ListingsSlider from '~/common/ui/listing/ListingsSlider.vue'
 
-  type HousingTypeListing = {
-    id: number;
-    name: string;
-    value: string;
-    listings: IListingItemResponse[];
-    totalCount: number;
-  };
+interface HousingTypeListing {
+  id: number
+  name: string
+  value: string
+  listings: IListingItemResponse[]
+  totalCount: number
+}
 
-  const EMPTY_HOUSING_TYPES: HousingTypeListing[] = [];
-  const sectionRef = ref<HTMLElement | null>(null);
-  const shouldLoad = ref(false);
-  let observer: IntersectionObserver | null = null;
+const EMPTY_HOUSING_TYPES: HousingTypeListing[] = []
+const sectionRef = ref<HTMLElement | null>(null)
+const shouldLoad = ref(false)
+let observer: IntersectionObserver | null = null
 
-  const housingTypesQuery = useQuery<HousingTypeListing[]>({
-    key: () => ['listings', 'all-types'],
-    query: () => apiFetch<HousingTypeListing[]>('/api/listings/all-types'),
-    enabled: () => import.meta.client && shouldLoad.value,
-    staleTime: 1000 * 60 * 10,
-    gcTime: 1000 * 60 * 30,
-  });
+const housingTypesQuery = useQuery<HousingTypeListing[]>({
+  key: () => ['listings', 'all-types'],
+  query: () => apiFetch<HousingTypeListing[]>('/api/listings/all-types'),
+  enabled: () => import.meta.client && shouldLoad.value,
+  staleTime: 1000 * 60 * 10,
+  gcTime: 1000 * 60 * 30
+})
 
-  onMounted(() => {
-    if (!sectionRef.value) return;
+onMounted(() => {
+  if (!sectionRef.value)
+    return
 
-    if (!('IntersectionObserver' in window)) {
-      shouldLoad.value = true;
-      return;
-    }
+  if (!('IntersectionObserver' in window)) {
+    shouldLoad.value = true
+    return
+  }
 
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          shouldLoad.value = true;
-          observer?.disconnect();
-          observer = null;
-        }
-      },
-      { rootMargin: '300px 0px' },
-    );
-    observer.observe(sectionRef.value);
-  });
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries[0]?.isIntersecting) {
+        shouldLoad.value = true
+        observer?.disconnect()
+        observer = null
+      }
+    },
+    { rootMargin: '300px 0px' }
+  )
+  observer.observe(sectionRef.value)
+})
 
-  onBeforeUnmount(() => {
-    observer?.disconnect();
-  });
+onBeforeUnmount(() => {
+  observer?.disconnect()
+})
 
-  const { listingTypes } = useSearch();
-  const housingTypes = computed(
-    () =>
-      housingTypesQuery.data.value?.filter((housingType) => housingType.totalCount > 0) ??
-      EMPTY_HOUSING_TYPES,
-  );
-  const loaded = computed(() => !housingTypesQuery.isPending.value);
+const { listingTypes } = useSearch()
+const housingTypes = computed(
+  () =>
+    housingTypesQuery.data.value?.filter(housingType => housingType.totalCount > 0)
+    ?? EMPTY_HOUSING_TYPES
+)
+const loaded = computed(() => !housingTypesQuery.isPending.value)
 </script>
 
 <template>

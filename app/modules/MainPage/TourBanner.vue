@@ -1,12 +1,13 @@
 <script setup lang="ts">
-  import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
-  import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue';
+import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue'
 </script>
 
 <template>
   <div class="pass mb-8" itemscope itemtype="https://schema.org/Service">
     <div class="pass-content">
-      <h2 itemprop="name" class="text-white mb-3">Авторские туры по Абхазии</h2>
+      <h2 itemprop="name" class="text-white mb-3">
+        Авторские туры по Абхазии
+      </h2>
       <p itemprop="description">
         Полностью организуем ваш отдых: от встречи в аэропорту до проживания и экскурсий.
         Подпишитесь на наш Телеграм-канал, чтобы первыми узнавать о новых турах и предложениях.

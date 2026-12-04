@@ -1,25 +1,24 @@
 <script setup lang="ts">
-    
-  const selectedListingId = defineModel<number | null>('listingId', { required: true });
+defineProps<{
+  listingItems: { id: number, label: string }[]
+  listingLookupLoading: boolean
+  guest: string | null
+}>()
 
-  defineProps<{
-    listingItems: { id: number; label: string }[];
-    listingLookupLoading: boolean;
-    guest: string | null;
-  }>();
+const emit = defineEmits<{
+  searchListing: [value: string]
+  guestInput: [value: string | null]
+}>()
 
-  const emit = defineEmits<{
-    searchListing: [value: string];
-    guestInput: [value: string | null];
-  }>();
+const selectedListingId = defineModel<number | null>('listingId', { required: true })
 
-  function onGuest(value: string | number | null) {
-    if (value == null || value === '') {
-      emit('guestInput', null);
-      return;
-    }
-    emit('guestInput', String(value));
+function onGuest(value: string | number | null) {
+  if (value == null || value === '') {
+    emit('guestInput', null)
+    return
   }
+  emit('guestInput', String(value))
+}
 </script>
 
 <template>

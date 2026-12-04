@@ -1,36 +1,38 @@
-import type { Prisma } from '~~/prisma/generated/client';
-
-import { prisma } from '#server/db/prisma';
-import { CacheUtils } from '#server/utils/cache.utils';
+import type { Prisma } from '~~/prisma/generated/client'
 import type {
   ListingPositionNeighbor,
-  ListingPositionResponse,
-} from '#shared/types/response/listing-position.response';
+  ListingPositionResponse
+} from '#shared/types/response/listing-position.response'
+import { prisma } from '#server/db/prisma'
+import { CacheUtils } from '#server/utils/cache.utils'
+
+export type PositionScope = 'catalog' | 'city'
+type ListingDb = Prisma.TransactionClient
 
 interface RankedListing {
-  id: number;
-  score: number;
-  title: string;
+  id: number
+  title: string
+  position: number | null
 }
 
-interface ScoreUpdate {
-  id: number;
-  score: number;
+function sortByPosition(listings: RankedListing[]) {
+  return [...listings].sort((left, right) => {
+    if (left.position == null && right.position == null)
+      return left.id - right.id
+    if (left.position == null)
+      return 1
+    if (right.position == null)
+      return -1
+    return left.position - right.position || left.id - right.id
+  })
 }
-
-interface PositionPlan {
-  response: ListingPositionResponse;
-  scoreUpdates: ScoreUpdate[];
-}
-
-const catalogOrder: Prisma.ListingOrderByWithRelationInput[] = [{ score: 'desc' }, { id: 'asc' }];
 
 function validatePosition(position: number, totalListings: number) {
   if (!Number.isInteger(position) || position < 1 || position > totalListings) {
     throw createError({
       statusCode: 400,
-      statusMessage: `Позиция должна быть целым числом от 1 до ${totalListings}`,
-    });
+      statusMessage: `Позиция должна быть целым числом от 1 до ${totalListings}`
+    })
   }
 }
 
@@ -38,158 +40,161 @@ function mapNeighbor(listing: RankedListing, position: number): ListingPositionN
   return {
     id: listing.id,
     position,
-    title: listing.title,
-  };
+    title: listing.title
+  }
 }
 
 function buildPositionPlan(
   listings: RankedListing[],
   listingId: number,
   position: number,
-): PositionPlan {
-  validatePosition(position, listings.length);
+  score: number
+) {
+  validatePosition(position, listings.length)
 
-  const listing = listings.find((item) => item.id === listingId);
+  const listing = listings.find(item => item.id === listingId)
   if (!listing) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Опубликованный объект не найден',
-    });
+      statusMessage: 'Опубликованный объект не найден'
+    })
   }
 
-  const insertionIndex = position - 1;
-  const orderedListings = listings.filter((item) => item.id !== listingId);
-  orderedListings.splice(insertionIndex, 0, listing);
-
-  const above = orderedListings
-    .slice(Math.max(0, insertionIndex - 2), insertionIndex)
-    .map((item, index, items) => mapNeighbor(item, position - items.length + index));
-  const below = orderedListings
-    .slice(insertionIndex + 1, insertionIndex + 3)
-    .map((item, index) => mapNeighbor(item, position + index + 1));
-
-  const immediateAbove = orderedListings[insertionIndex - 1];
-  const immediateBelow = orderedListings[insertionIndex + 1];
-  let targetScore = listing.score;
-  let scoreUpdates: ScoreUpdate[] = [];
-
-  if (!immediateAbove && immediateBelow) {
-    targetScore = immediateBelow.score + 1;
-    scoreUpdates = [{ id: listingId, score: targetScore }];
-  } else if (immediateAbove && !immediateBelow) {
-    targetScore = immediateAbove.score - 1;
-    scoreUpdates = [{ id: listingId, score: targetScore }];
-  } else if (immediateAbove && immediateBelow && immediateAbove.score !== immediateBelow.score) {
-    targetScore = (immediateAbove.score + immediateBelow.score) / 2;
-    scoreUpdates = [{ id: listingId, score: targetScore }];
-  } else if (immediateAbove && immediateBelow) {
-    const tiedScore = immediateAbove.score;
-    let groupStart = insertionIndex;
-    let groupEnd = insertionIndex;
-
-    while (groupStart > 0 && orderedListings[groupStart - 1]?.score === tiedScore) {
-      groupStart -= 1;
-    }
-    while (
-      groupEnd < orderedListings.length - 1 &&
-      orderedListings[groupEnd + 1]?.score === tiedScore
-    ) {
-      groupEnd += 1;
-    }
-
-    const upperBound = orderedListings[groupStart - 1]?.score ?? tiedScore + 1;
-    const lowerBound = orderedListings[groupEnd + 1]?.score ?? tiedScore - 1;
-    const tiedListings = orderedListings.slice(groupStart, groupEnd + 1);
-    const scoreStep = (upperBound - lowerBound) / (tiedListings.length + 1);
-
-    scoreUpdates = tiedListings.map((item, index) => ({
-      id: item.id,
-      score: upperBound - scoreStep * (index + 1),
-    }));
-    targetScore = scoreUpdates.find((item) => item.id === listingId)?.score ?? listing.score;
-  }
+  const ordered = sortByPosition(listings).filter(item => item.id !== listingId)
+  ordered.splice(position - 1, 0, listing)
+  const above = ordered
+    .slice(Math.max(0, position - 3), position - 1)
+    .map((item, index, items) => mapNeighbor(item, position - items.length + index))
+  const below = ordered
+    .slice(position, position + 2)
+    .map((item, index) => mapNeighbor(item, position + index + 1))
 
   return {
     response: {
       position,
       totalListings: listings.length,
-      score: targetScore,
+      score,
       neighbors: {
         above,
-        below,
-      },
-    },
-    scoreUpdates,
-  };
+        below
+      }
+    } satisfies ListingPositionResponse,
+    updates: ordered.map((item, index) => ({
+      id: item.id,
+      position: index + 1
+    }))
+  }
 }
 
-async function getPublishedListings(): Promise<RankedListing[]> {
-  return prisma.listing.findMany({
-    where: { validated: true },
-    orderBy: catalogOrder,
+export async function lockListing(db: ListingDb, listingId: number) {
+  await db.$executeRaw`UPDATE "Listing" SET "title" = "title" WHERE "id" = ${listingId}`
+}
+
+async function loadScope(db: ListingDb, listingId: number, scope: PositionScope) {
+  const listing = await db.listing.findUnique({
+    where: { id: listingId },
     select: {
       id: true,
-      score: true,
+      validated: true,
+      cityId: true,
+      score: true
+    }
+  })
+
+  if (!listing?.validated) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Опубликованный объект не найден'
+    })
+  }
+
+  const rows = await db.listing.findMany({
+    where: scope === 'catalog'
+      ? { validated: true }
+      : {
+          validated: true,
+          cityId: listing.cityId
+        },
+    select: {
+      id: true,
       title: true,
-    },
-  });
+      catalogPosition: true,
+      cityPosition: true
+    }
+  })
+
+  return {
+    score: listing.score,
+    listings: rows.map(row => ({
+      id: row.id,
+      title: row.title,
+      position: scope === 'catalog'
+        ? row.catalogPosition
+        : row.cityPosition
+    }))
+  }
+}
+
+export function positionUpdates(scope: PositionScope, position: number) {
+  return scope === 'catalog'
+    ? { catalogPosition: position }
+    : { cityPosition: position }
+}
+
+async function writeChangedPositions(
+  db: ListingDb,
+  scope: PositionScope,
+  listings: RankedListing[],
+  updates: Array<{ id: number, position: number }>
+) {
+  const currentById = new Map(listings.map(item => [item.id, item.position]))
+
+  for (const update of updates) {
+    if (currentById.get(update.id) === update.position)
+      continue
+
+    await db.listing.update({
+      where: { id: update.id },
+      data: positionUpdates(scope, update.position)
+    })
+  }
+}
+
+function currentPosition(listings: RankedListing[], listingId: number) {
+  const index = sortByPosition(listings).findIndex(item => item.id === listingId)
+  if (index === -1) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Опубликованный объект не найден'
+    })
+  }
+
+  return index + 1
 }
 
 export async function previewListingPosition(
   listingId: number,
-  requestedPosition?: number,
-): Promise<ListingPositionResponse> {
-  const listings = await getPublishedListings();
-  const currentIndex = listings.findIndex((listing) => listing.id === listingId);
-
-  if (currentIndex === -1) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Опубликованный объект не найден',
-    });
-  }
-
-  return buildPositionPlan(listings, listingId, requestedPosition ?? currentIndex + 1).response;
+  requestedPosition: number | undefined,
+  scope: PositionScope
+) {
+  const loaded = await loadScope(prisma as ListingDb, listingId, scope)
+  const position = requestedPosition ?? currentPosition(loaded.listings, listingId)
+  return buildPositionPlan(loaded.listings, listingId, position, loaded.score).response
 }
 
 export async function updateListingPosition(
   listingId: number,
   position: number,
-): Promise<ListingPositionResponse> {
+  scope: PositionScope
+) {
   const response = await prisma.$transaction(async (transaction) => {
-    const listings = await transaction.listing.findMany({
-      where: { validated: true },
-      orderBy: catalogOrder,
-      select: {
-        id: true,
-        score: true,
-        title: true,
-      },
-    });
-    const plan = buildPositionPlan(listings, listingId, position);
+    await lockListing(transaction, listingId)
+    const loaded = await loadScope(transaction, listingId, scope)
+    const plan = buildPositionPlan(loaded.listings, listingId, position, loaded.score)
+    await writeChangedPositions(transaction, scope, loaded.listings, plan.updates)
+    return plan.response
+  })
 
-    await Promise.all(
-      plan.scoreUpdates.map((item) =>
-        transaction.listing.update({
-          where: { id: item.id },
-          data: {
-            score: item.score,
-            ...(item.id === listingId ? { fixScore: true } : {}),
-          },
-        }),
-      ),
-    );
-
-    if (!plan.scoreUpdates.some((item) => item.id === listingId)) {
-      await transaction.listing.update({
-        where: { id: listingId },
-        data: { fixScore: true },
-      });
-    }
-
-    return plan.response;
-  });
-
-  await CacheUtils.updateCache();
-  return response;
+  await CacheUtils.updateCache()
+  return response
 }

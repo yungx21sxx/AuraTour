@@ -1,15 +1,15 @@
 <script setup lang="ts">
-    import type { AdminNavigationItem } from '~/common/admin/navigation';
-  
-  defineProps<{
-    overviewItems: AdminNavigationItem[];
-    navigationGroups: { id: string; title: string; items: AdminNavigationItem[] }[];
-    authUser: { avatar?: string | null; email?: string | null };
-    operatorName: string;
-    operatorInitial: string;
-    roleLabel: string;
-    isItemActive: (to: string) => boolean;
-  }>();
+import type { AdminNavigationItem } from '~/common/admin/navigation'
+
+defineProps<{
+  overviewItems: AdminNavigationItem[]
+  navigationGroups: { id: string, title: string, items: AdminNavigationItem[] }[]
+  authUser: { avatar?: string | null, email?: string | null }
+  operatorName: string
+  operatorInitial: string
+  roleLabel: string
+  isItemActive: (to: string) => boolean
+}>()
 </script>
 
 <template>
@@ -39,7 +39,9 @@
         class="admin-group"
         role="group"
       >
-        <p :id="`admin-group-${group.id}`" class="admin-group__title">{{ group.title }}</p>
+        <p :id="`admin-group-${group.id}`" class="admin-group__title">
+          {{ group.title }}
+        </p>
         <NuxtLink
           v-for="item in group.items"
           :key="item.to"
@@ -65,8 +67,12 @@
         />
         <UAvatar v-else :text="operatorInitial" size="md" class="admin-operator__avatar" />
         <div class="admin-operator__text">
-          <p class="admin-operator__name">{{ operatorName }}</p>
-          <p class="admin-operator__role">{{ roleLabel }}</p>
+          <p class="admin-operator__name">
+            {{ operatorName }}
+          </p>
+          <p class="admin-operator__role">
+            {{ roleLabel }}
+          </p>
         </div>
       </div>
 

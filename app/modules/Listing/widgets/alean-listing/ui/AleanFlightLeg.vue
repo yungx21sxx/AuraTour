@@ -1,13 +1,13 @@
 <script setup lang="ts">
-  import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
-  import { baggageLabel, flightLegTitle, refundLabel } from '../lib/formatAleanRoom';
+import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto'
+import { baggageLabel, flightLegTitle, refundLabel } from '../lib/formatAleanRoom'
 
-  defineProps<{
-    title: string;
-    leg: AleanTourFlightLeg;
-    withBaggage: boolean;
-    refundable: boolean;
-  }>();
+defineProps<{
+  title: string
+  leg: AleanTourFlightLeg
+  withBaggage: boolean
+  refundable: boolean
+}>()
 </script>
 
 <template>

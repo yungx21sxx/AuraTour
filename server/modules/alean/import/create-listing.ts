@@ -1,41 +1,45 @@
-import type { Prisma } from '~~/prisma/generated/client';
+import type { Prisma } from '~~/prisma/generated/client'
 
-import { prisma } from '#server/db/prisma';
-import type { AleanHotelDescription, AleanHotelListItem } from '../rest';
+import type { AleanHotelDescription, AleanHotelListItem } from '../rest'
+import type { CityLookupItem, ListingTypeLookupItem } from './mapping'
+import { prisma } from '#server/db/prisma'
+import { appendListingPositions } from '#server/modules/listing/position-place'
 import {
   buildResultItem,
+
   getCitySlugByAleanResortId,
   getListingTypeSlug,
+
   parseLevel,
   parseNumberOrNull,
-  parseNumberOrZero,
-  type CityLookupItem,
-  type ListingTypeLookupItem,
-} from './mapping';
+  parseNumberOrZero
+} from './mapping'
 
 export async function createListing({
   hotel,
   hotelDescription,
   citiesBySlug,
-  listingTypesByValue,
+  listingTypesByValue
 }: {
-  hotel: AleanHotelListItem;
-  hotelDescription: AleanHotelDescription;
-  citiesBySlug: Map<string, CityLookupItem>;
-  listingTypesByValue: Map<string, ListingTypeLookupItem>;
+  hotel: AleanHotelListItem
+  hotelDescription: AleanHotelDescription
+  citiesBySlug: Map<string, CityLookupItem>
+  listingTypesByValue: Map<string, ListingTypeLookupItem>
 }) {
-  const citySlug = getCitySlugByAleanResortId(hotel.resortId);
-  const city = citySlug ? citiesBySlug.get(citySlug) : null;
+  const citySlug = getCitySlugByAleanResortId(hotel.resortId)
+  const city = citySlug
+    ? citiesBySlug.get(citySlug)
+    : null
 
   if (!city) {
-    throw new Error(`Не найден город для resortId=${hotel.resortId}`);
+    throw new Error(`Не найден город для resortId=${hotel.resortId}`)
   }
 
-  const listingTypeSlug = getListingTypeSlug(hotelDescription.HotelTypeName);
-  const listingType = listingTypesByValue.get(listingTypeSlug);
+  const listingTypeSlug = getListingTypeSlug(hotelDescription.HotelTypeName)
+  const listingType = listingTypesByValue.get(listingTypeSlug)
 
   if (!listingType) {
-    throw new Error(`Не найден тип объекта для "${hotelDescription.HotelTypeName}"`);
+    throw new Error(`Не найден тип объекта для "${hotelDescription.HotelTypeName}"`)
   }
 
   const {
@@ -56,7 +60,7 @@ export async function createListing({
     ConferenceCapabilities: _conferenceCapabilities,
     GroupHotelList: _groupHotelList,
     ...hotelMainData
-  } = hotelDescription;
+  } = hotelDescription
 
   await prisma.$transaction(async (tx) => {
     const listing = await tx.listing.create({
@@ -73,9 +77,11 @@ export async function createListing({
         typeId: listingType.id,
         managerId: 1,
         freshnessOverrideStart: new Date(),
-        score: 2000,
-      },
-    });
+        score: 2000
+      }
+    })
+
+    await appendListingPositions(listing.id, tx)
 
     await tx.aleanListingData.create({
       data: {
@@ -116,16 +122,20 @@ export async function createListing({
         HowToReachHTML: hotelMainData.HowToReach,
         VideoIFrame: hotelMainData.Video,
         MapUrl: hotelMainData.MapUrl,
-        CoordinatesLatitude: Coordinates ? parseNumberOrZero(Coordinates.Latitude) : null,
-        CoordinatesLongitude: Coordinates ? parseNumberOrZero(Coordinates.Longitude) : null,
+        CoordinatesLatitude: Coordinates
+          ? parseNumberOrZero(Coordinates.Latitude)
+          : null,
+        CoordinatesLongitude: Coordinates
+          ? parseNumberOrZero(Coordinates.Longitude)
+          : null,
         CoordinatesMaxZoom: Coordinates?.MaxZoom ?? null,
         WorkPeriodName: WorkPeriod?.Name,
         WorkPeriodDescription: WorkPeriod?.Description,
         WorkPeriodDescriptionUrl: WorkPeriod?.DescriptionUrl,
-        InfrastructureObjectList: (InfrastructureObjectList ??
-          []) as unknown as Prisma.InputJsonValue,
-      },
-    });
+        InfrastructureObjectList: (InfrastructureObjectList
+          ?? []) as unknown as Prisma.InputJsonValue
+      }
+    })
 
     for (const image of HotelImageList ?? []) {
       await tx.hotelImage.create({
@@ -133,9 +143,9 @@ export async function createListing({
           Url: image.Url,
           Index: parseNumberOrNull(image.Index),
           Description: image.Description,
-          hotelCID: hotelMainData.CID,
-        },
-      });
+          hotelCID: hotelMainData.CID
+        }
+      })
     }
 
     for (const meal of MealList ?? []) {
@@ -145,9 +155,9 @@ export async function createListing({
           System: meal.System,
           Kind: meal.Kind,
           Description: meal.Description,
-          hotelCID: hotelMainData.CID,
-        },
-      });
+          hotelCID: hotelMainData.CID
+        }
+      })
     }
 
     for (const distance of DistanceList ?? []) {
@@ -155,14 +165,14 @@ export async function createListing({
         data: {
           Name: distance.Name,
           Distance: distance.Distance,
-          hotelCID: hotelMainData.CID,
-        },
-      });
+          hotelCID: hotelMainData.CID
+        }
+      })
     }
 
     for (const room of RoomCategoryList ?? []) {
       if (!room.RoomCategoryCID) {
-        continue;
+        continue
       }
 
       const roomCategory = await tx.roomCategory.create({
@@ -183,11 +193,13 @@ export async function createListing({
           View: room.View,
           Announcement: room.Announcement,
           Inactive:
-            typeof room.Inactive === 'string' ? room.Inactive === 'true' : room.Inactive || false,
+            typeof room.Inactive === 'string'
+              ? room.Inactive === 'true'
+              : room.Inactive || false,
           InteriorList: (room.InteriorList ?? []) as unknown as Prisma.InputJsonValue,
-          hotelCID: hotelMainData.CID,
-        },
-      });
+          hotelCID: hotelMainData.CID
+        }
+      })
 
       for (const image of room.RoomImageList ?? []) {
         await tx.roomImage.create({
@@ -195,17 +207,17 @@ export async function createListing({
             Url: image.Url,
             Index: parseNumberOrNull(image.Index),
             Description: image.Description,
-            roomCategoryId: roomCategory.id,
-          },
-        });
+            roomCategoryId: roomCategory.id
+          }
+        })
       }
     }
-  });
+  })
 
   return buildResultItem({
     catalogId: hotel.id,
     cid: hotelMainData.CID,
     title: hotelMainData.HotelName,
-    cityName: city.name,
-  });
+    cityName: city.name
+  })
 }

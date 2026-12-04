@@ -1,79 +1,80 @@
 <script setup lang="ts">
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import ContentTree from '~/modules/Listing/widgets/alean-listing/ui/ContentTree.vue';
-  import VTitle from '~/common/ui/base/VTitle.vue';
+import VTitle from '~/common/ui/base/VTitle.vue'
+import useListing from '~/modules/Listing/entities/listing/model/useListing'
+import ContentTree from '~/modules/Listing/widgets/alean-listing/ui/ContentTree.vue'
 
-  const { aleanListing } = useListing();
+const { aleanListing } = useListing()
 
-  const showFull = ref(false);
-  const isTruncatable = ref(false);
-  const descriptionRef = ref<HTMLElement | null>(null);
-  const currentListing = computed(() => aleanListing.value);
+const showFull = ref(false)
+const isTruncatable = ref(false)
+const descriptionRef = ref<HTMLElement | null>(null)
+const currentListing = computed(() => aleanListing.value)
 
-  const toggle = () => {
-    showFull.value = !showFull.value;
-  };
+function toggle() {
+  showFull.value = !showFull.value
+}
 
-  onMounted(() => {
-    checkHeight();
-  });
+onMounted(() => {
+  checkHeight()
+})
 
-  watch(
-    () => currentListing.value?.DescriptionHTML ?? '',
-    () => {
-      showFull.value = false;
-      nextTick(checkHeight);
-    },
-  );
+watch(
+  () => currentListing.value?.DescriptionHTML ?? '',
+  () => {
+    showFull.value = false
+    nextTick(checkHeight)
+  }
+)
 
-  function checkHeight() {
-    const el = descriptionRef.value;
-    if (el) {
-      isTruncatable.value = el.scrollHeight > 120;
-    }
+function checkHeight() {
+  const el = descriptionRef.value
+  if (el) {
+    isTruncatable.value = el.scrollHeight > 120
+  }
+}
+
+const accordionItems = computed(() => {
+  const listing = currentListing.value
+  if (!listing)
+    return []
+
+  const items = []
+
+  if (listing.MealList) {
+    items.push({
+      label: 'Питание в отеле',
+      icon: 'i-lucide-utensils',
+      value: 'meals',
+      slot: 'meals'
+    })
   }
 
-  const accordionItems = computed(() => {
-    const listing = currentListing.value;
-    if (!listing) return [];
-
-    const items = [];
-
-    if (listing.MealList) {
-      items.push({
-        label: 'Питание в отеле',
-        icon: 'i-lucide-utensils',
-        value: 'meals',
-        slot: 'meals',
-      });
+  items.push(
+    {
+      label: 'В стоимость входит',
+      icon: 'i-lucide-circle-check',
+      value: 'includes',
+      slot: 'includes'
+    },
+    {
+      label: 'Услуги',
+      icon: 'i-lucide-concierge-bell',
+      value: 'services',
+      slot: 'services'
     }
+  )
 
-    items.push(
-      {
-        label: 'В стоимость входит',
-        icon: 'i-lucide-circle-check',
-        value: 'includes',
-        slot: 'includes',
-      },
-      {
-        label: 'Услуги',
-        icon: 'i-lucide-concierge-bell',
-        value: 'services',
-        slot: 'services',
-      },
-    );
+  if (listing.InfrastructureObjectList) {
+    items.push({
+      label: 'Инфраструктура',
+      icon: 'i-lucide-landmark',
+      value: 'infrastructure',
+      slot: 'infrastructure'
+    })
+  }
 
-    if (listing.InfrastructureObjectList) {
-      items.push({
-        label: 'Инфраструктура',
-        icon: 'i-lucide-landmark',
-        value: 'infrastructure',
-        slot: 'infrastructure',
-      });
-    }
-
-    return items;
-  });
+  return items
+})
 </script>
 
 <template>
@@ -100,7 +101,7 @@
         trigger: 'px-4 py-3.5 text-base font-semibold text-secondary-900',
         leadingIcon: 'size-5 text-primary-700',
         trailingIcon: 'size-5 text-secondary-500',
-        body: 'border-t border-neutral-200 px-4 pb-4 pt-3 text-sm text-secondary-700',
+        body: 'border-t border-neutral-200 px-4 pb-4 pt-3 text-sm text-secondary-700'
       }"
     >
       <template #meals-body>
@@ -124,7 +125,9 @@
             </p>
           </div>
         </div>
-        <p v-else class="m-0 text-secondary-500">Информация о питании отсутствует</p>
+        <p v-else class="m-0 text-secondary-500">
+          Информация о питании отсутствует
+        </p>
       </template>
 
       <template #includes-body>
@@ -136,7 +139,7 @@
       </template>
 
       <template #infrastructure-body>
-        <ContentTree :list="currentListing.InfrastructureObjectList" />
+        <ContentTree :list="currentListing.InfrastructureObjectList ?? []" />
       </template>
     </UAccordion>
   </div>

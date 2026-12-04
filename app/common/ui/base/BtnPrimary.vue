@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  defineProps<{
-    loading?: boolean;
-    block?: boolean;
-    type?: 'button' | 'submit' | 'reset';
-  }>();
+defineProps<{
+  loading?: boolean
+  block?: boolean
+  type?: 'button' | 'submit' | 'reset'
+}>()
 </script>
 
 <template>

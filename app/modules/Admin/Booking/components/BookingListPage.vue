@@ -1,59 +1,59 @@
 <script setup lang="ts">
-  import BookingDetailsAdmin from '~/modules/Admin/Booking/components/BookingDetailsAdmin.vue';
-  import BookingListCards from '~/modules/Admin/Booking/components/BookingListCards.vue';
-  import BookingListFilters from '~/modules/Admin/Booking/components/BookingListFilters.vue';
-  import BookingListSearch from '~/modules/Admin/Booking/components/BookingListSearch.vue';
-  import BookingListSummary from '~/modules/Admin/Booking/components/BookingListSummary.vue';
-  import BookingListTable from '~/modules/Admin/Booking/components/BookingListTable.vue';
-  import BookingListToolbar from '~/modules/Admin/Booking/components/BookingListToolbar.vue';
-  import useBookingListPage from '~/modules/Admin/Booking/composables/useBookingListPage';
-  import { useMediaQuery } from '@vueuse/core';
+import { useMediaQuery } from '@vueuse/core'
+import BookingDetailsAdmin from '~/modules/Admin/Booking/components/BookingDetailsAdmin.vue'
+import BookingListCards from '~/modules/Admin/Booking/components/BookingListCards.vue'
+import BookingListFilters from '~/modules/Admin/Booking/components/BookingListFilters.vue'
+import BookingListSearch from '~/modules/Admin/Booking/components/BookingListSearch.vue'
+import BookingListSummary from '~/modules/Admin/Booking/components/BookingListSummary.vue'
+import BookingListTable from '~/modules/Admin/Booking/components/BookingListTable.vue'
+import BookingListToolbar from '~/modules/Admin/Booking/components/BookingListToolbar.vue'
+import useBookingListPage from '~/modules/Admin/Booking/composables/useBookingListPage'
 
-  const {
-    view,
-    filtersOpen,
-    selectedBooking,
-    detailsOpen,
-    openTableRow,
-    selectedCityId,
-    selectedManagerId,
-    selectedStatuses,
-    selectedSort,
-    selectedSource,
-    selectedHousingTypeId,
-    checkInFrom,
-    checkInTo,
-    guestInput,
-    selectedListingId,
-    listingLookupLoading,
-    cityOptions,
-    housingTypeOptions,
-    managerOptions,
-    listingItems,
-    activeFilterCount,
-    resetFilters,
-    isCheckInRange,
-    setCheckInRange,
-    onGuestInput,
-    onListingSearch,
-    sortBy,
-    sortOrder,
-    tablePage,
-    tablePageSize,
-    bookings,
-    tableBookings,
-    tableTotal,
-    isCardsLoading,
-    isTableLoading,
-    isCardsEmpty,
-    bookingsErrorMessage,
-    summary,
-    onLoadMore,
-    onTableOptions,
-    refreshBookings,
-  } = useBookingListPage();
+const {
+  view,
+  filtersOpen,
+  selectedBooking,
+  detailsOpen,
+  openTableRow,
+  selectedCityId,
+  selectedManagerId,
+  selectedStatuses,
+  selectedSort,
+  selectedSource,
+  selectedHousingTypeId,
+  checkInFrom,
+  checkInTo,
+  guestInput,
+  selectedListingId,
+  listingLookupLoading,
+  cityOptions,
+  housingTypeOptions,
+  managerOptions,
+  listingItems,
+  activeFilterCount,
+  resetFilters,
+  isCheckInRange,
+  setCheckInRange,
+  onGuestInput,
+  onListingSearch,
+  sortBy,
+  sortOrder,
+  tablePage,
+  tablePageSize,
+  bookings,
+  tableBookings,
+  tableTotal,
+  isCardsLoading,
+  isTableLoading,
+  isCardsEmpty,
+  bookingsErrorMessage,
+  summary,
+  onLoadMore,
+  onTableOptions,
+  refreshBookings
+} = useBookingListPage()
 
-  const lgAndUp = useMediaQuery('(min-width: 1280px)');
+const lgAndUp = useMediaQuery('(min-width: 1280px)')
 </script>
 
 <template>

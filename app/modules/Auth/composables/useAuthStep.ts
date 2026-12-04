@@ -1,4 +1,4 @@
-import type { IAuthStep } from '~/modules/Auth/types/auth.types';
+import type { IAuthStep } from '~/modules/Auth/types/auth.types'
 
 export default () => {
   const authStep = useState<IAuthStep>(
@@ -6,39 +6,41 @@ export default () => {
       ({
         step: 'AUTH-PENDING',
         authType: 'LOGIN',
-        email: null,
-      }) as IAuthStep,
-  );
+        email: null
+      }) as IAuthStep
+  )
 
   const updateAuthStep = (auth: IAuthStep) => {
-    authStep.value = auth;
-  };
+    authStep.value = auth
+  }
 
   const resetAuthStep = () => {
     updateAuthStep({
       step: 'AUTH-PENDING',
       authType: 'LOGIN',
-      email: null,
-    });
-  };
+      email: null
+    })
+  }
 
   watch(authStep, () => {
-    localStorage.setItem('authStep', JSON.stringify(authStep.value));
-  });
+    localStorage.setItem('authStep', JSON.stringify(authStep.value))
+  })
 
   onMounted(() => {
-    const authStepCacheJSON = localStorage.getItem('authStep');
-    if (!authStepCacheJSON) return;
+    const authStepCacheJSON = localStorage.getItem('authStep')
+    if (!authStepCacheJSON)
+      return
 
-    const authStepCache = JSON.parse(authStepCacheJSON);
-    if (!authStepCache) return;
+    const authStepCache = JSON.parse(authStepCacheJSON)
+    if (!authStepCache)
+      return
 
-    updateAuthStep(authStepCache);
-  });
+    updateAuthStep(authStepCache)
+  })
 
   return {
     authStep,
     updateAuthStep,
-    resetAuthStep,
-  };
-};
+    resetAuthStep
+  }
+}

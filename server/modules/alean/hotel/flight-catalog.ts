@@ -1,39 +1,39 @@
 import type {
   AleanRoomFlightOption,
   AleanRoomFlightsRequest,
-  AleanRoomFlightsResponse,
-} from '#shared/types/dto/alean-tour-availability.dto';
+  AleanRoomFlightsResponse
+} from '#shared/types/dto/alean-tour-availability.dto'
 import type {
   AleanTourFlightListItem,
   AleanTourFlightsFaresResponse,
   AleanTourFlightsListResponse,
   TourFlightFilterOptions,
-  TourFlightFilters,
-} from '#shared/types/dto/alean-tour-flights.dto';
-import { createDefaultTourFlightFilters } from '#shared/types/dto/alean-tour-flights.dto';
+  TourFlightFilters
+} from '#shared/types/dto/alean-tour-flights.dto'
+import { createDefaultTourFlightFilters } from '#shared/types/dto/alean-tour-flights.dto'
 import {
   compareTourFlightSort,
   expandAleanFareFlights,
   flightItineraryKey,
   flightPackageKey,
-  matchesTourFlightFilters,
-} from '#shared/utils/tourFlightFilters';
+  matchesTourFlightFilters
+} from '#shared/utils/tourFlightFilters'
 
-import { getAleanRoomFlightsWithRetry } from './tour-availability';
+import { getAleanRoomFlightsWithRetry } from './tour-availability'
 
-const PAGE_SIZE = 10;
-const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
-const CACHE_STORAGE = 'alean-room-flights';
+const PAGE_SIZE = 10
+const CACHE_TTL_MS = 2 * 60 * 60 * 1000
+const CACHE_STORAGE = 'alean-room-flights'
 
-const pendingLoads = new Map<string, Promise<AleanRoomFlightsResponse>>();
+const pendingLoads = new Map<string, Promise<AleanRoomFlightsResponse>>()
 
 interface FlightCacheRecord {
-  storedAt: number;
-  payload: AleanRoomFlightsResponse;
+  storedAt: number
+  payload: AleanRoomFlightsResponse
 }
 
 function cacheKey(params: AleanRoomFlightsRequest) {
-  const ages = [...params.childrenAges].sort((left, right) => left - right);
+  const ages = [...params.childrenAges].sort((left, right) => left - right)
 
   return [
     'v2',
@@ -44,95 +44,98 @@ function cacheKey(params: AleanRoomFlightsRequest) {
     params.checkOutDate.trim(),
     `a${params.adults}`,
     `k${ages.join('-')}`,
-    params.tourCid?.trim() || 'any',
-  ].join('__');
+    params.tourCid?.trim() || 'any'
+  ].join('__')
 }
 
 function isCacheRecord(value: unknown): value is FlightCacheRecord {
   if (typeof value !== 'object' || value === null) {
-    return false;
+    return false
   }
 
-  const record = value as FlightCacheRecord;
+  const record = value as FlightCacheRecord
 
   return (
-    typeof record.storedAt === 'number' &&
-    typeof record.payload === 'object' &&
-    record.payload !== null &&
-    Array.isArray(record.payload.flights)
-  );
+    typeof record.storedAt === 'number'
+    && typeof record.payload === 'object'
+    && record.payload !== null
+    && Array.isArray(record.payload.flights)
+  )
 }
 
 async function readFreshCache(key: string): Promise<AleanRoomFlightsResponse | null> {
-  const stored = await useStorage(CACHE_STORAGE).getItem<unknown>(key);
+  const stored = await useStorage(CACHE_STORAGE).getItem<unknown>(key)
 
   if (!isCacheRecord(stored)) {
-    return null;
+    return null
   }
 
   if (Date.now() - stored.storedAt > CACHE_TTL_MS) {
-    return null;
+    return null
   }
 
-  return stored.payload;
+  return stored.payload
 }
 
 async function loadCachedFlights(params: AleanRoomFlightsRequest): Promise<AleanRoomFlightsResponse> {
-  const key = cacheKey(params);
-  const cached = await readFreshCache(key);
+  const key = cacheKey(params)
+  const cached = await readFreshCache(key)
 
   if (cached) {
-    return cached;
+    return cached
   }
 
-  const pending = pendingLoads.get(key);
+  const pending = pendingLoads.get(key)
 
   if (pending) {
-    return pending;
+    return pending
   }
 
   const load = getAleanRoomFlightsWithRetry(params)
     .then(async (payload) => {
-      const record: FlightCacheRecord = { storedAt: Date.now(), payload };
-      await useStorage(CACHE_STORAGE).setItem(key, record);
-      return payload;
+      const record: FlightCacheRecord = {
+        storedAt: Date.now(),
+        payload
+      }
+      await useStorage(CACHE_STORAGE).setItem(key, record)
+      return payload
     })
     .finally(() => {
-      pendingLoads.delete(key);
-    });
+      pendingLoads.delete(key)
+    })
 
-  pendingLoads.set(key, load);
+  pendingLoads.set(key, load)
 
-  return load;
+  return load
 }
 
 /** После отправки заявки в ЛК — выкидываем кэш поиска, чтобы места/тарифы не врали. */
 export async function invalidateAleanRoomFlightsCache(params: AleanRoomFlightsRequest) {
-  const key = cacheKey(params);
-  pendingLoads.delete(key);
-  await useStorage(CACHE_STORAGE).removeItem(key);
+  const key = cacheKey(params)
+  pendingLoads.delete(key)
+  await useStorage(CACHE_STORAGE).removeItem(key)
 }
 
 /** Удаляет кэш рейсов старше TTL (и битые ключи без storedAt). */
 export async function purgeExpiredAleanRoomFlightsCache() {
-  const storage = useStorage(CACHE_STORAGE);
-  const keys = await storage.getKeys();
-  const now = Date.now();
+  const storage = useStorage(CACHE_STORAGE)
+  const keys = await storage.getKeys()
+  const now = Date.now()
 
   for (const key of keys) {
-    const stored = await storage.getItem<unknown>(key);
+    const stored = await storage.getItem<unknown>(key)
 
     if (!isCacheRecord(stored) || now - stored.storedAt > CACHE_TTL_MS) {
-      await storage.removeItem(key);
+      await storage.removeItem(key)
     }
   }
 }
 
 function toListItem(tourPackage: AleanRoomFlightOption): AleanTourFlightListItem | null {
-  const itineraryKey = flightItineraryKey(tourPackage.flight);
+  const itineraryKey = flightItineraryKey(tourPackage.flight)
 
   if (!itineraryKey) {
-    return null;
+    return null
   }
 
   return {
@@ -150,60 +153,60 @@ function toListItem(tourPackage: AleanRoomFlightOption): AleanTourFlightListItem
     packetName: tourPackage.packetName,
     placing: tourPackage.placing,
     flightId: tourPackage.flightId,
-    flight: tourPackage.flight,
-  };
+    flight: tourPackage.flight
+  }
 }
 
 function sortedUnique(values: Set<string>) {
-  return [...values].sort((left, right) => left.localeCompare(right, 'ru'));
+  return [...values].sort((left, right) => left.localeCompare(right, 'ru'))
 }
 
 function buildFilterOptions(packages: AleanRoomFlightOption[]): TourFlightFilterOptions {
-  const departureCarriers = new Set<string>();
-  const arrivalCarriers = new Set<string>();
-  const departureAirports = new Set<string>();
-  const arrivalAirports = new Set<string>();
-  let priceMin = Number.POSITIVE_INFINITY;
-  let priceMax = 0;
+  const departureCarriers = new Set<string>()
+  const arrivalCarriers = new Set<string>()
+  const departureAirports = new Set<string>()
+  const arrivalAirports = new Set<string>()
+  let priceMin = Number.POSITIVE_INFINITY
+  let priceMax = 0
 
   for (const tourPackage of packages) {
     if (tourPackage.priceKnown === false) {
-      continue;
+      continue
     }
 
-    priceMin = Math.min(priceMin, tourPackage.totalPrice);
-    priceMax = Math.max(priceMax, tourPackage.totalPrice);
+    priceMin = Math.min(priceMin, tourPackage.totalPrice)
+    priceMax = Math.max(priceMax, tourPackage.totalPrice)
 
-    const flight = tourPackage.flight;
+    const flight = tourPackage.flight
 
     if (!flight) {
-      continue;
+      continue
     }
 
-    const departureCarrier = flight.outbound.carrier.trim();
-    const arrivalCarrier = flight.inbound.carrier.trim();
-    const departureAirport = flight.outbound.departureAirport.trim();
-    const arrivalAirport = flight.outbound.arrivalAirport.trim();
+    const departureCarrier = flight.outbound.carrier.trim()
+    const arrivalCarrier = flight.inbound.carrier.trim()
+    const departureAirport = flight.outbound.departureAirport.trim()
+    const arrivalAirport = flight.outbound.arrivalAirport.trim()
 
     if (departureCarrier) {
-      departureCarriers.add(departureCarrier);
+      departureCarriers.add(departureCarrier)
     }
 
     if (arrivalCarrier) {
-      arrivalCarriers.add(arrivalCarrier);
+      arrivalCarriers.add(arrivalCarrier)
     }
 
     if (departureAirport) {
-      departureAirports.add(departureAirport);
+      departureAirports.add(departureAirport)
     }
 
     if (arrivalAirport) {
-      arrivalAirports.add(arrivalAirport);
+      arrivalAirports.add(arrivalAirport)
     }
   }
 
   if (!Number.isFinite(priceMin)) {
-    priceMin = 0;
+    priceMin = 0
   }
 
   return {
@@ -212,35 +215,39 @@ function buildFilterOptions(packages: AleanRoomFlightOption[]): TourFlightFilter
     departureAirports: sortedUnique(departureAirports),
     arrivalAirports: sortedUnique(arrivalAirports),
     priceMin,
-    priceMax,
-  };
+    priceMax
+  }
 }
 
 function resolveFilters(
   filters: TourFlightFilters | null | undefined,
-  options: TourFlightFilterOptions,
+  options: TourFlightFilterOptions
 ): TourFlightFilters {
   if (!filters) {
-    return createDefaultTourFlightFilters(options.priceMin, options.priceMax);
+    return createDefaultTourFlightFilters(options.priceMin, options.priceMax)
   }
 
-  const priceFrom =
-    filters.priceFrom > 0 || filters.priceTo > 0 ? filters.priceFrom : options.priceMin;
-  const priceTo =
-    filters.priceFrom > 0 || filters.priceTo > 0 ? filters.priceTo : options.priceMax;
+  const priceFrom
+    = filters.priceFrom > 0 || filters.priceTo > 0
+      ? filters.priceFrom
+      : options.priceMin
+  const priceTo
+    = filters.priceFrom > 0 || filters.priceTo > 0
+      ? filters.priceTo
+      : options.priceMax
 
   return {
     ...filters,
     priceFrom,
-    priceTo,
-  };
+    priceTo
+  }
 }
 
 function cheapestMatchingByItinerary(
   packages: AleanRoomFlightOption[],
-  filters: TourFlightFilters,
+  filters: TourFlightFilters
 ): AleanTourFlightListItem[] {
-  const best = new Map<string, AleanTourFlightListItem>();
+  const best = new Map<string, AleanTourFlightListItem>()
 
   for (const tourPackage of packages) {
     if (
@@ -248,57 +255,61 @@ function cheapestMatchingByItinerary(
         {
           totalPrice: tourPackage.totalPrice,
           priceKnown: tourPackage.priceKnown,
-          flight: tourPackage.flight,
+          flight: tourPackage.flight
         },
-        filters,
+        filters
       )
     ) {
-      continue;
+      continue
     }
 
-    const item = toListItem(tourPackage);
+    const item = toListItem(tourPackage)
 
     if (!item) {
-      continue;
+      continue
     }
 
-    const current = best.get(item.itineraryKey);
+    const current = best.get(item.itineraryKey)
 
     if (!current || item.totalPrice < current.totalPrice) {
-      best.set(item.itineraryKey, item);
+      best.set(item.itineraryKey, item)
     }
   }
 
-  return [...best.values()].sort((left, right) =>
+  return [
+    ...best.values()
+  ].sort((left, right) =>
     compareTourFlightSort(
       {
         totalPrice: left.totalPrice,
         priceKnown: left.priceKnown,
         flight: left.flight,
-        checkIn: left.checkIn,
+        checkIn: left.checkIn
       },
       {
         totalPrice: right.totalPrice,
         priceKnown: right.priceKnown,
         flight: right.flight,
-        checkIn: right.checkIn,
+        checkIn: right.checkIn
       },
-      filters.sort,
-    ),
-  );
+      filters.sort
+    )
+  )
 }
 
 export async function searchAleanRoomFlights(
   params: AleanRoomFlightsRequest,
   filtersInput: TourFlightFilters | null | undefined,
-  page: number,
+  page: number
 ): Promise<AleanTourFlightsListResponse> {
-  const payload = await loadCachedFlights(params);
-  const filterOptions = buildFilterOptions(payload.flights);
-  const filters = resolveFilters(filtersInput, filterOptions);
-  const itineraries = cheapestMatchingByItinerary(payload.flights, filters);
-  const safePage = Number.isFinite(page) && page > 0 ? Math.trunc(page) : 1;
-  const start = (safePage - 1) * PAGE_SIZE;
+  const payload = await loadCachedFlights(params)
+  const filterOptions = buildFilterOptions(payload.flights)
+  const filters = resolveFilters(filtersInput, filterOptions)
+  const itineraries = cheapestMatchingByItinerary(payload.flights, filters)
+  const safePage = Number.isFinite(page) && page > 0
+    ? Math.trunc(page)
+    : 1
+  const start = (safePage - 1) * PAGE_SIZE
 
   return {
     count: itineraries.length,
@@ -316,23 +327,23 @@ export async function searchAleanRoomFlights(
     tourCid: payload.tourCid,
     tourName: payload.tourName,
     searchToken: payload.searchToken,
-    abodeLine: payload.abodeLine,
-  };
+    abodeLine: payload.abodeLine
+  }
 }
 
 export async function getAleanRoomFlightFares(
   params: AleanRoomFlightsRequest,
-  itineraryKey: string,
+  itineraryKey: string
 ): Promise<AleanTourFlightsFaresResponse> {
-  const payload = await loadCachedFlights(params);
+  const payload = await loadCachedFlights(params)
   const fares = expandAleanFareFlights(
     payload.flights
-      .filter((tourPackage) => flightItineraryKey(tourPackage.flight) === itineraryKey)
-      .sort((left, right) => left.totalPrice - right.totalPrice),
-  );
+      .filter(tourPackage => flightItineraryKey(tourPackage.flight) === itineraryKey)
+      .sort((left, right) => left.totalPrice - right.totalPrice)
+  )
 
   return {
     itineraryKey,
-    fares,
-  };
+    fares
+  }
 }

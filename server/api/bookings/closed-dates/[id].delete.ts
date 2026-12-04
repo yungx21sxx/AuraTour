@@ -1,10 +1,10 @@
-import { prisma } from '#server/db/prisma';
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id');
+  const id = getRouterParam(event, 'id')
   return await prisma.closedDates.delete({
     where: {
-      id: parseInt(<string>id),
-    },
-  });
-});
+      id: parseInt(<string>id)
+    }
+  })
+})

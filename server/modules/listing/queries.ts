@@ -1,12 +1,12 @@
 import type {
   IListingItemResponse,
-  ListingSourceType,
-} from '#shared/types/response/listing.response';
-import { PriceUtils } from '#shared/utils/price.utils';
-import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types';
+  ListingSourceType
+} from '#shared/types/response/listing.response'
+import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types'
+import { prisma } from '#server/db/prisma'
 
-import { prisma } from '#server/db/prisma';
-import { CacheUtils } from '#server/utils/cache.utils';
+import { CacheUtils } from '#server/utils/cache.utils'
+import { PriceUtils } from '#shared/utils/price.utils'
 
 import {
   catalogDisplayRating,
@@ -14,10 +14,10 @@ import {
   mapDistanceList,
   serializeDate,
   sortPhotosByPosition,
-  transformResponse,
-} from './map';
+  transformResponse
+} from './map'
 
-const priceUtils = new PriceUtils();
+const priceUtils = new PriceUtils()
 
 export async function getSimilarListings(typeId: number, listingId: number) {
   const listings = await prisma.listing.findMany({
@@ -26,35 +26,35 @@ export async function getSimilarListings(typeId: number, listingId: number) {
       aleanListingData: {
         include: {
           HotelImageList: true,
-          DistanceList: true,
-        },
+          DistanceList: true
+        }
       },
       manualListingData: {
         include: {
           photos: true,
-          rooms: true,
-        },
+          rooms: true
+        }
       },
       city: true,
       amenities: {
         include: {
-          amenity: true,
-        },
+          amenity: true
+        }
       },
-      _count: true,
+      _count: true
     },
-    take: 10,
-  });
+    take: 10
+  })
   const totalCount = await prisma.listing.count({
-    where: { typeId },
-  });
+    where: { typeId }
+  })
   const transformedListings = listings
-    .map((listing) => transformResponse(listing))
-    .filter((i) => i.id !== listingId);
+    .map(listing => transformResponse(listing))
+    .filter(i => i.id !== listingId)
   return {
     listings: transformedListings,
-    totalCount,
-  };
+    totalCount
+  }
 }
 
 export async function getListingsTypes() {
@@ -63,62 +63,73 @@ export async function getListingsTypes() {
       listings: {
         orderBy: [
           {
-            score: 'desc',
-          },
+            catalogPosition: {
+              sort: 'asc',
+              nulls: 'last'
+            }
+          }
         ],
         include: {
           manualListingData: {
             select: {
               photos: true,
-              rooms: true,
-            },
+              rooms: true
+            }
           },
           aleanListingData: {
             select: {
               HotelImageList: true,
-              DistanceList: true,
-            },
+              DistanceList: true
+            }
           },
           amenities: {
             include: {
-              amenity: true,
-            },
+              amenity: true
+            }
           },
           food: {
             include: {
-              food: true,
-            },
+              food: true
+            }
           },
           type: true,
           city: {
             include: {
-              region: true,
-            },
+              region: true
+            }
           },
 
-          reviews: true,
+          reviews: true
         },
-        take: 17,
+        take: 17
       },
-      _count: true,
-    },
-  });
+      _count: true
+    }
+  })
 
-  return categories.map((category) => ({
+  return categories.map(category => ({
     ...category,
     totalCount: category._count.listings,
     listings: category.listings
-      .sort((a, b) => b.score - a.score)
-      .map((listing) => ({
-        ...transformResponse(listing),
-      })),
-  }));
+      .sort((left, right) => {
+        if (left.catalogPosition == null && right.catalogPosition == null)
+          return left.id - right.id
+        if (left.catalogPosition == null)
+          return 1
+        if (right.catalogPosition == null)
+          return -1
+        return left.catalogPosition - right.catalogPosition || left.id - right.id
+      })
+      .map(listing => ({
+        ...transformResponse(listing)
+      }))
+  }))
 }
 
 export async function getListingsForModeration() {
   const listings = await prisma.listing.findMany({
     where: {
-      validated: false,
+      validated: false
     },
     include: {
       city: true,
@@ -128,44 +139,44 @@ export async function getListingsForModeration() {
           pricePeriods: true,
           rooms: {
             include: {
-              pricePeriods: true,
-            },
-          },
-        },
+              pricePeriods: true
+            }
+          }
+        }
       },
       aleanListingData: {
         include: {
           HotelImageList: true,
           RoomCategoryList: {
             include: {
-              pricePeriods: true,
-            },
+              pricePeriods: true
+            }
           },
-          DistanceList: true,
-        },
+          DistanceList: true
+        }
       },
       amenities: {
         include: {
-          amenity: true,
-        },
-      },
-    },
-  });
+          amenity: true
+        }
+      }
+    }
+  })
   return listings.map((listing) => {
     return {
       ...transformResponse(listing),
       dailyPrice: listing.minPrice,
-      totalPrice: null,
-    };
-  });
+      totalPrice: null
+    }
+  })
 }
 
 export async function getFavorites(listingIDs: number[]) {
   const listings = await prisma.listing.findMany({
     where: {
       id: {
-        in: listingIDs,
-      },
+        in: listingIDs
+      }
     },
     include: {
       city: true,
@@ -173,45 +184,45 @@ export async function getFavorites(listingIDs: number[]) {
         include: {
           photos: true,
           flatProperties: true,
-          rooms: true,
-        },
+          rooms: true
+        }
       },
       aleanListingData: {
         include: {
           HotelImageList: true,
-          DistanceList: true,
-        },
+          DistanceList: true
+        }
       },
       amenities: {
         include: {
-          amenity: true,
-        },
-      },
-    },
-  });
+          amenity: true
+        }
+      }
+    }
+  })
   return listings.map((listing) => {
     return {
       ...transformResponse(listing),
       dailyPrice: listing.minPrice,
-      totalPrice: null,
-    };
-  });
+      totalPrice: null
+    }
+  })
 }
 
 export async function getListingsByIDs(
   IDs: number[],
-  bookingInfo?: BookingInfoDTO,
+  bookingInfo?: BookingInfoDTO
 ): Promise<IListingItemResponse[]> {
   // Получаем объявления с полными данными, включая оба типа источников
-  const listings = await CacheUtils.getListingsByIDs(IDs);
+  const listings = await CacheUtils.getListingsByIDs(IDs)
 
   // Обрабатываем данные объявлений аналогично методу searchFilteredListings
   const calculatedListings = listings.map((listing) => {
     // Определяем тип объекта
-    const isManual = !!listing.manualListingData;
-    const aleanData = listing.aleanListingData;
-    const manualData = listing.manualListingData;
-    const isHotelType = Boolean((manualData?.rooms?.length ?? 0) > 0 || aleanData);
+    const isManual = !!listing.manualListingData
+    const aleanData = listing.aleanListingData
+    const manualData = listing.manualListingData
+    const isHotelType = Boolean((manualData?.rooms?.length ?? 0) > 0 || aleanData)
 
     // Общие поля
     const baseData = {
@@ -223,35 +234,35 @@ export async function getListingsByIDs(
       places: manualData ? manualData.places : null,
       reviewCount: listing.reviews.length,
       createdAt: listing.createdAt,
-      validated: listing.validated,
-    };
+      validated: listing.validated
+    }
 
     const averageRating = catalogDisplayRating(
       isManual,
       listing.averageRating,
-      listing.reviews.map((review) => review.rating),
-    );
+      listing.reviews.map(review => review.rating)
+    )
 
     // Обработка медиа
     const photos = isManual
-      ? sortPhotosByPosition(manualData?.photos).map((photo) => photo.urlMin)
-      : aleanData?.HotelImageList.map((img) => img.Url) || [];
+      ? sortPhotosByPosition(manualData?.photos).map(photo => photo.urlMin)
+      : aleanData?.HotelImageList.map(img => img.Url) || []
 
-    const resolvedBookingInfo =
-      bookingInfo ??
-      ({
-        checkIn: new Date(),
-        checkOut: new Date(Date.now() + 86400000),
-        citySlug: null,
-        peoples: 2,
-      } satisfies BookingInfoDTO);
+    const resolvedBookingInfo
+      = bookingInfo
+        ?? ({
+          checkIn: new Date(),
+          checkOut: new Date(Date.now() + 86400000),
+          citySlug: null,
+          peoples: 2
+        } satisfies BookingInfoDTO)
 
     // Обработка цен
     const { priceData, calculatedPrice } = CacheUtils.calculatePrices(
       listing,
       resolvedBookingInfo,
-      priceUtils,
-    );
+      priceUtils
+    )
 
     // Формирование объекта
     return {
@@ -259,20 +270,26 @@ export async function getListingsByIDs(
       minPrice: calculatedPrice ?? listing.minPrice ?? 0,
       calculatedPrices: priceData,
       photos: photos.slice(0, 6), // Ограничиваем количество фото
-      title: isManual ? listing.title : aleanData?.HotelName || '',
-      roomCount: isManual ? (manualData?.roomCount ?? null) : null,
+      title: isManual
+        ? listing.title
+        : aleanData?.HotelName || '',
+      roomCount: isManual
+        ? (manualData?.roomCount ?? null)
+        : null,
       seaDistance: listing.seaDistance,
-      distanceList: !isManual ? mapDistanceList(aleanData?.DistanceList) : null,
+      distanceList: !isManual
+        ? mapDistanceList(aleanData?.DistanceList)
+        : null,
       isHotelType,
       sourceType: isManual ? 'MANUAL' : ('ALEAN' as ListingSourceType),
       averageRating,
       avatar: null,
       infrastructure: isManual
-        ? listing.infrastructure.map((item) => item.infrastructure.name)
+        ? listing.infrastructure.map(item => item.infrastructure.name)
         : getAleanInfrastructureNames(aleanData?.InfrastructureObjectList),
-      createdAt: serializeDate(listing.createdAt),
-    };
-  });
+      createdAt: serializeDate(listing.createdAt)
+    }
+  })
 
-  return calculatedListings;
+  return calculatedListings
 }

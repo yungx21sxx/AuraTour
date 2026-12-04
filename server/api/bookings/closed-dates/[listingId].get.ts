@@ -1,41 +1,41 @@
-import { prisma } from '#server/db/prisma';
-import type { CloseDatesResponse } from '#shared/types/response/booking.response';
-import { createError, getRouterParam } from 'h3';
+import type { CloseDatesResponse } from '#shared/types/response/booking.response'
+import { createError, getRouterParam } from 'h3'
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event): Promise<CloseDatesResponse[]> => {
-  const listingIdParam =
-    getRouterParam(event, 'listingId') ?? event.path.split('/').filter(Boolean).at(-1);
+  const listingIdParam
+    = getRouterParam(event, 'listingId') ?? event.path.split('/').filter(Boolean).at(-1)
 
   if (!listingIdParam) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Параметр listingId не указан',
-    });
+      statusMessage: 'Параметр listingId не указан'
+    })
   }
 
-  const parsedListingId = Number.parseInt(listingIdParam, 10);
+  const parsedListingId = Number.parseInt(listingIdParam, 10)
 
   if (Number.isNaN(parsedListingId)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Некорректный формат listingId',
-    });
+      statusMessage: 'Некорректный формат listingId'
+    })
   }
 
   try {
     const closedDates = await prisma.closedDates.findMany({
       where: {
-        listingId: parsedListingId,
+        listingId: parsedListingId
       },
       include: {
         room: {
           select: {
-            name: true,
-          },
-        },
-      },
-    });
-    return closedDates.map((i) => ({
+            name: true
+          }
+        }
+      }
+    })
+    return closedDates.map(i => ({
       checkIn: i.checkIn,
       checkOut: i.checkOut,
       roomName: i?.room?.name || null,
@@ -43,13 +43,13 @@ export default defineEventHandler(async (event): Promise<CloseDatesResponse[]> =
       id: i.id,
       comment: i.comment ?? undefined,
       listingId: i.listingId,
-      closedBy: i.closedBy as CloseDatesResponse['closedBy'],
-    }));
+      closedBy: i.closedBy as CloseDatesResponse['closedBy']
+    }))
   } catch (error) {
-    console.error('Ошибка при выполнении запроса к базе данных:', error);
+    console.error('Ошибка при выполнении запроса к базе данных:', error)
     throw createError({
       statusCode: 500,
-      statusMessage: 'Внутренняя ошибка сервера',
-    });
+      statusMessage: 'Внутренняя ошибка сервера'
+    })
   }
-});
+})

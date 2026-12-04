@@ -1,41 +1,43 @@
 <script setup lang="ts">
-  import type { AleanTourQuotedPackage } from '~/modules/Listing/entities/listing/lib/quoteAleanTour';
-  import { formatDays } from '#shared/utils/wordForms';
-  import AleanTourOfferDetails from './AleanTourOfferDetails.vue';
-  import { formatMoney, tourPackageKey } from '../lib/formatAleanRoom';
+import type { AleanTourQuotedPackage } from '~/modules/Listing/entities/listing/lib/quoteAleanTour'
+import { formatDays } from '#shared/utils/wordForms'
+import { formatMoney, tourPackageKey } from '../lib/formatAleanRoom'
+import AleanTourOfferDetails from './AleanTourOfferDetails.vue'
 
-  defineProps<{
-    packages: AleanTourQuotedPackage[];
-    tourRoomKey?: string;
-    departCityName?: string | null;
-  }>();
+defineProps<{
+  packages: AleanTourQuotedPackage[]
+  tourRoomKey?: string
+  departCityName?: string | null
+}>()
 
-  const emit = defineEmits<{
-    book: [tourPackage: AleanTourQuotedPackage];
-  }>();
+const emit = defineEmits<{
+  book: [tourPackage: AleanTourQuotedPackage]
+}>()
 
-  const tourDetailItems = [
-    {
-      label: 'Подробнее о туре',
-      icon: 'i-lucide-info',
-      value: 'details',
-      slot: 'details',
-    },
-  ];
+const tourDetailItems = [
+  {
+    label: 'Подробнее о туре',
+    icon: 'i-lucide-info',
+    value: 'details',
+    slot: 'details'
+  }
+]
 
-  const tourAccordionUi = {
-    root: 'mt-3 w-full',
-    item: 'overflow-hidden rounded-xl border border-primary-300 bg-primary-50 last:border-b',
-    trigger: 'justify-center rounded-none px-4 py-3 text-sm font-semibold text-primary-800',
-    leadingIcon: 'size-5 text-primary-700',
-    trailingIcon: 'size-5 text-primary-700',
-    body: 'border-t border-primary-200 bg-white px-4 py-4 text-sm text-secondary-700',
-  };
+const tourAccordionUi = {
+  root: 'mt-3 w-full',
+  item: 'overflow-hidden rounded-xl border border-primary-300 bg-primary-50 last:border-b',
+  trigger: 'justify-center rounded-none px-4 py-3 text-sm font-semibold text-primary-800',
+  leadingIcon: 'size-5 text-primary-700',
+  trailingIcon: 'size-5 text-primary-700',
+  body: 'border-t border-primary-200 bg-white px-4 py-4 text-sm text-secondary-700'
+}
 </script>
 
 <template>
   <div class="flex flex-col gap-3 px-1 pb-4 pt-1">
-    <p class="mb-0 mt-2 text-[15px] font-semibold text-primary-800">Варианты туров</p>
+    <p class="mb-0 mt-2 text-[15px] font-semibold text-primary-800">
+      Варианты туров
+    </p>
     <article
       v-for="(tourPackage, index) of packages"
       :key="tourPackageKey(tourPackage, index)"

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import type { RoomCategory } from '#shared/types/response/alean.response';
-  import InfoRow from '../../listing-page/ui/InfoRow.vue';
-  import ContentTree from './ContentTree.vue';
+import type { RoomCategory } from '#shared/types/response/alean.response'
+import InfoRow from '../../listing-page/ui/InfoRow.vue'
+import ContentTree from './ContentTree.vue'
 
-  defineProps<{
-    room: RoomCategory;
-  }>();
+defineProps<{
+  room: RoomCategory
+}>()
 </script>
 
 <template>

@@ -1,3 +1,100 @@
+<script setup lang="ts">
+import type { ListingBookingUserResponse } from '~/common/types/booking-admin'
+import { ref, watch } from 'vue'
+import { useFetch } from '#app'
+import AppModal from '~/common/ui/base/AppModal.vue'
+
+const props = defineProps<{
+  isOpen: boolean
+}>()
+
+const emit = defineEmits(['update:isOpen', 'onUserSelect'])
+
+const isOpen = ref(props.isOpen)
+const searchType = ref('Имя и Фамилия')
+const searchQuery = ref('')
+const searchResults = ref<ListingBookingUserResponse[]>([])
+const isLoading = ref(false)
+
+const searchTypes = ['Имя и Фамилия', 'Телефон', 'Email']
+
+watch(
+  () => props.isOpen,
+  (newVal) => {
+    isOpen.value = newVal
+    if (newVal) {
+      resetSearch()
+    }
+  }
+)
+
+watch(isOpen, (newVal) => {
+  emit('update:isOpen', newVal)
+})
+
+let searchTimeout: ReturnType<typeof setTimeout>
+function onSearchInput() {
+  clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(() => {
+    performSearch()
+  }, 500)
+}
+
+async function performSearch() {
+  if (searchQuery.value.trim() === '') {
+    searchResults.value = []
+    return
+  }
+
+  isLoading.value = true
+
+  const params: Record<string, string> = {}
+  if (searchType.value === 'Имя и Фамилия') {
+    params.search = searchQuery.value
+  } else if (searchType.value === 'Телефон') {
+    params.phone = searchQuery.value
+  } else if (searchType.value === 'Email') {
+    params.email = searchQuery.value
+  }
+  try {
+    const { data, error } = await useFetch<ListingBookingUserResponse[]>('/api/users/search', {
+      query: {
+        ...params
+      }
+    })
+
+    if (error.value) {
+      console.error('Ошибка при поиске пользователей:', error.value)
+      isLoading.value = false
+      return
+    }
+
+    if (data.value) {
+      searchResults.value = data.value
+    }
+  } catch (err) {
+    console.error('Ошибка запроса:', err)
+  } finally {
+    isLoading.value = false
+  }
+}
+
+function selectUser(user: ListingBookingUserResponse) {
+  emit('onUserSelect', user)
+  closeDialog()
+}
+
+function closeDialog() {
+  isOpen.value = false
+}
+
+function resetSearch() {
+  searchQuery.value = ''
+  searchResults.value = []
+  isLoading.value = false
+}
+</script>
+
 <template>
   <AppModal v-model:open="isOpen" title="Поиск пользователя" modal-class="max-w-[600px]">
     <div class="space-y-4">
@@ -20,9 +117,15 @@
           <div class="font-medium">
             {{ [user.name, user.surname, user.patronymic].filter(Boolean).join(' ') }}
           </div>
-          <div class="text-sm text-secondary-500">Телефон: {{ user.phone || 'не указан' }}</div>
-          <div class="text-sm text-secondary-500">Email: {{ user.email || 'не указан' }}</div>
-          <div class="text-sm text-secondary-500">Роль: {{ user.role }}</div>
+          <div class="text-sm text-secondary-500">
+            Телефон: {{ user.phone || 'не указан' }}
+          </div>
+          <div class="text-sm text-secondary-500">
+            Email: {{ user.email || 'не указан' }}
+          </div>
+          <div class="text-sm text-secondary-500">
+            Роль: {{ user.role }}
+          </div>
         </div>
       </button>
 
@@ -32,100 +135,3 @@
     </div>
   </AppModal>
 </template>
-
-<script setup lang="ts">
-  import AppModal from '~/common/ui/base/AppModal.vue';
-import { useFetch } from '#app';
-    import { ref, watch } from 'vue';
-  import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
-  
-  const props = defineProps<{
-    isOpen: boolean;
-  }>();
-
-  const emit = defineEmits(['update:isOpen', 'onUserSelect']);
-
-  const isOpen = ref(props.isOpen);
-  const searchType = ref('Имя и Фамилия');
-  const searchQuery = ref('');
-  const searchResults = ref<ListingBookingUserResponse[]>([]);
-  const isLoading = ref(false);
-
-  const searchTypes = ['Имя и Фамилия', 'Телефон', 'Email'];
-
-  watch(
-    () => props.isOpen,
-    (newVal) => {
-      isOpen.value = newVal;
-      if (newVal) {
-        resetSearch();
-      }
-    },
-  );
-
-  watch(isOpen, (newVal) => {
-    emit('update:isOpen', newVal);
-  });
-
-  let searchTimeout: ReturnType<typeof setTimeout>;
-  function onSearchInput() {
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(() => {
-      performSearch();
-    }, 500);
-  }
-
-  async function performSearch() {
-    if (searchQuery.value.trim() === '') {
-      searchResults.value = [];
-      return;
-    }
-
-    isLoading.value = true;
-
-    const params: Record<string, string> = {};
-    if (searchType.value === 'Имя и Фамилия') {
-      params.search = searchQuery.value;
-    } else if (searchType.value === 'Телефон') {
-      params.phone = searchQuery.value;
-    } else if (searchType.value === 'Email') {
-      params.email = searchQuery.value;
-    }
-    try {
-      const { data, error } = await useFetch<ListingBookingUserResponse[]>('/api/users/search', {
-        query: {
-          ...params,
-        },
-      });
-
-      if (error.value) {
-        console.error('Ошибка при поиске пользователей:', error.value);
-        isLoading.value = false;
-        return;
-      }
-
-      if (data.value) {
-        searchResults.value = data.value;
-      }
-    } catch (err) {
-      console.error('Ошибка запроса:', err);
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  function selectUser(user: ListingBookingUserResponse) {
-    emit('onUserSelect', user);
-    closeDialog();
-  }
-
-  function closeDialog() {
-    isOpen.value = false;
-  }
-
-  function resetSearch() {
-    searchQuery.value = '';
-    searchResults.value = [];
-    isLoading.value = false;
-  }
-</script>

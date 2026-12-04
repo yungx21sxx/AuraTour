@@ -1,71 +1,72 @@
-
 export function getStatusText(status: string) {
   switch (status) {
     case 'PENDING':
-      return 'В ожидании';
+      return 'В ожидании'
     case 'CONFIRMED':
-      return 'Подтверждено';
+      return 'Подтверждено'
     case 'CANCELLED':
-      return 'Отменено';
+      return 'Отменено'
     case 'COMPLETED':
-      return 'Завершено';
+      return 'Завершено'
     default:
-      return 'Неизвестно';
+      return 'Неизвестно'
   }
 }
 
 export function getStatusIcon(status: string) {
   switch (status) {
     case 'PENDING':
-      return 'i-lucide-clock';
+      return 'i-lucide-clock'
     case 'CONFIRMED':
-      return 'i-lucide-circle-check';
+      return 'i-lucide-circle-check'
     case 'CANCELLED':
-      return 'i-lucide-ban';
+      return 'i-lucide-ban'
     case 'COMPLETED':
-      return 'i-lucide-circle-check';
+      return 'i-lucide-circle-check'
     default:
-      return 'i-lucide-circle-question-mark';
+      return 'i-lucide-circle-question-mark'
   }
 }
 
 export function getStatusColor(status: string) {
   switch (status) {
     case 'PENDING':
-      return 'orange';
+      return 'orange'
     case 'CONFIRMED':
-      return 'green';
+      return 'green'
     case 'CANCELLED':
-      return 'red';
+      return 'red'
     case 'COMPLETED':
-      return 'blue';
+      return 'blue'
     default:
-      return 'grey';
+      return 'grey'
   }
 }
 
 export function getAleanPaymentStatusText(status: string) {
   switch (status) {
     case 'WAITING_PREPAYMENT':
-      return 'Ожидает предоплату';
+      return 'Ожидает предоплату'
     case 'PREPAID_OR_WAITING_MAIN':
-      return 'Внесена предоплата';
+      return 'Внесена предоплата'
     case 'PAID_FULL':
-      return 'Полностью оплачено';
+      return 'Полностью оплачено'
     case 'CANCELLED':
-      return 'Отменено';
+      return 'Отменено'
     default:
-      return '';
+      return ''
   }
 }
 
 export function beautifyDates(dateInput: Date | string): string {
-  const date = new Date(dateInput);
-  const now = new Date();
+  const date = new Date(dateInput)
+  const now = new Date()
   const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
     month: 'short',
     day: 'numeric',
-    year: now.getFullYear() === date.getFullYear() ? undefined : 'numeric',
-  });
-  return dateFormatter.format(date).replace('.', '');
+    year: now.getFullYear() === date.getFullYear()
+      ? undefined
+      : 'numeric'
+  })
+  return dateFormatter.format(date).replace('.', '')
 }

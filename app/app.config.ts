@@ -1,4 +1,3 @@
-
 const md3ButtonVariants = [
   {
     color: 'primary',
@@ -11,14 +10,14 @@ const md3ButtonVariants = [
       'active:bg-[linear-gradient(135deg,var(--color-primary-800),var(--color-tertiary-800))]',
       'disabled:bg-primary-700 disabled:text-white/60 disabled:shadow-none',
       'aria-disabled:bg-primary-700 aria-disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-primary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-primary-700/40'
+    ].join(' ')
   },
   {
     color: 'primary',
     variant: 'solid',
     size: 'md',
-    class: 'h-8',
+    class: 'h-8'
   },
   {
     color: 'primary',
@@ -29,8 +28,8 @@ const md3ButtonVariants = [
       'active:bg-primary-200',
       'disabled:bg-primary-100 disabled:text-primary-900/40',
       'aria-disabled:bg-primary-100 aria-disabled:text-primary-900/40',
-      'focus-visible:outline-3 focus-visible:outline-primary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-primary-700/40'
+    ].join(' ')
   },
   {
     color: 'primary',
@@ -41,8 +40,8 @@ const md3ButtonVariants = [
       'hover:bg-primary-200',
       'active:bg-primary-200',
       'disabled:bg-primary-100 disabled:text-primary-800/40',
-      'focus-visible:outline-3 focus-visible:outline-primary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-primary-700/40'
+    ].join(' ')
   },
   {
     color: 'primary',
@@ -53,8 +52,8 @@ const md3ButtonVariants = [
       'hover:bg-primary-700/10',
       'active:bg-primary-700/15',
       'disabled:text-primary-700/40 disabled:ring-primary-700/20',
-      'focus-visible:outline-3 focus-visible:outline-primary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-primary-700/40'
+    ].join(' ')
   },
   {
     color: 'primary',
@@ -64,8 +63,8 @@ const md3ButtonVariants = [
       'hover:bg-primary-700/10',
       'active:bg-primary-700/15',
       'disabled:text-primary-700/40',
-      'focus-visible:outline-3 focus-visible:outline-primary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-primary-700/40'
+    ].join(' ')
   },
   {
     color: 'primary',
@@ -75,8 +74,8 @@ const md3ButtonVariants = [
       'hover:text-primary-800',
       'active:text-primary-900',
       'disabled:text-primary-700/40',
-      'focus-visible:outline-3 focus-visible:outline-primary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-primary-700/40'
+    ].join(' ')
   },
 
   {
@@ -87,8 +86,8 @@ const md3ButtonVariants = [
       'hover:bg-secondary-700',
       'active:bg-secondary-900',
       'disabled:bg-secondary-800 disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-secondary-800/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-800/40'
+    ].join(' ')
   },
   {
     color: 'secondary',
@@ -98,8 +97,8 @@ const md3ButtonVariants = [
       'hover:bg-secondary-200',
       'active:bg-secondary-200',
       'disabled:bg-secondary-100 disabled:text-secondary-900/40',
-      'focus-visible:outline-3 focus-visible:outline-secondary-800/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-800/40'
+    ].join(' ')
   },
   {
     color: 'secondary',
@@ -110,8 +109,8 @@ const md3ButtonVariants = [
       'hover:bg-secondary-900/10',
       'active:bg-secondary-900/15',
       'disabled:text-secondary-800/40 disabled:ring-secondary-400/20',
-      'focus-visible:outline-3 focus-visible:outline-secondary-800/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-800/40'
+    ].join(' ')
   },
   {
     color: 'secondary',
@@ -121,8 +120,8 @@ const md3ButtonVariants = [
       'hover:bg-secondary-900/10',
       'active:bg-secondary-900/15',
       'disabled:text-secondary-800/40',
-      'focus-visible:outline-3 focus-visible:outline-secondary-800/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-800/40'
+    ].join(' ')
   },
   {
     color: 'secondary',
@@ -132,8 +131,8 @@ const md3ButtonVariants = [
       'hover:text-secondary-900',
       'active:text-secondary-950',
       'disabled:text-secondary-700/40',
-      'focus-visible:outline-3 focus-visible:outline-secondary-800/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-800/40'
+    ].join(' ')
   },
 
   {
@@ -144,8 +143,8 @@ const md3ButtonVariants = [
       'hover:bg-tertiary-600',
       'active:bg-tertiary-800',
       'disabled:bg-tertiary-700 disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40'
+    ].join(' ')
   },
   {
     color: 'tertiary',
@@ -155,8 +154,8 @@ const md3ButtonVariants = [
       'hover:bg-tertiary-200',
       'active:bg-tertiary-200',
       'disabled:bg-tertiary-100 disabled:text-tertiary-900/40',
-      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40'
+    ].join(' ')
   },
   {
     color: 'tertiary',
@@ -167,8 +166,8 @@ const md3ButtonVariants = [
       'hover:bg-tertiary-700/10',
       'active:bg-tertiary-700/15',
       'disabled:text-tertiary-700/40 disabled:ring-tertiary-700/20',
-      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40'
+    ].join(' ')
   },
   {
     color: 'tertiary',
@@ -178,8 +177,8 @@ const md3ButtonVariants = [
       'hover:bg-tertiary-700/10',
       'active:bg-tertiary-700/15',
       'disabled:text-tertiary-700/40',
-      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40'
+    ].join(' ')
   },
   {
     color: 'tertiary',
@@ -189,8 +188,8 @@ const md3ButtonVariants = [
       'hover:text-tertiary-800',
       'active:text-tertiary-900',
       'disabled:text-tertiary-700/40',
-      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-tertiary-700/40'
+    ].join(' ')
   },
 
   {
@@ -201,8 +200,8 @@ const md3ButtonVariants = [
       'hover:bg-error-600',
       'active:bg-error-800',
       'disabled:bg-error-700 disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-error-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-error-700/40'
+    ].join(' ')
   },
   {
     color: 'error',
@@ -212,8 +211,8 @@ const md3ButtonVariants = [
       'hover:bg-error-200',
       'active:bg-error-200',
       'disabled:bg-error-100 disabled:text-error-900/40',
-      'focus-visible:outline-3 focus-visible:outline-error-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-error-700/40'
+    ].join(' ')
   },
   {
     color: 'error',
@@ -224,8 +223,8 @@ const md3ButtonVariants = [
       'hover:bg-error-700/10',
       'active:bg-error-700/15',
       'disabled:text-error-700/40 disabled:ring-error-700/20',
-      'focus-visible:outline-3 focus-visible:outline-error-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-error-700/40'
+    ].join(' ')
   },
   {
     color: 'error',
@@ -235,8 +234,8 @@ const md3ButtonVariants = [
       'hover:bg-error-700/10',
       'active:bg-error-700/15',
       'disabled:text-error-700/40',
-      'focus-visible:outline-3 focus-visible:outline-error-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-error-700/40'
+    ].join(' ')
   },
   {
     color: 'error',
@@ -246,8 +245,8 @@ const md3ButtonVariants = [
       'hover:text-error-800',
       'active:text-error-900',
       'disabled:text-error-700/40',
-      'focus-visible:outline-3 focus-visible:outline-error-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-error-700/40'
+    ].join(' ')
   },
 
   {
@@ -258,8 +257,8 @@ const md3ButtonVariants = [
       'hover:bg-green-600',
       'active:bg-green-800',
       'disabled:bg-green-700 disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-green-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-green-700/40'
+    ].join(' ')
   },
   {
     color: 'success',
@@ -269,8 +268,8 @@ const md3ButtonVariants = [
       'hover:bg-green-200',
       'active:bg-green-200',
       'disabled:bg-green-100 disabled:text-green-900/40',
-      'focus-visible:outline-3 focus-visible:outline-green-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-green-700/40'
+    ].join(' ')
   },
   {
     color: 'success',
@@ -281,8 +280,8 @@ const md3ButtonVariants = [
       'hover:bg-green-700/10',
       'active:bg-green-700/15',
       'disabled:text-green-700/40 disabled:ring-green-700/20',
-      'focus-visible:outline-3 focus-visible:outline-green-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-green-700/40'
+    ].join(' ')
   },
   {
     color: 'success',
@@ -292,8 +291,8 @@ const md3ButtonVariants = [
       'hover:bg-green-700/10',
       'active:bg-green-700/15',
       'disabled:text-green-700/40',
-      'focus-visible:outline-3 focus-visible:outline-green-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-green-700/40'
+    ].join(' ')
   },
 
   {
@@ -304,8 +303,8 @@ const md3ButtonVariants = [
       'hover:bg-amber-600',
       'active:bg-amber-800',
       'disabled:bg-amber-700 disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-amber-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-amber-700/40'
+    ].join(' ')
   },
   {
     color: 'warning',
@@ -315,8 +314,8 @@ const md3ButtonVariants = [
       'hover:bg-amber-200',
       'active:bg-amber-200',
       'disabled:bg-amber-100 disabled:text-amber-950/40',
-      'focus-visible:outline-3 focus-visible:outline-amber-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-amber-700/40'
+    ].join(' ')
   },
   {
     color: 'warning',
@@ -327,8 +326,8 @@ const md3ButtonVariants = [
       'hover:bg-amber-700/10',
       'active:bg-amber-700/15',
       'disabled:text-amber-800/40 disabled:ring-amber-700/20',
-      'focus-visible:outline-3 focus-visible:outline-amber-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-amber-700/40'
+    ].join(' ')
   },
   {
     color: 'warning',
@@ -338,8 +337,8 @@ const md3ButtonVariants = [
       'hover:bg-amber-700/10',
       'active:bg-amber-700/15',
       'disabled:text-amber-800/40',
-      'focus-visible:outline-3 focus-visible:outline-amber-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-amber-700/40'
+    ].join(' ')
   },
 
   {
@@ -350,8 +349,8 @@ const md3ButtonVariants = [
       'hover:bg-sky-600',
       'active:bg-sky-800',
       'disabled:bg-sky-700 disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-sky-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-sky-700/40'
+    ].join(' ')
   },
   {
     color: 'info',
@@ -361,8 +360,8 @@ const md3ButtonVariants = [
       'hover:bg-sky-200',
       'active:bg-sky-200',
       'disabled:bg-sky-100 disabled:text-sky-950/40',
-      'focus-visible:outline-3 focus-visible:outline-sky-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-sky-700/40'
+    ].join(' ')
   },
   {
     color: 'info',
@@ -373,8 +372,8 @@ const md3ButtonVariants = [
       'hover:bg-sky-700/10',
       'active:bg-sky-700/15',
       'disabled:text-sky-800/40 disabled:ring-sky-700/20',
-      'focus-visible:outline-3 focus-visible:outline-sky-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-sky-700/40'
+    ].join(' ')
   },
   {
     color: 'info',
@@ -384,8 +383,8 @@ const md3ButtonVariants = [
       'hover:bg-sky-700/10',
       'active:bg-sky-700/15',
       'disabled:text-sky-800/40',
-      'focus-visible:outline-3 focus-visible:outline-sky-700/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-sky-700/40'
+    ].join(' ')
   },
 
   {
@@ -396,8 +395,8 @@ const md3ButtonVariants = [
       'hover:bg-secondary-800',
       'active:bg-secondary-950',
       'disabled:bg-secondary-900 disabled:text-white/60',
-      'focus-visible:outline-3 focus-visible:outline-secondary-900/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-900/40'
+    ].join(' ')
   },
   {
     color: 'neutral',
@@ -407,8 +406,8 @@ const md3ButtonVariants = [
       'hover:bg-neutral-200',
       'active:bg-neutral-200',
       'disabled:bg-neutral-100 disabled:text-secondary-900/40',
-      'focus-visible:outline-3 focus-visible:outline-secondary-900/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-900/40'
+    ].join(' ')
   },
   {
     color: 'neutral',
@@ -419,8 +418,8 @@ const md3ButtonVariants = [
       'hover:bg-neutral-200',
       'active:bg-neutral-200',
       'disabled:bg-neutral-100 disabled:text-secondary-900/40',
-      'focus-visible:outline-3 focus-visible:outline-secondary-900/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-900/40'
+    ].join(' ')
   },
   {
     color: 'neutral',
@@ -431,8 +430,8 @@ const md3ButtonVariants = [
       'hover:bg-secondary-900/10',
       'active:bg-secondary-900/15',
       'disabled:text-secondary-900/40 disabled:ring-neutral-400/20',
-      'focus-visible:outline-3 focus-visible:outline-secondary-900/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-900/40'
+    ].join(' ')
   },
   {
     color: 'neutral',
@@ -442,8 +441,8 @@ const md3ButtonVariants = [
       'hover:bg-secondary-900/10',
       'active:bg-secondary-900/15',
       'disabled:text-secondary-900/40',
-      'focus-visible:outline-3 focus-visible:outline-secondary-900/40',
-    ].join(' '),
+      'focus-visible:outline-3 focus-visible:outline-secondary-900/40'
+    ].join(' ')
   },
   {
     color: 'neutral',
@@ -453,11 +452,10 @@ const md3ButtonVariants = [
       'hover:text-secondary-900',
       'active:text-secondary-950',
       'disabled:text-secondary-600/40',
-      'focus-visible:outline-3 focus-visible:outline-secondary-900/40',
-    ].join(' '),
-  },
+      'focus-visible:outline-3 focus-visible:outline-secondary-900/40'
+    ].join(' ')
+  }
 ]
-
 
 export default defineAppConfig({
   ui: {
@@ -469,7 +467,7 @@ export default defineAppConfig({
       error: 'error',
       success: 'green',
       warning: 'amber',
-      info: 'sky',
+      info: 'sky'
     },
 
     button: {
@@ -486,32 +484,32 @@ export default defineAppConfig({
           'disabled:cursor-not-allowed',
           'disabled:active:scale-100',
           'focus-visible:outline-3',
-          'focus-visible:outline-offset-2',
+          'focus-visible:outline-offset-2'
         ].join(' '),
 
         label: 'truncate',
         leadingIcon: 'shrink-0',
-        trailingIcon: 'shrink-0',
+        trailingIcon: 'shrink-0'
       },
 
       variants: {
         size: {
           xs: {
-            base: 'min-h-8 px-3 text-xs gap-1.5',
+            base: 'min-h-8 px-3 text-xs gap-1.5'
           },
           sm: {
-            base: 'min-h-9 px-4 text-sm gap-2',
+            base: 'min-h-9 px-4 text-sm gap-2'
           },
           md: {
-            base: 'min-h-10 px-5 text-sm gap-2',
+            base: 'min-h-10 px-5 text-sm gap-2'
           },
           lg: {
-            base: 'min-h-12 px-6 text-base gap-2.5',
+            base: 'min-h-12 px-6 text-base gap-2.5'
           },
           xl: {
-            base: 'min-h-14 px-7 text-base gap-3',
-          },
-        },
+            base: 'min-h-14 px-7 text-base gap-3'
+          }
+        }
       },
 
       compoundVariants: md3ButtonVariants,
@@ -519,41 +517,56 @@ export default defineAppConfig({
       defaultVariants: {
         color: 'primary',
         variant: 'solid',
-        size: 'md',
-      },
+        size: 'md'
+      }
     },
 
+    formField: {
+      slots: {
+        root: 'w-full',
+        container: 'w-full'
+      }
+    },
+
+    input: {
+      slots: {
+        root: 'w-full',
+        base: 'w-full'
+      }
+    },
 
     textarea: {
       slots: {
         root: 'w-full',
         base: [
+          'w-full',
           'rounded-2xl',
           'transition-colors duration-200',
           'focus-visible:ring-2',
-          'focus-visible:ring-primary/30',
-        ].join(' '),
+          'focus-visible:ring-primary/30'
+        ].join(' ')
       },
 
       defaultVariants: {
         size: 'lg',
         color: 'primary',
-        variant: 'outline',
-      },
+        variant: 'outline'
+      }
     },
 
     select: {
       slots: {
-        base: 'rounded-2xl transition-colors duration-200',
-        content: 'rounded-2xl shadow-lg',
+        base: 'min-w-56 shrink-0 rounded-2xl transition-colors duration-200',
+        content: 'min-w-56 rounded-2xl shadow-lg',
         item: 'rounded-xl',
+        itemLabel: 'whitespace-normal'
       },
 
       defaultVariants: {
         size: 'lg',
         color: 'primary',
-        variant: 'outline',
-      },
+        variant: 'outline'
+      }
     },
 
     card: {
@@ -562,13 +575,13 @@ export default defineAppConfig({
           'rounded-3xl',
           'bg-elevated',
           'ring-1 ring-default',
-          'shadow-sm',
+          'shadow-sm'
         ].join(' '),
 
         header: 'px-6 pt-6 sm:px-7',
         body: 'px-6 py-5 sm:px-7',
-        footer: 'px-6 pb-6 sm:px-7',
-      },
+        footer: 'px-6 pb-6 sm:px-7'
+      }
     },
 
     modal: {
@@ -576,8 +589,8 @@ export default defineAppConfig({
         content: 'rounded-[2rem] shadow-xl',
         header: 'px-6 pt-6',
         body: 'px-6 py-5',
-        footer: 'px-6 pb-6',
-      },
+        footer: 'px-6 pb-6'
+      }
     },
 
     slideover: {
@@ -585,39 +598,39 @@ export default defineAppConfig({
         content: 'rounded-t-[2rem] shadow-xl',
         header: 'px-6 pt-6',
         body: 'px-6 py-5',
-        footer: 'px-6 pb-6',
-      },
+        footer: 'px-6 pb-6'
+      }
     },
 
     badge: {
       slots: {
-        base: 'rounded-full font-medium tracking-wide',
+        base: 'rounded-full font-medium tracking-wide'
       },
 
       defaultVariants: {
-        size: 'md',
-      },
+        size: 'md'
+      }
     },
 
     dropdownMenu: {
       slots: {
         content: 'rounded-2xl p-2 shadow-lg',
         item: 'rounded-xl min-h-10',
-        itemLabel: 'font-medium',
-      },
+        itemLabel: 'font-medium'
+      }
     },
 
     popover: {
       slots: {
-        content: 'rounded-3xl p-4 shadow-xl',
-      },
+        content: 'rounded-3xl p-4 shadow-xl'
+      }
 
     },
 
     tooltip: {
       slots: {
-        content: 'rounded-xl px-3 py-2 font-medium shadow-md',
-      },
+        content: 'rounded-xl px-3 py-2 font-medium shadow-md'
+      }
     },
 
     tabs: {
@@ -625,32 +638,32 @@ export default defineAppConfig({
         root: 'w-full',
         list: 'rounded-full bg-elevated p-1',
         trigger: 'rounded-full font-medium transition-all duration-200',
-        indicator: 'rounded-full',
-      },
+        indicator: 'rounded-full'
+      }
     },
 
     checkbox: {
       slots: {
         base: 'rounded-md transition-all duration-200',
         indicator: 'rounded-sm',
-        label: 'font-medium',
-      },
+        label: 'font-medium'
+      }
     },
 
     radioGroup: {
       slots: {
         item: 'gap-3',
         base: 'rounded-full transition-all duration-200',
-        label: 'font-medium',
-      },
+        label: 'font-medium'
+      }
     },
 
     switch: {
       slots: {
         base: 'transition-all duration-200',
         thumb: 'rounded-full',
-        label: 'font-medium',
-      },
+        label: 'font-medium'
+      }
     },
 
     table: {
@@ -659,8 +672,8 @@ export default defineAppConfig({
         thead: 'bg-elevated',
         th: 'font-semibold text-muted',
         tr: 'transition-colors hover:bg-elevated',
-        td: 'py-4',
-      },
+        td: 'py-4'
+      }
     },
 
     alert: {
@@ -670,7 +683,7 @@ export default defineAppConfig({
           'rounded-3xl p-4 sm:p-5',
           'flex gap-3',
           'ring-1 ring-inset',
-          'transition-all duration-200 ease-out',
+          'transition-all duration-200 ease-out'
         ].join(' '),
 
         wrapper: 'min-w-0 flex-1 flex flex-col gap-1',
@@ -678,12 +691,12 @@ export default defineAppConfig({
         title: [
           'text-xl font-semibold',
           'tracking-tight',
-          'leading-5',
+          'leading-5'
         ].join(' '),
 
         description: [
           'text-sm leading-relaxed',
-          'opacity-90',
+          'opacity-90'
         ].join(' '),
 
         icon: 'size-5 shrink-0 mt-0.5',
@@ -694,8 +707,8 @@ export default defineAppConfig({
 
         actions: [
           'flex flex-wrap items-center',
-          'gap-2 mt-3',
-          'shrink-0',
+          'gap-2',
+          'shrink-0'
         ].join(' '),
 
         close: [
@@ -704,8 +717,8 @@ export default defineAppConfig({
           'flex items-center justify-center',
           'transition-colors duration-200',
           'hover:bg-black/5',
-          'active:scale-95',
-        ].join(' '),
+          'active:scale-95'
+        ].join(' ')
       },
 
       variants: {
@@ -714,93 +727,92 @@ export default defineAppConfig({
             root: 'bg-primary-50 text-primary-950 ring-primary-200',
             title: 'text-primary-950',
             description: 'text-primary-900',
-            icon: 'text-primary-700',
+            icon: 'text-primary-700'
           },
 
           secondary: {
             root: 'bg-secondary-50 text-secondary-950 ring-secondary-200',
             title: 'text-secondary-950',
             description: 'text-secondary-900',
-            icon: 'text-secondary-700',
+            icon: 'text-secondary-700'
           },
 
           success: {
             root: 'bg-green-50 text-green-950 ring-green-200',
             title: 'text-green-950',
             description: 'text-green-900',
-            icon: 'text-green-700',
+            icon: 'text-green-700'
           },
 
           info: {
             root: 'bg-primary-800 text-primary-950 ring-primary-200',
             title: 'text-primary-950',
             description: 'text-primary-900',
-            icon: 'text-primary-700',
+            icon: 'text-primary-700'
           },
 
           warning: {
             root: 'bg-amber-50 text-amber-950 ring-amber-200',
             title: 'text-amber-950',
             description: 'text-amber-900',
-            icon: 'text-amber-700',
+            icon: 'text-amber-700'
           },
 
           error: {
             root: 'bg-red-50 text-red-950 ring-red-200',
             title: 'text-red-950',
             description: 'text-red-900',
-            icon: 'text-red-700',
+            icon: 'text-red-700'
           },
 
           neutral: {
             root: 'bg-neutral-100 text-neutral-950 ring-neutral-200',
             title: 'text-neutral-950',
             description: 'text-neutral-800',
-            icon: 'text-neutral-700',
-          },
+            icon: 'text-neutral-700'
+          }
         },
 
         variant: {
           soft: {
-            root: 'shadow-sm',
+            root: 'shadow-sm'
           },
 
           outline: {
-            root: 'bg-transparent shadow-none',
+            root: 'bg-transparent shadow-none'
           },
 
           subtle: {
-            root: 'ring-0 shadow-none',
+            root: 'ring-0 shadow-none'
           },
 
           solid: {
             root: 'shadow-md',
             title: 'text-inverted',
             description: 'text-inverted',
-            icon: 'text-inverted',
-          },
+            icon: 'text-inverted'
+          }
         },
 
         orientation: {
           horizontal: {
-            root: 'items-center',
-            actions: 'items-center',
+            root: 'flex-col items-stretch sm:flex-row sm:items-center',
+            actions: 'w-full sm:ml-auto sm:w-auto'
           },
 
           vertical: {
             root: 'items-start',
-            actions: 'items-start',
-          },
-        },
+            actions: 'mt-3 items-start'
+          }
+        }
       },
 
       defaultVariants: {
         color: 'primary',
         variant: 'soft',
-        orientation: 'horizontal',
-      },
-    },
+        orientation: 'horizontal'
+      }
+    }
 
-
-  },
+  }
 })

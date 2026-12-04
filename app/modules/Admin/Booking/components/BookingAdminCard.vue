@@ -1,96 +1,104 @@
 <script setup lang="ts">
-    import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
-    import {
-    beautifyDates,
-    getAleanPaymentStatusText,
-    getStatusColor,
-    getStatusText,
-  } from '~/modules/Admin/Booking/utils';
+import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types'
+import {
+  beautifyDates,
+  getAleanPaymentStatusText,
+  getStatusColor,
+  getStatusText
+} from '~/modules/Admin/Booking/utils'
 
-  const { booking } = defineProps<{
-    booking: BookingItemWithListingAdminResponse;
-  }>();
+const { booking } = defineProps<{
+  booking: BookingItemWithListingAdminResponse
+}>()
 
-  defineEmits<{
-    open: [];
-  }>();
+defineEmits<{
+  open: []
+}>()
 
-  const priceFormatter = new Intl.NumberFormat('ru-RU');
-  const photoFailed = ref(false);
-  watch(
-    () => booking.listing.photo,
-    () => {
-      photoFailed.value = false;
-    },
-  );
-  const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: '2-digit',
-  });
-  const createdDate = computed(() => createdDateFormatter.format(new Date(booking.createdAt)));
-  const guestName = computed(() =>
-    booking.user
-      ? [booking.user.name, booking.user.surname, booking.user.patronymic].filter(Boolean).join(' ')
-      : [booking.userName, booking.userSurname, booking.userPatronymic].filter(Boolean).join(' '),
-  );
-  const statusText = computed(() => {
-    if (booking.isLandlordCreated) return 'Закрыто владельцем';
-    if (booking.aleanPaymentInfo) {
-      return getAleanPaymentStatusText(booking.aleanPaymentInfo.paymentStatus);
-    }
-    return getStatusText(booking.status);
-  });
-  type StatusUiColor =
-    | 'primary'
+const priceFormatter = new Intl.NumberFormat('ru-RU')
+const photoFailed = ref(false)
+watch(
+  () => booking.listing.photo,
+  () => {
+    photoFailed.value = false
+  }
+)
+const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit'
+})
+const createdDate = computed(() => createdDateFormatter.format(new Date(booking.createdAt)))
+const guestName = computed(() =>
+  booking.user
+    ? [booking.user.name, booking.user.surname, booking.user.patronymic].filter(Boolean).join(' ')
+    : [booking.userName, booking.userSurname, booking.userPatronymic].filter(Boolean).join(' ')
+)
+const statusText = computed(() => {
+  if (booking.isLandlordCreated)
+    return 'Закрыто владельцем'
+  if (booking.aleanPaymentInfo) {
+    return getAleanPaymentStatusText(booking.aleanPaymentInfo.paymentStatus)
+  }
+  return getStatusText(booking.status)
+})
+type StatusUiColor
+  = | 'primary'
     | 'secondary'
     | 'tertiary'
     | 'neutral'
     | 'error'
     | 'success'
     | 'warning'
-    | 'info';
+    | 'info'
 
-  function uiStatusColor(color: string): StatusUiColor {
-    if (color === 'green') return 'success';
-    if (color === 'red') return 'error';
-    if (color === 'blue') return 'info';
-    if (color === 'orange' || color === 'amber') return 'warning';
-    if (color === 'grey' || color === 'gray') return 'neutral';
-    if (
-      color === 'primary' ||
-      color === 'secondary' ||
-      color === 'tertiary' ||
-      color === 'neutral' ||
-      color === 'error' ||
-      color === 'success' ||
-      color === 'warning' ||
-      color === 'info'
-    ) {
-      return color;
-    }
-    return 'neutral';
+function uiStatusColor(color: string): StatusUiColor {
+  if (color === 'green')
+    return 'success'
+  if (color === 'red')
+    return 'error'
+  if (color === 'blue')
+    return 'info'
+  if (color === 'orange' || color === 'amber')
+    return 'warning'
+  if (color === 'grey' || color === 'gray')
+    return 'neutral'
+  if (
+    color === 'primary'
+    || color === 'secondary'
+    || color === 'tertiary'
+    || color === 'neutral'
+    || color === 'error'
+    || color === 'success'
+    || color === 'warning'
+    || color === 'info'
+  ) {
+    return color
   }
+  return 'neutral'
+}
 
-  const rawStatusColor = computed(() => {
-    if (booking.isLandlordCreated) return 'green';
-    if (booking.aleanPaymentInfo) return 'secondary';
-    return getStatusColor(booking.status);
-  });
-  const statusColor = computed(() => uiStatusColor(rawStatusColor.value));
-  const statusAccent = computed(
-    () =>
-      ({
-        orange: 'bg-amber-400',
-        amber: 'bg-amber-400',
-        green: 'bg-emerald-400',
-        red: 'bg-rose-400',
-        blue: 'bg-sky-400',
-        secondary: 'bg-violet-400',
-        grey: 'bg-slate-300',
-        gray: 'bg-slate-300',
-      })[rawStatusColor.value],
-  );
+const rawStatusColor = computed(() => {
+  if (booking.isLandlordCreated)
+    return 'green'
+  if (booking.aleanPaymentInfo)
+    return 'secondary'
+  return getStatusColor(booking.status)
+})
+const statusColor = computed(() => uiStatusColor(rawStatusColor.value))
+const statusAccent = computed(
+  () =>
+    ({
+      orange: 'bg-amber-400',
+      amber: 'bg-amber-400',
+      green: 'bg-emerald-400',
+      red: 'bg-rose-400',
+      blue: 'bg-sky-400',
+      secondary: 'bg-violet-400',
+      grey: 'bg-slate-300',
+      gray: 'bg-slate-300'
+    })[rawStatusColor.value]
+)
 </script>
 
 <template>
@@ -124,7 +132,7 @@
         loading="lazy"
         class="h-14 w-14 shrink-0 rounded-xl object-cover"
         @error="photoFailed = true"
-      />
+      >
       <span
         v-else
         class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
@@ -162,9 +170,7 @@
     </span>
     <span class="mb-4 mt-2 flex items-center gap-2 text-xs text-slate-500">
       <UIcon name="i-lucide-clock" class="size-4 shrink-0 text-slate-400" />
-      <span
-        >Создано <time :datetime="booking.createdAt">{{ createdDate }}</time></span
-      >
+      <span>Создано <time :datetime="booking.createdAt">{{ createdDate }}</time></span>
     </span>
 
     <span
@@ -174,7 +180,7 @@
         <span class="block text-xl font-semibold tracking-tight">
           {{
             priceFormatter.format(
-              booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice,
+              booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice
             )
           }}
           ₽

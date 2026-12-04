@@ -1,12 +1,12 @@
-import { prisma } from '#server/db/prisma';
-import type { ListingUpdateDataResponse } from '#shared/types/response/listing-update-data.response';
+import type { ListingUpdateDataResponse } from '#shared/types/response/listing-update-data.response'
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id');
+  const id = getRouterParam(event, 'id')
 
   const listing = await prisma.listing.findUnique({
     where: {
-      id: parseInt(<string>id),
+      id: parseInt(<string>id)
     },
     include: {
       manualListingData: {
@@ -15,83 +15,83 @@ export default defineEventHandler(async (event) => {
             select: {
               floor: true,
               maxFloor: true,
-              elevator: true,
-            },
+              elevator: true
+            }
           },
           pricePeriods: true,
           rooms: {
             include: {
               pricePeriods: true,
               amenities: {
-                select: { name: true },
+                select: { name: true }
               },
               photos: {
                 select: {
                   id: true,
                   position: true,
-                  urlMin: true,
-                },
-              },
-            },
+                  urlMin: true
+                }
+              }
+            }
           },
           videos: true,
           photos: {
             select: {
               id: true,
               urlMin: true,
-              position: true,
-            },
-          },
-        },
+              position: true
+            }
+          }
+        }
       },
       owner: {
         select: {
           id: true,
           name: true,
           surname: true,
-          email: true,
-        },
+          email: true
+        }
       },
       amenities: {
         include: {
           amenity: {
-            select: { id: true },
-          },
-        },
+            select: { id: true }
+          }
+        }
       },
       food: {
         include: {
           food: {
-            select: { id: true },
-          },
-        },
+            select: { id: true }
+          }
+        }
       },
       infrastructure: {
         include: {
           infrastructure: {
-            select: { id: true },
-          },
-        },
-      },
-    },
-  });
+            select: { id: true }
+          }
+        }
+      }
+    }
+  })
 
   if (!listing) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Listing not found',
-    });
+      statusMessage: 'Listing not found'
+    })
   }
-  const { manualListingData, amenities, food, latitude, longitude, infrastructure } = listing;
+  const { manualListingData, amenities, food, latitude, longitude, infrastructure } = listing
 
   const owner: ListingUpdateDataResponse['owner'] = listing.owner
     ? {
         id: listing.owner.id,
         name: listing.owner.name,
         surname: listing.owner.surname ?? '',
-        email: listing.owner.email,
+        email: listing.owner.email
       }
-    : null;
+    : null
 
   const response: ListingUpdateDataResponse = {
     id: listing.id,
@@ -116,42 +116,42 @@ export default defineEventHandler(async (event) => {
     flatProperties: manualListingData?.flatProperties ?? null,
     pricePeriods: manualListingData?.pricePeriods ?? [],
     photos:
-      manualListingData?.photos.map((p) => ({
+      manualListingData?.photos.map(p => ({
         photoId: p.id,
         urlMin: p.urlMin,
-        position: p.position ?? undefined,
+        position: p.position ?? undefined
       })) ?? [],
     videos:
-      manualListingData?.videos.map((video) => ({
+      manualListingData?.videos.map(video => ({
         videoId: video.id,
         title: video.title,
         url: video.url,
-        formatedDuration: video.formatedDuration,
+        formatedDuration: video.formatedDuration
       })) ?? [],
     coords: {
       longitude: longitude ?? null,
-      width: latitude ?? null,
+      width: latitude ?? null
     },
     rooms:
       manualListingData?.rooms.map((room) => {
-        const { amenities, photos, ...rest } = room;
+        const { amenities, photos, ...rest } = room
         return {
           ...rest,
           extraPlaces: rest.extraPlaces ?? 0,
-          amenities: amenities.map((a) => a.name),
-          photos: photos.map((p) => ({
+          amenities: amenities.map(a => a.name),
+          photos: photos.map(p => ({
             photoId: p.id,
             urlMin: p.urlMin,
-            position: p.position ?? undefined,
+            position: p.position ?? undefined
           })),
-          pricePeriods: room.pricePeriods ?? [],
-        };
+          pricePeriods: room.pricePeriods ?? []
+        }
       }) ?? [],
-    amenities: amenities.map((a) => a.amenity.id),
-    foodOptions: food.map((f) => f.food.id),
-    infrastructure: infrastructure.map((i) => i.infrastructure.id),
-    owner,
-  };
+    amenities: amenities.map(a => a.amenity.id),
+    foodOptions: food.map(f => f.food.id),
+    infrastructure: infrastructure.map(i => i.infrastructure.id),
+    owner
+  }
 
-  return response;
-});
+  return response
+})

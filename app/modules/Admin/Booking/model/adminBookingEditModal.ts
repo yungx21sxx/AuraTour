@@ -1,57 +1,57 @@
-import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import { readApiErrorMessages } from '~/common/api/client';
-import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
-import type { ListingBookingUserResponse } from '~/common/types/booking-admin';
+import type { BookingCreateDTO } from '#shared/types/dto/booking.dto'
+import type { ListingBookingUserResponse } from '~/common/types/booking-admin'
+import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types'
+import { readApiErrorMessages } from '~/common/api/client'
 
-export type AdminBookingStatus = BookingItemWithListingAdminResponse['status'];
+export type AdminBookingStatus = BookingItemWithListingAdminResponse['status']
 
-export type AdminBookingFormData = {
-  userName: string;
-  userSurname: string;
-  userPatronymic: string;
-  userPhone: string;
-  status: AdminBookingStatus;
-  adults: number;
-  childrens: number;
-  comment: string;
-  transfer: boolean;
-  transferComment: string;
-};
+export interface AdminBookingFormData {
+  userName: string
+  userSurname: string
+  userPatronymic: string
+  userPhone: string
+  status: AdminBookingStatus
+  adults: number
+  childrens: number
+  comment: string
+  transfer: boolean
+  transferComment: string
+}
 
-export type AdminBookingDateRange = {
-  start: Date | null;
-  end: Date | null;
-};
+export interface AdminBookingDateRange {
+  start: Date | null
+  end: Date | null
+}
 
-type ValidationRule<T = unknown> = (value: T) => boolean | string;
+type ValidationRule<T = unknown> = (value: T) => boolean | string
 
 export const ADMIN_BOOKING_STATUS_OPTIONS = [
   { value: 'PENDING', text: 'В ожидании' },
   { value: 'CONFIRMED', text: 'Подтверждено' },
   { value: 'CANCELLED', text: 'Отменено' },
-  { value: 'COMPLETED', text: 'Завершено' },
-] as const;
+  { value: 'COMPLETED', text: 'Завершено' }
+] as const
 
 export const adminBookingFormRules = {
   required: (value: unknown) => Boolean(value) || 'Обязательное поле',
   minLength:
     (length: number): ValidationRule<string> =>
-    (value) =>
-      (Boolean(value) && value.length >= length) || `Минимум ${length} символа`,
+      value =>
+        (Boolean(value) && value.length >= length) || `Минимум ${length} символа`,
   minValue:
     (min: number): ValidationRule<number> =>
-    (value) =>
-      value >= min || `Минимальное значение ${min}`,
+      value =>
+        value >= min || `Минимальное значение ${min}`,
   nonNegative: (value: number) => value >= 0 || 'Значение не может быть отрицательным',
   phone: (value: string) => {
-    const phoneRegex = /^\+?\d{10,15}$/;
-    return phoneRegex.test(value) || 'Некорректный формат телефона';
-  },
-};
+    const phoneRegex = /^\+?\d{10,15}$/
+    return phoneRegex.test(value) || 'Некорректный формат телефона'
+  }
+}
 
 export function createAdminBookingFormData(
   booking: BookingItemWithListingAdminResponse,
-  status: AdminBookingStatus,
+  status: AdminBookingStatus
 ): AdminBookingFormData {
   return {
     userName: booking.userName || '',
@@ -63,50 +63,50 @@ export function createAdminBookingFormData(
     childrens: booking.childrens || 0,
     comment: booking.comment || '',
     transfer: booking.transfer || false,
-    transferComment: booking.transferComment || '',
-  };
+    transferComment: booking.transferComment || ''
+  }
 }
 
 export function createAdminBookingDateRange(
-  booking: BookingItemWithListingAdminResponse,
+  booking: BookingItemWithListingAdminResponse
 ): AdminBookingDateRange {
   return {
     start: new Date(booking.checkIn),
-    end: new Date(booking.checkOut),
-  };
+    end: new Date(booking.checkOut)
+  }
 }
 
 export function applySelectedUserToAdminBookingFormData(
   formData: AdminBookingFormData,
-  user: ListingBookingUserResponse,
+  user: ListingBookingUserResponse
 ): AdminBookingFormData {
   return {
     ...formData,
     userName: user.name,
     userSurname: user.surname,
     userPatronymic: user.patronymic || '',
-    userPhone: user.phone || '',
-  };
+    userPhone: user.phone || ''
+  }
 }
 
 export function buildAdminBookingDto(params: {
-  formData: AdminBookingFormData;
+  formData: AdminBookingFormData
   dateRange: {
-    start: Date;
-    end: Date;
-  };
-  chosenUserId: number | null;
-  chosenUser: ListingBookingUserResponse | null;
-  chosenRoomId: number | null;
-  bonusApplied: boolean;
-  listingId: number;
+    start: Date
+    end: Date
+  }
+  chosenUserId: number | null
+  chosenUser: ListingBookingUserResponse | null
+  chosenRoomId: number | null
+  bonusApplied: boolean
+  listingId: number
   calculatedPrices: {
-    totalPrice: number;
-    prepay: number;
-    totalPriceWithBonus: number;
-    prepayWithBonus: number;
-    nightsCount: number;
-  };
+    totalPrice: number
+    prepay: number
+    totalPriceWithBonus: number
+    prepayWithBonus: number
+    nightsCount: number
+  }
 }): BookingCreateDTO {
   return {
     ...params.formData,
@@ -118,7 +118,9 @@ export function buildAdminBookingDto(params: {
     isUserCreated: false,
     childrenAges: [],
     bonusApplied: params.bonusApplied,
-    bonusAppliedCount: params.bonusApplied && params.chosenUser ? params.chosenUser.bonusPoints : 0,
+    bonusAppliedCount: params.bonusApplied && params.chosenUser
+      ? params.chosenUser.bonusPoints
+      : 0,
     nightsCount: params.calculatedPrices.nightsCount,
     prepay: params.calculatedPrices.prepay,
     prepayWithBonus: params.calculatedPrices.prepayWithBonus,
@@ -126,17 +128,17 @@ export function buildAdminBookingDto(params: {
     totalPriceWithBonus: params.calculatedPrices.totalPriceWithBonus,
     aleanRoomId: null,
     aleanBookingPacket: null,
-    guests: [],
-  };
+    guests: []
+  }
 }
 
 export function extractAdminBookingErrorMessages(error: unknown): string[] {
-  return readApiErrorMessages(error, 'Не удалось сохранить бронирование');
+  return readApiErrorMessages(error, 'Не удалось сохранить бронирование')
 }
 
 function formatDateToYMD(date: Date): string {
-  const year = date.getFullYear();
-  const month = `${date.getMonth() + 1}`.padStart(2, '0');
-  const day = `${date.getDate()}`.padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  const year = date.getFullYear()
+  const month = `${date.getMonth() + 1}`.padStart(2, '0')
+  const day = `${date.getDate()}`.padStart(2, '0')
+  return `${year}-${month}-${day}`
 }

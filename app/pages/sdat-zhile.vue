@@ -1,184 +1,184 @@
 <script setup lang="ts">
-    import useAuthModal from '~/common/auth/useAuthModal';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-    import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+import useAuthModal from '~/common/auth/useAuthModal'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import MenuMain from '~/common/ui/menu/components/MenuMain.vue'
 
-  const authUser = useAuthUser();
-  const { openAuthModal } = useAuthModal();
+const authUser = useAuthUser()
+const { openAuthModal } = useAuthModal()
 
-  const breadcrumbs = [
+const breadcrumbs = [
+  {
+    title: 'Главная',
+    disabled: false,
+    href: '/'
+  },
+  {
+    title: 'Сдать жилье',
+    disabled: true,
+    href: '/sdat-zhile'
+  }
+]
+
+const breadcrumbItems = breadcrumbs.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
+
+const canonicalUrl = 'https://aura-tour-abkhazia.ru/sdat-zhile'
+const pageTitle = 'Сдать жилье в Абхазии через Аура Тур'
+const pageDescription
+  = 'SEO-лендинг для владельцев жилья в Абхазии: как зарегистрироваться, загрузить объект через личный кабинет, отправить его на модерацию и разместить на Аура Тур.'
+
+const steps = [
+  {
+    title: '1. Зарегистрируйтесь',
+    text: 'Сначала создайте аккаунт на сайте. После регистрации вы получите доступ к личному кабинету владельца.'
+  },
+  {
+    title: '2. Загрузите объект через личный кабинет',
+    text: 'Перейдите в личный кабинет, заполните карточку объекта, добавьте описание, фотографии, адрес, цены и правила проживания.'
+  },
+  {
+    title: '3. Отправьте объект на модерацию',
+    text: 'После заполнения карточки отправьте объект на проверку. Мы смотрим корректность данных и качество оформления.'
+  },
+  {
+    title: '4. Дождитесь размещения',
+    text: 'После успешной модерации объект публикуется на сайте и становится доступен гостям для бронирования.'
+  }
+]
+
+const benefits = [
+  'Размещение на площадке, ориентированной на отдых в Абхазии',
+  'Понятный путь публикации: регистрация, загрузка, модерация, размещение',
+  'Прозрачная проверка объекта перед публикацией',
+  'Удобное управление карточкой объекта через личный кабинет'
+]
+
+const faqItems = [
+  {
+    question: 'Что нужно сделать перед добавлением объекта?',
+    answer:
+        'Перед добавлением объекта нужно зарегистрироваться на сайте. Без аккаунта доступ к личному кабинету и созданию карточки объекта недоступен.'
+  },
+  {
+    question: 'Куда загружать объект после регистрации?',
+    answer:
+        'После регистрации перейдите в личный кабинет, откройте раздел с объектами и загрузите новый объект, заполнив всю необходимую информацию.'
+  },
+  {
+    question: 'Когда объект появится на сайте?',
+    answer:
+        'Объект появляется на сайте после прохождения модерации. Сначала он отправляется на проверку, затем размещается после одобрения.'
+  }
+]
+
+const faqAccordionItems = faqItems.map(item => ({
+  label: item.question,
+  content: item.answer
+}))
+
+useSeoMeta({
+  title: `${pageTitle} | Аура Тур`,
+  ogTitle: `${pageTitle} | Аура Тур`,
+  description: pageDescription,
+  ogDescription: pageDescription,
+  ogUrl: canonicalUrl,
+  ogType: 'website'
+})
+
+useHead({
+  link: [
     {
-      title: 'Главная',
-      disabled: false,
-      href: '/',
-    },
-    {
-      title: 'Сдать жилье',
-      disabled: true,
-      href: '/sdat-zhile',
-    },
-  ];
-
-  const breadcrumbItems = breadcrumbs.map((item) => ({
-    label: item.title,
-    to: item.disabled ? undefined : item.href,
-    disabled: item.disabled,
-  }));
-
-  const canonicalUrl = 'https://aura-tour-abkhazia.ru/sdat-zhile';
-  const pageTitle = 'Сдать жилье в Абхазии через Аура Тур';
-  const pageDescription =
-    'SEO-лендинг для владельцев жилья в Абхазии: как зарегистрироваться, загрузить объект через личный кабинет, отправить его на модерацию и разместить на Аура Тур.';
-
-  const steps = [
-    {
-      title: '1. Зарегистрируйтесь',
-      text: 'Сначала создайте аккаунт на сайте. После регистрации вы получите доступ к личному кабинету владельца.',
-    },
-    {
-      title: '2. Загрузите объект через личный кабинет',
-      text: 'Перейдите в личный кабинет, заполните карточку объекта, добавьте описание, фотографии, адрес, цены и правила проживания.',
-    },
-    {
-      title: '3. Отправьте объект на модерацию',
-      text: 'После заполнения карточки отправьте объект на проверку. Мы смотрим корректность данных и качество оформления.',
-    },
-    {
-      title: '4. Дождитесь размещения',
-      text: 'После успешной модерации объект публикуется на сайте и становится доступен гостям для бронирования.',
-    },
-  ];
-
-  const benefits = [
-    'Размещение на площадке, ориентированной на отдых в Абхазии',
-    'Понятный путь публикации: регистрация, загрузка, модерация, размещение',
-    'Прозрачная проверка объекта перед публикацией',
-    'Удобное управление карточкой объекта через личный кабинет',
-  ];
-
-  const faqItems = [
-    {
-      question: 'Что нужно сделать перед добавлением объекта?',
-      answer:
-        'Перед добавлением объекта нужно зарегистрироваться на сайте. Без аккаунта доступ к личному кабинету и созданию карточки объекта недоступен.',
-    },
-    {
-      question: 'Куда загружать объект после регистрации?',
-      answer:
-        'После регистрации перейдите в личный кабинет, откройте раздел с объектами и загрузите новый объект, заполнив всю необходимую информацию.',
-    },
-    {
-      question: 'Когда объект появится на сайте?',
-      answer:
-        'Объект появляется на сайте после прохождения модерации. Сначала он отправляется на проверку, затем размещается после одобрения.',
-    },
-  ];
-
-  const faqAccordionItems = faqItems.map((item) => ({
-    label: item.question,
-    content: item.answer,
-  }));
-
-  useSeoMeta({
-    title: `${pageTitle} | Аура Тур`,
-    ogTitle: `${pageTitle} | Аура Тур`,
-    description: pageDescription,
-    ogDescription: pageDescription,
-    ogUrl: canonicalUrl,
-    ogType: 'website',
-  });
-
-  useHead({
-    link: [
-      {
-        rel: 'canonical',
-        href: canonicalUrl,
-      },
-    ],
-    script: [
-      {
-        type: 'application/ld+json',
-        innerHTML: JSON.stringify({
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'WebPage',
-              '@id': `${canonicalUrl}#webpage`,
-              url: canonicalUrl,
-              name: pageTitle,
-              description: pageDescription,
-              breadcrumb: {
-                '@id': `${canonicalUrl}#breadcrumbs`,
-              },
-            },
-            {
-              '@type': 'BreadcrumbList',
-              '@id': `${canonicalUrl}#breadcrumbs`,
-              itemListElement: [
-                {
-                  '@type': 'ListItem',
-                  position: 1,
-                  name: 'Главная',
-                  item: 'https://aura-tour-abkhazia.ru/',
-                },
-                {
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: 'Сдать жилье',
-                  item: canonicalUrl,
-                },
-              ],
-            },
-            {
-              '@type': 'Service',
-              name: 'Размещение жилья на Аура Тур',
-              description:
-                'Услуга для владельцев жилья: регистрация, загрузка объекта через личный кабинет, модерация и размещение на сайте.',
-              provider: {
-                '@type': 'Organization',
-                name: 'Аура Тур',
-                url: 'https://aura-tour-abkhazia.ru/',
-              },
-              areaServed: 'Абхазия',
-            },
-            {
-              '@type': 'HowTo',
-              name: 'Как разместить жилье на Аура Тур',
-              description:
-                'Пошаговая инструкция для владельцев жилья: зарегистрироваться, загрузить объект, отправить на модерацию и дождаться размещения.',
-              step: steps.map((step, index) => ({
-                '@type': 'HowToStep',
-                position: index + 1,
-                name: step.title,
-                text: step.text,
-                url: canonicalUrl,
-              })),
-            },
-            {
-              '@type': 'FAQPage',
-              mainEntity: faqItems.map((item) => ({
-                '@type': 'Question',
-                name: item.question,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: item.answer,
-                },
-              })),
-            },
-          ],
-        }),
-      },
-    ],
-  });
-
-  const handlePrimaryAction = async () => {
-    if (authUser.value) {
-      await navigateTo('/lk/listings');
-      return;
+      rel: 'canonical',
+      href: canonicalUrl
     }
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            '@id': `${canonicalUrl}#webpage`,
+            'url': canonicalUrl,
+            'name': pageTitle,
+            'description': pageDescription,
+            'breadcrumb': {
+              '@id': `${canonicalUrl}#breadcrumbs`
+            }
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonicalUrl}#breadcrumbs`,
+            'itemListElement': [
+              {
+                '@type': 'ListItem',
+                'position': 1,
+                'name': 'Главная',
+                'item': 'https://aura-tour-abkhazia.ru/'
+              },
+              {
+                '@type': 'ListItem',
+                'position': 2,
+                'name': 'Сдать жилье',
+                'item': canonicalUrl
+              }
+            ]
+          },
+          {
+            '@type': 'Service',
+            'name': 'Размещение жилья на Аура Тур',
+            'description':
+                'Услуга для владельцев жилья: регистрация, загрузка объекта через личный кабинет, модерация и размещение на сайте.',
+            'provider': {
+              '@type': 'Organization',
+              'name': 'Аура Тур',
+              'url': 'https://aura-tour-abkhazia.ru/'
+            },
+            'areaServed': 'Абхазия'
+          },
+          {
+            '@type': 'HowTo',
+            'name': 'Как разместить жилье на Аура Тур',
+            'description':
+                'Пошаговая инструкция для владельцев жилья: зарегистрироваться, загрузить объект, отправить на модерацию и дождаться размещения.',
+            'step': steps.map((step, index) => ({
+              '@type': 'HowToStep',
+              'position': index + 1,
+              'name': step.title,
+              'text': step.text,
+              'url': canonicalUrl
+            }))
+          },
+          {
+            '@type': 'FAQPage',
+            'mainEntity': faqItems.map(item => ({
+              '@type': 'Question',
+              'name': item.question,
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': item.answer
+              }
+            }))
+          }
+        ]
+      })
+    }
+  ]
+})
 
-    openAuthModal();
-  };
+async function handlePrimaryAction() {
+  if (authUser.value) {
+    await navigateTo('/lk/listings')
+    return
+  }
+
+  openAuthModal()
+}
 </script>
 
 <template>
@@ -187,8 +187,12 @@
     <div class="wrapper hero__wrapper">
       <div class="hero__content">
         <UBreadcrumb :items="breadcrumbItems" class="hero__breadcrumbs" />
-        <div class="hero__badge">Для владельцев жилья в Абхазии</div>
-        <h1 class="hero__title">Сдайте жилье через Аура Тур</h1>
+        <div class="hero__badge">
+          Для владельцев жилья в Абхазии
+        </div>
+        <h1 class="hero__title">
+          Сдайте жилье через Аура Тур
+        </h1>
         <p class="hero__text">
           Начните с регистрации, затем загрузите объект через личный кабинет, отправьте его на
           модерацию и дождитесь размещения на сайте.
@@ -218,15 +222,21 @@
     <section class="wrapper mt-8">
       <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div class="panel">
-          <h2 class="section-title">Как разместить объект</h2>
+          <h2 class="section-title">
+            Как разместить объект
+          </h2>
           <div class="steps">
             <article v-for="step in steps" :key="step.title" class="step-card">
               <div class="step-card__icon">
                 <UIcon name="i-lucide-circle-check" class="size-6 text-primary-700" />
               </div>
               <div>
-                <h3 class="step-card__title">{{ step.title }}</h3>
-                <p class="step-card__text">{{ step.text }}</p>
+                <h3 class="step-card__title">
+                  {{ step.title }}
+                </h3>
+                <p class="step-card__text">
+                  {{ step.text }}
+                </p>
               </div>
             </article>
           </div>
@@ -236,7 +246,9 @@
           <section class="panel">
             <div class="panel__head">
               <UIcon name="i-lucide-house-plus" class="size-6 text-primary-700" />
-              <h2 class="section-title mb-0">Что подготовить для публикации</h2>
+              <h2 class="section-title mb-0">
+                Что подготовить для публикации
+              </h2>
             </div>
             <ul class="feature-list">
               <li>Название и тип объекта</li>
@@ -250,10 +262,14 @@
           <section class="panel panel_accent">
             <div class="panel__head">
               <UIcon name="i-lucide-shield-check" class="size-6 text-primary-700" />
-              <h2 class="section-title mb-0">Почему это удобно</h2>
+              <h2 class="section-title mb-0">
+                Почему это удобно
+              </h2>
             </div>
             <ul class="feature-list">
-              <li v-for="benefit in benefits" :key="benefit">{{ benefit }}</li>
+              <li v-for="benefit in benefits" :key="benefit">
+                {{ benefit }}
+              </li>
             </ul>
           </section>
         </div>
@@ -263,7 +279,9 @@
     <section class="wrapper mt-8">
       <div class="panel cta">
         <div>
-          <h2 class="section-title mb-2">Коротко о процессе</h2>
+          <h2 class="section-title mb-2">
+            Коротко о процессе
+          </h2>
           <p class="cta__text">
             Зарегистрируйтесь, откройте личный кабинет, загрузите объект, отправьте его на модерацию
             и после одобрения он будет размещен на сайте.
@@ -290,12 +308,15 @@
 
     <section class="wrapper mt-8">
       <div class="panel">
-        <h2 class="section-title">Частые вопросы</h2>
+        <h2 class="section-title">
+          Частые вопросы
+        </h2>
         <UAccordion :items="faqAccordionItems" />
       </div>
     </section>
   </main>
 </template>
+
 <style scoped lang="scss">
   .hero {
     background-image:

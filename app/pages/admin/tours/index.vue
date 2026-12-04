@@ -1,27 +1,27 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import type { AleanTourBookingAdminListResponse } from '#shared/types/response/alean-tour-booking-admin.response';
-  import BookingListSummary from '~/modules/Admin/Booking/components/BookingListSummary.vue';
-  import TourAdminCard from '~/modules/Admin/Tour/components/TourAdminCard.vue';
-  import { apiFetch } from '~/common/api/client';
+import type { AleanTourBookingAdminListResponse } from '#shared/types/response/alean-tour-booking-admin.response'
+import { SCOPES } from '#shared/auth/scopes'
+import { apiFetch } from '~/common/api/client'
+import BookingListSummary from '~/modules/Admin/Booking/components/BookingListSummary.vue'
+import TourAdminCard from '~/modules/Admin/Tour/components/TourAdminCard.vue'
 
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
-  });
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER]
+})
 
-  const { data, status, error } = await useAsyncData('admin-tour-bookings', () =>
-    apiFetch<AleanTourBookingAdminListResponse>('/api/alean-tours/admin/list'),
-  );
+const { data, status, error } = await useAsyncData('admin-tour-bookings', () =>
+  apiFetch<AleanTourBookingAdminListResponse>('/api/alean-tours/admin/list'))
 
-  const summary = computed(() => data.value?.summary ?? null);
-  const tours = computed(() => data.value?.items ?? []);
-  const isLoading = computed(() => status.value === 'pending');
-  const isEmpty = computed(() => !isLoading.value && tours.value.length === 0);
-  const errorMessage = computed(() => {
-    if (!error.value) return null;
-    return 'Не удалось загрузить заявки на туры';
-  });
+const summary = computed(() => data.value?.summary ?? null)
+const tours = computed(() => data.value?.items ?? [])
+const isLoading = computed(() => status.value === 'pending')
+const isEmpty = computed(() => !isLoading.value && tours.value.length === 0)
+const errorMessage = computed(() => {
+  if (!error.value)
+    return null
+  return 'Не удалось загрузить заявки на туры'
+})
 </script>
 
 <template>
@@ -33,7 +33,7 @@
           bookings: 'Туры',
           totalPrice: 'Сумма',
           prepay: 'Прибыль',
-          nights: 'Ночи',
+          nights: 'Ночи'
         }"
       />
     </div>

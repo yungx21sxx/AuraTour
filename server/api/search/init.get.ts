@@ -1,52 +1,52 @@
-import { prisma } from '#server/db/prisma';
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event) => {
   const citiesWithCounts = await prisma.city.findMany({
     where: {
       listings: {
-        some: {}, // Это условие гарантирует, что будут выбраны только те города, у которых есть хотя бы один объект
-      },
+        some: {} // Это условие гарантирует, что будут выбраны только те города, у которых есть хотя бы один объект
+      }
     },
     include: {
       _count: {
-        select: { listings: true },
+        select: { listings: true }
       },
       region: true,
-      seoPages: true,
-    },
-  });
+      seoPages: true
+    }
+  })
 
   const typesWithCounts = await prisma.listingType.findMany({
     include: {
       _count: {
-        select: { listings: true },
+        select: { listings: true }
       },
-      seoPages: true,
-    },
-  });
+      seoPages: true
+    }
+  })
 
   const cities = citiesWithCounts
-    .map((city) => ({
+    .map(city => ({
       id: city.id,
       cityName: city.name,
       regionName: city.region.name,
       slug: city.slug,
       listingsCount: city._count.listings,
-      seoPage: city.seoPages.length > 0,
+      seoPage: city.seoPages.length > 0
     }))
-    .sort((a, b) => b.listingsCount - a.listingsCount);
+    .sort((a, b) => b.listingsCount - a.listingsCount)
 
   const listingTypes = typesWithCounts
-    .map((type) => ({
+    .map(type => ({
       id: type.id,
       name: type.name,
       slug: type.value,
       listingsCount: type._count.listings,
-      seoPage: type.seoPages.length > 0,
+      seoPage: type.seoPages.length > 0
     }))
-    .sort((a, b) => b.listingsCount - a.listingsCount);
+    .sort((a, b) => b.listingsCount - a.listingsCount)
   return {
     cities,
-    listingTypes,
-  };
-});
+    listingTypes
+  }
+})

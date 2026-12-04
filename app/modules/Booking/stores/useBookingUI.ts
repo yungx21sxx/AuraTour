@@ -1,57 +1,57 @@
 interface IBookingModals {
   location: {
-    isOpen: boolean;
-  };
+    isOpen: boolean
+  }
   date: {
-    isOpen: boolean;
-  };
+    isOpen: boolean
+  }
 }
 
 export function useBookingUI() {
   const bookingModals = useState<IBookingModals>('booking-modals', () => ({
     location: {
-      isOpen: false,
+      isOpen: false
     },
     date: {
-      isOpen: false,
-    },
-  }));
+      isOpen: false
+    }
+  }))
 
   const openLocationModal = () => {
-    bookingModals.value.location.isOpen = true;
-  };
+    bookingModals.value.location.isOpen = true
+  }
 
   const closeLocationModal = () => {
-    bookingModals.value.location.isOpen = false;
-  };
+    bookingModals.value.location.isOpen = false
+  }
 
   const openDateModal = () => {
-    bookingModals.value.date.isOpen = true;
-  };
+    bookingModals.value.date.isOpen = true
+  }
 
   const closeDateModal = () => {
-    bookingModals.value.date.isOpen = false;
-  };
+    bookingModals.value.date.isOpen = false
+  }
 
   const closeAllModals = () => {
-    bookingModals.value.location.isOpen = false;
-    bookingModals.value.date.isOpen = false;
-  };
+    bookingModals.value.location.isOpen = false
+    bookingModals.value.date.isOpen = false
+  }
 
   // Computed properties for modal states
   const isLocationModalOpen = computed({
     get: () => bookingModals.value.location.isOpen,
     set: (value: boolean) => {
-      bookingModals.value.location.isOpen = value;
-    },
-  });
+      bookingModals.value.location.isOpen = value
+    }
+  })
 
   const isDateModalOpen = computed({
     get: () => bookingModals.value.date.isOpen,
     set: (value: boolean) => {
-      bookingModals.value.date.isOpen = value;
-    },
-  });
+      bookingModals.value.date.isOpen = value
+    }
+  })
 
   return {
     // State
@@ -64,6 +64,6 @@ export function useBookingUI() {
     closeLocationModal,
     openDateModal,
     closeDateModal,
-    closeAllModals,
-  };
+    closeAllModals
+  }
 }

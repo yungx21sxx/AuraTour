@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import ListingForm from '~/modules/Admin/ListingCRUD/components/ListingForm.vue';
+import { SCOPES } from '#shared/auth/scopes'
+import ListingForm from '~/modules/Admin/ListingCRUD/components/ListingForm.vue'
 
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
-  });
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER]
+})
 </script>
 
 <template>

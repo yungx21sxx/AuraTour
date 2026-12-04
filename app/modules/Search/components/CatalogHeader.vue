@@ -1,66 +1,70 @@
 <script setup lang="ts">
-    
-  import type { BookingSearchMode } from '~/common/stores/useBookingData';
-  import BookingSearchModeSwitch from '~/common/ui/booking/BookingSearchModeSwitch.vue';
-  import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs';
-  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
+import type { BookingSearchMode } from '~/common/stores/useBookingData'
+import BookingSearchModeSwitch from '~/common/ui/booking/BookingSearchModeSwitch.vue'
+import useSeoBreadcrumbs from '~/modules/Search/composables/useSeoBreadcrumbs'
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore'
 
-  defineProps<{
-    mode: BookingSearchMode;
-    modeAlert: string | null;
-  }>();
+defineProps<{
+  mode: BookingSearchMode
+  modeAlert: string | null
+}>()
 
-  const emit = defineEmits<{
-    'change-mode': [mode: BookingSearchMode];
-  }>();
+const emit = defineEmits<{
+  'change-mode': [mode: BookingSearchMode]
+}>()
 
-  const route = useRoute();
-  const isToursPage = computed(() => route.path === '/search/tours');
-  const search = useSearchStore();
-  const { breadcrumbs, cityName } = useSeoBreadcrumbs();
-  const { seoPage } = storeToRefs(search);
+const route = useRoute()
+const isToursPage = computed(() => route.path === '/search/tours')
+const search = useSearchStore()
+const { breadcrumbs, cityName } = useSeoBreadcrumbs()
+const { seoPage } = storeToRefs(search)
 
-  const tourBreadcrumbs = [
-    { title: 'Главная', disabled: false, href: '/' },
-    { title: 'Туры', disabled: true, href: '/search/tours' },
-  ];
+const tourBreadcrumbs = [
+  { title: 'Главная', disabled: false, href: '/' },
+  { title: 'Туры', disabled: true, href: '/search/tours' }
+]
 
-  const breadcrumbItems = computed(() => (isToursPage.value ? tourBreadcrumbs : breadcrumbs.value));
+const breadcrumbItems = computed(() => (isToursPage.value ? tourBreadcrumbs : breadcrumbs.value))
 
-  const breadcrumbNavItems = computed(() =>
-    breadcrumbItems.value.map((item) => ({
-      label: item.title,
-      to: item.disabled ? undefined : item.href,
-      class: item.disabled
-        ? 'font-semibold text-secondary-900'
-        : 'text-secondary-500 hover:text-primary-700',
-      disabled: item.disabled,
-    })),
-  );
+const breadcrumbNavItems = computed(() =>
+  breadcrumbItems.value.map(item => ({
+    label: item.title,
+    to: item.disabled ? undefined : item.href,
+    class: item.disabled
+      ? 'font-semibold text-secondary-900'
+      : 'text-secondary-500 hover:text-primary-700',
+    disabled: item.disabled
+  }))
+)
 
-  const pageTitle = computed(() => {
-    if (isToursPage.value) return 'Туры в Абхазию';
-    return (
-      seoPage.value?.smallTitle ??
-      (cityName.value ? `${cityName.value}: поиск жилья` : 'Поиск жилья в Абхазии')
-    );
-  });
+const pageTitle = computed(() => {
+  if (isToursPage.value)
+    return 'Туры в Абхазию'
+  return (
+    seoPage.value?.smallTitle
+    ?? (cityName.value
+      ? `${cityName.value}: поиск жилья`
+      : 'Поиск жилья в Абхазии')
+  )
+})
 
-  function getBreadcrumbIcon(title: string, index: number) {
-    if (title === 'Главная') {
-      return 'i-lucide-house';
-    }
-
-    if (title === 'Туры') {
-      return 'i-lucide-plane';
-    }
-
-    if (title === 'Поиск') {
-      return 'i-lucide-search';
-    }
-
-    return index === breadcrumbs.value.length - 1 ? 'i-lucide-bed' : 'i-lucide-map-pin';
+function getBreadcrumbIcon(title: string, index: number) {
+  if (title === 'Главная') {
+    return 'i-lucide-house'
   }
+
+  if (title === 'Туры') {
+    return 'i-lucide-plane'
+  }
+
+  if (title === 'Поиск') {
+    return 'i-lucide-search'
+  }
+
+  return index === breadcrumbs.value.length - 1
+    ? 'i-lucide-bed'
+    : 'i-lucide-map-pin'
+}
 </script>
 
 <template>
@@ -112,7 +116,9 @@
         class="mb-4 flex items-start gap-3 rounded-2xl border border-solid border-neutral-300 bg-primary-100 px-4 py-3 text-primary-800"
       >
         <UIcon aria-hidden="true" name="i-lucide-plane" class="size-5 mt-0.5 shrink-0" />
-        <p class="m-0 text-sm leading-6">{{ modeAlert }}</p>
+        <p class="m-0 text-sm leading-6">
+          {{ modeAlert }}
+        </p>
       </div>
 
       <slot />

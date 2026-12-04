@@ -1,72 +1,72 @@
-import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
-import { hasRequiredScopes as checkRequiredScopes, SCOPES } from '#shared/auth/scopes';
-import { AuthAPI } from '~/modules/Auth/api/auth.api';
-import type { IAuthUser, TUserRoles } from '~/modules/Auth/types/user.types';
+import type { IAuthUser, TUserRoles } from '~/modules/Auth/types/user.types'
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import { hasRequiredScopes as checkRequiredScopes, SCOPES } from '#shared/auth/scopes'
+import { AuthAPI } from '~/modules/Auth/api/auth.api'
 
 export const useAuth = defineStore('auth', () => {
-  const user = ref<IAuthUser | null>(null);
-  const isLoading = ref(false);
-  const isInitialized = ref(false);
-  let refreshPromise: Promise<IAuthUser | null> | null = null;
+  const user = ref<IAuthUser | null>(null)
+  const isLoading = ref(false)
+  const isInitialized = ref(false)
+  let refreshPromise: Promise<IAuthUser | null> | null = null
 
-  const isAuth = computed(() => Boolean(user.value));
-  const role = computed<TUserRoles | null>(() => user.value?.role ?? null);
-  const isAdmin = computed(() => role.value === SCOPES.ADMIN);
-  const isManager = computed(() => role.value === SCOPES.MANAGER);
-  const isTourist = computed(() => role.value === SCOPES.TOURIST);
-  const isLandlord = computed(() => role.value === SCOPES.LANDLORD);
+  const isAuth = computed(() => Boolean(user.value))
+  const role = computed<TUserRoles | null>(() => user.value?.role ?? null)
+  const isAdmin = computed(() => role.value === SCOPES.ADMIN)
+  const isManager = computed(() => role.value === SCOPES.MANAGER)
+  const isTourist = computed(() => role.value === SCOPES.TOURIST)
+  const isLandlord = computed(() => role.value === SCOPES.LANDLORD)
 
   const hasRequiredScopes = (requiredScopes: SCOPES[]) => {
-    return checkRequiredScopes(requiredScopes, user.value);
-  };
+    return checkRequiredScopes(requiredScopes, user.value)
+  }
 
   const setAuthUser = (nextUser: IAuthUser | null) => {
-    user.value = nextUser;
-    isInitialized.value = true;
-  };
+    user.value = nextUser
+    isInitialized.value = true
+  }
 
   const logout = async () => {
     try {
-      await AuthAPI.logout();
+      await AuthAPI.logout()
     } finally {
-      setAuthUser(null);
+      setAuthUser(null)
     }
-  };
+  }
 
   const refreshAuthUser = async () => {
     if (refreshPromise) {
-      return refreshPromise;
+      return refreshPromise
     }
 
     refreshPromise = (async () => {
-      isLoading.value = true;
+      isLoading.value = true
 
       try {
-        const nextUser = await AuthAPI.fetchProfile();
-        setAuthUser(nextUser);
+        const nextUser = await AuthAPI.fetchProfile()
+        setAuthUser(nextUser)
 
-        return nextUser;
+        return nextUser
       } catch {
-        setAuthUser(null);
+        setAuthUser(null)
 
-        return null;
+        return null
       } finally {
-        isLoading.value = false;
-        refreshPromise = null;
+        isLoading.value = false
+        refreshPromise = null
       }
-    })();
+    })()
 
-    return refreshPromise;
-  };
+    return refreshPromise
+  }
 
   const initializeAuthUser = async () => {
     if (isInitialized.value && (import.meta.server || user.value)) {
-      return user.value;
+      return user.value
     }
 
-    return refreshAuthUser();
-  };
+    return refreshAuthUser()
+  }
 
   return {
     user,
@@ -82,6 +82,6 @@ export const useAuth = defineStore('auth', () => {
     setAuthUser,
     initializeAuthUser,
     logout,
-    refreshAuthUser,
-  };
-});
+    refreshAuthUser
+  }
+})

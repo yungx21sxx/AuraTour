@@ -31,24 +31,26 @@ const LETTERS: Record<string, string> = {
   ь: '',
   э: 'e',
   ю: 'yu',
-  я: 'ya',
-};
+  я: 'ya'
+}
 
 export function transliterateRu(value: string) {
-  let result = '';
+  let result = ''
 
   for (const char of value) {
-    const lower = char.toLowerCase();
-    const mapped = LETTERS[lower];
+    const lower = char.toLowerCase()
+    const mapped = LETTERS[lower]
 
     if (mapped == null) {
-      result += char;
-      continue;
+      result += char
+      continue
     }
 
-    const latin = char === lower ? mapped : mapped.charAt(0).toUpperCase() + mapped.slice(1);
-    result += latin;
+    const latin = char === lower
+      ? mapped
+      : mapped.charAt(0).toUpperCase() + mapped.slice(1)
+    result += latin
   }
 
-  return result;
+  return result
 }

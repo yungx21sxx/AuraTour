@@ -35,9 +35,9 @@ const chipIcons: Record<string, string> = {
   'Охраняемая парковка': 'i-lucide-circle-parking',
   'Парковая территория': 'i-lucide-trees',
   'СПА-центр': 'i-lucide-sparkles',
-  'Фитнес-зал': 'i-lucide-dumbbell',
-};
+  'Фитнес-зал': 'i-lucide-dumbbell'
+}
 
 export function chipIcon(name: string) {
-  return chipIcons[name] ?? 'i-lucide-circle-check';
+  return chipIcons[name] ?? 'i-lucide-circle-check'
 }

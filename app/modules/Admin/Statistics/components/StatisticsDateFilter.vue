@@ -1,44 +1,46 @@
 <script setup lang="ts">
-    import { computed } from 'vue';
-  import type { StatisticsDateRange } from '~/modules/Admin/Statistics/types/statistics.types';
-    import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue';
+import type { StatisticsDateRange } from '~/modules/Admin/Statistics/types/statistics.types'
+import { computed } from 'vue'
+import DateRangePickModal from '~/common/ui/base/DateRangePickModal.vue'
 
-  const props = defineProps<{
-    datePickerModal: boolean;
-    dateRange: StatisticsDateRange;
-    formatDate: (date: Date | string) => string;
-  }>();
+const props = defineProps<{
+  datePickerModal: boolean
+  dateRange: StatisticsDateRange
+  formatDate: (date: Date | string) => string
+}>()
 
-  const emit = defineEmits<{
-    'update:datePickerModal': [value: boolean];
-    'update:dateRange': [value: StatisticsDateRange];
-    reset: [];
-  }>();
+const emit = defineEmits<{
+  'update:datePickerModal': [value: boolean]
+  'update:dateRange': [value: StatisticsDateRange]
+  'reset': []
+}>()
 
-  const datePickerModalModel = computed({
-    get: () => props.datePickerModal,
-    set: (value: boolean) => emit('update:datePickerModal', value),
-  });
+const datePickerModalModel = computed({
+  get: () => props.datePickerModal,
+  set: (value: boolean) => emit('update:datePickerModal', value)
+})
 
-  const dateRangeModel = computed({
-    get: () => props.dateRange,
-    set: (value: StatisticsDateRange) => emit('update:dateRange', value),
-  });
+const dateRangeModel = computed({
+  get: () => props.dateRange,
+  set: (value: StatisticsDateRange) => emit('update:dateRange', value)
+})
 
-  const calendarRange = computed({
-    get: () => dateRangeModel.value as never,
-    set: (value) => emit('update:dateRange', value as StatisticsDateRange),
-  });
+const calendarRange = computed({
+  get: () => dateRangeModel.value as never,
+  set: value => emit('update:dateRange', value as StatisticsDateRange)
+})
 
-  const normalizedDateRange = computed(() => {
-    const { start, end } = dateRangeModel.value;
+const normalizedDateRange = computed(() => {
+  const { start, end } = dateRangeModel.value
 
-    if (!start || !end) {
-      return dateRangeModel.value;
-    }
+  if (!start || !end) {
+    return dateRangeModel.value
+  }
 
-    return start <= end ? dateRangeModel.value : { start: end, end: start };
-  });
+  return start <= end
+    ? dateRangeModel.value
+    : { start: end, end: start }
+})
 </script>
 
 <template>
@@ -73,7 +75,9 @@
 
     <DateRangePickModal v-model:range="calendarRange" v-model:is-open="datePickerModalModel" />
 
-    <UButton variant="outline" color="secondary" @click="emit('reset')">Сбросить даты</UButton>
+    <UButton variant="outline" color="secondary" @click="emit('reset')">
+      Сбросить даты
+    </UButton>
   </div>
 </template>
 

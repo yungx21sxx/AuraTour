@@ -1,47 +1,49 @@
 <script setup lang="ts">
-  import StatisticsInsightsSection from '~/modules/Admin/Statistics/components/StatisticsInsightsSection.vue';
-  import StatisticsRevenueCharts from '~/modules/Admin/Statistics/components/StatisticsRevenueCharts.vue';
-  import StatisticsSummaryCards from '~/modules/Admin/Statistics/components/StatisticsSummaryCards.vue';
-  import type {
-    StatisticsCity,
-    StatisticsMetrics,
-    StatisticsMonthlyPoint,
-  } from '~/modules/Admin/Statistics/types/statistics.types';
+import type {
+  StatisticsCity,
+  StatisticsMetrics,
+  StatisticsMonthlyPoint
+} from '~/modules/Admin/Statistics/types/statistics.types'
+import StatisticsInsightsSection from '~/modules/Admin/Statistics/components/StatisticsInsightsSection.vue'
+import StatisticsRevenueCharts from '~/modules/Admin/Statistics/components/StatisticsRevenueCharts.vue'
+import StatisticsSummaryCards from '~/modules/Admin/Statistics/components/StatisticsSummaryCards.vue'
 
-  const props = defineProps<{
-    cities: StatisticsCity[];
-    loading: boolean;
-    metrics: StatisticsMetrics;
-    summaryCharts: StatisticsMonthlyPoint[];
-  }>();
+const props = defineProps<{
+  cities: StatisticsCity[]
+  loading: boolean
+  metrics: StatisticsMetrics
+  summaryCharts: StatisticsMonthlyPoint[]
+}>()
 
-  const currencyFormatter = new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    maximumFractionDigits: 2,
-  });
+const currencyFormatter = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  maximumFractionDigits: 2
+})
 
-  const cityMetricCards: Array<{
-    key: keyof StatisticsMetrics;
-    title: string;
-  }> = [
-    { key: 'submits', title: 'Заявки' },
-    { key: 'bookings', title: 'Брони' },
-    { key: 'whatsup', title: 'WhatsApp' },
-    { key: 'revenue', title: 'Прибыль' },
-  ];
+const cityMetricCards: Array<{
+  key: keyof StatisticsMetrics
+  title: string
+}> = [
+  { key: 'submits', title: 'Заявки' },
+  { key: 'bookings', title: 'Брони' },
+  { key: 'whatsup', title: 'WhatsApp' },
+  { key: 'revenue', title: 'Прибыль' }
+]
 
-  function formatMetricValue(key: keyof StatisticsMetrics, value: number) {
-    return key === 'revenue' ? currencyFormatter.format(value) : String(value);
-  }
+function formatMetricValue(key: keyof StatisticsMetrics, value: number) {
+  return key === 'revenue'
+    ? currencyFormatter.format(value)
+    : String(value)
+}
 
-  const cityAccordionItems = computed(() =>
-    props.cities.map((city) => ({
-      label: city.cityName,
-      value: city.cityName,
-      city,
-    })),
-  );
+const cityAccordionItems = computed(() =>
+  props.cities.map(city => ({
+    label: city.cityName,
+    value: city.cityName,
+    city
+  }))
+)
 </script>
 
 <template>
@@ -64,7 +66,9 @@
     <section v-if="!loading && cities.length > 0" class="mt-6">
       <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h3 class="text-lg font-bold text-slate-900 sm:text-2xl">Статистика по городам</h3>
+          <h3 class="text-lg font-bold text-slate-900 sm:text-2xl">
+            Статистика по городам
+          </h3>
           <p class="mt-1 text-xs text-slate-500 sm:text-sm">
             Сводка по каждому городу и детализация по типам жилья
           </p>
@@ -84,7 +88,7 @@
             'min-h-[52px] w-full touch-manipulation justify-between gap-2 px-0 py-3 hover:bg-slate-900/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#535a92] focus-visible:-outline-offset-2 motion-reduce:transition-none',
           label: 'min-w-0 flex-1 text-left font-normal normal-case tracking-normal',
           content: 'p-0',
-          body: 'px-0 pb-4 pt-0',
+          body: 'px-0 pb-4 pt-0'
         }"
       >
         <template #default="{ item }">

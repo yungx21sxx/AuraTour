@@ -1,62 +1,67 @@
 <script setup lang="ts">
-  import type {
-    ListingLookupItem,
-    ListingLookupResponse,
-  } from '#shared/types/response/listing.response';
-    import { onScopeDispose, ref, watch } from 'vue';
-  import { apiFetch } from '~/common/api/client';
-  
-  const emit = defineEmits<{
-    select: [listing: ListingLookupItem];
-  }>();
+import type {
+  ListingLookupItem,
+  ListingLookupResponse
+} from '#shared/types/response/listing.response'
+import { onScopeDispose, ref, watch } from 'vue'
+import { apiFetch } from '~/common/api/client'
 
-  const searchInput = ref('');
-  const results = ref<ListingLookupItem[]>([]);
-  const loading = ref(false);
-  const searched = ref(false);
-  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+const emit = defineEmits<{
+  select: [listing: ListingLookupItem]
+}>()
 
-  const sourceLabels: Record<ListingLookupItem['sourceType'], string> = {
-    MANUAL: 'Наш объект',
-    ALEAN: 'Алеан',
-  };
+const searchInput = ref('')
+const results = ref<ListingLookupItem[]>([])
+const loading = ref(false)
+const searched = ref(false)
+let searchTimer: ReturnType<typeof setTimeout> | undefined
 
-  onScopeDispose(() => {
-    if (searchTimer) clearTimeout(searchTimer);
-  });
+const sourceLabels: Record<ListingLookupItem['sourceType'], string> = {
+  MANUAL: 'Наш объект',
+  ALEAN: 'Алеан'
+}
 
-  watch(searchInput, (value) => {
-    if (searchTimer) clearTimeout(searchTimer);
-    const query = value.trim();
-    if (query.length < 2) {
-      results.value = [];
-      searched.value = false;
-      loading.value = false;
-      return;
-    }
+onScopeDispose(() => {
+  if (searchTimer)
+    clearTimeout(searchTimer)
+})
 
-    loading.value = true;
-    searchTimer = setTimeout(() => {
-      void lookup(query);
-    }, 300);
-  });
-
-  async function lookup(query: string) {
-    try {
-      const response = await apiFetch<ListingLookupResponse>('/api/listings/lookup', {
-        params: { q: query },
-      });
-      if (searchInput.value.trim() !== query) return;
-      results.value = response.listings;
-      searched.value = true;
-    } catch {
-      if (searchInput.value.trim() !== query) return;
-      results.value = [];
-      searched.value = true;
-    } finally {
-      if (searchInput.value.trim() === query) loading.value = false;
-    }
+watch(searchInput, (value) => {
+  if (searchTimer)
+    clearTimeout(searchTimer)
+  const query = value.trim()
+  if (query.length < 2) {
+    results.value = []
+    searched.value = false
+    loading.value = false
+    return
   }
+
+  loading.value = true
+  searchTimer = setTimeout(() => {
+    void lookup(query)
+  }, 300)
+})
+
+async function lookup(query: string) {
+  try {
+    const response = await apiFetch<ListingLookupResponse>('/api/listings/lookup', {
+      params: { q: query }
+    })
+    if (searchInput.value.trim() !== query)
+      return
+    results.value = response.listings
+    searched.value = true
+  } catch {
+    if (searchInput.value.trim() !== query)
+      return
+    results.value = []
+    searched.value = true
+  } finally {
+    if (searchInput.value.trim() === query)
+      loading.value = false
+  }
+}
 </script>
 
 <template>

@@ -1,4 +1,4 @@
-import { defineEventHandler, sendRedirect } from 'h3';
+import { defineEventHandler, sendRedirect } from 'h3'
 
 export default defineEventHandler(async (event) => {
   const params = new URLSearchParams({
@@ -7,11 +7,11 @@ export default defineEventHandler(async (event) => {
     display: 'page',
     scope: 'email',
     response_type: 'code',
-    v: '5.131',
-  });
+    v: '5.131'
+  })
 
-  const vkAuthUrl = `https://oauth.vk.com/authorize?${params.toString()}`;
+  const vkAuthUrl = `https://oauth.vk.com/authorize?${params.toString()}`
 
   // Перенаправляем пользователя на VK
-  return sendRedirect(event, vkAuthUrl);
-});
+  return sendRedirect(event, vkAuthUrl)
+})

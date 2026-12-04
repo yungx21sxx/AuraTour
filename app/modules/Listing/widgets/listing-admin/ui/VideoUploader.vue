@@ -1,125 +1,131 @@
 <script setup lang="ts">
-  import type { VideoUploadResponse } from '#shared/types/response/listing-update-data.response';
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
+import type { VideoUploadResponse } from '#shared/types/response/listing-update-data.response'
+import { apiFetch, readApiErrorMessage } from '~/common/api/client'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import useListing from '~/modules/Listing/entities/listing/model/useListing'
 
-  const { listing, initListingData } = useListing();
+const { listing, initListingData } = useListing()
 
-  const loaded = ref(false);
-  const uploadForm = reactive({
-    title: null as string | null,
-    file: null as File | null,
-  });
-  function validate(form: { title: string | null; file: File | null }) {
-    const errors: { name: string; message: string }[] = [];
-    if (!form.title?.trim()) errors.push({ name: 'title', message: 'Введите заголовок.' });
-    if (!(form.file instanceof File)) errors.push({ name: 'file', message: 'Загрузите видео.' });
-    return errors;
-  }
-  const videoUploading = ref(false);
-  const videoProcessing = ref(false);
-  const uploadProgress = ref(0);
-  const deleteLoading = ref(false);
-  const currentVideos = computed(() => listing.value?.videos ?? []);
+const loaded = ref(false)
+const uploadForm = reactive({
+  title: null as string | null,
+  file: null as File | null
+})
+function validate(form: { title: string | null, file: File | null }) {
+  const errors: { name: string, message: string }[] = []
+  if (!form.title?.trim())
+    errors.push({ name: 'title', message: 'Введите заголовок.' })
+  if (!(form.file instanceof File))
+    errors.push({ name: 'file', message: 'Загрузите видео.' })
+  return errors
+}
+const videoUploading = ref(false)
+const videoProcessing = ref(false)
+const uploadProgress = ref(0)
+const deleteLoading = ref(false)
+const currentVideos = computed(() => listing.value?.videos ?? [])
 
-  onMounted(() => {
-    loaded.value = true;
-  });
+onMounted(() => {
+  loaded.value = true
+})
 
-  async function reloadListing() {
-    if (!listing.value?.id) {
-      return;
-    }
-
-    const updatedListing = await apiFetch(`/api/listing/${listing.value.id}`);
-    initListingData(updatedListing);
+async function reloadListing() {
+  if (!listing.value?.id) {
+    return
   }
 
-  async function onSubmit() {
-    if (!listing.value?.id) {
-      alert('Заполните форму и выберите файл для загрузки.');
-      return;
-    }
+  const updatedListing = await apiFetch(`/api/listing/${listing.value.id}`)
+  initListingData(updatedListing)
+}
 
-    const file = uploadForm.file;
-    const title = uploadForm.title;
-    if (!(file instanceof File) || !title) {
-      return;
-    }
+async function onSubmit() {
+  if (!listing.value?.id) {
+    alert('Заполните форму и выберите файл для загрузки.')
+    return
+  }
 
-    const formData = new FormData();
-    formData.append('video', file);
-    formData.append('title', title);
-    formData.append('listingId', String(listing.value.id));
+  const file = uploadForm.file
+  const title = uploadForm.title
+  if (!(file instanceof File) || !title) {
+    return
+  }
 
-    try {
-      videoUploading.value = true;
-      uploadProgress.value = 0;
+  const formData = new FormData()
+  formData.append('video', file)
+  formData.append('title', title)
+  formData.append('listingId', String(listing.value.id))
 
-      const response = await new Promise<VideoUploadResponse>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/api/video/upload');
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable) {
-            uploadProgress.value = Math.round((event.loaded / event.total) * 100);
-          }
-        };
-        xhr.onload = () => {
-          if (xhr.status === 200) {
-            resolve(JSON.parse(xhr.response));
-            return;
-          }
+  try {
+    videoUploading.value = true
+    uploadProgress.value = 0
 
-          reject(new Error(`Ошибка загрузки: ${xhr.statusText}`));
-        };
-        xhr.onerror = () => reject(new Error('Ошибка сети.'));
-        xhr.send(formData);
-      });
-
-      if (!response) {
-        throw new Error('Видео не было загружено');
+    const response = await new Promise<VideoUploadResponse>((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.open('POST', '/api/video/upload')
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          uploadProgress.value = Math.round((event.loaded / event.total) * 100)
+        }
       }
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          resolve(JSON.parse(xhr.response))
+          return
+        }
 
-      videoProcessing.value = true;
-      await reloadListing();
-      alert('Видео успешно загружено и обработано.');
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error && error.message ? error.message : 'Ошибка загрузки видео.';
+        reject(new Error(`Ошибка загрузки: ${xhr.statusText}`))
+      }
+      xhr.onerror = () => reject(new Error('Ошибка сети.'))
+      xhr.send(formData)
+    })
 
-      alert(message);
-    } finally {
-      videoUploading.value = false;
-      videoProcessing.value = false;
-      uploadProgress.value = 0;
-      uploadForm.title = null;
-      uploadForm.file = null;
+    if (!response) {
+      throw new Error('Видео не было загружено')
     }
+
+    videoProcessing.value = true
+    await reloadListing()
+    alert('Видео успешно загружено и обработано.')
+  } catch (error: unknown) {
+    const message
+      = error instanceof Error && error.message
+        ? error.message
+        : 'Ошибка загрузки видео.'
+
+    alert(message)
+  } finally {
+    videoUploading.value = false
+    videoProcessing.value = false
+    uploadProgress.value = 0
+    uploadForm.title = null
+    uploadForm.file = null
+  }
+}
+
+async function deleteVideo(videoId: number) {
+  if (!listing.value?.id) {
+    return
   }
 
-  async function deleteVideo(videoId: number) {
-    if (!listing.value?.id) {
-      return;
-    }
-
-    try {
-      deleteLoading.value = true;
-      await apiFetch(`/api/video/${videoId}`, {
-        method: 'DELETE',
-      });
-      await reloadListing();
-    } catch (error: unknown) {
-      alert(readApiErrorMessage(error, 'Ошибка удаления видео.'));
-    } finally {
-      deleteLoading.value = false;
-    }
+  try {
+    deleteLoading.value = true
+    await apiFetch(`/api/video/${videoId}`, {
+      method: 'DELETE'
+    })
+    await reloadListing()
+  } catch (error: unknown) {
+    alert(readApiErrorMessage(error, 'Ошибка удаления видео.'))
+  } finally {
+    deleteLoading.value = false
   }
+}
 </script>
 
 <template>
   <section v-if="loaded && listing" class="mb-8">
-    <h3 class="m-0 text-lg font-semibold text-secondary-900">Загрузка видео</h3>
+    <h3 class="m-0 text-lg font-semibold text-secondary-900">
+      Загрузка видео
+    </h3>
     <p class="mt-2 max-w-prose text-sm leading-6 text-secondary-500">
       Видео загружать не обязательно. Введите заголовок, затем выберите файл. Видео добавляются по
       одному, максимум 500 МБ. Пока файл обрабатывается, ничего больше не загружайте. Готовое видео
@@ -153,7 +159,9 @@
             :style="{ width: `${uploadProgress}%` }"
           />
         </div>
-        <p class="mt-1 text-sm text-secondary-500">{{ uploadProgress }}% загружено</p>
+        <p class="mt-1 text-sm text-secondary-500">
+          {{ uploadProgress }}% загружено
+        </p>
       </div>
       <p v-if="uploadProgress === 100" class="text-sm text-secondary-500">
         Видео обрабатывается. Можно покинуть страницу.
@@ -167,8 +175,12 @@
       <article v-for="video of currentVideos" :key="video.id" class="border-t border-neutral-200 pt-6">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <p class="m-0 text-base font-semibold text-secondary-900">{{ video.title }}</p>
-            <p class="mt-1 text-sm text-secondary-500">Длина: {{ video.formatedDuration }}</p>
+            <p class="m-0 text-base font-semibold text-secondary-900">
+              {{ video.title }}
+            </p>
+            <p class="mt-1 text-sm text-secondary-500">
+              Длина: {{ video.formatedDuration }}
+            </p>
           </div>
           <UButton
             :loading="deleteLoading"
@@ -180,7 +192,7 @@
           </UButton>
         </div>
         <video class="mt-3 aspect-video w-full rounded-xl" controls preload="metadata" playsinline>
-          <source :src="video.url" type="video/mp4" />
+          <source :src="video.url" type="video/mp4">
           Ваш браузер не поддерживает HTML5-видео.
         </video>
       </article>

@@ -1,60 +1,60 @@
 // Общая половина двух чекаутов: даты, гости, модалка дат, флаги отправки.
 // loadPrice и loadOffers остаются в своих сторах.
 
-import type { LocationQuery } from 'vue-router';
-import { formatLocalDate, formatStayQuery, parseStayQuery } from '#shared/booking/stayQuery';
+import type { LocationQuery } from 'vue-router'
 import type {
   BookingDatesState,
-  BookingPeopleCount,
-} from '~/modules/Listing/entities/booking/model/checkout.types';
+  BookingPeopleCount
+} from '~/modules/Listing/entities/booking/model/checkout.types'
+import { formatLocalDate, formatStayQuery, parseStayQuery } from '#shared/booking/stayQuery'
 
 export function createCheckoutInteraction() {
   const bookingDates = ref<BookingDatesState>({
     checkIn: null,
-    checkOut: null,
-  });
+    checkOut: null
+  })
   const peopleCount = ref<BookingPeopleCount>({
     adults: 2,
     children: 0,
-    childrenAges: [],
-  });
-  const dateModalOpen = ref(false);
-  const submitPending = ref(false);
-  const submitError = ref(false);
-  const submitSuccess = ref(false);
+    childrenAges: []
+  })
+  const dateModalOpen = ref(false)
+  const submitPending = ref(false)
+  const submitError = ref(false)
+  const submitSuccess = ref(false)
 
   function resetInteraction() {
     bookingDates.value = {
       checkIn: null,
-      checkOut: null,
-    };
+      checkOut: null
+    }
     peopleCount.value = {
       adults: 2,
       children: 0,
-      childrenAges: [],
-    };
-    dateModalOpen.value = false;
-    submitPending.value = false;
-    submitError.value = false;
-    submitSuccess.value = false;
+      childrenAges: []
+    }
+    dateModalOpen.value = false
+    submitPending.value = false
+    submitError.value = false
+    submitSuccess.value = false
   }
 
   function applyStayQuery(query: LocationQuery) {
-    const stay = parseStayQuery(query);
+    const stay = parseStayQuery(query)
     bookingDates.value = {
       checkIn: stay.checkIn,
-      checkOut: stay.checkOut,
-    };
+      checkOut: stay.checkOut
+    }
     peopleCount.value = {
       adults: stay.adults,
       children: stay.children,
-      childrenAges: [...stay.childrenAges],
-    };
+      childrenAges: [...stay.childrenAges]
+    }
   }
 
-  function handleDateSave(dates: { from: Date; to: Date }) {
-    bookingDates.value.checkIn = dates.from;
-    bookingDates.value.checkOut = dates.to;
+  function handleDateSave(dates: { from: Date, to: Date }) {
+    bookingDates.value.checkIn = dates.from
+    bookingDates.value.checkOut = dates.to
   }
 
   function stayQuery() {
@@ -63,19 +63,19 @@ export function createCheckoutInteraction() {
       checkOut: bookingDates.value.checkOut,
       adults: peopleCount.value.adults,
       children: peopleCount.value.children,
-      childrenAges: peopleCount.value.childrenAges,
-    });
+      childrenAges: peopleCount.value.childrenAges
+    })
   }
 
   function stayApiDates() {
     if (!bookingDates.value.checkIn || !bookingDates.value.checkOut) {
-      return null;
+      return null
     }
 
     return {
       checkIn: formatLocalDate(bookingDates.value.checkIn),
-      checkOut: formatLocalDate(bookingDates.value.checkOut),
-    };
+      checkOut: formatLocalDate(bookingDates.value.checkOut)
+    }
   }
 
   return {
@@ -89,6 +89,6 @@ export function createCheckoutInteraction() {
     applyStayQuery,
     handleDateSave,
     stayQuery,
-    stayApiDates,
-  };
+    stayApiDates
+  }
 }

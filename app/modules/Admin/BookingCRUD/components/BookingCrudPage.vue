@@ -1,90 +1,90 @@
 <script setup lang="ts">
-    import { computed, ref } from 'vue';
-    import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
-  import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
-  import { ADMIN_BOOKING_STATUS_OPTIONS } from '~/modules/Admin/Booking/model/adminBookingEditModal';
-  import BookingErrorAlert from '~/modules/Admin/BookingCRUD/components/BookingErrorAlert.vue';
-  import BookingGuestSection from '~/modules/Admin/BookingCRUD/components/BookingGuestSection.vue';
-  import BookingListingSearch from '~/modules/Admin/BookingCRUD/components/BookingListingSearch.vue';
-  import BookingPricePanel from '~/modules/Admin/BookingCRUD/components/BookingPricePanel.vue';
-  import BookingRoomSelect from '~/modules/Admin/BookingCRUD/components/BookingRoomSelect.vue';
-  import { useBookingCrud } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud';
+import { computed, ref } from 'vue'
+import UserSearchDialog from '~/common/ui/booking/admin/UserSearchDialog.vue'
+import { ADMIN_BOOKING_STATUS_OPTIONS } from '~/modules/Admin/Booking/model/adminBookingEditModal'
+import BookingErrorAlert from '~/modules/Admin/BookingCRUD/components/BookingErrorAlert.vue'
+import BookingGuestSection from '~/modules/Admin/BookingCRUD/components/BookingGuestSection.vue'
+import BookingListingSearch from '~/modules/Admin/BookingCRUD/components/BookingListingSearch.vue'
+import BookingPricePanel from '~/modules/Admin/BookingCRUD/components/BookingPricePanel.vue'
+import BookingRoomSelect from '~/modules/Admin/BookingCRUD/components/BookingRoomSelect.vue'
+import { useBookingCrud } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud'
+import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue'
+import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue'
+import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue'
 
-  const props = defineProps<{
-    mode: 'create' | 'edit';
-    bookingId?: number | null;
-  }>();
+const props = defineProps<{
+  mode: 'create' | 'edit'
+  bookingId?: number | null
+}>()
 
-  const userSearchOpen = ref(false);
-  const {
-    pageLoading,
-    pageError,
-    listingLoading,
-    listingError,
-    isEdit,
-    isAlean,
-    hasRooms,
-    objectTitle,
-    objectAddress,
-    pageTitle,
-    bookingDates,
-    peopleCount,
-    dateModalOpen,
-    rooms,
-    roomId,
-    selectedRoom,
-    summaryImage,
-    calculation,
-    selectedOfferKey,
-    offerMissing,
-    offersLoading,
-    offersError,
-    priceLoading,
-    priceError,
-    calculatedPrice,
-    customTotal,
-    customPrepay,
-    manualPacketName,
-    manualPlacingName,
-    effectiveTotal,
-    effectivePrepay,
-    effectiveDaily,
-    stayNights,
-    guestForm,
-    chosenUserLabel,
-    submitPending,
-    submitError,
-    submitSuccess,
-    formatAccommodation,
-    selectListing,
-    clearListing,
-    handleDateSave,
-    onTotalInput,
-    onPrepayInput,
-    resetCustomPrices,
-    applyUser,
-    submitBooking,
-    listingReady,
-  } = useBookingCrud(
-    () => props.mode,
-    () => props.bookingId ?? null,
-  );
+const userSearchOpen = ref(false)
+const {
+  pageLoading,
+  pageError,
+  listingLoading,
+  listingError,
+  isEdit,
+  isAlean,
+  hasRooms,
+  objectTitle,
+  objectAddress,
+  pageTitle,
+  bookingDates,
+  peopleCount,
+  dateModalOpen,
+  rooms,
+  roomId,
+  selectedRoom,
+  summaryImage,
+  calculation,
+  selectedOfferKey,
+  offerMissing,
+  offersLoading,
+  offersError,
+  priceLoading,
+  priceError,
+  calculatedPrice,
+  customTotal,
+  customPrepay,
+  manualPacketName,
+  manualPlacingName,
+  effectiveTotal,
+  effectivePrepay,
+  effectiveDaily,
+  stayNights,
+  guestForm,
+  chosenUserLabel,
+  submitPending,
+  submitError,
+  submitSuccess,
+  formatAccommodation,
+  selectListing,
+  clearListing,
+  handleDateSave,
+  onTotalInput,
+  onPrepayInput,
+  resetCustomPrices,
+  applyUser,
+  submitBooking,
+  listingReady
+} = useBookingCrud(
+  () => props.mode,
+  () => props.bookingId ?? null
+)
 
-  const offers = computed(() => calculation.value?.offers ?? []);
-  const headerTitle = computed(() => (listingReady.value ? pageTitle.value : 'Новая бронь'));
-  const headerLead = computed(() => {
-    if (!listingReady.value) {
-      return 'Найдите объект по названию. Затем укажите даты, номер и гостя.';
-    }
+const offers = computed(() => calculation.value?.offers ?? [])
+const headerTitle = computed(() => (listingReady.value ? pageTitle.value : 'Новая бронь'))
+const headerLead = computed(() => {
+  if (!listingReady.value) {
+    return 'Найдите объект по названию. Затем укажите даты, номер и гостя.'
+  }
 
-    return isEdit.value ? 'Измените даты, гостя или стоимость.' : 'Укажите даты, номер и гостя.';
-  });
+  return isEdit.value ? 'Измените даты, гостя или стоимость.' : 'Укажите даты, номер и гостя.'
+})
 
-  useHead(() => ({
-    title: isEdit.value ? pageTitle.value : 'Новая бронь',
-  }));
+useHead(() => ({
+  title: isEdit.value ? pageTitle.value : 'Новая бронь'
+}))
 </script>
 
 <template>
@@ -111,8 +111,12 @@
           <UIcon name="i-lucide-clipboard-clock" class="size-6" />
         </span>
         <div class="booking-desk__titles">
-          <h1 class="booking-desk__title">{{ headerTitle }}</h1>
-          <p class="booking-desk__lead">{{ headerLead }}</p>
+          <h1 class="booking-desk__title">
+            {{ headerTitle }}
+          </h1>
+          <p class="booking-desk__lead">
+            {{ headerLead }}
+          </p>
         </div>
         <UFormField
           v-if="listingReady && !submitSuccess"
@@ -125,7 +129,7 @@
             :items="
               ADMIN_BOOKING_STATUS_OPTIONS.map((option) => ({
                 label: option.text,
-                value: option.value,
+                value: option.value
               }))
             "
             value-key="value"
@@ -149,7 +153,9 @@
       <p>
         {{ isEdit ? 'Данные бронирования обновлены.' : 'Бронь сохранена и появится в списке.' }}
       </p>
-      <UButton color="primary" variant="solid" to="/admin/bookings">К списку броней</UButton>
+      <UButton color="primary" variant="solid" to="/admin/bookings">
+        К списку броней
+      </UButton>
     </section>
 
     <section v-else-if="!listingReady" class="booking-sheet">

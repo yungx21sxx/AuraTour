@@ -1,36 +1,40 @@
 <script setup lang="ts">
-  import { getWordWithProperEnding } from '#shared/utils/wordForms';
-  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
-  import ListingRoomItem from '~/modules/Listing/widgets/listing-page/ui/ListingRoomItem.vue';
-  import VTitle from '~/common/ui/base/VTitle.vue';
+import { getWordWithProperEnding } from '#shared/utils/wordForms'
+import VTitle from '~/common/ui/base/VTitle.vue'
+import { useListingPageContext } from '~/modules/Listing/features/listing-session'
+import ListingRoomItem from '~/modules/Listing/widgets/listing-page/ui/ListingRoomItem.vue'
 
-  const { document, stay, quote, openDatePicker } = useListingPageContext();
-  const listing = computed(() =>
-    document.value?.source === 'MANUAL' ? document.value.listing : null,
-  );
-  const rooms = computed(() => (quote.value?.source === 'MANUAL' ? quote.value.rooms : []));
-  const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut));
+const { document, stay, quote, openDatePicker } = useListingPageContext()
+const listing = computed(() =>
+  document.value?.source === 'MANUAL'
+    ? document.value.listing
+    : null
+)
+const rooms = computed(() => (quote.value?.source === 'MANUAL'
+  ? quote.value.rooms
+  : []))
+const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut))
 
-  const extraPlacesInfo = computed(() => {
-    const extraPlacePrice = listing.value?.extraPlacePrice ?? null;
-    const extraPlaceFreeAge = listing.value?.extraPlaceFreeAge ?? null;
+const extraPlacesInfo = computed(() => {
+  const extraPlacePrice = listing.value?.extraPlacePrice ?? null
+  const extraPlaceFreeAge = listing.value?.extraPlaceFreeAge ?? null
 
-    if (extraPlacePrice === null) {
-      return null;
-    }
+  if (extraPlacePrice === null) {
+    return null
+  }
 
-    let result = 'Дополнительное место';
+  const parts = [
+    extraPlacePrice > 0
+      ? `за ${extraPlacePrice.toLocaleString('ru-RU')} ₽`
+      : 'бесплатно'
+  ]
 
-    if (extraPlacePrice > 0) {
-      result += ` за ${extraPlacePrice.toLocaleString('ru-RU')} ₽`;
-    }
+  if (extraPlaceFreeAge && extraPlaceFreeAge > 0) {
+    parts.push(`дети до ${getWordWithProperEnding(extraPlaceFreeAge, 'год')} бесплатно`)
+  }
 
-    if (extraPlaceFreeAge && extraPlaceFreeAge > 0) {
-      result += `, дети до ${getWordWithProperEnding(extraPlaceFreeAge, 'год')} бесплатно`;
-    }
-
-    return result;
-  });
+  return parts.join(', ')
+})
 </script>
 
 <template>
@@ -43,7 +47,13 @@
         </UButton>
       </template>
     </UAlert>
-    <UAlert v-if="extraPlacesInfo" title="Дополнительное место" description="extraPlacesInfo" class="mb-6" color="info" variant="subtle" />
+    <UAlert
+      v-if="extraPlacesInfo"
+      title="Дополнительное место"
+      :description="extraPlacesInfo"
+      class="mb-6"
+      variant="subtle"
+    />
     <div class="space-y-2">
       <ListingRoomItem v-for="room of rooms" :key="room.id" :room="room" />
     </div>

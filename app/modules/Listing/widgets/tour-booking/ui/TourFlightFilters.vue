@@ -1,118 +1,121 @@
 <script setup lang="ts">
-  import type {
-    TourBaggageFilter,
-    TourDeparturePeriod,
-    TourFlightFilterOptions,
-    TourFlightFilters,
-    TourFlightSort,
-    TourRefundFilter,
-  } from '~/modules/Listing/features/tour-booking';
+import type {
+  TourBaggageFilter,
+  TourDeparturePeriod,
+  TourFlightFilterOptions,
+  TourFlightFilters,
+  TourRefundFilter
+} from '~/modules/Listing/features/tour-booking'
 
-  const filters = defineModel<TourFlightFilters>({ required: true });
+const props = defineProps<{
+  options: TourFlightFilterOptions
+}>()
 
-  const props = defineProps<{
-    options: TourFlightFilterOptions;
-  }>();
+const filters = defineModel<TourFlightFilters>({ required: true })
 
-  const sortOptions = [
-    { value: 'cheapest', label: 'Сначала дешевле' },
-    { value: 'expensive', label: 'Сначала дороже' },
-    { value: 'earliest', label: 'Ранний вылет' },
-    { value: 'latest', label: 'Поздний вылет' },
-  ];
+const sortOptions = [
+  { value: 'cheapest', label: 'Сначала дешевле' },
+  { value: 'expensive', label: 'Сначала дороже' },
+  { value: 'earliest', label: 'Ранний вылет' },
+  { value: 'latest', label: 'Поздний вылет' }
+]
 
-  const baggageOptions: Array<{ value: TourBaggageFilter; label: string }> = [
-    { value: 'any', label: 'Не важно' },
-    { value: 'included', label: 'Багаж включён' },
-    { value: 'none', label: 'Без багажа' },
-  ];
+const baggageOptions: Array<{ value: TourBaggageFilter, label: string }> = [
+  { value: 'any', label: 'Не важно' },
+  { value: 'included', label: 'Багаж включён' },
+  { value: 'none', label: 'Без багажа' }
+]
 
-  const refundOptions: Array<{ value: TourRefundFilter; label: string }> = [
-    { value: 'any', label: 'Не важно' },
-    { value: 'refundable', label: 'Возвратный' },
-    { value: 'nonrefundable', label: 'Невозвратный' },
-  ];
+const refundOptions: Array<{ value: TourRefundFilter, label: string }> = [
+  { value: 'any', label: 'Не важно' },
+  { value: 'refundable', label: 'Возвратный' },
+  { value: 'nonrefundable', label: 'Невозвратный' }
+]
 
-  const periodOptions: Array<{ value: TourDeparturePeriod; label: string }> = [
-    { value: 'morning', label: 'Утро, 05:00–11:59' },
-    { value: 'day', label: 'День, 12:00–17:59' },
-    { value: 'evening', label: 'Вечер и ночь, 18:00–04:59' },
-  ];
+const periodOptions: Array<{ value: TourDeparturePeriod, label: string }> = [
+  { value: 'morning', label: 'Утро, 05:00–11:59' },
+  { value: 'day', label: 'День, 12:00–17:59' },
+  { value: 'evening', label: 'Вечер и ночь, 18:00–04:59' }
+]
 
-  const showPrice = computed(() => props.options.priceMax > props.options.priceMin);
-  const showDepartureCarriers = computed(() => props.options.departureCarriers.length > 0);
-  const showArrivalCarriers = computed(() => props.options.arrivalCarriers.length > 0);
-  const showDepartureAirports = computed(() => props.options.departureAirports.length > 1);
-  const showArrivalAirports = computed(() => props.options.arrivalAirports.length > 1);
+const showPrice = computed(() => props.options.priceMax > props.options.priceMin)
+const showDepartureCarriers = computed(() => props.options.departureCarriers.length > 0)
+const showArrivalCarriers = computed(() => props.options.arrivalCarriers.length > 0)
+const showDepartureAirports = computed(() => props.options.departureAirports.length > 1)
+const showArrivalAirports = computed(() => props.options.arrivalAirports.length > 1)
 
-  function toggleDepartureCarrier(carrier: string, selected: boolean) {
+function toggleDepartureCarrier(carrier: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    departureCarriers: selected
+      ? [...filters.value.departureCarriers, carrier]
+      : filters.value.departureCarriers.filter(item => item !== carrier)
+  }
+}
+
+function toggleArrivalCarrier(carrier: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    arrivalCarriers: selected
+      ? [...filters.value.arrivalCarriers, carrier]
+      : filters.value.arrivalCarriers.filter(item => item !== carrier)
+  }
+}
+
+function toggleDepartureAirport(airport: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    departureAirports: selected
+      ? [...filters.value.departureAirports, airport]
+      : filters.value.departureAirports.filter(item => item !== airport)
+  }
+}
+
+function toggleArrivalAirport(airport: string, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    arrivalAirports: selected
+      ? [...filters.value.arrivalAirports, airport]
+      : filters.value.arrivalAirports.filter(item => item !== airport)
+  }
+}
+
+function togglePeriod(period: TourDeparturePeriod, selected: boolean) {
+  filters.value = {
+    ...filters.value,
+    departurePeriods: selected
+      ? [...filters.value.departurePeriods, period]
+      : filters.value.departurePeriods.filter(item => item !== period)
+  }
+}
+
+const priceInputsValues = computed<[number, number]>({
+  get() {
+    return [filters.value.priceFrom, filters.value.priceTo]
+  },
+  set(value) {
     filters.value = {
       ...filters.value,
-      departureCarriers: selected
-        ? [...filters.value.departureCarriers, carrier]
-        : filters.value.departureCarriers.filter((item) => item !== carrier),
-    };
+      priceFrom: Number(value[0]),
+      priceTo: Number(value[1])
+    }
   }
-
-  function toggleArrivalCarrier(carrier: string, selected: boolean) {
-    filters.value = {
-      ...filters.value,
-      arrivalCarriers: selected
-        ? [...filters.value.arrivalCarriers, carrier]
-        : filters.value.arrivalCarriers.filter((item) => item !== carrier),
-    };
-  }
-
-  function toggleDepartureAirport(airport: string, selected: boolean) {
-    filters.value = {
-      ...filters.value,
-      departureAirports: selected
-        ? [...filters.value.departureAirports, airport]
-        : filters.value.departureAirports.filter((item) => item !== airport),
-    };
-  }
-
-  function toggleArrivalAirport(airport: string, selected: boolean) {
-    filters.value = {
-      ...filters.value,
-      arrivalAirports: selected
-        ? [...filters.value.arrivalAirports, airport]
-        : filters.value.arrivalAirports.filter((item) => item !== airport),
-    };
-  }
-
-  function togglePeriod(period: TourDeparturePeriod, selected: boolean) {
-    filters.value = {
-      ...filters.value,
-      departurePeriods: selected
-        ? [...filters.value.departurePeriods, period]
-        : filters.value.departurePeriods.filter((item) => item !== period),
-    };
-  }
-
-  const priceInputsValues = computed<[number, number]>({
-    get() {
-      return [filters.value.priceFrom, filters.value.priceTo];
-    },
-    set(value) {
-      filters.value = {
-        ...filters.value,
-        priceFrom: Number(value[0]),
-        priceTo: Number(value[1]),
-      };
-    },
-  });
+})
 </script>
 
 <template>
   <div class="flex flex-col gap-5">
     <section class="flex min-w-0 flex-col gap-2">
-      <p class="m-0 text-sm font-semibold leading-5 text-secondary-900">Сортировка</p>
+      <p class="m-0 text-sm font-semibold leading-5 text-secondary-900">
+        Сортировка
+      </p>
       <USelect v-model="filters.sort" :items="sortOptions" value-key="value" label-key="label" />
     </section>
 
     <section v-if="showPrice" class="flex min-w-0 flex-col gap-3">
-      <p class="m-0 text-sm font-semibold leading-5 text-secondary-900">Цена тура</p>
+      <p class="m-0 text-sm font-semibold leading-5 text-secondary-900">
+        Цена тура
+      </p>
       <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
         <UInput
           :model-value="priceInputsValues[0]"

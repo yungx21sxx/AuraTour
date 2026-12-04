@@ -1,35 +1,35 @@
-import { prisma } from '#server/db/prisma';
-import type { ListingReviewItem, ListingReviewsPage } from '#shared/types/response/review.response';
+import type { ListingReviewItem, ListingReviewsPage } from '#shared/types/response/review.response'
+import { prisma } from '#server/db/prisma'
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 10
 
-type SessionUser = {
-  id: number;
-  name: string;
-  surname?: string | null;
-  role: string;
-};
+interface SessionUser {
+  id: number
+  name: string
+  surname?: string | null
+  role: string
+}
 
 function displayRating(rating: number) {
-  return Number((rating * 2).toFixed(1));
+  return Number((rating * 2).toFixed(1))
 }
 
 function accountName(user: SessionUser) {
-  const name = [user.name, user.surname].filter(Boolean).join(' ').trim();
-  return name || 'Гость';
+  const name = [user.name, user.surname].filter(Boolean).join(' ').trim()
+  return name || 'Гость'
 }
 
 function toItem(
   row: {
-    id: number;
-    userName: string | null;
-    reviewedAt: Date;
-    text: string;
-    source: ListingReviewItem['source'];
-    serviceLiked: boolean | null;
-    rating: number | null;
+    id: number
+    userName: string | null
+    reviewedAt: Date
+    text: string
+    source: ListingReviewItem['source']
+    serviceLiked: boolean | null
+    rating: number | null
   },
-  showRating: boolean,
+  showRating: boolean
 ): ListingReviewItem {
   return {
     id: row.id,
@@ -38,66 +38,87 @@ function toItem(
     text: row.text,
     source: row.source,
     serviceLiked: row.serviceLiked,
-    rating: showRating && row.rating != null ? displayRating(row.rating) : null,
-  };
+    rating: showRating && row.rating != null
+      ? displayRating(row.rating)
+      : null
+  }
 }
 
 export async function getManualReviewSummary(listingId: number) {
   const [stats, reviewCount] = await Promise.all([
     prisma.review.aggregate({
-      where: { listingId, rating: { not: null } },
-      _avg: { rating: true },
+      where: {
+        listingId,
+        rating: { not: null }
+      },
+      _avg: { rating: true }
     }),
-    prisma.review.count({ where: { listingId } }),
-  ]);
+    prisma.review.count({
+      where: { listingId }
+    })
+  ])
 
   return {
-    averageRating: stats._avg.rating == null ? null : displayRating(stats._avg.rating),
-    reviewCount,
-  };
+    averageRating: stats._avg.rating == null
+      ? null
+      : displayRating(stats._avg.rating),
+    reviewCount
+  }
 }
 
 async function manualAverage(listingId: number) {
   const stats = await prisma.review.aggregate({
-    where: { listingId, rating: { not: null } },
-    _avg: { rating: true },
-  });
+    where: {
+      listingId,
+      rating: { not: null }
+    },
+    _avg: { rating: true }
+  })
 
-  return stats._avg.rating == null ? null : displayRating(stats._avg.rating);
+  return stats._avg.rating == null
+    ? null
+    : displayRating(stats._avg.rating)
 }
 
 export async function getListingReviewsPage(
   listingId: number,
   requestedPage: number,
-  userId: number | null,
+  userId: number | null
 ): Promise<ListingReviewsPage | null> {
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
-    select: { id: true, sourceType: true },
-  });
+    select: { id: true, sourceType: true }
+  })
 
   if (!listing) {
-    return null;
+    return null
   }
 
-  const showRating = listing.sourceType === 'MANUAL';
+  const showRating = listing.sourceType === 'MANUAL'
   const [total, hasOwnReview, averageRating] = await Promise.all([
-    prisma.review.count({ where: { listingId } }),
+    prisma.review.count({
+      where: { listingId }
+    }),
     userId
       ? prisma.review
           .findFirst({
             where: { listingId, userId, source: 'USER' },
-            select: { id: true },
+            select: { id: true }
           })
           .then(Boolean)
       : Promise.resolve(false),
-    showRating ? manualAverage(listingId) : Promise.resolve(null),
-  ]);
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const page = Math.min(Math.max(requestedPage, 1), pageCount);
+    showRating
+      ? manualAverage(listingId)
+      : Promise.resolve(null)
+  ])
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const page = Math.min(Math.max(requestedPage, 1), pageCount)
   const rows = await prisma.review.findMany({
     where: { listingId },
-    orderBy: [{ reviewedAt: 'desc' }, { id: 'desc' }],
+    orderBy: [
+      { reviewedAt: 'desc' },
+      { id: 'desc' }
+    ],
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
     select: {
@@ -107,9 +128,9 @@ export async function getListingReviewsPage(
       text: true,
       source: true,
       serviceLiked: true,
-      rating: true,
-    },
-  });
+      rating: true
+    }
+  })
 
   return {
     sourceType: listing.sourceType,
@@ -118,71 +139,73 @@ export async function getListingReviewsPage(
     page,
     pageSize: PAGE_SIZE,
     hasOwnReview,
-    items: rows.map((row) => toItem(row, showRating)),
-  };
+    items: rows.map(row => toItem(row, showRating))
+  }
 }
 
 export async function createListingReview(
   listingId: number,
   user: SessionUser,
-  input: { text: string; rating?: number; serviceLiked?: boolean; userName?: string },
+  input: { text: string, rating?: number, serviceLiked?: boolean, userName?: string }
 ) {
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
-    select: { id: true, sourceType: true },
-  });
+    select: { id: true, sourceType: true }
+  })
 
   if (!listing) {
-    return null;
+    return null
   }
 
-  const authorName = input.userName?.trim() ?? '';
-  const asSomeoneElse = authorName.length > 0;
+  const authorName = input.userName?.trim() ?? ''
+  const asSomeoneElse = authorName.length > 0
   const ownReview = await prisma.review.findFirst({
     where: { listingId, userId: user.id, source: 'USER' },
-    select: { id: true },
-  });
+    select: { id: true }
+  })
 
   if (asSomeoneElse && user.role !== 'ADMIN') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Чужое имя может указать только администратор',
-    });
+      statusMessage: 'Чужое имя может указать только администратор'
+    })
   }
 
   if (!asSomeoneElse && ownReview) {
     throw createError({
       statusCode: 409,
-      statusMessage: 'Вы уже оставили отзыв',
-    });
+      statusMessage: 'Вы уже оставили отзыв'
+    })
   }
 
-  const isManual = listing.sourceType === 'MANUAL';
+  const isManual = listing.sourceType === 'MANUAL'
 
-  if (isManual && (input.rating == null || !Number.isInteger(input.rating))) {
+  if (isManual && (input.rating == null || input.rating < 0.5 || input.rating > 5)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Поставьте оценку от 1 до 5',
-    });
+      statusMessage: 'Поставьте оценку от 0,5 до 5'
+    })
   }
 
   if (!isManual && typeof input.serviceLiked !== 'boolean') {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Отметьте, понравился ли отдых',
-    });
+      statusMessage: 'Отметьте, понравился ли отдых'
+    })
   }
 
   const review = await prisma.review.create({
     data: {
       source: asSomeoneElse ? 'ADMIN' : 'USER',
       text: input.text.trim(),
-      userName: asSomeoneElse ? authorName : accountName(user),
+      userName: asSomeoneElse
+        ? authorName
+        : accountName(user),
       rating: isManual ? input.rating : null,
       serviceLiked: isManual ? null : input.serviceLiked,
       reviewedAt: new Date(),
       userId: user.id,
-      listingId,
+      listingId
     },
     select: {
       id: true,
@@ -191,14 +214,18 @@ export async function createListingReview(
       text: true,
       source: true,
       serviceLiked: true,
-      rating: true,
-    },
-  });
+      rating: true
+    }
+  })
 
   return {
     review: toItem(review, isManual),
-    averageRating: isManual ? await manualAverage(listingId) : null,
-    total: await prisma.review.count({ where: { listingId } }),
-    hasOwnReview: Boolean(ownReview) || !asSomeoneElse,
-  };
+    averageRating: isManual
+      ? await manualAverage(listingId)
+      : null,
+    total: await prisma.review.count({
+      where: { listingId }
+    }),
+    hasOwnReview: Boolean(ownReview) || !asSomeoneElse
+  }
 }

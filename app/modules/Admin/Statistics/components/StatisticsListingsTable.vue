@@ -1,113 +1,128 @@
 <script setup lang="ts">
-    import { computed, ref, watch } from 'vue';
-    import type {
-    StatisticsListingsItem,
-    StatisticsTableHeader,
-    StatisticsTableOptions,
-    StatisticsTableSortItem,
-  } from '~/modules/Admin/Statistics/types/statistics.types';
+import type {
+  StatisticsListingsItem,
+  StatisticsTableHeader,
+  StatisticsTableOptions,
+  StatisticsTableSortItem
+} from '~/modules/Admin/Statistics/types/statistics.types'
+import { computed, ref, watch } from 'vue'
 
-  const props = defineProps<{
-    headers: StatisticsTableHeader[];
-    items: StatisticsListingsItem[];
-    itemsPerPage: number;
-    loading: boolean;
-    totalItems: number;
-  }>();
+const props = defineProps<{
+  headers: StatisticsTableHeader[]
+  items: StatisticsListingsItem[]
+  itemsPerPage: number
+  loading: boolean
+  totalItems: number
+}>()
 
-  const emit = defineEmits<{
-    'update:itemsPerPage': [value: number];
-    options: [value: StatisticsTableOptions];
-    open: [value: number | string];
-  }>();
+const emit = defineEmits<{
+  'update:itemsPerPage': [value: number]
+  'options': [value: StatisticsTableOptions]
+  'open': [value: number | string]
+}>()
 
-  const itemsPerPageModel = computed({
-    get: () => props.itemsPerPage,
-    set: (value: number) => emit('update:itemsPerPage', value),
-  });
+const itemsPerPageModel = computed({
+  get: () => props.itemsPerPage,
+  set: (value: number) => emit('update:itemsPerPage', value)
+})
 
-  const page = ref(1);
-  const sortBy = ref<StatisticsTableSortItem[]>([]);
+const page = ref(1)
+const sortBy = ref<StatisticsTableSortItem[]>([])
 
-  const currencyFormatter = new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    maximumFractionDigits: 2,
-  });
+const currencyFormatter = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  maximumFractionDigits: 2
+})
 
-  const numberFormatter = new Intl.NumberFormat('ru-RU');
-  const icons = {
-    chart: 'i-lucide-chart-column',
-    currency: 'i-lucide-russian-ruble',
-    views: 'i-lucide-eye',
-    favorites: 'i-lucide-heart',
-    open: 'i-lucide-external-link',
-  };
+const numberFormatter = new Intl.NumberFormat('ru-RU')
+const icons = {
+  chart: 'i-lucide-chart-column',
+  currency: 'i-lucide-russian-ruble',
+  views: 'i-lucide-eye',
+  favorites: 'i-lucide-heart',
+  open: 'i-lucide-external-link'
+}
 
-  const pageRevenue = computed(() =>
-    props.items.reduce((total, item) => total + (item.revenue || 0), 0),
-  );
-  const mostProfitableItem = computed(
-    () => [...props.items].sort((a, b) => b.revenue - a.revenue)[0],
-  );
+const pageRevenue = computed(() =>
+  props.items.reduce((total, item) => total + (item.revenue || 0), 0)
+)
+const mostProfitableItem = computed(
+  () => [...props.items].sort((a, b) => b.revenue - a.revenue)[0]
+)
 
-  function formatCurrency(value: number) {
-    return currencyFormatter.format(value);
+function formatCurrency(value: number) {
+  return currencyFormatter.format(value)
+}
+
+function formatNumber(value: number) {
+  return numberFormatter.format(value)
+}
+
+function alignClass(align: StatisticsTableHeader['align']) {
+  if (align === 'end')
+    return 'text-right'
+  if (align === 'center')
+    return 'text-center'
+  return 'text-left'
+}
+
+function columnOrder(key: string) {
+  return sortBy.value.find(item => item.key === key)?.order
+}
+
+function toggleSort(header: StatisticsTableHeader) {
+  if (header.sortable === false)
+    return
+
+  const current = sortBy.value[0]
+  if (!current || current.key !== header.key) {
+    sortBy.value = [
+      { key: header.key, order: 'asc' }
+    ]
+  } else if (current.order === 'asc') {
+    sortBy.value = [
+      { key: header.key, order: 'desc' }
+    ]
+  } else {
+    sortBy.value = []
   }
 
-  function formatNumber(value: number) {
-    return numberFormatter.format(value);
-  }
+  page.value = 1
+}
 
-  function alignClass(align: StatisticsTableHeader['align']) {
-    if (align === 'end') return 'text-right';
-    if (align === 'center') return 'text-center';
-    return 'text-left';
-  }
+watch(
+  [page, sortBy, itemsPerPageModel],
+  () => {
+    emit('options', {
+      page: page.value,
+      itemsPerPage: itemsPerPageModel.value,
+      sortBy: sortBy.value
+    })
+  },
+  { deep: true, immediate: true }
+)
 
-  function columnOrder(key: string) {
-    return sortBy.value.find((item) => item.key === key)?.order;
-  }
-
-  function toggleSort(header: StatisticsTableHeader) {
-    if (header.sortable === false) return;
-
-    const current = sortBy.value[0];
-    if (!current || current.key !== header.key) {
-      sortBy.value = [{ key: header.key, order: 'asc' }];
-    } else if (current.order === 'asc') {
-      sortBy.value = [{ key: header.key, order: 'desc' }];
-    } else {
-      sortBy.value = [];
-    }
-
-    page.value = 1;
-  }
-
-  watch(
-    [page, sortBy, itemsPerPageModel],
-    () => {
-      emit('options', {
-        page: page.value,
-        itemsPerPage: itemsPerPageModel.value,
-        sortBy: sortBy.value,
-      });
-    },
-    { deep: true, immediate: true },
-  );
-
-  watch([() => props.totalItems, itemsPerPageModel], () => {
-    const perPage = itemsPerPageModel.value || 1;
-    const pageCount = props.totalItems <= 0 ? 1 : Math.ceil(props.totalItems / perPage);
-    if (page.value > pageCount) page.value = pageCount;
-  });
+watch([
+  () => props.totalItems,
+  itemsPerPageModel
+], () => {
+  const perPage = itemsPerPageModel.value || 1
+  const pageCount = props.totalItems <= 0
+    ? 1
+    : Math.ceil(props.totalItems / perPage)
+  if (page.value > pageCount)
+    page.value = pageCount
+})
 </script>
 
 <template>
   <section class="statistics-listings mt-10">
     <div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <h2 class="text-lg font-bold text-slate-900 sm:text-2xl">Статистика по объектам</h2>
+        <h2 class="text-lg font-bold text-slate-900 sm:text-2xl">
+          Статистика по объектам
+        </h2>
         <p class="mt-1 text-xs text-slate-500 sm:text-sm">
           Таблица по просмотрам, заявкам, броням и доходности каждого объекта
         </p>
@@ -231,8 +246,12 @@
                   }}</span>
 
                   <div v-else-if="header.key === 'title'" class="min-w-[220px] py-2">
-                    <div class="font-semibold text-slate-900">{{ item.title }}</div>
-                    <div class="mt-1 text-xs text-slate-500">ID: {{ item.id }}</div>
+                    <div class="font-semibold text-slate-900">
+                      {{ item.title }}
+                    </div>
+                    <div class="mt-1 text-xs text-slate-500">
+                      ID: {{ item.id }}
+                    </div>
                   </div>
 
                   <div

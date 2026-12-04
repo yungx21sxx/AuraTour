@@ -1,83 +1,85 @@
 <script setup lang="ts">
-  import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue';
-  import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue';
-  import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue';
-  import GalleryFullScreenModal from '~/modules/Listing/widgets/gallery/ui/GalleryFullScreenModal.vue';
-  import GalleryMainSlider from '~/modules/Listing/widgets/gallery/ui/GalleryMainSlider.vue';
-  import GalleryThumbsModal from '~/modules/Listing/widgets/gallery/ui/GalleryThumbsModal.vue';
-  import ListingBookingForm from '~/modules/Listing/widgets/listing-booking/ui/ListingBookingForm.vue';
-  import useListingPage from '~/modules/Listing/widgets/listing-page/model/useListingPage';
-  import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue';
-  import ListingHeader from '~/modules/Listing/widgets/listing-page/ui/ListingHeader.vue';
-  import ListingReviews from '~/modules/Listing/widgets/listing-page/ui/ListingReviews.vue';
-  import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms.vue';
-  import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue';
-  import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue';
-  import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue';
-  import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue';
+import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue'
+import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue'
+import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue'
+import GalleryFullScreenModal from '~/modules/Listing/widgets/gallery/ui/GalleryFullScreenModal.vue'
+import GalleryMainSlider from '~/modules/Listing/widgets/gallery/ui/GalleryMainSlider.vue'
+import GalleryThumbsModal from '~/modules/Listing/widgets/gallery/ui/GalleryThumbsModal.vue'
+import ListingBookingForm from '~/modules/Listing/widgets/listing-booking/ui/ListingBookingForm.vue'
+import useListingPage from '~/modules/Listing/widgets/listing-page/model/useListingPage'
+import ListingDescription from '~/modules/Listing/widgets/listing-page/ui/ListingDescription.vue'
+import ListingHeader from '~/modules/Listing/widgets/listing-page/ui/ListingHeader.vue'
+import ListingReviews from '~/modules/Listing/widgets/listing-page/ui/ListingReviews.vue'
+import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms.vue'
+import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue'
+import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue'
+import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue'
+import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue'
 
-  // Define async components based on listing type
-  const ListingAdminPanel = defineAsyncComponent(
-    () => import('~/modules/Listing/widgets/listing-admin/ui/ListingAdminPanel.vue'),
-  );
+const props = defineProps<Props>()
 
-  const VideoUploader = defineAsyncComponent(
-    () => import('~/modules/Listing/widgets/listing-admin/ui/VideoUploader.vue'),
-  );
+// Define async components based on listing type
+const ListingAdminPanel = defineAsyncComponent(
+  () => import('~/modules/Listing/widgets/listing-admin/ui/ListingAdminPanel.vue')
+)
 
-  const ListingVideoPlayer = defineAsyncComponent(
-    () => import('~/modules/Listing/widgets/listing-page/ui/ListingVideoPlayer.vue'),
-  );
+const VideoUploader = defineAsyncComponent(
+  () => import('~/modules/Listing/widgets/listing-admin/ui/VideoUploader.vue')
+)
 
-  interface Props {
-    listingId?: number;
-    listingCID?: string;
-  }
+const ListingVideoPlayer = defineAsyncComponent(
+  () => import('~/modules/Listing/widgets/listing-page/ui/ListingVideoPlayer.vue')
+)
 
-  const props = defineProps<Props>();
+interface Props {
+  listingId?: number
+  listingCID?: string
+}
 
-  const listingType = computed(() => (props.listingCID ? 'ALEAN' : 'REGULAR'));
+const listingType = computed(() => (props.listingCID ? 'ALEAN' : 'REGULAR'))
 
-  const {
-    isLoading,
-    mapLoaded,
-    access,
-    shouldLoadAdminPanel,
-    document,
-    galleyThumbsModalIsOpen,
-    isMobileOrTablet,
-  } = await useListingPage({
-    ...(props.listingId && { listingId: props.listingId }),
-    ...(props.listingCID && { listingCID: props.listingCID }),
-    listingType: listingType.value,
-  });
+const {
+  isLoading,
+  mapLoaded,
+  access,
+  shouldLoadAdminPanel,
+  document,
+  galleyThumbsModalIsOpen,
+  isMobileOrTablet
+} = await useListingPage({
+  ...(props.listingId && { listingId: props.listingId }),
+  ...(props.listingCID && { listingCID: props.listingCID }),
+  listingType: listingType.value
+})
 
-  const listing = computed(() =>
-    document.value?.source === 'MANUAL' ? document.value.listing : null,
-  );
-  const currentListing = computed(() => document.value?.listing ?? null);
+const listing = computed(() =>
+  document.value?.source === 'MANUAL'
+    ? document.value.listing
+    : null
+)
+const currentListing = computed(() => document.value?.listing ?? null)
 
-  if (document.value?.source === 'ALEAN') {
-    const hotel = document.value.listing;
-    useSeoMeta({
-      title: hotel.HotelName,
-      ogTitle: hotel.HotelName,
-      description: `Онлайн-бронирование ${hotel.HotelName} в Абхазии, ${hotel.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
-      ogDescription: `Онлайн-бронирование ${hotel.HotelName} в Абхазии, ${hotel.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
-      ogImage: hotel.HotelImageList?.[0]?.Url,
-    });
-  } else if (document.value?.source === 'MANUAL') {
-    const manualListing = document.value.listing;
-    useSeoMeta({
-      title: manualListing.title,
-      ogTitle: manualListing.title,
-      description:
+if (document.value?.source === 'ALEAN') {
+  const hotel = document.value.listing
+  useSeoMeta({
+    title: hotel.HotelName,
+    ogTitle: hotel.HotelName,
+    description: `Онлайн-бронирование ${hotel.HotelName} в Абхазии, ${hotel.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+    ogDescription: `Онлайн-бронирование ${hotel.HotelName} в Абхазии, ${hotel.city.name} в Аура Тур. Номера для комфортного отдыха, расположение на карте, стоимость, отзывы посетителей, фото номеров и правила проживания на aura-tour-abkhazia.ru`,
+    ogImage: hotel.HotelImageList?.[0]?.Url
+  })
+} else if (document.value?.source === 'MANUAL') {
+  const manualListing = document.value.listing
+  useSeoMeta({
+    title: manualListing.title,
+    ogTitle: manualListing.title,
+    description:
         manualListing.description || `${manualListing.title} - бронирование жилья в Абхазии`,
-      ogDescription:
+    ogDescription:
         manualListing.description || `${manualListing.title} - бронирование жилья в Абхазии`,
-      ogImage: manualListing.photos?.[0]?.urlFull,
-    });
-  }
+    ogImage: manualListing.photos?.[0]?.urlFull
+  })
+}
 </script>
 
 <template>
@@ -181,7 +183,9 @@
                 role="status"
                 aria-label="Загрузка карты"
               />
-              <p class="mt-2">Загружаем карту...</p>
+              <p class="mt-2">
+                Загружаем карту...
+              </p>
             </div>
           </section>
         </div>

@@ -1,102 +1,102 @@
-import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
+import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto'
 import type {
   ICitySearchItem,
   IHotelSearchItem,
-  IListingTypeSearchItem,
-} from '#shared/types/response/search.response';
+  IListingTypeSearchItem
+} from '#shared/types/response/search.response'
 
-export type BookingSearchMode = 'housing' | 'tours';
+export type BookingSearchMode = 'housing' | 'tours'
 
 interface IPeopleCount {
-  adults: number;
-  children: number;
-  childrenAges: number[];
+  adults: number
+  children: number
+  childrenAges: number[]
 }
 
 interface IBookingDates {
-  from: Date | null;
-  to: Date | null;
+  from: Date | null
+  to: Date | null
 }
 
 export const useBookingData = defineStore('bookingData', () => {
   const createPeopleCount = (): IPeopleCount => ({
     adults: 2,
     children: 0,
-    childrenAges: [],
-  });
+    childrenAges: []
+  })
 
-  const peopleCount = ref<IPeopleCount>(createPeopleCount());
-  const searchMode = ref<BookingSearchMode>('housing');
-  const selectedCity = ref<ICitySearchItem | null>(null);
-  const selectedDepartCity = ref<AleanDepartCityOption | null>(null);
-  const tourAllAbkhazia = ref(false);
-  const selectedListingType = ref<IListingTypeSearchItem | null>(null);
-  const selectedHotel = ref<IHotelSearchItem | null>(null);
+  const peopleCount = ref<IPeopleCount>(createPeopleCount())
+  const searchMode = ref<BookingSearchMode>('housing')
+  const selectedCity = ref<ICitySearchItem | null>(null)
+  const selectedDepartCity = ref<AleanDepartCityOption | null>(null)
+  const tourAllAbkhazia = ref(false)
+  const selectedListingType = ref<IListingTypeSearchItem | null>(null)
+  const selectedHotel = ref<IHotelSearchItem | null>(null)
   const bookingDates = ref<IBookingDates>({
     from: null,
-    to: null,
-  });
+    to: null
+  })
 
   const setPeopleCount = (count: IPeopleCount) => {
-    peopleCount.value = count;
-  };
+    peopleCount.value = count
+  }
 
   const setSearchMode = (mode: BookingSearchMode) => {
-    searchMode.value = mode;
+    searchMode.value = mode
     if (mode === 'tours') {
-      selectedHotel.value = null;
-      selectedListingType.value = null;
+      selectedHotel.value = null
+      selectedListingType.value = null
     }
-  };
+  }
 
   const setSelectedDepartCity = (city: AleanDepartCityOption | null) => {
-    selectedDepartCity.value = city;
-  };
+    selectedDepartCity.value = city
+  }
 
   const setTourAllAbkhazia = () => {
-    tourAllAbkhazia.value = true;
-    selectedCity.value = null;
-  };
+    tourAllAbkhazia.value = true
+    selectedCity.value = null
+  }
 
   const setSelectedCity = (city: ICitySearchItem | null) => {
-    selectedCity.value = city;
+    selectedCity.value = city
     if (city) {
-      tourAllAbkhazia.value = false;
-      selectedHotel.value = null;
-      selectedListingType.value = null;
+      tourAllAbkhazia.value = false
+      selectedHotel.value = null
+      selectedListingType.value = null
     }
-  };
+  }
 
   const setSelectedListingType = (type: IListingTypeSearchItem | null) => {
-    selectedListingType.value = type;
+    selectedListingType.value = type
     if (type) {
-      selectedCity.value = null;
-      selectedHotel.value = null;
+      selectedCity.value = null
+      selectedHotel.value = null
     }
-  };
+  }
 
   const setSelectedHotel = (hotel: IHotelSearchItem | null) => {
-    selectedHotel.value = hotel;
+    selectedHotel.value = hotel
     if (hotel) {
-      selectedCity.value = null;
-      selectedListingType.value = null;
+      selectedCity.value = null
+      selectedListingType.value = null
     }
-  };
+  }
 
   const setBookingDates = (from: Date | null, to: Date | null) => {
-    bookingDates.value = { from, to };
-  };
+    bookingDates.value = { from, to }
+  }
 
   const resetBookingData = () => {
-    peopleCount.value = createPeopleCount();
-    searchMode.value = 'housing';
-    selectedCity.value = null;
-    selectedDepartCity.value = null;
-    tourAllAbkhazia.value = false;
-    selectedListingType.value = null;
-    selectedHotel.value = null;
-    bookingDates.value = { from: null, to: null };
-  };
+    peopleCount.value = createPeopleCount()
+    searchMode.value = 'housing'
+    selectedCity.value = null
+    selectedDepartCity.value = null
+    tourAllAbkhazia.value = false
+    selectedListingType.value = null
+    selectedHotel.value = null
+    bookingDates.value = { from: null, to: null }
+  }
 
   return {
     peopleCount,
@@ -116,6 +116,6 @@ export const useBookingData = defineStore('bookingData', () => {
     setSelectedListingType,
     setSelectedHotel,
     setBookingDates,
-    resetBookingData,
-  };
-});
+    resetBookingData
+  }
+})

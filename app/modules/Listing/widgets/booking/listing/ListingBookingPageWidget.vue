@@ -1,75 +1,79 @@
 <script setup lang="ts">
-      import { storeToRefs } from 'pinia';
-  import GuestForm from '~/common/ui/booking/GuestForm.vue';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import {
-    useListingCheckoutStore,
-    watchCheckoutInput,
-  } from '~/modules/Listing/features/booking-checkout';
-  import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
-  import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
+import { storeToRefs } from 'pinia'
+import GuestForm from '~/common/ui/booking/GuestForm.vue'
+import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue'
+import {
+  useListingCheckoutStore,
+  watchCheckoutInput
+} from '~/modules/Listing/features/booking-checkout'
+import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue'
+import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue'
 
-  const route = useRoute();
-  const listingCheckoutStore = useListingCheckoutStore();
-  const {
-    roomId,
-    listingData,
-    listingError,
-    bookingDates,
-    peopleCount,
-    dateModalOpen,
-    submitPending,
-    submitError,
-    priceLoading,
-    priceError,
-    priceResult,
-    submitSuccess,
-    selectedRoom,
-    backLink,
-  } = storeToRefs(listingCheckoutStore);
+const route = useRoute()
+const listingCheckoutStore = useListingCheckoutStore()
+const {
+  roomId,
+  listingData,
+  listingError,
+  bookingDates,
+  peopleCount,
+  dateModalOpen,
+  submitPending,
+  submitError,
+  priceLoading,
+  priceError,
+  priceResult,
+  submitSuccess,
+  selectedRoom,
+  backLink
+} = storeToRefs(listingCheckoutStore)
 
-  const selectedRoomPhoto = computed(() => {
-    const photo = [...(selectedRoom.value?.photos ?? [])].sort((a, b) => a.index - b.index)[0];
-    return photo?.urlMin || photo?.urlFull || null;
-  });
+const selectedRoomPhoto = computed(() => {
+  const photo = [
+    ...(selectedRoom.value?.photos ?? [])
+  ].sort((a, b) => a.index - b.index)[0]
+  return photo?.urlMin || photo?.urlFull || null
+})
 
-  await listingCheckoutStore.initialize(route.query);
-  await listingCheckoutStore.loadPrice();
+await listingCheckoutStore.initialize(route.query)
+await listingCheckoutStore.loadPrice()
 
-  useSeoMeta({
-    title: () =>
-      listingData.value?.title
-        ? `Бронирование — ${listingData.value.title}`
-        : 'Бронирование',
-    ogTitle: () =>
-      listingData.value?.title
-        ? `Бронирование — ${listingData.value.title}`
-        : 'Бронирование',
-    description: () =>
-      listingData.value?.title
-        ? `Бронирование ${listingData.value.title} в Аура Тур. Выберите даты и оформите заявку онлайн.`
-        : 'Бронирование жилья в Аура Тур.',
-    ogDescription: () =>
-      listingData.value?.title
-        ? `Бронирование ${listingData.value.title} в Аура Тур. Выберите даты и оформите заявку онлайн.`
-        : 'Бронирование жилья в Аура Тур.',
-  });
+useSeoMeta({
+  title: () =>
+    listingData.value?.title
+      ? `Бронирование — ${listingData.value.title}`
+      : 'Бронирование',
+  ogTitle: () =>
+    listingData.value?.title
+      ? `Бронирование — ${listingData.value.title}`
+      : 'Бронирование',
+  description: () =>
+    listingData.value?.title
+      ? `Бронирование ${listingData.value.title} в Аура Тур. Выберите даты и оформите заявку онлайн.`
+      : 'Бронирование жилья в Аура Тур.',
+  ogDescription: () =>
+    listingData.value?.title
+      ? `Бронирование ${listingData.value.title} в Аура Тур. Выберите даты и оформите заявку онлайн.`
+      : 'Бронирование жилья в Аура Тур.'
+})
 
-  watchCheckoutInput([bookingDates, peopleCount, roomId], () => {
-    void listingCheckoutStore.syncRouteQuery().then(() => listingCheckoutStore.loadPrice());
-  });
+watchCheckoutInput([bookingDates, peopleCount, roomId], () => {
+  void listingCheckoutStore.syncRouteQuery().then(() => listingCheckoutStore.loadPrice())
+})
 
-  function money(value: number) {
-    return `${value.toLocaleString('ru-RU')} ₽`;
-  }
+function money(value: number) {
+  return `${value.toLocaleString('ru-RU')} ₽`
+}
 
-  function nightsLabel(count: number) {
-    const mod10 = count % 10;
-    const mod100 = count % 100;
-    if (mod10 === 1 && mod100 !== 11) return `${count} ночь`;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} ночи`;
-    return `${count} ночей`;
-  }
+function nightsLabel(count: number) {
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11)
+    return `${count} ночь`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+    return `${count} ночи`
+  return `${count} ночей`
+}
 </script>
 
 <template>
@@ -89,14 +93,20 @@
         </template>
         Вернуться к объекту
       </UButton>
-      <h1 class="checkout__title">{{ listingData.title }}</h1>
-      <p class="checkout__lead">Проверьте даты и отправьте заявку. Менеджер подтвердит бронь.</p>
+      <h1 class="checkout__title">
+        {{ listingData.title }}
+      </h1>
+      <p class="checkout__lead">
+        Проверьте даты и отправьте заявку. Менеджер подтвердит бронь.
+      </p>
     </header>
 
     <section v-if="submitSuccess" class="checkout-sheet checkout__done">
       <h2>Заявка отправлена</h2>
       <p>Мы передали заявку менеджеру. Он свяжется с вами, чтобы подтвердить детали.</p>
-      <UButton color="primary" :to="backLink">Вернуться к объекту</UButton>
+      <UButton color="primary" :to="backLink">
+        Вернуться к объекту
+      </UButton>
     </section>
 
     <div v-else class="checkout-grid">
@@ -131,7 +141,9 @@
       <aside class="checkout-side">
         <section class="price-card" aria-label="Стоимость">
           <div class="price-card__body">
-            <h2 class="price-card__title">Стоимость</h2>
+            <h2 class="price-card__title">
+              Стоимость
+            </h2>
 
             <div v-if="priceLoading" class="price-wait">
               <p>Считаем стоимость</p>
@@ -155,7 +167,9 @@
               </div>
             </dl>
 
-            <p v-else class="price-wait">Выберите даты и гостей, чтобы увидеть стоимость.</p>
+            <p v-else class="price-wait">
+              Выберите даты и гостей, чтобы увидеть стоимость.
+            </p>
           </div>
 
           <div v-if="priceResult" class="price-band">

@@ -1,57 +1,57 @@
 <script setup lang="ts">
-  import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
-  import type { ICitySearchItem } from '#shared/types/response/search.response';
-      import TourSearchLocation from '~/common/ui/booking/TourSearchLocation.vue';
-  import AppModal from '~/common/ui/base/AppModal.vue';
+import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto'
+import type { ICitySearchItem } from '#shared/types/response/search.response'
+import AppModal from '~/common/ui/base/AppModal.vue'
+import TourSearchLocation from '~/common/ui/booking/TourSearchLocation.vue'
 
-  interface Props {
-    modelValue: boolean;
-    departCities: AleanDepartCityOption[];
-    cities: ICitySearchItem[];
-    selectedDepartCity: AleanDepartCityOption | null;
-    selectedCity: ICitySearchItem | null;
-    tourAllAbkhazia: boolean;
-  }
+interface Props {
+  modelValue: boolean
+  departCities: AleanDepartCityOption[]
+  cities: ICitySearchItem[]
+  selectedDepartCity: AleanDepartCityOption | null
+  selectedCity: ICitySearchItem | null
+  tourAllAbkhazia: boolean
+}
 
-  interface Emits {
-    (e: 'update:modelValue', value: boolean): void;
-    (e: 'selectDepartCity', city: AleanDepartCityOption): void;
-    (e: 'selectCity', city: ICitySearchItem): void;
-    (e: 'selectAllAbkhazia'): void;
-    (e: 'needDepartCity'): void;
-  }
+interface Emits {
+  (e: 'update:modelValue', value: boolean): void
+  (e: 'selectDepartCity', city: AleanDepartCityOption): void
+  (e: 'selectCity', city: ICitySearchItem): void
+  (e: 'selectAllAbkhazia'): void
+  (e: 'needDepartCity'): void
+}
 
-  const props = defineProps<Props>();
-  const emit = defineEmits<Emits>();
+const props = defineProps<Props>()
+const emit = defineEmits<Emits>()
 
-  const isOpen = computed({
-    get: () => props.modelValue,
-    set: (value: boolean) => emit('update:modelValue', value),
-  });
+const isOpen = computed({
+  get: () => props.modelValue,
+  set: (value: boolean) => emit('update:modelValue', value)
+})
 
-  function close() {
-    isOpen.value = false;
-  }
+function close() {
+  isOpen.value = false
+}
 
-  function handleDepartCitySelect(city: AleanDepartCityOption) {
-    emit('selectDepartCity', city);
-  }
+function handleDepartCitySelect(city: AleanDepartCityOption) {
+  emit('selectDepartCity', city)
+}
 
-  function handleCitySelect(city: ICitySearchItem) {
-    emit('selectCity', city);
-  }
+function handleCitySelect(city: ICitySearchItem) {
+  emit('selectCity', city)
+}
 
-  function handleAllAbkhaziaSelect() {
-    emit('selectAllAbkhazia');
-  }
+function handleAllAbkhaziaSelect() {
+  emit('selectAllAbkhazia')
+}
 
-  function handleNeedDepartCity() {
-    emit('needDepartCity');
-  }
+function handleNeedDepartCity() {
+  emit('needDepartCity')
+}
 
-  function handleDestinationSelected() {
-    close();
-  }
+function handleDestinationSelected() {
+  close()
+}
 </script>
 
 <template>

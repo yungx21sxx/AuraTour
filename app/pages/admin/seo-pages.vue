@@ -1,168 +1,168 @@
 <script setup lang="ts">
-import { SCOPES } from '#shared/auth/scopes';
-    import { computed, ref, watch } from 'vue';
-  import { apiFetch } from '~/common/api/client';
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN],
-  });
+import { computed, ref, watch } from 'vue'
+import { SCOPES } from '#shared/auth/scopes'
+import { apiFetch } from '~/common/api/client'
 
-  interface SeoPageAdminItem {
-    id: number;
-    path: string;
-    smallTitle: string | null;
-    title: string;
-    description: string;
-    lastModified: string;
-    city: {
-      id: number;
-      name: string;
-      slug: string;
-    } | null;
-    ListingType: {
-      id: number;
-      name: string;
-      value: string;
-    } | null;
-  }
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN]
+})
 
-  interface SeoPagesResponse {
-    items: SeoPageAdminItem[];
-  }
+interface SeoPageAdminItem {
+  id: number
+  path: string
+  smallTitle: string | null
+  title: string
+  description: string
+  lastModified: string
+  city: {
+    id: number
+    name: string
+    slug: string
+  } | null
+  ListingType: {
+    id: number
+    name: string
+    value: string
+  } | null
+}
 
-  interface EditableSeoPage extends SeoPageAdminItem {
-    saving: boolean;
-  }
+interface SeoPagesResponse {
+  items: SeoPageAdminItem[]
+}
 
-  const searchQuery = ref('');
-  const successMessage = ref('');
-  const errorMessage = ref('');
-  const originalValues = ref<Record<number, { title: string; description: string }>>({});
-  const seoPages = ref<EditableSeoPage[]>([]);
+interface EditableSeoPage extends SeoPageAdminItem {
+  saving: boolean
+}
 
-  const { data, error, status, refresh } = await useAsyncData('admin-seo-pages', () =>
-    apiFetch<SeoPagesResponse>('/api/admin/seo-pages'),
-  );
+const searchQuery = ref('')
+const successMessage = ref('')
+const errorMessage = ref('')
+const originalValues = ref<Record<number, { title: string, description: string }>>({})
+const seoPages = ref<EditableSeoPage[]>([])
 
-  watch(
-    data,
-    (value) => {
-      const items = value?.items || [];
+const { data, error, status, refresh } = await useAsyncData('admin-seo-pages', () =>
+  apiFetch<SeoPagesResponse>('/api/admin/seo-pages'))
 
-      seoPages.value = items.map((item) => ({
-        ...item,
-        saving: false,
-      }));
+watch(
+  data,
+  (value) => {
+    const items = value?.items || []
 
-      originalValues.value = Object.fromEntries(
-        items.map((item) => [
-          item.id,
-          {
-            title: item.title,
-            description: item.description,
-          },
-        ]),
-      );
-    },
-    { immediate: true },
-  );
+    seoPages.value = items.map(item => ({
+      ...item,
+      saving: false
+    }))
 
-  const filteredSeoPages = computed(() => {
-    const query = searchQuery.value.trim().toLowerCase();
-
-    if (!query) {
-      return seoPages.value;
-    }
-
-    return seoPages.value.filter((page) =>
-      [
-        page.path,
-        page.smallTitle || '',
-        page.title,
-        page.description,
-        page.city?.name || '',
-        page.ListingType?.name || '',
-      ].some((value) => value.toLowerCase().includes(query)),
-    );
-  });
-
-  function isDirty(page: EditableSeoPage) {
-    const originalValue = originalValues.value[page.id];
-
-    if (!originalValue) {
-      return false;
-    }
-
-    return page.title !== originalValue.title || page.description !== originalValue.description;
-  }
-
-  function resetPage(page: EditableSeoPage) {
-    const originalValue = originalValues.value[page.id];
-
-    if (!originalValue) {
-      return;
-    }
-
-    page.title = originalValue.title;
-    page.description = originalValue.description;
-  }
-
-  async function savePage(page: EditableSeoPage) {
-    if (!isDirty(page)) {
-      return;
-    }
-
-    page.saving = true;
-    errorMessage.value = '';
-
-    try {
-      const response = await apiFetch<{ item: SeoPageAdminItem }>(
-        `/api/admin/seo-pages/${page.id}`,
+    originalValues.value = Object.fromEntries(
+      items.map(item => [
+        item.id,
         {
-          method: 'PUT',
-          body: {
-            title: page.title,
-            description: page.description,
-          },
-        },
-      );
+          title: item.title,
+          description: item.description
+        }
+      ])
+    )
+  },
+  { immediate: true }
+)
 
-      page.title = response.item.title;
-      page.description = response.item.description;
-      page.lastModified = response.item.lastModified;
-      originalValues.value[page.id] = {
-        title: response.item.title,
-        description: response.item.description,
-      };
-      successMessage.value = `SEO-страница "${page.path}" обновлена`;
-    } catch (error) {
-      console.error('Ошибка при обновлении SEO-страницы:', error);
-      errorMessage.value = `Не удалось сохранить изменения для "${page.path}"`;
-    } finally {
-      page.saving = false;
-    }
+const filteredSeoPages = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+
+  if (!query) {
+    return seoPages.value
   }
 
-  function formatDate(date: string) {
-    return new Date(date).toLocaleString('ru-RU', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  return seoPages.value.filter(page =>
+    [
+      page.path,
+      page.smallTitle || '',
+      page.title,
+      page.description,
+      page.city?.name || '',
+      page.ListingType?.name || ''
+    ].some(value => value.toLowerCase().includes(query))
+  )
+})
+
+function isDirty(page: EditableSeoPage) {
+  const originalValue = originalValues.value[page.id]
+
+  if (!originalValue) {
+    return false
   }
 
-  const toast = useToast();
+  return page.title !== originalValue.title || page.description !== originalValue.description
+}
 
-  watch(successMessage, (message) => {
-    if (!message) {
-      return;
+function resetPage(page: EditableSeoPage) {
+  const originalValue = originalValues.value[page.id]
+
+  if (!originalValue) {
+    return
+  }
+
+  page.title = originalValue.title
+  page.description = originalValue.description
+}
+
+async function savePage(page: EditableSeoPage) {
+  if (!isDirty(page)) {
+    return
+  }
+
+  page.saving = true
+  errorMessage.value = ''
+
+  try {
+    const response = await apiFetch<{ item: SeoPageAdminItem }>(
+      `/api/admin/seo-pages/${page.id}`,
+      {
+        method: 'PUT',
+        body: {
+          title: page.title,
+          description: page.description
+        }
+      }
+    )
+
+    page.title = response.item.title
+    page.description = response.item.description
+    page.lastModified = response.item.lastModified
+    originalValues.value[page.id] = {
+      title: response.item.title,
+      description: response.item.description
     }
+    successMessage.value = `SEO-страница "${page.path}" обновлена`
+  } catch (error) {
+    console.error('Ошибка при обновлении SEO-страницы:', error)
+    errorMessage.value = `Не удалось сохранить изменения для "${page.path}"`
+  } finally {
+    page.saving = false
+  }
+}
 
-    toast.add({ title: message, color: 'success', duration: 2500 });
-    successMessage.value = '';
-  });
+function formatDate(date: string) {
+  return new Date(date).toLocaleString('ru-RU', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+const toast = useToast()
+
+watch(successMessage, (message) => {
+  if (!message) {
+    return
+  }
+
+  toast.add({ title: message, color: 'success', duration: 2500 })
+  successMessage.value = ''
+})
 </script>
 
 <template>
@@ -308,8 +308,12 @@ import { SCOPES } from '#shared/auth/scopes';
     </div>
 
     <div v-else class="mt-8 text-center">
-      <p class="text-sm font-semibold text-neutral-500">SEO-страницы не найдены</p>
-      <p class="mt-2 text-lg font-medium text-secondary-900">Нет данных для отображения</p>
+      <p class="text-sm font-semibold text-neutral-500">
+        SEO-страницы не найдены
+      </p>
+      <p class="mt-2 text-lg font-medium text-secondary-900">
+        Нет данных для отображения
+      </p>
       <p class="mt-1 text-sm text-neutral-500">
         Попробуйте очистить поиск или проверьте наличие SEO-страниц в базе.
       </p>

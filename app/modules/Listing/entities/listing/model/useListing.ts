@@ -1,13 +1,13 @@
-import { storeToRefs } from 'pinia';
+import { storeToRefs } from 'pinia'
 
-import { useListingStore } from '~/modules/Listing/entities/listing/model/useListingStore';
+import { useListingStore } from '~/modules/Listing/entities/listing/model/useListingStore'
 
 export default function useListing() {
-  const listingStore = useListingStore();
+  const listingStore = useListingStore()
 
   return {
     ...storeToRefs(listingStore),
     initListingData: listingStore.initListingData,
-    clearListingData: listingStore.clearListingData,
-  };
+    clearListingData: listingStore.clearListingData
+  }
 }

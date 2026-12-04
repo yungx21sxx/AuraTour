@@ -1,100 +1,101 @@
 <script setup lang="ts">
-  import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
-    import { VueDraggableNext } from 'vue-draggable-next';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-    import { apiFetch, readApiErrorMessage } from '~/common/api/client';
+import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response'
+import { VueDraggableNext } from 'vue-draggable-next'
+import { apiFetch, readApiErrorMessage } from '~/common/api/client'
 
-  defineProps<{
-    preview?: boolean;
-  }>();
+defineProps<{
+  preview?: boolean
+}>()
 
-  const photos = defineModel<PhotoUploadResponse[]>({
-    required: true,
-  });
+const photos = defineModel<PhotoUploadResponse[]>({
+  required: true
+})
 
-  const filesLoading = ref(false);
-  const files = ref<File[] | null>([]);
+const filesLoading = ref(false)
+const files = ref<File[] | null>([])
 
-  const selectedSummary = computed(() => {
-    const selected = files.value ?? [];
-    if (!selected.length) return '';
-    const bytes = selected.reduce((sum, file) => sum + file.size, 0);
-    return `Выбрано ${selected.length}, размер ${formatSize(bytes)}`;
-  });
+const selectedSummary = computed(() => {
+  const selected = files.value ?? []
+  if (!selected.length)
+    return ''
+  const bytes = selected.reduce((sum, file) => sum + file.size, 0)
+  return `Выбрано ${selected.length}, размер ${formatSize(bytes)}`
+})
 
-  function formatSize(bytes: number) {
-    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+function formatSize(bytes: number) {
+  if (bytes < 1024 * 1024)
+    return `${Math.max(1, Math.round(bytes / 1024))} КБ`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`
+}
+
+async function uploadPhotos() {
+  const selectedFiles = files.value ?? []
+  const formData = new FormData()
+  if (selectedFiles.length === 0) {
+    alert('Необходимо загрузить фотографии')
+    return
   }
-
-  async function uploadPhotos() {
-    const selectedFiles = files.value ?? [];
-    const formData = new FormData();
-    if (selectedFiles.length === 0) {
-      alert('Необходимо загрузить фотографии');
-      return;
+  for (let i = 0; i < selectedFiles.length; i++) {
+    const file = selectedFiles[i]
+    if (!file) {
+      continue
     }
-    for (let i = 0; i < selectedFiles.length; i++) {
-      const file = selectedFiles[i];
-      if (!file) {
-        continue;
+    formData.append(`photo${i}`, file)
+  }
+  try {
+    filesLoading.value = true
+
+    const photosResponse = await apiFetch<PhotoUploadResponse[]>(`/api/photo/upload-photos`, {
+      method: 'POST',
+      body: formData
+    })
+
+    filesLoading.value = false
+    files.value = []
+
+    photos.value.push(...photosResponse)
+  } catch (e) {
+    console.log(e)
+  }
+}
+
+interface rotateDTO {
+  target: 'left' | 'right'
+  photoId: number
+}
+
+async function rotate(dto: rotateDTO) {
+  try {
+    await apiFetch('/api/photo/rotate', {
+      method: 'POST',
+      body: {
+        target: dto.target,
+        photoId: dto.photoId
       }
-      formData.append(`photo${i}`, file);
-    }
-    try {
-      filesLoading.value = true;
-
-      const photosResponse = await apiFetch<PhotoUploadResponse[]>(`/api/photo/upload-photos`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      filesLoading.value = false;
-      files.value = [];
-
-      photos.value.push(...photosResponse);
-    } catch (e) {
-      console.log(e);
-    }
-  }
-
-  interface rotateDTO {
-    target: 'left' | 'right';
-    photoId: number;
-  }
-
-  const rotate = async (dto: rotateDTO) => {
-    try {
-      await apiFetch('/api/photo/rotate', {
-        method: 'POST',
-        body: {
-          target: dto.target,
-          photoId: dto.photoId,
-        },
-      });
-      const index = photos.value.findIndex((p) => p.photoId === dto.photoId);
-      if (index !== -1) {
-        const targetPhoto = photos.value[index];
-        // Добавляем метку времени для обновления кэшированного изображения
-        if (targetPhoto) {
-          targetPhoto.urlMin = `${targetPhoto.urlMin}?t=${new Date().getTime()}`;
-        }
+    })
+    const index = photos.value.findIndex(p => p.photoId === dto.photoId)
+    if (index !== -1) {
+      const targetPhoto = photos.value[index]
+      // Добавляем метку времени для обновления кэшированного изображения
+      if (targetPhoto) {
+        targetPhoto.urlMin = `${targetPhoto.urlMin}?t=${Date.now()}`
       }
-    } catch (error: unknown) {
-      console.log(readApiErrorMessage(error, 'Не удалось повернуть фотографию'));
     }
-  };
+  } catch (error: unknown) {
+    console.log(readApiErrorMessage(error, 'Не удалось повернуть фотографию'))
+  }
+}
 
-  const deletePhoto = async (id: number) => {
-    try {
-      await apiFetch(`/api/photo/${id}`, {
-        method: 'DELETE',
-      });
-      photos.value = photos.value.filter((photo) => photo.photoId !== id);
-    } catch (e) {
-      console.log(e);
-    }
-  };
+async function deletePhoto(id: number) {
+  try {
+    await apiFetch(`/api/photo/${id}`, {
+      method: 'DELETE'
+    })
+    photos.value = photos.value.filter(photo => photo.photoId !== id)
+  } catch (e) {
+    console.log(e)
+  }
+}
 </script>
 
 <template>
@@ -109,7 +110,9 @@
         Загрузка фотографий
       </h3>
     </div>
-    <p class="mb-0 text-sm leading-relaxed text-[#6a6d81]">Загрузка фотографий обязательна</p>
+    <p class="mb-0 text-sm leading-relaxed text-[#6a6d81]">
+      Загрузка фотографий обязательна
+    </p>
     <div class="space-y-3">
       <UFileUpload
         v-if="!preview"
@@ -132,7 +135,9 @@
         Загрузить
       </UButton>
       <div v-if="photos && photos.length > 0" class="min-w-0">
-        <h3 class="mb-2 mt-4 text-lg font-semibold leading-tight">Загруженные фотографии</h3>
+        <h3 class="mb-2 mt-4 text-lg font-semibold leading-tight">
+          Загруженные фотографии
+        </h3>
         <p class="mb-6 text-sm leading-relaxed text-[#6a6d81]">
           Фотографии можно менять местами и переворачивать.
         </p>
@@ -146,7 +151,7 @@
               :key="photo.photoId"
               class="relative aspect-square overflow-hidden"
             >
-              <img :src="photo.urlMin" alt="" class="absolute inset-0 h-full w-full object-cover" />
+              <img :src="photo.urlMin" alt="" class="absolute inset-0 h-full w-full object-cover">
               <div class="relative z-10 flex h-full w-full flex-col justify-between p-2">
                 <UButton
                   type="button"

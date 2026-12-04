@@ -1,87 +1,92 @@
-import { prisma } from '#server/db/prisma';
-import type { AleanTourBookingAdminListResponse } from '#shared/types/response/alean-tour-booking-admin.response';
-import { createError, defineEventHandler } from 'h3';
+import type { AleanTourBookingAdminListResponse } from '#shared/types/response/alean-tour-booking-admin.response'
+import { createError, defineEventHandler } from 'h3'
+import { prisma } from '#server/db/prisma'
 
-const TOUR_PROFIT_RATE = 0.1;
+const TOUR_PROFIT_RATE = 0.1
 
 function toIsoDate(value: Date) {
-  return value.toISOString().slice(0, 10);
+  return value.toISOString().slice(0, 10)
 }
 
 function getListingPhoto(listing: {
-  city?: { name: string } | null;
-  manualListingData?: { photos: Array<{ urlMin: string }> } | null;
-  aleanListingData?: { HotelImageList: Array<{ Url: string }> } | null;
+  city?: { name: string } | null
+  manualListingData?: { photos: Array<{ urlMin: string }> } | null
+  aleanListingData?: { HotelImageList: Array<{ Url: string }> } | null
 } | null) {
   if (listing?.manualListingData?.photos?.length) {
-    return listing.manualListingData.photos[0]?.urlMin ?? null;
+    return listing.manualListingData.photos[0]?.urlMin ?? null
   }
 
   if (listing?.aleanListingData?.HotelImageList?.length) {
-    return listing.aleanListingData.HotelImageList[0]?.Url ?? null;
+    return listing.aleanListingData.HotelImageList[0]?.Url ?? null
   }
 
-  return null;
+  return null
 }
 
 export default defineEventHandler(async (event): Promise<AleanTourBookingAdminListResponse> => {
-  const user = event.context.user;
+  const user = event.context.user
 
   if (!user || !['ADMIN', 'MANAGER'].includes(user.role)) {
-    throw createError({ statusCode: 403, statusMessage: 'Недостаточно прав' });
+    throw createError({ statusCode: 403, statusMessage: 'Недостаточно прав' })
   }
 
   const [bookings, aggregate] = await Promise.all([
     prisma.aleanTourBooking.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        childAges: { orderBy: { position: 'asc' }, select: { age: true } },
+        childAges: {
+          orderBy: { position: 'asc' },
+          select: { age: true }
+        },
         tourists: {
           orderBy: { position: 'asc' },
           take: 1,
-          select: { lastName: true, firstName: true, middleName: true },
+          select: { lastName: true, firstName: true, middleName: true }
         },
         listing: {
           select: {
-            city: { select: { name: true } },
+            city: {
+              select: { name: true }
+            },
             manualListingData: {
               select: {
                 photos: {
                   select: { urlMin: true },
                   take: 1,
-                  orderBy: { id: 'asc' },
-                },
-              },
+                  orderBy: { id: 'asc' }
+                }
+              }
             },
             aleanListingData: {
               select: {
                 HotelImageList: {
                   select: { Url: true },
                   take: 1,
-                  orderBy: { Index: 'asc' },
-                },
-              },
-            },
-          },
-        },
-      },
+                  orderBy: { Index: 'asc' }
+                }
+              }
+            }
+          }
+        }
+      }
     }),
     prisma.aleanTourBooking.aggregate({
       _count: { _all: true },
-      _sum: { totalPrice: true, nights: true },
-    }),
-  ]);
+      _sum: { totalPrice: true, nights: true }
+    })
+  ])
 
-  const totalPrice = aggregate._sum.totalPrice ?? 0;
-  const nights = aggregate._sum.nights ?? 0;
-  const profit = Math.round(totalPrice * TOUR_PROFIT_RATE);
+  const totalPrice = aggregate._sum.totalPrice ?? 0
+  const nights = aggregate._sum.nights ?? 0
+  const profit = Math.round(totalPrice * TOUR_PROFIT_RATE)
 
   return {
     items: bookings.map((booking) => {
-      const tourist = booking.tourists[0];
+      const tourist = booking.tourists[0]
       const guestName = tourist
         ? [tourist.lastName, tourist.firstName, tourist.middleName].filter(Boolean).join(' ')
-        : '';
+        : ''
 
       return {
         id: booking.id,
@@ -95,7 +100,7 @@ export default defineEventHandler(async (event): Promise<AleanTourBookingAdminLi
         checkOut: toIsoDate(booking.checkOut),
         nights: booking.nights,
         adults: booking.adults,
-        childrenAges: booking.childAges.map((item) => item.age),
+        childrenAges: booking.childAges.map(item => item.age),
         totalPrice: booking.totalPrice,
         profit: Math.round(booking.totalPrice * TOUR_PROFIT_RATE),
         contactEmail: booking.contactEmail,
@@ -103,14 +108,14 @@ export default defineEventHandler(async (event): Promise<AleanTourBookingAdminLi
         guestName,
         createdAt: booking.createdAt.toISOString(),
         photo: getListingPhoto(booking.listing),
-        city: booking.listing?.city?.name ?? null,
-      };
+        city: booking.listing?.city?.name ?? null
+      }
     }),
     summary: {
       bookings: aggregate._count._all,
       totalPrice,
       prepay: profit,
-      nights,
-    },
-  };
-});
+      nights
+    }
+  }
+})

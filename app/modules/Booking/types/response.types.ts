@@ -1,5 +1,5 @@
 export type {
   ICitySearchItem,
   IListingTypeSearchItem,
-  ISearchInitResponse,
-} from '#shared/types/response/search.response';
+  ISearchInitResponse
+} from '#shared/types/response/search.response'

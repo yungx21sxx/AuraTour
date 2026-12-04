@@ -1,92 +1,94 @@
 <script setup lang="ts">
-      import { storeToRefs } from 'pinia';
-  import GuestForm from '~/common/ui/booking/GuestForm.vue';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import {
-    useHotelCheckoutStore,
-    watchCheckoutInput,
-  } from '~/modules/Listing/features/booking-checkout';
-  import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue';
-  import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue';
+import { storeToRefs } from 'pinia'
+import GuestForm from '~/common/ui/booking/GuestForm.vue'
+import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue'
+import {
+  useHotelCheckoutStore,
+  watchCheckoutInput
+} from '~/modules/Listing/features/booking-checkout'
+import BookingItemSummaryCard from '~/modules/Listing/features/booking-checkout/ui/BookingItemSummaryCard.vue'
+import BookingTripDetailsCard from '~/modules/Listing/features/booking-checkout/ui/BookingTripDetailsCard.vue'
 
-  const route = useRoute();
-  const hotelCheckoutStore = useHotelCheckoutStore();
-  const {
-    hotelData,
-    hotelError,
-    bookingDates,
-    peopleCount,
-    dateModalOpen,
-    offersLoading,
-    offersError,
-    calculation,
-    selectedOfferKey,
-    submitPending,
-    submitError,
-    submitSuccess,
-    selectedRoom,
-    selectedOffer,
-    selectedRoomPhoto,
-    backLink,
-  } = storeToRefs(hotelCheckoutStore);
+const route = useRoute()
+const hotelCheckoutStore = useHotelCheckoutStore()
+const {
+  hotelData,
+  hotelError,
+  bookingDates,
+  peopleCount,
+  dateModalOpen,
+  offersLoading,
+  offersError,
+  calculation,
+  selectedOfferKey,
+  submitPending,
+  submitError,
+  submitSuccess,
+  selectedRoom,
+  selectedOffer,
+  selectedRoomPhoto,
+  backLink
+} = storeToRefs(hotelCheckoutStore)
 
-  await hotelCheckoutStore.initialize(route.query);
-  await hotelCheckoutStore.loadOffers();
+await hotelCheckoutStore.initialize(route.query)
+await hotelCheckoutStore.loadOffers()
 
-  useSeoMeta({
-    title: () =>
-      hotelData.value?.HotelName
-        ? `Бронирование — ${hotelData.value.HotelName}`
-        : 'Бронирование',
-    ogTitle: () =>
-      hotelData.value?.HotelName
-        ? `Бронирование — ${hotelData.value.HotelName}`
-        : 'Бронирование',
-    description: () =>
-      hotelData.value?.HotelName
-        ? `Бронирование ${hotelData.value.HotelName} в Аура Тур. Выберите даты, номер и оформите заявку онлайн.`
-        : 'Бронирование отеля в Аура Тур.',
-    ogDescription: () =>
-      hotelData.value?.HotelName
-        ? `Бронирование ${hotelData.value.HotelName} в Аура Тур. Выберите даты, номер и оформите заявку онлайн.`
-        : 'Бронирование отеля в Аура Тур.',
-  });
+useSeoMeta({
+  title: () =>
+    hotelData.value?.HotelName
+      ? `Бронирование — ${hotelData.value.HotelName}`
+      : 'Бронирование',
+  ogTitle: () =>
+    hotelData.value?.HotelName
+      ? `Бронирование — ${hotelData.value.HotelName}`
+      : 'Бронирование',
+  description: () =>
+    hotelData.value?.HotelName
+      ? `Бронирование ${hotelData.value.HotelName} в Аура Тур. Выберите даты, номер и оформите заявку онлайн.`
+      : 'Бронирование отеля в Аура Тур.',
+  ogDescription: () =>
+    hotelData.value?.HotelName
+      ? `Бронирование ${hotelData.value.HotelName} в Аура Тур. Выберите даты, номер и оформите заявку онлайн.`
+      : 'Бронирование отеля в Аура Тур.'
+})
 
-  watchCheckoutInput([bookingDates, peopleCount], () => {
-    void hotelCheckoutStore.loadOffers().then(() => hotelCheckoutStore.syncRouteQuery());
-  });
+watchCheckoutInput([bookingDates, peopleCount], () => {
+  void hotelCheckoutStore.loadOffers().then(() => hotelCheckoutStore.syncRouteQuery())
+})
 
-  watch(selectedOfferKey, (offerKey, previousOfferKey) => {
-    if (!offerKey || offerKey === previousOfferKey) {
-      return;
-    }
-
-    const offer = calculation.value?.offers.find((item) => item.offerKey === offerKey);
-    if (offer) {
-      hotelCheckoutStore.rememberOffer(offer.packetId, offer.roomPlacingId);
-    }
-
-    void hotelCheckoutStore.syncRouteQuery();
-  });
-
-  function money(value: number) {
-    return `${value.toLocaleString('ru-RU')} ₽`;
+watch(selectedOfferKey, (offerKey, previousOfferKey) => {
+  if (!offerKey || offerKey === previousOfferKey) {
+    return
   }
 
-  const offerRadioItems = computed(() =>
-    (calculation.value?.offers ?? []).map((offer) => ({
-      label: `${money(offer.totalPrice)} · ${nightsLabel(offer.nightsCount)} · ${offer.packetName}`,
-      value: offer.offerKey,
-    })),
-  );
-
-  function nightsLabel(count: number) {
-    const mod10 = count % 10;
-    const mod100 = count % 100;
-    if (mod10 === 1 && mod100 !== 11) return `${count} ночь`;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} ночи`;
-    return `${count} ночей`;
+  const offer = calculation.value?.offers.find(item => item.offerKey === offerKey)
+  if (offer) {
+    hotelCheckoutStore.rememberOffer(offer.packetId, offer.roomPlacingId)
   }
+
+  void hotelCheckoutStore.syncRouteQuery()
+})
+
+function money(value: number) {
+  return `${value.toLocaleString('ru-RU')} ₽`
+}
+
+const offerRadioItems = computed(() =>
+  (calculation.value?.offers ?? []).map(offer => ({
+    label: `${money(offer.totalPrice)} · ${nightsLabel(offer.nightsCount)} · ${offer.packetName}`,
+    value: offer.offerKey
+  }))
+)
+
+function nightsLabel(count: number) {
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11)
+    return `${count} ночь`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+    return `${count} ночи`
+  return `${count} ночей`
+}
 </script>
 
 <template>
@@ -102,14 +104,20 @@
         </template>
         Вернуться к отелю
       </UButton>
-      <h1 class="checkout__title">{{ hotelData.HotelName }}</h1>
-      <p class="checkout__lead">Проверьте даты и отправьте заявку. Менеджер подтвердит бронь.</p>
+      <h1 class="checkout__title">
+        {{ hotelData.HotelName }}
+      </h1>
+      <p class="checkout__lead">
+        Проверьте даты и отправьте заявку. Менеджер подтвердит бронь.
+      </p>
     </header>
 
     <section v-if="submitSuccess" class="checkout-sheet checkout__done">
       <h2>Заявка отправлена</h2>
       <p>Запрос ушёл по выбранному тарифу. Менеджер свяжется с вами, чтобы подтвердить бронь.</p>
-      <UButton color="primary" :to="backLink">Вернуться к отелю</UButton>
+      <UButton color="primary" :to="backLink">
+        Вернуться к отелю
+      </UButton>
     </section>
 
     <div v-else class="checkout-grid">
@@ -145,7 +153,9 @@
       <aside class="checkout-side">
         <section class="price-card" aria-label="Стоимость">
           <div class="price-card__body">
-            <h2 class="price-card__title">Стоимость</h2>
+            <h2 class="price-card__title">
+              Стоимость
+            </h2>
 
             <div v-if="offersLoading" class="price-wait">
               <p>Считаем варианты</p>
@@ -157,19 +167,21 @@
             <URadioGroup
               v-else-if="calculation?.offers.length"
               :model-value="selectedOfferKey ?? undefined"
-              @update:model-value="selectedOfferKey = $event == null ? null : String($event)"
               class="offers"
               color="primary"
               :items="offerRadioItems"
               value-key="value"
               label-key="label"
+              @update:model-value="selectedOfferKey = $event == null ? null : String($event)"
             />
 
             <p v-else-if="calculation && calculation.offers.length === 0" class="price-note">
               На эти даты и состав гостей вариантов нет. Измените даты или число гостей.
             </p>
 
-            <p v-else class="price-wait">Выберите даты и гостей, чтобы увидеть варианты.</p>
+            <p v-else class="price-wait">
+              Выберите даты и гостей, чтобы увидеть варианты.
+            </p>
           </div>
 
           <div v-if="selectedOffer" class="price-band">

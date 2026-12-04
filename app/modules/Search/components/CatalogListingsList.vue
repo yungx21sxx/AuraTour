@@ -1,75 +1,75 @@
 <script setup lang="ts">
-  import type {
-    CatalogListItem,
-    IListingItemResponse,
-    ITourCatalogItemResponse,
-  } from '#shared/types/response/listing.response';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-  import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue';
-  import type { CatalogKind } from '~/modules/Search/stores/useSearchStore';
+import type {
+  CatalogListItem,
+  IListingItemResponse,
+  ITourCatalogItemResponse
+} from '#shared/types/response/listing.response'
+import type { CatalogKind } from '~/modules/Search/stores/useSearchStore'
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue'
+import ListingItemSceleton from '~/common/ui/listing/ListingItemSceleton.vue'
 
-  defineProps<{
-    listings: CatalogListItem[];
-    catalogKind: CatalogKind;
-    filtering: boolean;
-    listLoading: boolean;
-    hasMore: boolean;
-  }>();
+defineProps<{
+  listings: CatalogListItem[]
+  catalogKind: CatalogKind
+  filtering: boolean
+  listLoading: boolean
+  hasMore: boolean
+}>()
 
-  function asListing(item: CatalogListItem) {
-    return item as IListingItemResponse;
-  }
+const emit = defineEmits<{
+  'load-more': []
+}>()
 
-  function asTour(item: CatalogListItem) {
-    return item as ITourCatalogItemResponse;
-  }
+function asListing(item: CatalogListItem) {
+  return item as IListingItemResponse
+}
 
-  const emit = defineEmits<{
-    'load-more': [];
-  }>();
+function asTour(item: CatalogListItem) {
+  return item as ITourCatalogItemResponse
+}
 
-  const observer = ref<HTMLElement | null>(null);
-  let intersectionObserver: IntersectionObserver;
+const observer = ref<HTMLElement | null>(null)
+let intersectionObserver: IntersectionObserver
 
-  onMounted(() => {
-    intersectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          emit('load-more');
-        }
-      });
-    });
-
-    if (observer.value) {
-      intersectionObserver.observe(observer.value);
-    }
-  });
-
-  watch(
-    observer,
-    (newVal, oldVal) => {
-      if (oldVal) {
-        intersectionObserver.unobserve(oldVal);
+onMounted(() => {
+  intersectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        emit('load-more')
       }
-      if (newVal) {
-        intersectionObserver.observe(newVal);
-      }
-    },
-    { flush: 'post' },
-  );
+    })
+  })
 
-  onBeforeUnmount(() => {
-    if (intersectionObserver && observer.value) {
-      intersectionObserver.unobserve(observer.value);
+  if (observer.value) {
+    intersectionObserver.observe(observer.value)
+  }
+})
+
+watch(
+  observer,
+  (newVal, oldVal) => {
+    if (oldVal) {
+      intersectionObserver.unobserve(oldVal)
     }
-  });
+    if (newVal) {
+      intersectionObserver.observe(newVal)
+    }
+  },
+  { flush: 'post' }
+)
+
+onBeforeUnmount(() => {
+  if (intersectionObserver && observer.value) {
+    intersectionObserver.unobserve(observer.value)
+  }
+})
 </script>
 
 <template>
   <div>
     <div v-if="filtering">
       <div class="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
-        <ListingItemSceleton v-for="n in 5" :key="n" />
+        <ListingItemSceleton v-for="n in 5" :key="n" :catalog-kind="catalogKind" />
       </div>
     </div>
 
@@ -89,7 +89,7 @@
         aria-hidden="true"
       />
     </div>
-    <div v-if="hasMore && !filtering && !listLoading" ref="observer" class="observer"></div>
+    <div v-if="hasMore && !filtering && !listLoading" ref="observer" class="observer" />
   </div>
 </template>
 

@@ -1,132 +1,132 @@
-import type { MainListingData } from '#shared/types/response/listing.response';
+import type { MainListingData } from '#shared/types/response/listing.response'
 
 export interface AleanHotelDescription extends MainListingData {
-  id: number;
+  id: number
   /** Идентификатор в бд Алеана */
-  CID: string;
+  CID: string
   /** Идентификатор контента типа ОР */
-  HotelTypeCID: CIDType;
+  HotelTypeCID: CIDType
   /** Название типа объекта размещения */
-  HotelTypeName: string;
+  HotelTypeName: string
   /** Код типа объекта размещения */
-  HotelTypeShortName: ShortNameType;
+  HotelTypeShortName: ShortNameType
   /** Идентификатор контента категории ОР */
-  HotelCategoryCID?: CIDType;
+  HotelCategoryCID?: CIDType
   /** Название категории объекта размещения */
-  HotelCategoryName?: string;
+  HotelCategoryName?: string
   /** Наименование объекта размещения */
-  HotelName: string;
+  HotelName: string
   /** Код объекта размещения */
-  HotelShortName: ShortNameType;
+  HotelShortName: ShortNameType
   /** Код города */
-  TownShortName: ShortNameType;
+  TownShortName: ShortNameType
   /** Название города */
-  TownName: string;
+  TownName: string
   /** Название района */
-  AreaName?: string;
+  AreaName?: string
   /** Название региона */
-  RegionName?: string;
+  RegionName?: string
   /** Название страны */
-  CountryName: string;
+  CountryName: string
   /** Физический адрес объекта размещения */
-  Address?: string;
+  Address?: string
   /** Уровень */
-  Level?: string;
+  Level?: string
   /** Общее описание объекта размещения */
-  DescriptionHTML?: HTMLText;
+  DescriptionHTML?: HTMLText
   /** Анонс */
-  Announcement?: HTMLText;
+  Announcement?: HTMLText
   /** Преимущества */
-  AdvantagesHTML?: HTMLText;
+  AdvantagesHTML?: HTMLText
   /** Количество мест */
-  QuantitySeats?: string;
+  QuantitySeats?: string
   /** Расчетный час */
-  CheckInTime?: string;
+  CheckInTime?: string
   /** Время заезда/выезда */
-  CheckOutTime?: string;
+  CheckOutTime?: string
   /** Первая/последняя услуги */
-  FirstLastService?: string;
+  FirstLastService?: string
   /** Дата постройки */
-  BuiltYear?: string;
+  BuiltYear?: string
   /** Дата реконструкции */
-  ReconstructionYear?: string;
+  ReconstructionYear?: string
   /** Включено в стоимость */
-  PriceIncludes?: HTMLText;
+  PriceIncludes?: HTMLText
   /** За дополнительную плату */
-  ExtraCharged?: HTMLText;
+  ExtraCharged?: HTMLText
   /** Особые условия для заселения */
-  SpecialRequirements?: HTMLText;
+  SpecialRequirements?: HTMLText
   /** Обязательные документы при заселении */
-  RequiredDocuments?: HTMLText;
+  RequiredDocuments?: HTMLText
   /** Заезд с животными */
-  AnimalsAllowed?: string;
+  AnimalsAllowed?: string
   /** Категория детского лагеря */
-  ChildrenCampCategory?: string;
+  ChildrenCampCategory?: string
   /** Площадь территории */
-  Territory?: string;
+  Territory?: string
   /** Водоснабжение */
-  WaterSupply?: string;
+  WaterSupply?: string
   /** Как добраться */
-  HowToReach?: HTMLText;
+  HowToReach?: HTMLText
   /** Встраиваемое видео */
-  Video?: HTMLText;
+  Video?: HTMLText
   /** URL карты-плана расположения объекта размещения */
-  MapUrl?: UrlType;
+  MapUrl?: UrlType
 
   /** Координаты объекта размещения */
-  CoordinatesLatitude: number;
-  CoordinatesLongitude: number;
+  CoordinatesLatitude: number
+  CoordinatesLongitude: number
   /** Расстояние до */
-  DistanceList?: Distance[];
+  DistanceList?: Distance[]
   /** Периоды работы */
-  WorkPeriodName: string;
-  WorkPeriodDescription: string;
-  WorkPeriodDescriptionUrl: string;
+  WorkPeriodName: string
+  WorkPeriodDescription: string
+  WorkPeriodDescriptionUrl: string
   /** Номерной фонд объекта размещения */
-  RoomCategoryList: RoomCategory[];
+  RoomCategoryList: RoomCategory[]
   /** Питание */
-  MealList?: Meal[];
+  MealList?: Meal[]
   /** Объекты инфраструктуры */
-  InfrastructureObjectList?: ContentTreeType[];
+  InfrastructureObjectList?: ContentTreeType[]
   /** Список URL с изображениями отеля */
-  HotelImageList?: ImageListType;
+  HotelImageList?: ImageListType
   /** Средний рейтинг с сайта Алеан */
-  averageRating: number | null;
+  averageRating: number | null
   /** Количество отзывов Алеан */
-  reviewCount: number;
+  reviewCount: number
 }
 
 /**
  * Идентификатор контента (строка до 24 символов)
  */
-type CIDType = string;
+type CIDType = string
 
 /**
  * Короткое имя (строка до 24 символов)
  */
-type ShortNameType = string;
+type ShortNameType = string
 
 /**
  * Текст содержащий HTML-теги
  */
-type HTMLText = string;
+type HTMLText = string
 
 /**
  * URL-адрес
  */
-type UrlType = string;
+type UrlType = string
 
 /**
  * Список изображений
  */
 export type ImageListType = Array<{
   /** URL изображения */
-  Url: UrlType;
+  Url: UrlType
   /** Порядковый номер */
-  Index: number;
+  Index: number
   /** Описание картинки */
-  Description?: string;
-}>;
+  Description?: string
+}>
 
 /**
  * Базовый тип контента
@@ -141,9 +141,9 @@ export type ImageListType = Array<{
  */
 export interface Distance {
   /** Наименование объекта */
-  Name: string;
+  Name: string
   /** Расстояние */
-  Distance: string;
+  Distance: string
 }
 
 /**
@@ -154,90 +154,90 @@ export interface Distance {
  */
 interface ContentType {
   /** Наименование контента */
-  Name: string;
+  Name: string
   /** Описание контента */
-  Description?: HTMLText;
+  Description?: HTMLText
   /** Ссылка на описание */
-  DescriptionUrl?: UrlType;
+  DescriptionUrl?: UrlType
 }
 export interface ContentTreeType extends ContentType {
   /** Вложенный список контента */
-  ContentList?: ContentTreeType[];
+  ContentList?: ContentTreeType[]
 }
 
 export interface AleanOfferService {
-  id: string;
-  name: string;
-  typeCid: string;
-  typeName: string;
-  method: string;
+  id: string
+  name: string
+  typeCid: string
+  typeName: string
+  method: string
 }
 
 export interface AleanCalculatedPrice {
-  amount: number;
-  totalPrice: number;
-  nightsCount: number;
-  dailyPrice: number;
-  placingName: string;
-  packetName: string;
-  packetId: string;
-  roomPlacingId: string;
-  available: number | null;
-  confirmRequired: boolean;
-  hotelOptionSpecial: string | null;
-  services: AleanOfferService[];
-  mealServices: AleanOfferService[];
+  amount: number
+  totalPrice: number
+  nightsCount: number
+  dailyPrice: number
+  placingName: string
+  packetName: string
+  packetId: string
+  roomPlacingId: string
+  available: number | null
+  confirmRequired: boolean
+  hotelOptionSpecial: string | null
+  services: AleanOfferService[]
+  mealServices: AleanOfferService[]
 }
 
 export interface RoomCategory {
-  id: number;
-  calculatedPrices?: AleanCalculatedPrice[] | null;
-  minPrice: number | null;
+  id: number
+  calculatedPrices?: AleanCalculatedPrice[] | null
+  minPrice: number | null
   /** Название категории номера */
-  RoomCategoryShortName: ShortNameType;
+  RoomCategoryShortName: ShortNameType
   /** Название категории номера */
-  RoomCategoryName?: string;
+  RoomCategoryName?: string
   /** Описание категории номера */
-  RoomCategoryDescription?: string;
+  RoomCategoryDescription?: string
   /** Идентификатор контента для типа номера */
-  RoomTypeCID?: CIDType;
+  RoomTypeCID?: CIDType
   /** Название типа номера */
-  RoomTypeShortName: ShortNameType;
+  RoomTypeShortName: ShortNameType
   /** Название типа номера */
-  RoomTypeName?: string;
+  RoomTypeName?: string
   /** Идентификатор контента для категории номера */
-  RoomCategoryCID?: CIDType;
+  RoomCategoryCID?: CIDType
   /** Количество номеров */
-  Quantity?: string;
+  Quantity?: string
   /** Корпус */
-  Building?: HTMLText;
+  Building?: HTMLText
   /** Площадь номера */
-  RoomArea?: string;
+  RoomArea?: string
   /** Количество основных мест */
-  BaseSeatQuantity?: string;
+  BaseSeatQuantity?: string
   /** Количество дополнительных мест */
-  ExtSeatQuantity?: string;
+  ExtSeatQuantity?: string
   /** Тип дополнительного места */
-  ExtSeatKind?: string;
+  ExtSeatKind?: string
   /** Вид из номера */
-  View?: string;
+  View?: string
   /** Анонс */
-  Announcement?: HTMLText;
+  Announcement?: HTMLText
   /** Признак неактивности */
-  Inactive?: boolean;
+  Inactive?: boolean
 
   /** Обстановка в номере */
-  InteriorList?: ContentTreeType[];
+  InteriorList?: ContentTreeType[]
   /** Изображения номеров */
-  RoomImageList?: ImageListType;
+  RoomImageList?: ImageListType
 }
 
 export interface AleanPricePeriod {
-  id: number;
-  startDate: Date;
-  endDate: Date;
-  price: number;
-  roomCategoryCID: string;
+  id: number
+  startDate: Date
+  endDate: Date
+  price: number
+  roomCategoryCID: string
 }
 
 /**
@@ -245,13 +245,13 @@ export interface AleanPricePeriod {
  */
 interface Meal {
   /** Период */
-  Period?: string;
+  Period?: string
   /** Система питания */
-  System?: string;
+  System?: string
   /** Тип питания */
-  Kind?: string;
+  Kind?: string
   /** Описание */
-  Description?: string;
+  Description?: string
 }
 
 /**
@@ -259,15 +259,15 @@ interface Meal {
  */
 export interface AleanPaymentTicketRequest {
   /** ID бронирования */
-  bookingId: number;
+  bookingId: number
   /** Дата предоплаты */
-  prepayDate: string;
+  prepayDate: string
   /** Сумма предоплаты */
-  prepayAmount: number;
+  prepayAmount: number
   /** Дата основного платежа (опционально) */
-  mainPaymentDate?: string;
+  mainPaymentDate?: string
   /** Сумма основного платежа (опционально) */
-  mainPaymentAmount?: number;
+  mainPaymentAmount?: number
 }
 
 /**
@@ -275,11 +275,11 @@ export interface AleanPaymentTicketRequest {
  */
 export interface AleanPaymentTicketResponse {
   /** Статус успешности операции */
-  success: boolean;
+  success: boolean
   /** Созданная квитанция платежа */
-  paymentTicket: AleanPaymentTicketWithBooking;
+  paymentTicket: AleanPaymentTicketWithBooking
   /** Сообщение об результате операции */
-  message: string;
+  message: string
 }
 
 /**
@@ -287,21 +287,21 @@ export interface AleanPaymentTicketResponse {
  */
 export interface AleanPaymentTicketWithBooking {
   /** ID квитанции */
-  id: number;
+  id: number
   /** ID бронирования */
-  bookingId: number;
+  bookingId: number
   /** Дата предоплаты */
-  prepayDate: string;
+  prepayDate: string
   /** Сумма предоплаты */
-  prepayAmount: number;
+  prepayAmount: number
   /** Дата основного платежа */
-  mainPaymentDate?: string;
+  mainPaymentDate?: string
   /** Сумма основного платежа */
-  mainPaymentAmount?: number;
+  mainPaymentAmount?: number
   /** Дата создания квитанции */
-  createdAt: string;
+  createdAt: string
   /** Данные бронирования */
-  booking: AleanBookingData;
+  booking: AleanBookingData
 }
 
 /**
@@ -309,55 +309,55 @@ export interface AleanPaymentTicketWithBooking {
  */
 export interface AleanBookingData {
   /** ID бронирования */
-  id: number;
+  id: number
   /** Статус бронирования */
-  status: string;
+  status: string
   /** Имя пользователя */
-  userName: string;
+  userName: string
   /** Фамилия пользователя */
-  userSurname: string;
+  userSurname: string
   /** Телефон пользователя */
-  userPhone: string;
+  userPhone: string
   /** Email пользователя */
-  userEmail?: string;
+  userEmail?: string
   /** Дата заезда */
-  checkIn: string;
+  checkIn: string
   /** Дата выезда */
-  checkOut: string;
+  checkOut: string
   /** Количество взрослых */
-  adults: number;
+  adults: number
   /** Количество детей */
-  childrens: number;
+  childrens: number
   /** Количество ночей */
-  nightsCount: number;
+  nightsCount: number
   /** Общая стоимость */
-  totalPrice: number;
+  totalPrice: number
   /** Сумма предоплаты */
-  prepay: number;
+  prepay: number
   /** Комментарий */
-  comment?: string;
+  comment?: string
   /** Трансфер */
-  transfer: boolean;
+  transfer: boolean
   /** Комментарий к трансферу */
-  transferComment?: string;
+  transferComment?: string
   /** Данные объекта размещения */
   listing?: {
-    id: number;
-    name: string;
-    address?: string;
-  };
+    id: number
+    name: string
+    address?: string
+  }
   /** Гости */
   guests?: Array<{
-    id: number;
-    name: string;
-    surname: string;
-    age?: number;
-  }>;
+    id: number
+    name: string
+    surname: string
+    age?: number
+  }>
   /** Пакет бронирования Alean */
   aleanBookingPacket?: {
-    id: number;
-    roomCategoryCID: string;
-    placingCID: string;
-    packetCID: string;
-  };
+    id: number
+    roomCategoryCID: string
+    placingCID: string
+    packetCID: string
+  }
 }

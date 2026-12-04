@@ -1,188 +1,197 @@
 <script setup lang="ts">
-  import { ApiError } from '~/common/api/client';
-  import useAdmin from '~/modules/Auth/composables/useAdmin';
-  import CatalogHeader from '~/modules/Search/components/CatalogHeader.vue';
-  import CatalogListingsList from '~/modules/Search/components/CatalogListingsList.vue';
-  import CatalogListingsNotice from '~/modules/Search/components/CatalogListingsNotice.vue';
-  import CatalogMapButton from '~/modules/Search/components/CatalogMapButton.vue';
-  import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue';
-  import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue';
-  import FilterForm from '~/modules/Search/components/filters/FilterForm.vue';
-  import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue';
-  import FilterFormModal from '~/modules/Search/components/filters/FilterFormModal.vue';
-  import { getSortOptions } from '~/modules/Search/constants/sortOptions';
-  import { useCatalogService } from '~/modules/Search/composables/useCatalogService';
-  import useSearchPageInit from '~/modules/Search/composables/useSearchPageInit';
-  import useSearchHead from '~/modules/Search/composables/useSearchHead';
-  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
-  import { useBookingData } from '~/common/stores/useBookingData';
-  import { formatLocalDate, parseLocalDate } from '#shared/booking/stayQuery';
-  import { getSearchType } from '~/modules/Search/utils/getSearchType';
+import { formatLocalDate, parseLocalDate } from '#shared/booking/stayQuery'
+import { ApiError } from '~/common/api/client'
+import { useBookingData } from '~/common/stores/useBookingData'
+import useAdmin from '~/modules/Auth/composables/useAdmin'
+import CatalogHeader from '~/modules/Search/components/CatalogHeader.vue'
+import CatalogListingsList from '~/modules/Search/components/CatalogListingsList.vue'
+import CatalogListingsMapModal from '~/modules/Search/components/CatalogListingsMapModal.vue'
+import CatalogListingsNotice from '~/modules/Search/components/CatalogListingsNotice.vue'
+import CatalogMapButton from '~/modules/Search/components/CatalogMapButton.vue'
+import ChosenFiltersChips from '~/modules/Search/components/filters/ChosenFiltersChips.vue'
+import FilterForm from '~/modules/Search/components/filters/FilterForm.vue'
+import FilterFormBookingInfo from '~/modules/Search/components/filters/FilterFormBookingInfo.vue'
+import FilterFormModal from '~/modules/Search/components/filters/FilterFormModal.vue'
+import { useCatalogService } from '~/modules/Search/composables/useCatalogService'
+import useSearchHead from '~/modules/Search/composables/useSearchHead'
+import useSearchPageInit from '~/modules/Search/composables/useSearchPageInit'
+import { getSortOptions } from '~/modules/Search/constants/sortOptions'
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore'
+import { getSearchType } from '~/modules/Search/utils/getSearchType'
 
-  const route = useRoute();
-  const isToursPage = computed(() => route.path === '/search/tours');
-  const citySlug = computed(() => (route.params.citySlug as string) || null);
-  const typeSlug = computed(() => (route.params.typeSlug as string) || null);
-  const searchType = computed(() => getSearchType(citySlug.value, typeSlug.value));
+const route = useRoute()
+const isToursPage = computed(() => route.path === '/search/tours')
+const citySlug = computed(() => (route.params.citySlug as string) || null)
+const typeSlug = computed(() => (route.params.typeSlug as string) || null)
+const searchType = computed(() => getSearchType(citySlug.value, typeSlug.value))
 
-  const pageLoading = ref(true);
-  const pageError = ref<ApiError | null>(null);
+const pageLoading = ref(true)
+const pageError = ref<ApiError | null>(null)
 
-  function catchCatalogError(error: unknown) {
-    if (!(error instanceof ApiError)) throw error;
-    pageError.value = error;
+function catchCatalogError(error: unknown) {
+  if (!(error instanceof ApiError))
+    throw error
+  pageError.value = error
+}
+
+const VPN_IMAGES_ALERT_KEY = 'aura:search-vpn-images-alert-shown'
+const filtersOpen = ref(false)
+const mapOpen = ref(false)
+const findingTours = ref(false)
+const tourModeAlert = ref<string | null>(null)
+const showVpnImagesAlert = ref(false)
+const search = useSearchStore()
+const booking = useBookingData()
+const pageInit = useSearchPageInit()
+
+function markVpnImagesAlertShown() {
+  if (import.meta.client) {
+    localStorage.setItem(VPN_IMAGES_ALERT_KEY, '1')
   }
+}
 
-  const VPN_IMAGES_ALERT_KEY = 'aura:search-vpn-images-alert-shown';
-  const filtersOpen = ref(false);
-  const mapOpen = ref(false);
-  const findingTours = ref(false);
-  const tourModeAlert = ref<string | null>(null);
-  const showVpnImagesAlert = ref(false);
-  const search = useSearchStore();
-  const booking = useBookingData();
-  const pageInit = useSearchPageInit();
+function dismissVpnImagesAlert() {
+  showVpnImagesAlert.value = false
+  markVpnImagesAlertShown()
+}
 
-  function markVpnImagesAlertShown() {
-    if (import.meta.client) {
-      localStorage.setItem(VPN_IMAGES_ALERT_KEY, '1');
-    }
-  }
+const catalogService = useCatalogService(
+  mapOpen,
+  (error) => {
+    pageError.value = error
+  },
+  findingTours,
+  tourModeAlert
+)
 
-  function dismissVpnImagesAlert() {
-    showVpnImagesAlert.value = false;
-    markVpnImagesAlertShown();
-  }
+const isAdmin = useAdmin()
+const sortOptions = getSortOptions(isAdmin)
+// Имена администраторов для селекта. На выдачу не влияет.
+const { data: managers, pending: managersPending } = useLazyFetch('/api/users/load-managers')
 
-  const catalogService = useCatalogService(
-    mapOpen,
-    (error) => {
-      pageError.value = error;
+// Формы брони читают режим сразу, ещё до разбора адреса.
+catalogService.setSearchMode(isToursPage.value)
+
+// Жильё: title, description и JSON-LD. У туров отдельной SEO-страницы нет.
+if (!isToursPage.value) {
+  await useSearchHead({ searchType, citySlug, typeSlug })
+}
+
+// Словари городов и типов, затем адрес записывается в стор брони и стор каталога.
+// Список объектов здесь не запрашивается: этот шаг выполняется и на сервере.
+try {
+  await pageInit.initializeSearchPage()
+} catch (error) {
+  catchCatalogError(error)
+  pageLoading.value = false
+}
+
+// Даты и гости. Город приходит отдельным эмитом формы и сам переход не запускает.
+if (!isToursPage.value) {
+  watch(
+    () => {
+      const dates = booking.bookingDates
+      const people = booking.peopleCount
+      return [
+        dates.from?.getTime() ?? '',
+        dates.to?.getTime() ?? '',
+        people.adults,
+        people.children,
+        people.childrenAges.join(',')
+      ].join('|')
     },
-    findingTours,
-    tourModeAlert,
-  );
+    () => {
+      catalogService.applyStay()
+    }
+  )
+}
 
-  const isAdmin = useAdmin();
-  const sortOptions = getSortOptions(isAdmin);
-  // Имена администраторов для селекта. На выдачу не влияет.
-  const { data: managers, pending: managersPending } = useLazyFetch('/api/users/load-managers');
+async function maybeShowVpnImagesAlert() {
+  if (localStorage.getItem(VPN_IMAGES_ALERT_KEY))
+    return
 
-  // Формы брони читают режим сразу, ещё до разбора адреса.
-  catalogService.setSearchMode(isToursPage.value);
-
-  // Жильё: title, description и JSON-LD. У туров отдельной SEO-страницы нет.
-  if (!isToursPage.value) {
-    await useSearchHead({ searchType, citySlug, typeSlug });
-  }
-
-  // Словари городов и типов, затем адрес записывается в стор брони и стор каталога.
-  // Список объектов здесь не запрашивается: этот шаг выполняется и на сервере.
   try {
-    await pageInit.initializeSearchPage();
+    const response = await fetch('https://ipwho.is/')
+    if (!response.ok)
+      return
+    const data = (await response.json()) as { success?: boolean, country_code?: string }
+    if (!data.success || !data.country_code || data.country_code === 'RU')
+      return
+  } catch {
+    return
+  }
+
+  showVpnImagesAlert.value = true
+  markVpnImagesAlertShown()
+}
+
+onMounted(async () => {
+  void maybeShowVpnImagesAlert()
+
+  // В браузере: опции фильтров и первая страница.
+  // Туры без маршрута внутри loadInitialData сразу выходят.
+  if (!pageInit.isInitialized.value) {
+    pageLoading.value = false
+    return
+  }
+
+  try {
+    await pageInit.loadInitialData()
   } catch (error) {
-    catchCatalogError(error);
-    pageLoading.value = false;
+    catchCatalogError(error)
+  } finally {
+    pageLoading.value = false
   }
+})
 
-  // Даты и гости. Город приходит отдельным эмитом формы и сам переход не запускает.
-  if (!isToursPage.value) {
-    watch(
-      () => {
-        const dates = booking.bookingDates;
-        const people = booking.peopleCount;
-        return [
-          dates.from?.getTime() ?? '',
-          dates.to?.getTime() ?? '',
-          people.adults,
-          people.children,
-          people.childrenAges.join(','),
-        ].join('|');
-      },
-      () => {
-        catalogService.applyStay();
-      },
-    );
+async function loadMore() {
+  try {
+    await search.loadMore()
+  } catch (error) {
+    catchCatalogError(error)
   }
+}
 
-  async function maybeShowVpnImagesAlert() {
-    if (localStorage.getItem(VPN_IMAGES_ALERT_KEY)) return;
+function selectSuggestedDeparture(day: string) {
+  const tour = search.tourSearch
+  const checkIn = parseLocalDate(day)
+  const previousIn = tour
+    ? parseLocalDate(tour.checkIn)
+    : null
+  const previousOut = tour
+    ? parseLocalDate(tour.checkOut)
+    : null
+  if (!tour || !checkIn || !previousIn || !previousOut)
+    return
 
-    try {
-      const response = await fetch('https://ipwho.is/');
-      if (!response.ok) return;
-      const data = (await response.json()) as { success?: boolean; country_code?: string };
-      if (!data.success || !data.country_code || data.country_code === 'RU') return;
-    } catch {
-      return;
-    }
+  const nights = Math.round(
+    (Date.UTC(previousOut.getFullYear(), previousOut.getMonth(), previousOut.getDate())
+      - Date.UTC(previousIn.getFullYear(), previousIn.getMonth(), previousIn.getDate()))
+    / 86_400_000
+  )
+  const checkOut = new Date(checkIn)
+  checkOut.setDate(checkOut.getDate() + nights)
+  booking.setBookingDates(checkIn, checkOut)
 
-    showVpnImagesAlert.value = true;
-    markVpnImagesAlertShown();
+  void catalogService.findTours({
+    ...tour,
+    checkIn: formatLocalDate(checkIn),
+    checkOut: formatLocalDate(checkOut)
+  })
+}
+
+function reloadPage() {
+  if (import.meta.client) {
+    window.location.reload()
   }
+}
 
-  onMounted(async () => {
-    void maybeShowVpnImagesAlert();
-
-    // В браузере: опции фильтров и первая страница.
-    // Туры без маршрута внутри loadInitialData сразу выходят.
-    if (!pageInit.isInitialized.value) {
-      pageLoading.value = false;
-      return;
-    }
-
-    try {
-      await pageInit.loadInitialData();
-    } catch (error) {
-      catchCatalogError(error);
-    } finally {
-      pageLoading.value = false;
-    }
-  });
-
-  async function loadMore() {
-    try {
-      await search.loadMore();
-    } catch (error) {
-      catchCatalogError(error);
-    }
-  }
-
-  function selectSuggestedDeparture(day: string) {
-    const tour = search.tourSearch;
-    const checkIn = parseLocalDate(day);
-    const previousIn = tour ? parseLocalDate(tour.checkIn) : null;
-    const previousOut = tour ? parseLocalDate(tour.checkOut) : null;
-    if (!tour || !checkIn || !previousIn || !previousOut) return;
-
-    const nights = Math.round(
-      (Date.UTC(previousOut.getFullYear(), previousOut.getMonth(), previousOut.getDate()) -
-        Date.UTC(previousIn.getFullYear(), previousIn.getMonth(), previousIn.getDate())) /
-        86_400_000,
-    );
-    const checkOut = new Date(checkIn);
-    checkOut.setDate(checkOut.getDate() + nights);
-    booking.setBookingDates(checkIn, checkOut);
-
-    void catalogService.findTours({
-      ...tour,
-      checkIn: formatLocalDate(checkIn),
-      checkOut: formatLocalDate(checkOut),
-    });
-  }
-
-  const reloadPage = () => {
-    if (import.meta.client) {
-      window.location.reload();
-    }
-  };
-
-  const showCatalogFilters = computed(
-    () =>
-      !search.noToursFound &&
-      !findingTours.value &&
-      !(search.catalogKind === 'tours' && search.filtering && search.listingsCount === 0),
-  );
+const showCatalogFilters = computed(
+  () =>
+    !search.noToursFound
+    && !findingTours.value
+    && !(search.catalogKind === 'tours' && search.filtering && search.listingsCount === 0)
+)
 </script>
 
 <template>
@@ -211,7 +220,9 @@
         class="mx-auto h-16 w-16 animate-spin rounded-full border-2 border-primary-200 border-t-primary-700"
         aria-hidden="true"
       />
-      <p class="mt-4 text-center">Загружаем результаты поиска...</p>
+      <p class="mt-4 text-center">
+        Загружаем результаты поиска...
+      </p>
     </div>
   </div>
 
@@ -224,7 +235,9 @@
         :description="pageError.message"
         class="mb-4"
       />
-      <UButton color="primary" @click="reloadPage">Обновить страницу</UButton>
+      <UButton color="primary" @click="reloadPage">
+        Обновить страницу
+      </UButton>
     </div>
   </div>
 
@@ -242,8 +255,12 @@
         class="relative hidden self-start overflow-visible rounded-xl border border-[rgba(106,109,117,0.3)] bg-neutral-50 px-4 pb-6 pt-4 min-[951px]:block"
       >
         <div class="mb-6 flex items-center justify-between">
-          <h3 class="font-bold">Фильтры</h3>
-          <button type="button" class="bg-none" @click="catalogService.resetFilters">Сбросить</button>
+          <h3 class="font-bold">
+            Фильтры
+          </h3>
+          <button type="button" class="bg-none" @click="catalogService.resetFilters">
+            Сбросить
+          </button>
         </div>
         <CatalogMapButton v-if="!isToursPage || search.tourSearch" @open="mapOpen = true" />
         <FilterForm
@@ -288,7 +305,7 @@
             :items="sortOptions"
             label-key="text"
             value-key="value"
-        
+
             @update:model-value="catalogService.setSort"
           />
         </div>
@@ -328,10 +345,10 @@
           :departure="
             search.tourSearch
               ? {
-                  departCityCid: search.tourSearch.departCityCid,
-                  checkIn: search.tourSearch.checkIn,
-                  checkOut: search.tourSearch.checkOut,
-                }
+                departCityCid: search.tourSearch.departCityCid,
+                checkIn: search.tourSearch.checkIn,
+                checkOut: search.tourSearch.checkOut
+              }
               : null
           "
           @reset="catalogService.resetFiltersAndScroll"
@@ -371,7 +388,6 @@
       :filtering="search.filtering"
       :options="search.filterOptions"
       @update:filters="catalogService.setFilters"
-      @open-filters="filtersOpen = true"
       @error="pageError = $event"
     />
   </template>

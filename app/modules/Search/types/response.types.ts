@@ -1,61 +1,61 @@
-import type { IListingItemResponse } from '~/modules/Listing/entities/listing/model/response.types';
+import type { IListingItemResponse } from '~/modules/Listing/entities/listing/model/response.types'
 
 export interface IFilterProperty {
-  id: number | string;
-  name: string;
-  value: string;
-  count: number;
+  id: number | string
+  name: string
+  value: string
+  count: number
 }
 
 export interface IFiltersResponse {
-  priceFrom: number | null;
-  priceTo: number | null;
-  housingTypes: IFilterProperty[];
-  amenities: IFilterProperty[];
-  foods: IFilterProperty[];
-  infrastructure: IFilterProperty[];
+  priceFrom: number | null
+  priceTo: number | null
+  housingTypes: IFilterProperty[]
+  amenities: IFilterProperty[]
+  foods: IFilterProperty[]
+  infrastructure: IFilterProperty[]
 }
 
 export interface IListingCatalogResponse {
-  count: number;
-  listings: IListingItemResponse[];
+  count: number
+  listings: IListingItemResponse[]
 }
 
 export interface ISeoPage {
-  id: number;
-  path: string;
-  smallTitle: string;
-  photoUrl: string;
-  title: string;
-  description: string;
-  lastModified: Date;
-  priority: number;
-  changefreq: string;
-  isIndexable: boolean;
-  city: City | null;
-  ListingType: ListingType | null;
+  id: number
+  path: string
+  smallTitle: string
+  photoUrl: string
+  title: string
+  description: string
+  lastModified: Date
+  priority: number
+  changefreq: string
+  isIndexable: boolean
+  city: City | null
+  ListingType: ListingType | null
 }
 
 interface City {
-  id: number;
-  name: string;
-  regionId: number;
-  slug: string;
+  id: number
+  name: string
+  regionId: number
+  slug: string
 }
 
 interface ListingType {
-  id: number;
-  name: string;
-  value: string;
+  id: number
+  name: string
+  value: string
 }
 
 export interface ListingMapItemResponse {
-  id: number;
+  id: number
   coords: {
-    longitude: number;
-    width: number;
-  };
-  address: string;
-  minPrice: number;
-  totalPrice: number | null;
+    longitude: number
+    width: number
+  }
+  address: string
+  minPrice: number
+  totalPrice: number | null
 }

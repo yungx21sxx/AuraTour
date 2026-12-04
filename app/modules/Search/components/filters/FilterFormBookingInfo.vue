@@ -1,135 +1,144 @@
 <script setup lang="ts">
-import { formatLocalDate } from '#shared/booking/stayQuery';
-  import type {
-    ICitySearchItem,
-    IHotelSearchItem,
-    IListingTypeSearchItem,
-  } from '#shared/types/response/search.response';
-      import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
-  import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields';
-  import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
-  import TourSearchLocationModal from '~/modules/Booking/components/TourSearchLocationModal.vue';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import { useNotificationStore } from '~/common/notifications/useNotifications';
-  import { useBookingUI } from '~/modules/Booking/stores/useBookingUI';
-  import { useSearchStore, type TourCatalogSearch } from '~/modules/Search/stores/useSearchStore';
+import type {
+  ICitySearchItem,
+  IHotelSearchItem,
+  IListingTypeSearchItem
+} from '#shared/types/response/search.response'
+import type { TourCatalogSearch } from '~/modules/Search/stores/useSearchStore'
+import { formatLocalDate } from '#shared/booking/stayQuery'
+import { useNotificationStore } from '~/common/notifications/useNotifications'
+import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue'
+import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields'
+import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue'
+import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue'
+import TourSearchLocationModal from '~/modules/Booking/components/TourSearchLocationModal.vue'
+import { useBookingUI } from '~/modules/Booking/stores/useBookingUI'
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore'
 
-  const {
-    light = false,
-    findingTours = false,
-    showFilters = true,
-  } = defineProps<{
-    light?: boolean;
-    findingTours?: boolean;
-    showFilters?: boolean;
-  }>();
+defineOptions({
+  inheritAttrs: false
+})
 
-  const searchStore = useSearchStore();
+const {
+  light = false,
+  findingTours = false,
+  showFilters = true
+} = defineProps<{
+  light?: boolean
+  findingTours?: boolean
+  showFilters?: boolean
+}>()
 
-  const emit = defineEmits<{
-    'open-filters': [];
-    'find-tours': [tour: TourCatalogSearch];
-    'select-city': [city: ICitySearchItem];
-    'select-listing-type': [id: number];
-    'select-hotel': [hotel: IHotelSearchItem];
-  }>();
+const emit = defineEmits<{
+  'open-filters': []
+  'find-tours': [tour: TourCatalogSearch]
+  'select-city': [city: ICitySearchItem]
+  'select-listing-type': [id: number]
+  'select-hotel': [hotel: IHotelSearchItem]
+}>()
 
-  defineOptions({
-    inheritAttrs: false,
-  });
+const searchStore = useSearchStore()
 
-  const attrs = useAttrs();
+const attrs = useAttrs()
 
-  const {
-    bookingData,
-    dates,
-    selectedLocation,
-    searchCities,
-    searchListingTypes,
-    searchDepartCities,
-    beautifyDate,
-    handleDepartCitySelect,
-    handleAllAbkhaziaSelect,
-    handleDateSave,
-    tourSearchAlert,
-  } = useBookingSearchFields();
+const {
+  bookingData,
+  dates,
+  selectedLocation,
+  searchCities,
+  searchListingTypes,
+  searchDepartCities,
+  beautifyDate,
+  handleDepartCitySelect,
+  handleAllAbkhaziaSelect,
+  handleDateSave,
+  tourSearchAlert
+} = useBookingSearchFields()
 
-  const {
-    isLocationModalOpen,
-    isDateModalOpen,
-    openLocationModal,
-    openDateModal,
-    closeLocationModal,
-  } = useBookingUI();
+const {
+  isLocationModalOpen,
+  isDateModalOpen,
+  openLocationModal,
+  openDateModal,
+  closeLocationModal
+} = useBookingUI()
 
-  const notifications = useNotificationStore();
-  const isTours = computed(() => bookingData.searchMode === 'tours');
+const notifications = useNotificationStore()
+const isTours = computed(() => bookingData.searchMode === 'tours')
 
-  const tourArrival = computed(() => {
-    if (!isTours.value) return null;
-    if (bookingData.tourAllAbkhazia) return 'Вся Абхазия';
-    return bookingData.selectedCity?.cityName ?? null;
-  });
+const tourArrival = computed(() => {
+  if (!isTours.value)
+    return null
+  if (bookingData.tourAllAbkhazia)
+    return 'Вся Абхазия'
+  return bookingData.selectedCity?.cityName ?? null
+})
 
-  const tourDepart = computed(() =>
-    isTours.value ? (bookingData.selectedDepartCity?.name ?? null) : null,
-  );
+const tourDepart = computed(() =>
+  isTours.value
+    ? (bookingData.selectedDepartCity?.name ?? null)
+    : null
+)
 
-  const tourRouteStarted = computed(() => Boolean(tourArrival.value || tourDepart.value));
-  const missingArrival = computed(() => isTours.value && !tourArrival.value);
-  const missingDepart = computed(() => isTours.value && !tourDepart.value);
-  const missingCheckIn = computed(() => isTours.value && !dates.value.from);
-  const missingCheckOut = computed(() => isTours.value && !dates.value.to);
+const tourRouteStarted = computed(() => Boolean(tourArrival.value || tourDepart.value))
+const missingArrival = computed(() => isTours.value && !tourArrival.value)
+const missingDepart = computed(() => isTours.value && !tourDepart.value)
+const missingCheckIn = computed(() => isTours.value && !dates.value.from)
+const missingCheckOut = computed(() => isTours.value && !dates.value.to)
 
-  const handleListingTypeSelect = (listingType: IListingTypeSearchItem) => {
-    emit('select-listing-type', listingType.id);
-    closeLocationModal();
-  };
+function handleListingTypeSelect(listingType: IListingTypeSearchItem) {
+  emit('select-listing-type', listingType.id)
+  closeLocationModal()
+}
 
-  function handleNeedDepartCity() {
-    notifications.error('Сначала выберите город вылета');
+function handleNeedDepartCity() {
+  notifications.error('Сначала выберите город вылета')
+}
+
+async function findTours() {
+  const hasDates = Boolean(dates.value.from && dates.value.to)
+  const message = tourSearchAlert(hasDates)
+  if (message) {
+    notifications.error(message)
+    return
   }
 
-  async function findTours() {
-    const hasDates = Boolean(dates.value.from && dates.value.to);
-    const message = tourSearchAlert(hasDates);
-    if (message) {
-      notifications.error(message);
-      return;
-    }
+  const departCity = bookingData.selectedDepartCity
+  const checkIn = dates.value.from
+  const checkOut = dates.value.to
+  if (!departCity || !checkIn || !checkOut)
+    return
 
-    const departCity = bookingData.selectedDepartCity;
-    const checkIn = dates.value.from;
-    const checkOut = dates.value.to;
-    if (!departCity || !checkIn || !checkOut) return;
-
-    emit('find-tours', {
-      citySlug: bookingData.tourAllAbkhazia ? null : (bookingData.selectedCity?.slug ?? null),
-      cityId: bookingData.tourAllAbkhazia ? null : (bookingData.selectedCity?.id ?? null),
-      departCityCid: departCity.cid,
-      checkIn: formatLocalDate(checkIn),
-      checkOut: formatLocalDate(checkOut),
-      adults: bookingData.peopleCount.adults,
-      children: bookingData.peopleCount.children,
-      childrenAges: bookingData.peopleCount.childrenAges,
-    });
-  }
+  emit('find-tours', {
+    citySlug: bookingData.tourAllAbkhazia
+      ? null
+      : (bookingData.selectedCity?.slug ?? null),
+    cityId: bookingData.tourAllAbkhazia
+      ? null
+      : (bookingData.selectedCity?.id ?? null),
+    departCityCid: departCity.cid,
+    checkIn: formatLocalDate(checkIn),
+    checkOut: formatLocalDate(checkOut),
+    adults: bookingData.peopleCount.adults,
+    children: bookingData.peopleCount.children,
+    childrenAges: bookingData.peopleCount.childrenAges
+  })
+}
 </script>
 
 <template>
   <form
     :aria-label="isTours ? 'Поиск туров' : 'Основной поиск жилья'"
-    :class="[
-      'booking',
+    class="booking" :class="[
       {
-        light: light,
+        light
       },
-      attrs.class,
+      attrs.class
     ]"
     v-bind="$attrs"
   >
     <div
-      class="hidden overflow-hidden rounded-2xl border-[1px] border-solid border-[rgba(106,109,117,0.3)] bg-neutral-50 text-secondary-900 shadow-sm max-[950px]:block"
+      class="hidden overflow-hidden rounded-3xl border-[1px] border-solid border-[rgba(106,109,117,0.3)] bg-neutral-50 text-secondary-900 shadow-sm max-[950px]:block"
     >
       <button
         type="button"
@@ -233,7 +242,7 @@ import { formatLocalDate } from '#shared/booking/stayQuery';
           v-if="showFilters && searchStore.catalogKind !== 'tours'"
           block
           color="primary"
-  
+
           @click="emit('open-filters')"
         >
           <template #leading>
@@ -273,7 +282,7 @@ import { formatLocalDate } from '#shared/booking/stayQuery';
           </span>
         </div>
       </button>
-      <div :class="['booking__date']">
+      <div class="booking__date">
         <button
           type="button"
           aria-label="Выберите dates"
@@ -420,7 +429,7 @@ import { formatLocalDate } from '#shared/booking/stayQuery';
     border: 1px solid rgba(106, 109, 117, 0.3);
     align-items: center;
     //margin-top: 32px;
-    border-radius: 16px;
+    border-radius: 24px;
     padding-right: 16px;
 
     .booking__input {

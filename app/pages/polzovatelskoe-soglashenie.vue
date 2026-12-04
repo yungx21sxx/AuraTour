@@ -1,28 +1,26 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+const links: { title: string, href?: string, disabled?: boolean }[] = [
+  {
+    title: 'Главная',
+    href: '/'
+  },
+  {
+    title: 'Пользовательское соглашение',
+    disabled: true
+  }
+]
 
-  const links: { title: string; href?: string; disabled?: boolean }[] = [
-    {
-      title: 'Главная',
-      href: '/',
-    },
-    {
-      title: 'Пользовательское соглашение',
-      disabled: true,
-    },
-  ];
+const breadcrumbItems = links.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  const breadcrumbItems = links.map((item) => ({
-    label: item.title,
-    to: item.disabled ? undefined : item.href,
-    disabled: item.disabled,
-  }));
-
-  useSeoMeta({
-    title: 'Пользовательское соглашение | Аура Тур',
-    description:
-      'Правила использования сайта Аура Тур для гостей, арендодателей, отельеров и иных пользователей сервиса.',
-  });
+useSeoMeta({
+  title: 'Пользовательское соглашение | Аура Тур',
+  description:
+      'Правила использования сайта Аура Тур для гостей, арендодателей, отельеров и иных пользователей сервиса.'
+})
 </script>
 
 <template>
@@ -34,7 +32,9 @@
         <p class="text-sm font-semibold uppercase tracking-[0.18em] text-primary-700">
           Юридический документ
         </p>
-        <h1 class="mt-3 text-3xl font-semibold text-secondary-900">Пользовательское соглашение</h1>
+        <h1 class="mt-3 text-3xl font-semibold text-secondary-900">
+          Пользовательское соглашение
+        </h1>
         <p class="mt-4 max-w-3xl leading-7 text-secondary-500">
           Настоящее Соглашение регулирует порядок использования сайта `aura-tour-abkhazia.ru`,
           личного кабинета, форм заявок, разделов размещения объектов и иных сервисов платформы
@@ -44,7 +44,9 @@
 
       <section class="grid gap-4 md:grid-cols-2">
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">1. Статус сайта</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            1. Статус сайта
+          </h2>
           <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Сайт является информационным сервисом, предназначенным для публикации объектов
@@ -60,7 +62,9 @@
         </div>
 
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">2. Принятие условий</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            2. Принятие условий
+          </h2>
           <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Использование сайта, регистрация, размещение объекта, направление заявки на
@@ -76,7 +80,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-secondary-900">3. Участники сервиса</h2>
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          3. Участники сервиса
+        </h2>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
           <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
@@ -121,7 +127,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-secondary-900">4. Размещение объектов на сайте</h2>
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          4. Размещение объектов на сайте
+        </h2>
         <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
           <li>
             Арендодатель или отельер обязуется размещать достоверную, актуальную и законную
@@ -192,15 +200,16 @@
             Отправка формы бронирования тура означает согласие пользователя на обработку и передачу
             указанных данных в объёме и целях, описанных в
             <NuxtLink class="text-primary-700 underline" to="/obrabotka-personalnyh-dannyh">
-              Политике обработки персональных данных </NuxtLink
-            >.
+              Политике обработки персональных данных </NuxtLink>.
           </p>
         </div>
       </section>
 
       <section class="grid gap-4 md:grid-cols-2">
         <div class="rounded-3xl border border-amber-300 bg-amber-50 p-6">
-          <h2 class="text-xl font-semibold text-amber-900">6. Важное уточнение по оплате</h2>
+          <h2 class="text-xl font-semibold text-amber-900">
+            6. Важное уточнение по оплате
+          </h2>
           <p class="mt-4 leading-7 text-amber-900/80">
             На сайте отсутствует функционал онлайн-оплаты. Размещенная информация, включая цены, не
             образует автоматического платежного обязательства и не считается акцептом публичной
@@ -209,7 +218,9 @@
         </div>
 
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">7. Что запрещено пользователю</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            7. Что запрещено пользователю
+          </h2>
           <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
             <li>предоставлять ложные сведения о себе или об объекте размещения;</li>
             <li>размещать чужой контент без прав на его использование;</li>
@@ -226,7 +237,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-secondary-900">8. Права администратора</h2>
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          8. Права администратора
+        </h2>
         <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
           <li>
             модерировать, скрывать, удалять и редактировать публикации и пользовательский контент;
@@ -246,7 +259,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-secondary-900">9. Ограничение ответственности</h2>
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          9. Ограничение ответственности
+        </h2>
         <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Администратор не гарантирует отсутствие технических сбоев, ошибок в отображении
@@ -273,8 +288,7 @@
           <p>
             Обработка персональных данных осуществляется в соответствии с
             <NuxtLink class="text-primary-700 underline" to="/obrabotka-personalnyh-dannyh">
-              Политикой обработки персональных данных </NuxtLink
-            >.
+              Политикой обработки персональных данных </NuxtLink>.
           </p>
           <p>
             Направляя заявку, регистрируясь на сайте и оставляя контактные данные, пользователь
@@ -290,7 +304,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-        <h2 class="text-xl font-semibold text-secondary-900">11. Заключительные положения</h2>
+        <h2 class="text-xl font-semibold text-secondary-900">
+          11. Заключительные положения
+        </h2>
         <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Администратор вправе изменять настоящее Соглашение в одностороннем порядке. Новая

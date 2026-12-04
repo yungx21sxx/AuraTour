@@ -1,21 +1,21 @@
-import { prisma } from '#server/db/prisma';
-import type { ManagerOption } from '#shared/types/response/listing-update-data.response';
+import type { ManagerOption } from '#shared/types/response/listing-update-data.response'
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (): Promise<ManagerOption[]> => {
   const managers = await prisma.user.findMany({
     where: {
       role: {
-        in: ['ADMIN', 'MANAGER'],
-      },
+        in: ['ADMIN', 'MANAGER']
+      }
     },
     select: {
       name: true,
       surname: true,
-      id: true,
-    },
-  });
-  return managers.map((manager) => ({
+      id: true
+    }
+  })
+  return managers.map(manager => ({
     fullName: `${manager.name} ${manager.surname || ''}`,
-    id: manager.id,
-  }));
-});
+    id: manager.id
+  }))
+})

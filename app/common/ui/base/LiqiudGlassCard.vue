@@ -2,13 +2,13 @@
 
 <template>
   <div class="card">
-    <slot></slot>
+    <slot />
   </div>
 </template>
 
 <style scoped lang="scss">
   .card {
-    background: rgba(91, 133, 188, 0.1);
+    background: rgba(255, 255, 255, 0.95);
     overflow: hidden;
     transition: opacity 0.26s ease-out;
     border-radius: 28px;

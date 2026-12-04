@@ -1,12 +1,11 @@
 <script setup lang="ts">
-    
-  const { mobile = false } = defineProps<{
-    mobile?: boolean;
-  }>();
+const { mobile = false } = defineProps<{
+  mobile?: boolean
+}>()
 
-  const emit = defineEmits<{
-    open: [];
-  }>();
+const emit = defineEmits<{
+  open: []
+}>()
 </script>
 
 <template>

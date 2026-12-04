@@ -1,30 +1,28 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+const breadcrumbs = [
+  {
+    title: 'Главная',
+    disabled: false,
+    href: '/'
+  },
+  {
+    title: 'Помощь',
+    disabled: true,
+    href: ''
+  }
+]
 
-  const breadcrumbs = [
-    {
-      title: 'Главная',
-      disabled: false,
-      href: '/',
-    },
-    {
-      title: 'Помощь',
-      disabled: true,
-      href: '',
-    },
-  ];
+const breadcrumbItems = breadcrumbs.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  const breadcrumbItems = breadcrumbs.map((item) => ({
-    label: item.title,
-    to: item.disabled ? undefined : item.href,
-    disabled: item.disabled,
-  }));
-
-  useSeoMeta({
-    title: 'Помощь | АураТур',
-    description:
-      'Добро пожаловать в центр помощи. Здесь вы найдете ответы на популярные вопросы от туристов и владельцев жилья.',
-  });
+useSeoMeta({
+  title: 'Помощь | АураТур',
+  description:
+      'Добро пожаловать в центр помощи. Здесь вы найдете ответы на популярные вопросы от туристов и владельцев жилья.'
+})
 </script>
 
 <template>
@@ -32,7 +30,9 @@
     <UBreadcrumb :items="breadcrumbItems" class="mb-4" />
     <UCard class="mb-4">
       <div class="text">
-        <h2 class="mb-4">Как оплатить бронирование?</h2>
+        <h2 class="mb-4">
+          Как оплатить бронирование?
+        </h2>
         <p>
           Порядок оплаты за бронирование определяется только после личного общения гостя и менеджера
           объекта размещения. Как правило, после обсуждения согласования всех существенных условий,
@@ -43,7 +43,9 @@
     </UCard>
     <UCard class="mb-4">
       <div class="text">
-        <h2 class="mb-4">Как заселиться?</h2>
+        <h2 class="mb-4">
+          Как заселиться?
+        </h2>
         <p>
           Время заезда и выезда, стоимость, опции, питание, правила бронирования и распорядка на
           территории объекта указаны в карточке объекта. Мы настоятельно рекомендуем вам
@@ -54,7 +56,9 @@
     </UCard>
     <UCard>
       <div class="text">
-        <h2 class="mb-4">Как отменить бронирование, если я уже внёс предоплату?</h2>
+        <h2 class="mb-4">
+          Как отменить бронирование, если я уже внёс предоплату?
+        </h2>
         <p>
           1. При отмене бронирования в период бесплатной отмены брони, отельер обязуется вернуть
           деньги в течение 30 рабочих дней на карту туриста, в рублях.

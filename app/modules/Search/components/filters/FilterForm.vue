@@ -1,82 +1,82 @@
 <script setup lang="ts">
-      import { useAuthUser } from '~/common/auth/useAuthUser';
-  import FilterCheckBoxes from '~/modules/Search/components/filters/FilterCheckBoxes.vue';
-  import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes';
-  import { useSearchStore } from '~/modules/Search/stores/useSearchStore';
-  import type { IFiltersInput } from '~/modules/Search/types/dto.types';
-  import type { IFilterProperty, IFiltersResponse } from '~/modules/Search/types/response.types';
+import type { IFiltersInput } from '~/modules/Search/types/dto.types'
+import type { IFilterProperty, IFiltersResponse } from '~/modules/Search/types/response.types'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import FilterCheckBoxes from '~/modules/Search/components/filters/FilterCheckBoxes.vue'
+import { isRoomFilterDisabled } from '~/modules/Search/constants/listingTypes'
+import { useSearchStore } from '~/modules/Search/stores/useSearchStore'
 
-  const filters = defineModel<IFiltersInput>({ required: true });
+const { options } = defineProps<{
+  options: IFiltersResponse | null
+}>()
 
-  const { options } = defineProps<{
-    options: IFiltersResponse | null;
-  }>();
+const filters = defineModel<IFiltersInput>({ required: true })
 
-  const authUser = useAuthUser();
-  const searchStore = useSearchStore();
-  const isTours = computed(() => searchStore.catalogKind === 'tours');
+const authUser = useAuthUser()
+const searchStore = useSearchStore()
+const isTours = computed(() => searchStore.catalogKind === 'tours')
 
-  const isAdmin = computed(() => authUser.value && authUser.value.role === 'ADMIN');
+const isAdmin = computed(() => authUser.value && authUser.value.role === 'ADMIN')
 
-  const showRoomCountFilters = ref(true);
+const showRoomCountFilters = ref(true)
 
-  const roomFiltersDisable = computed(() => isRoomFilterDisabled(filters.value.housingTypesId));
+const roomFiltersDisable = computed(() => isRoomFilterDisabled(filters.value.housingTypesId))
 
-  const roomCountItems = [
-    { label: 'Неважно', value: 1 },
-    { label: '2 и более', value: 2 },
-    { label: '3 и более', value: 3 },
-    { label: '4 и более', value: 4 },
-  ];
+const roomCountItems = [
+  { label: 'Неважно', value: 1 },
+  { label: '2 и более', value: 2 },
+  { label: '3 и более', value: 3 },
+  { label: '4 и более', value: 4 }
+]
 
-  const priceInputsValues = computed<[number, number] | null>({
-    get() {
-      if (!options || options.priceFrom === null || options.priceTo === null) {
-        return null;
-      }
+const priceInputsValues = computed<[number, number] | null>({
+  get() {
+    if (!options || options.priceFrom === null || options.priceTo === null) {
+      return null
+    }
 
-      return [
-        filters.value.priceRange?.[0] ?? options.priceFrom,
-        filters.value.priceRange?.[1] ?? options.priceTo,
-      ];
-    },
-    set(newValue) {
-      filters.value = { ...filters.value, priceRange: newValue };
-    },
-  });
-
-  function setIds(
-    key: 'amenitiesId' | 'foodsId' | 'housingTypesId' | 'infrastructureId',
-    value: number[] | string[] | undefined,
-  ) {
-    filters.value = { ...filters.value, [key]: (value ?? []) as number[] };
+    return [
+      filters.value.priceRange?.[0] ?? options.priceFrom,
+      filters.value.priceRange?.[1] ?? options.priceTo
+    ]
+  },
+  set(newValue) {
+    filters.value = { ...filters.value, priceRange: newValue }
   }
+})
 
-  function setListingTypes(value: number[] | string[] | undefined) {
-    filters.value = {
-      ...filters.value,
-      listingTypes: (value ?? []) as IFiltersInput['listingTypes'],
-    };
+function setIds(
+  key: 'amenitiesId' | 'foodsId' | 'housingTypesId' | 'infrastructureId',
+  value: number[] | string[] | undefined
+) {
+  filters.value = { ...filters.value, [key]: (value ?? []) as number[] }
+}
+
+function setListingTypes(value: number[] | string[] | undefined) {
+  filters.value = {
+    ...filters.value,
+    listingTypes: (value ?? []) as IFiltersInput['listingTypes']
   }
+}
 
-  function setMinRoomCount(value: number | null) {
-    filters.value = { ...filters.value, minRoomCount: value };
+function setMinRoomCount(value: number | null) {
+  filters.value = { ...filters.value, minRoomCount: value }
+}
+
+const listingTypes: IFilterProperty[] = [
+  {
+    id: 'ALEAN',
+    value: 'ALEAN',
+    name: 'Алеан',
+    count: 1
+  },
+  {
+    id: 'MANUAL',
+    value: 'MANUAL',
+    name: 'Наши',
+    count: 1
   }
-
-  const listingTypes: IFilterProperty[] = [
-    {
-      id: 'ALEAN',
-      value: 'ALEAN',
-      name: 'Алеан',
-      count: 1,
-    },
-    {
-      id: 'MANUAL',
-      value: 'MANUAL',
-      name: 'Наши',
-      count: 1,
-    },
-  ];
+]
 </script>
 
 <template>
@@ -91,14 +91,12 @@
             v-model.number="priceInputsValues[0]"
             type="number"
             aria-label="Минимальная цена"
-           
           />
           <span class="text-sm text-secondary-400" aria-hidden="true">—</span>
           <UInput
             v-model.number="priceInputsValues[1]"
             type="number"
             aria-label="Максимальная цена"
-          
           />
         </div>
         <USlider
@@ -163,7 +161,6 @@
         :model-value="filters.minRoomCount ?? undefined"
         :items="roomCountItems"
         color="primary"
-        size="sm"
         aria-label="Количество комнат"
         :disabled="roomFiltersDisable"
         @update:model-value="setMinRoomCount"

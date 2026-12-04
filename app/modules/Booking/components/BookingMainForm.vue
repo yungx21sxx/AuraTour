@@ -1,136 +1,140 @@
 <script setup lang="ts">
-  import type { IHotelSearchItem } from '#shared/types/response/search.response';
-      import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
-  import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields';
-  import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue';
-  import TourSearchLocationModal from '~/modules/Booking/components/TourSearchLocationModal.vue';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import UniversalBookingModal from '~/modules/Booking/components/UniversalBookingModal.vue';
-  import { useBookingService } from '~/common/services/BookingService';
-  import { useNotificationStore } from '~/common/notifications/useNotifications';
-  import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types';
+import type { IHotelSearchItem } from '#shared/types/response/search.response'
+import type { IListingTypeSearchItem } from '~/modules/Booking/types/response.types'
+import { useNotificationStore } from '~/common/notifications/useNotifications'
+import { useBookingService } from '~/common/services/BookingService'
+import LiqiudGlassCard from '~/common/ui/base/LiqiudGlassCard.vue'
+import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue'
+import { useBookingSearchFields } from '~/common/ui/booking/useBookingSearchFields'
+import BookingSearchLocationModal from '~/modules/Booking/components/BookingSearchLocationModal.vue'
+import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue'
+import TourSearchLocationModal from '~/modules/Booking/components/TourSearchLocationModal.vue'
+import UniversalBookingModal from '~/modules/Booking/components/UniversalBookingModal.vue'
 
-  const {
-    bookingData,
-    dates,
-    selectedLocation,
-    locationSubtitle,
-    searchCities,
-    searchListingTypes,
-    searchDepartCities,
-    beautifyDate,
-    handleCitySelect,
-    handleDepartCitySelect,
-    handleAllAbkhaziaSelect,
-    handleDateSave,
-    hasTourDepartCity,
-    hasTourArrival,
-    tourSearchAlert,
-  } = useBookingSearchFields();
+const emit = defineEmits(['submit'])
 
-  const { isMobileOrTablet } = useDevice();
+const fieldButtonClass = 'flex h-[70px] w-full items-center gap-2 border-0 bg-transparent pl-6 text-left shadow-none max-[600px]:h-[65px]'
 
-  const bookingService = useBookingService();
+const {
+  bookingData,
+  dates,
+  selectedLocation,
+  locationSubtitle,
+  searchCities,
+  searchListingTypes,
+  searchDepartCities,
+  beautifyDate,
+  handleCitySelect,
+  handleDepartCitySelect,
+  handleAllAbkhaziaSelect,
+  handleDateSave,
+  hasTourDepartCity,
+  hasTourArrival,
+  tourSearchAlert
+} = useBookingSearchFields()
 
-  const emit = defineEmits(['submit']);
+const { isMobileOrTablet } = useDevice()
 
-  const notifications = useNotificationStore();
-  const dateInputError = ref(false);
-  const routeError = ref(false);
-  const isLocationModalOpen = ref(false);
-  const isDateModalOpen = ref(false);
-  const isUniversalModalOpen = ref(false);
-  const universalStartStep = ref<'location' | 'dates' | 'guests'>('location');
-  const universalSingleStep = ref(false);
+const bookingService = useBookingService()
 
-  function openLocationModal() {
-    if (isMobileOrTablet) {
-      universalStartStep.value = 'location';
-      universalSingleStep.value = false;
-      isUniversalModalOpen.value = true;
-    } else {
-      isLocationModalOpen.value = true;
+const notifications = useNotificationStore()
+const dateInputError = ref(false)
+const routeError = ref(false)
+const isLocationModalOpen = ref(false)
+const isDateModalOpen = ref(false)
+const isUniversalModalOpen = ref(false)
+const universalStartStep = ref<'location' | 'dates' | 'guests'>('location')
+const universalSingleStep = ref(false)
+
+function openLocationModal() {
+  if (isMobileOrTablet) {
+    universalStartStep.value = 'location'
+    universalSingleStep.value = false
+    isUniversalModalOpen.value = true
+  } else {
+    isLocationModalOpen.value = true
+  }
+}
+
+function openDateModal() {
+  if (isMobileOrTablet) {
+    universalStartStep.value = 'dates'
+    universalSingleStep.value = true
+    isUniversalModalOpen.value = true
+  } else {
+    isDateModalOpen.value = true
+  }
+}
+
+function clearResolvedTourErrors() {
+  if (hasTourDepartCity() && hasTourArrival())
+    routeError.value = false
+  if (dates.value.from && dates.value.to)
+    dateInputError.value = false
+}
+
+async function onSubmit() {
+  if (bookingData.searchMode === 'tours') {
+    const hasDates = Boolean(dates.value.from && dates.value.to)
+    routeError.value = !hasTourDepartCity() || !hasTourArrival()
+    dateInputError.value = !hasDates
+    const message = tourSearchAlert(hasDates)
+
+    if (message) {
+      notifications.error(message)
+      return false
     }
   }
 
-  function openDateModal() {
-    if (isMobileOrTablet) {
-      universalStartStep.value = 'dates';
-      universalSingleStep.value = true;
-      isUniversalModalOpen.value = true;
-    } else {
-      isDateModalOpen.value = true;
-    }
+  emit('submit')
+  await bookingService.goToCatalog()
+  return true
+}
+
+function handleListingTypeSelect(listingType: IListingTypeSearchItem) {
+  bookingData.setSelectedListingType(listingType)
+}
+
+function handleHotelSelect(hotel: IHotelSearchItem) {
+  bookingData.setSelectedHotel(hotel)
+}
+
+function handleNeedDepartCity() {
+  notifications.error('Сначала выберите город вылета')
+}
+
+function openGuestsUniversal() {
+  if (isMobileOrTablet) {
+    universalStartStep.value = 'guests'
+    universalSingleStep.value = true
+    isUniversalModalOpen.value = true
   }
+}
 
-  function clearResolvedTourErrors() {
-    if (hasTourDepartCity() && hasTourArrival()) routeError.value = false;
-    if (dates.value.from && dates.value.to) dateInputError.value = false;
-  }
+function handleUniversalClose() {
+  isUniversalModalOpen.value = false
+}
 
-  async function onSubmit() {
-    if (bookingData.searchMode === 'tours') {
-      const hasDates = Boolean(dates.value.from && dates.value.to);
-      routeError.value = !hasTourDepartCity() || !hasTourArrival();
-      dateInputError.value = !hasDates;
-      const message = tourSearchAlert(hasDates);
-
-      if (message) {
-        notifications.error(message);
-        return false;
-      }
-    }
-
-    emit('submit');
-    await bookingService.goToCatalog();
-    return true;
-  }
-
-  function handleListingTypeSelect(listingType: IListingTypeSearchItem) {
-    bookingData.setSelectedListingType(listingType);
-  }
-
-  function handleHotelSelect(hotel: IHotelSearchItem) {
-    bookingData.setSelectedHotel(hotel);
-  }
-
-  function handleNeedDepartCity() {
-    notifications.error('Сначала выберите город вылета');
-  }
-
-  function openGuestsUniversal() {
-    if (isMobileOrTablet) {
-      universalStartStep.value = 'guests';
-      universalSingleStep.value = true;
-      isUniversalModalOpen.value = true;
-    }
-  }
-
-  function handleUniversalClose() {
-    isUniversalModalOpen.value = false;
-  }
-
-  watch(
-    () => [
-      bookingData.selectedDepartCity,
-      bookingData.selectedCity,
-      bookingData.tourAllAbkhazia,
-      dates.value.from,
-      dates.value.to,
-    ],
-    () => clearResolvedTourErrors(),
-  );
+watch(
+  () => [
+    bookingData.selectedDepartCity,
+    bookingData.selectedCity,
+    bookingData.tourAllAbkhazia,
+    dates.value.from,
+    dates.value.to
+  ],
+  () => clearResolvedTourErrors()
+)
 </script>
 
 <template>
-  <div class="bg-neutral-50 rounded-2xl text-secondary-900">
+  <LiqiudGlassCard class="bg-neutral-50 rounded-2xl text-secondary-900">
     <div
-      class="relative grid grid-cols-[270px_1fr_0.7fr_170px] items-center rounded-2xl pr-4 booking"
+      class="relative block rounded-2xl min-[751px]:grid min-[751px]:grid-cols-[0.7fr_1fr_1fr_140px] min-[751px]:items-center min-[751px]:pr-4 min-[891px]:grid-cols-[270px_1fr_0.7fr_170px]"
     >
       <button
         type="button"
-        class="bg-transparent pl-4 w-full h-[65px] rounded-none shadow-none booking__input booking__input_first text-left"
-        :class="routeError ? '!text-error-700' : 'text-secondary-900'"
+        :class="[fieldButtonClass, routeError ? '!text-error-700' : 'text-secondary-900']"
         @click="openLocationModal"
       >
         <UIcon name="i-lucide-search" class="size-6" :class="routeError ? '!text-error-700' : undefined" />
@@ -148,11 +152,10 @@
           </span>
         </div>
       </button>
-      <div class="flex w-full booking__date">
+      <div class="flex w-full">
         <button
           type="button"
-          class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] rounded-none shadow-none booking__input text-left"
-          :class="dateInputError ? '!text-error-700' : 'text-secondary-900'"
+          :class="[fieldButtonClass, dateInputError ? '!text-error-700' : 'text-secondary-900']"
           @click="openDateModal"
         >
           <UIcon
@@ -165,8 +168,7 @@
         </button>
         <button
           type="button"
-          class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] rounded-none shadow-none booking__input text-left"
-          :class="dateInputError ? '!text-error-700' : 'text-secondary-900'"
+          :class="[fieldButtonClass, dateInputError ? '!text-error-700' : 'text-secondary-900']"
           @click="openDateModal"
         >
           <UIcon
@@ -187,7 +189,7 @@
         <template #activator="{ activatorProps, describedGroup }">
           <button
             type="button"
-            class="bg-transparent pl-4 w-full flex gap-2 items-center h-[65px] text-secondary-900 rounded-none shadow-none booking__input text-left"
+            :class="[fieldButtonClass, 'text-secondary-900']"
             v-bind="activatorProps"
           >
             <UIcon name="i-lucide-user" class="size-6" />
@@ -196,8 +198,8 @@
         </template>
       </SetGuestSelector>
 
-      <div class="booking__submit">
-        <UButton color="primary" block class=" w-full" @click="onSubmit">
+      <div class="max-[750px]:px-4 max-[750px]:pb-4">
+        <UButton color="primary" block class="w-full" @click="onSubmit">
           {{ bookingData.searchMode === 'tours' ? 'Найти туры' : 'Найти жилье' }}
           <template #trailing>
             <UIcon name="i-lucide-circle-arrow-right" class="size-[18px]" />
@@ -205,7 +207,7 @@
         </UButton>
       </div>
     </div>
-  </div>
+  </LiqiudGlassCard>
 
   <!-- Модальные окна -->
   <UniversalBookingModal
@@ -258,107 +260,3 @@
     @save="handleDateSave"
   />
 </template>
-
-<style scoped lang="scss">
-  /* Стили для элементов, которые сложно реализовать через Tailwind */
-  .amount {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-    background-color: #fff;
-
-    &__info > * {
-      display: block;
-    }
-
-    &__range {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-  }
-
-  .booking {
-    &__input {
-      width: 100%;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      height: 70px;
-      padding-left: 24px;
-    }
-    @media screen and (max-width: 890px) {
-      display: grid;
-      grid-template-columns: 0.7fr 1fr 1fr 140px;
-
-      .location-region {
-        display: none;
-      }
-    }
-
-    @media screen and (max-width: 750px) {
-      display: block;
-      padding-right: 0;
-
-      .booking__input::before {
-        background: none !important;
-        width: 0 !important;
-      }
-
-      .booking__date > .booking__input:last-child::after {
-        position: absolute;
-        background-color: #9ca3af;
-        transition: opacity 200ms ease-in-out;
-        bottom: 15px;
-        content: '';
-        left: -1px;
-        top: 15px;
-        width: 2px;
-      }
-
-      .booking__input {
-        border: none;
-        border-bottom: 1px solid rgb(156 163 175 / 0.7);
-        border-radius: 0;
-        &_people {
-          border-bottom-width: 0;
-          border-left-width: 0;
-        }
-      }
-
-      .booking__submit_btn {
-        height: 45px;
-      }
-
-      .booking__submit {
-        padding: 0 1rem 1rem;
-      }
-    }
-
-    &__date_error .booking__input {
-      color: var(--color-error-400);
-    }
-
-    &__input {
-      @media screen and (max-width: 600px) {
-        height: 65px;
-      }
-
-      &.error span {
-        color: var(--color-error-400);
-      }
-
-      &:not(.booking__input_first)::before {
-        position: absolute;
-        background-color: #d1d5db;
-        transition: opacity 200ms ease-in-out;
-        bottom: 15px;
-        content: '';
-        left: -1px;
-        top: 15px;
-        width: 2px;
-      }
-    }
-  }
-</style>

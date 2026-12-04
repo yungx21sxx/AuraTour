@@ -1,62 +1,62 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-  import TelegaIcon from '~/modules/MainPage/Icons/TelegaIcon.vue';
-  import VkIcon from '~/modules/MainPage/Icons/VkIcon.vue';
+import MenuMain from '~/common/ui/menu/components/MenuMain.vue'
+import TelegaIcon from '~/modules/MainPage/Icons/TelegaIcon.vue'
+import VkIcon from '~/modules/MainPage/Icons/VkIcon.vue'
 
-  const isLoading = ref(true);
+const isLoading = ref(true)
 
-  useHead({
-    title: 'Бронирование отелей и гостиниц в Абхазии | Аура Тур',
-    meta: [
-      {
-        name: 'description',
-        content:
-          'Бронирование отелей и гостиниц в Абхазии. Широкий выбор вариантов размещения с удобной системой поиска и бронирования.',
-      },
-      {
-        name: 'keywords',
-        content:
-          'отели Абхазия, гостиницы Абхазия, бронирование отелей, забронировать отель в Абхазии',
-      },
-      { property: 'og:title', content: 'Бронирование отелей и гостиниц в Абхазии | Аура Тур' },
-      {
-        property: 'og:description',
-        content:
-          'Бронирование отелей и гостиниц в Абхазии. Широкий выбор вариантов размещения с удобной системой поиска и бронирования.',
-      },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:url', content: 'https://aura-tour-abkhazia.ru/hotels' },
-    ],
-    script: [
-      {
-        type: 'application/ld+json',
-        innerHTML: JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          name: 'Бронирование отелей и гостиниц в Абхазии',
-          description:
+useHead({
+  title: 'Бронирование отелей и гостиниц в Абхазии | Аура Тур',
+  meta: [
+    {
+      name: 'description',
+      content:
+          'Бронирование отелей и гостиниц в Абхазии. Широкий выбор вариантов размещения с удобной системой поиска и бронирования.'
+    },
+    {
+      name: 'keywords',
+      content:
+          'отели Абхазия, гостиницы Абхазия, бронирование отелей, забронировать отель в Абхазии'
+    },
+    { property: 'og:title', content: 'Бронирование отелей и гостиниц в Абхазии | Аура Тур' },
+    {
+      property: 'og:description',
+      content:
+          'Бронирование отелей и гостиниц в Абхазии. Широкий выбор вариантов размещения с удобной системой поиска и бронирования.'
+    },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:url', content: 'https://aura-tour-abkhazia.ru/hotels' }
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        'name': 'Бронирование отелей и гостиниц в Абхазии',
+        'description':
             'Бронирование отелей и гостиниц в Абхазии. Широкий выбор вариантов размещения с удобной системой поиска и бронирования.',
-          url: 'https://aura-tour-abkhazia.ru/hotels',
-        }),
-      },
-    ],
-  });
-
-  onBeforeMount(() => {
-    const script = document.createElement('script');
-    script.src = '//www.delfin-tour.ru/export/frame';
-    script.defer = true;
-    script.async = true;
-    script.setAttribute('data-delfin', '12979');
-    const dolphinNode = document.querySelector('#dolphin');
-    if (dolphinNode) {
-      dolphinNode.appendChild(script);
-
-      script.onload = () => {
-        isLoading.value = false;
-      };
+        'url': 'https://aura-tour-abkhazia.ru/hotels'
+      })
     }
-  });
+  ]
+})
+
+onBeforeMount(() => {
+  const script = document.createElement('script')
+  script.src = '//www.delfin-tour.ru/export/frame'
+  script.defer = true
+  script.async = true
+  script.setAttribute('data-delfin', '12979')
+  const dolphinNode = document.querySelector('#dolphin')
+  if (dolphinNode) {
+    dolphinNode.appendChild(script)
+
+    script.onload = () => {
+      isLoading.value = false
+    }
+  }
+})
 </script>
 
 <template>
@@ -64,19 +64,23 @@
     <div class="banner__body">
       <MenuMain variant="light" class="banner__menu" />
       <div class="banner__wrapper wrapper">
-        <h1 class="banner__title">Отели в Абхазии</h1>
+        <h1 class="banner__title">
+          Отели в Абхазии
+        </h1>
         <p class="banner__text">
           Мы предлагаем широкий выбор комфортабельных отелей по всей Абхазии. У нас вы найдете
           идеальное место для отдыха.
         </p>
         <div class="share">
-          <p class="share__title">Новости и лучшие предложения</p>
+          <p class="share__title">
+            Новости и лучшие предложения
+          </p>
           <div class="share__links">
             <NuxtLink target="_blank" external to="https://vk.com/aura_tourr" class="share__link">
               <VkIcon class="vk-icon" />
               <span>ВКонтакте</span>
             </NuxtLink>
-            <div class="divider"></div>
+            <div class="divider" />
             <NuxtLink target="_blank" external to="https://t.me/laura_tour" class="share__link">
               <TelegaIcon />
               <span>Telegram</span>
@@ -94,10 +98,12 @@
           role="status"
           aria-label="Загрузка"
         />
-        <div class="loading-text">Загрузка модуля бронирования...</div>
+        <div class="loading-text">
+          Загрузка модуля бронирования...
+        </div>
       </div>
     </div>
-    <div id="dolphin" class="dolphin-wrapper wrapper"></div>
+    <div id="dolphin" class="dolphin-wrapper wrapper" />
   </div>
 </template>
 

@@ -1,104 +1,109 @@
 <script setup lang="ts">
-    import { storeToRefs } from 'pinia';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-    import CreateRooms from '~/modules/Admin/ListingCRUD/components/CreateRooms.vue';
-  import FileUploader from '~/modules/Admin/ListingCRUD/components/FileUploader.vue';
-  import PeriodsCreater from '~/modules/Admin/ListingCRUD/components/PeriodsCreater.vue';
-  import SetLocation from '~/modules/Admin/ListingCRUD/components/SetLocation.vue';
-  import SetManager from '~/modules/Admin/ListingCRUD/components/SetManager.vue';
-  import useCreateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing';
-  import useUpdateListing from '~/modules/Admin/ListingCRUD/composables/useUpdateListing';
-  import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
+import { storeToRefs } from 'pinia'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import CreateRooms from '~/modules/Admin/ListingCRUD/components/CreateRooms.vue'
+import FileUploader from '~/modules/Admin/ListingCRUD/components/FileUploader.vue'
+import PeriodsCreater from '~/modules/Admin/ListingCRUD/components/PeriodsCreater.vue'
+import SetLocation from '~/modules/Admin/ListingCRUD/components/SetLocation.vue'
+import SetManager from '~/modules/Admin/ListingCRUD/components/SetManager.vue'
+import useCreateListing from '~/modules/Admin/ListingCRUD/composables/useCreateListing'
+import useUpdateListing from '~/modules/Admin/ListingCRUD/composables/useUpdateListing'
+import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore'
 
-  type ListingFormMode = 'create' | 'update';
+type ListingFormMode = 'create' | 'update'
 
-  const props = withDefaults(
-    defineProps<{
-      mode: ListingFormMode;
-      showHeading?: boolean;
-    }>(),
-    {
-      showHeading: true,
-    },
-  );
+const props = withDefaults(
+  defineProps<{
+    mode: ListingFormMode
+    showHeading?: boolean
+  }>(),
+  {
+    showHeading: true
+  }
+)
 
-  const authUser = useAuthUser();
-  const route = useRoute();
-  const listingFormStore = useListingFormStore();
+const authUser = useAuthUser()
+const route = useRoute()
+const listingFormStore = useListingFormStore()
 
-  const isCreateMode = computed(() => props.mode === 'create');
-  const isAdmin = computed(() => authUser.value?.role === 'ADMIN');
-  const errorsRef = ref<HTMLDivElement | null>(null);
+const isCreateMode = computed(() => props.mode === 'create')
+const isAdmin = computed(() => authUser.value?.role === 'ADMIN')
+const errorsRef = ref<HTMLDivElement | null>(null)
 
-  const { formData, initialData, errorMessages, isLoading, isHotelListing, canChooseRooms } =
-    storeToRefs(listingFormStore);
-  const { initCreateListingForm, createListing, persistDraft, restoreDraft } = useCreateListing();
-  const { initUpdateListingForm, updateListing } = useUpdateListing();
+const { formData, initialData, errorMessages, isLoading, isHotelListing, canChooseRooms }
+  = storeToRefs(listingFormStore)
+const { initCreateListingForm, createListing, persistDraft, restoreDraft } = useCreateListing()
+const { initUpdateListingForm, updateListing } = useUpdateListing()
+
+if (isCreateMode.value) {
+  await initCreateListingForm()
+} else {
+  await initUpdateListingForm(Number(route.params.id))
+}
+
+watch(
+  formData,
+  () => {
+    if (!isCreateMode.value) {
+      return
+    }
+
+    persistDraft()
+  },
+  { deep: true }
+)
+
+watch(
+  errorMessages,
+  (messages) => {
+    if (messages.length > 0) {
+      errorsRef.value?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+  },
+  { flush: 'post' }
+)
+
+onMounted(() => {
+  if (!isCreateMode.value) {
+    return
+  }
+
+  restoreDraft()
+})
+
+function validate(form: typeof formData.value) {
+  const errors: { name: string, message: string }[] = []
+  if (typeof form.typeId !== 'number')
+    errors.push({ name: 'typeId', message: 'Выберите тип жилья' })
+  if (!form.title?.trim())
+    errors.push({ name: 'title', message: 'Введите заголовок' })
+  if (typeof form.cityId !== 'number')
+    errors.push({ name: 'cityId', message: 'Выберите город' })
+  if (typeof form.minDaysOrder !== 'number') {
+    errors.push({ name: 'minDaysOrder', message: 'Введите минимальное количество дней проживания' })
+  }
+  if (typeof form.seaDistance !== 'number') {
+    errors.push({ name: 'seaDistance', message: 'Введите расстояние до моря' })
+  }
+  if (!form.amenities.length)
+    errors.push({ name: 'amenities', message: 'Укажите удобства' })
+  if (!form.foodOptions.length)
+    errors.push({ name: 'foodOptions', message: 'Укажите типы питания' })
+  return errors
+}
+
+async function submitListing() {
+  if (!authUser.value) {
+    return
+  }
 
   if (isCreateMode.value) {
-    await initCreateListingForm();
-  } else {
-    await initUpdateListingForm(Number(route.params.id));
+    await createListing(authUser.value.role, authUser.value?.name)
+    return
   }
 
-  watch(
-    formData,
-    () => {
-      if (!isCreateMode.value) {
-        return;
-      }
-
-      persistDraft();
-    },
-    { deep: true },
-  );
-
-  watch(
-    errorMessages,
-    (messages) => {
-      if (messages.length > 0) {
-        errorsRef.value?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-      }
-    },
-    { flush: 'post' },
-  );
-
-  onMounted(() => {
-    if (!isCreateMode.value) {
-      return;
-    }
-
-    restoreDraft();
-  });
-
-  function validate(form: typeof formData.value) {
-    const errors: { name: string; message: string }[] = [];
-    if (typeof form.typeId !== 'number') errors.push({ name: 'typeId', message: 'Выберите тип жилья' });
-    if (!form.title?.trim()) errors.push({ name: 'title', message: 'Введите заголовок' });
-    if (typeof form.cityId !== 'number') errors.push({ name: 'cityId', message: 'Выберите город' });
-    if (typeof form.minDaysOrder !== 'number') {
-      errors.push({ name: 'minDaysOrder', message: 'Введите минимальное количество дней проживания' });
-    }
-    if (typeof form.seaDistance !== 'number') {
-      errors.push({ name: 'seaDistance', message: 'Введите расстояние до моря' });
-    }
-    if (!form.amenities.length) errors.push({ name: 'amenities', message: 'Укажите удобства' });
-    if (!form.foodOptions.length) errors.push({ name: 'foodOptions', message: 'Укажите типы питания' });
-    return errors;
-  }
-
-  const submitListing = async () => {
-    if (!authUser.value) {
-      return;
-    }
-
-    if (isCreateMode.value) {
-      await createListing(authUser.value.role, authUser.value?.name);
-      return;
-    }
-
-    await updateListing(authUser.value.role, authUser.value?.name);
-  };
+  await updateListing(authUser.value.role, authUser.value?.name)
+}
 </script>
 
 <template>
@@ -120,10 +125,10 @@
           <USelect
             :model-value="formData.typeId ?? undefined"
             class="w-full"
-            @update:model-value="formData.typeId = $event == null ? null : Number($event)"
             :items="initialData.housingTypes.map((item) => ({ label: item.name, value: item.id }))"
             value-key="value"
             label-key="label"
+            @update:model-value="formData.typeId = $event == null ? null : Number($event)"
           />
         </UFormField>
         <USwitch
@@ -172,10 +177,10 @@
           <USelectMenu
             :model-value="formData.cityId ?? undefined"
             class="w-full"
-            @update:model-value="formData.cityId = $event == null ? null : Number($event)"
             :items="initialData.cities.map((item) => ({ label: item.name, value: item.id }))"
             value-key="value"
             label-key="label"
+            @update:model-value="formData.cityId = $event == null ? null : Number($event)"
           />
         </UFormField>
       </section>
@@ -193,7 +198,9 @@
         description="Выберите тип жилья, для того чтобы ввести параметры объекта."
       />
       <section v-else class="space-y-5">
-        <h3 class="text-lg font-semibold tracking-tight text-secondary-900">Параметры объекта</h3>
+        <h3 class="text-lg font-semibold tracking-tight text-secondary-900">
+          Параметры объекта
+        </h3>
         <div class="space-y-5">
           <div v-if="!isHotelListing" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <UFormField label="Количество спальных мест" class="min-w-0">
@@ -245,21 +252,23 @@
             </UFormField>
           </div>
           <div class="flex flex-col gap-4 pt-1">
-            <h4 class="text-sm font-semibold text-secondary-800">Доп. места</h4>
+            <h4 class="text-sm font-semibold text-secondary-800">
+              Доп. места
+            </h4>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <UFormField
-              v-if="!isHotelListing"
-              label="Количество дополнительных мест"
-              class="min-w-0"
-            >
-              <UInput v-model.number="formData.extraPlacesCount" type="number" class="w-full" />
-            </UFormField>
-            <UFormField label="Максимальный возраст бесплатного места" class="min-w-0">
-              <UInput v-model.number="formData.extraPlaceFreeAge" type="number" class="w-full" />
-            </UFormField>
-            <UFormField label="Цена дополнительного места" class="min-w-0">
-              <UInput v-model.number="formData.extraPlacePrice" type="number" class="w-full" />
-            </UFormField>
+              <UFormField
+                v-if="!isHotelListing"
+                label="Количество дополнительных мест"
+                class="min-w-0"
+              >
+                <UInput v-model.number="formData.extraPlacesCount" type="number" class="w-full" />
+              </UFormField>
+              <UFormField label="Максимальный возраст бесплатного места" class="min-w-0">
+                <UInput v-model.number="formData.extraPlaceFreeAge" type="number" class="w-full" />
+              </UFormField>
+              <UFormField label="Цена дополнительного места" class="min-w-0">
+                <UInput v-model.number="formData.extraPlacePrice" type="number" class="w-full" />
+              </UFormField>
             </div>
           </div>
           <UFormField
@@ -317,7 +326,9 @@
       <USeparator />
       <section v-if="!isHotelListing" class="flex flex-col gap-5">
         <div class="flex flex-col gap-2">
-          <h3 class="text-lg font-semibold tracking-tight text-secondary-900">Цены</h3>
+          <h3 class="text-lg font-semibold tracking-tight text-secondary-900">
+            Цены
+          </h3>
           <p class="max-w-prose text-sm leading-6 text-secondary-500">
             Укажите минимальную цену, после чего добавьте периоды цен.
           </p>
@@ -326,7 +337,9 @@
           <UInput v-model.number="formData.minPrice" type="number" class="w-full" />
         </UFormField>
         <div class="flex flex-col gap-2 pt-1">
-          <h4 class="text-sm font-semibold text-secondary-800">Периоды цен</h4>
+          <h4 class="text-sm font-semibold text-secondary-800">
+            Периоды цен
+          </h4>
           <p class="max-w-prose text-sm leading-6 text-secondary-500">
             Нужны для того, чтобы пользователь видел актуальную цену в зависимости от выбранных дат.
           </p>

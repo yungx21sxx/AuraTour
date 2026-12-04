@@ -1,181 +1,202 @@
 <script setup lang="ts">
-  import AppModal from '~/common/ui/base/AppModal.vue';
-    import { apiFetch } from '~/common/api/client';
-  import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
-    import {
-    beautifyDates,
-    getAleanPaymentStatusText,
-    getStatusColor,
-    getStatusText,
-  } from '~/modules/Admin/Booking/utils';
+import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types'
+import { apiFetch } from '~/common/api/client'
+import AppModal from '~/common/ui/base/AppModal.vue'
+import {
+  beautifyDates,
+  getAleanPaymentStatusText,
+  getStatusColor,
+  getStatusText
+} from '~/modules/Admin/Booking/utils'
 
-  const { booking } = defineProps<{
-    booking: BookingItemWithListingAdminResponse;
-  }>();
+const { booking } = defineProps<{
+  booking: BookingItemWithListingAdminResponse
+}>()
 
-  const isOpen = defineModel<boolean>('isOpen', { required: true });
+const emit = defineEmits<{
+  (e: 'onUpdate'): void
+}>()
 
-  const emit = defineEmits<{
-    (e: 'onUpdate'): void;
-  }>();
+const isOpen = defineModel<boolean>('isOpen', { required: true })
 
-  const deleteConfirmOpen = ref(false);
-  const { isMobile } = useDevice();
-  const currencyFormatter = new Intl.NumberFormat('ru-RU');
-  const bookingSourceType = computed(() => booking.sourceType ?? 'MANUAL');
-  const bookingAleanRoom = computed(() => booking.aleanRoom ?? null);
-  const bookingListingCid = computed(() => booking.listing.CID ?? null);
-  const photoFailed = ref(false);
-  const phoneCopied = ref(false);
+const deleteConfirmOpen = ref(false)
+const { isMobile } = useDevice()
+const currencyFormatter = new Intl.NumberFormat('ru-RU')
+const bookingSourceType = computed(() => booking.sourceType ?? 'MANUAL')
+const bookingAleanRoom = computed(() => booking.aleanRoom ?? null)
+const bookingListingCid = computed(() => booking.listing.CID ?? null)
+const photoFailed = ref(false)
+const phoneCopied = ref(false)
 
-  watch(
-    () => booking.listing?.photo,
-    () => {
-      photoFailed.value = false;
-    },
-  );
-
-  function formatMoney(value?: number | null) {
-    return `${currencyFormatter.format(value || 0)} ₽`;
+watch(
+  () => booking.listing?.photo,
+  () => {
+    photoFailed.value = false
   }
+)
 
-  function ruCount(count: number, one: string, few: string, many: string) {
-    const n = Math.abs(count) % 100;
-    const last = n % 10;
-    if (n > 10 && n < 20) return `${count} ${many}`;
-    if (last > 1 && last < 5) return `${count} ${few}`;
-    if (last === 1) return `${count} ${one}`;
-    return `${count} ${many}`;
+function formatMoney(value?: number | null) {
+  return `${currencyFormatter.format(value || 0)} ₽`
+}
+
+function ruCount(count: number, one: string, few: string, many: string) {
+  const n = Math.abs(count) % 100
+  const last = n % 10
+  if (n > 10 && n < 20)
+    return `${count} ${many}`
+  if (last > 1 && last < 5)
+    return `${count} ${few}`
+  if (last === 1)
+    return `${count} ${one}`
+  return `${count} ${many}`
+}
+
+const sourceLabel = computed(() =>
+  bookingSourceType.value === 'MANUAL'
+    ? 'Наш объект'
+    : 'Алеан'
+)
+const guestName = computed(() =>
+  booking.user
+    ? [booking.user.name, booking.user.surname, booking.user.patronymic].filter(Boolean).join(' ')
+    : [booking.userName, booking.userSurname, booking.userPatronymic].filter(Boolean).join(' ')
+)
+const guestInitials = computed(() =>
+  guestName.value
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part.charAt(0).toLocaleUpperCase('ru-RU'))
+    .join('')
+)
+const roomName = computed(
+  () => booking.room?.name || bookingAleanRoom.value?.RoomCategoryName || 'Не указан'
+)
+const managerName = computed(() =>
+  booking.managedBy
+    ? [booking.managedBy.name, booking.managedBy.surname].filter(Boolean).join(' ')
+    : 'Не назначен'
+)
+const guestsLabel = computed(() => {
+  const parts = [
+    ruCount(booking.adults, 'взрослый', 'взрослых', 'взрослых')
+  ]
+  if (booking.childrens > 0) {
+    parts.push(ruCount(booking.childrens, 'ребёнок', 'ребёнка', 'детей'))
   }
-
-  const sourceLabel = computed(() =>
-    bookingSourceType.value === 'MANUAL' ? 'Наш объект' : 'Алеан',
-  );
-  const guestName = computed(() =>
-    booking.user
-      ? [booking.user.name, booking.user.surname, booking.user.patronymic].filter(Boolean).join(' ')
-      : [booking.userName, booking.userSurname, booking.userPatronymic].filter(Boolean).join(' '),
-  );
-  const guestInitials = computed(() =>
-    guestName.value
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toLocaleUpperCase('ru-RU'))
-      .join(''),
-  );
-  const roomName = computed(
-    () => booking.room?.name || bookingAleanRoom.value?.RoomCategoryName || 'Не указан',
-  );
-  const managerName = computed(() =>
-    booking.managedBy
-      ? [booking.managedBy.name, booking.managedBy.surname].filter(Boolean).join(' ')
-      : 'Не назначен',
-  );
-  const guestsLabel = computed(() => {
-    const parts = [ruCount(booking.adults, 'взрослый', 'взрослых', 'взрослых')];
-    if (booking.childrens > 0) {
-      parts.push(ruCount(booking.childrens, 'ребёнок', 'ребёнка', 'детей'));
-    }
-    return parts.join(', ');
-  });
-  const nightsLabel = computed(() => ruCount(booking.nightsCount, 'ночь', 'ночи', 'ночей'));
-  const chargedTotal = computed(() =>
-    booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice,
-  );
-  const chargedPrepay = computed(() =>
-    booking.bonusApplied ? booking.prepayWithBonus : booking.prepay,
-  );
-  const phoneHref = computed(() => {
-    const phone = booking.userPhone?.replace(/[^\d+]/g, '');
-    return phone ? `tel:${phone}` : undefined;
-  });
-  const listingHref = computed(() => {
-    if (bookingSourceType.value === 'MANUAL') return `/listing/${booking.listing.id}`;
-    return bookingListingCid.value ? `/hotel/${bookingListingCid.value}` : null;
-  });
-  const placeLabel = computed(() =>
-    [booking.listing.city, booking.listing.address].filter(Boolean).join(', '),
-  );
-  const statusText = computed(() => {
-    if (booking.isLandlordCreated) return 'Закрыто владельцем';
-    if (booking.aleanPaymentInfo) {
-      return getAleanPaymentStatusText(booking.aleanPaymentInfo.paymentStatus);
-    }
-    return getStatusText(booking.status);
-  });
-  type StatusUiColor =
-    | 'primary'
+  return parts.join(', ')
+})
+const nightsLabel = computed(() => ruCount(booking.nightsCount, 'ночь', 'ночи', 'ночей'))
+const chargedTotal = computed(() =>
+  booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice
+)
+const chargedPrepay = computed(() =>
+  booking.bonusApplied ? booking.prepayWithBonus : booking.prepay
+)
+const phoneHref = computed(() => {
+  const phone = booking.userPhone?.replace(/[^\d+]/g, '')
+  return phone
+    ? `tel:${phone}`
+    : undefined
+})
+const listingHref = computed(() => {
+  if (bookingSourceType.value === 'MANUAL')
+    return `/listing/${booking.listing.id}`
+  return bookingListingCid.value
+    ? `/hotel/${bookingListingCid.value}`
+    : null
+})
+const placeLabel = computed(() =>
+  [booking.listing.city, booking.listing.address].filter(Boolean).join(', ')
+)
+const statusText = computed(() => {
+  if (booking.isLandlordCreated)
+    return 'Закрыто владельцем'
+  if (booking.aleanPaymentInfo) {
+    return getAleanPaymentStatusText(booking.aleanPaymentInfo.paymentStatus)
+  }
+  return getStatusText(booking.status)
+})
+type StatusUiColor
+  = | 'primary'
     | 'secondary'
     | 'tertiary'
     | 'neutral'
     | 'error'
     | 'success'
     | 'warning'
-    | 'info';
+    | 'info'
 
-  function uiStatusColor(color: string): StatusUiColor {
-    if (color === 'green') return 'success';
-    if (color === 'red') return 'error';
-    if (color === 'blue') return 'info';
-    if (color === 'orange' || color === 'amber') return 'warning';
-    if (color === 'grey' || color === 'gray') return 'neutral';
-    if (
-      color === 'primary' ||
-      color === 'secondary' ||
-      color === 'tertiary' ||
-      color === 'neutral' ||
-      color === 'error' ||
-      color === 'success' ||
-      color === 'warning' ||
-      color === 'info'
-    ) {
-      return color;
-    }
-    return 'neutral';
+function uiStatusColor(color: string): StatusUiColor {
+  if (color === 'green')
+    return 'success'
+  if (color === 'red')
+    return 'error'
+  if (color === 'blue')
+    return 'info'
+  if (color === 'orange' || color === 'amber')
+    return 'warning'
+  if (color === 'grey' || color === 'gray')
+    return 'neutral'
+  if (
+    color === 'primary'
+    || color === 'secondary'
+    || color === 'tertiary'
+    || color === 'neutral'
+    || color === 'error'
+    || color === 'success'
+    || color === 'warning'
+    || color === 'info'
+  ) {
+    return color
   }
+  return 'neutral'
+}
 
-  const rawStatusColor = computed(() => {
-    if (booking.isLandlordCreated) return 'green';
-    if (booking.aleanPaymentInfo) return 'secondary';
-    return getStatusColor(booking.status);
-  });
-  const statusColor = computed(() => uiStatusColor(rawStatusColor.value));
-  const statusAccent = computed(
-    () =>
-      ({
-        orange: 'bg-amber-400',
-        amber: 'bg-amber-400',
-        green: 'bg-emerald-400',
-        red: 'bg-rose-400',
-        blue: 'bg-sky-400',
-        secondary: 'bg-violet-400',
-        grey: 'bg-slate-300',
-        gray: 'bg-slate-300',
-      })[rawStatusColor.value],
-  );
+const rawStatusColor = computed(() => {
+  if (booking.isLandlordCreated)
+    return 'green'
+  if (booking.aleanPaymentInfo)
+    return 'secondary'
+  return getStatusColor(booking.status)
+})
+const statusColor = computed(() => uiStatusColor(rawStatusColor.value))
+const statusAccent = computed(
+  () =>
+    ({
+      orange: 'bg-amber-400',
+      amber: 'bg-amber-400',
+      green: 'bg-emerald-400',
+      red: 'bg-rose-400',
+      blue: 'bg-sky-400',
+      secondary: 'bg-violet-400',
+      grey: 'bg-slate-300',
+      gray: 'bg-slate-300'
+    })[rawStatusColor.value]
+)
 
-  async function copyPhone() {
-    if (!booking.userPhone) return;
-    try {
-      await navigator.clipboard.writeText(booking.userPhone);
-      phoneCopied.value = true;
-      window.setTimeout(() => {
-        phoneCopied.value = false;
-      }, 2000);
-    } catch {
-      phoneCopied.value = false;
-    }
+async function copyPhone() {
+  if (!booking.userPhone)
+    return
+  try {
+    await navigator.clipboard.writeText(booking.userPhone)
+    phoneCopied.value = true
+    window.setTimeout(() => {
+      phoneCopied.value = false
+    }, 2000)
+  } catch {
+    phoneCopied.value = false
   }
+}
 
-  const deleteBooking = async (bookingId: number) => {
-    deleteConfirmOpen.value = false;
-    await apiFetch(`/api/bookings/${bookingId}`, {
-      method: 'DELETE',
-    });
-    isOpen.value = false;
-    emit('onUpdate');
-  };
+async function deleteBooking(bookingId: number) {
+  deleteConfirmOpen.value = false
+  await apiFetch(`/api/bookings/${bookingId}`, {
+    method: 'DELETE'
+  })
+  isOpen.value = false
+  emit('onUpdate')
+}
 </script>
 
 <template>
@@ -194,7 +215,9 @@
         <div class="flex items-start gap-2">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <h2 class="m-0 text-base font-semibold">Бронь №{{ booking.id }}</h2>
+              <h2 class="m-0 text-base font-semibold">
+                Бронь №{{ booking.id }}
+              </h2>
               <span class="text-sm text-primary-700">{{ sourceLabel }}</span>
             </div>
             <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -230,7 +253,7 @@
             height="56"
             class="h-14 w-14 shrink-0 rounded-xl object-cover"
             @error="photoFailed = true"
-          />
+          >
           <span
             v-else
             class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
@@ -255,12 +278,16 @@
             <p class="m-0 text-2xl font-semibold leading-none tracking-tight">
               {{ beautifyDates(booking.checkIn) }} – {{ beautifyDates(booking.checkOut) }}
             </p>
-            <p class="m-0 mt-2 text-sm text-slate-600">{{ nightsLabel }}, {{ guestsLabel }}</p>
+            <p class="m-0 mt-2 text-sm text-slate-600">
+              {{ nightsLabel }}, {{ guestsLabel }}
+            </p>
           </div>
 
           <dl class="m-0 grid gap-1.5 text-sm sm:shrink-0">
             <div class="flex items-baseline justify-between gap-6">
-              <dt class="text-slate-500">Итого</dt>
+              <dt class="text-slate-500">
+                Итого
+              </dt>
               <dd class="m-0 text-right font-semibold tabular-nums">
                 <span
                   v-if="booking.bonusApplied"
@@ -272,7 +299,9 @@
               </dd>
             </div>
             <div class="flex items-baseline justify-between gap-6">
-              <dt class="text-slate-500">Предоплата</dt>
+              <dt class="text-slate-500">
+                Предоплата
+              </dt>
               <dd class="m-0 text-right font-semibold tabular-nums">
                 <span
                   v-if="booking.bonusApplied"
@@ -284,7 +313,9 @@
               </dd>
             </div>
             <div v-if="booking.bonusApplied" class="flex items-baseline justify-between gap-6">
-              <dt class="text-slate-500">Списано бонусов</dt>
+              <dt class="text-slate-500">
+                Списано бонусов
+              </dt>
               <dd class="m-0 text-right font-semibold tabular-nums">
                 {{ booking.bonusAppliedCount }}
               </dd>
@@ -340,7 +371,9 @@
                 <p v-if="booking.user" class="m-0 mt-1 text-sm leading-5 text-slate-500">
                   {{ booking.user.bonusPoints }} баллов на счёте
                 </p>
-                <p v-else class="m-0 mt-1 text-sm leading-5 text-slate-500">Аккаунт не привязан</p>
+                <p v-else class="m-0 mt-1 text-sm leading-5 text-slate-500">
+                  Аккаунт не привязан
+                </p>
               </div>
             </div>
             <UButton
@@ -358,14 +391,20 @@
 
         <dl class="m-0 mt-4 border-t border-slate-200">
           <div class="flex items-baseline justify-between gap-4 border-b border-slate-100 py-2.5">
-            <dt class="shrink-0 text-sm text-slate-500">Номер</dt>
-            <dd class="m-0 max-w-[65%] text-right text-sm font-medium">{{ roomName }}</dd>
+            <dt class="shrink-0 text-sm text-slate-500">
+              Номер
+            </dt>
+            <dd class="m-0 max-w-[65%] text-right text-sm font-medium">
+              {{ roomName }}
+            </dd>
           </div>
           <div
             v-if="booking.aleanBookingPacket?.packetName"
             class="flex items-baseline justify-between gap-4 border-b border-slate-100 py-2.5"
           >
-            <dt class="shrink-0 text-sm text-slate-500">Пакет</dt>
+            <dt class="shrink-0 text-sm text-slate-500">
+              Пакет
+            </dt>
             <dd class="m-0 max-w-[65%] text-right text-sm font-medium">
               {{ booking.aleanBookingPacket.packetName }}
             </dd>
@@ -374,21 +413,31 @@
             v-if="booking.aleanBookingPacket?.placingName"
             class="flex items-baseline justify-between gap-4 border-b border-slate-100 py-2.5"
           >
-            <dt class="shrink-0 text-sm text-slate-500">Размещение</dt>
+            <dt class="shrink-0 text-sm text-slate-500">
+              Размещение
+            </dt>
             <dd class="m-0 max-w-[65%] text-right text-sm font-medium">
               {{ booking.aleanBookingPacket.placingName }}
             </dd>
           </div>
           <div class="flex items-baseline justify-between gap-4 border-b border-slate-100 py-2.5">
-            <dt class="shrink-0 text-sm text-slate-500">Менеджер</dt>
-            <dd class="m-0 max-w-[65%] text-right text-sm font-medium">{{ managerName }}</dd>
+            <dt class="shrink-0 text-sm text-slate-500">
+              Менеджер
+            </dt>
+            <dd class="m-0 max-w-[65%] text-right text-sm font-medium">
+              {{ managerName }}
+            </dd>
           </div>
           <div
             v-if="booking.transfer && !booking.transferComment"
             class="flex items-baseline justify-between gap-4 border-b border-slate-100 py-2.5"
           >
-            <dt class="shrink-0 text-sm text-slate-500">Трансфер</dt>
-            <dd class="m-0 text-right text-sm font-medium">Нужен</dd>
+            <dt class="shrink-0 text-sm text-slate-500">
+              Трансфер
+            </dt>
+            <dd class="m-0 text-right text-sm font-medium">
+              Нужен
+            </dd>
           </div>
         </dl>
 
@@ -450,17 +499,21 @@
     :title="`Удалить бронь №${booking.id}?`"
     modal-class="max-w-[420px]"
   >
-      <div class="rounded-2xl bg-white p-6">
-        <h3 class="m-0 text-lg font-semibold text-slate-900">Удалить бронь №{{ booking.id }}?</h3>
-        <p class="mb-6 mt-2 text-sm text-slate-500">Это действие нельзя отменить.</p>
-        <div class="flex flex-wrap justify-end gap-3">
-          <UButton type="button" variant="ghost" color="neutral" @click="deleteConfirmOpen = false">
-            Отмена
-          </UButton>
-          <UButton type="button" color="error" variant="solid" @click="deleteBooking(booking.id)">
-            Удалить
-          </UButton>
-        </div>
+    <div class="rounded-2xl bg-white p-6">
+      <h3 class="m-0 text-lg font-semibold text-slate-900">
+        Удалить бронь №{{ booking.id }}?
+      </h3>
+      <p class="mb-6 mt-2 text-sm text-slate-500">
+        Это действие нельзя отменить.
+      </p>
+      <div class="flex flex-wrap justify-end gap-3">
+        <UButton type="button" variant="ghost" color="neutral" @click="deleteConfirmOpen = false">
+          Отмена
+        </UButton>
+        <UButton type="button" color="error" variant="solid" @click="deleteBooking(booking.id)">
+          Удалить
+        </UButton>
       </div>
+    </div>
   </AppModal>
 </template>

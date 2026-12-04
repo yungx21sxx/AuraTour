@@ -1,13 +1,13 @@
-import { prisma } from '#server/db/prisma';
-import { upsertListingStatistic } from '#server/modules/statistics';
-import { telegramService } from '#server/modules/telegram';
-import { sendBookingVoucherEmail } from '#server/utils/mail.utils';
-import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import type { Prisma } from '~~/prisma/generated/client';
-import { v1 } from 'uuid';
+import type { Prisma } from '~~/prisma/generated/client'
+import type { BookingCreateDTO } from '#shared/types/dto/booking.dto'
+import { v1 } from 'uuid'
+import { prisma } from '#server/db/prisma'
+import { upsertListingStatistic } from '#server/modules/statistics'
+import { telegramService } from '#server/modules/telegram'
+import { sendBookingVoucherEmail } from '#server/utils/mail.utils'
 
 interface EventActor {
-  role: string;
+  role: string
 }
 
 export async function createBookingFromDto(body: BookingCreateDTO, actor?: EventActor | null) {
@@ -39,14 +39,14 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
     totalPriceWithBonus = totalPrice,
     prepayWithBonus = prepay,
     guests,
-    aleanBookingPacket,
-  } = body;
+    aleanBookingPacket
+  } = body
 
   if (!userPhone) {
     throw createError({
       statusCode: 400,
-      message: 'Необходимо указать телефон',
-    });
+      message: 'Необходимо указать телефон'
+    })
   }
 
   const listing = await prisma.listing.findUnique({
@@ -55,44 +55,44 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
       manager: true,
       manualListingData: {
         select: {
-          rooms: true,
-        },
+          rooms: true
+        }
       },
       aleanListingData: {
         select: {
-          RoomCategoryList: true,
-        },
-      },
-    },
-  });
+          RoomCategoryList: true
+        }
+      }
+    }
+  })
 
   if (!listing) {
-    throw createError({ statusCode: 404, message: 'Объект не найден' });
+    throw createError({ statusCode: 404, message: 'Объект не найден' })
   }
 
   if (userId) {
     const user = await prisma.user.findUnique({
       where: {
-        id: userId,
-      },
-    });
+        id: userId
+      }
+    })
     if (!user) {
-      throw createError({ statusCode: 404, message: 'Пользователь не найден' });
+      throw createError({ statusCode: 404, message: 'Пользователь не найден' })
     }
   }
 
-  const managerId = listing.managerId;
-  const bookingUUID = v1();
-  const isAdminCreated = !!(actor && ['ADMIN', 'MANAGER'].includes(actor.role));
-  const isLandlordCreated = !!(actor && ['LANDLORD'].includes(actor.role));
-  let resolvedUserId: number | null = userId;
+  const managerId = listing.managerId
+  const bookingUUID = v1()
+  const isAdminCreated = !!(actor && ['ADMIN', 'MANAGER'].includes(actor.role))
+  const isLandlordCreated = !!(actor && ['LANDLORD'].includes(actor.role))
+  let resolvedUserId: number | null = userId
 
   if (!resolvedUserId && userEmail && userEmail.length > 1) {
     const userFromDB = await prisma.user.findUnique({
       where: {
-        email: userEmail,
-      },
-    });
+        email: userEmail
+      }
+    })
 
     if (!userFromDB) {
       const createdUser = await prisma.user.create({
@@ -101,12 +101,12 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
           name: userName,
           surname: userSurname,
           patronymic: userPatronymic?.trim() || null,
-          phone: userPhone,
-        },
-      });
-      resolvedUserId = createdUser.id;
+          phone: userPhone
+        }
+      })
+      resolvedUserId = createdUser.id
     } else {
-      resolvedUserId = userFromDB.id;
+      resolvedUserId = userFromDB.id
     }
   }
 
@@ -129,8 +129,8 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
     prepay,
     listing: {
       connect: {
-        id: listingId,
-      },
+        id: listingId
+      }
     },
     isLandlordCreated,
     sourceType: listing.sourceType,
@@ -141,33 +141,33 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
     isAdminCreated,
     status: isLandlordCreated ? 'CONFIRMED' : status,
     prepayWithBonus,
-    totalPriceWithBonus,
-  };
+    totalPriceWithBonus
+  }
 
   if (guests && Array.isArray(guests) && guests.length > 0) {
     bookingCreateInput.guests = {
-      create: guests.map((guest) => ({
+      create: guests.map(guest => ({
         name: guest.name,
         surname: guest.surname,
-        patronymic: guest.patronymic?.trim() || null,
-      })),
-    };
+        patronymic: guest.patronymic?.trim() || null
+      }))
+    }
   }
 
   if (resolvedUserId) {
     bookingCreateInput.user = {
       connect: {
-        id: resolvedUserId,
-      },
-    };
+        id: resolvedUserId
+      }
+    }
   }
 
   if (managerId) {
     bookingCreateInput.managedBy = {
       connect: {
-        id: managerId,
-      },
-    };
+        id: managerId
+      }
+    }
   }
 
   if (aleanBookingPacket) {
@@ -177,25 +177,25 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
         nightsCount: aleanBookingPacket.nightsCount,
         dailyPrice: aleanBookingPacket.dailyPrice,
         placingName: aleanBookingPacket.placingName,
-        packetName: aleanBookingPacket.packetName.trim(),
-      },
-    };
+        packetName: aleanBookingPacket.packetName.trim()
+      }
+    }
   }
 
   if (roomId) {
     bookingCreateInput.room = {
       connect: {
-        id: roomId,
-      },
-    };
+        id: roomId
+      }
+    }
   }
 
   if (aleanRoomId) {
     bookingCreateInput.aleanRoom = {
       connect: {
-        id: aleanRoomId,
-      },
-    };
+        id: aleanRoomId
+      }
+    }
   }
 
   const newBooking = await prisma.booking.create({
@@ -209,49 +209,49 @@ export async function createBookingFromDto(body: BookingCreateDTO, actor?: Event
       aleanRoom: true,
       listing: {
         include: {
-          manualListingData: true,
-        },
+          manualListingData: true
+        }
       },
-      guests: true,
-    },
-  });
+      guests: true
+    }
+  })
 
   if (newBooking.status === 'CONFIRMED' && userEmail && userEmail.length > 1) {
-    await sendBookingVoucherEmail(newBooking);
+    await sendBookingVoucherEmail(newBooking)
   }
 
-  await upsertListingStatistic(listingId, 'submits', 1);
+  await upsertListingStatistic(listingId, 'submits', 1)
 
   if (managerId && isUserCreated) {
     const admins = await prisma.user.findMany({
       where: {
-        role: 'ADMIN',
-      },
-    });
+        role: 'ADMIN'
+      }
+    })
     const manager = await prisma.user.findUnique({
       where: {
-        id: managerId,
+        id: managerId
       },
       select: {
         telegramId: true,
-        name: true,
-      },
-    });
+        name: true
+      }
+    })
 
     if (!manager) {
-      throw createError({ statusCode: 404, message: 'Менеджер не найден' });
+      throw createError({ statusCode: 404, message: 'Менеджер не найден' })
     }
 
     await telegramService.notifyBookingToManager(
       manager.telegramId,
       manager.name,
-      admins.map((admin) => admin.telegramId).filter((id): id is number => id !== null),
-      newBooking,
-    );
+      admins.map(admin => admin.telegramId).filter((id): id is number => id !== null),
+      newBooking
+    )
   }
 
   return {
     success: true,
-    uuid: bookingUUID,
-  };
+    uuid: bookingUUID
+  }
 }

@@ -30,8 +30,12 @@
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
             >
-              <div class="text-xs uppercase tracking-wide text-secondary-500">ОГРНИП</div>
-              <div class="mt-2 text-base font-semibold text-secondary-900">326237500064884</div>
+              <div class="text-xs uppercase tracking-wide text-secondary-500">
+                ОГРНИП
+              </div>
+              <div class="mt-2 text-base font-semibold text-secondary-900">
+                326237500064884
+              </div>
             </div>
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
@@ -46,8 +50,12 @@
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
             >
-              <div class="text-xs uppercase tracking-wide text-secondary-500">ГРНИП</div>
-              <div class="mt-2 text-base font-semibold text-secondary-900">326237500064884</div>
+              <div class="text-xs uppercase tracking-wide text-secondary-500">
+                ГРНИП
+              </div>
+              <div class="mt-2 text-base font-semibold text-secondary-900">
+                326237500064884
+              </div>
             </div>
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
@@ -72,8 +80,12 @@
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
             >
-              <div class="text-xs uppercase tracking-wide text-secondary-500">Пол</div>
-              <div class="mt-2 text-base font-semibold text-secondary-900">Женский</div>
+              <div class="text-xs uppercase tracking-wide text-secondary-500">
+                Пол
+              </div>
+              <div class="mt-2 text-base font-semibold text-secondary-900">
+                Женский
+              </div>
             </div>
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
@@ -111,7 +123,9 @@
               <div class="text-xs uppercase tracking-wide text-secondary-500">
                 Количество видов деятельности
               </div>
-              <div class="mt-2 text-base font-semibold text-secondary-900">6</div>
+              <div class="mt-2 text-base font-semibold text-secondary-900">
+                6
+              </div>
             </div>
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
@@ -129,7 +143,9 @@
               <div class="text-xs uppercase tracking-wide text-secondary-500">
                 Причина внесения сведений
               </div>
-              <div class="mt-2 text-base font-semibold text-secondary-900">Внесение в реестр</div>
+              <div class="mt-2 text-base font-semibold text-secondary-900">
+                Внесение в реестр
+              </div>
             </div>
             <div
               class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4"
@@ -137,7 +153,9 @@
               <div class="text-xs uppercase tracking-wide text-secondary-500">
                 Дополнительный ОКВЭД
               </div>
-              <div class="mt-2 text-base font-semibold text-secondary-900">66.22</div>
+              <div class="mt-2 text-base font-semibold text-secondary-900">
+                66.22
+              </div>
             </div>
           </div>
         </div>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import type { MenuVariants } from '~/common/ui/menu/types/menu.types';
+import type { MenuVariants } from '~/common/ui/menu/types/menu.types'
 
-  const { variant = 'dark' } = defineProps<{
-    variant?: MenuVariants;
-  }>();
+const { variant = 'dark' } = defineProps<{
+  variant?: MenuVariants
+}>()
 </script>
 
 <template>
@@ -13,7 +13,7 @@
     viewBox="0 0 158 35"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    :class="['main-logo', variant === 'dark' ? 'main-logo--dark' : 'main-logo--light']"
+    class="main-logo" :class="[variant === 'dark' ? 'main-logo--dark' : 'main-logo--light']"
   >
     <path
       d="M12.8638 23.3687L4.72266 30.9401L8.14196 28.9862L8.71184 29.841L13.0674 25.8925L13.8001 29.3118L15.7133 27.765L16.1203 29.3118L21.8192 22.0254L23.0403 23.5723L27.233 13.8843L30.2453 20.7229L32.1992 16.8965L35.5371 23.8165L39.4448 19.868L42.4164 22.8803L44.3703 21.1706L48.8479 25.2819L40.951 13.5179L35.7813 21.0892L27.7215 8.104L16.3239 26.4217L12.8638 23.3687Z"

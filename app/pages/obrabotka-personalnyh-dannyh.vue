@@ -1,28 +1,26 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+const links: { title: string, href?: string, disabled?: boolean }[] = [
+  {
+    title: 'Главная',
+    href: '/'
+  },
+  {
+    title: 'Политика обработки персональных данных',
+    disabled: true
+  }
+]
 
-  const links: { title: string; href?: string; disabled?: boolean }[] = [
-    {
-      title: 'Главная',
-      href: '/',
-    },
-    {
-      title: 'Политика обработки персональных данных',
-      disabled: true,
-    },
-  ];
+const breadcrumbItems = links.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  const breadcrumbItems = links.map((item) => ({
-    label: item.title,
-    to: item.disabled ? undefined : item.href,
-    disabled: item.disabled,
-  }));
-
-  useSeoMeta({
-    title: 'Политика обработки персональных данных | Аура Тур',
-    description:
-      'Политика обработки персональных данных сайта Аура Тур: категории данных, цели обработки, основания, порядок передачи и права пользователей.',
-  });
+useSeoMeta({
+  title: 'Политика обработки персональных данных | Аура Тур',
+  description:
+      'Политика обработки персональных данных сайта Аура Тур: категории данных, цели обработки, основания, порядок передачи и права пользователей.'
+})
 </script>
 
 <template>
@@ -50,8 +48,12 @@
           <div
             class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4 text-sm text-secondary-900"
           >
-            <div class="font-semibold">Оператор</div>
-            <div class="mt-2">ИП Капш Лаура Вахтанговна</div>
+            <div class="font-semibold">
+              Оператор
+            </div>
+            <div class="mt-2">
+              ИП Капш Лаура Вахтанговна
+            </div>
             <div>ОГРНИП: 326237500064884</div>
             <div>Email: lana.2015lana@mail.ru</div>
           </div>
@@ -60,7 +62,9 @@
 
       <section class="grid gap-4 md:grid-cols-2">
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">1. Общие положения</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            1. Общие положения
+          </h2>
           <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Политика разработана в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О
@@ -80,7 +84,9 @@
         </div>
 
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">2. Кто пользуется сервисом</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            2. Кто пользуется сервисом
+          </h2>
           <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
             <li>посетители сайта и пользователи личного кабинета;</li>
             <li>гости, направляющие заявки на бронирование и обратный звонок;</li>
@@ -94,7 +100,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-secondary-900">3. Какие данные обрабатываются</h2>
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          3. Какие данные обрабатываются
+        </h2>
         <div class="mt-5 grid gap-4 md:grid-cols-2">
           <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-5">
             <div class="text-sm font-semibold uppercase tracking-wide text-secondary-500">
@@ -204,7 +212,9 @@
 
       <section class="grid gap-4 md:grid-cols-2">
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">5. Передача данных третьим лицам</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            5. Передача данных третьим лицам
+          </h2>
           <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Оператор вправе передавать данные менеджерам сервиса, арендодателям, отельерам,
@@ -303,7 +313,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-        <h2 class="text-xl font-semibold text-secondary-900">9. Заключительные положения</h2>
+        <h2 class="text-xl font-semibold text-secondary-900">
+          9. Заключительные положения
+        </h2>
         <div class="mt-4 space-y-3 leading-7 text-secondary-500">
           <p>
             Оператор вправе изменять настоящую Политику без предварительного согласия пользователей.

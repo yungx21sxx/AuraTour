@@ -1,17 +1,17 @@
 <script setup lang="ts">
-      import type { RouteLocationRaw } from 'vue-router';
-  import { useTourOrderStore } from '~/modules/Listing/features/tour-booking';
+import type { RouteLocationRaw } from 'vue-router'
+import { useTourOrderStore } from '~/modules/Listing/features/tour-booking'
 
-  const props = defineProps<{
-    backTo: RouteLocationRaw;
-  }>();
+const props = defineProps<{
+  backTo: RouteLocationRaw
+}>()
 
-  const tourOrder = useTourOrderStore();
+const tourOrder = useTourOrderStore()
 
-  async function leaveResult(): Promise<void> {
-    tourOrder.clearAll();
-    await navigateTo(props.backTo);
-  }
+async function leaveResult(): Promise<void> {
+  tourOrder.clearAll()
+  await navigateTo(props.backTo)
+}
 </script>
 
 <template>
@@ -30,13 +30,13 @@
         />
         <circle cx="40" cy="116" r="4.5" class="fill-primary-700" />
         <g class="plane" transform="translate(258 30) rotate(68) scale(1.2)">
-          <g transform="translate(-12 -12)" class="text-primary-700"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8L4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1l3 2l2 3l1-1v-3l3-2l3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></g>
+          <g transform="translate(-12 -12)" class="text-primary-700"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8L4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1l3 2l2 3l1-1v-3l3-2l3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2" /></g>
         </g>
       </svg>
       <h1
         class="m-0 text-[2.15rem] mt-2 font-semibold leading-[0.9] tracking-[-0.045em] text-secondary-900 sm:text-[4.25rem]"
       >
-        Заявка<br />принята
+        Заявка<br>принята
       </h1>
       <p class="mb-0 mt-4 max-w-[26ch] text-base leading-7 text-secondary-500">
         С вами свяжутся для подтверждения.

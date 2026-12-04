@@ -1,64 +1,65 @@
 <script setup lang="ts">
-  import { reactive, ref } from 'vue';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-  import AddressIcon from '~/common/ui/icons/contacts/AddressIcon.vue';
-  import MailIcon from '~/common/ui/icons/contacts/MailIcon.vue';
-  import PhoneIcon from '~/common/ui/icons/contacts/PhoneIcon.vue';
-  import TelegaIcon from '~/common/ui/icons/contacts/TelegaIcon.vue';
-  import WhatsIcon from '~/common/ui/icons/contacts/WhatsIcon.vue';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import VTitle from '~/common/ui/base/VTitle.vue';
-  import { apiFetch } from '~/common/api/client';
+import { reactive, ref } from 'vue'
+import { apiFetch } from '~/common/api/client'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import VTitle from '~/common/ui/base/VTitle.vue'
+import AddressIcon from '~/common/ui/icons/contacts/AddressIcon.vue'
+import MailIcon from '~/common/ui/icons/contacts/MailIcon.vue'
+import PhoneIcon from '~/common/ui/icons/contacts/PhoneIcon.vue'
+import TelegaIcon from '~/common/ui/icons/contacts/TelegaIcon.vue'
+import WhatsIcon from '~/common/ui/icons/contacts/WhatsIcon.vue'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 
-  const inputUi = {
-    root: 'w-full',
-    base: 'h-11 w-full rounded-xl bg-white text-sm ring-neutral-300 placeholder:text-secondary-400 focus-visible:ring-primary-700',
-  };
+const inputUi = {
+  root: 'w-full',
+  base: 'h-11 w-full rounded-xl bg-white text-sm ring-neutral-300 placeholder:text-secondary-400 focus-visible:ring-primary-700'
+}
 
-  const toast = useToast();
-  const isLoading = ref(false);
-  function validate(form: typeof state) {
-    const errors: { name: string; message: string }[] = [];
-    if (!form.name.trim()) errors.push({ name: 'name', message: 'Введите имя' });
-    if (!/^\+?\d{10,15}$/.test(form.phone)) {
-      errors.push({ name: 'phone', message: 'Введите номер телефона' });
-    }
-    if (!form.consent) {
-      errors.push({ name: 'consent', message: 'Необходимо согласие на обработку данных' });
-    }
-    return errors;
+const toast = useToast()
+const isLoading = ref(false)
+function validate(form: typeof state) {
+  const errors: { name: string, message: string }[] = []
+  if (!form.name.trim())
+    errors.push({ name: 'name', message: 'Введите имя' })
+  if (!/^\+?\d{10,15}$/.test(form.phone)) {
+    errors.push({ name: 'phone', message: 'Введите номер телефона' })
   }
+  if (!form.consent) {
+    errors.push({ name: 'consent', message: 'Необходимо согласие на обработку данных' })
+  }
+  return errors
+}
 
-  const state = reactive({
-    name: '',
-    phone: '',
-    question: '',
-    consent: false,
-  });
+const state = reactive({
+  name: '',
+  phone: '',
+  question: '',
+  consent: false
+})
 
-  const submit = async () => {
-    isLoading.value = true;
+async function submit() {
+  isLoading.value = true
 
-    try {
-      await apiFetch('/api/telegram/callback-submit', {
-        method: 'POST',
-        body: {
-          phone: state.phone,
-          name: state.name.trim(),
-          question: state.question,
-        },
-      });
-      toast.add({ title: 'Заявка успешно отправлена!', color: 'success', duration: 4000 });
-      state.name = '';
-      state.phone = '';
-      state.question = '';
-      state.consent = false;
-    } catch {
-      toast.add({ title: 'Не удалось отправить заявку', color: 'error', duration: 4000 });
-    } finally {
-      isLoading.value = false;
-    }
-  };
+  try {
+    await apiFetch('/api/telegram/callback-submit', {
+      method: 'POST',
+      body: {
+        phone: state.phone,
+        name: state.name.trim(),
+        question: state.question
+      }
+    })
+    toast.add({ title: 'Заявка успешно отправлена!', color: 'success', duration: 4000 })
+    state.name = ''
+    state.phone = ''
+    state.question = ''
+    state.consent = false
+  } catch {
+    toast.add({ title: 'Не удалось отправить заявку', color: 'error', duration: 4000 })
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
@@ -76,7 +77,9 @@
           <li class="flex gap-4">
             <PhoneIcon class="h-11 w-11 shrink-0 text-primary-700" />
             <div>
-              <p class="m-0 text-sm text-secondary-500">Телефон</p>
+              <p class="m-0 text-sm text-secondary-500">
+                Телефон
+              </p>
               <NuxtLink
                 external
                 href="tel:+79409976702"
@@ -109,14 +112,20 @@
           <li class="flex gap-4">
             <AddressIcon class="h-11 w-11 shrink-0 text-primary-700" />
             <div>
-              <p class="m-0 text-sm text-secondary-500">Адрес</p>
-              <p class="m-0 mt-1 text-lg font-semibold">г. Гудаута, Очамчирская 89</p>
+              <p class="m-0 text-sm text-secondary-500">
+                Адрес
+              </p>
+              <p class="m-0 mt-1 text-lg font-semibold">
+                г. Гудаута, Очамчирская 89
+              </p>
             </div>
           </li>
           <li class="flex gap-4">
             <MailIcon class="h-11 w-11 shrink-0 text-primary-700" />
             <div>
-              <p class="m-0 text-sm text-secondary-500">Почта</p>
+              <p class="m-0 text-sm text-secondary-500">
+                Почта
+              </p>
               <NuxtLink
                 to="mailto:lana.2015lana@mail.ru"
                 external
@@ -130,7 +139,9 @@
       </div>
 
       <div class="rounded-3xl bg-neutral-50 px-6 py-7 md:px-8 md:py-8">
-        <h3 class="m-0 text-2xl font-semibold tracking-tight">Оставить заявку</h3>
+        <h3 class="m-0 text-2xl font-semibold tracking-tight">
+          Оставить заявку
+        </h3>
         <p class="mt-2 text-sm leading-relaxed text-secondary-500">
           Перезвоним в течение 15 минут
         </p>

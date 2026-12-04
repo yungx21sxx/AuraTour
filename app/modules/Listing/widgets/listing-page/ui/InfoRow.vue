@@ -1,3 +1,7 @@
+<script setup lang="ts">
+defineProps<{ label: string, value: string | undefined }>()
+</script>
+
 <template>
   <div
     v-if="value"
@@ -7,9 +11,5 @@
     <span class="text-base text-secondary-900 font-medium">{{ value }}</span>
   </div>
 </template>
-
-<script setup lang="ts">
-  defineProps<{ label: string; value: string | undefined }>();
-</script>
 
 <style scoped></style>

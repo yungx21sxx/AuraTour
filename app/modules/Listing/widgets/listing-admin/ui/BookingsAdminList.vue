@@ -1,116 +1,118 @@
 <script setup lang="ts">
-  import useListing from '~/modules/Listing/entities/listing/model/useListing';
-  import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
-  import ListingBookingAdminItem from '~/modules/Listing/widgets/listing-admin/ui/ListingBookingAdminItem.vue';
+import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import useListing from '~/modules/Listing/entities/listing/model/useListing'
 
-  import { bookingCalendarColors } from '~/modules/Listing/widgets/listing-admin/ui/bookingCalendarColors';
-  import CreateCloseDatesModel from '~/modules/Listing/widgets/listing-admin/ui/CreateCloseDatesModel.vue';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
+import { bookingCalendarColors } from '~/modules/Listing/widgets/listing-admin/ui/bookingCalendarColors'
+import CreateCloseDatesModel from '~/modules/Listing/widgets/listing-admin/ui/CreateCloseDatesModel.vue'
+import ListingBookingAdminItem from '~/modules/Listing/widgets/listing-admin/ui/ListingBookingAdminItem.vue'
 
-  const { mainListingData, listingSourceType } = useListing();
+const props = defineProps<{
+  bookings: ListingBookingItemAdminResponse[]
+}>()
 
-  const props = defineProps<{
-    bookings: ListingBookingItemAdminResponse[];
-  }>();
+const { mainListingData, listingSourceType } = useListing()
 
-  const authUser = useAuthUser();
+const authUser = useAuthUser()
 
-  // Pagination and filtering state
-  const currentPage = ref(1);
-  const itemsPerPage = 7;
-  const selectedStatus = ref<string>('PENDING');
+// Pagination and filtering state
+const currentPage = ref(1)
+const itemsPerPage = 7
+const selectedStatus = ref<string>('PENDING')
 
-  // Available status options
-  const statusOptions = [
-    { value: 'ALL', text: 'Все статусы' },
-    { value: 'PENDING', text: 'В ожидании' },
-    { value: 'CONFIRMED', text: 'Подтверждено' },
-    { value: 'CANCELLED', text: 'Отменено' },
-    { value: 'COMPLETED', text: 'Завершено' },
-    { value: 'LANDLORD_CREATED', text: 'Закрыто владельцем' },
-  ];
+// Available status options
+const statusOptions = [
+  { value: 'ALL', text: 'Все статусы' },
+  { value: 'PENDING', text: 'В ожидании' },
+  { value: 'CONFIRMED', text: 'Подтверждено' },
+  { value: 'CANCELLED', text: 'Отменено' },
+  { value: 'COMPLETED', text: 'Завершено' },
+  { value: 'LANDLORD_CREATED', text: 'Закрыто владельцем' }
+]
 
-  // Computed properties for filtering and pagination
-  const filteredBookings = computed(() => {
-    if (selectedStatus.value === 'ALL') {
-      return props.bookings;
-    }
+// Computed properties for filtering and pagination
+const filteredBookings = computed(() => {
+  if (selectedStatus.value === 'ALL') {
+    return props.bookings
+  }
 
-    if (selectedStatus.value === 'LANDLORD_CREATED') {
-      return props.bookings.filter((booking) => booking.isLandlordCreated);
-    }
+  if (selectedStatus.value === 'LANDLORD_CREATED') {
+    return props.bookings.filter(booking => booking.isLandlordCreated)
+  }
 
-    return props.bookings.filter(
-      (booking) => !booking.isLandlordCreated && booking.status === selectedStatus.value,
-    );
-  });
+  return props.bookings.filter(
+    booking => !booking.isLandlordCreated && booking.status === selectedStatus.value
+  )
+})
 
-  const totalPages = computed(() => {
-    return Math.ceil(filteredBookings.value.length / itemsPerPage);
-  });
+const totalPages = computed(() => {
+  return Math.ceil(filteredBookings.value.length / itemsPerPage)
+})
 
-  const paginatedBookings = computed(() => {
-    const start = (currentPage.value - 1) * itemsPerPage;
-    const end = start + itemsPerPage;
-    return filteredBookings.value.slice(start, end);
-  });
+const paginatedBookings = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage
+  const end = start + itemsPerPage
+  return filteredBookings.value.slice(start, end)
+})
 
-  // Reset pagination when filter changes
-  watch(selectedStatus, () => {
-    currentPage.value = 1;
-  });
+// Reset pagination when filter changes
+watch(selectedStatus, () => {
+  currentPage.value = 1
+})
 
-  // Pagination methods
-  const goToPage = (page: number) => {
-    if (page >= 1 && page <= totalPages.value) {
-      currentPage.value = page;
-    }
-  };
+// Pagination methods
+function goToPage(page: number) {
+  if (page >= 1 && page <= totalPages.value) {
+    currentPage.value = page
+  }
+}
 
-  const nextPage = () => {
-    if (currentPage.value < totalPages.value) {
-      currentPage.value++;
-    }
-  };
+function nextPage() {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value++
+  }
+}
 
-  const prevPage = () => {
-    if (currentPage.value > 1) {
-      currentPage.value--;
-    }
-  };
+function prevPage() {
+  if (currentPage.value > 1) {
+    currentPage.value--
+  }
+}
 
-  const access = computed(() => {
-    const fullAccess = Boolean(
-      authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role),
-    );
-    const isListingOwner = Boolean(
-      authUser.value &&
-      mainListingData.value?.owner &&
-      authUser.value.id === mainListingData.value.owner.id,
-    );
+const access = computed(() => {
+  const fullAccess = Boolean(
+    authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role)
+  )
+  const isListingOwner = Boolean(
+    authUser.value
+    && mainListingData.value?.owner
+    && authUser.value.id === mainListingData.value.owner.id
+  )
 
-    return {
-      fullAccess,
-      isListingOwner,
-    };
-  });
+  return {
+    fullAccess,
+    isListingOwner
+  }
+})
 
-  const bookingCloseDatesModal = ref(false);
+const bookingCloseDatesModal = ref(false)
 
-  const canEditAvailability = computed(() => listingSourceType.value === 'MANUAL');
+const canEditAvailability = computed(() => listingSourceType.value === 'MANUAL')
 
-  const createBookingTo = computed(() => ({
-    path: '/admin/bookings/create',
-    query: {
-      listingId: mainListingData.value?.id ? String(mainListingData.value.id) : undefined,
-      sourceType: listingSourceType.value ?? undefined,
-      cid: mainListingData.value?.CID ?? undefined,
-    },
-  }));
+const createBookingTo = computed(() => ({
+  path: '/admin/bookings/create',
+  query: {
+    listingId: mainListingData.value?.id
+      ? String(mainListingData.value.id)
+      : undefined,
+    sourceType: listingSourceType.value ?? undefined,
+    cid: mainListingData.value?.CID ?? undefined
+  }
+}))
 
-  const onSaveHandler = async () => {
-    await refreshNuxtData('listing-bookings');
-  };
+async function onSaveHandler() {
+  await refreshNuxtData('listing-bookings')
+}
 </script>
 
 <template>
@@ -154,8 +156,12 @@
           />
         </div>
         <div class="booking-counter flex flex-wrap gap-2">
-          <UBadge color="primary" variant="soft">Найдено броней: {{ filteredBookings.length }}</UBadge>
-          <UBadge color="secondary" variant="soft">На странице: {{ paginatedBookings.length }}</UBadge>
+          <UBadge color="primary" variant="soft">
+            Найдено броней: {{ filteredBookings.length }}
+          </UBadge>
+          <UBadge color="secondary" variant="soft">
+            На странице: {{ paginatedBookings.length }}
+          </UBadge>
         </div>
       </div>
     </div>
@@ -196,9 +202,7 @@
             >
               {{ page }}
             </UButton>
-            <span v-else-if="page === currentPage - 2 || page === currentPage + 2" class="px-2"
-              >...</span
-            >
+            <span v-else-if="page === currentPage - 2 || page === currentPage + 2" class="px-2">...</span>
           </template>
 
           <UButton

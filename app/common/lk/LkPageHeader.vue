@@ -1,23 +1,23 @@
 <script setup lang="ts">
-    import { LK_NAVIGATION_ITEMS } from '~/common/lk/navigation';
-  
-  const route = useRoute();
+import { LK_NAVIGATION_ITEMS } from '~/common/lk/navigation'
 
-  const item = computed(() => {
-    if (route.path.startsWith('/lk/edit-listing/')) {
-      return {
-        title: 'Редактировать объект',
-        description: 'Фото, цены и описание вашего жилья.',
-        icon: 'i-lucide-house',
-      };
+const route = useRoute()
+
+const item = computed(() => {
+  if (route.path.startsWith('/lk/edit-listing/')) {
+    return {
+      title: 'Редактировать объект',
+      description: 'Фото, цены и описание вашего жилья.',
+      icon: 'i-lucide-house'
     }
+  }
 
-    return LK_NAVIGATION_ITEMS.find((entry) => entry.to === route.path) ?? null;
-  });
+  return LK_NAVIGATION_ITEMS.find(entry => entry.to === route.path) ?? null
+})
 
-  useHead(() => ({
-    title: item.value?.title,
-  }));
+useHead(() => ({
+  title: item.value?.title
+}))
 </script>
 
 <template>
@@ -34,7 +34,9 @@
       >
         {{ item.title }}
       </h1>
-      <p class="mb-0 mt-1 text-sm leading-6 text-[#1b1b21]">{{ item.description }}</p>
+      <p class="mb-0 mt-1 text-sm leading-6 text-[#1b1b21]">
+        {{ item.description }}
+      </p>
     </div>
   </header>
 </template>

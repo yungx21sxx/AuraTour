@@ -1,399 +1,444 @@
 <script setup lang="ts">
-import { SCOPES } from '#shared/auth/scopes';
-import type { IListingCatalogResponse } from '#shared/types/response/listing.response';
-import type { UserAnalyticsResponse } from '#shared/types/response/user-analytics.response';
-import type { BookingStatus } from '#shared/types/response/booking.response';
+import type { BookingStatus } from '#shared/types/response/booking.response'
+import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response'
+import type { IListingCatalogResponse } from '#shared/types/response/listing.response'
+import type { UserAnalyticsResponse } from '#shared/types/response/user-analytics.response'
+import type { UsersTableRole } from '#shared/types/response/users-table.response'
+import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types'
+import { computed, nextTick, ref, watch } from 'vue'
+import { SCOPES } from '#shared/auth/scopes'
 import {
-USERS_TABLE_ROLES,
-type UsersTableRole,
-} from '#shared/types/response/users-table.response';
-    import { computed, nextTick, ref, watch } from 'vue';
-  import { apiFetch, readApiErrorMessage } from '~/common/api/client';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import { formatDate } from '~/common/lib/dateUtils';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-    import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
-  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
-  import UserDossierAnalytics from '~/modules/Admin/User/components/UserDossierAnalytics.vue';
-  import type { PhotoUploadResponse } from '#shared/types/response/listing-update-data.response';
-  import type { BookingItemWithListingAdminResponse } from '~/modules/Admin/Booking/types/response.types';
+  USERS_TABLE_ROLES
 
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
-    key: (route) => String(route.params.userId ?? ''),
-  });
+} from '#shared/types/response/users-table.response'
+import { apiFetch, readApiErrorMessage } from '~/common/api/client'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import { formatDate } from '~/common/lib/dateUtils'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue'
+import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue'
+import UserDossierAnalytics from '~/modules/Admin/User/components/UserDossierAnalytics.vue'
 
-  interface UserProfile {
-    id: number;
-    role: UsersTableRole;
-    name: string;
-    surname: string | null;
-    patronymic: string | null;
-    email: string | null;
-    phone: string | null;
-    emailVerified: boolean;
-    isTemporary: boolean;
-    bonusPoints: number;
-    createdAt: string;
-    maxMessengerLink: string | null;
-    telegram: string | null;
-    avatar: string | null;
-    avatarId: number | null;
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
+  key: route => String(route.params.userId ?? '')
+})
+
+interface UserProfile {
+  id: number
+  role: UsersTableRole
+  name: string
+  surname: string | null
+  patronymic: string | null
+  email: string | null
+  phone: string | null
+  emailVerified: boolean
+  isTemporary: boolean
+  bonusPoints: number
+  createdAt: string
+  maxMessengerLink: string | null
+  telegram: string | null
+  avatar: string | null
+  avatarId: number | null
+}
+
+interface UserEditForm {
+  role: UsersTableRole
+  name: string
+  surname: string | null
+  patronymic: string | null
+  phone?: string
+  email: string | null
+  maxMessengerLink: string | null
+  telegram: string | null
+  avatarId?: number
+}
+
+type BookingFilter = 'ALL' | BookingStatus
+
+const authUser = useAuthUser()
+const route = useRoute()
+const userId = computed(() => String(route.params.userId ?? ''))
+
+const {
+  data: user,
+  error: userError,
+  refresh: refreshUserInfo
+} = await useAsyncData(
+  () => `user-full-info-${userId.value}`,
+  () => apiFetch<UserProfile>(`/api/users/${userId.value}/main-info`),
+  {
+    watch: [userId]
+  }
+)
+const { data: listings, error: listingsError } = await useAsyncData(
+  () => `user-listings-${userId.value}`,
+  () => apiFetch<IListingCatalogResponse>(`/api/users/${userId.value}/listings`),
+  {
+    watch: [userId]
+  }
+)
+const { data: bookings, refresh: refreshBookings } = await useAsyncData(
+  () => `user-bookings-${userId.value}`,
+  () => apiFetch<BookingItemWithListingAdminResponse[]>(`/api/users/${userId.value}/bookings`),
+  {
+    watch: [userId]
+  }
+)
+const {
+  data: analytics,
+  error: analyticsError,
+  refresh: refreshAnalytics
+} = await useAsyncData(
+  () => `user-analytics-${userId.value}`,
+  () => apiFetch<UserAnalyticsResponse>(`/api/users/${userId.value}/analytics`),
+  {
+    watch: [userId]
+  }
+)
+
+if (!user.value) {
+  throw createError({
+    statusCode: userError.value ? 500 : 404,
+    statusMessage: userError.value
+      ? readApiErrorMessage(userError.value, 'Не удалось загрузить пользователя')
+      : 'Пользователь не найден'
+  })
+}
+
+const profile = computed(() => user.value)
+const isAdmin = computed(() => authUser.value?.role === 'ADMIN')
+const isOwnAccount = computed(() => authUser.value?.id === profile.value?.id)
+const canEditProfile = computed(() => isAdmin.value || isOwnAccount.value)
+const showKpi = computed(
+  () => profile.value?.role === 'ADMIN' || profile.value?.role === 'MANAGER'
+)
+const showObjects = computed(
+  () =>
+    Boolean(listingsError.value)
+    || (listings.value?.count ?? 0) > 0
+    || Boolean(analytics.value?.owner)
+)
+
+type DossierTab = 'kpi' | 'trips' | 'objects' | 'bookings' | 'data'
+
+const dossierTabs = computed(() => {
+  const items: { value: DossierTab, label: string }[] = []
+
+  if (showKpi.value) {
+    items.push({ value: 'kpi', label: 'KPI' })
   }
 
-  interface UserEditForm {
-    role: UsersTableRole;
-    name: string;
-    surname: string | null;
-    patronymic: string | null;
-    phone?: string;
-    email: string | null;
-    maxMessengerLink: string | null;
-    telegram: string | null;
-    avatarId?: number;
+  items.push({ value: 'trips', label: 'Поездки' })
+
+  if (showObjects.value) {
+    items.push({ value: 'objects', label: 'Объекты' })
   }
 
-  type BookingFilter = 'ALL' | BookingStatus;
+  items.push({ value: 'bookings', label: 'Брони' })
 
-  const authUser = useAuthUser();
-  const route = useRoute();
-  const userId = computed(() => String(route.params.userId ?? ''));
-
-  const {
-    data: user,
-    error: userError,
-    refresh: refreshUserInfo,
-  } = await useAsyncData(
-    () => `user-full-info-${userId.value}`,
-    () => apiFetch<UserProfile>(`/api/users/${userId.value}/main-info`),
-    { watch: [userId] },
-  );
-  const { data: listings, error: listingsError } = await useAsyncData(
-    () => `user-listings-${userId.value}`,
-    () => apiFetch<IListingCatalogResponse>(`/api/users/${userId.value}/listings`),
-    { watch: [userId] },
-  );
-  const { data: bookings, refresh: refreshBookings } = await useAsyncData(
-    () => `user-bookings-${userId.value}`,
-    () => apiFetch<BookingItemWithListingAdminResponse[]>(`/api/users/${userId.value}/bookings`),
-    { watch: [userId] },
-  );
-  const {
-    data: analytics,
-    error: analyticsError,
-    refresh: refreshAnalytics,
-  } = await useAsyncData(
-    () => `user-analytics-${userId.value}`,
-    () => apiFetch<UserAnalyticsResponse>(`/api/users/${userId.value}/analytics`),
-    { watch: [userId] },
-  );
-
-  if (!user.value) {
-    throw createError({
-      statusCode: userError.value ? 500 : 404,
-      statusMessage: userError.value
-        ? readApiErrorMessage(userError.value, 'Не удалось загрузить пользователя')
-        : 'Пользователь не найден',
-    });
+  if (canEditProfile.value) {
+    items.push({ value: 'data', label: 'Данные' })
   }
 
-  const profile = computed(() => user.value);
-  const isAdmin = computed(() => authUser.value?.role === 'ADMIN');
-  const isOwnAccount = computed(() => authUser.value?.id === profile.value?.id);
-  const canEditProfile = computed(() => isAdmin.value || isOwnAccount.value);
-  const showKpi = computed(
-    () => profile.value?.role === 'ADMIN' || profile.value?.role === 'MANAGER',
-  );
-  const showObjects = computed(
-    () =>
-      Boolean(listingsError.value) ||
-      (listings.value?.count ?? 0) > 0 ||
-      Boolean(analytics.value?.owner),
-  );
+  return items
+})
 
-  type DossierTab = 'kpi' | 'trips' | 'objects' | 'bookings' | 'data';
+const tab = ref<DossierTab>(showKpi.value ? 'kpi' : 'trips')
 
-  const dossierTabs = computed(() => {
-    const items: { value: DossierTab; label: string }[] = [];
+watch(dossierTabs, (items) => {
+  if (!items.some(item => item.value === tab.value)) {
+    tab.value = items[0]?.value ?? 'trips'
+  }
+})
+const fullName = computed(() =>
+  [profile.value?.name, profile.value?.surname, profile.value?.patronymic]
+    .filter(Boolean)
+    .join(' ')
+)
+const initial = computed(() => profile.value?.name?.charAt(0) || 'U')
+const roleTitle = computed(
+  () => USERS_TABLE_ROLES.find(role => role.value === profile.value?.role)?.title ?? ''
+)
+const phoneHref = computed(() =>
+  profile.value?.phone
+    ? `tel:${profile.value.phone}`
+    : undefined
+)
+const whatsappHref = computed(() => {
+  const phone = profile.value?.phone?.replace(/\D/g, '')
+  return phone
+    ? `https://wa.me/${phone}`
+    : undefined
+})
+const mailHref = computed(() =>
+  profile.value?.email
+    ? `mailto:${profile.value.email}`
+    : undefined
+)
+const telegramHref = computed(() => {
+  const value = profile.value?.telegram?.trim()
+  if (!value)
+    return undefined
+  if (/^https?:\/\//i.test(value))
+    return value
+  return `https://t.me/${value.replace(/^@/, '')}`
+})
 
+const userRoles = USERS_TABLE_ROLES.map(role => ({
+  value: role.value,
+  name: role.title
+}))
+
+const userEditFromData = ref<UserEditForm>({
+  role: 'TOURIST',
+  name: '',
+  surname: null,
+  patronymic: null,
+  phone: undefined,
+  email: null,
+  maxMessengerLink: null,
+  telegram: null
+})
+const editDetected = ref(false)
+const syncingForm = ref(false)
+const isSaving = ref(false)
+const isError = ref(false)
+const serverError = ref('')
+const saveMessage = ref('')
+const bookingFilter = ref<BookingFilter>('ALL')
+const avatarFile = ref<File | null>(null)
+const uploadedPhoto = ref<PhotoUploadResponse | null>(null)
+const fileLoading = ref(false)
+
+const userEditPhone = computed<string | undefined>({
+  get: () => userEditFromData.value.phone ?? undefined,
+  set: (value) => {
+    userEditFromData.value.phone = value
+  }
+})
+
+const bookingFilters = computed(() => {
+  const list = bookings.value ?? []
+  const count = (status?: BookingStatus) =>
+    status
+      ? list.filter(item => item.status === status).length
+      : list.length
+
+  return [
+    {
+      value: 'ALL' as const,
+      label: 'Все',
+      count: count()
+    },
+    {
+      value: 'PENDING' as const,
+      label: 'В ожидании',
+      count: count('PENDING')
+    },
+    {
+      value: 'CONFIRMED' as const,
+      label: 'Подтверждено',
+      count: count('CONFIRMED')
+    },
+    {
+      value: 'COMPLETED' as const,
+      label: 'Завершено',
+      count: count('COMPLETED')
+    },
+    {
+      value: 'CANCELLED' as const,
+      label: 'Отменено',
+      count: count('CANCELLED')
+    }
+  ]
+})
+
+const visibleBookings = computed(() => {
+  const list = bookings.value ?? []
+  if (bookingFilter.value === 'ALL') {
+    return list
+  }
+
+  return list.filter(item => item.status === bookingFilter.value)
+})
+
+const analyticsErrorMessage = computed(() =>
+  analyticsError.value
+    ? readApiErrorMessage(analyticsError.value, 'Не удалось загрузить аналитику')
+    : ''
+)
+const listingsErrorMessage = computed(() =>
+  listingsError.value
+    ? readApiErrorMessage(listingsError.value, 'Не удалось загрузить объекты')
+    : ''
+)
+
+function fillForm(source: UserProfile) {
+  syncingForm.value = true
+  userEditFromData.value = {
+    role: source.role,
+    name: source.name,
+    surname: source.surname,
+    patronymic: source.patronymic,
+    phone: source.phone ?? undefined,
+    email: source.email,
+    maxMessengerLink: source.maxMessengerLink,
+    telegram: source.telegram,
+    avatarId: source.avatarId ?? undefined
+  }
+  editDetected.value = false
+  nextTick(() => {
+    syncingForm.value = false
+  })
+}
+
+watch(
+  user,
+  (value) => {
+    if (value) {
+      fillForm(value)
+    }
+  },
+  { immediate: true }
+)
+
+watch(
+  userEditFromData,
+  () => {
+    if (syncingForm.value) {
+      return
+    }
+
+    editDetected.value = true
+    saveMessage.value = ''
+  },
+  { deep: true }
+)
+
+async function updateUserInfo() {
+  const current = profile.value
+  if (!current || isSaving.value) {
+    return
+  }
+
+  isSaving.value = true
+  isError.value = false
+  serverError.value = ''
+  saveMessage.value = ''
+
+  try {
+    const form = userEditFromData.value
+    const body: Record<string, unknown> = {
+      name: form.name,
+      surname: form.surname,
+      patronymic: form.patronymic?.trim() || null,
+      phone: form.phone
+    }
+    if (isAdmin.value) {
+      body.role = form.role
+    }
+    if (isAdmin.value && !isOwnAccount.value && form.email) {
+      body.email = form.email
+    }
     if (showKpi.value) {
-      items.push({ value: 'kpi', label: 'KPI' });
+      body.maxMessengerLink = form.maxMessengerLink
+      body.telegram = form.telegram?.replace(/^@/, '').trim() ?? ''
+      if (form.avatarId)
+        body.avatarId = form.avatarId
     }
+    await apiFetch(`/api/users/${current.id}`, {
+      method: 'PUT',
+      body
+    })
+    await refreshUserInfo()
+    saveMessage.value = 'Данные сохранены'
+    editDetected.value = false
+  } catch (error: unknown) {
+    isError.value = true
+    serverError.value = readApiErrorMessage(error, 'Ошибка обновления пользователя')
+  } finally {
+    isSaving.value = false
+  }
+}
 
-    items.push({ value: 'trips', label: 'Поездки' });
+function selectedAvatarFile() {
+  const value = avatarFile.value
+  if (Array.isArray(value))
+    return value[0] ?? null
+  return value
+}
 
-    if (showObjects.value) {
-      items.push({ value: 'objects', label: 'Объекты' });
-    }
-
-    items.push({ value: 'bookings', label: 'Брони' });
-
-    if (canEditProfile.value) {
-      items.push({ value: 'data', label: 'Данные' });
-    }
-
-    return items;
-  });
-
-  const tab = ref<DossierTab>(showKpi.value ? 'kpi' : 'trips');
-
-  watch(dossierTabs, (items) => {
-    if (!items.some((item) => item.value === tab.value)) {
-      tab.value = items[0]?.value ?? 'trips';
-    }
-  });
-  const fullName = computed(() =>
-    [profile.value?.name, profile.value?.surname, profile.value?.patronymic]
-      .filter(Boolean)
-      .join(' '),
-  );
-  const initial = computed(() => profile.value?.name?.charAt(0) || 'U');
-  const roleTitle = computed(
-    () => USERS_TABLE_ROLES.find((role) => role.value === profile.value?.role)?.title ?? '',
-  );
-  const phoneHref = computed(() =>
-    profile.value?.phone ? `tel:${profile.value.phone}` : undefined,
-  );
-  const whatsappHref = computed(() => {
-    const phone = profile.value?.phone?.replace(/[^\d]/g, '');
-    return phone ? `https://wa.me/${phone}` : undefined;
-  });
-  const mailHref = computed(() =>
-    profile.value?.email ? `mailto:${profile.value.email}` : undefined,
-  );
-  const telegramHref = computed(() => {
-    const value = profile.value?.telegram?.trim();
-    if (!value) return undefined;
-    if (/^https?:\/\//i.test(value)) return value;
-    return `https://t.me/${value.replace(/^@/, '')}`;
-  });
-
-  const userRoles = USERS_TABLE_ROLES.map((role) => ({
-    value: role.value,
-    name: role.title,
-  }));
-
-  const userEditFromData = ref<UserEditForm>({
-    role: 'TOURIST',
-    name: '',
-    surname: null,
-    patronymic: null,
-    phone: undefined,
-    email: null,
-    maxMessengerLink: null,
-    telegram: null,
-  });
-  const editDetected = ref(false);
-  const syncingForm = ref(false);
-  const isSaving = ref(false);
-  const isError = ref(false);
-  const serverError = ref('');
-  const saveMessage = ref('');
-  const bookingFilter = ref<BookingFilter>('ALL');
-  const avatarFile = ref<File | null>(null);
-  const uploadedPhoto = ref<PhotoUploadResponse | null>(null);
-  const fileLoading = ref(false);
-
-  const userEditPhone = computed<string | undefined>({
-    get: () => userEditFromData.value.phone ?? undefined,
-    set: (value) => {
-      userEditFromData.value.phone = value;
-    },
-  });
-
-  const bookingFilters = computed(() => {
-    const list = bookings.value ?? [];
-    const count = (status?: BookingStatus) =>
-      status ? list.filter((item) => item.status === status).length : list.length;
-
-    return [
-      { value: 'ALL' as const, label: 'Все', count: count() },
-      { value: 'PENDING' as const, label: 'В ожидании', count: count('PENDING') },
-      { value: 'CONFIRMED' as const, label: 'Подтверждено', count: count('CONFIRMED') },
-      { value: 'COMPLETED' as const, label: 'Завершено', count: count('COMPLETED') },
-      { value: 'CANCELLED' as const, label: 'Отменено', count: count('CANCELLED') },
-    ];
-  });
-
-  const visibleBookings = computed(() => {
-    const list = bookings.value ?? [];
-    if (bookingFilter.value === 'ALL') {
-      return list;
-    }
-
-    return list.filter((item) => item.status === bookingFilter.value);
-  });
-
-  const analyticsErrorMessage = computed(() =>
-    analyticsError.value
-      ? readApiErrorMessage(analyticsError.value, 'Не удалось загрузить аналитику')
-      : '',
-  );
-  const listingsErrorMessage = computed(() =>
-    listingsError.value
-      ? readApiErrorMessage(listingsError.value, 'Не удалось загрузить объекты')
-      : '',
-  );
-
-  function fillForm(source: UserProfile) {
-    syncingForm.value = true;
-    userEditFromData.value = {
-      role: source.role,
-      name: source.name,
-      surname: source.surname,
-      patronymic: source.patronymic,
-      phone: source.phone ?? undefined,
-      email: source.email,
-      maxMessengerLink: source.maxMessengerLink,
-      telegram: source.telegram,
-      avatarId: source.avatarId ?? undefined,
-    };
-    editDetected.value = false;
-    nextTick(() => {
-      syncingForm.value = false;
-    });
+async function uploadAvatar() {
+  const file = selectedAvatarFile()
+  const current = profile.value
+  if (!current || !file) {
+    isError.value = true
+    serverError.value = 'Выберите фотографию'
+    return
   }
 
-  watch(
-    user,
-    (value) => {
-      if (value) {
-        fillForm(value);
-      }
-    },
-    { immediate: true },
-  );
+  const formData = new FormData()
+  formData.append('photo1', file)
+  fileLoading.value = true
+  isError.value = false
+  serverError.value = ''
 
-  watch(
-    userEditFromData,
-    () => {
-      if (syncingForm.value) {
-        return;
-      }
-
-      editDetected.value = true;
-      saveMessage.value = '';
-    },
-    { deep: true },
-  );
-
-  async function updateUserInfo() {
-    const current = profile.value;
-    if (!current || isSaving.value) {
-      return;
+  try {
+    const photosResponse = await apiFetch<PhotoUploadResponse[]>('/api/photo/upload-photos', {
+      method: 'POST',
+      body: formData
+    })
+    const uploaded = photosResponse[0]
+    if (!uploaded) {
+      throw new Error('Фотография не была загружена')
     }
-
-    isSaving.value = true;
-    isError.value = false;
-    serverError.value = '';
-    saveMessage.value = '';
-
-    try {
-      const form = userEditFromData.value;
-      const body: Record<string, unknown> = {
-        name: form.name,
-        surname: form.surname,
-        patronymic: form.patronymic?.trim() || null,
-        phone: form.phone,
-      };
-      if (isAdmin.value) {
-        body.role = form.role;
-      }
-      if (isAdmin.value && !isOwnAccount.value && form.email) {
-        body.email = form.email;
-      }
-      if (showKpi.value) {
-        body.maxMessengerLink = form.maxMessengerLink;
-        body.telegram = form.telegram?.replace(/^@/, '').trim() ?? '';
-        if (form.avatarId) body.avatarId = form.avatarId;
-      }
-      await apiFetch(`/api/users/${current.id}`, {
-        method: 'PUT',
-        body,
-      });
-      await refreshUserInfo();
-      saveMessage.value = 'Данные сохранены';
-      editDetected.value = false;
-    } catch (error: unknown) {
-      isError.value = true;
-      serverError.value = readApiErrorMessage(error, 'Ошибка обновления пользователя');
-    } finally {
-      isSaving.value = false;
+    uploadedPhoto.value = uploaded
+    userEditFromData.value.avatarId = uploaded.photoId
+    if (isOwnAccount.value && authUser.value) {
+      authUser.value.avatar = uploaded.urlMin ?? null
     }
+    await updateUserInfo()
+  } catch (error: unknown) {
+    isError.value = true
+    serverError.value = readApiErrorMessage(error, 'Не удалось загрузить аватар')
+  } finally {
+    fileLoading.value = false
   }
+}
 
-  function selectedAvatarFile() {
-    const value = avatarFile.value;
-    if (Array.isArray(value)) return value[0] ?? null;
-    return value;
-  }
+async function rotateAvatar(target: 'left' | 'right') {
+  const photoId = uploadedPhoto.value?.photoId ?? profile.value?.avatarId
+  if (!photoId)
+    return
 
-  async function uploadAvatar() {
-    const file = selectedAvatarFile();
-    const current = profile.value;
-    if (!current || !file) {
-      isError.value = true;
-      serverError.value = 'Выберите фотографию';
-      return;
+  try {
+    await apiFetch('/api/photo/rotate', {
+      method: 'POST',
+      body: { target, photoId }
+    })
+    const stamp = `?t=${Date.now()}`
+    if (uploadedPhoto.value) {
+      uploadedPhoto.value.urlMin = `${uploadedPhoto.value.urlMin}${stamp}`
+      return
     }
-
-    const formData = new FormData();
-    formData.append('photo1', file);
-    fileLoading.value = true;
-    isError.value = false;
-    serverError.value = '';
-
-    try {
-      const photosResponse = await apiFetch<PhotoUploadResponse[]>('/api/photo/upload-photos', {
-        method: 'POST',
-        body: formData,
-      });
-      const uploaded = photosResponse[0];
-      if (!uploaded) {
-        throw new Error('Фотография не была загружена');
-      }
-      uploadedPhoto.value = uploaded;
-      userEditFromData.value.avatarId = uploaded.photoId;
-      if (isOwnAccount.value && authUser.value) {
-        authUser.value.avatar = uploaded.urlMin ?? null;
-      }
-      await updateUserInfo();
-    } catch (error: unknown) {
-      isError.value = true;
-      serverError.value = readApiErrorMessage(error, 'Не удалось загрузить аватар');
-    } finally {
-      fileLoading.value = false;
+    if (profile.value?.avatar) {
+      profile.value.avatar = `${profile.value.avatar.split('?')[0]}${stamp}`
     }
+  } catch (error: unknown) {
+    isError.value = true
+    serverError.value = readApiErrorMessage(error, 'Не удалось повернуть фотографию')
   }
+}
 
-  async function rotateAvatar(target: 'left' | 'right') {
-    const photoId = uploadedPhoto.value?.photoId ?? profile.value?.avatarId;
-    if (!photoId) return;
-
-    try {
-      await apiFetch('/api/photo/rotate', {
-        method: 'POST',
-        body: { target, photoId },
-      });
-      const stamp = `?t=${Date.now()}`;
-      if (uploadedPhoto.value) {
-        uploadedPhoto.value.urlMin = `${uploadedPhoto.value.urlMin}${stamp}`;
-        return;
-      }
-      if (profile.value?.avatar) {
-        profile.value.avatar = `${profile.value.avatar.split('?')[0]}${stamp}`;
-      }
-    } catch (error: unknown) {
-      isError.value = true;
-      serverError.value = readApiErrorMessage(error, 'Не удалось повернуть фотографию');
-    }
-  }
-
-  async function onBookingsUpdate() {
-    await Promise.all([refreshBookings(), refreshAnalytics()]);
-  }
+async function onBookingsUpdate() {
+  await Promise.all([
+    refreshBookings(),
+    refreshAnalytics()
+  ])
+}
 </script>
 
 <template>
@@ -416,9 +461,13 @@ type UsersTableRole,
         />
 
         <div class="dossier-head__body">
-          <h1 class="dossier-head__name">{{ fullName }}</h1>
+          <h1 class="dossier-head__name">
+            {{ fullName }}
+          </h1>
           <div class="dossier-head__tags">
-            <UBadge color="primary" variant="soft" size="sm">{{ roleTitle }}</UBadge>
+            <UBadge color="primary" variant="soft" size="sm">
+              {{ roleTitle }}
+            </UBadge>
             <UBadge v-if="profile.isTemporary" color="secondary" variant="soft" size="sm">
               Временный
             </UBadge>
@@ -496,9 +545,7 @@ type UsersTableRole,
         <div v-if="profile.maxMessengerLink">
           <dt>MAX</dt>
           <dd>
-            <a :href="profile.maxMessengerLink" target="_blank" rel="noopener noreferrer"
-              >Профиль</a
-            >
+            <a :href="profile.maxMessengerLink" target="_blank" rel="noopener noreferrer">Профиль</a>
           </dd>
         </div>
         <div>
@@ -642,7 +689,7 @@ type UsersTableRole,
               @update:model-value="userEditFromData.email = $event == null ? null : String($event)"
             />
           </UFormField>
-          <PhoneInput v-model="userEditPhone" label="Телефон"></PhoneInput>
+          <PhoneInput v-model="userEditPhone" label="Телефон" />
           <template v-if="showKpi">
             <UFormField label="Telegram без @">
               <UInput
@@ -674,7 +721,7 @@ type UsersTableRole,
               :src="uploadedPhoto?.urlMin || profile.avatar || ''"
               alt=""
               class="h-full w-full object-cover"
-            />
+            >
             <div
               v-if="uploadedPhoto?.photoId || profile.avatarId"
               class="absolute inset-x-0 bottom-0 flex justify-between bg-black/45"

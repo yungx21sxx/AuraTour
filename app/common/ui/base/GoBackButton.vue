@@ -1,17 +1,17 @@
 <script setup>
-import { ref, onMounted } from 'vue';
-    
-  const canGoBack = ref(false);
+import { onMounted, ref } from 'vue'
 
-  onMounted(() => {
-    canGoBack.value = window.history.length > 1;
-  });
+const canGoBack = ref(false)
 
-  const goBack = () => {
-    if (canGoBack.value) {
-      window.history.back();
-    }
-  };
+onMounted(() => {
+  canGoBack.value = window.history.length > 1
+})
+
+function goBack() {
+  if (canGoBack.value) {
+    window.history.back()
+  }
+}
 </script>
 
 <template>

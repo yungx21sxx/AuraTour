@@ -1,37 +1,37 @@
 <script setup lang="ts">
-  import useSearch from '~/common/stores/useSearchInitData';
-  import CallBackForm from '~/common/ui/base/CallBackForm.vue';
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-  import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue';
-  import MainPageServices from '~/modules/MainPage/MainPageServices.vue';
-  import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue';
+import useSearch from '~/common/stores/useSearchInitData'
+import CallBackForm from '~/common/ui/base/CallBackForm.vue'
+import MenuMain from '~/common/ui/menu/components/MenuMain.vue'
+import IpDetailsCard from '~/modules/AboutPage/IpDetailsCard.vue'
+import MainPageServices from '~/modules/MainPage/MainPageServices.vue'
+import PassListingBanner from '~/modules/MainPage/PassListingBanner.vue'
 
-  const breadcrumbs = [
-    {
-      title: 'Главная',
-      disabled: false,
-      href: '/',
-    },
-    {
-      title: 'О нас',
-      disabled: true,
-      href: '/',
-    },
-  ];
+const breadcrumbs = [
+  {
+    title: 'Главная',
+    disabled: false,
+    href: '/'
+  },
+  {
+    title: 'О нас',
+    disabled: true,
+    href: '/'
+  }
+]
 
-  const breadcrumbItems = breadcrumbs.map((item) => ({
-    label: item.title,
-    to: item.disabled ? undefined : item.href,
-    disabled: item.disabled,
-  }));
+const breadcrumbItems = breadcrumbs.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  const { listingTypes } = useSearch();
+const { listingTypes } = useSearch()
 
-  useSeoMeta({
-    title: 'Аура Тур — ваш гид по незабываемому отдыху в Абхазии',
-    description:
-      'Более 800 вариантов жилья, персональный подход и полный спектр услуг для вашего идеального отпуска.',
-  });
+useSeoMeta({
+  title: 'Аура Тур — ваш гид по незабываемому отдыху в Абхазии',
+  description:
+      'Более 800 вариантов жилья, персональный подход и полный спектр услуг для вашего идеального отпуска.'
+})
 </script>
 
 <template>
@@ -40,7 +40,7 @@
     <div
       class="absolute inset-0 z-0 bg-[url('/main-page/banner.webp')] bg-cover bg-center bg-no-repeat"
     >
-      <div class="absolute inset-0 bg-[#0C101F]/50"></div>
+      <div class="absolute inset-0 bg-[#0C101F]/50" />
     </div>
 
     <MenuMain variant="light" class="absolute left-0 right-0 top-2 z-20" />
@@ -97,15 +97,15 @@
               <span class="relative flex h-2 w-2">
                 <span
                   class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-700 opacity-75"
-                ></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-primary-700"></span>
+                />
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-primary-700" />
               </span>
               Создаем впечатления с 2015 года
             </div>
             <h2
               class="text-3xl font-bold leading-tight tracking-tight text-secondary-900 sm:text-4xl"
             >
-              Мы знаем об Абхазии всё, <br />
+              Мы знаем об Абхазии всё, <br>
               чтобы ваша поездка <span class="text-primary-700">прошла безупречно</span>
             </h2>
             <p class="mt-6 text-lg leading-relaxed text-secondary-500">
@@ -121,7 +121,9 @@
                   🎯
                 </div>
                 <div>
-                  <div class="font-semibold text-secondary-900">Точный подбор</div>
+                  <div class="font-semibold text-secondary-900">
+                    Точный подбор
+                  </div>
                   <div class="mt-1 text-sm text-secondary-500">
                     Варианты, на 100% соответствующие бюджету и ожиданиям.
                   </div>
@@ -134,7 +136,9 @@
                   🤝
                 </div>
                 <div>
-                  <div class="font-semibold text-secondary-900">Поддержка 24/7</div>
+                  <div class="font-semibold text-secondary-900">
+                    Поддержка 24/7
+                  </div>
                   <div class="mt-1 text-sm text-secondary-500">
                     Быстро решаем любые вопросы на каждом этапе отдыха.
                   </div>
@@ -147,7 +151,9 @@
                   💎
                 </div>
                 <div>
-                  <div class="font-semibold text-secondary-900">Честные цены</div>
+                  <div class="font-semibold text-secondary-900">
+                    Честные цены
+                  </div>
                   <div class="mt-1 text-sm text-secondary-500">
                     Лучшее соотношение цены и качества без переплат.
                   </div>
@@ -160,7 +166,9 @@
                   🚗
                 </div>
                 <div>
-                  <div class="font-semibold text-secondary-900">Всё под ключ</div>
+                  <div class="font-semibold text-secondary-900">
+                    Всё под ключ
+                  </div>
                   <div class="mt-1 text-sm text-secondary-500">
                     Трансферы от границы и авторские маршруты.
                   </div>
@@ -181,30 +189,35 @@
               <div class="mt-6 flex flex-wrap gap-2">
                 <span
                   class="rounded-xl bg-neutral-50 px-4 py-2 text-sm font-medium text-secondary-900 shadow-sm"
-                  >Квартиры</span
-                >
+                >Квартиры</span>
                 <span
                   class="rounded-xl bg-neutral-50 px-4 py-2 text-sm font-medium text-secondary-900 shadow-sm"
-                  >Отели</span
-                >
+                >Отели</span>
                 <span
                   class="rounded-xl bg-neutral-50 px-4 py-2 text-sm font-medium text-secondary-900 shadow-sm"
-                  >Гостевые дома</span
-                >
+                >Гостевые дома</span>
               </div>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
               <div class="rounded-[32px] bg-primary-100/30 p-6">
-                <div class="mb-4 text-3xl">🚐</div>
-                <div class="text-lg font-semibold text-secondary-900">Трансферы</div>
+                <div class="mb-4 text-3xl">
+                  🚐
+                </div>
+                <div class="text-lg font-semibold text-secondary-900">
+                  Трансферы
+                </div>
                 <p class="mt-2 text-sm leading-relaxed text-secondary-500">
                   Встретим в Адлере или Сочи и с комфортом довезем до дверей.
                 </p>
               </div>
               <div class="rounded-[32px] bg-neutral-200/30 p-6">
-                <div class="mb-4 text-3xl">🏔️</div>
-                <div class="text-lg font-semibold text-secondary-900">Экскурсии</div>
+                <div class="mb-4 text-3xl">
+                  🏔️
+                </div>
+                <div class="text-lg font-semibold text-secondary-900">
+                  Экскурсии
+                </div>
                 <p class="mt-2 text-sm leading-relaxed text-secondary-500">
                   Покажем нетуристические локации Абхазии в вашем темпе.
                 </p>

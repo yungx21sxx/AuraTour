@@ -1,28 +1,29 @@
-import nodemailer from 'nodemailer';
-import { prisma } from '#server/db/prisma';
-import type { Booking, Listing } from '~~/prisma/generated/client';
-import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type';
+import type { BookingWithAllRelations } from '#server/types/bookingWithIncludes.type'
+import nodemailer from 'nodemailer'
+import { prisma } from '#server/db/prisma'
 
-const logoSVG = '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" />';
+const logoSVG = '<img src="https://aura-tour-abkhazia.ru/logo.png" alt="Аура Тур Абхазия" />'
 function beautifyDate(dateInput: Date): string {
-  const date = new Date(dateInput);
-  const now = new Date();
+  const date = new Date(dateInput)
+  const now = new Date()
   const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
     month: 'short',
     day: 'numeric',
-    year: now.getFullYear() === date.getFullYear() ? undefined : 'numeric',
-  });
-  return dateFormatter.format(date).replace('.', '');
+    year: now.getFullYear() === date.getFullYear()
+      ? undefined
+      : 'numeric'
+  })
+  return dateFormatter.format(date).replace('.', '')
 }
 
 function formatChildAge(age: number): string {
   // Правильное склонение для возраста
   if (age % 10 === 1 && age % 100 !== 11) {
-    return `${age} год`;
+    return `${age} год`
   } else if ([2, 3, 4].includes(age % 10) && ![12, 13, 14].includes(age % 100)) {
-    return `${age} года`;
+    return `${age} года`
   } else {
-    return `${age} лет`;
+    return `${age} лет`
   }
 }
 
@@ -33,24 +34,24 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
     port: 465,
     auth: {
       user: 'aura.tour.abkhazia@gmail.com',
-      pass: 'opyc advt eszx arql',
-    },
-  });
+      pass: 'opyc advt eszx arql'
+    }
+  })
 
   // Используем явное форматирование даты с указанием локали и опций для предотвращения смещения даты
   const dateOptions: Intl.DateTimeFormatOptions = {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
-    timeZone: 'Europe/Moscow',
-  };
-  const formattedCheckIn = new Date(booking.checkIn).toLocaleDateString('ru-RU', dateOptions);
-  const formattedCheckOut = new Date(booking.checkOut).toLocaleDateString('ru-RU', dateOptions);
+    timeZone: 'Europe/Moscow'
+  }
+  const formattedCheckIn = new Date(booking.checkIn).toLocaleDateString('ru-RU', dateOptions)
+  const formattedCheckOut = new Date(booking.checkOut).toLocaleDateString('ru-RU', dateOptions)
 
-  const isAlean = booking.sourceType === 'ALEAN';
+  const isAlean = booking.sourceType === 'ALEAN'
   const listingLink = isAlean
     ? `https://aura-tour-abkhazia.ru/hotel/${booking.listing.CID}`
-    : `https://aura-tour-abkhazia.ru/listing/${booking.listingId}`;
+    : `https://aura-tour-abkhazia.ru/listing/${booking.listingId}`
 
   // Создаем массив деталей бронирования
   const bookingDetails = [
@@ -61,23 +62,23 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
     booking.roomId || booking.aleanRoomId
       ? `<p style="color: #555555; margin: 5px 0;"><strong>Номер:</strong> ${booking.room ? booking.room.name : booking.aleanRoom?.RoomCategoryName}</p>`
       : '',
-    `<p style="color: #555555; margin: 5px 0;"><strong>Взрослые:</strong> ${booking.adults}</p>`,
-  ];
+    `<p style="color: #555555; margin: 5px 0;"><strong>Взрослые:</strong> ${booking.adults}</p>`
+  ]
 
   // Добавляем информацию о детях с возрастами
   if (booking.childrens > 0 && booking.childrenAges) {
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0;"><strong>Дети:</strong> ${booking.childrens}</p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0;"><strong>Дети:</strong> ${booking.childrens}</p>`
+    )
 
-    const childrenAges = JSON.parse(booking.childrenAges as string) as number[];
+    const childrenAges = JSON.parse(booking.childrenAges as string) as number[]
 
     // Если есть информация о возрастах детей
     if (childrenAges.length > 0) {
-      const formattedAges = childrenAges.map((age) => formatChildAge(age)).join(', ');
+      const formattedAges = childrenAges.map(age => formatChildAge(age)).join(', ')
       bookingDetails.push(
-        `<p style="color: #555555; margin: 5px 0;"><strong>Возраст детей:</strong> ${formattedAges}</p>`,
-      );
+        `<p style="color: #555555; margin: 5px 0;"><strong>Возраст детей:</strong> ${formattedAges}</p>`
+      )
     }
   }
 
@@ -91,20 +92,20 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
     `<p style="color: #555555; margin: 5px 0;"><strong>Телефон:</strong> ${booking.userPhone}</p>`,
     booking.userEmail
       ? `<p style="color: #555555; margin: 5px 0;"><strong>Email:</strong> ${booking.userEmail}</p>`
-      : '',
-  );
+      : ''
+  )
 
   // Добавляем информацию о дополнительных гостях только для Alean
   if (isAlean && booking.guests && booking.guests.length > 0) {
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0;"><strong>Дополнительные гости:</strong></p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0;"><strong>Дополнительные гости:</strong></p>`
+    )
     booking.guests.forEach((guest) => {
-      const guestName = [guest.name, guest.surname, guest.patronymic].filter(Boolean).join(' ');
+      const guestName = [guest.name, guest.surname, guest.patronymic].filter(Boolean).join(' ')
       bookingDetails.push(
-        `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• ${guestName}</p>`,
-      );
-    });
+        `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• ${guestName}</p>`
+      )
+    })
   }
 
   // Добавляем информацию о комментарии и трансфере
@@ -113,29 +114,29 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
     `<p style="color: #555555; margin: 5px 0;"><strong>Трансфер:</strong> ${booking.transfer ? 'Да' : 'Нет'}</p>`,
     booking.transferComment
       ? `<p style="color: #555555; margin: 5px 0;"><strong>Комментарий к трансферу:</strong> ${booking.transferComment}</p>`
-      : '',
-  );
+      : ''
+  )
 
   // Добавляем информацию о пакете услуг только для Alean
   if (isAlean && booking.aleanBookingPacket) {
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0;"><strong>Пакет услуг:</strong></p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0;"><strong>Пакет услуг:</strong></p>`
+    )
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Название:</strong> ${booking.aleanBookingPacket.packetName}</p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Название:</strong> ${booking.aleanBookingPacket.packetName}</p>`
+    )
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Размещение:</strong> ${booking.aleanBookingPacket.placingName}</p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Размещение:</strong> ${booking.aleanBookingPacket.placingName}</p>`
+    )
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Цена за ночь:</strong> ${booking.aleanBookingPacket.dailyPrice}₽</p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Цена за ночь:</strong> ${booking.aleanBookingPacket.dailyPrice}₽</p>`
+    )
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Количество ночей:</strong> ${booking.aleanBookingPacket.nightsCount}</p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Количество ночей:</strong> ${booking.aleanBookingPacket.nightsCount}</p>`
+    )
     bookingDetails.push(
-      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Общая стоимость:</strong> ${booking.aleanBookingPacket.totalPrice}₽</p>`,
-    );
+      `<p style="color: #555555; margin: 5px 0; padding-left: 15px;">• <strong>Общая стоимость:</strong> ${booking.aleanBookingPacket.totalPrice}₽</p>`
+    )
   }
 
   // Добавляем информацию о ценах и статусе
@@ -150,8 +151,8 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
           : booking.status === 'CANCELLED'
             ? '❌ Отменено'
             : '🏁 Завершено'
-    }</p>`,
-  );
+    }</p>`
+  )
 
   const htmlContent = `
     <div style="font-family: Arial, sans-serif;">
@@ -186,52 +187,52 @@ export async function sendBookingVoucherEmail(booking: BookingWithAllRelations) 
         </p>
       </div>
     </div>
-  `;
+  `
 
   if (!booking.userEmail) {
-    throw new Error('У пользователя отсутствует email для отправки ваучера');
+    throw new Error('У пользователя отсутствует email для отправки ваучера')
   }
 
   const mailOptions = {
     from: 'aura.tour.abkhazia@gmail.com',
     to: booking.userEmail,
     subject: 'Ваш ваучер бронирования',
-    html: htmlContent,
-  };
+    html: htmlContent
+  }
 
   try {
-    await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions)
   } catch (error) {
-    throw new Error('Не удалось отправить ваучер бронирования', { cause: error });
+    throw new Error('Не удалось отправить ваучер бронирования', { cause: error })
   }
 }
 
 function translateStatus(status: string): string {
   switch (status) {
     case 'PENDING':
-      return 'Ожидает подтверждения';
+      return 'Ожидает подтверждения'
     case 'CONFIRMED':
-      return 'Подтверждено';
+      return 'Подтверждено'
     case 'CANCELLED':
-      return 'Отменено';
+      return 'Отменено'
     case 'COMPLETED':
-      return 'Завершено';
+      return 'Завершено'
     default:
-      return status;
+      return status
   }
 }
 
 export async function sendEmailVerificationCode(email: string, code: string) {
-  const smtpUser = 'aura.tour.abkhazia@gmail.com';
+  const smtpUser = 'aura.tour.abkhazia@gmail.com'
   const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     secure: true,
     port: 465,
     auth: {
       user: smtpUser,
-      pass: 'opyc advt eszx arql',
-    },
-  });
+      pass: 'opyc advt eszx arql'
+    }
+  })
   const htmlContent = `
         <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
           <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 20px; border-radius: 8px;">
@@ -260,30 +261,30 @@ export async function sendEmailVerificationCode(email: string, code: string) {
             </p>
           </div>
         </div>
-  `;
+  `
   const mailOptions = {
     from: `"Аура тур" <${smtpUser}>`,
     to: email,
     subject: 'Код подтверждения электронной почты',
     text: `Ваш код подтверждения: ${code}`,
-    html: htmlContent,
-  };
+    html: htmlContent
+  }
 
   // Отправка письма
   try {
-    await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions)
   } catch (error) {
-    console.log(error);
-    throw new Error('Не удалось отправить письмо с кодом подтверждения');
+    console.log(error)
+    throw new Error('Не удалось отправить письмо с кодом подтверждения')
   }
 }
 
 export async function generateVerificationCode(userId: number): Promise<string> {
   // Генерируем код
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const code = Math.floor(100000 + Math.random() * 900000).toString()
 
   // Устанавливаем время истечения кода
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString()
 
   // Сохраняем код в базе данных
   await prisma.emailVerificationCode.create({
@@ -293,9 +294,9 @@ export async function generateVerificationCode(userId: number): Promise<string> 
       expiresAt,
       used: false,
       attempts: 0,
-      lastAttempt: new Date(0),
-    },
-  });
+      lastAttempt: new Date(0)
+    }
+  })
 
-  return code;
+  return code
 }

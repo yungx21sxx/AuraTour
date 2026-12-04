@@ -1,212 +1,222 @@
 <script setup lang="ts">
-      import type {
-    AleanTouristDocumentType,
-    AleanTourOrderTourist,
-  } from '#shared/types/dto/alean-tour-order.dto';
-  import { getWordWithProperEnding } from '#shared/utils/wordForms';
-  import { storeToRefs } from 'pinia';
-  import { transliterateRu, useTourOrderStore } from '~/modules/Listing/features/tour-booking';
-  import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
+import type {
+  AleanTouristDocumentType,
+  AleanTourOrderTourist
+} from '#shared/types/dto/alean-tour-order.dto'
+import { storeToRefs } from 'pinia'
+import { getWordWithProperEnding } from '#shared/utils/wordForms'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
+import { transliterateRu, useTourOrderStore } from '~/modules/Listing/features/tour-booking'
 
-  const emit = defineEmits<{
-    back: [];
-    submit: [];
-  }>();
+const emit = defineEmits<{
+  back: []
+  submit: []
+}>()
 
-  const orderStore = useTourOrderStore();
-  const { order, personalDataConsent, submitting, submitError } = storeToRefs(orderStore);
-  const latinEdited = ref<Record<string, boolean>>({});
-  const controlUi = {
-    root: 'w-full',
-    base: 'h-11 w-full rounded-xl! bg-white px-3.5 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!',
-  };
-  const areaUi = {
-    root: 'w-full',
-    base: 'min-h-20 w-full rounded-xl! bg-white px-3.5 py-3 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!',
-  };
+const orderStore = useTourOrderStore()
+const { order, personalDataConsent, submitting, submitError } = storeToRefs(orderStore)
+const latinEdited = ref<Record<string, boolean>>({})
+const controlUi = {
+  root: 'w-full',
+  base: 'h-11 w-full rounded-xl! bg-white px-3.5 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!'
+}
+const areaUi = {
+  root: 'w-full',
+  base: 'min-h-20 w-full rounded-xl! bg-white px-3.5 py-3 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!'
+}
 
-  const genderItems = [
-    { title: 'Мужской', value: 'MALE' },
-    { title: 'Женский', value: 'FEMALE' },
-  ];
-  const adultDocumentItems = [
-    { title: 'Паспорт РФ', value: 'PASSPORT' },
-    { title: 'Загранпаспорт', value: 'FOREIGN_PASSPORT' },
-  ];
-  const childDocumentItems = [
-    { title: 'Свидетельство о рождении', value: 'BIRTH_CERTIFICATE' },
-    { title: 'Паспорт РФ', value: 'PASSPORT' },
-    { title: 'Загранпаспорт', value: 'FOREIGN_PASSPORT' },
-  ];
+const genderItems = [
+  { title: 'Мужской', value: 'MALE' },
+  { title: 'Женский', value: 'FEMALE' }
+]
+const adultDocumentItems = [
+  { title: 'Паспорт РФ', value: 'PASSPORT' },
+  { title: 'Загранпаспорт', value: 'FOREIGN_PASSPORT' }
+]
+const childDocumentItems = [
+  { title: 'Свидетельство о рождении', value: 'BIRTH_CERTIFICATE' },
+  { title: 'Паспорт РФ', value: 'PASSPORT' },
+  { title: 'Загранпаспорт', value: 'FOREIGN_PASSPORT' }
+]
 
-  function validate(form: {
-    contact: { email: string; phone: string };
-    tourists: Array<{
-      lastName: string;
-      firstName: string;
-      lastNameLat: string;
-      firstNameLat: string;
-      birthday: string;
-      gender: string | null;
-      phone: string;
-      document: { type: string; number: string | null; issuedAt: string; country: string };
-    }>;
-    package: { transfer: { forConnect: string; nameBoard: string } | null };
-    personalDataConsent: boolean;
-  }) {
-    const errors: { name: string; message: string }[] = [];
-    const email = form.contact.email.trim();
-    if (!email) errors.push({ name: 'contact.email', message: 'Заполните поле' });
-    else if (!/.+@.+\..+/.test(email)) errors.push({ name: 'contact.email', message: 'Введите email' });
-    if (!form.contact.phone.trim()) errors.push({ name: 'contact.phone', message: 'Заполните поле' });
+function validate(form: {
+  contact: { email: string, phone: string }
+  tourists: Array<{
+    lastName: string
+    firstName: string
+    lastNameLat: string
+    firstNameLat: string
+    birthday: string
+    gender: string | null
+    phone: string
+    document: { type: string, number: string | null, issuedAt: string, country: string }
+  }>
+  package: { transfer: { forConnect: string, nameBoard: string } | null }
+  personalDataConsent: boolean
+}) {
+  const errors: { name: string, message: string }[] = []
+  const email = form.contact.email.trim()
+  if (!email)
+    errors.push({ name: 'contact.email', message: 'Заполните поле' })
+  else if (!/.[^\n\r@\u2028\u2029]*@.+\..+/.test(email))
+    errors.push({ name: 'contact.email', message: 'Введите email' })
+  if (!form.contact.phone.trim())
+    errors.push({ name: 'contact.phone', message: 'Заполните поле' })
 
-    form.tourists.forEach((tourist, index) => {
-      const prefix = `tourists.${index}`;
-      const requiredFields = [
-        ['lastName', tourist.lastName],
-        ['firstName', tourist.firstName],
-        ['lastNameLat', tourist.lastNameLat],
-        ['firstNameLat', tourist.firstNameLat],
-        ['document.country', tourist.document.country],
-      ] as const;
-      for (const [field, value] of requiredFields) {
-        if (!value?.trim()) errors.push({ name: `${prefix}.${field}`, message: 'Заполните поле' });
-      }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tourist.birthday)) {
-        errors.push({ name: `${prefix}.birthday`, message: 'Укажите дату' });
-      }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tourist.document.issuedAt)) {
-        errors.push({ name: `${prefix}.document.issuedAt`, message: 'Укажите дату' });
-      }
-      if (tourist.gender !== 'MALE' && tourist.gender !== 'FEMALE') {
-        errors.push({ name: `${prefix}.gender`, message: 'Заполните поле' });
-      }
-      if (index > 0 && !tourist.phone.trim()) {
-        errors.push({ name: `${prefix}.phone`, message: 'Заполните поле' });
-      }
-
-      const number = tourist.document.number ?? '';
-      if (tourist.document.type === 'PASSPORT' && !/^\d{10}$/.test(number.replace(/\D/g, ''))) {
-        errors.push({ name: `${prefix}.document.number`, message: 'Серия и номер: 10 цифр' });
-      } else if (
-        tourist.document.type === 'BIRTH_CERTIFICATE' &&
-        !/^[IVX]{2}[А-Я]{2}\d{6}$/.test(number.replace(/[-\s]/g, ''))
-      ) {
-        errors.push({
-          name: `${prefix}.document.number`,
-          message: 'Формат: IV-АА123456 (в Алеан без дефиса: IVАА123456)',
-        });
-      } else if (
-        tourist.document.type !== 'PASSPORT' &&
-        tourist.document.type !== 'BIRTH_CERTIFICATE' &&
-        !number.trim()
-      ) {
-        errors.push({ name: `${prefix}.document.number`, message: 'Заполните поле' });
-      }
-    });
-
-    const transfer = form.package.transfer;
-    if (transfer) {
-      if (!transfer.forConnect.trim()) {
-        errors.push({ name: 'package.transfer.forConnect', message: 'Заполните поле' });
-      }
-      if (!transfer.nameBoard.trim()) {
-        errors.push({ name: 'package.transfer.nameBoard', message: 'Заполните поле' });
-      }
+  form.tourists.forEach((tourist, index) => {
+    const prefix = `tourists.${index}`
+    const requiredFields = [
+      ['lastName', tourist.lastName],
+      ['firstName', tourist.firstName],
+      ['lastNameLat', tourist.lastNameLat],
+      ['firstNameLat', tourist.firstNameLat],
+      ['document.country', tourist.document.country]
+    ] as const
+    for (const [field, value] of requiredFields) {
+      if (!value?.trim())
+        errors.push({ name: `${prefix}.${field}`, message: 'Заполните поле' })
     }
-    if (!form.personalDataConsent) {
-      errors.push({ name: 'personalDataConsent', message: 'Нужно согласие на обработку данных' });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tourist.birthday)) {
+      errors.push({ name: `${prefix}.birthday`, message: 'Укажите дату' })
     }
-    return errors;
-  }
-
-  const formState = computed(() => ({
-    contact: order.value?.contact ?? { email: '', phone: '' },
-    tourists: order.value?.tourists ?? [],
-    package: {
-      transfer: order.value?.package.transfer ?? null,
-    },
-    personalDataConsent: personalDataConsent.value,
-  }));
-
-  function documentItems(tourist: AleanTourOrderTourist) {
-    return tourist.kind === 'child' ? childDocumentItems : adultDocumentItems;
-  }
-
-  function setPassportRu(tourist: AleanTourOrderTourist, value: string) {
-    orderStore.patchTourist(tourist.touristId, {
-      document: {
-        ...tourist.document,
-        number: (value ?? '').replace(/\D/g, '').slice(0, 10),
-      },
-    });
-  }
-
-  function setBirthCertificate(tourist: AleanTourOrderTourist, value: string) {
-    orderStore.patchTourist(tourist.touristId, {
-      document: {
-        ...tourist.document,
-        number: String(value ?? '').replace(/[-\s]/g, ''),
-      },
-    });
-  }
-
-  function setDocumentType(tourist: AleanTourOrderTourist, type: AleanTouristDocumentType) {
-    orderStore.patchTourist(tourist.touristId, {
-      document: { ...tourist.document, type, number: '' },
-    });
-  }
-
-  function setCustomerPhone(touristId: string, value: string) {
-    orderStore.patchContact({ phone: value });
-    orderStore.patchTourist(touristId, { phone: value });
-  }
-
-  function latinKey(touristId: string, field: 'last' | 'first' | 'middle') {
-    return `${touristId}:${field}`;
-  }
-
-  function touristTitle(tourist: AleanTourOrderTourist, index: number) {
-    if (tourist.kind === 'child' && tourist.childAge != null) {
-      return `Ребёнок, ${getWordWithProperEnding(tourist.childAge, 'год')}`;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tourist.document.issuedAt)) {
+      errors.push({ name: `${prefix}.document.issuedAt`, message: 'Укажите дату' })
+    }
+    if (tourist.gender !== 'MALE' && tourist.gender !== 'FEMALE') {
+      errors.push({ name: `${prefix}.gender`, message: 'Заполните поле' })
+    }
+    if (index > 0 && !tourist.phone.trim()) {
+      errors.push({ name: `${prefix}.phone`, message: 'Заполните поле' })
     }
 
-    return index === 0 ? 'Взрослый, заказчик' : `Взрослый ${index + 1}`;
-  }
-
-  function touristIcon(tourist: AleanTourOrderTourist) {
-    return tourist.kind === 'child' ? 'i-lucide-baby' : 'i-lucide-user';
-  }
-
-  function setRuName(
-    tourist: AleanTourOrderTourist,
-    field: 'lastName' | 'firstName' | 'middleName',
-    latinField: 'lastNameLat' | 'firstNameLat' | 'middleNameLat',
-    latin: 'last' | 'first' | 'middle',
-    value: string,
-  ) {
-    const patch: Partial<AleanTourOrderTourist> = { [field]: value };
-
-    if (!latinEdited.value[latinKey(tourist.touristId, latin)]) {
-      patch[latinField] = transliterateRu(value);
+    const number = tourist.document.number ?? ''
+    if (tourist.document.type === 'PASSPORT' && !/^\d{10}$/.test(number.replace(/\D/g, ''))) {
+      errors.push({ name: `${prefix}.document.number`, message: 'Серия и номер: 10 цифр' })
+    } else if (
+      tourist.document.type === 'BIRTH_CERTIFICATE'
+      && !/^[IVX]{2}[А-Я]{2}\d{6}$/.test(number.replace(/[-\s]/g, ''))
+    ) {
+      errors.push({
+        name: `${prefix}.document.number`,
+        message: 'Формат: IV-АА123456 (в Алеан без дефиса: IVАА123456)'
+      })
+    } else if (
+      tourist.document.type !== 'PASSPORT'
+      && tourist.document.type !== 'BIRTH_CERTIFICATE'
+      && !number.trim()
+    ) {
+      errors.push({ name: `${prefix}.document.number`, message: 'Заполните поле' })
     }
+  })
 
-    orderStore.patchTourist(tourist.touristId, patch);
+  const transfer = form.package.transfer
+  if (transfer) {
+    if (!transfer.forConnect.trim()) {
+      errors.push({ name: 'package.transfer.forConnect', message: 'Заполните поле' })
+    }
+    if (!transfer.nameBoard.trim()) {
+      errors.push({ name: 'package.transfer.nameBoard', message: 'Заполните поле' })
+    }
+  }
+  if (!form.personalDataConsent) {
+    errors.push({ name: 'personalDataConsent', message: 'Нужно согласие на обработку данных' })
+  }
+  return errors
+}
+
+const formState = computed(() => ({
+  contact: order.value?.contact ?? { email: '', phone: '' },
+  tourists: order.value?.tourists ?? [],
+  package: {
+    transfer: order.value?.package.transfer ?? null
+  },
+  personalDataConsent: personalDataConsent.value
+}))
+
+function documentItems(tourist: AleanTourOrderTourist) {
+  return tourist.kind === 'child'
+    ? childDocumentItems
+    : adultDocumentItems
+}
+
+function setPassportRu(tourist: AleanTourOrderTourist, value: string) {
+  orderStore.patchTourist(tourist.touristId, {
+    document: {
+      ...tourist.document,
+      number: (value ?? '').replace(/\D/g, '').slice(0, 10)
+    }
+  })
+}
+
+function setBirthCertificate(tourist: AleanTourOrderTourist, value: string) {
+  orderStore.patchTourist(tourist.touristId, {
+    document: {
+      ...tourist.document,
+      number: String(value ?? '').replace(/[-\s]/g, '')
+    }
+  })
+}
+
+function setDocumentType(tourist: AleanTourOrderTourist, type: AleanTouristDocumentType) {
+  orderStore.patchTourist(tourist.touristId, {
+    document: { ...tourist.document, type, number: '' }
+  })
+}
+
+function setCustomerPhone(touristId: string, value: string) {
+  orderStore.patchContact({ phone: value })
+  orderStore.patchTourist(touristId, { phone: value })
+}
+
+function latinKey(touristId: string, field: 'last' | 'first' | 'middle') {
+  return `${touristId}:${field}`
+}
+
+function touristTitle(tourist: AleanTourOrderTourist, index: number) {
+  if (tourist.kind === 'child' && tourist.childAge != null) {
+    return `Ребёнок, ${getWordWithProperEnding(tourist.childAge, 'год')}`
   }
 
-  function setLatinName(
-    tourist: AleanTourOrderTourist,
-    field: 'lastNameLat' | 'firstNameLat' | 'middleNameLat',
-    latin: 'last' | 'first' | 'middle',
-    value: string,
-  ) {
-    latinEdited.value[latinKey(tourist.touristId, latin)] = true;
-    orderStore.patchTourist(tourist.touristId, { [field]: value });
+  return index === 0
+    ? 'Взрослый, заказчик'
+    : `Взрослый ${index + 1}`
+}
+
+function touristIcon(tourist: AleanTourOrderTourist) {
+  return tourist.kind === 'child'
+    ? 'i-lucide-baby'
+    : 'i-lucide-user'
+}
+
+function setRuName(
+  tourist: AleanTourOrderTourist,
+  field: 'lastName' | 'firstName' | 'middleName',
+  latinField: 'lastNameLat' | 'firstNameLat' | 'middleNameLat',
+  latin: 'last' | 'first' | 'middle',
+  value: string
+) {
+  const patch: Partial<AleanTourOrderTourist> = { [field]: value }
+
+  if (!latinEdited.value[latinKey(tourist.touristId, latin)]) {
+    patch[latinField] = transliterateRu(value)
   }
 
-  function submit() {
-    emit('submit');
-  }
+  orderStore.patchTourist(tourist.touristId, patch)
+}
+
+function setLatinName(
+  tourist: AleanTourOrderTourist,
+  field: 'lastNameLat' | 'firstNameLat' | 'middleNameLat',
+  latin: 'last' | 'first' | 'middle',
+  value: string
+) {
+  latinEdited.value[latinKey(tourist.touristId, latin)] = true
+  orderStore.patchTourist(tourist.touristId, { [field]: value })
+}
+
+function submit() {
+  emit('submit')
+}
 </script>
 
 <template>
@@ -240,7 +250,9 @@
       <section v-if="index === 0" class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
           <UIcon name="i-lucide-mail" class="size-5 text-primary-700" />
-          <h3 class="m-0 text-sm font-semibold text-secondary-900">Контакты заказчика</h3>
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">
+            Контакты заказчика
+          </h3>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
           <UFormField name="contact.email" label="Email" required>
@@ -263,7 +275,9 @@
       <section class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
           <UIcon name="i-lucide-user" class="size-5 text-primary-700" />
-          <h3 class="m-0 text-sm font-semibold text-secondary-900">ФИО и персональные данные</h3>
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">
+            ФИО и персональные данные
+          </h3>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
           <UFormField :name="`tourists.${index}.lastName`" label="Фамилия" required>
@@ -319,7 +333,7 @@
               :ui="controlUi"
               @update:model-value="
                 orderStore.patchTourist(tourist.touristId, {
-                  gender: $event === 'MALE' || $event === 'FEMALE' ? $event : null,
+                  gender: $event === 'MALE' || $event === 'FEMALE' ? $event : null
                 })
               "
             />
@@ -339,7 +353,9 @@
       <section class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
           <UIcon name="i-lucide-languages" class="size-5 text-primary-700" />
-          <h3 class="m-0 text-sm font-semibold text-secondary-900">ФИО латиницей</h3>
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">
+            ФИО латиницей
+          </h3>
         </div>
         <p class="mb-0 flex items-start gap-2 text-sm text-secondary-500">
           <UIcon name="i-lucide-info" class="size-[18px] mt-0.5 shrink-0 text-primary-700" />
@@ -381,7 +397,9 @@
       <section class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
           <UIcon name="i-lucide-id-card" class="size-5 text-primary-700" />
-          <h3 class="m-0 text-sm font-semibold text-secondary-900">Документ</h3>
+          <h3 class="m-0 text-sm font-semibold text-secondary-900">
+            Документ
+          </h3>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 sm:gap-4">
           <UFormField :name="`tourists.${index}.document.type`" label="Тип документа" required>
@@ -436,7 +454,7 @@
               class="w-full"
               @update:model-value="
                 orderStore.patchTourist(tourist.touristId, {
-                  document: { ...tourist.document, number: String($event ?? '') },
+                  document: { ...tourist.document, number: String($event ?? '') }
                 })
               "
             />
@@ -448,7 +466,7 @@
               class="w-full"
               @update:model-value="
                 orderStore.patchTourist(tourist.touristId, {
-                  document: { ...tourist.document, issuedAt: String($event ?? '') },
+                  document: { ...tourist.document, issuedAt: String($event ?? '') }
                 })
               "
             />
@@ -459,7 +477,7 @@
               class="w-full"
               @update:model-value="
                 orderStore.patchTourist(tourist.touristId, {
-                  document: { ...tourist.document, country: String($event ?? '') },
+                  document: { ...tourist.document, country: String($event ?? '') }
                 })
               "
             />
@@ -475,7 +493,9 @@
       <div class="flex items-center gap-3">
         <UIcon name="i-lucide-car" class="size-6 text-primary-700" />
         <div class="min-w-0">
-          <h2 class="m-0 text-lg font-semibold text-secondary-900">Трансфер</h2>
+          <h2 class="m-0 text-lg font-semibold text-secondary-900">
+            Трансфер
+          </h2>
           <p class="mb-0 mt-0.5 text-sm text-secondary-500">
             {{ order.package.transfer.name }} · телефон для встречи, табличка и комментарий
           </p>
@@ -511,18 +531,18 @@
 
     <UFormField name="personalDataConsent">
       <UCheckbox v-model="personalDataConsent" color="primary">
-      <template #label>
-        <span class="text-sm text-secondary-500">
-          Согласен с
-          <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary-700">
-            обработкой персональных данных
-          </NuxtLink>
-        </span>
-      </template>
+        <template #label>
+          <span class="text-sm text-secondary-500">
+            Согласен с
+            <NuxtLink to="/obrabotka-personalnyh-dannyh" class="text-primary-700">
+              обработкой персональных данных
+            </NuxtLink>
+          </span>
+        </template>
       </UCheckbox>
     </UFormField>
 
-    <UAlert color="error" variant="subtle" v-if="submitError">
+    <UAlert v-if="submitError" color="error" variant="subtle">
       {{ submitError }}
     </UAlert>
 

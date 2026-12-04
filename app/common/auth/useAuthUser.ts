@@ -1,8 +1,8 @@
-import { storeToRefs } from 'pinia';
-import { useAuth } from './useAuth';
+import { storeToRefs } from 'pinia'
+import { useAuth } from './useAuth'
 
-export const useAuthUser = () => {
-  const authStore = useAuth();
+export function useAuthUser() {
+  const authStore = useAuth()
 
-  return storeToRefs(authStore).user;
-};
+  return storeToRefs(authStore).user
+}

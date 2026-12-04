@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    </script>
+</script>
 
 <template>
   <div class="mx-auto max-w-[800px] overflow-x-auto p-4">
@@ -7,7 +7,7 @@
       <UCard class="card min-w-[220px] shrink-0">
         <NuxtIcon name="transfer" filled class="card__icon" />
         <p class="card__text">
-          Трансферы <br />
+          Трансферы <br>
           из Сочи
         </p>
         <UButton variant="link" color="primary" class="card__btn">
@@ -17,7 +17,9 @@
       </UCard>
       <UCard class="card min-w-[220px] shrink-0">
         <NuxtIcon name="photo" filled class="card__icon" />
-        <p class="card__text">Экскурсии</p>
+        <p class="card__text">
+          Экскурсии
+        </p>
         <UButton variant="link" color="primary" class="card__btn">
           Подробнее
           <UIcon name="i-lucide-chevron-right" class="size-[18px] ml-1" />
@@ -26,7 +28,7 @@
       <UCard class="card min-w-[220px] shrink-0">
         <NuxtIcon name="promo" filled class="card__icon" />
         <p class="card__text">
-          Бонусная <br />
+          Бонусная <br>
           программа
         </p>
         <UButton variant="link" color="primary" class="card__btn">

@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { searchAleanRoomFlights } from '#server/modules/alean/hotel/flight-catalog';
+import { z } from 'zod'
+import { searchAleanRoomFlights } from '#server/modules/alean/hotel/flight-catalog'
 
 const filtersSchema = z
   .object({
@@ -12,9 +12,14 @@ const filtersSchema = z
     arrivalAirports: z.array(z.string()).default([]),
     priceFrom: z.number().default(0),
     priceTo: z.number().default(0),
-    sort: z.enum(['cheapest', 'expensive', 'earliest', 'latest']).default('cheapest'),
+    sort: z.enum([
+      'cheapest',
+      'expensive',
+      'earliest',
+      'latest'
+    ]).default('cheapest')
   })
-  .optional();
+  .optional()
 
 const roomFlightsSchema = z.object({
   hotelCID: z.string().trim().min(1),
@@ -25,35 +30,37 @@ const roomFlightsSchema = z.object({
   adults: z.number().int().positive(),
   childrenAges: z.array(z.number().int().min(0)).default([]),
   tourCid: z.string().trim().min(1).optional(),
-  filters: filtersSchema,
-});
+  filters: filtersSchema
+})
 
 export default defineEventHandler(async (event) => {
-  const parsed = roomFlightsSchema.safeParse(await readBody(event));
+  const parsed = roomFlightsSchema.safeParse(await readBody(event))
 
   if (!parsed.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Некорректные параметры перелётов',
-      data: parsed.error.issues,
-    });
+      data: parsed.error.issues
+    })
   }
 
-  const pageQuery = getQuery(event).page;
-  const parsedPage = typeof pageQuery === 'string' ? Number.parseInt(pageQuery, 10) : 1;
-  const { filters, ...params } = parsed.data;
+  const pageQuery = getQuery(event).page
+  const parsedPage = typeof pageQuery === 'string'
+    ? Number.parseInt(pageQuery, 10)
+    : 1
+  const { filters, ...params } = parsed.data
 
   try {
-    return await searchAleanRoomFlights(params, filters ?? null, parsedPage);
+    return await searchAleanRoomFlights(params, filters ?? null, parsedPage)
   } catch (error) {
     if (error && typeof error === 'object' && 'statusCode' in error) {
-      throw error;
+      throw error
     }
 
-    console.error('Не удалось получить перелёты:', error);
+    console.error('Не удалось получить перелёты:', error)
     throw createError({
       statusCode: 502,
-      statusMessage: 'Не удалось получить перелёты Алеан',
-    });
+      statusMessage: 'Не удалось получить перелёты Алеан'
+    })
   }
-});
+})

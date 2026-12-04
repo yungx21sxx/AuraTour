@@ -1,15 +1,15 @@
 <script setup lang="ts">
-    import type { LkNavigationItem } from '~/common/lk/navigation';
-  
-  defineProps<{
-    accountItem?: LkNavigationItem;
-    navigationGroups: { id: string; title: string; items: LkNavigationItem[] }[];
-    authUser: { avatar?: string | null; email?: string | null };
-    accountName: string;
-    accountInitial: string;
-    roleLabel: string;
-    isItemActive: (to: string) => boolean;
-  }>();
+import type { LkNavigationItem } from '~/common/lk/navigation'
+
+defineProps<{
+  accountItem?: LkNavigationItem
+  navigationGroups: { id: string, title: string, items: LkNavigationItem[] }[]
+  authUser: { avatar?: string | null, email?: string | null }
+  accountName: string
+  accountInitial: string
+  roleLabel: string
+  isItemActive: (to: string) => boolean
+}>()
 </script>
 
 <template>
@@ -38,7 +38,9 @@
         class="lk-group"
         role="group"
       >
-        <p :id="`lk-group-${group.id}`" class="lk-group__title">{{ group.title }}</p>
+        <p :id="`lk-group-${group.id}`" class="lk-group__title">
+          {{ group.title }}
+        </p>
         <NuxtLink
           v-for="item in group.items"
           :key="item.to"
@@ -64,8 +66,12 @@
         />
         <UAvatar v-else :text="accountInitial" size="md" class="lk-account__avatar" />
         <div class="lk-account__text">
-          <p class="lk-account__name">{{ accountName }}</p>
-          <p class="lk-account__role">{{ roleLabel }}</p>
+          <p class="lk-account__name">
+            {{ accountName }}
+          </p>
+          <p class="lk-account__role">
+            {{ roleLabel }}
+          </p>
         </div>
       </div>
 

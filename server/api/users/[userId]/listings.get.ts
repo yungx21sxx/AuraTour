@@ -1,14 +1,14 @@
-import { getUserListings } from '#server/modules/listing';
+import { getUserListings } from '#server/modules/listing'
 
 export default defineEventHandler(async (event) => {
-  const userId = Number.parseInt(event.context.params?.userId ?? '', 10);
+  const userId = Number.parseInt(event.context.params?.userId ?? '', 10)
 
   if (Number.isNaN(userId)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Invalid user ID',
-    });
+      statusMessage: 'Invalid user ID'
+    })
   }
 
-  return getUserListings(userId);
-});
+  return getUserListings(userId)
+})

@@ -1,24 +1,24 @@
 <script setup lang="ts">
-    import type { BookingSearchMode } from '~/common/stores/useBookingData';
-  
-  const props = withDefaults(
-    defineProps<{
-      modelValue: BookingSearchMode;
-      appearance?: 'overlay' | 'surface';
-    }>(),
-    {
-      appearance: 'overlay',
-    },
-  );
+import type { BookingSearchMode } from '~/common/stores/useBookingData'
 
-  const emit = defineEmits<{
-    'update:modelValue': [mode: BookingSearchMode];
-  }>();
+const props = withDefaults(
+  defineProps<{
+    modelValue: BookingSearchMode
+    appearance?: 'overlay' | 'surface'
+  }>(),
+  {
+    appearance: 'overlay'
+  }
+)
 
-  const modes: { value: BookingSearchMode; label: string; icon: string }[] = [
-    { value: 'housing', label: 'Жильё', icon: 'i-lucide-building' },
-    { value: 'tours', label: 'Туры', icon: 'i-lucide-plane' },
-  ];
+const emit = defineEmits<{
+  'update:modelValue': [mode: BookingSearchMode]
+}>()
+
+const modes: { value: BookingSearchMode, label: string, icon: string }[] = [
+  { value: 'housing', label: 'Жильё', icon: 'i-lucide-building' },
+  { value: 'tours', label: 'Туры', icon: 'i-lucide-plane' }
+]
 </script>
 
 <template>
@@ -43,7 +43,7 @@
           : 'focus-visible:outline-white',
         modelValue === mode.value
           ? 'bg-primary-700 font-medium text-white'
-          : 'text-black hover:text-secondary-900',
+          : 'text-black hover:text-secondary-900'
       ]"
       :aria-pressed="modelValue === mode.value"
       @click="emit('update:modelValue', mode.value)"

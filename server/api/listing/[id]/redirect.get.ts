@@ -1,19 +1,19 @@
-import { prisma } from '#server/db/prisma';
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id');
+  const id = getRouterParam(event, 'id')
   const listing = await prisma.listing.findUnique({
     where: {
-      id: parseInt(<string>id),
-    },
-  });
+      id: parseInt(<string>id)
+    }
+  })
   if (!listing) {
     return createError({
       message: 'Объект не найден',
-      statusCode: 404,
-    });
+      statusCode: 404
+    })
   }
   return {
-    href: `/listing/${listing.id}`,
-  };
-});
+    href: `/listing/${listing.id}`
+  }
+})

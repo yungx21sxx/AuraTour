@@ -1,149 +1,149 @@
 export interface AleanTourOffer {
-  offerId: string | null;
-  tourName: string | null;
-  tourCid: string | null;
-  hotelCid: string;
-  hotelId: number | null;
-  resortId: number | null;
-  checkInDate: string | null;
-  checkOutDate: string | null;
-  nights: number | null;
-  roomTypeName: string | null;
-  htPlaceName: string | null;
-  mealCode: string | null;
-  mealId: number | null;
-  price: number | null;
-  hotelPrice: number | null;
-  ticketsIncluded: number | null;
-  hotelIsInStop: number | null;
-  fewPlacesInHotel: number | null;
-  hasEconomTicketsDpt: number | null;
-  hasEconomTicketsRtn: number | null;
-  hasBusinessTicketsDpt: number | null;
-  hasBusinessTicketsRtn: number | null;
-  searchToken: string | null;
-  line: string | null;
-  tline: string | null;
-  trline: string | null;
-  finder: string | null;
+  offerId: string | null
+  tourName: string | null
+  tourCid: string | null
+  hotelCid: string
+  hotelId: number | null
+  resortId: number | null
+  checkInDate: string | null
+  checkOutDate: string | null
+  nights: number | null
+  roomTypeName: string | null
+  htPlaceName: string | null
+  mealCode: string | null
+  mealId: number | null
+  price: number | null
+  hotelPrice: number | null
+  ticketsIncluded: number | null
+  hotelIsInStop: number | null
+  fewPlacesInHotel: number | null
+  hasEconomTicketsDpt: number | null
+  hasEconomTicketsRtn: number | null
+  hasBusinessTicketsDpt: number | null
+  hasBusinessTicketsRtn: number | null
+  searchToken: string | null
+  line: string | null
+  tline: string | null
+  trline: string | null
+  finder: string | null
 }
 
 export interface AleanToursResult {
-  searchToken: string | null;
-  departureTownShortName: string | null;
-  departCityId: number | null;
-  tours: AleanTourOffer[];
+  searchToken: string | null
+  departureTownShortName: string | null
+  departCityId: number | null
+  tours: AleanTourOffer[]
 }
 
 export interface GetToursQuery {
-  count: number;
-  countryCID?: string;
-  countryId?: number;
-  departCityCID?: string;
-  dateFrom: string;
-  dateTo: string;
-  adults: number;
-  kids: number;
-  kidsAges?: string;
-  nightsMin: number;
-  nightsMax: number;
-  hotelCIDs?: string;
-  resorts?: string;
-  currencyCode?: string;
-  ticketsIncluded?: number;
-  getLine?: number;
+  count: number
+  countryCID?: string
+  countryId?: number
+  departCityCID?: string
+  dateFrom: string
+  dateTo: string
+  adults: number
+  kids: number
+  kidsAges?: string
+  nightsMin: number
+  nightsMax: number
+  hotelCIDs?: string
+  resorts?: string
+  currencyCode?: string
+  ticketsIncluded?: number
+  getLine?: number
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function pick(record: Record<string, unknown>, keys: string[]): unknown {
   for (const key of keys) {
-    const value = record[key];
+    const value = record[key]
 
     if (value !== undefined && value !== null && value !== '') {
-      return value;
+      return value
     }
   }
 
-  return undefined;
+  return undefined
 }
 
 function asIdString(value: unknown): string | null {
   if (typeof value === 'string' && value.trim()) {
-    return value.trim();
+    return value.trim()
   }
 
   if (typeof value === 'number' && Number.isFinite(value)) {
-    return String(value);
+    return String(value)
   }
 
-  return null;
+  return null
 }
 
 function asInt(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
-    return Math.trunc(value);
+    return Math.trunc(value)
   }
 
   if (typeof value === 'string' && value.trim() && Number.isFinite(Number(value))) {
-    return Math.trunc(Number(value));
+    return Math.trunc(Number(value))
   }
 
-  return null;
+  return null
 }
 
 function asText(value: unknown): string | null {
   if (typeof value === 'string' && value.trim()) {
-    return value.trim();
+    return value.trim()
   }
 
   if (typeof value === 'number' && Number.isFinite(value)) {
-    return String(value);
+    return String(value)
   }
 
-  return null;
+  return null
 }
 
 function collectRecords(raw: unknown, collectionKeys: string[]): Record<string, unknown>[] {
   if (Array.isArray(raw)) {
-    return raw.filter(isRecord);
+    return raw.filter(isRecord)
   }
 
   if (!isRecord(raw)) {
-    return [];
+    return []
   }
 
   for (const key of collectionKeys) {
-    const nested = raw[key];
+    const nested = raw[key]
 
     if (Array.isArray(nested)) {
-      return nested.filter(isRecord);
+      return nested.filter(isRecord)
     }
 
     if (isRecord(nested)) {
-      const nestedRecords = collectRecords(nested, collectionKeys);
+      const nestedRecords = collectRecords(nested, collectionKeys)
 
       if (nestedRecords.length > 0) {
-        return nestedRecords;
+        return nestedRecords
       }
 
-      return [nested];
+      return [nested]
     }
   }
 
-  return [];
+  return []
 }
 
 function readTour(
   record: Record<string, unknown>,
-  searchToken: string | null,
+  searchToken: string | null
 ): AleanTourOffer | null {
-  const hotelCid = asIdString(pick(record, ['hotelCID', 'hotelCid', 'HotelCID']));
+  const hotelCid = asIdString(pick(record, ['hotelCID', 'hotelCid', 'HotelCID']))
 
   if (!hotelCid) {
-    return null;
+    return null
   }
 
   return {
@@ -173,34 +173,43 @@ function readTour(
     line: asText(pick(record, ['line', 'Line'])),
     tline: asText(pick(record, ['tline', 'Tline'])),
     trline: asText(pick(record, ['trline', 'Trline'])),
-    finder: asText(pick(record, ['finder', 'Finder'])),
-  };
+    finder: asText(pick(record, ['finder', 'Finder']))
+  }
 }
 
 /** Приводит ответ GetTours к списку предложений. hotelCID всегда строка. searchToken с корня копируется на каждый тур. */
 export function normalizeTours(raw: unknown): AleanToursResult {
-  const root = isRecord(raw) ? raw : {};
-  const nested =
-    [raw, root.getToursResult, root.GetToursResult, root.result].find(isRecord) ?? root;
-  const searchToken = asText(pick(nested, ['searchToken', 'SearchToken']));
+  const root = isRecord(raw)
+    ? raw
+    : {}
+  const nested
+    = [
+      raw,
+      root.getToursResult,
+      root.GetToursResult,
+      root.result
+    ].find(isRecord) ?? root
+  const searchToken = asText(pick(nested, ['searchToken', 'SearchToken']))
   const records = collectRecords(raw, [
     'data',
     'tour',
     'tours',
     'Tour',
     'getToursResult',
-    'GetToursResult',
-  ]);
+    'GetToursResult'
+  ])
 
   return {
     searchToken,
     departureTownShortName: asText(
-      pick(nested, ['departureTownShortName', 'DepartureTownShortName']),
+      pick(nested, ['departureTownShortName', 'DepartureTownShortName'])
     ),
     departCityId: asInt(pick(nested, ['departCityId', 'DepartCityId'])),
     tours: records.flatMap((record) => {
-      const tour = readTour(record, searchToken);
-      return tour ? [tour] : [];
-    }),
-  };
+      const tour = readTour(record, searchToken)
+      return tour
+        ? [tour]
+        : []
+    })
+  }
 }

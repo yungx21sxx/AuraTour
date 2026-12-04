@@ -1,74 +1,77 @@
 <script setup lang="ts">
-  import AppModal from '~/common/ui/base/AppModal.vue';
-      import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin';
-  import {
-    beautifyDates,
-    getAleanPaymentStatusText,
-    getStatusColor,
-    getStatusText,
-  } from '~/modules/Admin/Booking/utils';
-  import BookingStayDetails from '~/modules/Listing/widgets/listing-admin/ui/BookingStayDetails.vue';
-  import { apiFetch } from '~/common/api/client';
+import type { ListingBookingItemAdminResponse } from '~/common/types/booking-admin'
+import { apiFetch } from '~/common/api/client'
+import AppModal from '~/common/ui/base/AppModal.vue'
+import {
+  beautifyDates,
+  getAleanPaymentStatusText,
+  getStatusColor,
+  getStatusText
+} from '~/modules/Admin/Booking/utils'
+import BookingStayDetails from '~/modules/Listing/widgets/listing-admin/ui/BookingStayDetails.vue'
 
-  const { booking, listingSourceType, canManage, canOpenUser } = defineProps<{
-    booking: ListingBookingItemAdminResponse;
-    listingSourceType: 'MANUAL' | 'ALEAN' | null;
-    canManage: boolean;
-    canOpenUser: boolean;
-  }>();
+const { booking, listingSourceType, canManage, canOpenUser } = defineProps<{
+  booking: ListingBookingItemAdminResponse
+  listingSourceType: 'MANUAL' | 'ALEAN' | null
+  canManage: boolean
+  canOpenUser: boolean
+}>()
 
-  const emit = defineEmits<{
-    updated: [];
-  }>();
+const emit = defineEmits<{
+  updated: []
+}>()
 
-  const { isMobile } = useDevice();
-  const detailsOpen = ref(false);
-  const deleteConfirmOpen = ref(false);
+const { isMobile } = useDevice()
+const detailsOpen = ref(false)
+const deleteConfirmOpen = ref(false)
 
-  const priceFormatter = new Intl.NumberFormat('ru-RU');
-  const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: '2-digit',
-  });
+const priceFormatter = new Intl.NumberFormat('ru-RU')
+const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit'
+})
 
-  const guestName = computed(() =>
-    booking.user
-      ? [booking.user.name, booking.user.surname].filter(Boolean).join(' ')
-      : [booking.userName, booking.userSurname].filter(Boolean).join(' '),
-  );
-  const createdDate = computed(() => createdDateFormatter.format(new Date(booking.createdAt)));
-  const statusText = computed(() => {
-    if (booking.isLandlordCreated) return 'Закрыто владельцем';
-    if (booking.aleanPaymentInfo) {
-      return getAleanPaymentStatusText(booking.aleanPaymentInfo.paymentStatus);
-    }
-    return getStatusText(booking.status);
-  });
-  const statusColor = computed(() => {
-    if (booking.isLandlordCreated) return 'green';
-    if (booking.aleanPaymentInfo) return 'secondary';
-    return getStatusColor(booking.status);
-  });
-  const statusAccent = computed(
-    () =>
-      ({
-        orange: 'bg-amber-400',
-        green: 'bg-emerald-400',
-        red: 'bg-rose-400',
-        blue: 'bg-sky-400',
-        secondary: 'bg-violet-400',
-        grey: 'bg-slate-300',
-      })[statusColor.value],
-  );
-  async function deleteBooking() {
-    deleteConfirmOpen.value = false;
-    await apiFetch(`/api/bookings/${booking.id}`, {
-      method: 'DELETE',
-    });
-    detailsOpen.value = false;
-    emit('updated');
+const guestName = computed(() =>
+  booking.user
+    ? [booking.user.name, booking.user.surname].filter(Boolean).join(' ')
+    : [booking.userName, booking.userSurname].filter(Boolean).join(' ')
+)
+const createdDate = computed(() => createdDateFormatter.format(new Date(booking.createdAt)))
+const statusText = computed(() => {
+  if (booking.isLandlordCreated)
+    return 'Закрыто владельцем'
+  if (booking.aleanPaymentInfo) {
+    return getAleanPaymentStatusText(booking.aleanPaymentInfo.paymentStatus)
   }
+  return getStatusText(booking.status)
+})
+const statusColor = computed(() => {
+  if (booking.isLandlordCreated)
+    return 'green'
+  if (booking.aleanPaymentInfo)
+    return 'secondary'
+  return getStatusColor(booking.status)
+})
+const statusAccent = computed(
+  () =>
+    ({
+      orange: 'bg-amber-400',
+      green: 'bg-emerald-400',
+      red: 'bg-rose-400',
+      blue: 'bg-sky-400',
+      secondary: 'bg-violet-400',
+      grey: 'bg-slate-300'
+    })[statusColor.value]
+)
+async function deleteBooking() {
+  deleteConfirmOpen.value = false
+  await apiFetch(`/api/bookings/${booking.id}`, {
+    method: 'DELETE'
+  })
+  detailsOpen.value = false
+  emit('updated')
+}
 </script>
 
 <template>
@@ -109,9 +112,7 @@
     </span>
     <span class="mb-4 mt-3 flex items-center gap-2 text-xs text-slate-500">
       <UIcon name="i-lucide-clock" class="size-4 shrink-0 text-slate-400" />
-      <span
-        >Создано <time :datetime="String(booking.createdAt)">{{ createdDate }}</time></span
-      >
+      <span>Создано <time :datetime="String(booking.createdAt)">{{ createdDate }}</time></span>
     </span>
 
     <span
@@ -121,7 +122,7 @@
         <span class="block text-xl font-semibold tracking-tight">
           {{
             priceFormatter.format(
-              booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice,
+              booking.bonusApplied ? booking.totalPriceWithBonus : booking.totalPrice
             )
           }}
           ₽
@@ -180,8 +181,12 @@
   >
     <template #footer>
       <div class="flex flex-wrap justify-end gap-3">
-        <UButton variant="ghost" color="neutral" @click="deleteConfirmOpen = false">Отмена</UButton>
-        <UButton color="error" @click="deleteBooking">Удалить</UButton>
+        <UButton variant="ghost" color="neutral" @click="deleteConfirmOpen = false">
+          Отмена
+        </UButton>
+        <UButton color="error" @click="deleteBooking">
+          Удалить
+        </UButton>
       </div>
     </template>
   </AppModal>

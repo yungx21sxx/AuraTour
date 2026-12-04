@@ -1,50 +1,53 @@
 <script setup lang="ts">
-    import type { BookingGuestFormState } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud';
-  
-  const props = defineProps<{
-    isAlean: boolean;
-    pending: boolean;
-    chosenUserLabel: string;
-    isEdit: boolean;
-  }>();
+import type { BookingGuestFormState } from '~/modules/Admin/BookingCRUD/composables/useBookingCrud'
 
-  const form = defineModel<BookingGuestFormState>('form', { required: true });
+const props = defineProps<{
+  isAlean: boolean
+  pending: boolean
+  chosenUserLabel: string
+  isEdit: boolean
+}>()
 
-  const emit = defineEmits<{
-    submit: [];
-    findUser: [];
-  }>();
+const emit = defineEmits<{
+  submit: []
+  findUser: []
+}>()
 
-  function validate(form: BookingGuestFormState) {
-    const errors: { name: string; message: string }[] = [];
-    if (form.userName.trim().length < 2) errors.push({ name: 'userName', message: 'Введите имя гостя.' });
-    if (form.userSurname.trim().length < 2) {
-      errors.push({ name: 'userSurname', message: 'Введите фамилию гостя.' });
-    }
-    if (form.userPhone.replace(/\D/g, '').length < 10) {
-      errors.push({ name: 'userPhone', message: 'Введите телефон гостя.' });
-    }
-    if (props.isAlean) {
-      form.guests.forEach((guest, index) => {
-        if (!guest.name.trim()) {
-          errors.push({ name: `guests.${index}.name`, message: 'Заполните данные дополнительных гостей.' });
-        }
-        if (!guest.surname.trim()) {
-          errors.push({
-            name: `guests.${index}.surname`,
-            message: 'Заполните данные дополнительных гостей.',
-          });
-        }
-      });
-    }
-    return errors;
+const form = defineModel<BookingGuestFormState>('form', { required: true })
+
+function validate(form: BookingGuestFormState) {
+  const errors: { name: string, message: string }[] = []
+  if (form.userName.trim().length < 2)
+    errors.push({ name: 'userName', message: 'Введите имя гостя.' })
+  if (form.userSurname.trim().length < 2) {
+    errors.push({ name: 'userSurname', message: 'Введите фамилию гостя.' })
   }
+  if (form.userPhone.replace(/\D/g, '').length < 10) {
+    errors.push({ name: 'userPhone', message: 'Введите телефон гостя.' })
+  }
+  if (props.isAlean) {
+    form.guests.forEach((guest, index) => {
+      if (!guest.name.trim()) {
+        errors.push({ name: `guests.${index}.name`, message: 'Заполните данные дополнительных гостей.' })
+      }
+      if (!guest.surname.trim()) {
+        errors.push({
+          name: `guests.${index}.surname`,
+          message: 'Заполните данные дополнительных гостей.'
+        })
+      }
+    })
+  }
+  return errors
+}
 </script>
 
 <template>
   <UForm :validate="validate" :state="form" class="space-y-3" @submit="emit('submit')">
     <div class="flex items-center justify-between gap-2">
-      <div class="text-base font-semibold text-slate-900">Гость</div>
+      <div class="text-base font-semibold text-slate-900">
+        Гость
+      </div>
       <UButton
         type="button"
         size="sm"
@@ -81,7 +84,9 @@
     </div>
 
     <div v-if="isAlean && form.guests.length">
-      <div class="mb-2 text-sm font-semibold text-slate-900">Остальные гости</div>
+      <div class="mb-2 text-sm font-semibold text-slate-900">
+        Остальные гости
+      </div>
       <div
         v-for="(guest, index) in form.guests"
         :key="index"

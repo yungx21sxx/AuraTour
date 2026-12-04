@@ -238,6 +238,8 @@ export const ListingScalarFieldEnum = {
   score: 'score',
   fixScore: 'fixScore',
   freshnessOverrideStart: 'freshnessOverrideStart',
+  catalogPosition: 'catalogPosition',
+  cityPosition: 'cityPosition',
   note: 'note',
   aleanReviewUrl: 'aleanReviewUrl',
   averageRating: 'averageRating'

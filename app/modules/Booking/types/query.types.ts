@@ -1,1 +1,1 @@
-export type { IQueryBooking } from '~/common/types/query-booking';
+export type { IQueryBooking } from '~/common/types/query-booking'

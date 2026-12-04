@@ -1,91 +1,92 @@
 <script setup lang="ts">
-  import type {
-    ICitySearchItem,
-    IHotelSearchItem,
-    IListingTypeSearchItem,
-    IMultiSearchResponse,
-  } from '#shared/types/response/search.response';
-    import { apiFetch } from '~/common/api/client';
-  import { useDebounce } from '~/common/lib/useDebounce';
-  import useShowListingCount from '~/common/lib/useShowListingCount';
-    import BookingSuggestion from './BookingSuggestion.vue';
+import type {
+  ICitySearchItem,
+  IHotelSearchItem,
+  IListingTypeSearchItem,
+  IMultiSearchResponse
+} from '#shared/types/response/search.response'
+import { apiFetch } from '~/common/api/client'
+import { useDebounce } from '~/common/lib/useDebounce'
+import useShowListingCount from '~/common/lib/useShowListingCount'
+import BookingSuggestion from './BookingSuggestion.vue'
 
-  interface Props {
-    cities: ICitySearchItem[];
-    listingTypes: IListingTypeSearchItem[];
-    onlySearch?: boolean;
+interface Props {
+  cities: ICitySearchItem[]
+  listingTypes: IListingTypeSearchItem[]
+  onlySearch?: boolean
+}
+
+interface Emits {
+  (e: 'citySelect', city: ICitySearchItem): void
+  (e: 'listingTypeSelect', type: IListingTypeSearchItem): void
+  (e: 'hotelSelect', hotel: IHotelSearchItem): void
+  (e: 'input', value: string): void
+  (e: 'active'): void
+}
+
+defineProps<Props>()
+const emit = defineEmits<Emits>()
+
+const searchQuery = ref<string>('')
+const isLoading = ref(false)
+const multiSearchResults = ref<IMultiSearchResponse | null>(null)
+const showListingCount = useShowListingCount()
+
+// Функция для выполнения поиска с debounce
+const debouncedSearch = useDebounce(async () => {
+  if (!searchQuery.value?.trim()) {
+    multiSearchResults.value = null
+    return
   }
 
-  interface Emits {
-    (e: 'citySelect', city: ICitySearchItem): void;
-    (e: 'listingTypeSelect', type: IListingTypeSearchItem): void;
-    (e: 'hotelSelect', hotel: IHotelSearchItem): void;
-    (e: 'input', value: string): void;
-    (e: 'active'): void;
+  try {
+    isLoading.value = true
+    const response = await apiFetch<IMultiSearchResponse>(
+      `/api/search/multi?query=${encodeURIComponent(searchQuery.value)}`
+    )
+    multiSearchResults.value = response
+  } catch (error) {
+    console.error('Ошибка при поиске:', error)
+  } finally {
+    isLoading.value = false
   }
+}, 300)
 
-  defineProps<Props>();
-  const emit = defineEmits<Emits>();
+// Отслеживаем изменения в поисковом запросе
+watch(searchQuery, (newValue) => {
+  emit('input', newValue)
+  debouncedSearch()
+})
 
-  const searchQuery = ref<string>('');
-  const isLoading = ref(false);
-  const multiSearchResults = ref<IMultiSearchResponse | null>(null);
-  const showListingCount = useShowListingCount();
+// Вычисляемое свойство для проверки наличия результатов поиска
+const hasSearchResults = computed(() => {
+  if (!multiSearchResults.value)
+    return false
 
-  // Функция для выполнения поиска с debounce
-  const debouncedSearch = useDebounce(async () => {
-    if (!searchQuery.value?.trim()) {
-      multiSearchResults.value = null;
-      return;
-    }
+  const { cities, listingTypes, hotels } = multiSearchResults.value
+  return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0
+})
 
-    try {
-      isLoading.value = true;
-      const response = await apiFetch<IMultiSearchResponse>(
-        `/api/search/multi?query=${encodeURIComponent(searchQuery.value)}`,
-      );
-      multiSearchResults.value = response;
-    } catch (error) {
-      console.error('Ошибка при поиске:', error);
-    } finally {
-      isLoading.value = false;
-    }
-  }, 300);
+const clearSearchQuery = () => (searchQuery.value = '')
 
-  // Отслеживаем изменения в поисковом запросе
-  watch(searchQuery, (newValue) => {
-    emit('input', newValue);
-    debouncedSearch();
-  });
+function onCitySelect(city: ICitySearchItem) {
+  clearSearchQuery()
+  emit('citySelect', city)
+}
 
-  // Вычисляемое свойство для проверки наличия результатов поиска
-  const hasSearchResults = computed(() => {
-    if (!multiSearchResults.value) return false;
+function onListingTypeSelect(type: IListingTypeSearchItem) {
+  clearSearchQuery()
+  emit('listingTypeSelect', type)
+}
 
-    const { cities, listingTypes, hotels } = multiSearchResults.value;
-    return cities.length > 0 || listingTypes.length > 0 || hotels.length > 0;
-  });
+function onHotelSelect(hotel: IHotelSearchItem) {
+  clearSearchQuery()
+  emit('hotelSelect', hotel)
+}
 
-  const clearSearchQuery = () => (searchQuery.value = '');
-
-  function onCitySelect(city: ICitySearchItem) {
-    clearSearchQuery();
-    emit('citySelect', city);
-  }
-
-  function onListingTypeSelect(type: IListingTypeSearchItem) {
-    clearSearchQuery();
-    emit('listingTypeSelect', type);
-  }
-
-  function onHotelSelect(hotel: IHotelSearchItem) {
-    clearSearchQuery();
-    emit('hotelSelect', hotel);
-  }
-
-  function onInputFocus() {
-    emit('input', searchQuery.value);
-  }
+function onInputFocus() {
+  emit('input', searchQuery.value)
+}
 </script>
 
 <template>
@@ -100,7 +101,7 @@
           root: 'w-full',
           base: 'h-11 rounded-full bg-neutral-50 ps-11 text-sm ring-neutral-300 placeholder:text-secondary-400 hover:bg-white focus-visible:bg-white focus-visible:ring-primary-700',
           leading: 'ps-4',
-          trailing: 'pe-1.5',
+          trailing: 'pe-1.5'
         }"
         @input="onInputFocus"
       >
@@ -220,7 +221,9 @@
         </div>
         <div v-else class="no-results">
           <UIcon name="i-lucide-search" class="size-12 mb-2 text-secondary-400" />
-          <p class="text-secondary-500">Ничего не найдено по запросу "{{ searchQuery }}"</p>
+          <p class="text-secondary-500">
+            Ничего не найдено по запросу "{{ searchQuery }}"
+          </p>
         </div>
       </div>
 

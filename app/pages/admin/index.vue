@@ -1,31 +1,31 @@
 <script lang="ts" setup>
-import { SCOPES } from '#shared/auth/scopes';
-  import { getAdminNavigationItems } from '~/common/admin/navigation';
-  import { useAuth } from '~/common/auth/useAuth';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
+import { SCOPES } from '#shared/auth/scopes'
+import { getAdminNavigationItems } from '~/common/admin/navigation'
+import { useAuth } from '~/common/auth/useAuth'
+import { useAuthUser } from '~/common/auth/useAuthUser'
 
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
-  });
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER]
+})
 
-  const auth = useAuth();
-  const authUser = useAuthUser();
-  const navigationItems = computed(() => getAdminNavigationItems(auth.role, authUser.value?.id));
-  const navigationGroups = computed(() =>
-    [
-      {
-        id: 'work',
-        title: 'Работа с объектами и заявками',
-        items: navigationItems.value.filter((item) => item.group === 'work'),
-      },
-      {
-        id: 'management',
-        title: 'Администрирование',
-        items: navigationItems.value.filter((item) => item.group === 'management'),
-      },
-    ].filter((group) => group.items.length > 0),
-  );
+const auth = useAuth()
+const authUser = useAuthUser()
+const navigationItems = computed(() => getAdminNavigationItems(auth.role, authUser.value?.id))
+const navigationGroups = computed(() =>
+  [
+    {
+      id: 'work',
+      title: 'Работа с объектами и заявками',
+      items: navigationItems.value.filter(item => item.group === 'work')
+    },
+    {
+      id: 'management',
+      title: 'Администрирование',
+      items: navigationItems.value.filter(item => item.group === 'management')
+    }
+  ].filter(group => group.items.length > 0)
+)
 </script>
 
 <template>

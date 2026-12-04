@@ -1,110 +1,114 @@
-import type { ManualListingDataResponse } from '#shared/types/response/listing.response';
-import { defineStore } from 'pinia';
-import type { LocationQuery } from 'vue-router';
-import { parsePositiveNumber } from '~/modules/Listing/entities/booking/model/checkout.helpers';
+import type { LocationQuery } from 'vue-router'
+import type { ManualListingDataResponse } from '#shared/types/response/listing.response'
 import type {
   BookingFormData,
-  ManualBookingCalculationResponse,
-} from '~/modules/Listing/entities/booking/model/checkout.types';
-import { createCheckoutInteraction } from '~/modules/Listing/features/booking-checkout/model/createCheckoutInteraction';
-import { apiFetch, readApiErrorMessage } from '~/common/api/client';
+  ManualBookingCalculationResponse
+} from '~/modules/Listing/entities/booking/model/checkout.types'
+import { defineStore } from 'pinia'
+import { apiFetch, readApiErrorMessage } from '~/common/api/client'
+import { parsePositiveNumber } from '~/modules/Listing/entities/booking/model/checkout.helpers'
+import { createCheckoutInteraction } from '~/modules/Listing/features/booking-checkout/model/createCheckoutInteraction'
 
 // Чекаут своего объекта. Цену на карточке не использует:
 // каждый показ и отправка заново спрашивают /api/booking/listing/*.
 export const useListingCheckoutStore = defineStore('listing-manual-checkout', () => {
-  const interaction = createCheckoutInteraction();
+  const interaction = createCheckoutInteraction()
 
-  const listingId = ref<number | null>(null);
-  const roomId = ref<number | null>(null);
-  const listingData = ref<ManualListingDataResponse | null>(null);
-  const listingError = ref(false);
-  const priceLoading = ref(false);
-  const priceError = ref('');
-  const priceResult = ref<ManualBookingCalculationResponse | null>(null);
+  const listingId = ref<number | null>(null)
+  const roomId = ref<number | null>(null)
+  const listingData = ref<ManualListingDataResponse | null>(null)
+  const listingError = ref(false)
+  const priceLoading = ref(false)
+  const priceError = ref('')
+  const priceResult = ref<ManualBookingCalculationResponse | null>(null)
 
   const selectedRoom = computed(() => {
     if (!listingData.value || !roomId.value) {
-      return null;
+      return null
     }
 
-    return listingData.value.rooms.find((room) => room.id === roomId.value) ?? null;
-  });
+    return listingData.value.rooms.find(room => room.id === roomId.value) ?? null
+  })
 
   const backLink = computed(() => {
     return {
       path: `/listing/${listingId.value}`,
-      query: interaction.stayQuery(),
-    };
-  });
+      query: interaction.stayQuery()
+    }
+  })
 
   function resetState() {
-    listingId.value = null;
-    roomId.value = null;
-    listingData.value = null;
-    listingError.value = false;
-    priceLoading.value = false;
-    priceError.value = '';
-    priceResult.value = null;
-    interaction.resetInteraction();
+    listingId.value = null
+    roomId.value = null
+    listingData.value = null
+    listingError.value = false
+    priceLoading.value = false
+    priceError.value = ''
+    priceResult.value = null
+    interaction.resetInteraction()
   }
 
   async function initialize(query: LocationQuery) {
-    resetState();
+    resetState()
 
-    const parsedListingId = parsePositiveNumber(query.listingId);
+    const parsedListingId = parsePositiveNumber(query.listingId)
     if (!parsedListingId) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Не указан объект для бронирования',
-      });
+        statusMessage: 'Не указан объект для бронирования'
+      })
     }
 
-    listingId.value = parsedListingId;
-    roomId.value = parsePositiveNumber(query.roomId);
-    interaction.applyStayQuery(query);
+    listingId.value = parsedListingId
+    roomId.value = parsePositiveNumber(query.roomId)
+    interaction.applyStayQuery(query)
 
     try {
       listingData.value = await apiFetch<ManualListingDataResponse>(
-        `/api/listing/${listingId.value}`,
-      );
-      listingError.value = false;
+        `/api/listing/${listingId.value}`
+      )
+      listingError.value = false
     } catch (error) {
-      console.error('Ошибка загрузки данных объекта для бронирования:', error);
-      listingData.value = null;
-      listingError.value = true;
+      console.error('Ошибка загрузки данных объекта для бронирования:', error)
+      listingData.value = null
+      listingError.value = true
     }
   }
 
   async function syncRouteQuery() {
-    const router = useRouter();
+    const router = useRouter()
 
     await router.replace({
       path: '/booking/listing',
       query: {
         listingId: String(listingId.value),
-        ...(roomId.value ? { roomId: String(roomId.value) } : {}),
-        ...interaction.stayQuery(),
-      },
-    });
+        ...(roomId.value
+          ? {
+              roomId: String(roomId.value)
+            }
+          : {}),
+        ...interaction.stayQuery()
+      }
+    })
   }
 
   async function loadPrice() {
-    const dates = interaction.stayApiDates();
+    const dates = interaction.stayApiDates()
     if (!dates) {
-      priceResult.value = null;
-      priceError.value = '';
-      return;
+      priceResult.value = null
+      priceError.value = ''
+      return
     }
 
     if (listingData.value?.isHotelType && !roomId.value) {
-      priceResult.value = null;
-      priceError.value = 'Для этого объекта нужно выбрать конкретный номер.';
-      return;
+      priceResult.value = null
+      priceError.value = 'Для этого объекта нужно выбрать конкретный номер.'
+      return
     }
 
     try {
-      priceLoading.value = true;
-      priceError.value = '';
+      priceLoading.value = true
+      priceError.value = ''
 
       priceResult.value = await apiFetch<ManualBookingCalculationResponse>(
         '/api/booking/listing/calculate',
@@ -116,30 +120,30 @@ export const useListingCheckoutStore = defineStore('listing-manual-checkout', ()
             checkIn: dates.checkIn,
             checkOut: dates.checkOut,
             adults: interaction.peopleCount.value.adults,
-            childrenAges: interaction.peopleCount.value.childrenAges,
-          },
-        },
-      );
+            childrenAges: interaction.peopleCount.value.childrenAges
+          }
+        }
+      )
     } catch (error) {
-      priceResult.value = null;
+      priceResult.value = null
       priceError.value = readApiErrorMessage(
         error,
-        'Не удалось рассчитать стоимость бронирования.',
-      );
+        'Не удалось рассчитать стоимость бронирования.'
+      )
     } finally {
-      priceLoading.value = false;
+      priceLoading.value = false
     }
   }
 
   async function submitBooking(formData: BookingFormData) {
-    const dates = interaction.stayApiDates();
+    const dates = interaction.stayApiDates()
     if (!dates || !priceResult.value) {
-      return;
+      return
     }
 
     try {
-      interaction.submitPending.value = true;
-      interaction.submitError.value = false;
+      interaction.submitPending.value = true
+      interaction.submitError.value = false
 
       await apiFetch('/api/booking/listing/checkout', {
         method: 'POST',
@@ -150,16 +154,16 @@ export const useListingCheckoutStore = defineStore('listing-manual-checkout', ()
           checkOut: dates.checkOut,
           adults: interaction.peopleCount.value.adults,
           childrenAges: interaction.peopleCount.value.childrenAges,
-          ...formData,
-        },
-      });
+          ...formData
+        }
+      })
 
-      interaction.submitSuccess.value = true;
+      interaction.submitSuccess.value = true
     } catch (error) {
-      console.error('Ошибка при создании бронирования:', error);
-      interaction.submitError.value = true;
+      console.error('Ошибка при создании бронирования:', error)
+      interaction.submitError.value = true
     } finally {
-      interaction.submitPending.value = false;
+      interaction.submitPending.value = false
     }
   }
 
@@ -184,6 +188,6 @@ export const useListingCheckoutStore = defineStore('listing-manual-checkout', ()
     syncRouteQuery,
     handleDateSave: interaction.handleDateSave,
     loadPrice,
-    submitBooking,
-  };
-});
+    submitBooking
+  }
+})

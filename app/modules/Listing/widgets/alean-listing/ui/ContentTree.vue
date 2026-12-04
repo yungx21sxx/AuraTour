@@ -1,3 +1,38 @@
+<script setup lang="ts">
+import type { PropType, VNode } from 'vue'
+import type { ContentTreeType } from '#shared/types/response/alean.response'
+import { defineComponent, h } from 'vue'
+
+defineProps<{ list: ContentTreeType[] }>()
+
+const ContentTreeBranch = defineComponent({
+  name: 'ContentTreeBranch',
+  props: {
+    items: {
+      type: Array as PropType<ContentTreeType[]>,
+      required: true
+    }
+  },
+  setup(props) {
+    const renderItems = (items: ContentTreeType[]): VNode =>
+      h(
+        'ul',
+        { class: 'content-tree-list list-disc ml-4 text-base text-secondary-900 font-medium' },
+        items.map((item, index) =>
+          h('li', { key: `${item.Name}-${index}`, class: 'content-tree-list__item' }, [
+            h('div', { innerHTML: item.Name }),
+            item.ContentList?.length
+              ? renderItems(item.ContentList)
+              : null
+          ])
+        )
+      )
+
+    return () => renderItems(props.items)
+  }
+})
+</script>
+
 <template>
   <div>
     <div
@@ -10,39 +45,6 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-  import type { ContentTreeType } from '#shared/types/response/alean.response';
-  import type { PropType, VNode } from 'vue';
-  import { defineComponent, h } from 'vue';
-
-  defineProps<{ list: ContentTreeType[] }>();
-
-  const ContentTreeBranch = defineComponent({
-    name: 'ContentTreeBranch',
-    props: {
-      items: {
-        type: Array as PropType<ContentTreeType[]>,
-        required: true,
-      },
-    },
-    setup(props) {
-      const renderItems = (items: ContentTreeType[]): VNode =>
-        h(
-          'ul',
-          { class: 'content-tree-list list-disc ml-4 text-base text-secondary-900 font-medium' },
-          items.map((item, index) =>
-            h('li', { key: `${item.Name}-${index}`, class: 'content-tree-list__item' }, [
-              h('div', { innerHTML: item.Name }),
-              item.ContentList?.length ? renderItems(item.ContentList) : null,
-            ]),
-          ),
-        );
-
-      return () => renderItems(props.items);
-    },
-  });
-</script>
 
 <style scoped lang="scss">
   :deep(.content-tree-list) {

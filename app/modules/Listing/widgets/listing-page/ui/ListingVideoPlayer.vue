@@ -1,33 +1,33 @@
 <script setup lang="ts">
-  import type { AccordionItem } from '@nuxt/ui';
-  import VTitle from '~/common/ui/base/VTitle.vue';
-  import { useListingStore } from '~/modules/Listing/entities/listing/model/useListingStore';
+import type { AccordionItem } from '@nuxt/ui'
+import VTitle from '~/common/ui/base/VTitle.vue'
+import { useListingStore } from '~/modules/Listing/entities/listing/model/useListingStore'
 
-  type VideoItem = AccordionItem & {
-    duration: string;
-    url: string;
-  };
+type VideoItem = AccordionItem & {
+  duration: string
+  url: string
+}
 
-  const listingStore = useListingStore();
-  const hasError = ref(false);
+const listingStore = useListingStore()
+const hasError = ref(false)
 
-  const items = computed<VideoItem[]>(() => {
-    const videos = listingStore.listing?.videos ?? [];
+const items = computed<VideoItem[]>(() => {
+  const videos = listingStore.listing?.videos ?? []
 
-    return videos.map((video) => ({
-      label: video.title,
-      value: String(video.id),
-      icon: 'i-lucide-video',
-      duration: video.formatedDuration,
-      url: video.url,
-    }));
-  });
+  return videos.map(video => ({
+    label: video.title,
+    value: String(video.id),
+    icon: 'i-lucide-video',
+    duration: video.formatedDuration,
+    url: video.url
+  }))
+})
 
-  function onVideoError(event: Event) {
-    hasError.value = true;
-    const element = event.target as HTMLVideoElement;
-    console.error('Video error:', element.error);
-  }
+function onVideoError(event: Event) {
+  hasError.value = true
+  const element = event.target as HTMLVideoElement
+  console.error('Video error:', element.error)
+}
 </script>
 
 <template>
@@ -44,7 +44,7 @@
         leadingIcon: 'mt-1 size-5 text-primary-700',
         trailingIcon: 'mt-1 size-5 text-secondary-500',
         label: 'min-w-0 flex-1',
-        body: 'border-t border-neutral-300 px-4 pt-4 pb-4',
+        body: 'border-t border-neutral-300 px-4 pt-4 pb-4'
       }"
     >
       <template #default="{ item }">
@@ -53,7 +53,7 @@
       </template>
       <template #body="{ item }">
         <video class="aspect-video w-full" controls preload="metadata" playsinline>
-          <source :src="item.url" type="video/mp4" @error="onVideoError" />
+          <source :src="item.url" type="video/mp4" @error="onVideoError">
           Ваш браузер не поддерживает HTML5-видео.
         </video>
         <UAlert

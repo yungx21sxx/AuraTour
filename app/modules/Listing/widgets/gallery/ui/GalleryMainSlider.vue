@@ -1,40 +1,42 @@
 <script setup lang="ts">
-  import type { Swiper as SwiperInstance } from 'swiper';
-  import { Navigation, Pagination, Virtual } from 'swiper/modules';
-  import { Swiper, SwiperSlide } from 'swiper/vue';
-  import { useListingGallery } from '~/modules/Listing/features/listing-gallery';
-  import 'swiper/css';
-  import 'swiper/css/navigation';
-  import 'swiper/css/pagination';
-  import 'swiper/css/virtual';
+import type { Swiper as SwiperInstance } from 'swiper'
+import { Navigation, Pagination, Virtual } from 'swiper/modules'
+import { Swiper, SwiperSlide } from 'swiper/vue'
+import { useListingGallery } from '~/modules/Listing/features/listing-gallery'
+import 'swiper/css'
+import 'swiper/css/navigation'
+import 'swiper/css/pagination'
+import 'swiper/css/virtual'
 
-  const gallery = useListingGallery();
-  const photos = computed(() => gallery.previewPhotos.value);
-  const swiperController = ref<SwiperInstance | null>(null);
-  const modules = [Pagination, Navigation, Virtual];
+const gallery = useListingGallery()
+const photos = computed(() => gallery.previewPhotos.value)
+const swiperController = ref<SwiperInstance | null>(null)
+const modules = [Pagination, Navigation, Virtual]
 
-  function openGallery(index: number) {
-    gallery.currentPhoto.value.index = index;
-    gallery.currentPhoto.value.room = null;
-    gallery.currentPhoto.value.modal = true;
+function openGallery(index: number) {
+  gallery.currentPhoto.value.index = index
+  gallery.currentPhoto.value.room = null
+  gallery.currentPhoto.value.modal = true
+}
+
+function onSwiper(swiper: SwiperInstance) {
+  swiperController.value = swiper
+}
+
+function markLoaded(event: Event) {
+  const image = event.target
+  if (image instanceof HTMLImageElement)
+    image.classList.add('loaded')
+}
+
+watch(
+  () => gallery.currentPhoto.value.index,
+  (index) => {
+    if (index == null || gallery.currentPhoto.value.room || !swiperController.value)
+      return
+    swiperController.value.slideTo(index)
   }
-
-  function onSwiper(swiper: SwiperInstance) {
-    swiperController.value = swiper;
-  }
-
-  function markLoaded(event: Event) {
-    const image = event.target;
-    if (image instanceof HTMLImageElement) image.classList.add('loaded');
-  }
-
-  watch(
-    () => gallery.currentPhoto.value.index,
-    (index) => {
-      if (index == null || gallery.currentPhoto.value.room || !swiperController.value) return;
-      swiperController.value.slideTo(index);
-    },
-  );
+)
 </script>
 
 <template>
@@ -48,7 +50,7 @@
       :pagination="{ type: 'fraction' }"
       :style="{
         '--swiper-navigation-color': '#fff',
-        '--swiper-pagination-color': '#fff',
+        '--swiper-pagination-color': '#fff'
       }"
       class="main-slider"
       @swiper="onSwiper"
@@ -66,7 +68,7 @@
           :src="photo.url"
           :alt="photo.alt"
           @load="markLoaded"
-        />
+        >
       </SwiperSlide>
     </Swiper>
     <div class="flex justify-center py-4">

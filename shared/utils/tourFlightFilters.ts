@@ -1,11 +1,11 @@
-import type { AleanTourFlight } from '#shared/types/dto/alean-tour-availability.dto';
+import type { AleanTourFlight } from '#shared/types/dto/alean-tour-availability.dto'
 import type {
   TourBaggageFilter,
   TourDeparturePeriod,
   TourFlightFilters,
   TourFlightSort,
-  TourRefundFilter,
-} from '#shared/types/dto/alean-tour-flights.dto';
+  TourRefundFilter
+} from '#shared/types/dto/alean-tour-flights.dto'
 
 /** Алеан иногда отдаёт «UT268», иногда «UT268 AER-VKO 1015» — для ключа берём только код рейса. */
 export function normalizeFlightNumber(value: string) {
@@ -13,47 +13,47 @@ export function normalizeFlightNumber(value: string) {
     .replace(/^рейс\s*/i, '')
     .replace(/№\s*/g, '')
     .trim()
-    .toUpperCase();
+    .toUpperCase()
 
   if (!cleaned) {
-    return '';
+    return ''
   }
 
-  const match = cleaned.match(/^([A-ZА-ЯЁ]{1,3}\s*\d{1,4})/);
+  const match = cleaned.match(/^([A-ZА-ЯЁ]{1,3}\s*\d{1,4})/)
 
   if (match?.[1]) {
-    return match[1].replace(/\s+/g, '');
+    return match[1].replace(/\s+/g, '')
   }
 
-  return cleaned.split(/\s+/)[0] ?? cleaned;
+  return cleaned.split(/\s+/)[0] ?? cleaned
 }
 
 function normalizeFlightDate(value: string) {
-  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
 
   if (iso) {
-    return `${iso[1]}-${iso[2]}-${iso[3]}`;
+    return `${iso[1]}-${iso[2]}-${iso[3]}`
   }
 
-  const dotted = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(value);
+  const dotted = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(value)
 
   if (dotted) {
-    return `${dotted[3]}-${dotted[2]}-${dotted[1]}`;
+    return `${dotted[3]}-${dotted[2]}-${dotted[1]}`
   }
 
-  return value.trim().slice(0, 10);
+  return value.trim().slice(0, 10)
 }
 
 export function flightItineraryKey(flight: AleanTourFlight | null | undefined) {
   if (!flight) {
-    return null;
+    return null
   }
 
-  const outboundNumber = normalizeFlightNumber(flight.outbound.flightNumber);
-  const inboundNumber = normalizeFlightNumber(flight.inbound.flightNumber);
+  const outboundNumber = normalizeFlightNumber(flight.outbound.flightNumber)
+  const inboundNumber = normalizeFlightNumber(flight.inbound.flightNumber)
 
   if (!outboundNumber || !inboundNumber) {
-    return null;
+    return null
   }
 
   return [
@@ -62,14 +62,14 @@ export function flightItineraryKey(flight: AleanTourFlight | null | undefined) {
     flight.outbound.departureTime.slice(0, 5),
     inboundNumber,
     normalizeFlightDate(flight.inbound.date),
-    flight.inbound.departureTime.slice(0, 5),
-  ].join('|');
+    flight.inbound.departureTime.slice(0, 5)
+  ].join('|')
 }
 
 export function flightPackageKey(
   flightId: string,
   totalPrice: number,
-  flight: AleanTourFlight | null | undefined,
+  flight: AleanTourFlight | null | undefined
 ) {
   return [
     flightId,
@@ -78,8 +78,8 @@ export function flightPackageKey(
     flight?.backWithBaggage ? 1 : 0,
     flight?.refundable ? 1 : 0,
     flight?.backRefundable ? 1 : 0,
-    flight?.baggagePlaces ?? '',
-  ].join(':');
+    flight?.baggagePlaces ?? ''
+  ].join(':')
 }
 
 /**
@@ -87,20 +87,20 @@ export function flightPackageKey(
  * с одной ценой, хотя SOAP отдаёт оба WithBaggage=true. Дублируем так же.
  */
 export function expandAleanFareFlights<T extends { flight: AleanTourFlight | null }>(fares: T[]): T[] {
-  const expanded: T[] = [];
+  const expanded: T[] = []
 
   for (const fare of fares) {
-    const flight = fare.flight;
+    const flight = fare.flight
 
     if (
-      !flight ||
-      flight.fareKnown === false ||
-      flight.baggagePlaces !== 1 ||
-      !flight.withBaggage ||
-      !flight.backWithBaggage
+      !flight
+      || flight.fareKnown === false
+      || flight.baggagePlaces !== 1
+      || !flight.withBaggage
+      || !flight.backWithBaggage
     ) {
-      expanded.push(fare);
-      continue;
+      expanded.push(fare)
+      continue
     }
 
     expanded.push({
@@ -109,176 +109,186 @@ export function expandAleanFareFlights<T extends { flight: AleanTourFlight | nul
         ...flight,
         id: `${flight.id}:out`,
         withBaggage: true,
-        backWithBaggage: false,
-      },
-    });
+        backWithBaggage: false
+      }
+    })
     expanded.push({
       ...fare,
       flight: {
         ...flight,
         id: `${flight.id}:back`,
         withBaggage: false,
-        backWithBaggage: true,
-      },
-    });
+        backWithBaggage: true
+      }
+    })
   }
 
-  return expanded;
+  return expanded
 }
 
 function baggageKind(flight: AleanTourFlight | null | undefined): TourBaggageFilter | 'unknown' | 'mixed' {
   if (!flight || flight.fareKnown === false) {
-    return 'unknown';
+    return 'unknown'
   }
 
   if (flight.withBaggage && flight.backWithBaggage) {
-    return 'included';
+    return 'included'
   }
 
   if (!flight.withBaggage && !flight.backWithBaggage) {
-    return 'none';
+    return 'none'
   }
 
-  return 'mixed';
+  return 'mixed'
 }
 
 function refundKind(flight: AleanTourFlight | null | undefined): TourRefundFilter | 'unknown' | 'mixed' {
   if (!flight || flight.fareKnown === false) {
-    return 'unknown';
+    return 'unknown'
   }
 
   if (flight.refundable && flight.backRefundable) {
-    return 'refundable';
+    return 'refundable'
   }
 
   if (!flight.refundable && !flight.backRefundable) {
-    return 'nonrefundable';
+    return 'nonrefundable'
   }
 
-  return 'mixed';
+  return 'mixed'
 }
 
 export function departurePeriod(time: string): TourDeparturePeriod | null {
-  const match = /^(\d{2}):(\d{2})/.exec(time);
+  const match = /^(\d{2}):(\d{2})/.exec(time)
 
   if (!match) {
-    return null;
+    return null
   }
 
-  const hour = Number(match[1]);
+  const hour = Number(match[1])
 
   if (hour >= 5 && hour < 12) {
-    return 'morning';
+    return 'morning'
   }
 
   if (hour >= 12 && hour < 18) {
-    return 'day';
+    return 'day'
   }
 
-  return 'evening';
+  return 'evening'
 }
 
 export function matchesTourFlightFilters(
   input: {
-    totalPrice: number;
-    priceKnown?: boolean;
-    flight: AleanTourFlight | null;
+    totalPrice: number
+    priceKnown?: boolean
+    flight: AleanTourFlight | null
   },
-  filters: TourFlightFilters,
+  filters: TourFlightFilters
 ) {
-  const priceFrom = Math.min(filters.priceFrom, filters.priceTo);
-  const priceTo = Math.max(filters.priceFrom, filters.priceTo);
-  const { totalPrice, flight } = input;
+  const priceFrom = Math.min(filters.priceFrom, filters.priceTo)
+  const priceTo = Math.max(filters.priceFrom, filters.priceTo)
+  const { totalPrice, flight } = input
 
   if (input.priceKnown !== false && (totalPrice < priceFrom || totalPrice > priceTo)) {
-    return false;
+    return false
   }
 
   if (filters.departureCarriers.length > 0) {
-    const carrier = flight?.outbound.carrier.trim() ?? '';
+    const carrier = flight?.outbound.carrier.trim() ?? ''
 
     if (!filters.departureCarriers.includes(carrier)) {
-      return false;
+      return false
     }
   }
 
   if (filters.arrivalCarriers.length > 0) {
-    const carrier = flight?.inbound.carrier.trim() ?? '';
+    const carrier = flight?.inbound.carrier.trim() ?? ''
 
     if (!filters.arrivalCarriers.includes(carrier)) {
-      return false;
+      return false
     }
   }
 
   if (filters.departureAirports.length > 0) {
-    const airport = flight?.outbound.departureAirport.trim() ?? '';
+    const airport = flight?.outbound.departureAirport.trim() ?? ''
 
     if (!filters.departureAirports.includes(airport)) {
-      return false;
+      return false
     }
   }
 
   if (filters.arrivalAirports.length > 0) {
-    const airport = flight?.outbound.arrivalAirport.trim() ?? '';
+    const airport = flight?.outbound.arrivalAirport.trim() ?? ''
 
     if (!filters.arrivalAirports.includes(airport)) {
-      return false;
+      return false
     }
   }
 
   if (filters.departurePeriods.length > 0) {
-    const period = departurePeriod(flight?.outbound.departureTime ?? '');
+    const period = departurePeriod(flight?.outbound.departureTime ?? '')
 
     if (!period || !filters.departurePeriods.includes(period)) {
-      return false;
+      return false
     }
   }
 
   if (filters.baggage !== 'any' && baggageKind(flight) !== filters.baggage) {
-    return false;
+    return false
   }
 
   if (filters.refund !== 'any' && refundKind(flight) !== filters.refund) {
-    return false;
+    return false
   }
 
-  return true;
+  return true
 }
 
 function departureStamp(flight: AleanTourFlight | null, checkIn: string) {
-  const date = (flight?.outbound.date || checkIn).slice(0, 10);
-  const time = flight?.outbound.departureTime || '00:00';
+  const date = (flight?.outbound.date || checkIn).slice(0, 10)
+  const time = flight?.outbound.departureTime || '00:00'
 
-  return `${date}T${time}`;
+  return `${date}T${time}`
 }
 
 export function compareTourFlightSort(
-  left: { totalPrice: number; priceKnown?: boolean; flight: AleanTourFlight | null; checkIn: string },
-  right: { totalPrice: number; priceKnown?: boolean; flight: AleanTourFlight | null; checkIn: string },
-  sort: TourFlightSort,
+  left: { totalPrice: number, priceKnown?: boolean, flight: AleanTourFlight | null, checkIn: string },
+  right: { totalPrice: number, priceKnown?: boolean, flight: AleanTourFlight | null, checkIn: string },
+  sort: TourFlightSort
 ) {
   if (sort === 'cheapest' || sort === 'expensive') {
-    const leftPrice = left.priceKnown === false ? null : left.totalPrice;
-    const rightPrice = right.priceKnown === false ? null : right.totalPrice;
+    const leftPrice = left.priceKnown === false
+      ? null
+      : left.totalPrice
+    const rightPrice = right.priceKnown === false
+      ? null
+      : right.totalPrice
 
     if (leftPrice == null || rightPrice == null) {
       if (leftPrice == null && rightPrice == null) {
-        return 0;
+        return 0
       }
 
-      return leftPrice == null ? 1 : -1;
+      return leftPrice == null
+        ? 1
+        : -1
     }
 
-    return sort === 'expensive' ? rightPrice - leftPrice : leftPrice - rightPrice;
+    return sort === 'expensive'
+      ? rightPrice - leftPrice
+      : leftPrice - rightPrice
   }
 
   if (sort === 'earliest' || sort === 'latest') {
     const compared = departureStamp(left.flight, left.checkIn).localeCompare(
-      departureStamp(right.flight, right.checkIn),
-    );
+      departureStamp(right.flight, right.checkIn)
+    )
 
-    return sort === 'earliest' ? compared : -compared;
+    return sort === 'earliest'
+      ? compared
+      : -compared
   }
 
-  return left.totalPrice - right.totalPrice;
+  return left.totalPrice - right.totalPrice
 }

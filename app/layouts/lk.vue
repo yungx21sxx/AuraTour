@@ -1,70 +1,72 @@
 <script setup lang="ts">
-    import { useAuth } from '~/common/auth/useAuth';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import { useMdAndUp } from '~/common/lib/useMdAndUp';
-  import { LK_NAVIGATION_ITEMS } from '~/common/lk/navigation';
-  import LkRailContent from '~/common/lk/LkRailContent.vue';
-    import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+import { useAuth } from '~/common/auth/useAuth'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import { useMdAndUp } from '~/common/lib/useMdAndUp'
+import LkRailContent from '~/common/lk/LkRailContent.vue'
+import { LK_NAVIGATION_ITEMS } from '~/common/lk/navigation'
+import MenuMain from '~/common/ui/menu/components/MenuMain.vue'
 
-  const GROUP_TITLES = {
-    trips: 'Поездки',
-    housing: 'Жильё',
-  } as const;
+const GROUP_TITLES = {
+  trips: 'Поездки',
+  housing: 'Жильё'
+} as const
 
-  const ROLE_LABELS: Record<string, string> = {
-    ADMIN: 'Администратор',
-    MANAGER: 'Менеджер',
-    LANDLORD: 'Владелец',
-    TOURIST: 'Гость',
-  };
+const ROLE_LABELS: Record<string, string> = {
+  ADMIN: 'Администратор',
+  MANAGER: 'Менеджер',
+  LANDLORD: 'Владелец',
+  TOURIST: 'Гость'
+}
 
-  const auth = useAuth();
-  const authUser = useAuthUser();
-  const mdAndUp = useMdAndUp();
-  const route = useRoute();
-  const drawer = ref(false);
+const auth = useAuth()
+const authUser = useAuthUser()
+const mdAndUp = useMdAndUp()
+const route = useRoute()
+const drawer = ref(false)
 
-  const mobileOpen = computed({
-    get: () => drawer.value && !mdAndUp.value,
-    set: (v: boolean) => {
-      drawer.value = v;
-    },
-  });
-
-  const accountItem = computed(() => LK_NAVIGATION_ITEMS.find((item) => item.group === 'account'));
-
-  const navigationGroups = computed(() =>
-    (['trips', 'housing'] as const)
-      .map((id) => ({
-        id,
-        title: GROUP_TITLES[id],
-        items: LK_NAVIGATION_ITEMS.filter((item) => item.group === id),
-      }))
-      .filter((group) => group.items.length > 0),
-  );
-
-  const accountName = computed(
-    () => [authUser.value?.name, authUser.value?.surname].filter(Boolean).join(' ') || 'Аккаунт',
-  );
-
-  const accountInitial = computed(() => authUser.value?.name?.charAt(0)?.toUpperCase() || 'A');
-
-  const roleLabel = computed(() => ROLE_LABELS[auth.role ?? ''] ?? 'Аккаунт');
-
-  function isItemActive(to: string) {
-    if (route.path === to) return true;
-    if (to === '/lk/listings' && route.path.startsWith('/lk/edit-listing/')) return true;
-    return false;
+const mobileOpen = computed({
+  get: () => drawer.value && !mdAndUp.value,
+  set: (v: boolean) => {
+    drawer.value = v
   }
+})
 
-  watch(
-    () => route.path,
-    () => {
-      if (!mdAndUp.value) {
-        drawer.value = false;
-      }
-    },
-  );
+const accountItem = computed(() => LK_NAVIGATION_ITEMS.find(item => item.group === 'account'))
+
+const navigationGroups = computed(() =>
+  (['trips', 'housing'] as const)
+    .map(id => ({
+      id,
+      title: GROUP_TITLES[id],
+      items: LK_NAVIGATION_ITEMS.filter(item => item.group === id)
+    }))
+    .filter(group => group.items.length > 0)
+)
+
+const accountName = computed(
+  () => [authUser.value?.name, authUser.value?.surname].filter(Boolean).join(' ') || 'Аккаунт'
+)
+
+const accountInitial = computed(() => authUser.value?.name?.charAt(0)?.toUpperCase() || 'A')
+
+const roleLabel = computed(() => ROLE_LABELS[auth.role ?? ''] ?? 'Аккаунт')
+
+function isItemActive(to: string) {
+  if (route.path === to)
+    return true
+  if (to === '/lk/listings' && route.path.startsWith('/lk/edit-listing/'))
+    return true
+  return false
+}
+
+watch(
+  () => route.path,
+  () => {
+    if (!mdAndUp.value) {
+      drawer.value = false
+    }
+  }
+)
 </script>
 
 <template>
@@ -126,8 +128,12 @@
     <MenuMain />
     <div class="lk-denied mx-auto mt-12 max-w-lg px-4 text-center">
       <UIcon name="i-lucide-user-x" class="size-12 mx-auto text-primary-700" />
-      <h1 class="mt-4 text-xl font-semibold text-secondary-900">Доступ закрыт</h1>
-      <p class="mt-2 text-secondary-500">Войдите в аккаунт, чтобы открыть личный кабинет.</p>
+      <h1 class="mt-4 text-xl font-semibold text-secondary-900">
+        Доступ закрыт
+      </h1>
+      <p class="mt-2 text-secondary-500">
+        Войдите в аккаунт, чтобы открыть личный кабинет.
+      </p>
     </div>
   </div>
 </template>

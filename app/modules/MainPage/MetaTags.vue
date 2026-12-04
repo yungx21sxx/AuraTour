@@ -1,314 +1,314 @@
 <script setup lang="ts">
-    import { ref, onMounted, onUnmounted } from 'vue';
-  import { numberToVariantsString } from '#shared/utils/wordForms';
-  import VTitle from '~/common/ui/base/VTitle.vue';
-  // Список городов с фотографиями
-  const popularCitiesWithPhotoList = [
-    { cityName: 'Гагра', photo: '/popular/gagra.jpg' },
-    { cityName: 'Пицунда', photo: '/popular/picunda.jpg' },
-    { cityName: 'Цандрипш', photo: '/popular/can.jpg' },
-    { cityName: 'Гудаута', photo: '/popular/gudauta.jpg' },
-    { cityName: 'Новый Афон', photo: '/popular/afon.jpg' },
-    { cityName: 'Сухум', photo: '/popular/suhum.jpg' },
-  ];
+import { onMounted, onUnmounted, ref } from 'vue'
+import { numberToVariantsString } from '#shared/utils/wordForms'
+import VTitle from '~/common/ui/base/VTitle.vue'
+// Список городов с фотографиями
+const popularCitiesWithPhotoList = [
+  { cityName: 'Гагра', photo: '/popular/gagra.jpg' },
+  { cityName: 'Пицунда', photo: '/popular/picunda.jpg' },
+  { cityName: 'Цандрипш', photo: '/popular/can.jpg' },
+  { cityName: 'Гудаута', photo: '/popular/gudauta.jpg' },
+  { cityName: 'Новый Афон', photo: '/popular/afon.jpg' },
+  { cityName: 'Сухум', photo: '/popular/suhum.jpg' }
+]
 
-  // Функция для получения фото города
-  const getCityPhoto = (cityName: string) => {
-    const city = popularCitiesWithPhotoList.find((c) => c.cityName === cityName);
-    return city ? city.photo : null;
-  };
+// Функция для получения фото города
+function getCityPhoto(cityName: string) {
+  const city = popularCitiesWithPhotoList.find(c => c.cityName === cityName)
+  return city ? city.photo : null
+}
 
-  // Данные из cities-with-types.json с MD3 цветами и фоновыми изображениями
-  const popularCities = [
-    {
-      name: 'Гагра',
-      slug: 'gagra',
-      path: '/search/city/gagra',
-      listingCount: 247,
-      icon: '🏖️',
-      photo: getCityPhoto('Гагра'),
-      types: [
-        {
-          name: 'Квартиры, апартаменты',
-          listingCount: 95,
-          slug: 'flat',
-          path: '/search/city/gagra/flat',
-          emoji: '🏢',
-        },
-        {
-          name: 'Гостиницы и отели',
-          listingCount: 93,
-          slug: 'hotels',
-          path: '/search/city/gagra/hotels',
-          emoji: '🏨',
-        },
-        {
-          name: 'Гостевые дома',
-          listingCount: 43,
-          slug: 'guest-house',
-          path: '/search/city/gagra/guest-house',
-          emoji: '🏠',
-        },
-        {
-          name: 'Коттеджи',
-          listingCount: 13,
-          slug: 'cottages',
-          path: '/search/city/gagra/cottages',
-          emoji: '🏘️',
-        },
-        {
-          name: 'Дома под ключ',
-          listingCount: 3,
-          slug: 'house',
-          path: '/search/city/gagra/house',
-          emoji: '🏡',
-        },
-      ],
-    },
-    {
-      name: 'Гудаута',
-      slug: 'gudauta',
-      path: '/search/city/gudauta',
-      listingCount: 184,
-      icon: '🏔️',
-      photo: getCityPhoto('Гудаута'),
-      types: [
-        {
-          name: 'Гостевые дома',
-          listingCount: 41,
-          slug: 'guest-house',
-          path: '/search/city/gudauta/guest-house',
-          emoji: '🏠',
-        },
-        {
-          name: 'Гостиницы и отели',
-          listingCount: 40,
-          slug: 'hotels',
-          path: '/search/city/gudauta/hotels',
-          emoji: '🏨',
-        },
-        {
-          name: 'Коттеджи',
-          listingCount: 39,
-          slug: 'cottages',
-          path: '/search/city/gudauta/cottages',
-          emoji: '🏘️',
-        },
-        {
-          name: 'Квартиры, апартаменты',
-          listingCount: 38,
-          slug: 'flat',
-          path: '/search/city/gudauta/flat',
-          emoji: '🏢',
-        },
-        {
-          name: 'Дома под ключ',
-          listingCount: 25,
-          slug: 'house',
-          path: '/search/city/gudauta/house',
-          emoji: '🏡',
-        },
-      ],
-    },
-    {
-      name: 'Сухум',
-      slug: 'suhum',
-      path: '/search/city/suhum',
-      listingCount: 149,
-      icon: '🏛️',
-      photo: getCityPhoto('Сухум'),
-      types: [
-        {
-          name: 'Гостиницы и отели',
-          listingCount: 60,
-          slug: 'hotels',
-          path: '/search/city/suhum/hotels',
-          emoji: '🏨',
-        },
-        {
-          name: 'Квартиры, апартаменты',
-          listingCount: 49,
-          slug: 'flat',
-          path: '/search/city/suhum/flat',
-          emoji: '🏢',
-        },
-        {
-          name: 'Гостевые дома',
-          listingCount: 20,
-          slug: 'guest-house',
-          path: '/search/city/suhum/guest-house',
-          emoji: '🏠',
-        },
-        {
-          name: 'Коттеджи',
-          listingCount: 10,
-          slug: 'cottages',
-          path: '/search/city/suhum/cottages',
-          emoji: '🏘️',
-        },
-      ],
-    },
-    {
-      name: 'Пицунда',
-      slug: 'picunda',
-      path: '/search/city/picunda',
-      listingCount: 109,
-      icon: '🌲',
-      photo: getCityPhoto('Пицунда'),
-      types: [
-        {
-          name: 'Гостиницы и отели',
-          listingCount: 50,
-          slug: 'hotels',
-          path: '/search/city/picunda/hotels',
-          emoji: '🏨',
-        },
-        {
-          name: 'Гостевые дома',
-          listingCount: 24,
-          slug: 'guest-house',
-          path: '/search/city/picunda/guest-house',
-          emoji: '🏠',
-        },
-        {
-          name: 'Коттеджи',
-          listingCount: 19,
-          slug: 'cottages',
-          path: '/search/city/picunda/cottages',
-          emoji: '🏘️',
-        },
-        {
-          name: 'Квартиры, апартаменты',
-          listingCount: 12,
-          slug: 'flat',
-          path: '/search/city/picunda/flat',
-          emoji: '🏢',
-        },
-      ],
-    },
-    {
-      name: 'Новый Афон',
-      slug: 'novyy-afon',
-      path: '/search/city/novyy-afon',
-      listingCount: 71,
-      icon: '⛪',
-      photo: getCityPhoto('Новый Афон'),
-      types: [
-        {
-          name: 'Гостиницы и отели',
-          listingCount: 34,
-          slug: 'hotels',
-          path: '/search/city/novyy-afon/hotels',
-          emoji: '🏨',
-        },
-        {
-          name: 'Гостевые дома',
-          listingCount: 15,
-          slug: 'guest-house',
-          path: '/search/city/novyy-afon/guest-house',
-          emoji: '🏠',
-        },
-        {
-          name: 'Коттеджи',
-          listingCount: 12,
-          slug: 'cottages',
-          path: '/search/city/novyy-afon/cottages',
-          emoji: '🏘️',
-        },
-      ],
-    },
-    {
-      name: 'Цандрипш',
-      slug: 'candripsh',
-      path: '/search/city/candripsh',
-      listingCount: 69,
-      icon: '🌊',
-      photo: getCityPhoto('Цандрипш'),
-      types: [
-        {
-          name: 'Гостиницы и отели',
-          listingCount: 49,
-          slug: 'hotels',
-          path: '/search/city/candripsh/hotels',
-          emoji: '🏨',
-        },
-        {
-          name: 'Гостевые дома',
-          listingCount: 18,
-          slug: 'guest-house',
-          path: '/search/city/candripsh/guest-house',
-          emoji: '🏠',
-        },
-      ],
-    },
-  ];
-
-  // Популярные типы жилья по всей Абхазии с MD3 цветами
-  const popularTypes = [
-    {
-      name: 'Отели в Абхазии',
-      path: '/search/type/hotels',
-      emoji: '🏨',
-      gradient: 'blue-purple',
-      description: 'Лучшие отели на берегу моря',
-    },
-    {
-      name: 'Коттеджи посуточно',
-      path: '/search/type/cottages',
-      emoji: '🏘️',
-      gradient: 'green-teal',
-      description: 'Уютные дома для отдыха',
-    },
-    {
-      name: 'Гостевые дома',
-      path: '/search/type/guest-house',
-      emoji: '🏠',
-      gradient: 'orange-red',
-      description: 'Семейная атмосфера',
-    },
-    {
-      name: 'Квартиры посуточно',
-      path: '/search/type/flat',
-      emoji: '🏢',
-      gradient: 'indigo-blue',
-      description: 'Современные апартаменты',
-    },
-    {
-      name: 'Дома под ключ',
-      path: '/search/type/house',
-      emoji: '🏡',
-      gradient: 'pink-rose',
-      description: 'Полный комфорт',
-    },
-  ];
-
-  // Animation refs
-  const typesRef = ref<HTMLElement | null>(null);
-  const citiesRef = ref<HTMLElement | null>(null);
-
-  // Intersection Observer for animations
-
-  onMounted(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('animate-fade-in-up');
-          }
-        });
+// Данные из cities-with-types.json с MD3 цветами и фоновыми изображениями
+const popularCities = [
+  {
+    name: 'Гагра',
+    slug: 'gagra',
+    path: '/search/city/gagra',
+    listingCount: 247,
+    icon: '🏖️',
+    photo: getCityPhoto('Гагра'),
+    types: [
+      {
+        name: 'Квартиры, апартаменты',
+        listingCount: 95,
+        slug: 'flat',
+        path: '/search/city/gagra/flat',
+        emoji: '🏢'
       },
-      { threshold: 0.2 },
-    );
-    if (typesRef.value) {
-      observer.observe(typesRef.value);
-    }
-    if (citiesRef.value) {
-      observer.observe(citiesRef.value);
-    }
-    onUnmounted(() => {
-      observer.disconnect();
-    });
-  });
+      {
+        name: 'Гостиницы и отели',
+        listingCount: 93,
+        slug: 'hotels',
+        path: '/search/city/gagra/hotels',
+        emoji: '🏨'
+      },
+      {
+        name: 'Гостевые дома',
+        listingCount: 43,
+        slug: 'guest-house',
+        path: '/search/city/gagra/guest-house',
+        emoji: '🏠'
+      },
+      {
+        name: 'Коттеджи',
+        listingCount: 13,
+        slug: 'cottages',
+        path: '/search/city/gagra/cottages',
+        emoji: '🏘️'
+      },
+      {
+        name: 'Дома под ключ',
+        listingCount: 3,
+        slug: 'house',
+        path: '/search/city/gagra/house',
+        emoji: '🏡'
+      }
+    ]
+  },
+  {
+    name: 'Гудаута',
+    slug: 'gudauta',
+    path: '/search/city/gudauta',
+    listingCount: 184,
+    icon: '🏔️',
+    photo: getCityPhoto('Гудаута'),
+    types: [
+      {
+        name: 'Гостевые дома',
+        listingCount: 41,
+        slug: 'guest-house',
+        path: '/search/city/gudauta/guest-house',
+        emoji: '🏠'
+      },
+      {
+        name: 'Гостиницы и отели',
+        listingCount: 40,
+        slug: 'hotels',
+        path: '/search/city/gudauta/hotels',
+        emoji: '🏨'
+      },
+      {
+        name: 'Коттеджи',
+        listingCount: 39,
+        slug: 'cottages',
+        path: '/search/city/gudauta/cottages',
+        emoji: '🏘️'
+      },
+      {
+        name: 'Квартиры, апартаменты',
+        listingCount: 38,
+        slug: 'flat',
+        path: '/search/city/gudauta/flat',
+        emoji: '🏢'
+      },
+      {
+        name: 'Дома под ключ',
+        listingCount: 25,
+        slug: 'house',
+        path: '/search/city/gudauta/house',
+        emoji: '🏡'
+      }
+    ]
+  },
+  {
+    name: 'Сухум',
+    slug: 'suhum',
+    path: '/search/city/suhum',
+    listingCount: 149,
+    icon: '🏛️',
+    photo: getCityPhoto('Сухум'),
+    types: [
+      {
+        name: 'Гостиницы и отели',
+        listingCount: 60,
+        slug: 'hotels',
+        path: '/search/city/suhum/hotels',
+        emoji: '🏨'
+      },
+      {
+        name: 'Квартиры, апартаменты',
+        listingCount: 49,
+        slug: 'flat',
+        path: '/search/city/suhum/flat',
+        emoji: '🏢'
+      },
+      {
+        name: 'Гостевые дома',
+        listingCount: 20,
+        slug: 'guest-house',
+        path: '/search/city/suhum/guest-house',
+        emoji: '🏠'
+      },
+      {
+        name: 'Коттеджи',
+        listingCount: 10,
+        slug: 'cottages',
+        path: '/search/city/suhum/cottages',
+        emoji: '🏘️'
+      }
+    ]
+  },
+  {
+    name: 'Пицунда',
+    slug: 'picunda',
+    path: '/search/city/picunda',
+    listingCount: 109,
+    icon: '🌲',
+    photo: getCityPhoto('Пицунда'),
+    types: [
+      {
+        name: 'Гостиницы и отели',
+        listingCount: 50,
+        slug: 'hotels',
+        path: '/search/city/picunda/hotels',
+        emoji: '🏨'
+      },
+      {
+        name: 'Гостевые дома',
+        listingCount: 24,
+        slug: 'guest-house',
+        path: '/search/city/picunda/guest-house',
+        emoji: '🏠'
+      },
+      {
+        name: 'Коттеджи',
+        listingCount: 19,
+        slug: 'cottages',
+        path: '/search/city/picunda/cottages',
+        emoji: '🏘️'
+      },
+      {
+        name: 'Квартиры, апартаменты',
+        listingCount: 12,
+        slug: 'flat',
+        path: '/search/city/picunda/flat',
+        emoji: '🏢'
+      }
+    ]
+  },
+  {
+    name: 'Новый Афон',
+    slug: 'novyy-afon',
+    path: '/search/city/novyy-afon',
+    listingCount: 71,
+    icon: '⛪',
+    photo: getCityPhoto('Новый Афон'),
+    types: [
+      {
+        name: 'Гостиницы и отели',
+        listingCount: 34,
+        slug: 'hotels',
+        path: '/search/city/novyy-afon/hotels',
+        emoji: '🏨'
+      },
+      {
+        name: 'Гостевые дома',
+        listingCount: 15,
+        slug: 'guest-house',
+        path: '/search/city/novyy-afon/guest-house',
+        emoji: '🏠'
+      },
+      {
+        name: 'Коттеджи',
+        listingCount: 12,
+        slug: 'cottages',
+        path: '/search/city/novyy-afon/cottages',
+        emoji: '🏘️'
+      }
+    ]
+  },
+  {
+    name: 'Цандрипш',
+    slug: 'candripsh',
+    path: '/search/city/candripsh',
+    listingCount: 69,
+    icon: '🌊',
+    photo: getCityPhoto('Цандрипш'),
+    types: [
+      {
+        name: 'Гостиницы и отели',
+        listingCount: 49,
+        slug: 'hotels',
+        path: '/search/city/candripsh/hotels',
+        emoji: '🏨'
+      },
+      {
+        name: 'Гостевые дома',
+        listingCount: 18,
+        slug: 'guest-house',
+        path: '/search/city/candripsh/guest-house',
+        emoji: '🏠'
+      }
+    ]
+  }
+]
+
+// Популярные типы жилья по всей Абхазии с MD3 цветами
+const popularTypes = [
+  {
+    name: 'Отели в Абхазии',
+    path: '/search/type/hotels',
+    emoji: '🏨',
+    gradient: 'blue-purple',
+    description: 'Лучшие отели на берегу моря'
+  },
+  {
+    name: 'Коттеджи посуточно',
+    path: '/search/type/cottages',
+    emoji: '🏘️',
+    gradient: 'green-teal',
+    description: 'Уютные дома для отдыха'
+  },
+  {
+    name: 'Гостевые дома',
+    path: '/search/type/guest-house',
+    emoji: '🏠',
+    gradient: 'orange-red',
+    description: 'Семейная атмосфера'
+  },
+  {
+    name: 'Квартиры посуточно',
+    path: '/search/type/flat',
+    emoji: '🏢',
+    gradient: 'indigo-blue',
+    description: 'Современные апартаменты'
+  },
+  {
+    name: 'Дома под ключ',
+    path: '/search/type/house',
+    emoji: '🏡',
+    gradient: 'pink-rose',
+    description: 'Полный комфорт'
+  }
+]
+
+// Animation refs
+const typesRef = ref<HTMLElement | null>(null)
+const citiesRef = ref<HTMLElement | null>(null)
+
+// Intersection Observer for animations
+
+onMounted(() => {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fade-in-up')
+        }
+      })
+    },
+    { threshold: 0.2 }
+  )
+  if (typesRef.value) {
+    observer.observe(typesRef.value)
+  }
+  if (citiesRef.value) {
+    observer.observe(citiesRef.value)
+  }
+  onUnmounted(() => {
+    observer.disconnect()
+  })
+})
 </script>
 
 <template>
@@ -323,7 +323,7 @@
         class="city-card block"
       >
         <div class="city-image" :style="{ backgroundImage: `url(${city.photo})` }">
-          <div class="city-overlay"></div>
+          <div class="city-overlay" />
           <div class="city-header">
             <div class="city-main-info">
               <h3 class="city-name">{{ city.name }}</h3>

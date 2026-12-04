@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import BookingCrudPage from '~/modules/Admin/BookingCRUD/components/BookingCrudPage.vue';
+import { SCOPES } from '#shared/auth/scopes'
+import BookingCrudPage from '~/modules/Admin/BookingCRUD/components/BookingCrudPage.vue'
 
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER],
-  });
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN, SCOPES.MANAGER]
+})
 </script>
 
 <template>

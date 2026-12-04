@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    </script>
+</script>
 
 <template>
   <section
@@ -9,7 +9,7 @@
   >
     <div
       class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/10 sm:from-black/30 sm:via-black/20 sm:to-black/10"
-    ></div>
+    />
 
     <div class="relative z-10 px-4 py-10 sm:p-8 md:p-10 max-w-2xl text-white">
       <h2
@@ -37,6 +37,6 @@
 
     <div
       class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.08),_transparent_60%)]"
-    ></div>
+    />
   </section>
 </template>

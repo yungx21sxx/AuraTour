@@ -1,18 +1,18 @@
-import type { H3Event } from 'h3';
-import { prisma } from '#server/db/prisma';
+import type { H3Event } from 'h3'
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event: H3Event) => {
-  const listingId = Number(event.context.params?.listingId);
+  const listingId = Number(event.context.params?.listingId)
   const listing = await prisma.listing.findUnique({
-    where: { id: listingId },
-  });
+    where: { id: listingId }
+  })
   if (!listing) {
-    throw createError({ statusCode: 404, message: 'Объект не найден' });
+    throw createError({ statusCode: 404, message: 'Объект не найден' })
   }
   const bookings = await prisma.booking.findMany({
     where: { listingId },
     orderBy: {
-      createdAt: 'desc',
+      createdAt: 'desc'
     },
     include: {
       aleanPaymentInfo: true,
@@ -24,19 +24,19 @@ export default defineEventHandler(async (event: H3Event) => {
           surname: true,
           email: true,
           bonusPoints: true,
-          phone: true,
-        },
+          phone: true
+        }
       },
       room: {
         select: {
           name: true,
-          id: true,
-        },
+          id: true
+        }
       },
-      aleanBookingPacket: true,
-    },
-  });
+      aleanBookingPacket: true
+    }
+  })
   return {
-    bookings,
-  };
-});
+    bookings
+  }
+})

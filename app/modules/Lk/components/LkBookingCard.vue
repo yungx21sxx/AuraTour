@@ -1,155 +1,166 @@
 <script setup lang="ts">
-    import { parsePhoneNumberFromString } from 'libphonenumber-js';
-    import { beautifyDates, getStatusColor, getStatusText } from '~/modules/Admin/Booking/utils';
+import { parsePhoneNumberFromString } from 'libphonenumber-js'
+import { beautifyDates, getStatusColor, getStatusText } from '~/modules/Admin/Booking/utils'
 
-  interface LkBookingListing {
-    CID: string | null;
-    id: number | null;
-    photo: string | null;
-    city: string | null;
-    address: string | null;
-    title: string | null;
+interface LkBookingListing {
+  CID: string | null
+  id: number | null
+  photo: string | null
+  city: string | null
+  address: string | null
+  title: string | null
+}
+
+interface LkBookingManager {
+  name: string
+  surname: string | null
+  phone: string | null
+  avatar: string | null
+  telegram: string | null
+}
+
+export interface LkBookingCardItem {
+  id: number
+  status: string
+  sourceType?: string | null
+  checkIn: string
+  checkOut: string
+  nightsCount: number
+  adults: number
+  childrens: number
+  createdAt: string
+  bonusApplied: boolean | null
+  bonusAppliedCount: number | null
+  totalPrice: number
+  totalPriceWithBonus: number | null
+  prepay: number
+  prepayWithBonus: number | null
+  room: { name: string } | null
+  listing: LkBookingListing
+  managedBy: LkBookingManager | null
+}
+
+const { booking } = defineProps<{
+  booking: LkBookingCardItem
+}>()
+
+const priceFormatter = new Intl.NumberFormat('ru-RU')
+const photoFailed = ref(false)
+
+watch(
+  () => booking.listing.photo,
+  () => {
+    photoFailed.value = false
   }
+)
 
-  interface LkBookingManager {
-    name: string;
-    surname: string | null;
-    phone: string | null;
-    avatar: string | null;
-    telegram: string | null;
+const createdDate = computed(() =>
+  new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit'
+  }).format(new Date(booking.createdAt))
+)
+
+const statusText = computed(() => getStatusText(booking.status))
+const statusColorName = computed(() => getStatusColor(booking.status))
+const statusColor = computed(() => {
+  const colors: Record<string, 'success' | 'error' | 'info' | 'warning' | 'neutral'> = {
+    green: 'success',
+    red: 'error',
+    blue: 'info',
+    orange: 'warning',
+    grey: 'neutral'
   }
+  return colors[statusColorName.value] ?? 'neutral'
+})
+const statusAccent = computed(
+  () =>
+    ({
+      orange: 'bg-amber-400',
+      green: 'bg-emerald-400',
+      red: 'bg-rose-400',
+      blue: 'bg-sky-400',
+      secondary: 'bg-violet-400',
+      grey: 'bg-slate-300'
+    })[statusColorName.value]
+)
 
-  export interface LkBookingCardItem {
-    id: number;
-    status: string;
-    sourceType?: string | null;
-    checkIn: string;
-    checkOut: string;
-    nightsCount: number;
-    adults: number;
-    childrens: number;
-    createdAt: string;
-    bonusApplied: boolean | null;
-    bonusAppliedCount: number | null;
-    totalPrice: number;
-    totalPriceWithBonus: number | null;
-    prepay: number;
-    prepayWithBonus: number | null;
-    room: { name: string } | null;
-    listing: LkBookingListing;
-    managedBy: LkBookingManager | null;
+const placeLabel = computed(() =>
+  [booking.listing.city, booking.listing.address].filter(Boolean).join(', ')
+)
+
+const guestsLabel = computed(() => {
+  const parts = [`${booking.adults} взрослых`]
+  if (booking.childrens > 0)
+    parts.push(`${booking.childrens} детей`)
+  return parts.join(', ')
+})
+
+const chargedTotal = computed(() =>
+  booking.bonusApplied
+    ? booking.totalPriceWithBonus || 0
+    : booking.totalPrice
+)
+const chargedPrepay = computed(() =>
+  booking.bonusApplied
+    ? booking.prepayWithBonus || 0
+    : booking.prepay
+)
+
+const managerName = computed(() =>
+  [booking.managedBy?.name, booking.managedBy?.surname].filter(Boolean).join(' ')
+)
+const managerInitial = computed(() => managerName.value.charAt(0).toUpperCase())
+
+const managerPhone = computed(() => {
+  const phone = booking.managedBy?.phone
+  if (!phone)
+    return ''
+  try {
+    return parsePhoneNumberFromString(phone)?.formatNational() || phone
+  } catch {
+    return phone
   }
+})
 
-  const { booking } = defineProps<{
-    booking: LkBookingCardItem;
-  }>();
+const phoneHref = computed(() => {
+  const phone = booking.managedBy?.phone?.replace(/[^\d+]/g, '')
+  return phone
+    ? `tel:${phone}`
+    : undefined
+})
 
-  const priceFormatter = new Intl.NumberFormat('ru-RU');
-  const photoFailed = ref(false);
+const whatsHref = computed(() => {
+  const phone = booking.managedBy?.phone
+  if (!phone)
+    return undefined
+  const title = booking.listing.title || 'бронирование'
+  const page = booking.listing.id
+    ? ` https://aura-tour-abkhazia.ru/listing/${booking.listing.id}`
+    : ''
+  return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+    `Здравствуйте! Хочу уточнить бронирование «${title}».${page}`
+  )}`
+})
 
-  watch(
-    () => booking.listing.photo,
-    () => {
-      photoFailed.value = false;
-    },
-  );
+const telegramHref = computed(() =>
+  booking.managedBy?.telegram
+    ? `https://t.me/${String(booking.managedBy.telegram).replace(/^@/, '')}`
+    : undefined
+)
 
-  const createdDate = computed(() =>
-    new Intl.DateTimeFormat('ru-RU', {
-      day: '2-digit',
-      month: '2-digit',
-      year: '2-digit',
-    }).format(new Date(booking.createdAt)),
-  );
+const listingHref = computed(() => {
+  if (booking.listing.CID)
+    return `/hotel/${booking.listing.CID}`
+  if (booking.listing.id)
+    return `/listing/${booking.listing.id}`
+  return undefined
+})
 
-  const statusText = computed(() => getStatusText(booking.status));
-  const statusColorName = computed(() => getStatusColor(booking.status));
-  const statusColor = computed(() => {
-    const colors: Record<string, 'success' | 'error' | 'info' | 'warning' | 'neutral'> = {
-      green: 'success',
-      red: 'error',
-      blue: 'info',
-      orange: 'warning',
-      grey: 'neutral',
-    };
-    return colors[statusColorName.value] ?? 'neutral';
-  });
-  const statusAccent = computed(
-    () =>
-      ({
-        orange: 'bg-amber-400',
-        green: 'bg-emerald-400',
-        red: 'bg-rose-400',
-        blue: 'bg-sky-400',
-        secondary: 'bg-violet-400',
-        grey: 'bg-slate-300',
-      })[statusColorName.value],
-  );
-
-  const placeLabel = computed(() =>
-    [booking.listing.city, booking.listing.address].filter(Boolean).join(', '),
-  );
-
-  const guestsLabel = computed(() => {
-    const parts = [`${booking.adults} взрослых`];
-    if (booking.childrens > 0) parts.push(`${booking.childrens} детей`);
-    return parts.join(', ');
-  });
-
-  const chargedTotal = computed(() =>
-    booking.bonusApplied ? booking.totalPriceWithBonus || 0 : booking.totalPrice,
-  );
-  const chargedPrepay = computed(() =>
-    booking.bonusApplied ? booking.prepayWithBonus || 0 : booking.prepay,
-  );
-
-  const managerName = computed(() =>
-    [booking.managedBy?.name, booking.managedBy?.surname].filter(Boolean).join(' '),
-  );
-  const managerInitial = computed(() => managerName.value.charAt(0).toUpperCase());
-
-  const managerPhone = computed(() => {
-    const phone = booking.managedBy?.phone;
-    if (!phone) return '';
-    try {
-      return parsePhoneNumberFromString(phone)?.formatNational() || phone;
-    } catch {
-      return phone;
-    }
-  });
-
-  const phoneHref = computed(() => {
-    const phone = booking.managedBy?.phone?.replace(/[^\d+]/g, '');
-    return phone ? `tel:${phone}` : undefined;
-  });
-
-  const whatsHref = computed(() => {
-    const phone = booking.managedBy?.phone;
-    if (!phone) return undefined;
-    const title = booking.listing.title || 'бронирование';
-    const page = booking.listing.id
-      ? ` https://aura-tour-abkhazia.ru/listing/${booking.listing.id}`
-      : '';
-    return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-      `Здравствуйте! Хочу уточнить бронирование «${title}».${page}`,
-    )}`;
-  });
-
-  const telegramHref = computed(() =>
-    booking.managedBy?.telegram
-      ? `https://t.me/${String(booking.managedBy.telegram).replace(/^@/, '')}`
-      : undefined,
-  );
-
-  const listingHref = computed(() => {
-    if (booking.listing.CID) return `/hotel/${booking.listing.CID}`;
-    if (booking.listing.id) return `/listing/${booking.listing.id}`;
-    return undefined;
-  });
-
-  function money(value: number) {
-    return `${priceFormatter.format(value)} ₽`;
-  }
+function money(value: number) {
+  return `${priceFormatter.format(value)} ₽`
+}
 </script>
 
 <template>
@@ -180,7 +191,7 @@
         loading="lazy"
         class="h-14 w-14 shrink-0 rounded-xl object-cover"
         @error="photoFailed = true"
-      />
+      >
       <span
         v-else
         class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
@@ -219,13 +230,13 @@
     </p>
     <p class="m-0 mb-4 mt-2 flex items-center gap-2 text-xs text-slate-500">
       <UIcon name="i-lucide-clock" class="size-4 shrink-0 text-slate-400" />
-      <span
-        >Создано <time :datetime="booking.createdAt">{{ createdDate }}</time></span
-      >
+      <span>Создано <time :datetime="booking.createdAt">{{ createdDate }}</time></span>
     </p>
 
     <div class="mt-auto border-0 border-t border-solid border-slate-100 pt-4">
-      <p class="m-0 text-xl font-semibold tracking-tight">{{ money(chargedTotal) }}</p>
+      <p class="m-0 text-xl font-semibold tracking-tight">
+        {{ money(chargedTotal) }}
+      </p>
       <p class="m-0 mt-1 text-xs text-slate-500">
         Предоплата {{ money(chargedPrepay) }}
         <template v-if="booking.bonusApplied">
@@ -242,7 +253,7 @@
               :alt="managerName"
               :src="booking.managedBy.avatar"
               class="h-full w-full object-cover"
-            />
+            >
           </UAvatar>
           <span
             v-else
@@ -263,7 +274,9 @@
               <UIcon name="i-lucide-phone" class="size-4" />
               {{ managerPhone }}
             </a>
-            <p v-else class="m-0 mt-0.5 text-sm text-slate-500">Телефон не указан</p>
+            <p v-else class="m-0 mt-0.5 text-sm text-slate-500">
+              Телефон не указан
+            </p>
           </div>
         </div>
         <div class="mt-3 flex flex-wrap gap-2">
@@ -301,7 +314,9 @@
         </div>
       </template>
       <div v-else class="flex flex-wrap items-center justify-between gap-3">
-        <p class="m-0 text-sm text-slate-500">Менеджер ещё не назначен</p>
+        <p class="m-0 text-sm text-slate-500">
+          Менеджер ещё не назначен
+        </p>
         <UButton v-if="listingHref" :href="listingHref" size="sm" variant="ghost" color="primary">
           Объект
         </UButton>

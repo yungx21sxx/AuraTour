@@ -1,11 +1,11 @@
 import type {
-  ListingCreateFormData,
-  RoomCreateFormData,
-} from '~/modules/Admin/ListingCRUD/types/form-data.types';
-import type {
   InitialDataResponse,
-  ListingFormInitialData,
-} from '#shared/types/response/listing-update-data.response';
+  ListingFormInitialData
+} from '#shared/types/response/listing-update-data.response'
+import type {
+  ListingCreateFormData,
+  RoomCreateFormData
+} from '~/modules/Admin/ListingCRUD/types/form-data.types'
 
 export function createDefaultRoomFormData(roomId: number = Date.now()): RoomCreateFormData {
   return {
@@ -19,8 +19,8 @@ export function createDefaultRoomFormData(roomId: number = Date.now()): RoomCrea
     extraPlaces: 0,
     includedDescription: null,
     amenities: [],
-    photos: [],
-  };
+    photos: []
+  }
 }
 
 export function createDefaultListingFormData(): ListingCreateFormData {
@@ -36,7 +36,7 @@ export function createDefaultListingFormData(): ListingCreateFormData {
     flatProperties: {
       elevator: false,
       floor: null,
-      maxFloor: null,
+      maxFloor: null
     },
     address: null,
     minPrice: null,
@@ -47,7 +47,7 @@ export function createDefaultListingFormData(): ListingCreateFormData {
     seaDistance: null,
     coords: {
       longitude: null,
-      width: null,
+      width: null
     },
     amenities: [],
     foodOptions: [],
@@ -58,8 +58,8 @@ export function createDefaultListingFormData(): ListingCreateFormData {
     foodDescription: null,
     rooms: [],
     ownerId: null,
-    managerId: null,
-  };
+    managerId: null
+  }
 }
 
 export function createDefaultInitialData(): ListingFormInitialData {
@@ -68,11 +68,11 @@ export function createDefaultInitialData(): ListingFormInitialData {
     amenities: [],
     foodOptions: [],
     infrastructure: [],
-    housingTypes: [],
-  };
+    housingTypes: []
+  }
 
   return {
     ...initialData,
-    managers: [],
-  };
+    managers: []
+  }
 }

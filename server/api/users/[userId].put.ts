@@ -1,50 +1,50 @@
 // types/api/users/[id].patch.ts
 
-import { defineEventHandler, readBody, createError } from 'h3';
-import { prisma } from '#server/db/prisma';
-import { userUpdateSchema } from '#server/schemas/user.schemas';
+import { createError, defineEventHandler, readBody } from 'h3'
+import { prisma } from '#server/db/prisma'
+import { userUpdateSchema } from '#server/schemas/user.schemas'
 
 export default defineEventHandler(async (event) => {
-  const userId = Number.parseInt(event.context.params?.userId ?? '', 10);
+  const userId = Number.parseInt(event.context.params?.userId ?? '', 10)
 
   if (isNaN(userId)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Invalid user ID',
-    });
+      statusMessage: 'Invalid user ID'
+    })
   }
 
   // Получаем текущего аутентифицированного пользователя
-  const currentUser = event.context?.user;
+  const currentUser = event.context?.user
 
   if (!currentUser) {
     throw createError({
       statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
+      statusMessage: 'Unauthorized'
+    })
   }
 
   // Проверяем права доступа
-  const isAdminOrManager = currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER';
-  const isEditingOwnAccount = currentUser.id === userId;
+  const isAdminOrManager = currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER'
+  const isEditingOwnAccount = currentUser.id === userId
 
   if (!isAdminOrManager && !isEditingOwnAccount) {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
-    });
+      statusMessage: 'Forbidden'
+    })
   }
 
   // Получаем данные пользователя из базы данных
   const user = await prisma.user.findUnique({
-    where: { id: userId },
-  });
+    where: { id: userId }
+  })
 
   if (!user) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'User not found',
-    });
+      statusMessage: 'User not found'
+    })
   }
 
   // Если пользователь пытается обновить профиль, но у него есть незавершённое изменение email
@@ -67,18 +67,18 @@ export default defineEventHandler(async (event) => {
   // }
 
   // Читаем тело запроса и валидируем его
-  const body = await readBody(event);
-  const parsedData = userUpdateSchema.safeParse(body);
+  const body = await readBody(event)
+  const parsedData = userUpdateSchema.safeParse(body)
 
   if (!parsedData.success) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Validation Error',
-      data: parsedData.error.issues,
-    });
+      data: parsedData.error.issues
+    })
   }
 
-  const data = parsedData.data;
+  const data = parsedData.data
 
   // Обработка изменения роли
   if (data.role && data.role !== user.role && !isAdminOrManager) {
@@ -86,14 +86,14 @@ export default defineEventHandler(async (event) => {
       // Пользователи могут менять роль только между TOURIST и LANDLORD
       const validRoleChanges: Record<string, string> = {
         TOURIST: 'LANDLORD',
-        LANDLORD: 'TOURIST',
-      };
+        LANDLORD: 'TOURIST'
+      }
 
       if (validRoleChanges[user.role] !== data.role) {
         throw createError({
           statusCode: 403,
-          statusMessage: 'You can only change your role between TOURIST and LANDLORD',
-        });
+          statusMessage: 'You can only change your role between TOURIST and LANDLORD'
+        })
       }
     }
   }
@@ -102,8 +102,8 @@ export default defineEventHandler(async (event) => {
     if (isEditingOwnAccount) {
       throw createError({
         statusCode: 400,
-        message: 'Новую почту необходимо подтвердить, чтобы не потерять доступ к аккаунту.',
-      });
+        message: 'Новую почту необходимо подтвердить, чтобы не потерять доступ к аккаунту.'
+      })
     }
   }
 
@@ -111,54 +111,54 @@ export default defineEventHandler(async (event) => {
   if (data.avatarId) {
     // Проверяем, существует ли фото с переданным ID
     const photo = await prisma.photo.findUnique({
-      where: { id: data.avatarId },
-    });
+      where: { id: data.avatarId }
+    })
 
     if (!photo) {
       throw createError({
         statusCode: 404,
-        statusMessage: 'Photo not found',
-      });
+        statusMessage: 'Photo not found'
+      })
     }
   }
 
   try {
     if (data.email && data.email === user.email) {
-      delete data.email;
+      delete data.email
     }
 
     if (data.phone && data.phone === user.phone) {
-      delete data.phone;
+      delete data.phone
     }
 
     if (
-      data.maxMessengerLink &&
-      (data.maxMessengerLink === user.maxMessengerLink || data.maxMessengerLink === '')
+      data.maxMessengerLink
+      && (data.maxMessengerLink === user.maxMessengerLink || data.maxMessengerLink === '')
     ) {
-      delete data.maxMessengerLink;
+      delete data.maxMessengerLink
     }
     const updatedUser = await prisma.user.update({
       where: { id: userId },
-      data,
-    });
+      data
+    })
     return {
       message: 'Данные успешно обновленны!',
-      data: updatedUser,
-    };
+      data: updatedUser
+    }
   } catch (error: any) {
     // Обработка ошибок, например, уникальных ограничений
     if (error.code === 'P2002') {
       throw createError({
         statusCode: 409,
         statusMessage: 'Unique constraint failed',
-        data: error.meta,
-      });
+        data: error.meta
+      })
     }
 
     throw createError({
       statusCode: 500,
       statusMessage: 'Internal Server Error',
-      data: error.message,
-    });
+      data: error.message
+    })
   }
-});
+})

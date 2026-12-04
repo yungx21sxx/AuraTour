@@ -1,111 +1,121 @@
 <script setup lang="ts">
-      import { storeToRefs } from 'pinia';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import { parsePhone } from '~/common/lib/phoneFormater';
-  import useStatistics from '~/common/lib/useStatistics';
-  import { formatDays } from '#shared/utils/wordForms';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import BtnSecondary from '~/common/ui/base/BtnSecondary.vue';
-  import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue';
-  import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue';
-  import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue';
-  import useBooking from '~/modules/Booking/composables/useBooking';
-  import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore';
-  import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation';
-  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
+import { storeToRefs } from 'pinia'
+import { formatDays } from '#shared/utils/wordForms'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import { parsePhone } from '~/common/lib/phoneFormater'
+import useStatistics from '~/common/lib/useStatistics'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import BtnSecondary from '~/common/ui/base/BtnSecondary.vue'
+import SetGuestSelector from '~/common/ui/booking/SetGuestSelector.vue'
+import TelegramIcon from '~/common/ui/icons/social/TelegramIcon.vue'
+import BookingSetDateModal from '~/modules/Booking/components/BookingSetDateModal.vue'
+import useBooking from '~/modules/Booking/composables/useBooking'
+import { useListingBookingStore } from '~/modules/Listing/entities/booking/model/useListingBookingStore'
+import useBookingCheckoutNavigation from '~/modules/Listing/features/booking-checkout-navigation/model/useBookingCheckoutNavigation'
+import { useListingPageContext } from '~/modules/Listing/features/listing-session'
 
-  const authUser = useAuthUser();
-  const { document, quote, openDatePicker, datePickerOpen } = useListingPageContext();
-  const listing = computed(() =>
-    document.value?.source === 'MANUAL' ? document.value.listing : null,
-  );
-  const aleanListing = computed(() =>
-    document.value?.source === 'ALEAN' ? document.value.listing : null,
-  );
-  const mainListingData = computed(() => document.value?.listing ?? null);
-  const listingSourceType = computed(() => document.value?.source ?? 'MANUAL');
-  const manualQuote = computed(() => (quote.value?.source === 'MANUAL' ? quote.value : null));
-  const { beautifyDate } = useBooking();
+const authUser = useAuthUser()
+const { document, quote, openDatePicker, datePickerOpen } = useListingPageContext()
+const listing = computed(() =>
+  document.value?.source === 'MANUAL'
+    ? document.value.listing
+    : null
+)
+const aleanListing = computed(() =>
+  document.value?.source === 'ALEAN'
+    ? document.value.listing
+    : null
+)
+const mainListingData = computed(() => document.value?.listing ?? null)
+const listingSourceType = computed(() => document.value?.source ?? 'MANUAL')
+const manualQuote = computed(() => (quote.value?.source === 'MANUAL'
+  ? quote.value
+  : null))
+const { beautifyDate } = useBooking()
 
-  const listingBookingStore = useListingBookingStore();
-  const { booking } = storeToRefs(listingBookingStore);
-  const bookingGuests = computed({
-    get: () => ({
-      adults: booking.value.adults,
-      children: booking.value.children,
-      childrenAges: booking.value.childrenAges,
-    }),
-    set: (guests) => {
-      listingBookingStore.setGuests(guests);
-    },
-  });
-  const { openListingCheckout } = useBookingCheckoutNavigation();
-
-  const manualListingData = computed(() => {
-    return listingSourceType.value === 'MANUAL' ? listing.value : null;
-  });
-
-  const manager = computed(() => {
-    return mainListingData.value?.manager ?? null;
-  });
-
-  const managerTelegram = computed(() => {
-    if (!manager.value || !('telegram' in manager.value)) {
-      return '';
-    }
-
-    return manager.value.telegram || '';
-  });
-
-  const whatsLink = computed(() => {
-    if (!manager.value || !mainListingData.value) {
-      return '';
-    }
-
-    const phone = manager.value.phone?.replace('+', '');
-    const title = mainListingData.value.title;
-    const url =
-      listingSourceType.value === 'MANUAL'
-        ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}`
-        : `https://aura-tour-abkhazia.ru/hotel/${aleanListing.value?.CID ?? ''}`;
-
-    const message = `Здравствуйте! Расскажите подробнее про: ${title}. ${url}`;
-
-    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  });
-
-  const dates = computed(() => {
-    const { checkIn, checkOut } = booking.value;
-    return { checkIn, checkOut };
-  });
-
-  const isAdmin = computed(() => {
-    return Boolean(authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role));
-  });
-
-  const ownerPhone = ref<string | null>(null);
-  const managerPhone = ref<string | null>(null);
-
-  watchEffect(async () => {
-    ownerPhone.value = manualListingData.value?.owner?.phone
-      ? await parsePhone(manualListingData.value.owner.phone)
-      : null;
-    managerPhone.value = manager.value?.phone ? await parsePhone(manager.value.phone) : null;
-  });
-
-  const whatsStatUpdate = () => {
-    const listingId = mainListingData.value?.id;
-    if (!listingId) {
-      return;
-    }
-
-    const { incrementStatistic } = useStatistics();
-    incrementStatistic('whatsup', listingId);
-  };
-
-  function handleDateSave(dates: { from: Date; to: Date }) {
-    listingBookingStore.setDates(dates.from, dates.to);
+const listingBookingStore = useListingBookingStore()
+const { booking } = storeToRefs(listingBookingStore)
+const bookingGuests = computed({
+  get: () => ({
+    adults: booking.value.adults,
+    children: booking.value.children,
+    childrenAges: booking.value.childrenAges
+  }),
+  set: (guests) => {
+    listingBookingStore.setGuests(guests)
   }
+})
+const { openListingCheckout } = useBookingCheckoutNavigation()
+
+const manualListingData = computed(() => {
+  return listingSourceType.value === 'MANUAL'
+    ? listing.value
+    : null
+})
+
+const manager = computed(() => {
+  return mainListingData.value?.manager ?? null
+})
+
+const managerTelegram = computed(() => {
+  if (!manager.value || !('telegram' in manager.value)) {
+    return ''
+  }
+
+  return manager.value.telegram || ''
+})
+
+const whatsLink = computed(() => {
+  if (!manager.value || !mainListingData.value) {
+    return ''
+  }
+
+  const phone = manager.value.phone?.replace('+', '')
+  const title = mainListingData.value.title
+  const url
+    = listingSourceType.value === 'MANUAL'
+      ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}`
+      : `https://aura-tour-abkhazia.ru/hotel/${aleanListing.value?.CID ?? ''}`
+
+  const message = `Здравствуйте! Расскажите подробнее про: ${title}. ${url}`
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+})
+
+const dates = computed(() => {
+  const { checkIn, checkOut } = booking.value
+  return { checkIn, checkOut }
+})
+
+const isAdmin = computed(() => {
+  return Boolean(authUser.value && ['ADMIN', 'MANAGER'].includes(authUser.value.role))
+})
+
+const ownerPhone = ref<string | null>(null)
+const managerPhone = ref<string | null>(null)
+
+watchEffect(async () => {
+  ownerPhone.value = manualListingData.value?.owner?.phone
+    ? await parsePhone(manualListingData.value.owner.phone)
+    : null
+  managerPhone.value = manager.value?.phone
+    ? await parsePhone(manager.value.phone)
+    : null
+})
+
+function whatsStatUpdate() {
+  const listingId = mainListingData.value?.id
+  if (!listingId) {
+    return
+  }
+
+  const { incrementStatistic } = useStatistics()
+  incrementStatistic('whatsup', listingId)
+}
+
+function handleDateSave(dates: { from: Date, to: Date }) {
+  listingBookingStore.setDates(dates.from, dates.to)
+}
 </script>
 
 <template>
@@ -114,11 +124,15 @@
       v-if="isAdmin && manualListingData?.owner"
       class="mb-4 rounded-2xl bg-neutral-100 p-4 text-center text-secondary-900"
     >
-      <p class="m-0">Владелец объекта</p>
+      <p class="m-0">
+        Владелец объекта
+      </p>
       <p class="m-0 mb-2 mt-4 text-2xl font-semibold max-sm:text-xl">
         {{ manualListingData.owner.name }}
       </p>
-      <p class="m-0 mb-2 text-lg">{{ ownerPhone }}</p>
+      <p class="m-0 mb-2 text-lg">
+        {{ ownerPhone }}
+      </p>
       <div class="mt-6 flex flex-col gap-2">
         <UButton
           block
@@ -148,7 +162,9 @@
         :alt="manager.name"
         :text="manager.name[0]"
       />
-      <p class="m-0 mb-2 mt-4 text-2xl font-semibold max-sm:text-xl">{{ manager.name }}</p>
+      <p class="m-0 mb-2 mt-4 text-2xl font-semibold max-sm:text-xl">
+        {{ manager.name }}
+      </p>
       <a
         v-if="managerPhone"
         class="mb-4 block text-lg text-white no-underline"
@@ -156,7 +172,9 @@
       >
         {{ managerPhone }}
       </a>
-      <p class="m-0 mb-4 mt-4">Номер объявления: №{{ mainListingData?.id }}</p>
+      <p class="m-0 mb-4 mt-4">
+        Номер объявления: №{{ mainListingData?.id }}
+      </p>
       <div class="mt-6 flex flex-wrap justify-center gap-2">
         <UButton
           color="neutral"
@@ -192,7 +210,7 @@
         :href="manager?.maxMessengerLink ?? undefined"
         @click="whatsStatUpdate"
       >
-        <img class="h-6" src="/icons/Max_logo.png" alt="" />
+        <img class="h-6" src="/icons/Max_logo.png" alt="">
         <span>Написать в <strong>MAX</strong></span>
       </UButton>
     </div>
@@ -282,7 +300,10 @@
         />
 
         <BtnSecondary
-          v-if="manualListingData.minDaysOrder > (manualQuote?.calculatedPrices?.nightsCount ?? 0)"
+          v-if="
+            manualQuote?.calculatedPrices
+            && manualListingData.minDaysOrder > manualQuote.calculatedPrices.nightsCount
+          "
           block
           class="mt-6"
           @click="openDatePicker()"
@@ -303,10 +324,10 @@
 
       <UAlert
         v-if="
-          manualListingData &&
-          !manualListingData.isHotelType &&
-          manualQuote?.calculatedPrices &&
-          manualListingData.minDaysOrder > manualQuote.calculatedPrices.nightsCount
+          manualListingData
+            && !manualListingData.isHotelType
+            && manualQuote?.calculatedPrices
+            && manualListingData.minDaysOrder > manualQuote.calculatedPrices.nightsCount
         "
         class="mt-4"
         color="primary"

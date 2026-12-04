@@ -1,23 +1,23 @@
 <script setup lang="ts">
-  import type { IListingItemResponse } from '#shared/types/response/listing.response';
-    
-  const props = defineProps<{
-    listing: IListingItemResponse;
-    modal?: boolean;
-    external?: boolean;
-  }>();
+import type { IListingItemResponse } from '#shared/types/response/listing.response'
 
-  const route = useRoute();
+const props = defineProps<{
+  listing: IListingItemResponse
+  modal?: boolean
+  external?: boolean
+}>()
 
-  const linkPath =
-    props.listing.sourceType === 'MANUAL'
-      ? `/listing/${props.listing.id}`
-      : `/hotel/${props.listing.CID}`;
+const route = useRoute()
 
-  const link = computed(() => ({
-    path: linkPath,
-    query: { ...route.query },
-  }));
+const linkPath
+  = props.listing.sourceType === 'MANUAL'
+    ? `/listing/${props.listing.id}`
+    : `/hotel/${props.listing.CID}`
+
+const link = computed(() => ({
+  path: linkPath,
+  query: { ...route.query }
+}))
 </script>
 
 <template>
@@ -28,7 +28,7 @@
       loading="lazy"
       :alt="listing.title"
       :src="listing.photos[0]"
-    />
+    >
 
     <div class="mt-2">
       <div class="text-base font-semibold mb-2 overflow-hidden whitespace-nowrap text-ellipsis">

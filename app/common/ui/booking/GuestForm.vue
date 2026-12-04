@@ -1,137 +1,141 @@
 <script setup lang="ts">
-    import type { PropType } from 'vue';
-    import PhoneInput from '~/common/ui/inputs/PhoneInput.vue';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import type {
-    BookingFormData,
-    BookingGuest,
-    BookingPeopleCount,
-  } from '~/modules/Listing/entities/booking/model/checkout.types';
+import type { PropType } from 'vue'
+import type {
+  BookingFormData,
+  BookingGuest,
+  BookingPeopleCount
+} from '~/modules/Listing/entities/booking/model/checkout.types'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import PhoneInput from '~/common/ui/inputs/PhoneInput.vue'
 
-  const props = defineProps({
-    submitButtonText: {
-      type: String,
-      default: 'Отправить заявку',
-    },
-    pending: {
-      type: Boolean,
-      default: false,
-    },
-    submitError: {
-      type: Boolean,
-      default: false,
-    },
-    initialData: {
-      type: Object as PropType<Partial<BookingFormData>>,
-      default: () => ({}),
-    },
-    isAlean: {
-      type: Boolean,
-      default: false,
-    },
-    peopleCount: {
-      type: Object as PropType<BookingPeopleCount>,
-      default: () => ({
-        adults: 1,
-        children: 0,
-        childrenAges: [],
-      }),
-    },
-  });
-
-  const emit = defineEmits<{
-    (event: 'submit', value: BookingFormData): void;
-  }>();
-
-  const authUser = useAuthUser();
-  const additionalGuestsCount = ref(0);
-  const fieldUi = {
-    root: 'w-full',
-    base: 'h-11 w-full rounded-xl! bg-white px-3.5 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!',
-  };
-  const areaUi = {
-    root: 'w-full',
-    base: 'min-h-28 w-full rounded-xl! bg-white px-3.5 py-3 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!',
-  };
-
-  function validate(form: BookingFormData & { consent: boolean }) {
-    const errors: { name: string; message: string }[] = [];
-    if (!form.userName.trim()) errors.push({ name: 'userName', message: 'Введите имя' });
-    if (!form.userSurname.trim()) errors.push({ name: 'userSurname', message: 'Введите фамилию' });
-    if (!/^\+?\d{10,15}$/.test(form.userPhone)) {
-      errors.push({ name: 'userPhone', message: 'Введите номер телефона' });
-    }
-    if (!form.userEmail.trim()) errors.push({ name: 'userEmail', message: 'Введите email' });
-    if (!form.consent) {
-      errors.push({ name: 'consent', message: 'Необходимо согласие на обработку данных' });
-    }
-    if (props.isAlean) {
-      form.guests.forEach((guest, index) => {
-        if (!guest.name.trim()) errors.push({ name: `guests.${index}.name`, message: 'Введите имя' });
-        if (!guest.surname.trim()) {
-          errors.push({ name: `guests.${index}.surname`, message: 'Введите фамилию' });
-        }
-      });
-    }
-    return errors;
+const props = defineProps({
+  submitButtonText: {
+    type: String,
+    default: 'Отправить заявку'
+  },
+  pending: {
+    type: Boolean,
+    default: false
+  },
+  submitError: {
+    type: Boolean,
+    default: false
+  },
+  initialData: {
+    type: Object as PropType<Partial<BookingFormData>>,
+    default: () => ({})
+  },
+  isAlean: {
+    type: Boolean,
+    default: false
+  },
+  peopleCount: {
+    type: Object as PropType<BookingPeopleCount>,
+    default: () => ({
+      adults: 1,
+      children: 0,
+      childrenAges: []
+    })
   }
+})
 
-  const formData = reactive<BookingFormData & { consent: boolean }>({
-    userName: props.initialData.userName || authUser.value?.name || '',
-    userSurname: props.initialData.userSurname || authUser.value?.surname || '',
-    userPatronymic: props.initialData.userPatronymic || authUser.value?.patronymic || '',
-    userPhone: props.initialData.userPhone || authUser.value?.phone || '',
-    userEmail: props.initialData.userEmail || authUser.value?.email || '',
-    comment: props.initialData.comment || '',
-    transfer: props.initialData.transfer || false,
-    transferComment: props.initialData.transferComment || '',
-    guests: props.initialData.guests || [],
-    consent: false,
-  });
+const emit = defineEmits<{
+  (event: 'submit', value: BookingFormData): void
+}>()
 
-  function syncGuests() {
-    const guests: BookingGuest[] = [...formData.guests];
+const authUser = useAuthUser()
+const additionalGuestsCount = ref(0)
+const fieldUi = {
+  root: 'w-full',
+  base: 'h-11 w-full rounded-xl! bg-white px-3.5 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!'
+}
+const areaUi = {
+  root: 'w-full',
+  base: 'min-h-28 w-full rounded-xl! bg-white px-3.5 py-3 text-sm text-secondary-900 shadow-none ring-1! ring-neutral-300! outline-none! placeholder:text-secondary-400 focus-visible:ring-2! focus-visible:ring-primary-700! focus-visible:outline-none!'
+}
 
-    while (guests.length < additionalGuestsCount.value) {
-      guests.push({
-        name: '',
-        surname: '',
-        patronymic: '',
-      });
-    }
-
-    formData.guests = guests.slice(0, additionalGuestsCount.value);
+function validate(form: BookingFormData & { consent: boolean }) {
+  const errors: { name: string, message: string }[] = []
+  if (!form.userName.trim())
+    errors.push({ name: 'userName', message: 'Введите имя' })
+  if (!form.userSurname.trim())
+    errors.push({ name: 'userSurname', message: 'Введите фамилию' })
+  if (!/^\+?\d{10,15}$/.test(form.userPhone)) {
+    errors.push({ name: 'userPhone', message: 'Введите номер телефона' })
   }
-
-  watch(
-    () => props.peopleCount,
-    (value) => {
-      if (!props.isAlean) {
-        return;
+  if (!form.userEmail.trim())
+    errors.push({ name: 'userEmail', message: 'Введите email' })
+  if (!form.consent) {
+    errors.push({ name: 'consent', message: 'Необходимо согласие на обработку данных' })
+  }
+  if (props.isAlean) {
+    form.guests.forEach((guest, index) => {
+      if (!guest.name.trim())
+        errors.push({ name: `guests.${index}.name`, message: 'Введите имя' })
+      if (!guest.surname.trim()) {
+        errors.push({ name: `guests.${index}.surname`, message: 'Введите фамилию' })
       }
-
-      additionalGuestsCount.value = value.adults + value.childrenAges.length - 1;
-      syncGuests();
-    },
-    {
-      immediate: true,
-      deep: true,
-    },
-  );
-
-  function submitForm() {
-    emit('submit', {
-      userName: formData.userName,
-      userSurname: formData.userSurname,
-      userPatronymic: formData.userPatronymic,
-      userPhone: formData.userPhone,
-      userEmail: formData.userEmail,
-      comment: formData.comment,
-      transfer: formData.transfer,
-      transferComment: formData.transferComment,
-      guests: formData.guests,
-    });
+    })
   }
+  return errors
+}
+
+const formData = reactive<BookingFormData & { consent: boolean }>({
+  userName: props.initialData.userName || authUser.value?.name || '',
+  userSurname: props.initialData.userSurname || authUser.value?.surname || '',
+  userPatronymic: props.initialData.userPatronymic || authUser.value?.patronymic || '',
+  userPhone: props.initialData.userPhone || authUser.value?.phone || '',
+  userEmail: props.initialData.userEmail || authUser.value?.email || '',
+  comment: props.initialData.comment || '',
+  transfer: props.initialData.transfer || false,
+  transferComment: props.initialData.transferComment || '',
+  guests: props.initialData.guests || [],
+  consent: false
+})
+
+function syncGuests() {
+  const guests: BookingGuest[] = [...formData.guests]
+
+  while (guests.length < additionalGuestsCount.value) {
+    guests.push({
+      name: '',
+      surname: '',
+      patronymic: ''
+    })
+  }
+
+  formData.guests = guests.slice(0, additionalGuestsCount.value)
+}
+
+watch(
+  () => props.peopleCount,
+  (value) => {
+    if (!props.isAlean) {
+      return
+    }
+
+    additionalGuestsCount.value = value.adults + value.childrenAges.length - 1
+    syncGuests()
+  },
+  {
+    immediate: true,
+    deep: true
+  }
+)
+
+function submitForm() {
+  emit('submit', {
+    userName: formData.userName,
+    userSurname: formData.userSurname,
+    userPatronymic: formData.userPatronymic,
+    userPhone: formData.userPhone,
+    userEmail: formData.userEmail,
+    comment: formData.comment,
+    transfer: formData.transfer,
+    transferComment: formData.transferComment,
+    guests: formData.guests
+  })
+}
 </script>
 
 <template>
@@ -142,8 +146,12 @@
     @submit="submitForm"
   >
     <div>
-      <h2 class="m-0 text-lg font-semibold tracking-tight text-secondary-900">Данные гостя</h2>
-      <p class="mt-1 mb-4 text-sm leading-6 text-secondary-500">На этого человека оформим заявку.</p>
+      <h2 class="m-0 text-lg font-semibold tracking-tight text-secondary-900">
+        Данные гостя
+      </h2>
+      <p class="mt-1 mb-4 text-sm leading-6 text-secondary-500">
+        На этого человека оформим заявку.
+      </p>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <UFormField name="userName" label="Имя" required>
@@ -167,8 +175,7 @@
       <div class="mt-4 flex flex-col gap-4">
         <PhoneInput v-model="formData.userPhone" name="userPhone" :ui="fieldUi" />
         <UFormField name="userEmail" label="Email" required>
-          <UInput v-model="formData.userEmail" color="neutral" variant="outline" size="md" :ui="fieldUi" placeholder="example@example.com">
-          </UInput>
+          <UInput v-model="formData.userEmail" color="neutral" variant="outline" size="md" :ui="fieldUi" placeholder="example@example.com" />
         </UFormField>
       </div>
 
@@ -178,14 +185,18 @@
     </div>
 
     <div v-if="isAlean && additionalGuestsCount > 0">
-      <h3 class="m-0 text-lg font-semibold tracking-tight text-secondary-900">Остальные гости</h3>
+      <h3 class="m-0 text-lg font-semibold tracking-tight text-secondary-900">
+        Остальные гости
+      </h3>
       <p class="mt-1 mb-4 text-sm leading-6 text-secondary-500">
         Имя и фамилия каждого, кто едет вместе с вами.
       </p>
 
       <div class="space-y-4">
         <div v-for="(guest, index) in formData.guests" :key="index">
-          <div class="mb-3 text-sm font-semibold text-secondary-900">Гость {{ index + 2 }}</div>
+          <div class="mb-3 text-sm font-semibold text-secondary-900">
+            Гость {{ index + 2 }}
+          </div>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <UFormField :name="`guests.${index}.name`" label="Имя" required>
@@ -210,7 +221,9 @@
     </div>
 
     <div>
-      <h3 class="m-0 mb-4 text-lg font-semibold tracking-tight text-secondary-900">Пожелания</h3>
+      <h3 class="m-0 mb-4 text-lg font-semibold tracking-tight text-secondary-900">
+        Пожелания
+      </h3>
 
       <UFormField name="comment" label="Комментарий">
         <UTextarea

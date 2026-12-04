@@ -1,28 +1,26 @@
 <script setup lang="ts">
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
+const links: { title: string, href?: string, disabled?: boolean }[] = [
+  {
+    title: 'Главная',
+    href: '/'
+  },
+  {
+    title: 'Правовая информация',
+    disabled: true
+  }
+]
 
-  const links: { title: string; href?: string; disabled?: boolean }[] = [
-    {
-      title: 'Главная',
-      href: '/',
-    },
-    {
-      title: 'Правовая информация',
-      disabled: true,
-    },
-  ];
+const breadcrumbItems = links.map(item => ({
+  label: item.title,
+  to: item.disabled ? undefined : item.href,
+  disabled: item.disabled
+}))
 
-  const breadcrumbItems = links.map((item) => ({
-    label: item.title,
-    to: item.disabled ? undefined : item.href,
-    disabled: item.disabled,
-  }));
-
-  useSeoMeta({
-    title: 'Правовая информация | Аура Тур',
-    description:
-      'Правовая информация сайта Аура Тур: отсутствие онлайн-оплаты, отказ от публичной оферты, статус заявок и порядок подтверждения бронирования.',
-  });
+useSeoMeta({
+  title: 'Правовая информация | Аура Тур',
+  description:
+      'Правовая информация сайта Аура Тур: отсутствие онлайн-оплаты, отказ от публичной оферты, статус заявок и порядок подтверждения бронирования.'
+})
 </script>
 
 <template>
@@ -48,7 +46,9 @@
 
       <section class="grid gap-4 md:grid-cols-2">
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">1. Что означает заявка на сайте</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            1. Что означает заявка на сайте
+          </h2>
           <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Отправка заявки через сайт означает запрос пользователя на уточнение наличия, условий
@@ -80,7 +80,9 @@
       </section>
 
       <section class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6 md:p-8">
-        <h2 class="text-2xl font-semibold text-secondary-900">3. Уточнение существенных условий</h2>
+        <h2 class="text-2xl font-semibold text-secondary-900">
+          3. Уточнение существенных условий
+        </h2>
         <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-secondary-500">
           <li>наличие свободных мест и возможность заселения подтверждаются индивидуально;</li>
           <li>
@@ -116,12 +118,10 @@
             данных туроператору в объёме, необходимом для создания и сопровождения бронирования.
             Подробный порядок описан в
             <NuxtLink class="text-primary-700 underline" to="/obrabotka-personalnyh-dannyh">
-              Политике обработки персональных данных </NuxtLink
-            >
+              Политике обработки персональных данных </NuxtLink>
             и
             <NuxtLink class="text-primary-700 underline" to="/polzovatelskoe-soglashenie">
-              Пользовательском соглашении </NuxtLink
-            >.
+              Пользовательском соглашении </NuxtLink>.
           </p>
           <p>
             Отправка данных через сайт сама по себе не означает автоматического подтверждения тура,
@@ -151,7 +151,9 @@
         </div>
 
         <div class="rounded-3xl border border-neutral-300 bg-neutral-50 p-6">
-          <h2 class="text-xl font-semibold text-secondary-900">5. Ответственность за сведения</h2>
+          <h2 class="text-xl font-semibold text-secondary-900">
+            5. Ответственность за сведения
+          </h2>
           <div class="mt-4 space-y-3 leading-7 text-secondary-500">
             <p>
               Лицо, предоставившее информацию об объекте, несет ответственность за достоверность

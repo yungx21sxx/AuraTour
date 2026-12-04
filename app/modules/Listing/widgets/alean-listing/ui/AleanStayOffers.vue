@@ -1,31 +1,33 @@
 <script setup lang="ts">
-  import type { AleanCalculatedPrice } from '#shared/types/response/alean.response';
-  import BtnPrimary from '~/common/ui/base/BtnPrimary.vue';
-  import { formatDays } from '#shared/utils/wordForms';
-  import {
-    formatAccommodationString,
-    formatMoney,
-    roomsAvailableLabel,
-    servicesWithoutMeals,
-  } from '../lib/formatAleanRoom';
+import type { AleanCalculatedPrice } from '#shared/types/response/alean.response'
+import { formatDays } from '#shared/utils/wordForms'
+import BtnPrimary from '~/common/ui/base/BtnPrimary.vue'
+import {
+  formatAccommodationString,
+  formatMoney,
+  roomsAvailableLabel,
+  servicesWithoutMeals
+} from '../lib/formatAleanRoom'
 
-  defineProps<{
-    roomId: number;
-    prices: AleanCalculatedPrice[];
-  }>();
+defineProps<{
+  roomId: number
+  prices: AleanCalculatedPrice[]
+}>()
 
-  const emit = defineEmits<{
-    book: [price: AleanCalculatedPrice];
-  }>();
+const emit = defineEmits<{
+  book: [price: AleanCalculatedPrice]
+}>()
 
-  function extraServices(price: AleanCalculatedPrice) {
-    return servicesWithoutMeals(price.services, price.mealServices);
-  }
+function extraServices(price: AleanCalculatedPrice) {
+  return servicesWithoutMeals(price.services, price.mealServices)
+}
 </script>
 
 <template>
   <div class="flex flex-col gap-3 px-1 pb-4 pt-1">
-    <p class="mb-0 text-[15px] font-semibold text-secondary-900">Варианты проживания</p>
+    <p class="mb-0 text-[15px] font-semibold text-secondary-900">
+      Варианты проживания
+    </p>
     <article
       v-for="price of prices"
       :key="`${roomId}-${price.packetId}-${price.roomPlacingId}`"
@@ -43,26 +45,42 @@
           </div>
           <dl class="m-0 mt-3 grid gap-1 text-sm">
             <div v-if="price.placingName" class="flex gap-2">
-              <dt class="w-28 shrink-0 text-secondary-500">Размещение</dt>
-              <dd class="m-0 text-secondary-900">{{ formatAccommodationString(price.placingName) }}</dd>
+              <dt class="w-28 shrink-0 text-secondary-500">
+                Размещение
+              </dt>
+              <dd class="m-0 text-secondary-900">
+                {{ formatAccommodationString(price.placingName) }}
+              </dd>
             </div>
             <div class="flex gap-2">
-              <dt class="w-28 shrink-0 text-secondary-500">Срок</dt>
-              <dd class="m-0 text-secondary-900">{{ formatDays(price.nightsCount) }}</dd>
+              <dt class="w-28 shrink-0 text-secondary-500">
+                Срок
+              </dt>
+              <dd class="m-0 text-secondary-900">
+                {{ formatDays(price.nightsCount) }}
+              </dd>
             </div>
             <div v-if="price.available != null" class="flex gap-2">
-              <dt class="w-28 shrink-0 text-secondary-500">Номера</dt>
-              <dd class="m-0 text-secondary-900">{{ roomsAvailableLabel(price.available) }}</dd>
+              <dt class="w-28 shrink-0 text-secondary-500">
+                Номера
+              </dt>
+              <dd class="m-0 text-secondary-900">
+                {{ roomsAvailableLabel(price.available) }}
+              </dd>
             </div>
             <div v-if="price.mealServices?.length" class="flex gap-2">
-              <dt class="w-28 shrink-0 text-secondary-500">Питание</dt>
+              <dt class="w-28 shrink-0 text-secondary-500">
+                Питание
+              </dt>
               <dd class="m-0 text-secondary-900">
                 {{ price.mealServices.map((meal) => meal.name).join(', ') }}
               </dd>
             </div>
           </dl>
           <div v-if="extraServices(price).length || price.hotelOptionSpecial" class="mt-3">
-            <p class="m-0 text-sm font-semibold text-secondary-900">Дополнительно</p>
+            <p class="m-0 text-sm font-semibold text-secondary-900">
+              Дополнительно
+            </p>
             <ul
               v-if="extraServices(price).length"
               class="m-0 mt-1 flex list-none flex-col gap-1 p-0 text-sm text-secondary-900"

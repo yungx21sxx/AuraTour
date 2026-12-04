@@ -1,40 +1,42 @@
 <script setup lang="ts">
-  import type {
-    ICitySearchItem,
-    IListingTypeSearchItem,
-  } from '#shared/types/response/search.response';
-    import useShowListingCount from '~/common/lib/useShowListingCount';
-  
-  interface Props {
-    cities: ICitySearchItem[];
-    listingTypes: IListingTypeSearchItem[];
-    excludeTypes?: boolean;
-  }
+import type {
+  ICitySearchItem,
+  IListingTypeSearchItem
+} from '#shared/types/response/search.response'
+import useShowListingCount from '~/common/lib/useShowListingCount'
 
-  interface Emits {
-    (e: 'citySelect', city: ICitySearchItem): void;
-    (e: 'listingTypeSelect', type: IListingTypeSearchItem): void;
-  }
+interface Props {
+  cities: ICitySearchItem[]
+  listingTypes: IListingTypeSearchItem[]
+  excludeTypes?: boolean
+}
 
-  const props = withDefaults(defineProps<Props>(), { excludeTypes: false });
-  const emit = defineEmits<Emits>();
+interface Emits {
+  (e: 'citySelect', city: ICitySearchItem): void
+  (e: 'listingTypeSelect', type: IListingTypeSearchItem): void
+}
 
-  const showListingCount = useShowListingCount();
-  const slide = ref(1);
+const props = withDefaults(defineProps<Props>(), { excludeTypes: false })
+const emit = defineEmits<Emits>()
 
-  function onCitySelect(city: ICitySearchItem) {
-    emit('citySelect', city);
-  }
+const showListingCount = useShowListingCount()
+const slide = ref(1)
 
-  function onListingTypeSelect(type: IListingTypeSearchItem) {
-    emit('listingTypeSelect', type);
-  }
+function onCitySelect(city: ICitySearchItem) {
+  emit('citySelect', city)
+}
+
+function onListingTypeSelect(type: IListingTypeSearchItem) {
+  emit('listingTypeSelect', type)
+}
 </script>
 
 <template>
   <div>
     <div v-show="slide === 1">
-      <h4 class="mt-4">Популярные направления</h4>
+      <h4 class="mt-4">
+        Популярные направления
+      </h4>
       <div
         v-for="city in cities.slice(0, 6)"
         :key="city.id"
@@ -46,7 +48,9 @@
           <p>
             {{ city.cityName }}, <span>{{ city.regionName }}</span>
           </p>
-          <p v-if="showListingCount" class="ml-auto">{{ city.listingsCount }}</p>
+          <p v-if="showListingCount" class="ml-auto">
+            {{ city.listingsCount }}
+          </p>
         </div>
       </div>
       <UButton color="primary" variant="soft" class="mt-2 mb-2" @click="slide = 2">
@@ -54,7 +58,9 @@
         <UIcon name="i-lucide-circle-arrow-right" class="size-4 ml-1 inline" />
       </UButton>
       <div v-if="!excludeTypes">
-        <h4 class="mt-4">Типы жилья</h4>
+        <h4 class="mt-4">
+          Типы жилья
+        </h4>
         <div class="flex flex-wrap gap-3">
           <UButton
             v-for="type in listingTypes"
@@ -87,7 +93,9 @@
           <p>
             {{ city.cityName }}, <span>{{ city.regionName }}</span>
           </p>
-          <p v-if="showListingCount" class="ml-auto">{{ city.listingsCount }}</p>
+          <p v-if="showListingCount" class="ml-auto">
+            {{ city.listingsCount }}
+          </p>
         </div>
       </div>
     </div>

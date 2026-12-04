@@ -1,232 +1,244 @@
 <script setup lang="ts">
-  import { formatStayQuery } from '#shared/booking/stayQuery';
-  import useFavorites from '~/common/stores/useFavorites';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-  import { useListingPageContext } from '~/modules/Listing/features/listing-session';
-  import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue';
+import { formatStayQuery } from '#shared/booking/stayQuery'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import useFavorites from '~/common/stores/useFavorites'
+import { useListingPageContext } from '~/modules/Listing/features/listing-session'
+import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue'
 
-  const route = useRoute();
-  const { document, stay: booking, availability } = useListingPageContext();
-  const listing = computed(() =>
-    document.value?.source === 'MANUAL' ? document.value.listing : null,
-  );
-  const aleanListing = computed(() =>
-    document.value?.source === 'ALEAN' ? document.value.listing : null,
-  );
-  const listingSourceType = computed(() => document.value?.source ?? 'MANUAL');
-  const mainListingData = computed(() => document.value?.listing ?? null);
-  const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites();
-  const headerListingId = computed((): number | null => {
-    return mainListingData.value?.id ?? null;
-  });
-  const inFavorite = computed(() => {
-    return (
-      headerListingId.value !== null && favoriteListingIDs.value.includes(headerListingId.value)
-    );
-  });
+const route = useRoute()
+const { document, stay: booking, availability } = useListingPageContext()
+const listing = computed(() =>
+  document.value?.source === 'MANUAL'
+    ? document.value.listing
+    : null
+)
+const aleanListing = computed(() =>
+  document.value?.source === 'ALEAN'
+    ? document.value.listing
+    : null
+)
+const listingSourceType = computed(() => document.value?.source ?? 'MANUAL')
+const mainListingData = computed(() => document.value?.listing ?? null)
+const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites()
+const headerListingId = computed((): number | null => {
+  return mainListingData.value?.id ?? null
+})
+const inFavorite = computed(() => {
+  return (
+    headerListingId.value !== null && favoriteListingIDs.value.includes(headerListingId.value)
+  )
+})
 
-  const authUser = useAuthUser();
-  const shareOpen = ref(false);
+const authUser = useAuthUser()
+const shareOpen = ref(false)
 
-  const { isMobile } = useDevice();
+const { isMobile } = useDevice()
 
-  function catalogQuery(extra: Record<string, string | undefined> = {}) {
-    const params = new URLSearchParams();
-    const stayQuery = formatStayQuery(booking.value);
+function catalogQuery(extra: Record<string, string | undefined> = {}) {
+  const params = new URLSearchParams()
+  const stayQuery = formatStayQuery(booking.value)
 
-    params.set('adults', String(stayQuery.adults));
-    params.set('children', String(stayQuery.children));
+  params.set('adults', String(stayQuery.adults))
+  params.set('children', String(stayQuery.children))
 
-    if (stayQuery.checkIn) {
-      params.set('checkIn', String(stayQuery.checkIn));
-    }
-
-    if (stayQuery.checkOut) {
-      params.set('checkOut', String(stayQuery.checkOut));
-    }
-
-    const childrenAges = stayQuery.childrenAges;
-    if (Array.isArray(childrenAges)) {
-      for (const age of childrenAges) {
-        params.append('childrenAges', String(age));
-      }
-    } else if (childrenAges != null && childrenAges !== '') {
-      params.append('childrenAges', String(childrenAges));
-    }
-
-    for (const [key, value] of Object.entries(extra)) {
-      if (value) {
-        params.set(key, value);
-      }
-    }
-
-    const query = params.toString();
-
-    return query ? `?${query}` : '';
+  if (stayQuery.checkIn) {
+    params.set('checkIn', String(stayQuery.checkIn))
   }
 
-  const breadcrumbs = computed(() => {
-    const citySlug =
-      listingSourceType.value === 'ALEAN'
-        ? aleanListing.value?.city?.slug
-        : listing.value?.city?.slug;
-    const cityName =
-      listingSourceType.value === 'ALEAN'
-        ? aleanListing.value?.city?.name
-        : listing.value?.city?.name;
-    const isTourMode = availability.mode.value === 'tour';
-    const departCityCid =
-      typeof route.query.departCityCid === 'string' ? route.query.departCityCid.trim() : '';
+  if (stayQuery.checkOut) {
+    params.set('checkOut', String(stayQuery.checkOut))
+  }
 
-    if (isTourMode) {
-      const tourQuery = {
-        departCityCid: departCityCid || undefined,
-      };
+  const childrenAges = stayQuery.childrenAges
+  if (Array.isArray(childrenAges)) {
+    for (const age of childrenAges) {
+      params.append('childrenAges', String(age))
+    }
+  } else if (childrenAges != null && childrenAges !== '') {
+    params.append('childrenAges', String(childrenAges))
+  }
 
-      if (!citySlug || !cityName) {
-        return [
-          {
-            title: 'Туры',
-            disabled: false,
-            href: `/search/tours${catalogQuery(tourQuery)}`,
-          },
-        ];
-      }
+  for (const [key, value] of Object.entries(extra)) {
+    if (value) {
+      params.set(key, value)
+    }
+  }
 
-      return [
-        {
-          title: 'Туры',
-          disabled: false,
-          href: `/search/tours${catalogQuery(tourQuery)}`,
-        },
-        {
-          title: cityName,
-          disabled: false,
-          href: `/search/tours${catalogQuery({ ...tourQuery, citySlug })}`,
-        },
-      ];
+  const query = params.toString()
+
+  return query
+    ? `?${query}`
+    : ''
+}
+
+const breadcrumbs = computed(() => {
+  const citySlug
+    = listingSourceType.value === 'ALEAN'
+      ? aleanListing.value?.city?.slug
+      : listing.value?.city?.slug
+  const cityName
+    = listingSourceType.value === 'ALEAN'
+      ? aleanListing.value?.city?.name
+      : listing.value?.city?.name
+  const isTourMode = availability.mode.value === 'tour'
+  const departCityCid
+    = typeof route.query.departCityCid === 'string'
+      ? route.query.departCityCid.trim()
+      : ''
+
+  if (isTourMode) {
+    const tourQuery = {
+      departCityCid: departCityCid || undefined
     }
 
     if (!citySlug || !cityName) {
       return [
         {
-          title: 'Поиск',
+          title: 'Туры',
           disabled: false,
-          href: `/search${catalogQuery()}`,
-        },
-      ];
+          href: `/search/tours${catalogQuery(tourQuery)}`
+        }
+      ]
     }
 
     return [
       {
-        title: 'Поиск',
+        title: 'Туры',
         disabled: false,
-        href: `/search${catalogQuery()}`,
+        href: `/search/tours${catalogQuery(tourQuery)}`
       },
       {
         title: cityName,
         disabled: false,
-        href: `/search/city/${citySlug}${catalogQuery()}`,
-      },
-    ];
-  });
-
-  const listingLink = computed(() => {
-    if (!mainListingData.value) {
-      return '';
-    }
-
-    return listingSourceType.value === 'MANUAL'
-      ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}`
-      : `https://aura-tour-abkhazia.ru/hotel/${mainListingData.value.CID ?? ''}`;
-  });
-
-  async function copyToClipboard() {
-    if (!listingLink.value) {
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(listingLink.value);
-      alert('Ссылка скопирована в буфер обмена');
-    } catch (err) {
-      console.error('Ошибка при копировании: ', err);
-    }
-  }
-
-  const headerData = computed(() => {
-    const isManual = listingSourceType.value === 'MANUAL';
-    return {
-      id: isManual ? listing.value?.id : aleanListing.value?.id,
-      title: isManual ? listing.value?.title : aleanListing.value?.HotelName,
-      cityName: isManual
-        ? (listing.value?.city?.name ?? '')
-        : (aleanListing.value?.city?.name ?? ''),
-      address: isManual ? (listing.value?.address ?? '') : (aleanListing.value?.address ?? ''),
-      createdAt: isManual ? listing.value?.createdAt : aleanListing.value?.createdAt,
-    };
-  });
-  const ratingValue = computed(() => {
-    if (listingSourceType.value === 'ALEAN') {
-      return aleanListing.value?.reviewCount ? (aleanListing.value.averageRating ?? null) : null;
-    }
-
-    return listing.value?.averageRating ?? null;
-  });
-  const ratingLabel = computed(() => {
-    if (ratingValue.value == null) {
-      return '';
-    }
-
-    return ratingValue.value.toLocaleString('ru-RU', {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    });
-  });
-  const showRating = computed(() => ratingValue.value != null);
-  const formattedCreatedAt = computed(() => {
-    if (!headerData.value.createdAt) {
-      return '';
-    }
-
-    return new Date(headerData.value.createdAt).toLocaleDateString('ru-RU', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-  });
-
-  function addCurrentListingToFavorites() {
-    if (headerListingId.value === null) {
-      return;
-    }
-
-    addToFavorites(headerListingId.value);
-  }
-
-  function removeCurrentListingFromFavorites() {
-    if (headerListingId.value === null) {
-      return;
-    }
-
-    removeFromFavorites(headerListingId.value);
-  }
-
-  const seaDistance = computed(() => {
-    const isManual = listingSourceType.value === 'MANUAL';
-
-    if (isManual && listing.value?.seaDistance) {
-      return `${listing.value.seaDistance} м до моря`;
-    } else if (!isManual && aleanListing.value?.DistanceList) {
-      const seaItem = aleanListing.value.DistanceList.find((i) =>
-        i.Name.toLowerCase().includes('мор'),
-      );
-      if (seaItem) {
-        return `${seaItem.Distance} м до моря`;
+        href: `/search/tours${catalogQuery({ ...tourQuery, citySlug })}`
       }
+    ]
+  }
+
+  if (!citySlug || !cityName) {
+    return [
+      {
+        title: 'Поиск',
+        disabled: false,
+        href: `/search${catalogQuery()}`
+      }
+    ]
+  }
+
+  return [
+    {
+      title: 'Поиск',
+      disabled: false,
+      href: `/search${catalogQuery()}`
+    },
+    {
+      title: cityName,
+      disabled: false,
+      href: `/search/city/${citySlug}${catalogQuery()}`
     }
-    return null;
-  });
+  ]
+})
+
+const listingLink = computed(() => {
+  if (!mainListingData.value) {
+    return ''
+  }
+
+  return listingSourceType.value === 'MANUAL'
+    ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}`
+    : `https://aura-tour-abkhazia.ru/hotel/${mainListingData.value.CID ?? ''}`
+})
+
+async function copyToClipboard() {
+  if (!listingLink.value) {
+    return
+  }
+
+  try {
+    await navigator.clipboard.writeText(listingLink.value)
+    alert('Ссылка скопирована в буфер обмена')
+  } catch (err) {
+    console.error('Ошибка при копировании: ', err)
+  }
+}
+
+const headerData = computed(() => {
+  const isManual = listingSourceType.value === 'MANUAL'
+  return {
+    id: isManual ? listing.value?.id : aleanListing.value?.id,
+    title: isManual ? listing.value?.title : aleanListing.value?.HotelName,
+    cityName: isManual
+      ? (listing.value?.city?.name ?? '')
+      : (aleanListing.value?.city?.name ?? ''),
+    address: isManual
+      ? (listing.value?.address ?? '')
+      : (aleanListing.value?.address ?? ''),
+    createdAt: isManual ? listing.value?.createdAt : aleanListing.value?.createdAt
+  }
+})
+const ratingValue = computed(() => {
+  if (listingSourceType.value === 'ALEAN') {
+    return aleanListing.value?.reviewCount
+      ? (aleanListing.value.averageRating ?? null)
+      : null
+  }
+
+  return listing.value?.averageRating ?? null
+})
+const ratingLabel = computed(() => {
+  if (ratingValue.value == null) {
+    return ''
+  }
+
+  return ratingValue.value.toLocaleString('ru-RU', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  })
+})
+const showRating = computed(() => ratingValue.value != null)
+const formattedCreatedAt = computed(() => {
+  if (!headerData.value.createdAt) {
+    return ''
+  }
+
+  return new Date(headerData.value.createdAt).toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  })
+})
+
+function addCurrentListingToFavorites() {
+  if (headerListingId.value === null) {
+    return
+  }
+
+  addToFavorites(headerListingId.value)
+}
+
+function removeCurrentListingFromFavorites() {
+  if (headerListingId.value === null) {
+    return
+  }
+
+  removeFromFavorites(headerListingId.value)
+}
+
+const seaDistance = computed(() => {
+  const isManual = listingSourceType.value === 'MANUAL'
+
+  if (isManual && listing.value?.seaDistance) {
+    return `${listing.value.seaDistance} м до моря`
+  } else if (!isManual && aleanListing.value?.DistanceList) {
+    const seaItem = aleanListing.value.DistanceList.find(i =>
+      i.Name.toLowerCase().includes('мор')
+    )
+    if (seaItem) {
+      return `${seaItem.Distance} м до моря`
+    }
+  }
+  return null
+})
 </script>
 
 <template>

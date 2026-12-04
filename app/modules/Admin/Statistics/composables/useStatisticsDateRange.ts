@@ -1,73 +1,75 @@
-import { computed, ref } from 'vue';
 import type {
   StatisticsDateRange,
-  StatisticsDateRangeRequest,
-} from '~/modules/Admin/Statistics/types/statistics.types';
+  StatisticsDateRangeRequest
+} from '~/modules/Admin/Statistics/types/statistics.types'
+import { computed, ref } from 'vue'
 
 export default function useStatisticsDateRange() {
-  const datePickerModal = ref(false);
+  const datePickerModal = ref(false)
   const dateRange = ref<StatisticsDateRange>({
     start: null,
-    end: null,
-  });
+    end: null
+  })
 
   function getNormalizedDateRange(): StatisticsDateRange {
-    const { start, end } = dateRange.value;
+    const { start, end } = dateRange.value
 
     if (!start || !end) {
       return {
         start,
-        end,
-      };
+        end
+      }
     }
 
     return start <= end
       ? { start, end }
       : {
           start: end,
-          end: start,
-        };
+          end: start
+        }
   }
 
   function formatStatisticsDate(date: Date | string): string {
-    const dateObject = typeof date === 'string' ? new Date(date) : date;
-    const year = dateObject.getFullYear();
-    const month = String(dateObject.getMonth() + 1).padStart(2, '0');
-    const day = String(dateObject.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    const dateObject = typeof date === 'string'
+      ? new Date(date)
+      : date
+    const year = dateObject.getFullYear()
+    const month = String(dateObject.getMonth() + 1).padStart(2, '0')
+    const day = String(dateObject.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
   }
 
   function getRequestDateRange(): StatisticsDateRangeRequest {
-    const normalizedRange = getNormalizedDateRange();
+    const normalizedRange = getNormalizedDateRange()
 
     if (!normalizedRange.start || !normalizedRange.end) {
-      return {};
+      return {}
     }
 
-    const startDate = formatStatisticsDate(normalizedRange.start);
-    const endDate = formatStatisticsDate(normalizedRange.end);
+    const startDate = formatStatisticsDate(normalizedRange.start)
+    const endDate = formatStatisticsDate(normalizedRange.end)
 
-    const parsedStartDate = new Date(startDate);
-    const parsedEndDate = new Date(endDate);
+    const parsedStartDate = new Date(startDate)
+    const parsedEndDate = new Date(endDate)
 
     if (Number.isNaN(parsedStartDate.getTime()) || Number.isNaN(parsedEndDate.getTime())) {
-      return {};
+      return {}
     }
 
     return {
       startDate,
-      endDate,
-    };
+      endDate
+    }
   }
 
   function resetDates() {
     dateRange.value = {
       start: null,
-      end: null,
-    };
+      end: null
+    }
   }
 
-  const hasSelectedRange = computed(() => Boolean(dateRange.value.start && dateRange.value.end));
+  const hasSelectedRange = computed(() => Boolean(dateRange.value.start && dateRange.value.end))
 
   return {
     datePickerModal,
@@ -76,6 +78,6 @@ export default function useStatisticsDateRange() {
     getNormalizedDateRange,
     getRequestDateRange,
     hasSelectedRange,
-    resetDates,
-  };
+    resetDates
+  }
 }

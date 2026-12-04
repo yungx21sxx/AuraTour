@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import TourBookingScreen from '~/modules/Listing/widgets/tour-booking/ui/TourBookingScreen.vue';
+import TourBookingScreen from '~/modules/Listing/widgets/tour-booking/ui/TourBookingScreen.vue'
 
-  definePageMeta({
-    scrollToTop: true,
-  });
+definePageMeta({
+  scrollToTop: true
+})
 </script>
 
 <template>

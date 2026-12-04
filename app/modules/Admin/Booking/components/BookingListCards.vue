@@ -1,75 +1,80 @@
 <script setup lang="ts">
-  import type { BookingAdminListItemResponse } from '#shared/types/response/booking.response';
-  import { useIntersectionObserver } from '@vueuse/core';
-  import { ref, watch } from 'vue';
-  import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue';
+import type { BookingAdminListItemResponse } from '#shared/types/response/booking.response'
+import { useIntersectionObserver } from '@vueuse/core'
+import { ref, watch } from 'vue'
+import FullBookingItemAdmin from '~/modules/Admin/Booking/components/FullBookingItemAdmin.vue'
 
-  const props = defineProps<{
-    bookings: BookingAdminListItemResponse[];
-    loading: boolean;
-    empty: boolean;
-  }>();
+const props = defineProps<{
+  bookings: BookingAdminListItemResponse[]
+  loading: boolean
+  empty: boolean
+}>()
 
-  const emit = defineEmits<{
-    load: [event: { done: (status: 'ok' | 'empty' | 'loading' | 'error') => void }];
-    update: [];
-  }>();
+const emit = defineEmits<{
+  load: [event: { done: (status: 'ok' | 'empty' | 'loading' | 'error') => void }]
+  update: []
+}>()
 
-  const loadMoreRef = ref<HTMLElement | null>(null);
-  const loadingMore = ref(false);
-  const loadStopped = ref(false);
-  const loadError = ref(false);
-  const intersecting = ref(false);
+const loadMoreRef = ref<HTMLElement | null>(null)
+const loadingMore = ref(false)
+const loadStopped = ref(false)
+const loadError = ref(false)
+const intersecting = ref(false)
 
-  watch(
-    () => props.bookings,
-    (next, prev) => {
-      if (!prev) return;
-      const appended = next.length > prev.length && next[0]?.id === prev[0]?.id;
-      if (!appended) {
-        loadStopped.value = false;
-        loadError.value = false;
+watch(
+  () => props.bookings,
+  (next, prev) => {
+    if (!prev)
+      return
+    const appended = next.length > prev.length && next[0]?.id === prev[0]?.id
+    if (!appended) {
+      loadStopped.value = false
+      loadError.value = false
+    }
+  }
+)
+
+function requestLoad(force = false) {
+  if (loadStopped.value || loadingMore.value)
+    return
+  if (!force && !intersecting.value)
+    return
+  const lengthAtStart = props.bookings.length
+  loadingMore.value = true
+  loadError.value = false
+  emit('load', {
+    done(status) {
+      loadingMore.value = false
+      if (status === 'empty') {
+        loadStopped.value = true
+        return
       }
-    },
-  );
+      if (status === 'error') {
+        loadError.value = true
+        loadStopped.value = true
+        return
+      }
+      if (status === 'ok' && props.bookings.length !== lengthAtStart)
+        requestLoad()
+    }
+  })
+}
 
-  function requestLoad(force = false) {
-    if (loadStopped.value || loadingMore.value) return;
-    if (!force && !intersecting.value) return;
-    const lengthAtStart = props.bookings.length;
-    loadingMore.value = true;
-    loadError.value = false;
-    emit('load', {
-      done(status) {
-        loadingMore.value = false;
-        if (status === 'empty') {
-          loadStopped.value = true;
-          return;
-        }
-        if (status === 'error') {
-          loadError.value = true;
-          loadStopped.value = true;
-          return;
-        }
-        if (status === 'ok' && props.bookings.length !== lengthAtStart) requestLoad();
-      },
-    });
-  }
+useIntersectionObserver(
+  loadMoreRef,
+  (entries) => {
+    intersecting.value = entries.some(entry => entry.isIntersecting)
+    if (intersecting.value)
+      requestLoad()
+  },
+  { rootMargin: '200px' }
+)
 
-  useIntersectionObserver(
-    loadMoreRef,
-    (entries) => {
-      intersecting.value = entries.some((entry) => entry.isIntersecting);
-      if (intersecting.value) requestLoad();
-    },
-    { rootMargin: '200px' },
-  );
-
-  function retryLoad() {
-    loadStopped.value = false;
-    loadError.value = false;
-    requestLoad(true);
-  }
+function retryLoad() {
+  loadStopped.value = false
+  loadError.value = false
+  requestLoad(true)
+}
 </script>
 
 <template>

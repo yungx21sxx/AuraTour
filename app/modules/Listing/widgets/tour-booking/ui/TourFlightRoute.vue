@@ -1,121 +1,138 @@
 <script setup lang="ts">
-      import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto';
+import type { AleanTourFlightLeg } from '#shared/types/dto/alean-tour-availability.dto'
 
-  const props = defineProps<{
-    legs: AleanTourFlightLeg[];
-  }>();
+const props = defineProps<{
+  legs: AleanTourFlightLeg[]
+}>()
 
-  const months = [
-    'янв.',
-    'фев.',
-    'мар.',
-    'апр.',
-    'мая',
-    'июн.',
-    'июл.',
-    'авг.',
-    'сен.',
-    'окт.',
-    'ноя.',
-    'дек.',
-  ];
+const months = [
+  'янв.',
+  'фев.',
+  'мар.',
+  'апр.',
+  'мая',
+  'июн.',
+  'июл.',
+  'авг.',
+  'сен.',
+  'окт.',
+  'ноя.',
+  'дек.'
+]
 
-  function formatShortDate(value: string) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-    const month = match ? months[Number(match[2]) - 1] : '';
+function formatShortDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
+  const month = match
+    ? months[Number(match[2]) - 1]
+    : ''
 
-    if (!match || !month) {
-      return value;
-    }
-
-    return `${match[3]} ${month}`;
+  if (!match || !month) {
+    return value
   }
 
-  function formatDuration(value: string) {
-    const match = /^(\d{1,2}):(\d{2})/.exec(value.trim());
+  return `${match[3]} ${month}`
+}
 
-    if (!match) {
-      return value.trim();
-    }
+function formatDuration(value: string) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(value.trim())
 
-    const hours = Number(match[1]);
-    const minutes = Number(match[2]);
-
-    return [hours ? `${hours} ч` : '', minutes ? `${minutes} м` : ''].filter(Boolean).join(' ');
+  if (!match) {
+    return value.trim()
   }
 
-  function flightNumberLabel(value: string) {
-    const number = value.trim();
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
 
-    if (!number || /^рейс\b/i.test(number)) {
-      return number;
-    }
+  return [
+    hours
+      ? `${hours} ч`
+      : '',
+    minutes
+      ? `${minutes} м`
+      : ''
+  ].filter(Boolean).join(' ')
+}
 
-    return `Рейс №${number.replace(/^№\s*/, '')}`;
+function flightNumberLabel(value: string) {
+  const number = value.trim()
+
+  if (!number || /^рейс\b/i.test(number)) {
+    return number
   }
 
-  function airportName(value: string) {
-    return value.replace(/^аэропорт\s+/i, '').trim();
+  return `Рейс №${number.replace(/^№\s*/, '')}`
+}
+
+function airportName(value: string) {
+  return value.replace(/^аэропорт\s+/i, '').trim()
+}
+
+function point(leg: AleanTourFlightLeg, kind: 'departure' | 'arrival') {
+  const airport = kind === 'departure'
+    ? leg.departureAirport
+    : leg.arrivalAirport
+  const time = kind === 'departure'
+    ? leg.departureTime
+    : leg.arrivalTime
+
+  return {
+    time,
+    airport: airportName(airport),
+    date: formatShortDate(leg.date),
+    number: flightNumberLabel(leg.flightNumber)
   }
+}
 
-  function point(leg: AleanTourFlightLeg, kind: 'departure' | 'arrival') {
-    const airport = kind === 'departure' ? leg.departureAirport : leg.arrivalAirport;
-    const time = kind === 'departure' ? leg.departureTime : leg.arrivalTime;
-
-    return {
-      time,
-      airport: airportName(airport),
-      date: formatShortDate(leg.date),
-      number: flightNumberLabel(leg.flightNumber),
-    };
-  }
-
-  const views = computed(() =>
-    props.legs.map((leg) => ({
-      carrier: leg.carrier || 'Рейс',
-      duration: formatDuration(leg.duration),
-      from: point(leg, 'departure'),
-      to: point(leg, 'arrival'),
-    })),
-  );
+const views = computed(() =>
+  props.legs.map(leg => ({
+    carrier: leg.carrier || 'Рейс',
+    duration: formatDuration(leg.duration),
+    from: point(leg, 'departure'),
+    to: point(leg, 'arrival')
+  }))
+)
 </script>
 
 <template>
   <article class="flight-card">
     <div class="flight-card__legs">
-      <p v-if="!views.length" class="flight-card__missing">Рейс уточняется</p>
-        <div v-for="(leg, index) of views" :key="index" class="leg">
-          <p class="leg__carrier">{{ leg.carrier }}</p>
-          <div class="leg__point leg__point--from">
-            <span class="leg__time">{{ leg.from.time || '—' }}</span>
-            <template v-if="leg.from.airport">
-              <span class="leg__label">Аэропорт</span>
-              <span class="leg__airport">{{ leg.from.airport }}</span>
-            </template>
-            <span v-if="leg.from.date" class="leg__meta">{{ leg.from.date }}</span>
-            <span v-if="leg.from.number" class="leg__meta">{{ leg.from.number }}</span>
+      <p v-if="!views.length" class="flight-card__missing">
+        Рейс уточняется
+      </p>
+      <div v-for="(leg, index) of views" :key="index" class="leg">
+        <p class="leg__carrier">
+          {{ leg.carrier }}
+        </p>
+        <div class="leg__point leg__point--from">
+          <span class="leg__time">{{ leg.from.time || '—' }}</span>
+          <template v-if="leg.from.airport">
+            <span class="leg__label">Аэропорт</span>
+            <span class="leg__airport">{{ leg.from.airport }}</span>
+          </template>
+          <span v-if="leg.from.date" class="leg__meta">{{ leg.from.date }}</span>
+          <span v-if="leg.from.number" class="leg__meta">{{ leg.from.number }}</span>
+        </div>
+        <div class="leg__track">
+          <div class="leg__line" aria-hidden="true">
+            <span class="leg__dot" />
+            <span class="leg__rule" />
+            <UIcon name="i-lucide-plane" class="size-4 leg__plane text-primary-700" />
+            <span class="leg__rule" />
+            <span class="leg__dot" />
           </div>
-          <div class="leg__track">
-            <div class="leg__line" aria-hidden="true">
-              <span class="leg__dot" />
-              <span class="leg__rule" />
-              <UIcon name="i-lucide-plane" class="size-4 leg__plane text-primary-700" />
-              <span class="leg__rule" />
-              <span class="leg__dot" />
-            </div>
-            <span v-if="leg.duration" class="leg__duration">{{ leg.duration }}</span>
-          </div>
-          <div class="leg__point leg__point--to">
-            <span class="leg__time">{{ leg.to.time || '—' }}</span>
-            <template v-if="leg.to.airport">
-              <span class="leg__label">Аэропорт</span>
-              <span class="leg__airport">{{ leg.to.airport }}</span>
-            </template>
-            <span v-if="leg.to.date" class="leg__meta">{{ leg.to.date }}</span>
-            <span v-if="leg.to.number" class="leg__meta">{{ leg.to.number }}</span>
-          </div>
+          <span v-if="leg.duration" class="leg__duration">{{ leg.duration }}</span>
+        </div>
+        <div class="leg__point leg__point--to">
+          <span class="leg__time">{{ leg.to.time || '—' }}</span>
+          <template v-if="leg.to.airport">
+            <span class="leg__label">Аэропорт</span>
+            <span class="leg__airport">{{ leg.to.airport }}</span>
+          </template>
+          <span v-if="leg.to.date" class="leg__meta">{{ leg.to.date }}</span>
+          <span v-if="leg.to.number" class="leg__meta">{{ leg.to.number }}</span>
         </div>
       </div>
+    </div>
   </article>
 </template>
 

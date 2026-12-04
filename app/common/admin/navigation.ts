@@ -1,13 +1,12 @@
-
-import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes';
+import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes'
 
 export interface AdminNavigationItem {
-  title: string;
-  description: string;
-  to: string;
-  icon: string;
-  group: 'overview' | 'work' | 'management';
-  scopes: readonly SCOPES[];
+  title: string
+  description: string
+  to: string
+  icon: string
+  group: 'overview' | 'work' | 'management'
+  scopes: readonly SCOPES[]
 }
 
 export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
@@ -17,7 +16,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin',
     icon: 'i-lucide-layout-dashboard',
     group: 'overview',
-    scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
+    scopes: [SCOPES.ADMIN, SCOPES.MANAGER]
   },
   {
     title: 'Мой профиль',
@@ -25,7 +24,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/user/:id',
     icon: 'i-lucide-user',
     group: 'overview',
-    scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
+    scopes: [SCOPES.ADMIN, SCOPES.MANAGER]
   },
   {
     title: 'Пользователи',
@@ -33,7 +32,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/users',
     icon: 'i-lucide-user-search',
     group: 'management',
-    scopes: [SCOPES.ADMIN],
+    scopes: [SCOPES.ADMIN]
   },
   {
     title: 'Статистика',
@@ -41,7 +40,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/statistics',
     icon: 'i-lucide-chart-column',
     group: 'management',
-    scopes: [SCOPES.ADMIN],
+    scopes: [SCOPES.ADMIN]
   },
   {
     title: 'SEO-страницы',
@@ -49,7 +48,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/seo-pages',
     icon: 'i-lucide-file-text',
     group: 'management',
-    scopes: [SCOPES.ADMIN],
+    scopes: [SCOPES.ADMIN]
   },
   {
     title: 'Импорт объектов Alean',
@@ -57,7 +56,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/alean-import',
     icon: 'i-lucide-cloud-upload',
     group: 'management',
-    scopes: [SCOPES.ADMIN],
+    scopes: [SCOPES.ADMIN]
   },
   {
     title: 'Цены Alean',
@@ -65,7 +64,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/alean-prices',
     icon: 'i-lucide-dollar-sign',
     group: 'management',
-    scopes: [SCOPES.ADMIN],
+    scopes: [SCOPES.ADMIN]
   },
   {
     title: 'Объекты на модерации',
@@ -73,7 +72,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/moderation',
     icon: 'i-lucide-shield',
     group: 'management',
-    scopes: [SCOPES.ADMIN],
+    scopes: [SCOPES.ADMIN]
   },
   {
     title: 'Бронирования',
@@ -81,7 +80,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/bookings',
     icon: 'i-lucide-clipboard-clock',
     group: 'work',
-    scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
+    scopes: [SCOPES.ADMIN, SCOPES.MANAGER]
   },
   {
     title: 'Туры',
@@ -89,7 +88,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/tours',
     icon: 'i-lucide-plane',
     group: 'work',
-    scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
+    scopes: [SCOPES.ADMIN, SCOPES.MANAGER]
   },
   {
     title: 'Создать объект',
@@ -97,7 +96,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/create-listing',
     icon: 'i-lucide-circle-plus',
     group: 'work',
-    scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
+    scopes: [SCOPES.ADMIN, SCOPES.MANAGER]
   },
   {
     title: 'Найти объект',
@@ -105,19 +104,23 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     to: '/admin/listing-search',
     icon: 'i-lucide-map',
     group: 'work',
-    scopes: [SCOPES.ADMIN, SCOPES.MANAGER],
-  },
-];
+    scopes: [SCOPES.ADMIN, SCOPES.MANAGER]
+  }
+]
 
 export function getAdminNavigationItems(
   role: string | null | undefined,
-  userId?: number | null,
+  userId?: number | null
 ): AdminNavigationItem[] {
-  return ADMIN_NAVIGATION_ITEMS.filter((item) => hasRequiredScopes(item.scopes, role)).flatMap(
+  return ADMIN_NAVIGATION_ITEMS.filter(item => hasRequiredScopes(item.scopes, role)).flatMap(
     (item) => {
-      if (item.to !== '/admin/user/:id') return [item];
-      if (!userId) return [];
-      return [{ ...item, to: `/admin/user/${userId}` }];
-    },
-  );
+      if (item.to !== '/admin/user/:id')
+        return [item]
+      if (!userId)
+        return []
+      return [
+        { ...item, to: `/admin/user/${userId}` }
+      ]
+    }
+  )
 }

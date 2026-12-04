@@ -1,12 +1,12 @@
 <script setup lang="ts">
-    </script>
+</script>
 
 <template>
   <div class="wrapper cards">
     <UCard class="card">
       <NuxtIcon name="transfer" filled class="card__icon" />
       <p class="card__text">
-        Предоставляем трансферы <br />
+        Предоставляем трансферы <br>
         из Сочи
       </p>
       <UButton variant="link" color="primary">
@@ -17,7 +17,7 @@
     <UCard class="card">
       <NuxtIcon name="photo" filled class="card__icon" />
       <p class="card__text">
-        Проводим индивидуальные <br />
+        Проводим индивидуальные <br>
         и групповые экскурсии
       </p>
       <UButton variant="link" color="primary">
@@ -28,7 +28,7 @@
     <UCard class="card">
       <NuxtIcon name="promo" filled class="card__icon" />
       <p class="card__text">
-        Бонусная программа, <br />
+        Бонусная программа, <br>
         бесплатные экскурсии
       </p>
       <UButton variant="link" color="primary">

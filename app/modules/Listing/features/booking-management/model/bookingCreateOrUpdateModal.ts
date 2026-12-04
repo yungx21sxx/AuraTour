@@ -1,96 +1,96 @@
-import { formatLocalDate } from '#shared/booking/stayQuery';
-import type { BookingCreateDTO } from '#shared/types/dto/booking.dto';
-import type { PricePeriodResponse } from '#shared/types/response/listing.response';
-import { PriceUtils } from '#shared/utils/price.utils';
-import { readApiErrorMessages } from '~/common/api/client';
-import { PREPAY_PERCENT } from '~/common/lib/listing/constants';
-import type { ListingSourceType } from '~/modules/Listing/entities/listing/model/listing.store.types';
+import type { BookingCreateDTO } from '#shared/types/dto/booking.dto'
+import type { PricePeriodResponse } from '#shared/types/response/listing.response'
 import type {
   ListingBookingItemAdminResponse,
-  ListingBookingUserResponse,
-} from '~/common/types/booking-admin';
+  ListingBookingUserResponse
+} from '~/common/types/booking-admin'
+import type { ListingSourceType } from '~/modules/Listing/entities/listing/model/listing.store.types'
+import { formatLocalDate } from '#shared/booking/stayQuery'
+import { PriceUtils } from '#shared/utils/price.utils'
+import { readApiErrorMessages } from '~/common/api/client'
+import { PREPAY_PERCENT } from '~/common/lib/listing/constants'
 
 export type EditableListingBooking = ListingBookingItemAdminResponse & {
-  roomCategory?: { id: number } | null;
-};
+  roomCategory?: { id: number } | null
+}
 
-export type BookingFormData = {
-  userName: string;
-  userSurname: string;
-  userPatronymic: string;
-  userPhone: string;
-  status: ListingBookingItemAdminResponse['status'];
-  adults: number;
-  childrens: number;
-  comment: string;
-  transfer: boolean;
-  transferComment: string;
-};
+export interface BookingFormData {
+  userName: string
+  userSurname: string
+  userPatronymic: string
+  userPhone: string
+  status: ListingBookingItemAdminResponse['status']
+  adults: number
+  childrens: number
+  comment: string
+  transfer: boolean
+  transferComment: string
+}
 
-export type BookingDateRange = {
-  start: Date | null;
-  end: Date | null;
-};
+export interface BookingDateRange {
+  start: Date | null
+  end: Date | null
+}
 
-export type BookingFormState = {
-  formData: BookingFormData;
-  userEmail: string | null;
-  bonusApplied: boolean;
-  dateRange: BookingDateRange;
-  chosenRoomId: number | null;
-  chosenUserId: number | null;
-  chosenUser: ListingBookingUserResponse | null;
-};
+export interface BookingFormState {
+  formData: BookingFormData
+  userEmail: string | null
+  bonusApplied: boolean
+  dateRange: BookingDateRange
+  chosenRoomId: number | null
+  chosenUserId: number | null
+  chosenUser: ListingBookingUserResponse | null
+}
 
-export type BookingCalculatedPrices = {
-  totalPrice: number;
-  prepay: number;
-  bonusApplied: boolean;
-  bonusAppliedCount: number;
-  totalPriceWithBonus: number;
-  prepayWithBonus: number;
-  nightsCount: number;
-  dailyPrice?: number;
-};
+export interface BookingCalculatedPrices {
+  totalPrice: number
+  prepay: number
+  bonusApplied: boolean
+  bonusAppliedCount: number
+  totalPriceWithBonus: number
+  prepayWithBonus: number
+  nightsCount: number
+  dailyPrice?: number
+}
 
-type ManualBookingPriceSource = {
-  sourceType: 'MANUAL';
-  pricePeriods: PricePeriodResponse[];
-  minPrice: number | null;
-};
+interface ManualBookingPriceSource {
+  sourceType: 'MANUAL'
+  pricePeriods: PricePeriodResponse[]
+  minPrice: number | null
+}
 
-type AleanBookingPriceSource = {
-  sourceType: 'ALEAN';
-  minPrice: number | null;
-};
+interface AleanBookingPriceSource {
+  sourceType: 'ALEAN'
+  minPrice: number | null
+}
 
-export type BookingPriceSource = ManualBookingPriceSource | AleanBookingPriceSource;
+export type BookingPriceSource = ManualBookingPriceSource | AleanBookingPriceSource
 
-type ValidationRule<T = unknown> = (value: T) => boolean | string;
+type ValidationRule<T = unknown> = (value: T) => boolean | string
 
 export const BOOKING_STATUS_OPTIONS = [
   { value: 'PENDING', text: 'В ожидании' },
   { value: 'CONFIRMED', text: 'Подтверждено' },
   { value: 'CANCELLED', text: 'Отменено' },
-  { value: 'COMPLETED', text: 'Завершено' },
-] as const;
+  { value: 'COMPLETED', text: 'Завершено' }
+] as const
 
 export const bookingFormRules = {
   required: (value: unknown) => Boolean(value) || 'Обязательное поле',
   minLength:
     (length: number): ValidationRule<string> =>
-    (value) =>
-      (Boolean(value) && value.length >= length) || `Минимум ${length} символа`,
+      value =>
+        (Boolean(value) && value.length >= length) || `Минимум ${length} символа`,
   minValue:
     (min: number): ValidationRule<number> =>
-    (value) =>
-      value >= min || `Минимальное значение ${min}`,
+      value =>
+        value >= min || `Минимальное значение ${min}`,
   nonNegative: (value: number) => value >= 0 || 'Значение не может быть отрицательным',
   phone: (value: string) => {
-    const phoneRegex = /^\+?\d{10,15}$/;
-    return phoneRegex.test(value) || 'Некорректный формат телефона';
-  },
-};
+    const phoneRegex = /^\+?\d{10,15}$/
+    return phoneRegex.test(value) || 'Некорректный формат телефона'
+  }
+}
 
 export function createEmptyBookingFormData(): BookingFormData {
   return {
@@ -103,13 +103,13 @@ export function createEmptyBookingFormData(): BookingFormData {
     childrens: 0,
     comment: '',
     transfer: false,
-    transferComment: '',
-  };
+    transferComment: ''
+  }
 }
 
 export function createBookingFormState(
   booking: EditableListingBooking | null,
-  listingSourceType: ListingSourceType,
+  listingSourceType: ListingSourceType
 ): BookingFormState {
   if (!booking) {
     return {
@@ -118,12 +118,12 @@ export function createBookingFormState(
       bonusApplied: false,
       dateRange: {
         start: null,
-        end: null,
+        end: null
       },
       chosenRoomId: null,
       chosenUserId: null,
-      chosenUser: null,
-    };
+      chosenUser: null
+    }
   }
 
   return {
@@ -137,19 +137,21 @@ export function createBookingFormState(
       childrens: booking.childrens || 0,
       comment: booking.comment || '',
       transfer: booking.transfer || false,
-      transferComment: booking.transferComment || '',
+      transferComment: booking.transferComment || ''
     },
     userEmail: booking.userEmail || null,
     bonusApplied: booking.bonusApplied,
     dateRange: {
       start: new Date(booking.checkIn),
-      end: new Date(booking.checkOut),
+      end: new Date(booking.checkOut)
     },
     chosenRoomId:
-      listingSourceType === 'MANUAL' ? booking.room?.id || null : booking.roomCategory?.id || null,
+      listingSourceType === 'MANUAL'
+        ? booking.room?.id || null
+        : booking.roomCategory?.id || null,
     chosenUserId: booking.user?.id || null,
-    chosenUser: booking.user,
-  };
+    chosenUser: booking.user
+  }
 }
 
 // Редактирование показывает суммы, которые уже лежат в брони.
@@ -162,40 +164,42 @@ function storedBookingPrices(bookingToUpdate: EditableListingBooking): BookingCa
     bonusAppliedCount: bookingToUpdate.bonusAppliedCount,
     totalPriceWithBonus: bookingToUpdate.totalPriceWithBonus,
     prepayWithBonus: bookingToUpdate.prepayWithBonus,
-    nightsCount: bookingToUpdate.nightsCount,
-  };
+    nightsCount: bookingToUpdate.nightsCount
+  }
 }
 
 // Создание считает периоды заново. Доп. место сюда не входит:
 // админская форма исторически считает только ночной тариф.
 function calculatePeriodBookingPrices(params: {
-  dateRange: { start: Date; end: Date };
-  priceSource: BookingPriceSource;
-  bonusApplied: boolean;
-  chosenUser: ListingBookingUserResponse | null;
+  dateRange: { start: Date, end: Date }
+  priceSource: BookingPriceSource
+  bonusApplied: boolean
+  chosenUser: ListingBookingUserResponse | null
 }): BookingCalculatedPrices | null {
-  const { dateRange, priceSource, bonusApplied, chosenUser } = params;
-  const priceUtils = new PriceUtils();
-  const calculationResult =
-    priceSource.sourceType === 'MANUAL'
+  const { dateRange, priceSource, bonusApplied, chosenUser } = params
+  const priceUtils = new PriceUtils()
+  const calculationResult
+    = priceSource.sourceType === 'MANUAL'
       ? priceUtils.calculateManualPrices(
           priceSource.pricePeriods,
           priceSource.minPrice,
           dateRange.start,
-          dateRange.end,
+          dateRange.end
         )
-      : priceUtils.calculateAleanPrices([], priceSource.minPrice, dateRange.start, dateRange.end);
+      : priceUtils.calculateAleanPrices([], priceSource.minPrice, dateRange.start, dateRange.end)
 
   if (!calculationResult) {
-    return null;
+    return null
   }
 
-  const withBonus = bonusApplied && Boolean(chosenUser && chosenUser.bonusPoints > 0);
-  const userBonusPoints = chosenUser?.bonusPoints || 0;
-  const bonusAppliedCount = withBonus ? Math.min(userBonusPoints, calculationResult.totalPrice) : 0;
-  const totalPriceWithBonus = calculationResult.totalPrice - bonusAppliedCount;
-  const prepay = parseInt((calculationResult.totalPrice * PREPAY_PERCENT).toFixed(0), 10);
-  const prepayWithBonus = parseInt((totalPriceWithBonus * PREPAY_PERCENT).toFixed(0), 10);
+  const withBonus = bonusApplied && Boolean(chosenUser && chosenUser.bonusPoints > 0)
+  const userBonusPoints = chosenUser?.bonusPoints || 0
+  const bonusAppliedCount = withBonus
+    ? Math.min(userBonusPoints, calculationResult.totalPrice)
+    : 0
+  const totalPriceWithBonus = calculationResult.totalPrice - bonusAppliedCount
+  const prepay = parseInt((calculationResult.totalPrice * PREPAY_PERCENT).toFixed(0), 10)
+  const prepayWithBonus = parseInt((totalPriceWithBonus * PREPAY_PERCENT).toFixed(0), 10)
 
   return {
     totalPrice: calculationResult.totalPrice,
@@ -205,51 +209,51 @@ function calculatePeriodBookingPrices(params: {
     totalPriceWithBonus,
     prepayWithBonus,
     nightsCount: calculationResult.nightsCount,
-    dailyPrice: calculationResult.dailyPrice,
-  };
+    dailyPrice: calculationResult.dailyPrice
+  }
 }
 
 export function calculateBookingPrices(params: {
-  bookingToUpdate: EditableListingBooking | null;
-  dateRange: BookingDateRange;
-  priceSource: BookingPriceSource | null;
-  bonusApplied: boolean;
-  chosenUser: ListingBookingUserResponse | null;
+  bookingToUpdate: EditableListingBooking | null
+  dateRange: BookingDateRange
+  priceSource: BookingPriceSource | null
+  bonusApplied: boolean
+  chosenUser: ListingBookingUserResponse | null
 }): BookingCalculatedPrices | null {
-  const { bookingToUpdate, dateRange, priceSource, bonusApplied, chosenUser } = params;
+  const { bookingToUpdate, dateRange, priceSource, bonusApplied, chosenUser } = params
 
   if (!dateRange.start || !dateRange.end || !priceSource) {
-    return null;
+    return null
   }
 
   if (bookingToUpdate) {
-    return storedBookingPrices(bookingToUpdate);
+    return storedBookingPrices(bookingToUpdate)
   }
 
   return calculatePeriodBookingPrices({
     dateRange: {
       start: dateRange.start,
-      end: dateRange.end,
+      end: dateRange.end
     },
     priceSource,
     bonusApplied,
-    chosenUser,
-  });
+    chosenUser
+  })
 }
 
 export function buildBookingCreateDto(params: {
-  formData: BookingFormData;
+  formData: BookingFormData
   dateRange: {
-    start: Date;
-    end: Date;
-  };
-  chosenUserId: number | null;
-  chosenUser: ListingBookingUserResponse | null;
-  bonusApplied: boolean;
-  calculatedPrices: BookingCalculatedPrices;
-  listingId: number;
-  roomId: number | null;
-  userEmail: string | null;
+    start: Date
+    end: Date
+  }
+  chosenUserId: number | null
+  chosenUser: ListingBookingUserResponse | null
+  bonusApplied: boolean
+  calculatedPrices: BookingCalculatedPrices
+  listingId: number
+  roomId: number | null
+  userEmail: string | null
 }): BookingCreateDTO {
   const dto: BookingCreateDTO = {
     ...params.formData,
@@ -270,29 +274,29 @@ export function buildBookingCreateDto(params: {
     status: params.formData.status,
     aleanRoomId: null,
     aleanBookingPacket: null,
-    guests: [],
-  };
-
-  if (params.userEmail && params.userEmail.trim() !== '') {
-    dto.userEmail = params.userEmail;
+    guests: []
   }
 
-  return dto;
+  if (params.userEmail && params.userEmail.trim() !== '') {
+    dto.userEmail = params.userEmail
+  }
+
+  return dto
 }
 
 export function applySelectedUserToFormData(
   formData: BookingFormData,
-  user: ListingBookingUserResponse,
+  user: ListingBookingUserResponse
 ): BookingFormData {
   return {
     ...formData,
     userName: user.name,
     userSurname: user.surname,
     userPatronymic: user.patronymic || '',
-    userPhone: user.phone || '',
-  };
+    userPhone: user.phone || ''
+  }
 }
 
 export function extractBookingErrorMessages(error: unknown): string[] {
-  return readApiErrorMessages(error, 'Не удалось сохранить бронирование');
+  return readApiErrorMessages(error, 'Не удалось сохранить бронирование')
 }

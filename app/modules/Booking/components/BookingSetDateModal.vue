@@ -1,113 +1,116 @@
 <script setup lang="ts">
-      import { DatePicker as VCalendarDatePicker } from 'v-calendar';
-  import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils';
-  import AppModal from '~/common/ui/base/AppModal.vue';
+import { DatePicker as VCalendarDatePicker } from 'v-calendar'
+import AppModal from '~/common/ui/base/AppModal.vue'
+import { useBookingQueryUtils } from '~/modules/Booking/composables/useBookingQueryUtils'
 
-  const AsyncDatePicker = defineAsyncComponent(() =>
-    import('v-calendar').then((m) => m.DatePicker),
-  );
+const props = defineProps<Props>()
 
-  interface Props {
-    modelValue: boolean;
-    dateFrom: Date | null;
-    dateTo: Date | null;
-  }
+const emit = defineEmits<Emits>()
 
-  interface Emits {
-    (e: 'update:modelValue', value: boolean): void;
-    (e: 'save', dates: { from: Date; to: Date }): void;
-  }
+const AsyncDatePicker = defineAsyncComponent(() =>
+  import('v-calendar').then(m => m.DatePicker)
+)
 
-  const props = defineProps<Props>();
-  const emit = defineEmits<Emits>();
+interface Props {
+  modelValue: boolean
+  dateFrom: Date | null
+  dateTo: Date | null
+}
 
-  const { isMobileOrTablet } = useDevice();
-  const isMobile = computed(() => Boolean(isMobileOrTablet));
-  const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils();
+interface Emits {
+  (e: 'update:modelValue', value: boolean): void
+  (e: 'save', dates: { from: Date, to: Date }): void
+}
 
-  const isOpen = computed({
-    get: () => props.modelValue,
-    set: (value: boolean) => emit('update:modelValue', value),
-  });
+const { isMobileOrTablet } = useDevice()
+const isMobile = computed(() => Boolean(isMobileOrTablet))
+const { beautifyDate, calculateDaysBetweenDates } = useBookingQueryUtils()
 
-  const range = ref<any>({
-    start: props.dateFrom ?? null,
-    end: props.dateTo ?? null,
-  });
+const isOpen = computed({
+  get: () => props.modelValue,
+  set: (value: boolean) => emit('update:modelValue', value)
+})
 
-  const error = ref(false);
-  const calendarReady = ref(!isMobile.value);
-  const calendarDelayTimer = ref<ReturnType<typeof setTimeout> | null>(null);
+const range = ref<any>({
+  start: props.dateFrom ?? null,
+  end: props.dateTo ?? null
+})
 
-  watch(
-    () => [props.dateFrom, props.dateTo],
-    ([newFrom, newTo]) => {
-      range.value = {
-        start: newFrom ?? null,
-        end: newTo ?? null,
-      };
-    },
-  );
+const error = ref(false)
+const calendarReady = ref(!isMobile.value)
+const calendarDelayTimer = ref<ReturnType<typeof setTimeout> | null>(null)
 
-  function save() {
-    if (!range.value.start || !range.value.end) {
-      error.value = true;
-      return;
+watch(
+  () => [props.dateFrom, props.dateTo],
+  ([newFrom, newTo]) => {
+    range.value = {
+      start: newFrom ?? null,
+      end: newTo ?? null
     }
-    error.value = false;
-    emit('save', {
-      from: range.value.start,
-      to: range.value.end,
-    });
-    emit('update:modelValue', false);
+  }
+)
+
+function save() {
+  if (!range.value.start || !range.value.end) {
+    error.value = true
+    return
+  }
+  error.value = false
+  emit('save', {
+    from: range.value.start,
+    to: range.value.end
+  })
+  emit('update:modelValue', false)
+}
+
+const initialPage = computed(() => {
+  if (isMobile.value) {
+    const now = new Date()
+    return {
+      month: now.getMonth() + 1,
+      year: now.getFullYear()
+    }
   }
 
-  const initialPage = computed(() => {
-    if (isMobile.value) {
-      const now = new Date();
-      return {
-        month: now.getMonth() + 1,
-        year: now.getFullYear(),
-      };
+  return undefined
+})
+
+const today = new Date()
+
+const maxDate = new Date()
+maxDate.setFullYear(today.getFullYear() + 1)
+
+const datePickerComponent = computed(() =>
+  isMobile.value ? AsyncDatePicker : VCalendarDatePicker
+)
+
+watch(
+  () => [isOpen.value, isMobile.value],
+  ([open, mobile]) => {
+    if (calendarDelayTimer.value) {
+      clearTimeout(calendarDelayTimer.value)
+      calendarDelayTimer.value = null
     }
-
-    return undefined;
-  });
-
-  const today = new Date();
-
-  const maxDate = new Date();
-  maxDate.setFullYear(today.getFullYear() + 1);
-
-  const datePickerComponent = computed(() =>
-    isMobile.value ? AsyncDatePicker : VCalendarDatePicker,
-  );
-
-  watch(
-    () => [isOpen.value, isMobile.value],
-    ([open, mobile]) => {
-      if (calendarDelayTimer.value) {
-        clearTimeout(calendarDelayTimer.value);
-        calendarDelayTimer.value = null;
-      }
-      if (!mobile) {
-        calendarReady.value = true;
-        return;
-      }
-      calendarReady.value = false;
-      calendarDelayTimer.value = setTimeout(() => {
-        calendarReady.value = Boolean(open);
-        calendarDelayTimer.value = null;
-      }, 250);
-    },
-    { immediate: true },
-  );
+    if (!mobile) {
+      calendarReady.value = true
+      return
+    }
+    calendarReady.value = false
+    calendarDelayTimer.value = setTimeout(() => {
+      calendarReady.value = Boolean(open)
+      calendarDelayTimer.value = null
+    }, 250)
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
   <AppModal v-model:open="isOpen" title="Выберите даты" modal-class="max-w-[600px]">
     <div v-if="!range.start && !range.end" class="mb-4">
-      <p class="m-0 text-sm text-secondary-500">Введите даты поездки чтобы увидеть цены</p>
+      <p class="m-0 text-sm text-secondary-500">
+        Введите даты поездки чтобы увидеть цены
+      </p>
     </div>
     <div v-else class="mb-4">
       <p class="m-0 text-base font-semibold text-secondary-900">

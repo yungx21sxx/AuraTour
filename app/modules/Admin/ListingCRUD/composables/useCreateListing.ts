@@ -1,75 +1,78 @@
-import { storeToRefs } from 'pinia';
-
-import { useTelegram } from '~/common/lib/useTelegram';
-import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore';
 import type {
   InitialDataResponse,
-  ManagerOption,
-} from '#shared/types/response/listing-update-data.response';
+  ManagerOption
+} from '#shared/types/response/listing-update-data.response'
+
+import type { ListingUserRole } from '~/modules/Admin/ListingCRUD/utils/listingForm'
+import { storeToRefs } from 'pinia'
+import { apiFetch } from '~/common/api/client'
+import { useTelegram } from '~/common/lib/useTelegram'
+import { useListingFormStore } from '~/modules/Admin/ListingCRUD/stores/useListingFormStore'
 import {
-  buildListingPayload,
-  type ListingUserRole,
-} from '~/modules/Admin/ListingCRUD/utils/listingForm';
-import { apiFetch } from '~/common/api/client';
+  buildListingPayload
+
+} from '~/modules/Admin/ListingCRUD/utils/listingForm'
 
 export default function useCreateListing() {
-  const listingFormStore = useListingFormStore();
-  const { sendListingValidationMassage } = useTelegram();
+  const listingFormStore = useListingFormStore()
+  const { sendListingValidationMassage } = useTelegram()
 
   async function fetchInitialData() {
     const [listingProperties, managers] = await Promise.all([
       apiFetch<InitialDataResponse>('/api/listing/admin/create-initial-data'),
-      apiFetch<ManagerOption[]>('/api/users/load-managers'),
-    ]);
+      apiFetch<ManagerOption[]>('/api/users/load-managers')
+    ])
 
-    listingFormStore.setInitialData(listingProperties, managers);
+    listingFormStore.setInitialData(listingProperties, managers)
   }
 
   async function initCreateListingForm() {
-    listingFormStore.resetState();
-    await fetchInitialData();
+    listingFormStore.resetState()
+    await fetchInitialData()
   }
 
   async function createListing(userRole: ListingUserRole, managerName?: string) {
     const { errors, payload } = buildListingPayload(
       listingFormStore.formData,
-      userRole === 'ADMIN',
-    );
+      userRole === 'ADMIN'
+    )
 
     if (errors.length > 0 || !payload) {
-      listingFormStore.setErrorMessages(errors);
-      return null;
+      listingFormStore.setErrorMessages(errors)
+      return null
     }
 
     try {
-      listingFormStore.isLoading = true;
+      listingFormStore.isLoading = true
 
       const listingResponse = await apiFetch<{ id: number }>('/api/listing/admin/create', {
         method: 'POST',
         body: payload,
-        alerts: true,
-      });
+        alerts: true
+      })
 
       if (['TOURIST', 'LANDLORD', 'MANAGER'].includes(userRole)) {
         await sendListingValidationMassage(
           'create',
           listingResponse.id,
-          userRole === 'MANAGER' ? managerName : undefined,
-        );
+          userRole === 'MANAGER'
+            ? managerName
+            : undefined
+        )
       }
 
-      listingFormStore.clearDraft();
+      listingFormStore.clearDraft()
       await navigateTo({
-        path: `/listing/${listingResponse.id}`,
-      });
+        path: `/listing/${listingResponse.id}`
+      })
 
-      return listingResponse;
+      return listingResponse
     } catch (error) {
-      console.error('Failed to create listing', error);
-      listingFormStore.setErrorMessages(['Что-то пошло не так']);
-      return null;
+      console.error('Failed to create listing', error)
+      listingFormStore.setErrorMessages(['Что-то пошло не так'])
+      return null
     } finally {
-      listingFormStore.isLoading = false;
+      listingFormStore.isLoading = false
     }
   }
 
@@ -80,6 +83,6 @@ export default function useCreateListing() {
     restoreDraft: listingFormStore.restoreDraft,
     persistDraft: listingFormStore.persistDraft,
     clearDraft: listingFormStore.clearDraft,
-    createListing,
-  };
+    createListing
+  }
 }

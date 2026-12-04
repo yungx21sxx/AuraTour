@@ -1,255 +1,256 @@
 <script setup lang="ts">
-import { SCOPES } from '#shared/auth/scopes';
 import type {
-AleanImportEvent,
-AleanImportLogItem,
-AleanImportSnapshot,
-} from '#shared/types/admin/alean-import';
-    import { apiFetch } from '~/common/api/client';
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN],
-  });
+  AleanImportEvent,
+  AleanImportLogItem,
+  AleanImportSnapshot
+} from '#shared/types/admin/alean-import'
+import { SCOPES } from '#shared/auth/scopes'
+import { apiFetch } from '~/common/api/client'
 
-  const STORAGE_KEY = 'admin:alean-import:last-snapshot';
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN]
+})
 
-  function createEmptySnapshot(): AleanImportSnapshot {
-    return {
-      runId: null,
-      isRunning: false,
-      phase: 'idle',
-      startedAt: null,
-      finishedAt: null,
-      total: 0,
-      processed: 0,
-      totalExisting: 0,
-      updatedExisting: 0,
-      missingInAlean: 0,
-      totalNew: 0,
-      created: 0,
-      skipped: 0,
-      failed: 0,
-      error: null,
-      logs: [],
-      missingListings: [],
-      createdListings: [],
-    };
+const STORAGE_KEY = 'admin:alean-import:last-snapshot'
+
+function createEmptySnapshot(): AleanImportSnapshot {
+  return {
+    runId: null,
+    isRunning: false,
+    phase: 'idle',
+    startedAt: null,
+    finishedAt: null,
+    total: 0,
+    processed: 0,
+    totalExisting: 0,
+    updatedExisting: 0,
+    missingInAlean: 0,
+    totalNew: 0,
+    created: 0,
+    skipped: 0,
+    failed: 0,
+    error: null,
+    logs: [],
+    missingListings: [],
+    createdListings: []
+  }
+}
+
+const snapshot = ref<AleanImportSnapshot>(createEmptySnapshot())
+const isStarting = ref(false)
+const isStreamConnected = ref(false)
+const streamError = ref('')
+const successMessage = ref('')
+const activeTab = ref('logs')
+const eventSource = ref<EventSource | null>(null)
+const MAX_VISIBLE_LOGS = 100
+const visibleLogs = computed(() => snapshot.value.logs.slice(-MAX_VISIBLE_LOGS).reverse())
+
+const phaseLabel = computed(() => {
+  if (snapshot.value.isRunning && snapshot.value.phase === 'updating-existing') {
+    return 'Обновляются существующие объекты'
   }
 
-  const snapshot = ref<AleanImportSnapshot>(createEmptySnapshot());
-  const isStarting = ref(false);
-  const isStreamConnected = ref(false);
-  const streamError = ref('');
-  const successMessage = ref('');
-  const activeTab = ref('logs');
-  const eventSource = ref<EventSource | null>(null);
-  const MAX_VISIBLE_LOGS = 100;
-  const visibleLogs = computed(() => snapshot.value.logs.slice(-MAX_VISIBLE_LOGS).reverse());
-
-  const phaseLabel = computed(() => {
-    if (snapshot.value.isRunning && snapshot.value.phase === 'updating-existing') {
-      return 'Обновляются существующие объекты';
-    }
-
-    if (snapshot.value.isRunning && snapshot.value.phase === 'importing-new') {
-      return 'Выгружаются новые объекты';
-    }
-
-    if (snapshot.value.error) {
-      return 'Синхронизация завершилась с ошибкой';
-    }
-
-    return 'Последняя синхронизация завершена';
-  });
-
-  const progressPercent = computed(() => {
-    if (!snapshot.value.total) {
-      return 0;
-    }
-
-    return Math.min(100, Math.round((snapshot.value.processed / snapshot.value.total) * 100));
-  });
-
-  function persistSnapshot() {
-    if (!import.meta.client) {
-      return;
-    }
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        ...snapshot.value,
-        logs: [],
-      }),
-    );
+  if (snapshot.value.isRunning && snapshot.value.phase === 'importing-new') {
+    return 'Выгружаются новые объекты'
   }
 
-  function setSnapshot(nextSnapshot: AleanImportSnapshot) {
-    snapshot.value = {
-      ...createEmptySnapshot(),
-      ...nextSnapshot,
-      logs: (nextSnapshot.logs ?? []).slice(-MAX_VISIBLE_LOGS),
-      missingListings: nextSnapshot.missingListings ?? [],
-      createdListings: nextSnapshot.createdListings ?? [],
-    };
-    persistSnapshot();
+  if (snapshot.value.error) {
+    return 'Синхронизация завершилась с ошибкой'
   }
 
-  function appendLog(log: AleanImportLogItem) {
+  return 'Последняя синхронизация завершена'
+})
+
+const progressPercent = computed(() => {
+  if (!snapshot.value.total) {
+    return 0
+  }
+
+  return Math.min(100, Math.round((snapshot.value.processed / snapshot.value.total) * 100))
+})
+
+function persistSnapshot() {
+  if (!import.meta.client) {
+    return
+  }
+
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      ...snapshot.value,
+      logs: []
+    })
+  )
+}
+
+function setSnapshot(nextSnapshot: AleanImportSnapshot) {
+  snapshot.value = {
+    ...createEmptySnapshot(),
+    ...nextSnapshot,
+    logs: (nextSnapshot.logs ?? []).slice(-MAX_VISIBLE_LOGS),
+    missingListings: nextSnapshot.missingListings ?? [],
+    createdListings: nextSnapshot.createdListings ?? []
+  }
+  persistSnapshot()
+}
+
+function appendLog(log: AleanImportLogItem) {
+  snapshot.value = {
+    ...snapshot.value,
+    logs: [...snapshot.value.logs, log].slice(-MAX_VISIBLE_LOGS)
+  }
+  persistSnapshot()
+}
+
+function applyEvent(event: AleanImportEvent) {
+  if (event.type === 'snapshot') {
+    setSnapshot(event.payload)
+    return
+  }
+
+  if (event.type === 'summary') {
     snapshot.value = {
       ...snapshot.value,
-      logs: [...snapshot.value.logs, log].slice(-MAX_VISIBLE_LOGS),
-    };
-    persistSnapshot();
+      ...event.payload
+    }
+    persistSnapshot()
+
+    if (!event.payload.isRunning && !event.payload.error && event.payload.finishedAt) {
+      successMessage.value = `Синхронизация завершена. Обновлено: ${event.payload.updatedExisting}, новых: ${event.payload.created}, удалено в Alean: ${event.payload.missingInAlean}.`
+    }
+
+    return
   }
 
-  function applyEvent(event: AleanImportEvent) {
-    if (event.type === 'snapshot') {
-      setSnapshot(event.payload);
-      return;
-    }
+  if (event.type === 'log') {
+    appendLog(event.payload)
+  }
+}
 
-    if (event.type === 'summary') {
-      snapshot.value = {
-        ...snapshot.value,
-        ...event.payload,
-      };
-      persistSnapshot();
-
-      if (!event.payload.isRunning && !event.payload.error && event.payload.finishedAt) {
-        successMessage.value = `Синхронизация завершена. Обновлено: ${event.payload.updatedExisting}, новых: ${event.payload.created}, удалено в Alean: ${event.payload.missingInAlean}.`;
-      }
-
-      return;
-    }
-
-    if (event.type === 'log') {
-      appendLog(event.payload);
-    }
+function connectToStream() {
+  if (!import.meta.client) {
+    return
   }
 
-  function connectToStream() {
-    if (!import.meta.client) {
-      return;
-    }
+  eventSource.value?.close()
+  streamError.value = ''
 
-    eventSource.value?.close();
-    streamError.value = '';
+  const stream = new EventSource('/api/admin/alean-import/stream')
 
-    const stream = new EventSource('/api/admin/alean-import/stream');
-
-    stream.onopen = () => {
-      isStreamConnected.value = true;
-      streamError.value = '';
-    };
-
-    stream.onmessage = (message) => {
-      try {
-        const parsed = JSON.parse(message.data) as AleanImportEvent;
-        applyEvent(parsed);
-      } catch (error) {
-        console.error('Ошибка парсинга SSE Alean import:', error);
-      }
-    };
-
-    stream.onerror = () => {
-      isStreamConnected.value = false;
-      streamError.value =
-        'Нет соединения со стримом статусов. Браузер попытается переподключиться автоматически.';
-    };
-
-    eventSource.value = stream;
+  stream.onopen = () => {
+    isStreamConnected.value = true
+    streamError.value = ''
   }
 
-  async function startImport() {
-    if (snapshot.value.isRunning || isStarting.value) {
-      return;
-    }
-
-    isStarting.value = true;
-    streamError.value = '';
-    successMessage.value = '';
-    activeTab.value = 'logs';
-
+  stream.onmessage = (message) => {
     try {
-      const response = await apiFetch<{ started: boolean; snapshot: AleanImportSnapshot }>(
-        '/api/admin/alean-import',
-        {
-          method: 'POST',
-        },
-      );
+      const parsed = JSON.parse(message.data) as AleanImportEvent
+      applyEvent(parsed)
+    } catch (error) {
+      console.error('Ошибка парсинга SSE Alean import:', error)
+    }
+  }
 
-      setSnapshot(response.snapshot);
+  stream.onerror = () => {
+    isStreamConnected.value = false
+    streamError.value
+      = 'Нет соединения со стримом статусов. Браузер попытается переподключиться автоматически.'
+  }
 
-      if (!response.started) {
-        streamError.value = 'Выгрузка уже выполняется в другом окне или запросе.';
+  eventSource.value = stream
+}
+
+async function startImport() {
+  if (snapshot.value.isRunning || isStarting.value) {
+    return
+  }
+
+  isStarting.value = true
+  streamError.value = ''
+  successMessage.value = ''
+  activeTab.value = 'logs'
+
+  try {
+    const response = await apiFetch<{ started: boolean, snapshot: AleanImportSnapshot }>(
+      '/api/admin/alean-import',
+      {
+        method: 'POST'
       }
-    } catch (error) {
-      console.error('Ошибка запуска выгрузки Alean:', error);
-      streamError.value = 'Не удалось запустить выгрузку. Проверьте соединение и попробуйте снова.';
-    } finally {
-      isStarting.value = false;
+    )
+
+    setSnapshot(response.snapshot)
+
+    if (!response.started) {
+      streamError.value = 'Выгрузка уже выполняется в другом окне или запросе.'
     }
+  } catch (error) {
+    console.error('Ошибка запуска выгрузки Alean:', error)
+    streamError.value = 'Не удалось запустить выгрузку. Проверьте соединение и попробуйте снова.'
+  } finally {
+    isStarting.value = false
+  }
+}
+
+function formatDate(date: string | null) {
+  if (!date) {
+    return 'Не запущено'
   }
 
-  function formatDate(date: string | null) {
-    if (!date) {
-      return 'Не запущено';
-    }
+  return new Date(date).toLocaleString('ru-RU', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+}
 
-    return new Date(date).toLocaleString('ru-RU', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
+function getLogColor(level: AleanImportLogItem['level']) {
+  if (level === 'success') {
+    return 'success'
   }
 
-  function getLogColor(level: AleanImportLogItem['level']) {
-    if (level === 'success') {
-      return 'success';
-    }
-
-    if (level === 'warning') {
-      return 'warning';
-    }
-
-    if (level === 'error') {
-      return 'error';
-    }
-
-    return 'info';
+  if (level === 'warning') {
+    return 'warning'
   }
 
-  function loadSavedSnapshot() {
-    if (!import.meta.client) {
-      return;
-    }
-
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (!saved) {
-      return;
-    }
-
-    try {
-      setSnapshot(JSON.parse(saved) as AleanImportSnapshot);
-    } catch (error) {
-      console.error('Не удалось восстановить статусы импорта из localStorage:', error);
-    }
+  if (level === 'error') {
+    return 'error'
   }
 
-  onMounted(() => {
-    loadSavedSnapshot();
-    connectToStream();
-  });
+  return 'info'
+}
 
-  onBeforeUnmount(() => {
-    eventSource.value?.close();
-    eventSource.value = null;
-  });
+function loadSavedSnapshot() {
+  if (!import.meta.client) {
+    return
+  }
+
+  const saved = localStorage.getItem(STORAGE_KEY)
+
+  if (!saved) {
+    return
+  }
+
+  try {
+    setSnapshot(JSON.parse(saved) as AleanImportSnapshot)
+  } catch (error) {
+    console.error('Не удалось восстановить статусы импорта из localStorage:', error)
+  }
+}
+
+onMounted(() => {
+  loadSavedSnapshot()
+  connectToStream()
+})
+
+onBeforeUnmount(() => {
+  eventSource.value?.close()
+  eventSource.value = null
+})
 </script>
 
 <template>
@@ -280,7 +281,9 @@ AleanImportSnapshot,
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6">
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Соединение</div>
+        <div class="text-sm text-slate-500">
+          Соединение
+        </div>
         <div class="mt-2 flex items-center gap-2 text-base font-medium">
           <UIcon
             :name="isStreamConnected ? 'i-lucide-plug' : 'i-lucide-unplug'"
@@ -292,33 +295,45 @@ AleanImportSnapshot,
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Прогресс</div>
+        <div class="text-sm text-slate-500">
+          Прогресс
+        </div>
         <div class="mt-2 text-base font-medium">
           {{ snapshot.processed }} / {{ snapshot.total || '0' }}
         </div>
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Обновлено</div>
+        <div class="text-sm text-slate-500">
+          Обновлено
+        </div>
         <div class="mt-2 text-base font-medium text-success">
           {{ snapshot.updatedExisting }}
         </div>
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Новые</div>
-        <div class="mt-2 text-base font-medium text-success">{{ snapshot.created }}</div>
+        <div class="text-sm text-slate-500">
+          Новые
+        </div>
+        <div class="mt-2 text-base font-medium text-success">
+          {{ snapshot.created }}
+        </div>
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Удалены в Alean</div>
+        <div class="text-sm text-slate-500">
+          Удалены в Alean
+        </div>
         <div class="mt-2 text-base font-medium text-warning">
           {{ snapshot.missingInAlean }}
         </div>
       </div>
 
       <div class="rounded-3xl border border-slate-200 bg-white p-4">
-        <div class="text-sm text-slate-500">Ошибки / пропуски</div>
+        <div class="text-sm text-slate-500">
+          Ошибки / пропуски
+        </div>
         <div class="mt-2 text-base font-medium">
           {{ snapshot.failed }} / {{ snapshot.skipped }}
         </div>
@@ -363,9 +378,11 @@ AleanImportSnapshot,
           aria-valuemin="0"
           aria-valuemax="100"
         >
-          <div class="h-full bg-primary-700" :style="{ width: `${progressPercent}%` }"></div>
+          <div class="h-full bg-primary-700" :style="{ width: `${progressPercent}%` }" />
         </div>
-        <div class="mt-2 text-sm text-slate-500">Выполнено {{ progressPercent }}%</div>
+        <div class="mt-2 text-sm text-slate-500">
+          Выполнено {{ progressPercent }}%
+        </div>
       </div>
     </div>
 
@@ -383,14 +400,16 @@ AleanImportSnapshot,
         variant="link"
         :items="[
           { label: 'Логи', value: 'logs' },
-          { label: 'Итоги', value: 'results' },
+          { label: 'Итоги', value: 'results' }
         ]"
       />
 
       <div v-if="activeTab === 'logs'" class="p-5">
         <div class="flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-medium">Логи последней синхронизации</h2>
+            <h2 class="text-lg font-medium">
+              Логи последней синхронизации
+            </h2>
             <p class="mt-1 text-sm text-slate-500">
               Логи сохраняются в localStorage и доступны после перезагрузки страницы.
             </p>
@@ -415,7 +434,9 @@ AleanImportSnapshot,
                   <span class="text-sm text-slate-500">{{ formatDate(log.timestamp) }}</span>
                 </div>
 
-                <div class="mt-2 text-sm">{{ log.message }}</div>
+                <div class="mt-2 text-sm">
+                  {{ log.message }}
+                </div>
 
                 <NuxtLink
                   v-if="log.href"
@@ -431,8 +452,12 @@ AleanImportSnapshot,
         </div>
 
         <div v-else class="mt-6 text-center">
-          <p class="text-sm font-semibold text-neutral-500">Логов пока нет</p>
-          <p class="mt-2 text-lg font-medium text-secondary-900">Синхронизация еще не запускалась</p>
+          <p class="text-sm font-semibold text-neutral-500">
+            Логов пока нет
+          </p>
+          <p class="mt-2 text-lg font-medium text-secondary-900">
+            Синхронизация еще не запускалась
+          </p>
           <p class="mt-1 text-sm text-neutral-500">
             Нажмите кнопку «Запустить синхронизацию», чтобы начать обновление и выгрузку.
           </p>
@@ -447,7 +472,9 @@ AleanImportSnapshot,
                 <UBadge color="neutral" variant="outline" size="sm">
                   {{ snapshot.missingListings.length }} записей
                 </UBadge>
-                <h2 class="text-lg font-medium">Не обновлены</h2>
+                <h2 class="text-lg font-medium">
+                  Не обновлены
+                </h2>
                 <p class="mt-1 text-sm text-slate-500">
                   Объекты, которых больше нет в Alean и поэтому информация по ним не обновилась.
                 </p>
@@ -460,8 +487,12 @@ AleanImportSnapshot,
                 :key="item.id"
                 class="rounded-2xl border border-slate-200 px-4 py-3"
               >
-                <div class="font-medium">{{ item.title }}</div>
-                <div class="mt-1 text-sm text-slate-500">{{ item.cityName }}</div>
+                <div class="font-medium">
+                  {{ item.title }}
+                </div>
+                <div class="mt-1 text-sm text-slate-500">
+                  {{ item.cityName }}
+                </div>
                 <NuxtLink
                   :to="item.href"
                   class="mt-2 inline-flex items-center gap-1 text-primary-700 no-underline hover:underline"
@@ -473,7 +504,9 @@ AleanImportSnapshot,
             </div>
 
             <div v-else class="mt-6 text-center">
-              <p class="text-sm font-semibold text-neutral-500">Нет удаленных объектов</p>
+              <p class="text-sm font-semibold text-neutral-500">
+                Нет удаленных объектов
+              </p>
               <p class="mt-2 text-lg font-medium text-secondary-900">
                 Все существующие объекты доступны в Alean
               </p>
@@ -490,7 +523,9 @@ AleanImportSnapshot,
                 <UBadge color="neutral" variant="outline" size="sm">
                   {{ snapshot.createdListings.length }} записей
                 </UBadge>
-                <h2 class="text-lg font-medium">Новые выгруженные</h2>
+                <h2 class="text-lg font-medium">
+                  Новые выгруженные
+                </h2>
                 <p class="mt-1 text-sm text-slate-500">
                   Объекты, которые были впервые добавлены в проект во время последней синхронизации.
                 </p>
@@ -503,8 +538,12 @@ AleanImportSnapshot,
                 :key="item.id"
                 class="rounded-2xl border border-slate-200 px-4 py-3"
               >
-                <div class="font-medium">{{ item.title }}</div>
-                <div class="mt-1 text-sm text-slate-500">{{ item.cityName }}</div>
+                <div class="font-medium">
+                  {{ item.title }}
+                </div>
+                <div class="mt-1 text-sm text-slate-500">
+                  {{ item.cityName }}
+                </div>
                 <NuxtLink
                   :to="item.href"
                   class="mt-2 inline-flex items-center gap-1 text-primary-700 no-underline hover:underline"
@@ -516,7 +555,9 @@ AleanImportSnapshot,
             </div>
 
             <div v-else class="mt-6 text-center">
-              <p class="text-sm font-semibold text-neutral-500">Новых объектов нет</p>
+              <p class="text-sm font-semibold text-neutral-500">
+                Новых объектов нет
+              </p>
               <p class="mt-2 text-lg font-medium text-secondary-900">
                 Последняя синхронизация не добавила новых объектов
               </p>

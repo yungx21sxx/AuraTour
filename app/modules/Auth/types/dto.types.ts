@@ -1,16 +1,16 @@
 export interface VerifyAuthDTO {
-  email: string;
-  code: string;
+  email: string
+  code: string
 }
 
 export interface LoginDTO {
-  email: string;
+  email: string
 }
 
 export interface RegistrationDTO {
-  email: string;
-  name: string;
-  surname: string;
-  patronymic?: string;
-  phone?: string;
+  email: string
+  name: string
+  surname: string
+  patronymic?: string
+  phone?: string
 }

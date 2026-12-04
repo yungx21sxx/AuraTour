@@ -1,12 +1,12 @@
-import type { H3Event } from 'h3';
-import { parseCookies } from 'h3';
+import type { H3Event } from 'h3'
+import { parseCookies } from 'h3'
 
-import { getUserFromToken } from '#server/utils/auth.utils';
-import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes';
-import { parseURL } from 'ufo';
+import { parseURL } from 'ufo'
+import { getUserFromToken } from '#server/utils/auth.utils'
+import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes'
 
 interface ScopePermissions {
-  [endpoint: string]: SCOPES[];
+  [endpoint: string]: SCOPES[]
 }
 
 const scopeProtectedPaths: ScopePermissions = {
@@ -16,75 +16,75 @@ const scopeProtectedPaths: ScopePermissions = {
   '/api/admin/seo-pages*': [SCOPES.ADMIN],
   '/api/bonus/*': [SCOPES.ADMIN, SCOPES.MANAGER],
   '/api/listings/lookup': [SCOPES.ADMIN, SCOPES.MANAGER],
-  '/api/listings/admin': [SCOPES.ADMIN, SCOPES.MANAGER],
-};
+  '/api/listings/admin': [SCOPES.ADMIN, SCOPES.MANAGER]
+}
 
 function toPathRegExp(pattern: string) {
-  const escapedPattern = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+  const escapedPattern = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')
 
-  return new RegExp(`^${escapedPattern}$`);
+  return new RegExp(`^${escapedPattern}$`)
 }
 
 function matchPath(patterns: string[], pathname: string) {
-  return patterns.find((pattern) => toPathRegExp(pattern).test(pathname));
+  return patterns.find(pattern => toPathRegExp(pattern).test(pathname))
 }
 
 async function resolveSessionUser(event: H3Event, shouldThrowOnAuthError: boolean) {
-  const token = parseCookies(event).auth_token;
+  const token = parseCookies(event).auth_token
 
   if (!token) {
     if (shouldThrowOnAuthError) {
       throw createError({
         statusCode: 401,
-        statusMessage: 'Unauthorized: Token not provided',
-      });
+        statusMessage: 'Unauthorized: Token not provided'
+      })
     }
 
-    return null;
+    return null
   }
 
   try {
-    return await getUserFromToken(token);
+    return await getUserFromToken(token)
   } catch (error) {
     if (shouldThrowOnAuthError) {
-      throw error;
+      throw error
     }
 
-    return null;
+    return null
   }
 }
 
 export default defineEventHandler(async (event: H3Event) => {
-  const reqUrl = event.node.req.url || '';
-  const { pathname } = parseURL(reqUrl);
+  const reqUrl = event.node.req.url || ''
+  const { pathname } = parseURL(reqUrl)
 
   if (!pathname.startsWith('/api')) {
-    return;
+    return
   }
 
-  const matchedProtectedPath = matchPath(Object.keys(scopeProtectedPaths), pathname);
+  const matchedProtectedPath = matchPath(Object.keys(scopeProtectedPaths), pathname)
   const requiredScopes = matchedProtectedPath
     ? (scopeProtectedPaths[matchedProtectedPath] ?? [])
-    : [];
-  const user = await resolveSessionUser(event, requiredScopes.length > 0);
+    : []
+  const user = await resolveSessionUser(event, requiredScopes.length > 0)
 
   if (user) {
-    event.context.user = user;
+    event.context.user = user
   }
 
   if (requiredScopes.length > 0) {
     if (!user) {
       throw createError({
         statusCode: 401,
-        statusMessage: 'Unauthorized: User not found',
-      });
+        statusMessage: 'Unauthorized: User not found'
+      })
     }
 
     if (!hasRequiredScopes(requiredScopes, user)) {
       throw createError({
         statusCode: 403,
-        statusMessage: 'Forbidden: Access is denied',
-      });
+        statusMessage: 'Forbidden: Access is denied'
+      })
     }
   }
-});
+})

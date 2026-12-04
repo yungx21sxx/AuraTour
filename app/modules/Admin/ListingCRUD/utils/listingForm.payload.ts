@@ -1,77 +1,77 @@
-import type { ListingCreateDTO, RoomCreateDTO } from '#shared/types/dto/listing-create.dto';
+import type { ListingCreateDTO, RoomCreateDTO } from '#shared/types/dto/listing-create.dto'
 import type {
   ListingCreateFormData,
-  RoomCreateFormData,
-} from '~/modules/Admin/ListingCRUD/types/form-data.types';
-import { isRoomsListing } from '~/modules/Admin/ListingCRUD/utils/listingForm.constants';
+  RoomCreateFormData
+} from '~/modules/Admin/ListingCRUD/types/form-data.types'
+import { isRoomsListing } from '~/modules/Admin/ListingCRUD/utils/listingForm.constants'
 import {
   isNonEmptyString,
-  isNumber,
-} from '~/modules/Admin/ListingCRUD/utils/listingForm.normalizers';
+  isNumber
+} from '~/modules/Admin/ListingCRUD/utils/listingForm.normalizers'
 
 function validateRoom(
   room: RoomCreateFormData,
-  index: number,
+  index: number
 ): {
-  errors: string[];
-  roomPayload: RoomCreateDTO | null;
+  errors: string[]
+  roomPayload: RoomCreateDTO | null
 } {
-  const roomLabel = `Номер ${index + 1}`;
-  const errors: string[] = [];
+  const roomLabel = `Номер ${index + 1}`
+  const errors: string[] = []
 
   if (!isNonEmptyString(room.name)) {
-    errors.push(`${roomLabel}: не заполнено название`);
+    errors.push(`${roomLabel}: не заполнено название`)
   }
 
   if (!isNumber(room.places)) {
-    errors.push(`${roomLabel}: не указано количество мест`);
+    errors.push(`${roomLabel}: не указано количество мест`)
   }
 
   if (!isNumber(room.area)) {
-    errors.push(`${roomLabel}: не указана площадь`);
+    errors.push(`${roomLabel}: не указана площадь`)
   }
 
   if (!isNumber(room.roomCount)) {
-    errors.push(`${roomLabel}: не указано количество комнат`);
+    errors.push(`${roomLabel}: не указано количество комнат`)
   }
 
   if (!isNumber(room.minPrice)) {
-    errors.push(`${roomLabel}: не указана минимальная цена`);
+    errors.push(`${roomLabel}: не указана минимальная цена`)
   }
 
   if (room.photos.length === 0) {
-    errors.push(`${roomLabel}: не загружены фотографии`);
+    errors.push(`${roomLabel}: не загружены фотографии`)
   }
 
   if (room.amenities.length === 0) {
-    errors.push(`${roomLabel}: не указаны удобства`);
+    errors.push(`${roomLabel}: не указаны удобства`)
   }
 
   if (errors.length > 0) {
     return {
       errors,
-      roomPayload: null,
-    };
+      roomPayload: null
+    }
   }
 
   if (
-    !isNonEmptyString(room.name) ||
-    !isNumber(room.places) ||
-    !isNumber(room.area) ||
-    !isNumber(room.roomCount) ||
-    !isNumber(room.minPrice)
+    !isNonEmptyString(room.name)
+    || !isNumber(room.places)
+    || !isNumber(room.area)
+    || !isNumber(room.roomCount)
+    || !isNumber(room.minPrice)
   ) {
     return {
       errors: [...errors, `${roomLabel}: некорректные данные номера`],
-      roomPayload: null,
-    };
+      roomPayload: null
+    }
   }
 
-  const name = room.name;
-  const places = room.places;
-  const area = room.area;
-  const roomCount = room.roomCount;
-  const minPrice = room.minPrice;
+  const name = room.name
+  const places = room.places
+  const area = room.area
+  const roomCount = room.roomCount
+  const minPrice = room.minPrice
 
   return {
     errors,
@@ -86,167 +86,171 @@ function validateRoom(
       pricePeriods: [...room.pricePeriods],
       amenities: [...room.amenities],
       includedDescription: room.includedDescription,
-      photos: room.photos.map((photo) => ({
+      photos: room.photos.map(photo => ({
         photoId: photo.photoId,
-        urlMin: photo.urlMin,
-      })),
-    },
-  };
+        urlMin: photo.urlMin
+      }))
+    }
+  }
 }
 
 export function buildListingPayload(
   formData: ListingCreateFormData,
-  requiresManager: boolean,
+  requiresManager: boolean
 ): {
-  errors: string[];
-  payload: ListingCreateDTO | null;
+  errors: string[]
+  payload: ListingCreateDTO | null
 } {
-  const errors: string[] = [];
+  const errors: string[] = []
 
   if (!isNonEmptyString(formData.title)) {
-    errors.push("Поле 'Заголовок' не заполнено");
+    errors.push('Поле \'Заголовок\' не заполнено')
   }
 
   if (!isNonEmptyString(formData.description)) {
-    errors.push("Поле 'Описание' не заполнено");
+    errors.push('Поле \'Описание\' не заполнено')
   }
 
   if (!isNumber(formData.cityId)) {
-    errors.push("Поле 'Город' не заполнено");
+    errors.push('Поле \'Город\' не заполнено')
   }
 
   if (!isNumber(formData.typeId)) {
-    errors.push("Поле 'Тип объекта' не заполнено");
+    errors.push('Поле \'Тип объекта\' не заполнено')
   }
 
   if (!isNonEmptyString(formData.address)) {
-    errors.push("Поле 'Адрес' не заполнено");
+    errors.push('Поле \'Адрес\' не заполнено')
   }
 
   if (!isNumber(formData.minDaysOrder)) {
-    errors.push("Поле 'Минимальное количество дней для бронирования' не заполнено");
+    errors.push('Поле \'Минимальное количество дней для бронирования\' не заполнено')
   }
 
   if (!isNumber(formData.seaDistance)) {
-    errors.push("Поле 'Расстояние до моря' не заполнено");
+    errors.push('Поле \'Расстояние до моря\' не заполнено')
   }
 
   if (!isNumber(formData.coords.longitude)) {
-    errors.push("Поле 'Долгота' не заполнено");
+    errors.push('Поле \'Долгота\' не заполнено')
   }
 
   if (!isNumber(formData.coords.width)) {
-    errors.push("Поле 'Широта' не заполнено");
+    errors.push('Поле \'Широта\' не заполнено')
   }
 
   if (requiresManager && !isNumber(formData.managerId)) {
-    errors.push('Менеджер не указан');
+    errors.push('Менеджер не указан')
   }
 
   if (formData.photos.length === 0) {
-    errors.push('Фотографии не загружены');
+    errors.push('Фотографии не загружены')
   }
 
-  const hotelType = isRoomsListing(formData.typeId, formData.hasRooms);
+  const hotelType = isRoomsListing(formData.typeId, formData.hasRooms)
 
   if (formData.typeId === 1) {
     if (!isNumber(formData.flatProperties.floor)) {
-      errors.push("Поле 'Этаж' не заполнено");
+      errors.push('Поле \'Этаж\' не заполнено')
     }
 
     if (!isNumber(formData.flatProperties.maxFloor)) {
-      errors.push("Поле 'Количество этажей в здании' не заполнено");
+      errors.push('Поле \'Количество этажей в здании\' не заполнено')
     }
   }
 
   if (!hotelType) {
     if (!isNumber(formData.minPrice)) {
-      errors.push("Поле 'Минимальная цена' не заполнено");
+      errors.push('Поле \'Минимальная цена\' не заполнено')
     }
 
     if (!isNumber(formData.places)) {
-      errors.push("Поле 'Количество мест' не заполнено");
+      errors.push('Поле \'Количество мест\' не заполнено')
     }
 
     if (!isNumber(formData.roomCount)) {
-      errors.push("Поле 'Количество комнат' не заполнено");
+      errors.push('Поле \'Количество комнат\' не заполнено')
     }
 
     if (!isNumber(formData.area)) {
-      errors.push("Поле 'Площадь' не заполнено");
+      errors.push('Поле \'Площадь\' не заполнено')
     }
   }
 
-  const roomValidation = hotelType ? formData.rooms.map(validateRoom) : [];
+  const roomValidation = hotelType
+    ? formData.rooms.map(validateRoom)
+    : []
   const rooms = roomValidation
-    .map((result) => result.roomPayload)
-    .filter((room): room is RoomCreateDTO => room !== null);
+    .map(result => result.roomPayload)
+    .filter((room): room is RoomCreateDTO => room !== null)
 
   roomValidation.forEach((result) => {
-    errors.push(...result.errors);
-  });
+    errors.push(...result.errors)
+  })
 
   if (hotelType && rooms.length === 0) {
-    errors.push('Номера не добавлены');
+    errors.push('Номера не добавлены')
   }
 
   if (errors.length > 0) {
     return {
       errors,
-      payload: null,
-    };
+      payload: null
+    }
   }
 
   if (
-    !isNonEmptyString(formData.title) ||
-    !isNonEmptyString(formData.description) ||
-    !isNumber(formData.cityId) ||
-    !isNumber(formData.typeId) ||
-    !isNonEmptyString(formData.address) ||
-    !isNumber(formData.minDaysOrder) ||
-    !isNumber(formData.seaDistance) ||
-    !isNumber(formData.coords.longitude) ||
-    !isNumber(formData.coords.width) ||
-    (!hotelType &&
-      (!isNumber(formData.minPrice) ||
-        !isNumber(formData.places) ||
-        !isNumber(formData.roomCount) ||
-        !isNumber(formData.area))) ||
-    (formData.typeId === 1 &&
-      (!isNumber(formData.flatProperties.floor) || !isNumber(formData.flatProperties.maxFloor)))
+    !isNonEmptyString(formData.title)
+    || !isNonEmptyString(formData.description)
+    || !isNumber(formData.cityId)
+    || !isNumber(formData.typeId)
+    || !isNonEmptyString(formData.address)
+    || !isNumber(formData.minDaysOrder)
+    || !isNumber(formData.seaDistance)
+    || !isNumber(formData.coords.longitude)
+    || !isNumber(formData.coords.width)
+    || (!hotelType
+      && (!isNumber(formData.minPrice)
+        || !isNumber(formData.places)
+        || !isNumber(formData.roomCount)
+        || !isNumber(formData.area)))
+      || (formData.typeId === 1
+        && (!isNumber(formData.flatProperties.floor) || !isNumber(formData.flatProperties.maxFloor)))
   ) {
     return {
       errors: [...errors, 'Форма содержит некорректные данные'],
-      payload: null,
-    };
+      payload: null
+    }
   }
 
-  const title = formData.title;
-  const description = formData.description;
-  const cityId = formData.cityId;
-  const typeId = formData.typeId;
-  const address = formData.address;
-  const minDaysOrder = formData.minDaysOrder;
-  const seaDistance = formData.seaDistance;
-  const longitude = formData.coords.longitude;
-  const width = formData.coords.width;
+  const title = formData.title
+  const description = formData.description
+  const cityId = formData.cityId
+  const typeId = formData.typeId
+  const address = formData.address
+  const minDaysOrder = formData.minDaysOrder
+  const seaDistance = formData.seaDistance
+  const longitude = formData.coords.longitude
+  const width = formData.coords.width
 
   const minHotelPrice = rooms.reduce<number | null>((currentMin, room) => {
     if (currentMin === null || room.minPrice < currentMin) {
-      return room.minPrice;
+      return room.minPrice
     }
 
-    return currentMin;
-  }, null);
-  const minPrice = hotelType ? (minHotelPrice ?? 0) : formData.minPrice;
-  const flatProperties =
-    typeId === 1
+    return currentMin
+  }, null)
+  const minPrice = hotelType
+    ? (minHotelPrice ?? 0)
+    : formData.minPrice
+  const flatProperties
+    = typeId === 1
       ? {
           elevator: formData.flatProperties.elevator,
           floor: formData.flatProperties.floor ?? 0,
-          maxFloor: formData.flatProperties.maxFloor ?? 0,
+          maxFloor: formData.flatProperties.maxFloor ?? 0
         }
-      : null;
+      : null
 
   return {
     errors: [],
@@ -270,24 +274,24 @@ export function buildListingPayload(
       area: hotelType ? null : formData.area,
       coords: {
         longitude,
-        width,
+        width
       },
       amenities: [...formData.amenities],
       foodOptions: [...formData.foodOptions],
       infrastructure: [...formData.infrastructure],
       foodDescription: formData.foodDescription,
-      photos: formData.photos.map((photo) => ({
+      photos: formData.photos.map(photo => ({
         photoId: photo.photoId,
-        urlMin: photo.urlMin,
+        urlMin: photo.urlMin
       })),
-      videos: formData.videos.map((video) => ({
+      videos: formData.videos.map(video => ({
         videoId: video.videoId,
         url: video.url,
         title: video.title,
-        formatedDuration: video.formatedDuration,
+        formatedDuration: video.formatedDuration
       })),
       pricePeriods: [...formData.pricePeriods],
-      rooms,
-    },
-  };
+      rooms
+    }
+  }
 }

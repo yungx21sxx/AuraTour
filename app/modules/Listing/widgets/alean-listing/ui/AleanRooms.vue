@@ -1,67 +1,73 @@
 <script setup lang="ts">
-      import { useListingPageContext } from '~/modules/Listing/features/listing-session';
-  import AleanRoomItem from '~/modules/Listing/widgets/alean-listing/ui/AleanRoomItem.vue';
-  import AleanTourSearchForm from '~/modules/Listing/widgets/alean-listing/ui/AleanTourSearchForm.vue';
-  import AleanAvailabilityCheckModal from '~/modules/Listing/widgets/listing-booking/ui/AleanAvailabilityCheckModal.vue';
-  import VTitle from '~/common/ui/base/VTitle.vue';
+import VTitle from '~/common/ui/base/VTitle.vue'
+import { useListingPageContext } from '~/modules/Listing/features/listing-session'
+import AleanRoomItem from '~/modules/Listing/widgets/alean-listing/ui/AleanRoomItem.vue'
+import AleanTourSearchForm from '~/modules/Listing/widgets/alean-listing/ui/AleanTourSearchForm.vue'
+import AleanAvailabilityCheckModal from '~/modules/Listing/widgets/listing-booking/ui/AleanAvailabilityCheckModal.vue'
 
-  const { document, stay, quote, openDatePicker, availability } = useListingPageContext();
-  const aleanListing = computed(() =>
-    document.value?.source === 'ALEAN' ? document.value.listing : null,
-  );
-  const stayRooms = computed(() =>
-    quote.value?.source === 'ALEAN' && quote.value.mode === 'stay' ? quote.value.rooms : [],
-  );
-  const tourRooms = computed(() =>
-    quote.value?.source === 'ALEAN' && quote.value.mode === 'tour' ? quote.value.rooms : [],
-  );
-  const tourDepartCityName = computed(() =>
-    quote.value?.source === 'ALEAN' && quote.value.mode === 'tour'
-      ? quote.value.departCityName
-      : null,
-  );
-  const hasOffers = computed(() => quote.value?.source === 'ALEAN' && quote.value.hasOffers);
-  const isTourMode = computed(() => availability.mode.value === 'tour');
-  const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut));
-  const isAvailabilityLoading = availability.isLoading;
-  const hasAvailabilityResolved = availability.hasResolved;
-  const hasAvailabilityError = availability.hasError;
-  const stayHasOffers = availability.stayHasOffers;
-  const availabilityCheckModal = ref(false);
-  const showChooseDatesAlert = computed(() => !hasBookingDates.value);
-  const showAvailabilityLoading = computed(
-    () => hasBookingDates.value && isAvailabilityLoading.value,
-  );
-  const showAvailabilityFallback = computed(
-    () =>
-      hasBookingDates.value &&
-      !isTourMode.value &&
-      hasAvailabilityResolved.value &&
-      (hasAvailabilityError.value || !hasOffers.value),
-  );
-  const showTourSearchForm = computed(
-    () => Boolean(aleanListing.value?.CID) && (stayHasOffers.value || isTourMode.value),
-  );
-  // Пока тур грузится и quote ещё пустой — номера из каталога, чтобы список не пропадал.
-  const visibleTourRooms = computed(() => {
-    if (tourRooms.value.length) {
-      return tourRooms.value;
-    }
+const { document, stay, quote, openDatePicker, availability } = useListingPageContext()
+const aleanListing = computed(() =>
+  document.value?.source === 'ALEAN'
+    ? document.value.listing
+    : null
+)
+const stayRooms = computed(() =>
+  quote.value?.source === 'ALEAN' && quote.value.mode === 'stay'
+    ? quote.value.rooms
+    : []
+)
+const tourRooms = computed(() =>
+  quote.value?.source === 'ALEAN' && quote.value.mode === 'tour'
+    ? quote.value.rooms
+    : []
+)
+const tourDepartCityName = computed(() =>
+  quote.value?.source === 'ALEAN' && quote.value.mode === 'tour'
+    ? quote.value.departCityName
+    : null
+)
+const hasOffers = computed(() => quote.value?.source === 'ALEAN' && quote.value.hasOffers)
+const isTourMode = computed(() => availability.mode.value === 'tour')
+const hasBookingDates = computed(() => Boolean(stay.value.checkIn && stay.value.checkOut))
+const isAvailabilityLoading = availability.isLoading
+const hasAvailabilityResolved = availability.hasResolved
+const hasAvailabilityError = availability.hasError
+const stayHasOffers = availability.stayHasOffers
+const availabilityCheckModal = ref(false)
+const showChooseDatesAlert = computed(() => !hasBookingDates.value)
+const showAvailabilityLoading = computed(
+  () => hasBookingDates.value && isAvailabilityLoading.value
+)
+const showAvailabilityFallback = computed(
+  () =>
+    hasBookingDates.value
+    && !isTourMode.value
+    && hasAvailabilityResolved.value
+    && (hasAvailabilityError.value || !hasOffers.value)
+)
+const showTourSearchForm = computed(
+  () => Boolean(aleanListing.value?.CID) && (stayHasOffers.value || isTourMode.value)
+)
+// Пока тур грузится и quote ещё пустой — номера из каталога, чтобы список не пропадал.
+const visibleTourRooms = computed(() => {
+  if (tourRooms.value.length) {
+    return tourRooms.value
+  }
 
-    if (!isTourMode.value || stayRooms.value.length || !aleanListing.value) {
-      return [];
-    }
+  if (!isTourMode.value || stayRooms.value.length || !aleanListing.value) {
+    return []
+  }
 
-    if (!showAvailabilityLoading.value && hasAvailabilityResolved.value) {
-      return [];
-    }
+  if (!showAvailabilityLoading.value && hasAvailabilityResolved.value) {
+    return []
+  }
 
-    return aleanListing.value.RoomCategoryList.map((room) => ({
-      key: room.RoomCategoryCID || String(room.id),
-      room,
-      packages: [],
-    }));
-  });
+  return aleanListing.value.RoomCategoryList.map(room => ({
+    key: room.RoomCategoryCID || String(room.id),
+    room,
+    packages: []
+  }))
+})
 </script>
 
 <template>

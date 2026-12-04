@@ -1,82 +1,86 @@
 <script setup lang="ts">
-      import { apiFetch } from '~/common/api/client';
-  import { parseLocalDate } from '#shared/booking/stayQuery';
-  import type { CatalogKind } from '~/modules/Search/stores/useSearchStore';
+import type { CatalogKind } from '~/modules/Search/stores/useSearchStore'
+import { parseLocalDate } from '#shared/booking/stayQuery'
+import { apiFetch } from '~/common/api/client'
 
-  const props = defineProps<{
-    listingsCount: number;
-    hasMore: boolean;
-    filtering: boolean;
-    filtersActive: boolean;
-    catalogKind: CatalogKind;
-    tourSearch: boolean;
-    departure: {
-      departCityCid: string;
-      checkIn: string;
-      checkOut: string;
-    } | null;
-  }>();
+const props = defineProps<{
+  listingsCount: number
+  hasMore: boolean
+  filtering: boolean
+  filtersActive: boolean
+  catalogKind: CatalogKind
+  tourSearch: boolean
+  departure: {
+    departCityCid: string
+    checkIn: string
+    checkOut: string
+  } | null
+}>()
 
-  const emit = defineEmits<{
-    reset: [];
-    'select-departure': [day: string];
-  }>();
+const emit = defineEmits<{
+  'reset': []
+  'select-departure': [day: string]
+}>()
 
-  const suggestions = ref<string[]>([]);
-  const suggestionsLoading = ref(false);
-  let suggestionRequest = 0;
+const suggestions = ref<string[]>([])
+const suggestionsLoading = ref(false)
+let suggestionRequest = 0
 
-  const emptyTours = computed(
-    () =>
-      props.listingsCount === 0 &&
-      props.catalogKind === 'tours' &&
-      !props.filtering &&
-      props.tourSearch &&
-      props.departure !== null,
-  );
+const emptyTours = computed(
+  () =>
+    props.listingsCount === 0
+    && props.catalogKind === 'tours'
+    && !props.filtering
+    && props.tourSearch
+    && props.departure !== null
+)
 
-  function formatSuggestion(day: string) {
-    const date = parseLocalDate(day);
-    if (!date) return day;
+function formatSuggestion(day: string) {
+  const date = parseLocalDate(day)
+  if (!date)
+    return day
 
-    return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' })
-      .format(date)
-      .replace('.', '');
-  }
+  return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' })
+    .format(date)
+    .replace('.', '')
+}
 
-  watch(
-    () =>
-      emptyTours.value && props.departure
-        ? `${props.departure.departCityCid}|${props.departure.checkIn}|${props.departure.checkOut}`
-        : null,
-    async (key) => {
-      const requestId = ++suggestionRequest;
-      suggestions.value = [];
-      if (!key || !props.departure) {
-        suggestionsLoading.value = false;
-        return;
-      }
+watch(
+  () =>
+    emptyTours.value && props.departure
+      ? `${props.departure.departCityCid}|${props.departure.checkIn}|${props.departure.checkOut}`
+      : null,
+  async (key) => {
+    const requestId = ++suggestionRequest
+    suggestions.value = []
+    if (!key || !props.departure) {
+      suggestionsLoading.value = false
+      return
+    }
 
-      const { departCityCid, checkIn, checkOut } = props.departure;
-      suggestionsLoading.value = true;
+    const { departCityCid, checkIn, checkOut } = props.departure
+    suggestionsLoading.value = true
 
-      try {
-        const response = await apiFetch<{ dates: string[] }>('/api/alean-tours/departure-dates', {
-          method: 'POST',
-          body: { departCityCid, checkIn, checkOut },
-          alerts: false,
-        });
-        if (requestId !== suggestionRequest) return;
-        suggestions.value = response.dates;
-      } catch {
-        if (requestId !== suggestionRequest) return;
-        suggestions.value = [];
-      } finally {
-        if (requestId === suggestionRequest) suggestionsLoading.value = false;
-      }
-    },
-    { immediate: true },
-  );
+    try {
+      const response = await apiFetch<{ dates: string[] }>('/api/alean-tours/departure-dates', {
+        method: 'POST',
+        body: { departCityCid, checkIn, checkOut },
+        alerts: false
+      })
+      if (requestId !== suggestionRequest)
+        return
+      suggestions.value = response.dates
+    } catch {
+      if (requestId !== suggestionRequest)
+        return
+      suggestions.value = []
+    } finally {
+      if (requestId === suggestionRequest)
+        suggestionsLoading.value = false
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -90,7 +94,9 @@
       class="mb-4"
     >
       <template #actions>
-        <UButton color="neutral" variant="soft" @click="emit('reset')">Сбросить фильтры</UButton>
+        <UButton color="neutral" variant="soft" @click="emit('reset')">
+          Сбросить фильтры
+        </UButton>
       </template>
     </UAlert>
     <UAlert

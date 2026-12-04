@@ -1,3 +1,33 @@
+<script setup lang="ts">
+import CFooter from '~/common/ui/base/CFooter.vue'
+import MenuFixed from '~/common/ui/menu/components/MenuFixed.vue'
+import MenuMain from '~/common/ui/menu/components/MenuMain.vue'
+
+const COOKIE_BANNER_STORAGE_KEY = 'cookie-consent-state'
+const cookieBannerVisible = ref(false)
+const route = useRoute()
+
+onMounted(() => {
+  const storedValue = localStorage.getItem(COOKIE_BANNER_STORAGE_KEY)
+  if (!storedValue) {
+    localStorage.setItem(COOKIE_BANNER_STORAGE_KEY, 'shown')
+    cookieBannerVisible.value = true
+    return
+  }
+
+  cookieBannerVisible.value = false
+})
+
+const disableMenu = computed(() => {
+  return ['/', '/about', '/sdat-zhile'].includes(route.path)
+})
+
+function acceptCookies() {
+  localStorage.setItem(COOKIE_BANNER_STORAGE_KEY, 'accepted')
+  cookieBannerVisible.value = false
+}
+</script>
+
 <template>
   <div>
     <div v-if="!disableMenu" class="bg-primary-700 py-1 md:py-3">
@@ -17,7 +47,9 @@
             class="cookie-banner rounded-2xl border border-neutral-300 bg-neutral-50 shadow-lg"
           >
             <div class="cookie-banner__content">
-              <div class="cookie-banner__title">Файлы cookie</div>
+              <div class="cookie-banner__title">
+                Файлы cookie
+              </div>
               <p class="cookie-banner__text">
                 Нажимая кнопку «Согласен», вы даете согласие на обработку файлов cookie и
                 пользовательских данных в соответствии с требованиями законодательства РФ, включая
@@ -34,36 +66,6 @@
     </ClientOnly>
   </div>
 </template>
-
-<script setup lang="ts">
-  import MenuFixed from '~/common/ui/menu/components/MenuFixed.vue';
-  import CFooter from '~/common/ui/base/CFooter.vue';
-  import MenuMain from '~/common/ui/menu/components/MenuMain.vue';
-
-  const COOKIE_BANNER_STORAGE_KEY = 'cookie-consent-state';
-  const cookieBannerVisible = ref(false);
-  const route = useRoute();
-
-  onMounted(() => {
-    const storedValue = localStorage.getItem(COOKIE_BANNER_STORAGE_KEY);
-    if (!storedValue) {
-      localStorage.setItem(COOKIE_BANNER_STORAGE_KEY, 'shown');
-      cookieBannerVisible.value = true;
-      return;
-    }
-
-    cookieBannerVisible.value = false;
-  });
-
-  const disableMenu = computed(() => {
-    return ['/', '/about', '/sdat-zhile'].includes(route.path);
-  });
-
-  function acceptCookies() {
-    localStorage.setItem(COOKIE_BANNER_STORAGE_KEY, 'accepted');
-    cookieBannerVisible.value = false;
-  }
-</script>
 
 <style lang="scss">
   .main {

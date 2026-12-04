@@ -1,26 +1,26 @@
 <script setup lang="ts">
-  import { SCOPES } from '#shared/auth/scopes';
-  import type { IListingItemResponse } from '#shared/types/response/listing.response';
-  import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue';
+import type { IListingItemResponse } from '#shared/types/response/listing.response'
+import { SCOPES } from '#shared/auth/scopes'
+import ListingItemCatalog from '~/common/ui/listing/ListingItemCatalog.vue'
 
-  definePageMeta({
-    layout: 'admin',
-    requiredScopes: [SCOPES.ADMIN],
-  });
+definePageMeta({
+  layout: 'admin',
+  requiredScopes: [SCOPES.ADMIN]
+})
 
-  const { data: listings } = await useFetch<IListingItemResponse[]>('/api/listings/moderation', {
-    transform: (items) =>
-      items.map((listing) => ({
-        ...listing,
-        createdAt: listing.createdAt ?? new Date().toISOString(),
-        validated: listing.validated ?? false,
-        avatar: listing.avatar ?? null,
-        distanceList: listing.distanceList ?? null,
-        calculatedPrices: listing.calculatedPrices ?? null,
-        infrastructure: listing.infrastructure ?? null,
-        isHotelType: listing.isHotelType ?? false,
-      })),
-  });
+const { data: listings } = await useFetch<IListingItemResponse[]>('/api/listings/moderation', {
+  transform: items =>
+    items.map(listing => ({
+      ...listing,
+      createdAt: listing.createdAt ?? new Date().toISOString(),
+      validated: listing.validated ?? false,
+      avatar: listing.avatar ?? null,
+      distanceList: listing.distanceList ?? null,
+      calculatedPrices: listing.calculatedPrices ?? null,
+      infrastructure: listing.infrastructure ?? null,
+      isHotelType: listing.isHotelType ?? false
+    }))
+})
 </script>
 
 <template>

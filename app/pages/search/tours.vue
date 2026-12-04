@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import SearchPage from '~/modules/Search/components/SearchPage.vue';
+import SearchPage from '~/modules/Search/components/SearchPage.vue'
 
-  useHead({
-    title: 'Туры в Абхазию',
-  });
+useHead({
+  title: 'Туры в Абхазию'
+})
 </script>
 
 <template>

@@ -1,26 +1,26 @@
 <script setup lang="ts">
-  import StatisticsCitiesSection from '~/modules/Admin/Statistics/components/StatisticsCitiesSection.vue';
-  import StatisticsDateFilter from '~/modules/Admin/Statistics/components/StatisticsDateFilter.vue';
-  import StatisticsListingsTable from '~/modules/Admin/Statistics/components/StatisticsListingsTable.vue';
-  import useStatisticsPage from '~/modules/Admin/Statistics/composables/useStatisticsPage';
+import StatisticsCitiesSection from '~/modules/Admin/Statistics/components/StatisticsCitiesSection.vue'
+import StatisticsDateFilter from '~/modules/Admin/Statistics/components/StatisticsDateFilter.vue'
+import StatisticsListingsTable from '~/modules/Admin/Statistics/components/StatisticsListingsTable.vue'
+import useStatisticsPage from '~/modules/Admin/Statistics/composables/useStatisticsPage'
 
-  const {
-    allStatistics,
-    citiesData,
-    citiesLoading,
-    datePickerModal,
-    dateRange,
-    formatStatisticsDate,
-    headers,
-    itemsPerPage,
-    loadListings,
-    loading,
-    openListing,
-    resetDates,
-    serverItems,
-    summaryCharts,
-    totalItems,
-  } = useStatisticsPage();
+const {
+  allStatistics,
+  citiesData,
+  citiesLoading,
+  datePickerModal,
+  dateRange,
+  formatStatisticsDate,
+  headers,
+  itemsPerPage,
+  loadListings,
+  loading,
+  openListing,
+  resetDates,
+  serverItems,
+  summaryCharts,
+  totalItems
+} = useStatisticsPage()
 </script>
 
 <template>

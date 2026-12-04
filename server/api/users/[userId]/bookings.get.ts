@@ -1,12 +1,12 @@
-import type { H3Event } from 'h3';
-import { prisma } from '#server/db/prisma';
+import type { H3Event } from 'h3'
+import { prisma } from '#server/db/prisma'
 
 export default defineEventHandler(async (event: H3Event) => {
-  const userId = Number(event.context.params?.userId);
+  const userId = Number(event.context.params?.userId)
   const bookings = await prisma.booking.findMany({
     where: { userId },
     orderBy: {
-      createdAt: 'desc',
+      createdAt: 'desc'
     },
     include: {
       listing: {
@@ -14,15 +14,15 @@ export default defineEventHandler(async (event: H3Event) => {
           city: true,
           manualListingData: {
             include: {
-              photos: true,
-            },
+              photos: true
+            }
           },
           aleanListingData: {
             include: {
-              HotelImageList: true,
-            },
-          },
-        },
+              HotelImageList: true
+            }
+          }
+        }
       },
       user: {
         select: {
@@ -31,36 +31,36 @@ export default defineEventHandler(async (event: H3Event) => {
           surname: true,
           email: true,
           bonusPoints: true,
-          phone: true,
-        },
+          phone: true
+        }
       },
       managedBy: {
         select: {
           name: true,
           surname: true,
-          id: true,
-        },
+          id: true
+        }
       },
       room: {
         select: {
-          name: true,
-        },
+          name: true
+        }
       },
       aleanRoom: {
         select: {
-          RoomCategoryName: true,
-        },
+          RoomCategoryName: true
+        }
       },
       aleanBookingPacket: {
         select: {
           packetName: true,
-          placingName: true,
-        },
-      },
-    },
-  });
+          placingName: true
+        }
+      }
+    }
+  })
   return bookings.map((booking) => {
-    const { listing, ...bookingData } = booking;
+    const { listing, ...bookingData } = booking
     return {
       ...bookingData,
       listing: {
@@ -72,8 +72,8 @@ export default defineEventHandler(async (event: H3Event) => {
           : listing?.aleanListingData?.HotelImageList[0]?.Url,
         city: listing.city.name,
         address: listing.address,
-        title: listing.title,
-      },
-    };
-  });
-});
+        title: listing.title
+      }
+    }
+  })
+})

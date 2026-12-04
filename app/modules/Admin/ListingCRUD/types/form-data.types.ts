@@ -1,68 +1,68 @@
 import type {
   ListingPhotoDTO,
   ListingVideoDTO,
-  PricePeriodCreateDTO,
-} from '#shared/types/dto/listing-create.dto';
+  PricePeriodCreateDTO
+} from '#shared/types/dto/listing-create.dto'
 
 export interface RoomCreateFormData {
-  id: number;
-  name: string | null;
-  places: number | null;
-  area: number | null;
+  id: number
+  name: string | null
+  places: number | null
+  area: number | null
 
-  //Количество комнат
-  roomCount: number | null;
+  // Количество комнат
+  roomCount: number | null
 
-  minPrice: number | null;
-  pricePeriods: PricePeriodCreateDTO[];
-  extraPlaces: number;
-  includedDescription: string | null;
-  amenities: string[];
-  photos: ListingPhotoDTO[];
+  minPrice: number | null
+  pricePeriods: PricePeriodCreateDTO[]
+  extraPlaces: number
+  includedDescription: string | null
+  amenities: string[]
+  photos: ListingPhotoDTO[]
 }
 
 export interface Coords {
-  longitude: number | null;
-  width: number | null;
+  longitude: number | null
+  width: number | null
 }
 
 export interface ListingCreateFormData {
-  title: string | null;
-  description: string | null;
-  minPrice: number | null;
-  extraPlacesCount: number | null;
-  extraPlacePrice: number | null;
-  extraPlaceFreeAge: number | null;
+  title: string | null
+  description: string | null
+  minPrice: number | null
+  extraPlacesCount: number | null
+  extraPlacePrice: number | null
+  extraPlaceFreeAge: number | null
 
-  cityId: number | null;
-  typeId: number | null;
-  hasRooms: boolean;
+  cityId: number | null
+  typeId: number | null
+  hasRooms: boolean
 
-  ownerId: number | null;
-  managerId: number | null;
+  ownerId: number | null
+  managerId: number | null
 
-  address: string | null;
-  places: number | null;
-  roomCount: number | null;
-  minDaysOrder: number | null;
+  address: string | null
+  places: number | null
+  roomCount: number | null
+  minDaysOrder: number | null
 
-  //только если
+  // только если
   flatProperties: {
-    elevator: boolean;
-    floor: number | null;
-    maxFloor: number | null;
-  };
+    elevator: boolean
+    floor: number | null
+    maxFloor: number | null
+  }
 
-  seaDistance: number | null;
-  area: number | null;
-  coords: Coords;
-  amenities: number[];
-  foodOptions: number[];
-  foodDescription: string | null;
-  infrastructure: number[];
-  photos: Array<ListingPhotoDTO & { position?: number }>;
-  videos: ListingVideoDTO[];
-  pricePeriods: PricePeriodCreateDTO[];
+  seaDistance: number | null
+  area: number | null
+  coords: Coords
+  amenities: number[]
+  foodOptions: number[]
+  foodDescription: string | null
+  infrastructure: number[]
+  photos: Array<ListingPhotoDTO & { position?: number }>
+  videos: ListingVideoDTO[]
+  pricePeriods: PricePeriodCreateDTO[]
 
-  rooms: RoomCreateFormData[];
+  rooms: RoomCreateFormData[]
 }

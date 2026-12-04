@@ -1,18 +1,18 @@
 <script setup lang="ts">
-    import useAuthModal from '~/common/auth/useAuthModal';
-  import { useAuthUser } from '~/common/auth/useAuthUser';
-    import MainLogo from '~/common/ui/menu/icons/MainLogo.vue';
+import useAuthModal from '~/common/auth/useAuthModal'
+import { useAuthUser } from '~/common/auth/useAuthUser'
+import MainLogo from '~/common/ui/menu/icons/MainLogo.vue'
 
-  const { openAuthModal } = useAuthModal();
-  const authUser = useAuthUser();
+const { openAuthModal } = useAuthModal()
+const authUser = useAuthUser()
 
-  const gotToLK = async () => {
-    if (authUser.value) {
-      await navigateTo('/lk/profile');
-    } else {
-      openAuthModal();
-    }
-  };
+async function gotToLK() {
+  if (authUser.value) {
+    await navigateTo('/lk/profile')
+  } else {
+    openAuthModal()
+  }
+}
 </script>
 
 <template>
@@ -27,7 +27,7 @@
             class="inline-flex items-center gap-2 mb-4"
             aria-label="Главная страница"
           >
-            <MainLogo :variant="'dark'" />
+            <MainLogo variant="dark" />
           </NuxtLink>
 
           <div class="mt-6">
@@ -59,7 +59,7 @@
                 <span>ВКонтакте</span>
               </NuxtLink>
 
-              <div class="w-px h-6 bg-secondary-400"></div>
+              <div class="w-px h-6 bg-secondary-400" />
 
               <NuxtLink
                 target="_blank"
@@ -103,34 +103,31 @@
 
         <!-- Site Map -->
         <div class="footer-section order-3 lg:order-2">
-          <h3 class="text-secondary-900 font-medium mb-4 lg:mb-6">Карта сайта</h3>
+          <h3 class="text-secondary-900 font-medium mb-4 lg:mb-6">
+            Карта сайта
+          </h3>
           <div class="flex flex-wrap gap-x-6 gap-y-4">
             <NuxtLink
               to="/"
               class="text-secondary-500 hover:text-primary-700 transition-colors duration-200 cursor-pointer"
-              >Главная</NuxtLink
-            >
+            >Главная</NuxtLink>
             <NuxtLink
               to="/search"
               class="text-secondary-500 hover:text-primary-700 transition-colors duration-200 cursor-pointer"
-              >Поиск</NuxtLink
-            >
+            >Поиск</NuxtLink>
             <NuxtLink
               rel="nofollow"
               to="/favorites"
               class="text-secondary-500 hover:text-primary-700 transition-colors duration-200 cursor-pointer"
-              >Избранное</NuxtLink
-            >
+            >Избранное</NuxtLink>
             <NuxtLink
               to="/help"
               class="text-secondary-500 hover:text-primary-700 transition-colors duration-200 cursor-pointer"
-              >Помощь</NuxtLink
-            >
+            >Помощь</NuxtLink>
             <NuxtLink
               to="/contacts"
               class="text-secondary-500 hover:text-primary-700 transition-colors duration-200 cursor-pointer"
-              >Контакты и реквизиты</NuxtLink
-            >
+            >Контакты и реквизиты</NuxtLink>
             <p
               class="text-secondary-500 hover:text-primary-700 transition-colors duration-200 cursor-pointer"
               @click="gotToLK"
@@ -158,8 +155,12 @@
             <div class="flex items-center gap-2">
               <UIcon name="i-lucide-map-pin" class="size-[22px] text-primary-700" />
               <div>
-                <div class="text-xs text-secondary-500">Адрес</div>
-                <div class="text-secondary-900">г. Гудаута, Очамчирская 90</div>
+                <div class="text-xs text-secondary-500">
+                  Адрес
+                </div>
+                <div class="text-secondary-900">
+                  г. Гудаута, Очамчирская 90
+                </div>
               </div>
             </div>
 
@@ -182,7 +183,9 @@
       <USeparator class="mt-4 border-secondary-400" />
       <div class="mt-4 grid gap-4 lg:grid-cols-[40%_60%] lg:items-center">
         <div class="space-y-1">
-          <p class="text-secondary-500">© 2022-2026 Аура Тур</p>
+          <p class="text-secondary-500">
+            © 2022-2026 Аура Тур
+          </p>
           <p class="text-sm text-secondary-500">
             Сайт носит информационный характер. Итоговые условия бронирования и стоимость
             подтверждаются индивидуально.
@@ -192,18 +195,15 @@
           <NuxtLink
             to="/obrabotka-personalnyh-dannyh"
             class="text-sm text-secondary-500 hover:text-primary-700 transition-colors duration-200"
-            >Политика обработки персональных данных</NuxtLink
-          >
+          >Политика обработки персональных данных</NuxtLink>
           <NuxtLink
             to="/polzovatelskoe-soglashenie"
             class="text-sm text-secondary-500 hover:text-primary-700 transition-colors duration-200"
-            >Пользовательское соглашение</NuxtLink
-          >
+          >Пользовательское соглашение</NuxtLink>
           <NuxtLink
             to="/pravovaya-informaciya"
             class="text-sm text-secondary-500 hover:text-primary-700 transition-colors duration-200"
-            >Правовая информация</NuxtLink
-          >
+          >Правовая информация</NuxtLink>
         </div>
       </div>
     </div>

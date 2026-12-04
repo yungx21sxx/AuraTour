@@ -1,43 +1,43 @@
 <script setup lang="ts">
-  import type { BookingSourceType, BookingStatus } from '#shared/types/response/booking.response';
-  import type { IListingTypeSearchItem } from '#shared/types/response/search.response';
-  import { useMediaQuery } from '@vueuse/core';
-  import BookingListFilterCard from '~/modules/Admin/Booking/components/BookingListFilterCard.vue';
-  import type {
-    ManagerFilterValue,
-    ManagerOption,
-  } from '~/modules/Admin/Booking/model/bookingList.types';
+import type { BookingSourceType, BookingStatus } from '#shared/types/response/booking.response'
+import type { IListingTypeSearchItem } from '#shared/types/response/search.response'
+import type {
+  ManagerFilterValue,
+  ManagerOption
+} from '~/modules/Admin/Booking/model/bookingList.types'
+import { useMediaQuery } from '@vueuse/core'
+import BookingListFilterCard from '~/modules/Admin/Booking/components/BookingListFilterCard.vue'
 
-  defineProps<{
-    open: boolean;
-    activeFilterCount: number;
-    cityOptions: { id: number; cityName: string }[];
-    managerOptions: ManagerOption[];
-    housingTypeOptions: IListingTypeSearchItem[];
-    isToday: boolean;
-    isWeek: boolean;
-  }>();
+defineProps<{
+  open: boolean
+  activeFilterCount: number
+  cityOptions: { id: number, cityName: string }[]
+  managerOptions: ManagerOption[]
+  housingTypeOptions: IListingTypeSearchItem[]
+  isToday: boolean
+  isWeek: boolean
+}>()
 
-  const cityId = defineModel<number | null>('cityId', { required: true });
-  const managerId = defineModel<ManagerFilterValue | null>('managerId', { required: true });
-  const housingTypeId = defineModel<number | null>('housingTypeId', { required: true });
-  const source = defineModel<BookingSourceType | null>('source', { required: true });
-  const sort = defineModel<string>('sort', { required: true });
-  const statuses = defineModel<BookingStatus[]>('statuses', { required: true });
-  const checkInFrom = defineModel<string>('checkInFrom', { required: true });
-  const checkInTo = defineModel<string>('checkInTo', { required: true });
+const emit = defineEmits<{
+  close: []
+  reset: []
+  range: [startOffset: number, endOffset: number]
+}>()
+const cityId = defineModel<number | null>('cityId', { required: true })
+const managerId = defineModel<ManagerFilterValue | null>('managerId', { required: true })
+const housingTypeId = defineModel<number | null>('housingTypeId', { required: true })
+const source = defineModel<BookingSourceType | null>('source', { required: true })
+const sort = defineModel<string>('sort', { required: true })
+const statuses = defineModel<BookingStatus[]>('statuses', { required: true })
+const checkInFrom = defineModel<string>('checkInFrom', { required: true })
+const checkInTo = defineModel<string>('checkInTo', { required: true })
 
-  const emit = defineEmits<{
-    close: [];
-    reset: [];
-    range: [startOffset: number, endOffset: number];
-  }>();
+const lgAndUp = useMediaQuery('(min-width: 1280px)')
 
-  const lgAndUp = useMediaQuery('(min-width: 1280px)');
-
-  function onDrawer(value: boolean) {
-    if (!value) emit('close');
-  }
+function onDrawer(value: boolean) {
+  if (!value)
+    emit('close')
+}
 </script>
 
 <template>

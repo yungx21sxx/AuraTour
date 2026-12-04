@@ -1,3 +1,52 @@
+<script setup>
+import MenuMain from './MenuMain.vue'
+
+const isMenuVisible = ref(false)
+let lastScrollY = 0
+
+const route = useRoute()
+
+const disabled = computed(
+  () => route.fullPath.includes('listing') || route.fullPath.includes('hotel')
+)
+
+function handleScroll() {
+  if (document.body.hasAttribute('data-scroll-locked')) {
+    return
+  }
+
+  const currentScrollY = window.scrollY
+
+  // Показываем меню, если скроллим вниз и скрываем только при старте страницы
+  if (currentScrollY > lastScrollY && currentScrollY > 300) {
+    isMenuVisible.value = true
+  } else if (currentScrollY < 100) {
+    isMenuVisible.value = false
+  }
+
+  lastScrollY = currentScrollY
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
+const defaultThemeColor = '#ffffff'
+const menuThemeColor = '#535a92'
+
+watch(isMenuVisible, (visible) => {
+  const metaTag = document.querySelector('meta[name="theme-color"]')
+  if (!metaTag)
+    return
+
+  metaTag.setAttribute('content', visible ? menuThemeColor : defaultThemeColor)
+})
+</script>
+
 <template>
   <transition name="slide-fade">
     <div v-if="isMenuVisible && !disabled" class="header-wrapper">
@@ -5,54 +54,6 @@
     </div>
   </transition>
 </template>
-
-<script setup>
-  import MenuMain from './MenuMain.vue';
-
-  const isMenuVisible = ref(false);
-  let lastScrollY = 0;
-
-  const route = useRoute();
-
-  const disabled = computed(
-    () => route.fullPath.includes('listing') || route.fullPath.includes('hotel'),
-  );
-
-  const handleScroll = () => {
-    if (document.body.hasAttribute('data-scroll-locked')) {
-      return;
-    }
-
-    const currentScrollY = window.scrollY;
-
-    // Показываем меню, если скроллим вниз и скрываем только при старте страницы
-    if (currentScrollY > lastScrollY && currentScrollY > 300) {
-      isMenuVisible.value = true;
-    } else if (currentScrollY < 100) {
-      isMenuVisible.value = false;
-    }
-
-    lastScrollY = currentScrollY;
-  };
-
-  onMounted(() => {
-    window.addEventListener('scroll', handleScroll);
-  });
-
-  onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll);
-  });
-
-  const defaultThemeColor = '#ffffff';
-  const menuThemeColor = '#535a92';
-
-  watch(isMenuVisible, (visible) => {
-    const metaTag = document.querySelector('meta[name="theme-color"]');
-    if (!metaTag) return;
-
-    metaTag.setAttribute('content', visible ? menuThemeColor : defaultThemeColor);
-  });
-</script>
 
 <style scoped lang="scss">
   .header-wrapper {

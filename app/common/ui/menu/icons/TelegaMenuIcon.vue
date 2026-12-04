@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import type { MenuVariants } from '~/common/ui/menu/types/menu.types';
+import type { MenuVariants } from '~/common/ui/menu/types/menu.types'
 
-  const { variant = 'dark' } = defineProps<{
-    variant?: MenuVariants;
-  }>();
+const { variant = 'dark' } = defineProps<{
+  variant?: MenuVariants
+}>()
 </script>
 
 <template>

@@ -1,27 +1,27 @@
-import { prisma } from '#server/db/prisma';
-import { createError, defineEventHandler, getQuery, sendRedirect, setCookie } from 'h3';
+import { createError, defineEventHandler, getQuery, sendRedirect, setCookie } from 'h3'
+import jwt from 'jsonwebtoken'
 
-import jwt from 'jsonwebtoken';
+import { prisma } from '#server/db/prisma'
 
 interface VkTokenResponse {
-  access_token: string;
-  user_id: number;
-  email?: string;
+  access_token: string
+  user_id: number
+  email?: string
 }
 
 interface VkUserResponse {
   response: Array<{
-    first_name: string;
-    last_name: string;
-  }>;
+    first_name: string
+    last_name: string
+  }>
 }
 
 export default defineEventHandler(async (event) => {
-  const query = getQuery(event);
-  const code = query.code as string;
+  const query = getQuery(event)
+  const code = query.code as string
 
   if (!code) {
-    throw createError({ statusCode: 400, message: 'Code not provided' });
+    throw createError({ statusCode: 400, message: 'Code not provided' })
   }
 
   try {
@@ -31,14 +31,14 @@ export default defineEventHandler(async (event) => {
         client_id: '52476950',
         client_secret: 'hjzUwhe10KrdFeQySaoe',
         redirect_uri: 'https://aura-tour-abkhazia.ru/api/auth/vk/callback',
-        code,
-      },
-    });
+        code
+      }
+    })
 
-    const { access_token, user_id, email } = tokenResponse;
+    const { access_token, user_id, email } = tokenResponse
 
     if (!access_token || !user_id) {
-      return createError({ statusCode: 400, message: 'Failed to get access token' });
+      return createError({ statusCode: 400, message: 'Failed to get access token' })
     }
 
     // Получаем информацию о пользователе
@@ -46,20 +46,22 @@ export default defineEventHandler(async (event) => {
       query: {
         uids: user_id,
         access_token,
-        v: '5.52',
-      },
-    });
+        v: '5.52'
+      }
+    })
 
-    const vkUser = userInfoResponse.response[0];
+    const vkUser = userInfoResponse.response[0]
 
     if (!vkUser) {
-      throw createError({ statusCode: 400, message: 'Failed to get VK user info' });
+      throw createError({ statusCode: 400, message: 'Failed to get VK user info' })
     }
 
     // Ищем пользователя в базе данных
     let user = await prisma.user.findUnique({
-      where: { vk_id: user_id.toString() },
-    });
+      where: {
+        vk_id: user_id.toString()
+      }
+    })
 
     if (!user) {
       // Если пользователя нет, создаем нового
@@ -71,36 +73,36 @@ export default defineEventHandler(async (event) => {
           name: vkUser.first_name,
           surname: vkUser.last_name,
           isTemporary: false,
-          role: 'TOURIST', // Устанавливаем роль по умолчанию
-        },
-      });
+          role: 'TOURIST' // Устанавливаем роль по умолчанию
+        }
+      })
     } else {
       // Обновляем токен VK
       await prisma.user.update({
         where: { id: user.id },
         data: {
-          vk_token: access_token,
-        },
-      });
+          vk_token: access_token
+        }
+      })
     }
 
     // Генерируем JWT токен
     const token = jwt.sign({ userId: user.id }, 'gjc8aKwxK3dWgg00XiGqgaWXCuixVb7v', {
-      expiresIn: '30d',
-    });
+      expiresIn: '30d'
+    })
 
     // Устанавливаем cookie с токеном
     setCookie(event, 'auth_token', token, {
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 24 * 30,
-    });
+      maxAge: 60 * 60 * 24 * 30
+    })
 
     // Перенаправляем пользователя на главную страницу или на нужный маршрут
-    return sendRedirect(event, '/');
+    return sendRedirect(event, '/')
   } catch (error) {
-    console.error('VK Auth Error:', error);
-    throw createError({ statusCode: 500, message: 'VK authorization failed' });
+    console.error('VK Auth Error:', error)
+    throw createError({ statusCode: 500, message: 'VK authorization failed' })
   }
-});
+})

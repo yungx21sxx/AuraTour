@@ -1,113 +1,120 @@
 <script setup lang="ts">
-  import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto';
-  import type { ICitySearchItem } from '#shared/types/response/search.response';
-    
-  interface Props {
-    departCities: AleanDepartCityOption[];
-    cities: ICitySearchItem[];
-    selectedDepartCity: AleanDepartCityOption | null;
-    selectedCity: ICitySearchItem | null;
-    tourAllAbkhazia: boolean;
+import type { AleanDepartCityOption } from '#shared/types/dto/alean-tour-catalog.dto'
+import type { ICitySearchItem } from '#shared/types/response/search.response'
+
+interface Props {
+  departCities: AleanDepartCityOption[]
+  cities: ICitySearchItem[]
+  selectedDepartCity: AleanDepartCityOption | null
+  selectedCity: ICitySearchItem | null
+  tourAllAbkhazia: boolean
+}
+
+interface Emits {
+  (e: 'departCitySelect', city: AleanDepartCityOption): void
+  (e: 'citySelect', city: ICitySearchItem): void
+  (e: 'allAbkhaziaSelect'): void
+  (e: 'destinationSelected'): void
+  (e: 'needDepartCity'): void
+}
+
+const props = defineProps<Props>()
+const emit = defineEmits<Emits>()
+
+type Side = 'depart' | 'arrive'
+const activeSide = ref<Side>(props.selectedDepartCity ? 'arrive' : 'depart')
+const query = ref('')
+const departWarningSent = ref(false)
+
+watch(
+  () => props.selectedDepartCity,
+  (city) => {
+    if (city)
+      departWarningSent.value = false
+  }
+)
+
+function ticketName(name: string) {
+  return name.replace(/,\s*город$/i, '')
+}
+
+function includesQuery(name: string, rawQuery: string) {
+  const normalizedQuery = rawQuery.trim().toLowerCase().replaceAll('ё', 'е')
+  if (!normalizedQuery)
+    return true
+
+  return name.toLowerCase().replaceAll('ё', 'е').includes(normalizedQuery)
+}
+
+const filteredDepartCities = computed(() =>
+  props.departCities.filter(city => includesQuery(city.name, query.value))
+)
+
+const filteredCities = computed(() =>
+  props.cities.filter(city => includesQuery(city.cityName, query.value))
+)
+
+const showAllAbkhazia = computed(() => includesQuery('Вся Абхазия', query.value))
+
+const departLabel = computed(() =>
+  props.selectedDepartCity
+    ? ticketName(props.selectedDepartCity.name)
+    : 'Город вылета'
+)
+
+const arriveLabel = computed(() => {
+  if (props.tourAllAbkhazia)
+    return 'Вся Абхазия'
+  if (props.selectedCity)
+    return props.selectedCity.cityName
+  return 'Куда летим'
+})
+
+watch(activeSide, () => {
+  query.value = ''
+})
+
+function askForDepartCity() {
+  activeSide.value = 'depart'
+  if (departWarningSent.value)
+    return
+  departWarningSent.value = true
+  emit('needDepartCity')
+}
+
+function openSide(side: Side) {
+  if (side === 'arrive' && !props.selectedDepartCity) {
+    askForDepartCity()
+    return
   }
 
-  interface Emits {
-    (e: 'departCitySelect', city: AleanDepartCityOption): void;
-    (e: 'citySelect', city: ICitySearchItem): void;
-    (e: 'allAbkhaziaSelect'): void;
-    (e: 'destinationSelected'): void;
-    (e: 'needDepartCity'): void;
+  activeSide.value = side
+}
+
+function selectDepartCity(city: AleanDepartCityOption) {
+  emit('departCitySelect', city)
+  activeSide.value = 'arrive'
+}
+
+function selectAllAbkhazia() {
+  if (!props.selectedDepartCity) {
+    askForDepartCity()
+    return
   }
 
-  const props = defineProps<Props>();
-  const emit = defineEmits<Emits>();
+  emit('allAbkhaziaSelect')
+  emit('destinationSelected')
+}
 
-  type Side = 'depart' | 'arrive';
-  const activeSide = ref<Side>(props.selectedDepartCity ? 'arrive' : 'depart');
-  const query = ref('');
-  const departWarningSent = ref(false);
-
-  watch(
-    () => props.selectedDepartCity,
-    (city) => {
-      if (city) departWarningSent.value = false;
-    },
-  );
-
-  function ticketName(name: string) {
-    return name.replace(/,\s*город$/i, '');
+function selectCity(city: ICitySearchItem) {
+  if (!props.selectedDepartCity) {
+    askForDepartCity()
+    return
   }
 
-  function includesQuery(name: string, rawQuery: string) {
-    const normalizedQuery = rawQuery.trim().toLowerCase().replaceAll('ё', 'е');
-    if (!normalizedQuery) return true;
-
-    return name.toLowerCase().replaceAll('ё', 'е').includes(normalizedQuery);
-  }
-
-  const filteredDepartCities = computed(() =>
-    props.departCities.filter((city) => includesQuery(city.name, query.value)),
-  );
-
-  const filteredCities = computed(() =>
-    props.cities.filter((city) => includesQuery(city.cityName, query.value)),
-  );
-
-  const showAllAbkhazia = computed(() => includesQuery('Вся Абхазия', query.value));
-
-  const departLabel = computed(() =>
-    props.selectedDepartCity ? ticketName(props.selectedDepartCity.name) : 'Город вылета',
-  );
-
-  const arriveLabel = computed(() => {
-    if (props.tourAllAbkhazia) return 'Вся Абхазия';
-    if (props.selectedCity) return props.selectedCity.cityName;
-    return 'Куда летим';
-  });
-
-  watch(activeSide, () => {
-    query.value = '';
-  });
-
-  function askForDepartCity() {
-    activeSide.value = 'depart';
-    if (departWarningSent.value) return;
-    departWarningSent.value = true;
-    emit('needDepartCity');
-  }
-
-  function openSide(side: Side) {
-    if (side === 'arrive' && !props.selectedDepartCity) {
-      askForDepartCity();
-      return;
-    }
-
-    activeSide.value = side;
-  }
-
-  function selectDepartCity(city: AleanDepartCityOption) {
-    emit('departCitySelect', city);
-    activeSide.value = 'arrive';
-  }
-
-  function selectAllAbkhazia() {
-    if (!props.selectedDepartCity) {
-      askForDepartCity();
-      return;
-    }
-
-    emit('allAbkhaziaSelect');
-    emit('destinationSelected');
-  }
-
-  function selectCity(city: ICitySearchItem) {
-    if (!props.selectedDepartCity) {
-      askForDepartCity();
-      return;
-    }
-
-    emit('citySelect', city);
-    emit('destinationSelected');
-  }
+  emit('citySelect', city)
+  emit('destinationSelected')
+}
 </script>
 
 <template>
@@ -181,6 +188,12 @@
             v-model="query"
             placeholder="Найти город вылета"
             class="!flex-none w-full"
+            :ui="{
+          root: 'w-full',
+          base: 'h-11 rounded-full bg-neutral-50 ps-11 text-sm ring-neutral-300 placeholder:text-secondary-400 hover:bg-white focus-visible:bg-white focus-visible:ring-primary-700',
+          leading: 'ps-4',
+          trailing: 'pe-1.5'
+        }"
           >
             <template #leading>
               <UIcon name="i-lucide-search" class="size-[18px] text-primary-700" />
@@ -223,6 +236,12 @@
             v-model="query"
             placeholder="Найти город прилёта"
             class="!flex-none w-full"
+            :ui="{
+          root: 'w-full',
+          base: 'h-11 rounded-full bg-neutral-50 ps-11 text-sm ring-neutral-300 placeholder:text-secondary-400 hover:bg-white focus-visible:bg-white focus-visible:ring-primary-700',
+          leading: 'ps-4',
+          trailing: 'pe-1.5'
+        }"
           >
             <template #leading>
               <UIcon name="i-lucide-search" class="size-[18px] text-primary-700" />

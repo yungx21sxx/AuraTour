@@ -1,78 +1,78 @@
 <script setup lang="ts">
-    import type { AleanTourBookingAdminListItem } from '#shared/types/response/alean-tour-booking-admin.response';
-    import { beautifyDates } from '~/modules/Admin/Booking/utils';
+import type { AleanTourBookingAdminListItem } from '#shared/types/response/alean-tour-booking-admin.response'
+import { beautifyDates } from '~/modules/Admin/Booking/utils'
 
-  const { tour } = defineProps<{
-    tour: AleanTourBookingAdminListItem;
-  }>();
+const { tour } = defineProps<{
+  tour: AleanTourBookingAdminListItem
+}>()
 
-  const priceFormatter = new Intl.NumberFormat('ru-RU');
-  const photoFailed = ref(false);
+const priceFormatter = new Intl.NumberFormat('ru-RU')
+const photoFailed = ref(false)
 
-  watch(
-    () => tour.photo,
-    () => {
-      photoFailed.value = false;
-    },
-  );
+watch(
+  () => tour.photo,
+  () => {
+    photoFailed.value = false
+  }
+)
 
-  const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: '2-digit',
-  });
-  const createdDate = computed(() => createdDateFormatter.format(new Date(tour.createdAt)));
+const createdDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit'
+})
+const createdDate = computed(() => createdDateFormatter.format(new Date(tour.createdAt)))
 
-  const statusText = computed(() => {
-    switch (tour.status) {
-      case 'NOT_CONFIRMED':
-        return 'Не подтверждено';
-      case 'PREPAID':
-        return 'Предоплата внесена';
-      case 'PAID':
-        return 'Полностью оплачено';
-      case 'CANCELLED':
-        return 'Отменено';
-      default:
-        return 'Неизвестно';
-    }
-  });
+const statusText = computed(() => {
+  switch (tour.status) {
+    case 'NOT_CONFIRMED':
+      return 'Не подтверждено'
+    case 'PREPAID':
+      return 'Предоплата внесена'
+    case 'PAID':
+      return 'Полностью оплачено'
+    case 'CANCELLED':
+      return 'Отменено'
+    default:
+      return 'Неизвестно'
+  }
+})
 
-  const statusColor = computed(() => {
-    switch (tour.status) {
-      case 'NOT_CONFIRMED':
-        return 'warning';
-      case 'PREPAID':
-        return 'info';
-      case 'PAID':
-        return 'success';
-      case 'CANCELLED':
-        return 'error';
-      default:
-        return 'neutral';
-    }
-  });
+const statusColor = computed(() => {
+  switch (tour.status) {
+    case 'NOT_CONFIRMED':
+      return 'warning'
+    case 'PREPAID':
+      return 'info'
+    case 'PAID':
+      return 'success'
+    case 'CANCELLED':
+      return 'error'
+    default:
+      return 'neutral'
+  }
+})
 
-  const statusAccent = computed(
-    () =>
-      ({
-        warning: 'bg-amber-400',
-        success: 'bg-emerald-400',
-        error: 'bg-rose-400',
-        info: 'bg-sky-400',
-        neutral: 'bg-slate-300',
-      })[statusColor.value],
-  );
+const statusAccent = computed(
+  () =>
+    ({
+      warning: 'bg-amber-400',
+      success: 'bg-emerald-400',
+      error: 'bg-rose-400',
+      info: 'bg-sky-400',
+      neutral: 'bg-slate-300'
+    })[statusColor.value]
+)
 
-  const guestsLabel = computed(() => {
-    const parts = [`${tour.adults} взр.`];
+const guestsLabel = computed(() => {
+  const parts = [`${tour.adults} взр.`]
 
-    if (tour.childrenAges.length) {
-      parts.push(`дети ${tour.childrenAges.join(', ')}`);
-    }
+  if (tour.childrenAges.length) {
+    parts.push(`дети ${tour.childrenAges.join(', ')}`)
+  }
 
-    return parts.join(' · ');
-  });
+  return parts.join(' · ')
+})
 </script>
 
 <template>
@@ -101,7 +101,7 @@
         loading="lazy"
         class="h-14 w-14 shrink-0 rounded-xl object-cover"
         @error="photoFailed = true"
-      />
+      >
       <div
         v-else
         class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
@@ -141,9 +141,7 @@
     </p>
     <p class="mb-4 mt-2 flex items-center gap-2 text-xs text-slate-500">
       <UIcon name="i-lucide-clock" class="size-4 shrink-0 text-slate-400" />
-      <span
-        >Создано <time :datetime="tour.createdAt">{{ createdDate }}</time></span
-      >
+      <span>Создано <time :datetime="tour.createdAt">{{ createdDate }}</time></span>
     </p>
 
     <div
