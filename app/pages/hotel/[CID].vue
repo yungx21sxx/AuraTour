@@ -5,7 +5,7 @@ const route = useRoute()
 const { CID } = route.params
 
 definePageMeta({
-  scrollToTop: true
+  scrollToTop: false
 })
 </script>
 

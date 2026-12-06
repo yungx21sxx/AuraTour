@@ -6,7 +6,7 @@ const { id } = route.params
 const listingId = parseInt(id as string)
 
 definePageMeta({
-  scrollToTop: true
+  scrollToTop: false
 })
 </script>
 

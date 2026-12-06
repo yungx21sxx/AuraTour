@@ -335,27 +335,14 @@ export default async function useListingPage(options: UseListingPageOptions) {
     { deep: true }
   )
 
-  onMounted(() => {
-    window.scrollTo(0, 0)
+  function applyLoaded(value: AleanHotelDescription | ManualListingDataResponse) {
+    initListingData(value, sourceType)
+    listingBookingStore.setStay(parseStayQuery(route.query))
+    routeSyncReady.value = true
+  }
 
-    if (access.value.fullAccess || access.value.isListingOwner) {
-      return
-    }
-
-    const targetId = document.value?.listing.id
-    if (!targetId) {
-      return
-    }
-
-    void incrementStatistic('views', targetId).catch((statisticsError) => {
-      console.error('Не удалось обновить статистику просмотра:', statisticsError)
-    })
-  })
-
-  const { data, error } = await listingRequest
-
-  if (error.value || !data.value) {
-    const statusCode = readStatusCode(error.value)
+  function failListing(reason: unknown): never {
+    const statusCode = readStatusCode(reason)
     throw createError({
       statusCode,
       statusMessage:
@@ -367,9 +354,37 @@ export default async function useListingPage(options: UseListingPageOptions) {
     })
   }
 
-  initListingData(data.value, sourceType)
-  listingBookingStore.setStay(parseStayQuery(route.query))
-  routeSyncReady.value = true
+  if (import.meta.server) {
+    const { data, error } = await listingRequest
+    const loaded = data.value
+    if (error.value || !loaded)
+      failListing(error.value)
+    applyLoaded(loaded)
+  } else if (listingRequest.data.value) {
+    applyLoaded(listingRequest.data.value)
+  } else {
+    watch(listingRequest.data, (value) => {
+      if (value)
+        applyLoaded(value)
+    })
+    watch(listingRequest.error, (value) => {
+      if (value)
+        failListing(value)
+    })
+  }
+
+  if (import.meta.client) {
+    const viewCounted = ref(false)
+    watch(() => document.value?.listing.id, (targetId) => {
+      if (!targetId || viewCounted.value || access.value.fullAccess || access.value.isListingOwner)
+        return
+
+      viewCounted.value = true
+      void incrementStatistic('views', targetId).catch((statisticsError) => {
+        console.error('Не удалось обновить статистику просмотра:', statisticsError)
+      })
+    })
+  }
 
   return {
     isLoading,

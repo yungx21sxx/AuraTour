@@ -55,7 +55,7 @@ useSeoMeta({
           class="text-4xl font-extrabold leading-tight text-white max-w-[500px] sm:text-5xl lg:text-[46px]"
         >
           Ваш идеальный отдых в Абхазии
-          <span class="text-tertiary-600">без лишних забот</span>
+          <span class="bg-gradient-to-b bg-clip-text text-transparent from-[#a5f3e2] via-[#c0ddff] to-[#dfc6ff]">без лишних забот</span>
         </h1>
         <p class="mt-6 max-w-2xl text-lg text-white/90 sm:text-xl">
           Мы берем на себя всю организацию: от подбора уютного жилья до комфортного трансфера и
@@ -74,7 +74,7 @@ useSeoMeta({
               variant="outline"
               color="neutral"
               size="sm"
-              class="!border-white/30 !bg-transparent !px-3 !py-1.5 !text-sm !text-white hover:!bg-white/10"
+              class="!border-white/30 !bg-transparent !px-3 !py-1.5 !text-sm rounded-2xl !text-white hover:!bg-white/10"
               :href="`/search/type/${type.slug}`"
             >
               {{ type.name }}

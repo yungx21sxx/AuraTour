@@ -118,6 +118,9 @@ export default function useSearchPageInit() {
 
   // Опции фильтров и первая страница выдачи. Без маршрута тура запрос не уходит.
   async function loadInitialData() {
+    if (search.isCatalogLoaded())
+      return
+
     if (search.catalogKind === 'tours') {
       if (!search.tourSearch)
         return

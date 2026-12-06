@@ -59,7 +59,7 @@ function openLocationModal() {
 function openDateModal() {
   if (isMobileOrTablet) {
     universalStartStep.value = 'dates'
-    universalSingleStep.value = true
+    universalSingleStep.value = false
     isUniversalModalOpen.value = true
   } else {
     isDateModalOpen.value = true
@@ -106,7 +106,7 @@ function handleNeedDepartCity() {
 function openGuestsUniversal() {
   if (isMobileOrTablet) {
     universalStartStep.value = 'guests'
-    universalSingleStep.value = true
+    universalSingleStep.value = false
     isUniversalModalOpen.value = true
   }
 }

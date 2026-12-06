@@ -24,6 +24,12 @@ const rememberedCid = ref<string | null>(null)
 
 const isTourMode = computed(() => availability.mode.value === 'tour')
 const isTourLoading = availability.isLoading
+const hasTourResolved = availability.hasResolved
+const isTourPending = computed(
+  () =>
+    Boolean(stay.value.checkIn && stay.value.checkOut)
+    && (isTourLoading.value || !hasTourResolved.value)
+)
 const hasTourOffers = computed(
   () => quote.value?.source === 'ALEAN' && quote.value.mode === 'tour' && quote.value.hasOffers
 )
@@ -191,7 +197,14 @@ async function returnToTours() {
         :description="`Туры найдены. Ниже пакеты с перелётом${selectedDepartCity ? ` из ${selectedDepartCity.name}` : ''}.`"
       />
       <UAlert
-        v-else-if="!isTourLoading"
+        v-else-if="isTourPending"
+        color="primary"
+        variant="subtle"
+        icon="i-lucide-loader-circle"
+        description="Ищем туры с перелётом. Это займёт несколько секунд."
+      />
+      <UAlert
+        v-else
         color="warning"
         variant="subtle"
         description="Туры на эти параметры не найдены. Ниже обычные варианты проживания."
@@ -205,15 +218,15 @@ async function returnToTours() {
             label-key="label"
             placeholder="Начните вводить город"
             class="w-full"
-            :disabled="searching"
+            :disabled="searching || isTourPending"
           />
         </UFormField>
         <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
           <UButton
             color="primary"
             class="h-12 rounded-xl px-5 text-sm font-semibold"
-            :loading="searching"
-            :disabled="!selectedDepartCity || searching"
+            :loading="searching || isTourPending"
+            :disabled="!selectedDepartCity || searching || isTourPending"
             @click="findTours"
           >
             Обновить

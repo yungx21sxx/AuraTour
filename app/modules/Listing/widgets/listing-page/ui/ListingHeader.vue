@@ -4,6 +4,7 @@ import { useAuthUser } from '~/common/auth/useAuthUser'
 import useFavorites from '~/common/stores/useFavorites'
 import { useListingPageContext } from '~/modules/Listing/features/listing-session'
 import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue'
+import ListingShareMenu from '~/modules/Listing/widgets/listing-page/ui/ListingShareMenu.vue'
 
 const route = useRoute()
 const { document, stay: booking, availability } = useListingPageContext()
@@ -20,17 +21,13 @@ const aleanListing = computed(() =>
 const listingSourceType = computed(() => document.value?.source ?? 'MANUAL')
 const mainListingData = computed(() => document.value?.listing ?? null)
 const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites()
-const headerListingId = computed((): number | null => {
-  return mainListingData.value?.id ?? null
-})
-const inFavorite = computed(() => {
-  return (
-    headerListingId.value !== null && favoriteListingIDs.value.includes(headerListingId.value)
-  )
-})
+const headerListingId = computed((): number | null => mainListingData.value?.id ?? null)
+const inFavorite = computed(() =>
+  headerListingId.value !== null && favoriteListingIDs.value.includes(headerListingId.value)
+)
+const shareOpen = ref(false)
 
 const authUser = useAuthUser()
-const shareOpen = ref(false)
 
 const { isMobile } = useDevice()
 
@@ -140,26 +137,24 @@ const breadcrumbs = computed(() => {
 })
 
 const listingLink = computed(() => {
-  if (!mainListingData.value) {
+  if (!mainListingData.value)
     return ''
-  }
 
   return listingSourceType.value === 'MANUAL'
     ? `https://aura-tour-abkhazia.ru/listing/${mainListingData.value.id}`
     : `https://aura-tour-abkhazia.ru/hotel/${mainListingData.value.CID ?? ''}`
 })
 
-async function copyToClipboard() {
-  if (!listingLink.value) {
+function addCurrentListingToFavorites() {
+  if (headerListingId.value === null)
     return
-  }
+  addToFavorites(headerListingId.value)
+}
 
-  try {
-    await navigator.clipboard.writeText(listingLink.value)
-    alert('Ссылка скопирована в буфер обмена')
-  } catch (err) {
-    console.error('Ошибка при копировании: ', err)
-  }
+function removeCurrentListingFromFavorites() {
+  if (headerListingId.value === null)
+    return
+  removeFromFavorites(headerListingId.value)
 }
 
 const headerData = computed(() => {
@@ -207,22 +202,6 @@ const formattedCreatedAt = computed(() => {
     year: 'numeric'
   })
 })
-
-function addCurrentListingToFavorites() {
-  if (headerListingId.value === null) {
-    return
-  }
-
-  addToFavorites(headerListingId.value)
-}
-
-function removeCurrentListingFromFavorites() {
-  if (headerListingId.value === null) {
-    return
-  }
-
-  removeFromFavorites(headerListingId.value)
-}
 
 const seaDistance = computed(() => {
   const isManual = listingSourceType.value === 'MANUAL'
@@ -326,8 +305,7 @@ const seaDistance = computed(() => {
         <span>{{ seaDistance }}</span>
       </div>
 
-      <!-- mobile actions -->
-      <div v-if="isMobile" class="flex flex-wrap items-center gap-2 mt-3 -ml-3">
+      <div v-if="isMobile" class="mt-3 -ml-3 flex flex-wrap items-center gap-2">
         <UButton
           v-if="!inFavorite"
           variant="ghost"
@@ -340,7 +318,6 @@ const seaDistance = computed(() => {
           </template>
           Сохранить
         </UButton>
-
         <UButton
           v-else
           variant="ghost"
@@ -353,7 +330,6 @@ const seaDistance = computed(() => {
           </template>
           Сохранено
         </UButton>
-
         <UPopover v-model:open="shareOpen" :ui="{ content: 'p-1' }">
           <UButton variant="ghost" color="neutral">
             <template #leading>
@@ -362,9 +338,11 @@ const seaDistance = computed(() => {
             Поделиться
           </UButton>
           <template #content>
-            <UButton variant="ghost" color="neutral" class="w-full justify-start" @click="copyToClipboard">
-              Скопировать ссылку
-            </UButton>
+            <ListingShareMenu
+              :url="listingLink"
+              :title="headerData.title"
+              @close="shareOpen = false"
+            />
           </template>
         </UPopover>
       </div>

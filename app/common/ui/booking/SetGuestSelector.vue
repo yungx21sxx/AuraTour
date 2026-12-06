@@ -154,7 +154,16 @@ watch(menuIsOpen, (newValue) => {
 </script>
 
 <template>
-  <UPopover v-model:open="menuIsOpen" :ui="{ content: 'w-[320px] p-0' }">
+  <slot
+    v-if="isMobileOrTablet && useExternalOnMobile"
+    name="activator"
+    :activator-props="{ onClick: openMenu }"
+    :described-group="describedGroup"
+    :is-open="false"
+    :open-menu="openMenu"
+    :close-menu="closeMenu"
+  />
+  <UPopover v-else v-model:open="menuIsOpen" :ui="{ content: 'w-[320px] p-0' }">
     <slot
       name="activator"
       :activator-props="{ onClick: openMenu }"

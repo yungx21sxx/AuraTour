@@ -8,6 +8,7 @@ import { format } from 'date-fns'
 import { storeToRefs } from 'pinia'
 import { formatDays } from '#shared/utils/wordForms'
 import { useAuthUser } from '~/common/auth/useAuthUser'
+import { catalogScrollY, isCatalogPath, listingFromCatalog } from '~/common/navigation/listingFromCatalog'
 import { useBookingData } from '~/common/stores/useBookingData'
 import useFavorites from '~/common/stores/useFavorites'
 
@@ -29,7 +30,15 @@ const props = withDefaults(
   }
 )
 
+const route = useRoute()
 const { isMobileOrTablet } = useDevice()
+
+function rememberCatalogOrigin() {
+  if (!isCatalogPath(route.path))
+    return
+  listingFromCatalog.value = true
+  catalogScrollY.value = window.scrollY
+}
 
 const authUser = useAuthUser()
 
@@ -243,6 +252,7 @@ function scrollPhotos(direction: 'prev' | 'next') {
           class="block h-[170px]"
           :target="openBlank ? '_blank' : null"
           :rel="!item.isHotelType ? 'nofollow' : null"
+          @click="rememberCatalogOrigin"
         >
           <img
             :src="photo"
@@ -280,6 +290,7 @@ function scrollPhotos(direction: 'prev' | 'next') {
           class="h-[170px] w-[calc(170px*5/3)] shrink-0 overflow-hidden rounded-2xl"
           :target="openBlank ? '_blank' : null"
           :rel="!item.isHotelType ? 'nofollow' : null"
+          @click="rememberCatalogOrigin"
         >
           <img
             :src="photo"
@@ -308,6 +319,7 @@ function scrollPhotos(direction: 'prev' | 'next') {
           class="min-w-0 flex-1"
           :target="openBlank ? '_blank' : null"
           :rel="!item.isHotelType ? 'nofollow' : null"
+          @click="rememberCatalogOrigin"
         >
           <h3 class="overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold">
             {{ item.title }}

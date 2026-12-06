@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import useFavorites from '~/common/stores/useFavorites'
 import { useListingGallery } from '~/modules/Listing/features/listing-gallery'
+import ListingShareMenu from '~/modules/Listing/widgets/listing-page/ui/ListingShareMenu.vue'
 
 const emits = defineEmits(['onClose'])
 const { isMobile } = useDevice()
@@ -10,15 +11,11 @@ const shareOpen = ref(false)
 const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites()
 const inFavorite = computed(() => favoriteListingIDs.value.includes(listingId.value))
 
-async function copyToClipboard() {
-  try {
-    await navigator.clipboard.writeText(window.location.href)
-    alert('Ссылка скопирована в буфер обмена')
-    shareOpen.value = false
-  } catch (err) {
-    console.error('Ошибка при копировании: ', err)
-  }
-}
+const shareUrl = computed(() => {
+  if (!import.meta.client)
+    return ''
+  return window.location.href
+})
 </script>
 
 <template>
@@ -93,9 +90,7 @@ async function copyToClipboard() {
           </template>
         </UButton>
         <template #content>
-          <UButton variant="ghost" color="neutral" class="w-full justify-start" @click="copyToClipboard">
-            Скопировать ссылку
-          </UButton>
+          <ListingShareMenu :url="shareUrl" @close="shareOpen = false" />
         </template>
       </UPopover>
     </div>

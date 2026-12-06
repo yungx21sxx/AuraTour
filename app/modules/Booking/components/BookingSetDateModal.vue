@@ -122,7 +122,7 @@ watch(
       </p>
     </div>
 
-    <div :class="isMobile ? 'max-h-[60vh] overflow-y-auto' : ''">
+    <div :class="isMobile ? 'overflow-y-auto' : ''">
       <Suspense>
         <template #default>
           <component

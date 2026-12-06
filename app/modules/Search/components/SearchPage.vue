@@ -81,6 +81,12 @@ if (!isToursPage.value) {
 // Список объектов здесь не запрашивается: этот шаг выполняется и на сервере.
 try {
   await pageInit.initializeSearchPage()
+  if (import.meta.client) {
+    void preloadRouteComponents('/listing/1')
+    void preloadRouteComponents('/hotel/1')
+  }
+  if (search.isCatalogLoaded())
+    pageLoading.value = false
 } catch (error) {
   catchCatalogError(error)
   pageLoading.value = false
@@ -130,7 +136,7 @@ onMounted(async () => {
 
   // В браузере: опции фильтров и первая страница.
   // Туры без маршрута внутри loadInitialData сразу выходят.
-  if (!pageInit.isInitialized.value) {
+  if (!pageInit.isInitialized.value || search.isCatalogLoaded()) {
     pageLoading.value = false
     return
   }
@@ -301,7 +307,7 @@ const showCatalogFilters = computed(
           <USelect
             v-if="!search.noToursFound"
             :model-value="search.sortBy"
-            class="inline-block max-w-[250px] max-[600px]:mb-4 max-[600px]:mt-4 max-[600px]:w-full max-[600px]:max-w-[500px]"
+            class="max-w-[250px] max-[600px]:mb-4 max-[600px]:mt-4 max-[600px]:w-full max-[600px]:max-w-[500px]"
             :items="sortOptions"
             label-key="text"
             value-key="value"

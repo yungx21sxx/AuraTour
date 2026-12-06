@@ -76,6 +76,7 @@ export const useSearchStore = defineStore('search-page', () => {
   const filtering = ref(false)
 
   const filterOptions = ref<IFiltersResponse | null>(null)
+  const loadedCatalogKey = ref<string | null>(null)
 
   const seoPage = ref<ISeoPage | null>(null)
   const seoKind = ref<SeoKind>('none')
@@ -161,6 +162,31 @@ export const useSearchStore = defineStore('search-page', () => {
     return fetchAvailableListings(params)
   }
 
+  function catalogKey() {
+    const query = bookingQuery.value
+    return JSON.stringify({
+      kind: catalogKind.value,
+      city: booking.value.citySlug,
+      checkIn: query?.checkIn?.getTime() ?? null,
+      checkOut: query?.checkOut?.getTime() ?? null,
+      adults: query?.adults ?? null,
+      children: query?.children ?? null,
+      childrenAges: query?.childrenAges ?? [],
+      filters: chosenFilters.value,
+      sort: sortBy.value,
+      managerId: selectedManagerId.value,
+      tour: tourSearch.value
+    })
+  }
+
+  function markCatalogLoaded() {
+    loadedCatalogKey.value = catalogKey()
+  }
+
+  function isCatalogLoaded() {
+    return loadedCatalogKey.value !== null && loadedCatalogKey.value === catalogKey()
+  }
+
   function clearListings() {
     listings.value = []
     listingsCount.value = 0
@@ -187,6 +213,7 @@ export const useSearchStore = defineStore('search-page', () => {
       listingsCount.value = count
       page.value = 2
       hasMore.value = nextListings.length > 0 && nextListings.length < count
+      markCatalogLoaded()
     } catch (error) {
       throw error
     } finally {
@@ -238,7 +265,7 @@ export const useSearchStore = defineStore('search-page', () => {
     booking.value = toBookingDto(input.bookingQuery, input.citySlug)
     chosenFilters.value = filtersQueryToInput(input.filters)
 
-    if (kindChanged || nextKind === 'tours') {
+    if ((kindChanged || nextKind === 'tours') && !isCatalogLoaded()) {
       clearListings()
       hasMore.value = Boolean(input.tourSearch)
       if (nextKind === 'tours') {
@@ -376,6 +403,7 @@ export const useSearchStore = defineStore('search-page', () => {
     listingsCountText,
     noToursFound,
     canLoadMore,
+    isCatalogLoaded,
     init,
     setBooking,
     setTourSearch,

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue'
+import ListingMobileBar from '~/modules/Listing/widgets/listing-page/ui/Menu/ListingMobileBar.vue'
+
+const { isMobile } = useDevice()
 
 const isMenuVisible = ref(false)
 let lastScrollY = 0
@@ -29,7 +32,8 @@ onUnmounted(() => {
 <template>
   <transition name="slide-fade">
     <div v-if="isMenuVisible" class="header-wrapper">
-      <div class="wrapper">
+      <ListingMobileBar v-if="isMobile" />
+      <div v-else class="wrapper">
         <AncorsMenu />
       </div>
     </div>

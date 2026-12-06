@@ -376,7 +376,7 @@ async function findTours() {
     v-if="showFilters && searchStore.catalogKind === 'tours'"
     block
     color="secondary"
-    class="mt-4 min-[950px]:hidden"
+    class="mt-4 min-[950px]:hidden !bg-secondary-500 !text-white hover:!bg-secondary-700 active:!bg-secondary-700"
     @click="emit('open-filters')"
   >
     <template #leading>

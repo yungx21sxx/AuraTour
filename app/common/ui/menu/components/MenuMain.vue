@@ -5,7 +5,6 @@ import { useAuth } from '~/common/auth/useAuth'
 import useAuthModal from '~/common/auth/useAuthModal'
 import { useAuthUser } from '~/common/auth/useAuthUser'
 import useSearch from '~/common/stores/useSearchInitData'
-import BurgerMenuModal from '~/common/ui/menu/components/BurgerMenuModal.vue'
 import useBurgerMenu from '~/common/ui/menu/composables/useBurgerMenu'
 import MainLogo from '~/common/ui/menu/icons/MainLogo.vue'
 import TelegaMenuIcon from '~/common/ui/menu/icons/TelegaMenuIcon.vue'
@@ -236,7 +235,6 @@ async function onHotelSelect(hotel: IHotelSearchItem) {
       v-model="isSearchModalOpen" :cities="cities" :listing-types="listingTypes"
       @select-city="onCitySelect" @select-listing-type="onListingTypeSelect" @select-hotel="onHotelSelect"
     />
-    <BurgerMenuModal />
   </nav>
 </template>
 

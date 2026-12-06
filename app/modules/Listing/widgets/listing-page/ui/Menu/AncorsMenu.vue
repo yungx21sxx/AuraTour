@@ -2,6 +2,7 @@
 import useFavorites from '~/common/stores/useFavorites'
 import useListing from '~/modules/Listing/entities/listing/model/useListing'
 import ListingAncors from '~/modules/Listing/widgets/listing-page/ui/ListingAncors.vue'
+import ListingShareMenu from '~/modules/Listing/widgets/listing-page/ui/ListingShareMenu.vue'
 
 const { isMobile } = useDevice()
 const { mainListingData } = useListing()
@@ -10,15 +11,12 @@ const { addToFavorites, removeFromFavorites, favoriteListingIDs } = useFavorites
 const listingId = computed(() => mainListingData.value?.id ?? 0)
 const inFavorite = computed(() => listingId.value > 0 && favoriteListingIDs.value.includes(listingId.value))
 
-async function copyToClipboard() {
-  try {
-    await navigator.clipboard.writeText(window.location.href)
-    alert('Ссылка скопирована в буфер обмена')
-    shareOpen.value = false
-  } catch (err) {
-    console.error('Ошибка при копировании: ', err)
-  }
-}
+const shareUrl = computed(() => {
+  if (!import.meta.client)
+    return ''
+  return window.location.href
+})
+const shareTitle = computed(() => mainListingData.value?.title ?? '')
 </script>
 
 <template>
@@ -45,9 +43,7 @@ async function copyToClipboard() {
           Поделиться
         </UButton>
         <template #content>
-          <UButton variant="ghost" color="neutral" class="w-full justify-start" @click="copyToClipboard">
-            Скопировать ссылку
-          </UButton>
+          <ListingShareMenu :url="shareUrl" :title="shareTitle" @close="shareOpen = false" />
         </template>
       </UPopover>
     </div>

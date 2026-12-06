@@ -14,6 +14,7 @@ import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms
 import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue'
 import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue'
 import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue'
+import { catalogScrollY, listingFromCatalog } from '~/common/navigation/listingFromCatalog'
 import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue'
 
 const props = defineProps<Props>()
@@ -37,6 +38,33 @@ interface Props {
 }
 
 const listingType = computed(() => (props.listingCID ? 'ALEAN' : 'REGULAR'))
+const { isMobile } = useDevice()
+const slideMs = 320
+const slideIn = ref(import.meta.client && isMobile.value && listingFromCatalog.value)
+const holdLoading = ref(slideIn.value)
+
+onMounted(() => {
+  const scrollTop = () => window.scrollTo(0, 0)
+  if (!holdLoading.value) {
+    scrollTop()
+    return
+  }
+  window.setTimeout(() => {
+    holdLoading.value = false
+    slideIn.value = false
+    nextTick(scrollTop)
+  }, slideMs)
+})
+
+onBeforeRouteLeave(() => {
+  const y = catalogScrollY.value
+  if (!y)
+    return
+  const restore = () => window.scrollTo(0, y)
+  useNuxtApp().hooks.hookOnce('page:loading:end', () => {
+    requestAnimationFrame(() => requestAnimationFrame(restore))
+  })
+})
 
 const {
   isLoading,
@@ -83,23 +111,15 @@ if (document.value?.source === 'ALEAN') {
 </script>
 
 <template>
-  <div>
-    <!-- Loading State -->
-    <div v-if="isLoading" class="flex min-h-[60vh] items-center justify-center">
-      <div class="p-8 text-center">
-        <div
-          class="h-16 w-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-700"
-          role="status"
-          aria-label="Загрузка"
-        />
-        <p class="mt-4 text-center">
-          {{
-            listingType === 'ALEAN'
-              ? 'Загружаем информацию об отеле...'
-              : 'Загружаем информацию об объекте...'
-          }}
-        </p>
-      </div>
+  <div :class="slideIn ? 'listing-sheet-in' : ''">
+    <div v-if="isLoading || holdLoading" class="wrapper pt-4" aria-busy="true" aria-label="Загрузка">
+      <USkeleton class="h-[250px] w-full rounded-xl" />
+      <USkeleton class="mt-6 h-7 w-4/5" />
+      <USkeleton class="mt-3 h-7 w-3/5" />
+      <USkeleton class="mt-4 h-4 w-1/2" />
+      <USkeleton class="mt-8 h-4 w-full" />
+      <USkeleton class="mt-2 h-4 w-full" />
+      <USkeleton class="mt-2 h-4 w-2/3" />
     </div>
 
     <!-- Main Content -->
@@ -207,3 +227,30 @@ if (document.value?.source === 'ALEAN') {
     </template>
   </div>
 </template>
+
+<style>
+  .listing-sheet-in {
+    position: fixed;
+    z-index: 40;
+    inset: 0;
+    overflow: auto;
+    background: #fff;
+    animation: listing-sheet-in 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @keyframes listing-sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .listing-sheet-in {
+      animation: none;
+    }
+  }
+</style>
