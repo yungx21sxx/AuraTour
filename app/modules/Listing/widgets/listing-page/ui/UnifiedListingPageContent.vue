@@ -40,7 +40,7 @@ interface Props {
 const listingType = computed(() => (props.listingCID ? 'ALEAN' : 'REGULAR'))
 const { isMobile } = useDevice()
 const slideMs = 320
-const slideIn = ref(import.meta.client && isMobile.value && listingFromCatalog.value)
+const slideIn = ref(import.meta.client && isMobile && listingFromCatalog.value)
 const holdLoading = ref(slideIn.value)
 
 onMounted(() => {
@@ -112,10 +112,10 @@ if (document.value?.source === 'ALEAN') {
 
 <template>
   <div :class="slideIn ? 'listing-sheet-in' : ''">
-    <div v-if="isLoading || holdLoading" class="wrapper pt-4" aria-busy="true" aria-label="Загрузка">
-      <USkeleton class="h-[250px] w-full rounded-xl" />
-      <USkeleton class="mt-6 h-7 w-4/5" />
-      <USkeleton class="mt-3 h-7 w-3/5" />
+    <div v-if="isLoading || holdLoading" class="wrapper pt-12" aria-busy="true" aria-label="Загрузка">
+      <USkeleton class="mt-10 h-7 w-4/5 mb-6" />
+      <USkeleton class="h-[250px]  w-full rounded-xl" />
+      <USkeleton class="mt-5 h-7 w-3/5" />
       <USkeleton class="mt-4 h-4 w-1/2" />
       <USkeleton class="mt-8 h-4 w-full" />
       <USkeleton class="mt-2 h-4 w-full" />

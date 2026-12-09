@@ -1,5 +1,7 @@
+import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, statSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import sharp from 'sharp'
@@ -21,29 +23,54 @@ if (!meta.width || !meta.height)
 
 const isPortrait = meta.height > meta.width
 const resizeOptions = isPortrait
-  ? (meta.height > 1080 ? { height: 1080, fit: 'inside' } : null)
-  : (meta.width > 1920 ? { width: 1920, fit: 'inside' } : null)
+  ? (meta.height > 1080
+      ? { height: 1080, fit: 'inside' }
+      : null)
+  : (meta.width > 1920
+      ? { width: 1920, fit: 'inside' }
+      : null)
 const dir = path.resolve('alean-uploads')
 const fileName = `${randomUUID()}.webp`
 const filePath = path.join(dir, fileName)
 
 mkdirSync(dir, { recursive: true })
 
-if (resizeOptions)
-  await image.resize(resizeOptions).webp({ quality: 80 }).toFile(filePath)
-else
-  await image.webp({ quality: 80 }).toFile(filePath)
+const maxBytes = 200 * 1024
+let quality = 80
+let output = Buffer.alloc(0)
+
+while (quality >= 30) {
+  let pipeline = sharp(buffer)
+
+  if (resizeOptions)
+    pipeline = pipeline.resize(resizeOptions)
+
+  output = await pipeline.webp({ quality }).toBuffer()
+
+  if (output.length <= maxBytes)
+    break
+
+  quality -= 5
+}
+
+await writeFile(filePath, output)
 
 const saved = await sharp(filePath).metadata()
 
 console.log(JSON.stringify({
-  source: { url, width: meta.width, height: meta.height, format: meta.format },
+  source: {
+    url,
+    width: meta.width,
+    height: meta.height,
+    format: meta.format
+  },
   saved: {
     path: `/alean-uploads/${fileName}`,
     file: filePath,
     bytes: statSync(filePath).size,
     width: saved.width,
     height: saved.height,
+    quality,
     resized: Boolean(resizeOptions)
   }
 }, null, 2))
