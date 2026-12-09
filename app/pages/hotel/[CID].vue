@@ -5,7 +5,8 @@ const route = useRoute()
 const { CID } = route.params
 
 definePageMeta({
-  scrollToTop: false
+  scrollToTop: false,
+  middleware: ['listing-desktop-ssr']
 })
 </script>
 

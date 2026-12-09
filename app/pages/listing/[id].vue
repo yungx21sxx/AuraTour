@@ -6,7 +6,8 @@ const { id } = route.params
 const listingId = parseInt(id as string)
 
 definePageMeta({
-  scrollToTop: false
+  scrollToTop: false,
+  middleware: ['listing-desktop-ssr']
 })
 </script>
 

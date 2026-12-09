@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { catalogScrollY, listingFromCatalog } from '~/common/navigation/listingFromCatalog'
 import AleanListingDescription from '~/modules/Listing/widgets/alean-listing/ui/AleanListingDescription.vue'
 import AleanRooms from '~/modules/Listing/widgets/alean-listing/ui/AleanRooms.vue'
 import GalleryDesktopPreviews from '~/modules/Listing/widgets/gallery/ui/GalleryDesktopPreviews.vue'
@@ -14,7 +15,6 @@ import ListingRooms from '~/modules/Listing/widgets/listing-page/ui/ListingRooms
 import ListingRules from '~/modules/Listing/widgets/listing-page/ui/ListingRules.vue'
 import ListingYMap from '~/modules/Listing/widgets/listing-page/ui/ListingYMap.vue'
 import AncorsMenuFixed from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenuFixed.vue'
-import { catalogScrollY, listingFromCatalog } from '~/common/navigation/listingFromCatalog'
 import SimilarListings from '~/modules/Listing/widgets/listing-page/ui/SimilarListings.vue'
 
 const props = defineProps<Props>()
@@ -112,7 +112,7 @@ if (document.value?.source === 'ALEAN') {
 
 <template>
   <div :class="slideIn ? 'listing-sheet-in' : ''">
-    <div v-if="isLoading || holdLoading" class="wrapper pt-12" aria-busy="true" aria-label="Загрузка">
+    <div v-if="isMobile && (isLoading || holdLoading)" class="wrapper pt-12" aria-busy="true" aria-label="Загрузка">
       <USkeleton class="mt-10 h-7 w-4/5 mb-6" />
       <USkeleton class="h-[250px]  w-full rounded-xl" />
       <USkeleton class="mt-5 h-7 w-3/5" />
