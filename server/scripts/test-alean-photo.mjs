@@ -6,6 +6,9 @@ import path from 'node:path'
 import process from 'node:process'
 import sharp from 'sharp'
 
+sharp.concurrency(1)
+sharp.cache(false)
+
 const url = process.argv[2]
   || 'https://uploads2.stells.info/storage/jpg/8/af/8af707a2a64f81b8a74ce0e235e0432e.jpg'
 
@@ -15,8 +18,10 @@ if (!response.ok)
   throw new Error(`HTTP ${response.status} ${url}`)
 
 const buffer = Buffer.from(await response.arrayBuffer())
-const image = sharp(buffer)
-const meta = await image.metadata()
+const sharpOptions = { sequentialRead: true, limitInputPixels: 40_000_000 }
+const probe = sharp(buffer, sharpOptions)
+const meta = await probe.metadata()
+probe.destroy()
 
 if (!meta.width || !meta.height)
   throw new Error('Не удалось прочитать размер фото')
@@ -29,6 +34,14 @@ const resizeOptions = isPortrait
   : (meta.width > 1920
       ? { width: 1920, fit: 'inside' }
       : null)
+const resized = sharp(buffer, sharpOptions)
+
+if (resizeOptions)
+  resized.resize(resizeOptions)
+
+const raw = await resized.raw().toBuffer({ resolveWithObject: true })
+resized.destroy()
+
 const dir = path.resolve('alean-uploads')
 const fileName = `${randomUUID()}.webp`
 const filePath = path.join(dir, fileName)
@@ -40,12 +53,9 @@ let quality = 80
 let output = Buffer.alloc(0)
 
 while (quality >= 30) {
-  let pipeline = sharp(buffer)
-
-  if (resizeOptions)
-    pipeline = pipeline.resize(resizeOptions)
-
+  const pipeline = sharp(raw.data, { raw: raw.info })
   output = await pipeline.webp({ quality }).toBuffer()
+  pipeline.destroy()
 
   if (output.length <= maxBytes)
     break
