@@ -9,7 +9,13 @@ export interface AleanImportLogItem {
   linkLabel?: string
 }
 
-export type AleanImportPhase = 'idle' | 'updating-existing' | 'importing-new' | 'completed'
+export type AleanImportPhase
+  = 'idle'
+    | 'updating-existing'
+    | 'importing-new'
+    | 'removing-photos'
+    | 'downloading-photos'
+    | 'completed'
 
 export interface AleanImportResultItem {
   id: string

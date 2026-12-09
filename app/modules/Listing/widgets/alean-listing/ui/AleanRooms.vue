@@ -73,7 +73,7 @@ const visibleTourRooms = computed(() => {
 <template>
   <div v-if="aleanListing && aleanListing.RoomCategoryList?.length" class="rooms">
     <VTitle align="left" title="Номера и цены" />
-    <UAlert v-if="showChooseDatesAlert" title="Выберите даты проживания" description="Чтобы посмотреть доступность и цены номеров" class="mb-4" variant="subtle">
+    <UAlert v-if="showChooseDatesAlert" title="Выберите даты проживания" color="primary" description="Чтобы посмотреть доступность и цены номеров" class="mb-4" variant="subtle">
       <template #actions>
         <UButton color="primary" class="w-full shrink-0 sm:w-auto" @click="openDatePicker()">
           Выбрать даты

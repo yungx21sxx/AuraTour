@@ -7,7 +7,6 @@ const { aleanListing } = useListing()
 
 const showFull = ref(false)
 const isTruncatable = ref(false)
-const descriptionRef = ref<HTMLElement | null>(null)
 const currentListing = computed(() => aleanListing.value)
 
 function toggle() {
@@ -27,9 +26,9 @@ watch(
 )
 
 function checkHeight() {
-  const el = descriptionRef.value
+  const el = document.querySelector<HTMLElement>('#descriptionRef')
   if (el) {
-    isTruncatable.value = el.scrollHeight > 120
+    isTruncatable.value = el.scrollHeight > 200
   }
 }
 
@@ -82,13 +81,22 @@ const accordionItems = computed(() => {
     <VTitle align="left" title="Описание" />
 
     <div
-      ref="descriptionRef"
-      class="info__text text-secondary-500 mb-6 mt-4"
-      :class="{ 'info__text--collapsed': !showFull }"
+      id="descriptionRef"
+      class="info__text mt-4 mb-6 leading-6 text-secondary-500"
+      :class="
+        !showFull
+          && isTruncatable
+          && 'max-h-[200px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]'
+      "
       v-html="currentListing.DescriptionHTML"
     />
 
-    <button v-if="isTruncatable" class="read-more-button text-primary-700 mb-4" @click="toggle">
+    <button
+      v-if="isTruncatable"
+      type="button"
+      class="mb-4 cursor-pointer border-0 bg-transparent p-0 font-medium text-primary-700"
+      @click="toggle"
+    >
       {{ showFull ? 'Скрыть' : 'Показать ещё' }}
     </button>
 

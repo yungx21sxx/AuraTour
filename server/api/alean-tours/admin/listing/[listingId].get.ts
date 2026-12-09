@@ -1,6 +1,7 @@
 import type { AleanTourBookingAdminListResponse } from '#shared/types/response/alean-tour-booking-admin.response'
 import { createError, defineEventHandler } from 'h3'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 
 const TOUR_PROFIT_RATE = 0.1
 
@@ -11,14 +12,16 @@ function toIsoDate(value: Date) {
 function getListingPhoto(listing: {
   city?: { name: string } | null
   manualListingData?: { photos: Array<{ urlMin: string }> } | null
-  aleanListingData?: { HotelImageList: Array<{ Url: string }> } | null
+  aleanListingData?: { HotelImageList: Array<{ Url: string, localUrl?: string | null }> } | null
 } | null) {
   if (listing?.manualListingData?.photos?.length) {
     return listing.manualListingData.photos[0]?.urlMin ?? null
   }
 
   if (listing?.aleanListingData?.HotelImageList?.length) {
-    return listing.aleanListingData.HotelImageList[0]?.Url ?? null
+    return listing.aleanListingData.HotelImageList[0]
+      ? aleanPhotoUrl(listing.aleanListingData.HotelImageList[0])
+      : null
   }
 
   return null
@@ -77,7 +80,7 @@ export default defineEventHandler(async (event): Promise<AleanTourBookingAdminLi
             aleanListingData: {
               select: {
                 HotelImageList: {
-                  select: { Url: true },
+                  select: { Url: true, localUrl: true },
                   take: 1,
                   orderBy: { Index: 'asc' }
                 }

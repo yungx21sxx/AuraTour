@@ -1,3 +1,5 @@
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
+
 interface DistanceListItem {
   Distance: string
   Name: string
@@ -33,6 +35,7 @@ interface TransformableListing {
     HotelImageList?: Array<{
       Index: number | null
       Url: string
+      localUrl?: string | null
     }>
     DistanceList?: DistanceListItem[]
   } | null
@@ -123,7 +126,7 @@ export function transformResponse(listing: TransformableListing, photoLimit: num
   const photos = isAlean
     ? (listing.aleanListingData?.HotelImageList || [])
         .sort((a, b) => (a.Index ?? 0) - (b.Index ?? 0))
-        .map(img => img.Url)
+        .map(img => aleanPhotoUrl(img))
         .slice(0, photoLimit)
     : sortPhotosByPosition(listing.manualListingData?.photos)
         .map(photo => photo.urlMin)

@@ -1,5 +1,6 @@
 import type { AleanHotelDescription, ContentTreeType } from '#shared/types/response/alean.response'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 
 function isContentTreeTypeArray(value: unknown): value is ContentTreeType[] {
   return (
@@ -90,11 +91,12 @@ export default defineEventHandler(async (event): Promise<AleanHotelDescription> 
       id: number
       Index: number | null
       Url: string
+      localUrl?: string | null
       Description: string | null
     }) => ({
       id: photo.id,
       Index: photo.Index ?? 0,
-      Url: photo.Url,
+      Url: aleanPhotoUrl(photo),
       Description: photo.Description ?? undefined
     })
 

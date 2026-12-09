@@ -6,6 +6,7 @@ import type {
   ListingSourceType
 } from '#shared/types/response/listing.response'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 import { searchListingsByTitle } from '#server/modules/listing/titleSearch'
 import { hasRequiredScopes, SCOPES } from '#shared/auth/scopes'
 
@@ -74,7 +75,7 @@ const listingSelect = {
           Index: { sort: 'asc', nulls: 'last' }
         },
         take: 1,
-        select: { Url: true }
+        select: { Url: true, localUrl: true }
       }
     }
   },
@@ -368,7 +369,9 @@ function mapListing(
     cid: listing.CID,
     title: listing.title,
     photoUrl: listing.manualListingData?.photos[0]?.urlMin
-      ?? listing.aleanListingData?.HotelImageList[0]?.Url
+      ?? (listing.aleanListingData?.HotelImageList[0]
+        ? aleanPhotoUrl(listing.aleanListingData.HotelImageList[0])
+        : null)
       ?? null,
     createdAt: listing.createdAt.toISOString(),
     city: listing.city.name,

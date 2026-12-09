@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { formatStayQuery } from '#shared/booking/stayQuery'
 import { useAuthUser } from '~/common/auth/useAuthUser'
+import { useListingFromCatalog } from '~/common/navigation/listingFromCatalog'
 import useFavorites from '~/common/stores/useFavorites'
 import { useListingPageContext } from '~/modules/Listing/features/listing-session'
-import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue'
 import ListingShareMenu from '~/modules/Listing/widgets/listing-page/ui/ListingShareMenu.vue'
+import AncorsMenu from '~/modules/Listing/widgets/listing-page/ui/Menu/AncorsMenu.vue'
 
 const route = useRoute()
+const router = useRouter()
+const fromCatalog = useListingFromCatalog()
 const { document, stay: booking, availability } = useListingPageContext()
 const listing = computed(() =>
   document.value?.source === 'MANUAL'
@@ -30,6 +33,12 @@ const shareOpen = ref(false)
 const authUser = useAuthUser()
 
 const { isMobile } = useDevice()
+
+function goBack() {
+  if (!fromCatalog.value)
+    return
+  router.back()
+}
 
 function catalogQuery(extra: Record<string, string | undefined> = {}) {
   const params = new URLSearchParams()
@@ -225,6 +234,19 @@ const seaDistance = computed(() => {
     <!-- top row -->
     <div class="flex items-start justify-between gap-4 mb-2">
       <div class="flex flex-wrap items-center gap-4 md:gap-3">
+        <UButton
+          v-if="isMobile"
+          variant="outline"
+          color="primary"
+          size="xs"
+          :disabled="!fromCatalog"
+          @click="goBack"
+        >
+          <template #leading>
+            <UIcon name="i-lucide-chevron-left" class="size-5" />
+          </template>
+          Назад
+        </UButton>
         <nav
           class="-ml-0.5 flex flex-wrap items-center gap-1 text-sm text-secondary-500 md:text-base"
           aria-label="Навигация"

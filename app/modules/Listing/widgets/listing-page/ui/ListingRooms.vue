@@ -54,13 +54,21 @@ const extraPlacesInfo = computed(() => {
       class="mb-6"
       variant="subtle"
     />
-    <div class="space-y-2">
+    <div class="rooms__list space-y-2">
       <ListingRoomItem v-for="room of rooms" :key="room.id" :room="room" />
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
+  @media screen and (max-width: 640px) {
+    .rooms__list {
+      margin-left: -16px;
+      margin-right: -16px;
+      width: calc(100% + 32px);
+    }
+  }
+
   .chip {
     display: flex;
     align-items: center;

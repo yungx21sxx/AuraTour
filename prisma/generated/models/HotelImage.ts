@@ -41,6 +41,8 @@ export type HotelImageMinAggregateOutputType = {
   Url: string | null
   Index: number | null
   Description: string | null
+  localUrl: string | null
+  pendingDelete: boolean | null
   hotelCID: string | null
 }
 
@@ -49,6 +51,8 @@ export type HotelImageMaxAggregateOutputType = {
   Url: string | null
   Index: number | null
   Description: string | null
+  localUrl: string | null
+  pendingDelete: boolean | null
   hotelCID: string | null
 }
 
@@ -57,6 +61,8 @@ export type HotelImageCountAggregateOutputType = {
   Url: number
   Index: number
   Description: number
+  localUrl: number
+  pendingDelete: number
   hotelCID: number
   _all: number
 }
@@ -77,6 +83,8 @@ export type HotelImageMinAggregateInputType = {
   Url?: true
   Index?: true
   Description?: true
+  localUrl?: true
+  pendingDelete?: true
   hotelCID?: true
 }
 
@@ -85,6 +93,8 @@ export type HotelImageMaxAggregateInputType = {
   Url?: true
   Index?: true
   Description?: true
+  localUrl?: true
+  pendingDelete?: true
   hotelCID?: true
 }
 
@@ -93,6 +103,8 @@ export type HotelImageCountAggregateInputType = {
   Url?: true
   Index?: true
   Description?: true
+  localUrl?: true
+  pendingDelete?: true
   hotelCID?: true
   _all?: true
 }
@@ -188,6 +200,8 @@ export type HotelImageGroupByOutputType = {
   Url: string
   Index: number | null
   Description: string | null
+  localUrl: string | null
+  pendingDelete: boolean
   hotelCID: string
   _count: HotelImageCountAggregateOutputType | null
   _avg: HotelImageAvgAggregateOutputType | null
@@ -219,6 +233,8 @@ export type HotelImageWhereInput = {
   Url?: Prisma.StringFilter<"HotelImage"> | string
   Index?: Prisma.IntNullableFilter<"HotelImage"> | number | null
   Description?: Prisma.StringNullableFilter<"HotelImage"> | string | null
+  localUrl?: Prisma.StringNullableFilter<"HotelImage"> | string | null
+  pendingDelete?: Prisma.BoolFilter<"HotelImage"> | boolean
   hotelCID?: Prisma.StringFilter<"HotelImage"> | string
   hotel?: Prisma.XOR<Prisma.AleanListingDataScalarRelationFilter, Prisma.AleanListingDataWhereInput>
 }
@@ -228,6 +244,8 @@ export type HotelImageOrderByWithRelationInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrderInput | Prisma.SortOrder
   Description?: Prisma.SortOrderInput | Prisma.SortOrder
+  localUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   hotelCID?: Prisma.SortOrder
   hotel?: Prisma.AleanListingDataOrderByWithRelationInput
 }
@@ -240,6 +258,8 @@ export type HotelImageWhereUniqueInput = Prisma.AtLeast<{
   Url?: Prisma.StringFilter<"HotelImage"> | string
   Index?: Prisma.IntNullableFilter<"HotelImage"> | number | null
   Description?: Prisma.StringNullableFilter<"HotelImage"> | string | null
+  localUrl?: Prisma.StringNullableFilter<"HotelImage"> | string | null
+  pendingDelete?: Prisma.BoolFilter<"HotelImage"> | boolean
   hotelCID?: Prisma.StringFilter<"HotelImage"> | string
   hotel?: Prisma.XOR<Prisma.AleanListingDataScalarRelationFilter, Prisma.AleanListingDataWhereInput>
 }, "id">
@@ -249,6 +269,8 @@ export type HotelImageOrderByWithAggregationInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrderInput | Prisma.SortOrder
   Description?: Prisma.SortOrderInput | Prisma.SortOrder
+  localUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   hotelCID?: Prisma.SortOrder
   _count?: Prisma.HotelImageCountOrderByAggregateInput
   _avg?: Prisma.HotelImageAvgOrderByAggregateInput
@@ -265,6 +287,8 @@ export type HotelImageScalarWhereWithAggregatesInput = {
   Url?: Prisma.StringWithAggregatesFilter<"HotelImage"> | string
   Index?: Prisma.IntNullableWithAggregatesFilter<"HotelImage"> | number | null
   Description?: Prisma.StringNullableWithAggregatesFilter<"HotelImage"> | string | null
+  localUrl?: Prisma.StringNullableWithAggregatesFilter<"HotelImage"> | string | null
+  pendingDelete?: Prisma.BoolWithAggregatesFilter<"HotelImage"> | boolean
   hotelCID?: Prisma.StringWithAggregatesFilter<"HotelImage"> | string
 }
 
@@ -272,6 +296,8 @@ export type HotelImageCreateInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
   hotel: Prisma.AleanListingDataCreateNestedOneWithoutHotelImageListInput
 }
 
@@ -280,6 +306,8 @@ export type HotelImageUncheckedCreateInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
   hotelCID: string
 }
 
@@ -287,6 +315,8 @@ export type HotelImageUpdateInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hotel?: Prisma.AleanListingDataUpdateOneRequiredWithoutHotelImageListNestedInput
 }
 
@@ -295,6 +325,8 @@ export type HotelImageUncheckedUpdateInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hotelCID?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -303,6 +335,8 @@ export type HotelImageCreateManyInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
   hotelCID: string
 }
 
@@ -310,6 +344,8 @@ export type HotelImageUpdateManyMutationInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type HotelImageUncheckedUpdateManyInput = {
@@ -317,6 +353,8 @@ export type HotelImageUncheckedUpdateManyInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hotelCID?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -335,6 +373,8 @@ export type HotelImageCountOrderByAggregateInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrder
   Description?: Prisma.SortOrder
+  localUrl?: Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   hotelCID?: Prisma.SortOrder
 }
 
@@ -348,6 +388,8 @@ export type HotelImageMaxOrderByAggregateInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrder
   Description?: Prisma.SortOrder
+  localUrl?: Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   hotelCID?: Prisma.SortOrder
 }
 
@@ -356,6 +398,8 @@ export type HotelImageMinOrderByAggregateInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrder
   Description?: Prisma.SortOrder
+  localUrl?: Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   hotelCID?: Prisma.SortOrder
 }
 
@@ -410,6 +454,8 @@ export type HotelImageCreateWithoutHotelInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
 }
 
 export type HotelImageUncheckedCreateWithoutHotelInput = {
@@ -417,6 +463,8 @@ export type HotelImageUncheckedCreateWithoutHotelInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
 }
 
 export type HotelImageCreateOrConnectWithoutHotelInput = {
@@ -452,6 +500,8 @@ export type HotelImageScalarWhereInput = {
   Url?: Prisma.StringFilter<"HotelImage"> | string
   Index?: Prisma.IntNullableFilter<"HotelImage"> | number | null
   Description?: Prisma.StringNullableFilter<"HotelImage"> | string | null
+  localUrl?: Prisma.StringNullableFilter<"HotelImage"> | string | null
+  pendingDelete?: Prisma.BoolFilter<"HotelImage"> | boolean
   hotelCID?: Prisma.StringFilter<"HotelImage"> | string
 }
 
@@ -460,12 +510,16 @@ export type HotelImageCreateManyHotelInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
 }
 
 export type HotelImageUpdateWithoutHotelInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type HotelImageUncheckedUpdateWithoutHotelInput = {
@@ -473,6 +527,8 @@ export type HotelImageUncheckedUpdateWithoutHotelInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type HotelImageUncheckedUpdateManyWithoutHotelInput = {
@@ -480,6 +536,8 @@ export type HotelImageUncheckedUpdateManyWithoutHotelInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -489,6 +547,8 @@ export type HotelImageSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   hotelCID?: boolean
   hotel?: boolean | Prisma.AleanListingDataDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hotelImage"]>
@@ -498,6 +558,8 @@ export type HotelImageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   hotelCID?: boolean
   hotel?: boolean | Prisma.AleanListingDataDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hotelImage"]>
@@ -507,6 +569,8 @@ export type HotelImageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   hotelCID?: boolean
   hotel?: boolean | Prisma.AleanListingDataDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hotelImage"]>
@@ -516,10 +580,12 @@ export type HotelImageSelectScalar = {
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   hotelCID?: boolean
 }
 
-export type HotelImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "Url" | "Index" | "Description" | "hotelCID", ExtArgs["result"]["hotelImage"]>
+export type HotelImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "Url" | "Index" | "Description" | "localUrl" | "pendingDelete" | "hotelCID", ExtArgs["result"]["hotelImage"]>
 export type HotelImageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hotel?: boolean | Prisma.AleanListingDataDefaultArgs<ExtArgs>
 }
@@ -540,6 +606,8 @@ export type $HotelImagePayload<ExtArgs extends runtime.Types.Extensions.Internal
     Url: string
     Index: number | null
     Description: string | null
+    localUrl: string | null
+    pendingDelete: boolean
     hotelCID: string
   }, ExtArgs["result"]["hotelImage"]>
   composites: {}
@@ -969,6 +1037,8 @@ export interface HotelImageFieldRefs {
   readonly Url: Prisma.FieldRef<"HotelImage", 'String'>
   readonly Index: Prisma.FieldRef<"HotelImage", 'Int'>
   readonly Description: Prisma.FieldRef<"HotelImage", 'String'>
+  readonly localUrl: Prisma.FieldRef<"HotelImage", 'String'>
+  readonly pendingDelete: Prisma.FieldRef<"HotelImage", 'Boolean'>
   readonly hotelCID: Prisma.FieldRef<"HotelImage", 'String'>
 }
     

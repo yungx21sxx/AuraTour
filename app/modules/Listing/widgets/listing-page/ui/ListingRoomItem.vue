@@ -82,6 +82,11 @@ const formattedPricePeriods = computed(() => {
     })
 })
 
+const coverPhoto = computed(() => {
+  const photos = [...props.room.photos].sort((left, right) => left.index - right.index)
+  return photos[0]?.urlMin || null
+})
+
 const roomPhotos = computed<IPhoto[]>(() => {
   return props.room.photos.map((photo, index) => ({
     id: photo.id,
@@ -96,7 +101,14 @@ const roomPhotos = computed<IPhoto[]>(() => {
 <template>
   <UAccordion :key="room.id" type="single" collapsible :items="roomItems" :ui="roomAccordionUi">
     <template #default>
-      <div class="w-full">
+      <div class="flex w-full items-start gap-3">
+        <img
+          v-if="coverPhoto"
+          :src="coverPhoto"
+          alt=""
+          class="size-14 shrink-0 rounded-xl object-cover"
+        >
+        <div class="min-w-0 flex-1">
         <h3 class="mb-1 text-lg font-semibold text-secondary-900">
           {{ room.name }}
         </h3>
@@ -139,6 +151,7 @@ const roomPhotos = computed<IPhoto[]>(() => {
             </div>
           </div>
         </client-only>
+        </div>
       </div>
     </template>
     <template #body>
@@ -236,7 +249,7 @@ const roomPhotos = computed<IPhoto[]>(() => {
   .listing-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 12px;
+    gap: 8px;
+    margin-top: 8px;
   }
 </style>

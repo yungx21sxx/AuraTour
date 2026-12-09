@@ -180,6 +180,11 @@ export default defineNuxtConfig({
         to: 'https://aura-tour-abkhazia.ru/uploads/**'
       }
     },
+    '/alean-uploads/**': {
+      proxy: {
+        to: 'https://aura-tour-abkhazia.ru/alean-uploads/**'
+      }
+    },
     '/**': {
       headers: {
         'Accept-CH': 'Sec-CH-Prefers-Color-Scheme'

@@ -629,6 +629,8 @@ export const HotelImageScalarFieldEnum = {
   Url: 'Url',
   Index: 'Index',
   Description: 'Description',
+  localUrl: 'localUrl',
+  pendingDelete: 'pendingDelete',
   hotelCID: 'hotelCID'
 } as const
 
@@ -640,6 +642,8 @@ export const RoomImageScalarFieldEnum = {
   Url: 'Url',
   Index: 'Index',
   Description: 'Description',
+  localUrl: 'localUrl',
+  pendingDelete: 'pendingDelete',
   roomCategoryId: 'roomCategoryId'
 } as const
 

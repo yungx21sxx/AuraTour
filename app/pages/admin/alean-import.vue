@@ -56,6 +56,14 @@ const phaseLabel = computed(() => {
     return 'Выгружаются новые объекты'
   }
 
+  if (snapshot.value.isRunning && snapshot.value.phase === 'removing-photos') {
+    return 'Удаляются неактуальные фото'
+  }
+
+  if (snapshot.value.isRunning && snapshot.value.phase === 'downloading-photos') {
+    return 'Скачиваются фото'
+  }
+
   if (snapshot.value.error) {
     return 'Синхронизация завершилась с ошибкой'
   }

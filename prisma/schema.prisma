@@ -612,8 +612,8 @@ model RoomCategory {
 
   RoomImageList RoomImage[]
 
-  hotelCID String
-  hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
+  hotelCID          String
+  hotel             AleanListingData   @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
   bookings          Booking[]
   aleanTourBookings AleanTourBooking[]
 
@@ -627,6 +627,9 @@ model HotelImage {
   Index       Int?
   Description String?
 
+  localUrl      String?
+  pendingDelete Boolean @default(false)
+
   hotelCID String
   hotel    AleanListingData @relation(fields: [hotelCID], references: [CID], onDelete: Cascade)
 }
@@ -637,6 +640,8 @@ model RoomImage {
   Index       Int?
   Description String?
 
+  localUrl       String?
+  pendingDelete  Boolean @default(false)
   roomCategoryId Int
   roomCategory   RoomCategory @relation(fields: [roomCategoryId], references: [id], onDelete: Cascade)
 }
@@ -725,26 +730,26 @@ model AleanTourBooking {
   aleanRoom   RoomCategory? @relation(fields: [aleanRoomId], references: [id], onDelete: SetNull)
 
   /// Номер заявки в кабинете Alean после MakeTourPackageReservation
-  orderBookNumber String?
-  syncedWithAlean Boolean @default(false)
+  orderBookNumber    String?
+  syncedWithAlean    Boolean  @default(false)
   aleanAutoAvoidDate String?
-  aleanInvoiceTotal String?
-  aleanCurrency String?
-  aleanPayDate String?
+  aleanInvoiceTotal  String?
+  aleanCurrency      String?
+  aleanPayDate       String?
   aleanInvoiceNumber String?
-  aleanInvoiceDate String?
+  aleanInvoiceDate   String?
   aleanInvoiceStatus String?
-  aleanFullPayment String?
-  aleanPenalty String?
-  aleanCanAvoid Boolean?
-  aleanAvoidSum String?
+  aleanFullPayment   String?
+  aleanPenalty       String?
+  aleanCanAvoid      Boolean?
+  aleanAvoidSum      String?
 
   packageKey String
 
   /// Обязательны для ReservationDataXML
-  searchToken         String?
-  abodeLine           String?
-  transportationLine  String?
+  searchToken        String?
+  abodeLine          String?
+  transportationLine String?
 
   hotelCid        String
   hotelName       String
@@ -763,25 +768,25 @@ model AleanTourBooking {
   nights   Int
   adults   Int
 
-  stayPrice     Int
-  flightPrice   Int
-  transferPrice Int
-  totalPrice    Int
+  stayPrice       Int
+  flightPrice     Int
+  transferPrice   Int
+  totalPrice      Int
   confirmRequired Boolean @default(false)
 
-  contactEmail String
-  contactPhone String
+  contactEmail        String
+  contactPhone        String
   personalDataConsent Boolean @default(false)
 
-  childAges  AleanTourBookingChildAge[]
-  tourists   AleanTourBookingTourist[]
-  flight     AleanTourBookingFlight?
-  transfer   AleanTourBookingTransfer?
-  services   AleanTourBookingService[]
+  childAges AleanTourBookingChildAge[]
+  tourists  AleanTourBookingTourist[]
+  flight    AleanTourBookingFlight?
+  transfer  AleanTourBookingTransfer?
+  services  AleanTourBookingService[]
 }
 
 model AleanTourBookingChildAge {
-  id        Int             @id @default(autoincrement())
+  id        Int              @id @default(autoincrement())
   bookingId Int
   booking   AleanTourBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   age       Int
@@ -791,28 +796,28 @@ model AleanTourBookingChildAge {
 }
 
 model AleanTourBookingTourist {
-  id        Int                       @id @default(autoincrement())
+  id        Int              @id @default(autoincrement())
   bookingId Int
-  booking   AleanTourBooking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  booking   AleanTourBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   touristKey String
   kind       AleanTourBookingTouristKind
   childAge   Int?
   position   Int
 
-  lastName       String
-  firstName      String
-  middleName     String?
-  lastNameLat    String
-  firstNameLat   String
-  middleNameLat  String?
-  birthday       DateTime
-  gender         AleanTourBookingGender
-  documentType   AleanTourBookingDocumentType
-  documentNumber String
+  lastName         String
+  firstName        String
+  middleName       String?
+  lastNameLat      String
+  firstNameLat     String
+  middleNameLat    String?
+  birthday         DateTime
+  gender           AleanTourBookingGender
+  documentType     AleanTourBookingDocumentType
+  documentNumber   String
   documentIssuedAt DateTime
   documentCountry  String
-  phone          String
+  phone            String
 
   @@index([bookingId])
 }
@@ -822,24 +827,24 @@ model AleanTourBookingFlight {
   bookingId Int              @unique
   booking   AleanTourBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
-  flightKey           String
-  price               Int
-  placeClass          String?
-  withBaggage         Boolean
-  refundable          Boolean
-  backWithBaggage     Boolean
-  backRefundable      Boolean
-  baggagePlaces       Int?
-  transportationLine  String?
+  flightKey          String
+  price              Int
+  placeClass         String?
+  withBaggage        Boolean
+  refundable         Boolean
+  backWithBaggage    Boolean
+  backRefundable     Boolean
+  baggagePlaces      Int?
+  transportationLine String?
 
   legs     AleanTourBookingFlightLeg[]
   services AleanTourBookingFlightService[]
 }
 
 model AleanTourBookingFlightLeg {
-  id       Int                            @id @default(autoincrement())
-  flightId Int
-  flight   AleanTourBookingFlight         @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  id        Int                             @id @default(autoincrement())
+  flightId  Int
+  flight    AleanTourBookingFlight          @relation(fields: [flightId], references: [id], onDelete: Cascade)
   direction AleanTourBookingFlightDirection
 
   date             String

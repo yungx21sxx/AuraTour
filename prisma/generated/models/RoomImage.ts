@@ -43,6 +43,8 @@ export type RoomImageMinAggregateOutputType = {
   Url: string | null
   Index: number | null
   Description: string | null
+  localUrl: string | null
+  pendingDelete: boolean | null
   roomCategoryId: number | null
 }
 
@@ -51,6 +53,8 @@ export type RoomImageMaxAggregateOutputType = {
   Url: string | null
   Index: number | null
   Description: string | null
+  localUrl: string | null
+  pendingDelete: boolean | null
   roomCategoryId: number | null
 }
 
@@ -59,6 +63,8 @@ export type RoomImageCountAggregateOutputType = {
   Url: number
   Index: number
   Description: number
+  localUrl: number
+  pendingDelete: number
   roomCategoryId: number
   _all: number
 }
@@ -81,6 +87,8 @@ export type RoomImageMinAggregateInputType = {
   Url?: true
   Index?: true
   Description?: true
+  localUrl?: true
+  pendingDelete?: true
   roomCategoryId?: true
 }
 
@@ -89,6 +97,8 @@ export type RoomImageMaxAggregateInputType = {
   Url?: true
   Index?: true
   Description?: true
+  localUrl?: true
+  pendingDelete?: true
   roomCategoryId?: true
 }
 
@@ -97,6 +107,8 @@ export type RoomImageCountAggregateInputType = {
   Url?: true
   Index?: true
   Description?: true
+  localUrl?: true
+  pendingDelete?: true
   roomCategoryId?: true
   _all?: true
 }
@@ -192,6 +204,8 @@ export type RoomImageGroupByOutputType = {
   Url: string
   Index: number | null
   Description: string | null
+  localUrl: string | null
+  pendingDelete: boolean
   roomCategoryId: number
   _count: RoomImageCountAggregateOutputType | null
   _avg: RoomImageAvgAggregateOutputType | null
@@ -223,6 +237,8 @@ export type RoomImageWhereInput = {
   Url?: Prisma.StringFilter<"RoomImage"> | string
   Index?: Prisma.IntNullableFilter<"RoomImage"> | number | null
   Description?: Prisma.StringNullableFilter<"RoomImage"> | string | null
+  localUrl?: Prisma.StringNullableFilter<"RoomImage"> | string | null
+  pendingDelete?: Prisma.BoolFilter<"RoomImage"> | boolean
   roomCategoryId?: Prisma.IntFilter<"RoomImage"> | number
   roomCategory?: Prisma.XOR<Prisma.RoomCategoryScalarRelationFilter, Prisma.RoomCategoryWhereInput>
 }
@@ -232,6 +248,8 @@ export type RoomImageOrderByWithRelationInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrderInput | Prisma.SortOrder
   Description?: Prisma.SortOrderInput | Prisma.SortOrder
+  localUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   roomCategoryId?: Prisma.SortOrder
   roomCategory?: Prisma.RoomCategoryOrderByWithRelationInput
 }
@@ -244,6 +262,8 @@ export type RoomImageWhereUniqueInput = Prisma.AtLeast<{
   Url?: Prisma.StringFilter<"RoomImage"> | string
   Index?: Prisma.IntNullableFilter<"RoomImage"> | number | null
   Description?: Prisma.StringNullableFilter<"RoomImage"> | string | null
+  localUrl?: Prisma.StringNullableFilter<"RoomImage"> | string | null
+  pendingDelete?: Prisma.BoolFilter<"RoomImage"> | boolean
   roomCategoryId?: Prisma.IntFilter<"RoomImage"> | number
   roomCategory?: Prisma.XOR<Prisma.RoomCategoryScalarRelationFilter, Prisma.RoomCategoryWhereInput>
 }, "id">
@@ -253,6 +273,8 @@ export type RoomImageOrderByWithAggregationInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrderInput | Prisma.SortOrder
   Description?: Prisma.SortOrderInput | Prisma.SortOrder
+  localUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   roomCategoryId?: Prisma.SortOrder
   _count?: Prisma.RoomImageCountOrderByAggregateInput
   _avg?: Prisma.RoomImageAvgOrderByAggregateInput
@@ -269,6 +291,8 @@ export type RoomImageScalarWhereWithAggregatesInput = {
   Url?: Prisma.StringWithAggregatesFilter<"RoomImage"> | string
   Index?: Prisma.IntNullableWithAggregatesFilter<"RoomImage"> | number | null
   Description?: Prisma.StringNullableWithAggregatesFilter<"RoomImage"> | string | null
+  localUrl?: Prisma.StringNullableWithAggregatesFilter<"RoomImage"> | string | null
+  pendingDelete?: Prisma.BoolWithAggregatesFilter<"RoomImage"> | boolean
   roomCategoryId?: Prisma.IntWithAggregatesFilter<"RoomImage"> | number
 }
 
@@ -276,6 +300,8 @@ export type RoomImageCreateInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
   roomCategory: Prisma.RoomCategoryCreateNestedOneWithoutRoomImageListInput
 }
 
@@ -284,6 +310,8 @@ export type RoomImageUncheckedCreateInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
   roomCategoryId: number
 }
 
@@ -291,6 +319,8 @@ export type RoomImageUpdateInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roomCategory?: Prisma.RoomCategoryUpdateOneRequiredWithoutRoomImageListNestedInput
 }
 
@@ -299,6 +329,8 @@ export type RoomImageUncheckedUpdateInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roomCategoryId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -307,6 +339,8 @@ export type RoomImageCreateManyInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
   roomCategoryId: number
 }
 
@@ -314,6 +348,8 @@ export type RoomImageUpdateManyMutationInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RoomImageUncheckedUpdateManyInput = {
@@ -321,6 +357,8 @@ export type RoomImageUncheckedUpdateManyInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roomCategoryId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -339,6 +377,8 @@ export type RoomImageCountOrderByAggregateInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrder
   Description?: Prisma.SortOrder
+  localUrl?: Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   roomCategoryId?: Prisma.SortOrder
 }
 
@@ -353,6 +393,8 @@ export type RoomImageMaxOrderByAggregateInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrder
   Description?: Prisma.SortOrder
+  localUrl?: Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   roomCategoryId?: Prisma.SortOrder
 }
 
@@ -361,6 +403,8 @@ export type RoomImageMinOrderByAggregateInput = {
   Url?: Prisma.SortOrder
   Index?: Prisma.SortOrder
   Description?: Prisma.SortOrder
+  localUrl?: Prisma.SortOrder
+  pendingDelete?: Prisma.SortOrder
   roomCategoryId?: Prisma.SortOrder
 }
 
@@ -416,6 +460,8 @@ export type RoomImageCreateWithoutRoomCategoryInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
 }
 
 export type RoomImageUncheckedCreateWithoutRoomCategoryInput = {
@@ -423,6 +469,8 @@ export type RoomImageUncheckedCreateWithoutRoomCategoryInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
 }
 
 export type RoomImageCreateOrConnectWithoutRoomCategoryInput = {
@@ -458,6 +506,8 @@ export type RoomImageScalarWhereInput = {
   Url?: Prisma.StringFilter<"RoomImage"> | string
   Index?: Prisma.IntNullableFilter<"RoomImage"> | number | null
   Description?: Prisma.StringNullableFilter<"RoomImage"> | string | null
+  localUrl?: Prisma.StringNullableFilter<"RoomImage"> | string | null
+  pendingDelete?: Prisma.BoolFilter<"RoomImage"> | boolean
   roomCategoryId?: Prisma.IntFilter<"RoomImage"> | number
 }
 
@@ -466,12 +516,16 @@ export type RoomImageCreateManyRoomCategoryInput = {
   Url: string
   Index?: number | null
   Description?: string | null
+  localUrl?: string | null
+  pendingDelete?: boolean
 }
 
 export type RoomImageUpdateWithoutRoomCategoryInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RoomImageUncheckedUpdateWithoutRoomCategoryInput = {
@@ -479,6 +533,8 @@ export type RoomImageUncheckedUpdateWithoutRoomCategoryInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RoomImageUncheckedUpdateManyWithoutRoomCategoryInput = {
@@ -486,6 +542,8 @@ export type RoomImageUncheckedUpdateManyWithoutRoomCategoryInput = {
   Url?: Prisma.StringFieldUpdateOperationsInput | string
   Index?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   Description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingDelete?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -495,6 +553,8 @@ export type RoomImageSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   roomCategoryId?: boolean
   roomCategory?: boolean | Prisma.RoomCategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roomImage"]>
@@ -504,6 +564,8 @@ export type RoomImageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   roomCategoryId?: boolean
   roomCategory?: boolean | Prisma.RoomCategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roomImage"]>
@@ -513,6 +575,8 @@ export type RoomImageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   roomCategoryId?: boolean
   roomCategory?: boolean | Prisma.RoomCategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roomImage"]>
@@ -522,10 +586,12 @@ export type RoomImageSelectScalar = {
   Url?: boolean
   Index?: boolean
   Description?: boolean
+  localUrl?: boolean
+  pendingDelete?: boolean
   roomCategoryId?: boolean
 }
 
-export type RoomImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "Url" | "Index" | "Description" | "roomCategoryId", ExtArgs["result"]["roomImage"]>
+export type RoomImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "Url" | "Index" | "Description" | "localUrl" | "pendingDelete" | "roomCategoryId", ExtArgs["result"]["roomImage"]>
 export type RoomImageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roomCategory?: boolean | Prisma.RoomCategoryDefaultArgs<ExtArgs>
 }
@@ -546,6 +612,8 @@ export type $RoomImagePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     Url: string
     Index: number | null
     Description: string | null
+    localUrl: string | null
+    pendingDelete: boolean
     roomCategoryId: number
   }, ExtArgs["result"]["roomImage"]>
   composites: {}
@@ -975,6 +1043,8 @@ export interface RoomImageFieldRefs {
   readonly Url: Prisma.FieldRef<"RoomImage", 'String'>
   readonly Index: Prisma.FieldRef<"RoomImage", 'Int'>
   readonly Description: Prisma.FieldRef<"RoomImage", 'String'>
+  readonly localUrl: Prisma.FieldRef<"RoomImage", 'String'>
+  readonly pendingDelete: Prisma.FieldRef<"RoomImage", 'Boolean'>
   readonly roomCategoryId: Prisma.FieldRef<"RoomImage", 'Int'>
 }
     

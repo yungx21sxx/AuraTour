@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
-import { env } from 'node:process'
+import { cwd, env } from 'node:process'
 
 /**
  * Filesystem locations for uploaded media.
@@ -14,6 +14,7 @@ import { env } from 'node:process'
  */
 export const PHOTO_PUBLIC_PREFIX = '/uploads/'
 export const VIDEO_PUBLIC_PREFIX = '/uploads/video/'
+export const ALEAN_PHOTO_PUBLIC_PREFIX = '/alean-uploads/'
 
 function configuredDir(name: string): string | undefined {
   // Bracket access so the bundler cannot inline the value at build time.
@@ -27,11 +28,15 @@ function configuredDir(name: string): string | undefined {
 }
 
 export function getUploadDir(): string {
-  return configuredDir('UPLOAD_DIR') ?? path.resolve(process.cwd(), 'uploads')
+  return configuredDir('UPLOAD_DIR') ?? path.resolve(cwd(), 'uploads')
 }
 
 export function getVideoDir(): string {
-  return configuredDir('VIDEO_DIR') ?? path.resolve(process.cwd(), 'videos')
+  return configuredDir('VIDEO_DIR') ?? path.resolve(cwd(), 'videos')
+}
+
+export function getAleanUploadDir(): string {
+  return configuredDir('ALEAN_UPLOAD_DIR') ?? path.resolve(cwd(), 'alean-uploads')
 }
 
 function ensureDir(dir: string): string {
@@ -47,10 +52,18 @@ export function ensureVideoDir(): string {
   return ensureDir(getVideoDir())
 }
 
+export function ensureAleanUploadDir(): string {
+  return ensureDir(getAleanUploadDir())
+}
+
 export function photoPath(fileName: string): string {
   return path.join(getUploadDir(), path.basename(fileName))
 }
 
 export function videoPath(fileName: string): string {
   return path.join(getVideoDir(), path.basename(fileName))
+}
+
+export function aleanPhotoPath(fileName: string): string {
+  return path.join(getAleanUploadDir(), path.basename(fileName))
 }

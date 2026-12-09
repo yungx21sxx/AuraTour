@@ -12,6 +12,7 @@ videos
 .claude
 server/routes
 prisma/dev.db
+alean-uploads
 
 upload-info.md
 # Node dependencies

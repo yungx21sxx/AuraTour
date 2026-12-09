@@ -5,6 +5,7 @@ import type {
 import type { CatalogCalculatedPrices } from '#shared/utils/price.utils'
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 
 import { PriceUtils } from '#shared/utils/price.utils'
 
@@ -95,7 +96,7 @@ export async function getUserListings(id: number) {
     // Обработка медиа
     const photos = isManual
       ? manualData?.photos.map(p => p.urlMin) || []
-      : aleanData?.HotelImageList.map(img => img.Url) || []
+      : aleanData?.HotelImageList.map(img => aleanPhotoUrl(img)) || []
 
     // Обработка цен
     let priceData: CatalogCalculatedPrices | null = null

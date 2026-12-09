@@ -1,5 +1,6 @@
 import type { H3Event } from 'h3'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 
 export default defineEventHandler(async (event: H3Event) => {
   const userId = Number(event.context.params?.userId)
@@ -69,7 +70,9 @@ export default defineEventHandler(async (event: H3Event) => {
         id: listing.id,
         photo: listing?.manualListingData
           ? listing.manualListingData.photos[0]?.urlMin
-          : listing?.aleanListingData?.HotelImageList[0]?.Url,
+          : listing?.aleanListingData?.HotelImageList[0]
+            ? aleanPhotoUrl(listing.aleanListingData.HotelImageList[0])
+            : null,
         city: listing.city.name,
         address: listing.address,
         title: listing.title

@@ -143,6 +143,8 @@ export async function createListing({
           Url: image.Url,
           Index: parseNumberOrNull(image.Index),
           Description: image.Description,
+          localUrl: null,
+          pendingDelete: false,
           hotelCID: hotelMainData.CID
         }
       })
@@ -207,6 +209,8 @@ export async function createListing({
             Url: image.Url,
             Index: parseNumberOrNull(image.Index),
             Description: image.Description,
+            localUrl: null,
+            pendingDelete: false,
             roomCategoryId: roomCategory.id
           }
         })

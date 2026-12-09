@@ -2,6 +2,7 @@ import type { Prisma } from '~~/prisma/generated/client'
 import type { AleanTourBookingAdminDetail } from '#shared/types/response/alean-tour-booking-admin.response'
 import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 
 const TOUR_PROFIT_RATE = 0.1
 
@@ -43,7 +44,7 @@ const tourDetailInclude = {
       aleanListingData: {
         select: {
           HotelImageList: {
-            select: { Url: true },
+            select: { Url: true, localUrl: true },
             take: 1,
             orderBy: { Index: 'asc' as const }
           }
@@ -80,7 +81,9 @@ function readId(event: Parameters<typeof getRouterParam>[0]) {
 export function mapTourDetail(booking: TourDetailRecord): AleanTourBookingAdminDetail {
   const photo
     = booking.listing?.manualListingData?.photos[0]?.urlMin
-      ?? booking.listing?.aleanListingData?.HotelImageList[0]?.Url
+      ?? (booking.listing?.aleanListingData?.HotelImageList[0]
+        ? aleanPhotoUrl(booking.listing.aleanListingData.HotelImageList[0])
+        : null)
       ?? null
 
   return {

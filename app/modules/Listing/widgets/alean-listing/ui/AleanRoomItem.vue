@@ -21,6 +21,10 @@ const listingPage = useListingPageContext()
 const route = useRoute()
 
 const isTourOffer = computed(() => props.tourPackages != null)
+const coverPhoto = computed(() => {
+  const photos = [...(props.room.RoomImageList ?? [])].sort((left, right) => left.Index - right.Index)
+  return photos[0]?.Url || null
+})
 
 const roomItems = [
   {
@@ -130,7 +134,14 @@ function bookOffer(price: AleanCalculatedPrice) {
 <template>
   <UAccordion :key="room.id" type="multiple" :items="roomItems" :ui="roomAccordionUi">
     <template #default>
-      <div class="w-full">
+      <div class="flex w-full items-start gap-3">
+        <img
+          v-if="coverPhoto"
+          :src="coverPhoto"
+          alt=""
+          class="size-14 shrink-0 rounded-xl object-cover"
+        >
+        <div class="min-w-0 flex-1">
         <h3 class="mb-1 text-base font-semibold text-secondary-900 md:text-lg">
           {{ room.RoomCategoryName || room.RoomCategoryShortName }}
         </h3>
@@ -161,6 +172,7 @@ function bookOffer(price: AleanCalculatedPrice) {
             <UIcon name="i-lucide-plane" class="size-[18px]" />
             <UIcon name="i-lucide-car" class="size-[18px]" />
           </div>
+        </div>
         </div>
       </div>
     </template>

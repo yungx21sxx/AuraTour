@@ -1,4 +1,5 @@
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 
 export default defineEventHandler(async (event) => {
   const userId = Number.parseInt(event.context.params?.userId ?? '', 10)
@@ -80,7 +81,9 @@ export default defineEventHandler(async (event) => {
         id: listing?.id || null,
         photo: listing.manualListingData
           ? listing?.manualListingData?.photos?.[0]?.urlMin
-          : listing?.aleanListingData?.HotelImageList?.[0]?.Url,
+          : listing?.aleanListingData?.HotelImageList?.[0]
+            ? aleanPhotoUrl(listing.aleanListingData.HotelImageList[0])
+            : null,
         city: listing?.city?.name || null,
         address: listing?.address || null,
         title: listing?.title || null

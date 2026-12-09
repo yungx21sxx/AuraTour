@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ListingReviewsPage, ReviewSource } from '#shared/types/response/review.response'
+import type { ListingReviewItem, ListingReviewsPage, ReviewSource } from '#shared/types/response/review.response'
 import { getWordWithProperEnding } from '#shared/utils/wordForms'
 import { ApiError, apiFetch } from '~/common/api/client'
 import useAuthModal from '~/common/auth/useAuthModal'
@@ -20,15 +20,24 @@ const { openAuthModal } = useAuthModal()
 const page = ref(1)
 const expanded = ref<Record<number, boolean>>({})
 const formOpen = ref(false)
-const text = ref('')
-const rating = ref(0)
-const serviceLiked = ref<boolean | null>(null)
-const authorName = ref('')
+const editingId = ref<number | null>(null)
 const submitting = ref(false)
+const deletingId = ref<number | null>(null)
+const confirmDeleteId = ref<number | null>(null)
 const formError = ref('')
+const formState = reactive({
+  text: '',
+  rating: 0,
+  serviceLiked: null as boolean | null,
+  firstName: '',
+  lastName: '',
+  reviewedAt: ''
+})
 const listingId = computed(() => mainListingData.value?.id ?? 0)
 const isManual = computed(() => listingSourceType.value === 'MANUAL')
-const isAdmin = computed(() => authUser.value?.role === 'ADMIN')
+const isStaff = computed(() =>
+  authUser.value?.role === 'ADMIN' || authUser.value?.role === 'MANAGER'
+)
 const { isMobile } = useDevice()
 
 const { data, status, refresh } = await useAsyncData(
@@ -43,6 +52,8 @@ const { data, status, refresh } = await useAsyncData(
     })
   },
   {
+    server: false,
+    lazy: true,
     watch: [
       page,
       listingId,
@@ -51,26 +62,40 @@ const { data, status, refresh } = await useAsyncData(
   }
 )
 
+const reviewsLoading = computed(() => status.value === 'pending' || status.value === 'idle')
+
 const items = computed(() => data.value?.items ?? [])
 const total = computed(() => data.value?.total ?? 0)
 const hasOwnReview = computed(() => data.value?.hasOwnReview ?? false)
 const pageSize = computed(() => data.value?.pageSize ?? 10)
-const nameRequired = computed(() => isAdmin.value && hasOwnReview.value)
-const canSubmit = computed(() => {
-  if (!text.value.trim() || submitting.value) {
-    return false
+const nameRequired = computed(() => isStaff.value && hasOwnReview.value)
+
+function validate(form: typeof formState) {
+  const errors: { name: string, message: string }[] = []
+  const guestName = form.firstName.trim() || form.lastName.trim()
+
+  if (!form.text.trim())
+    errors.push({ name: 'text', message: 'Напишите отзыв' })
+
+  if (isManual.value && form.rating < 0.5)
+    errors.push({ name: 'rating', message: 'Поставьте оценку' })
+
+  if (!isManual.value && form.serviceLiked == null)
+    errors.push({ name: 'serviceLiked', message: 'Оцените отдых' })
+
+  if (nameRequired.value || guestName) {
+    if (!form.firstName.trim())
+      errors.push({ name: 'firstName', message: 'Укажите имя' })
+
+    if (!form.lastName.trim())
+      errors.push({ name: 'lastName', message: 'Укажите фамилию' })
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.reviewedAt))
+      errors.push({ name: 'reviewedAt', message: 'Укажите дату' })
   }
 
-  if (isManual.value && rating.value < 0.5) {
-    return false
-  }
-
-  if (!isManual.value && serviceLiked.value == null) {
-    return false
-  }
-
-  return !nameRequired.value || authorName.value.trim().length > 0
-})
+  return errors
+}
 
 function isLong(value: string) {
   return value.length > PREVIEW_LENGTH
@@ -108,9 +133,26 @@ function fiveScore(value: number) {
 
 function formatFive(value: number) {
   return value.toLocaleString('ru-RU', {
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 1,
+    minimumFractionDigits: Number.isInteger(value)
+      ? 0
+      : 1,
     maximumFractionDigits: 1
   })
+}
+
+function resetForm() {
+  formState.text = ''
+  formState.rating = 0
+  formState.serviceLiked = null
+  formState.firstName = ''
+  formState.lastName = ''
+  formState.reviewedAt = ''
+  editingId.value = null
+}
+
+function closeForm() {
+  formOpen.value = false
+  editingId.value = null
 }
 
 function openForm() {
@@ -119,8 +161,39 @@ function openForm() {
     return
   }
 
+  resetForm()
   formError.value = ''
   formOpen.value = true
+}
+
+function dateInputValue(value: string) {
+  const date = new Date(value)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+function startEdit(review: ListingReviewItem) {
+  const parts = review.userName.trim().split(/\s+/)
+  const guest = review.userName.trim() === 'Гость'
+
+  editingId.value = review.id
+  formError.value = ''
+  formState.text = review.text
+  formState.rating = review.rating == null
+    ? 0
+    : review.rating / 2
+  formState.serviceLiked = review.serviceLiked
+  formState.firstName = guest
+    ? ''
+    : parts[0] ?? ''
+  formState.lastName = guest
+    ? ''
+    : parts.slice(1).join(' ')
+  formState.reviewedAt = dateInputValue(review.reviewedAt)
+  formOpen.value = true
+  confirmDeleteId.value = null
 }
 
 function onPage(next: number) {
@@ -134,9 +207,8 @@ function onPage(next: number) {
 }
 
 async function submit() {
-  if (!canSubmit.value || !listingId.value) {
+  if (!listingId.value)
     return
-  }
 
   submitting.value = true
   formError.value = ''
@@ -145,20 +217,29 @@ async function submit() {
     const result = await apiFetch<{
       averageRating: number | null
       total: number
-    }>(`/api/listing/${listingId.value}/reviews`, {
-      method: 'POST',
-      body: {
-        text: text.value.trim(),
-        ...(isManual.value
-          ? { rating: rating.value }
-          : { serviceLiked: serviceLiked.value }),
-        ...(isAdmin.value && authorName.value.trim()
-          ? {
-              userName: authorName.value.trim()
-            }
-          : {})
+    }>(
+      editingId.value
+        ? `/api/listing/${listingId.value}/reviews/${editingId.value}`
+        : `/api/listing/${listingId.value}/reviews`,
+      {
+        method: editingId.value ? 'PATCH' : 'POST',
+        body: {
+          text: formState.text.trim(),
+          ...(isManual.value
+            ? { rating: formState.rating }
+            : { serviceLiked: formState.serviceLiked }),
+          ...(isStaff.value && (formState.firstName.trim() || formState.lastName.trim())
+            ? {
+                firstName: formState.firstName.trim(),
+                lastName: formState.lastName.trim(),
+                reviewedAt: formState.reviewedAt
+              }
+            : isStaff.value && formState.reviewedAt
+              ? { reviewedAt: formState.reviewedAt }
+              : {})
+        }
       }
-    })
+    )
     const current = listingDocument.value
 
     if (current?.source === 'MANUAL') {
@@ -166,13 +247,11 @@ async function submit() {
       current.listing.reviewCount = result.total
     }
 
-    text.value = ''
-    rating.value = 0
-    serviceLiked.value = null
-    authorName.value = ''
+    const wasEdit = editingId.value != null
+    resetForm()
     formOpen.value = false
 
-    if (page.value !== 1) {
+    if (!wasEdit && page.value !== 1) {
       page.value = 1
     } else {
       await refresh()
@@ -181,9 +260,45 @@ async function submit() {
     formError.value
       = error instanceof ApiError
         ? error.statusMessage
-        : 'Не удалось отправить отзыв'
+        : 'Не удалось сохранить отзыв'
   } finally {
     submitting.value = false
+  }
+}
+
+async function removeReview(reviewId: number) {
+  if (!listingId.value || deletingId.value !== null)
+    return
+
+  formError.value = ''
+  confirmDeleteId.value = null
+
+  deletingId.value = reviewId
+
+  try {
+    const result = await apiFetch<{
+      averageRating: number | null
+      total: number
+    }>(`/api/listing/${listingId.value}/reviews/${reviewId}`, {
+      method: 'DELETE'
+    })
+    const current = listingDocument.value
+
+    if (current?.source === 'MANUAL') {
+      current.listing.averageRating = result.averageRating
+      current.listing.reviewCount = result.total
+    }
+
+    await refresh()
+
+    if (data.value && data.value.page !== page.value)
+      page.value = data.value.page
+  } catch (error) {
+    formError.value = error instanceof ApiError
+      ? error.statusMessage
+      : 'Не удалось удалить отзыв'
+  } finally {
+    deletingId.value = null
   }
 }
 </script>
@@ -199,27 +314,31 @@ async function submit() {
           {{ getWordWithProperEnding(total, 'отзыв') }}
         </span>
       </div>
-      <UButton v-if="!hasOwnReview || isAdmin" color="primary" class="rounded-full" @click="openForm">
+      <UButton v-if="!hasOwnReview || isStaff" color="primary" class="rounded-full" @click="openForm">
         Оставить отзыв
       </UButton>
     </div>
 
-    <form
+    <UForm
       v-if="formOpen"
+      :state="formState"
+      :validate="validate"
       class="mb-4 rounded-2xl border border-neutral-200 bg-white p-4"
-      @submit.prevent="submit"
+      @submit="submit"
     >
-      <label v-if="isAdmin" class="mb-3 block">
-        <span class="mb-1 block text-sm text-secondary-500">
-          {{ nameRequired ? 'Имя автора' : 'Имя автора, если отзыв не от вас' }}
-        </span>
-        <UInput v-model="authorName" maxlength="80" class="w-full" />
-      </label>
+      <div v-if="isStaff" class="mb-3 grid gap-3 sm:grid-cols-2">
+        <UFormField name="firstName" label="Имя" :required="nameRequired">
+          <UInput v-model="formState.firstName" maxlength="40" class="w-full" />
+        </UFormField>
+        <UFormField name="lastName" label="Фамилия" :required="nameRequired">
+          <UInput v-model="formState.lastName" maxlength="40" class="w-full" />
+        </UFormField>
+        <UFormField name="reviewedAt" label="Дата отзыва" :required="nameRequired" class="sm:col-span-2">
+          <UInput v-model="formState.reviewedAt" type="date" class="w-full" />
+        </UFormField>
+      </div>
 
-      <div v-if="!isManual" class="mb-3">
-        <div class="mb-1 text-sm text-secondary-500">
-          Понравился отдых?
-        </div>
+      <UFormField v-if="!isManual" name="serviceLiked" label="Понравился отдых?" required class="mb-3">
         <div class="flex items-center gap-2" role="radiogroup" aria-label="Понравился отдых">
           <UButton
             type="button"
@@ -227,11 +346,11 @@ async function submit() {
             color="neutral"
             variant="soft"
             class="rounded-full"
-            :class="serviceLiked === true ? 'bg-primary-100 text-primary-800' : ''"
-            :aria-checked="serviceLiked === true"
+            :class="formState.serviceLiked === true ? 'bg-primary-500 text-white' : ''"
+            :aria-checked="formState.serviceLiked === true"
             aria-label="Понравилось"
             icon="i-lucide-thumbs-up"
-            @click="serviceLiked = true"
+            @click="formState.serviceLiked = true"
           >
             Да
           </UButton>
@@ -241,67 +360,70 @@ async function submit() {
             color="neutral"
             variant="soft"
             class="rounded-full"
-            :class="serviceLiked === false ? 'bg-red-100 text-red-700' : ''"
-            :aria-checked="serviceLiked === false"
+            :class="formState.serviceLiked === false ? 'bg-red-100 text-red-700' : ''"
+            :aria-checked="formState.serviceLiked === false"
             aria-label="Не понравилось"
             icon="i-lucide-thumbs-down"
-            @click="serviceLiked = false"
+            @click="formState.serviceLiked = false"
           >
             Нет
           </UButton>
         </div>
-      </div>
+      </UFormField>
 
-      <div v-if="isManual" class="mb-3">
-        <div class="mb-1 text-sm text-secondary-500">
-          Оценка
-        </div>
+      <UFormField v-if="isManual" name="rating" label="Оценка" required class="mb-3">
         <div class="flex items-center gap-2">
           <UInputRating
-            v-model="rating"
+            v-model="formState.rating"
             :step="0.5"
             color="warning"
             size="lg"
             :ui="{ icon: 'fill-current', emptyIcon: 'text-neutral-300' }"
           />
-          <span v-if="rating" class="text-sm font-semibold text-secondary-900">
-            {{ formatFive(rating) }}
+          <span v-if="formState.rating" class="text-sm font-semibold text-secondary-900">
+            {{ formatFive(formState.rating) }}
           </span>
         </div>
-      </div>
+      </UFormField>
 
-      <UTextarea
-        v-model="text"
-        :rows="4"
-        :maxlength="5000"
-        placeholder="Как прошёл отдых"
-        class="w-full"
-      />
+      <UFormField name="text" required>
+        <UTextarea
+          v-model="formState.text"
+          :rows="4"
+          :maxlength="5000"
+          placeholder="Как прошёл отдых"
+          class="w-full"
+        />
+      </UFormField>
       <p v-if="formError" class="m-0 mt-2 text-sm text-red-600">
         {{ formError }}
       </p>
       <div class="mt-3 flex items-center gap-3">
-        <UButton type="submit" color="primary" class="rounded-full" :disabled="!canSubmit">
-          Отправить
+        <UButton type="submit" color="primary" class="rounded-full" :loading="submitting">
+          {{ editingId ? 'Сохранить' : 'Отправить' }}
         </UButton>
-        <UButton type="button" color="neutral" variant="ghost" @click="formOpen = false">
+        <UButton type="button" color="neutral" variant="ghost" @click="closeForm">
           Отмена
         </UButton>
       </div>
-    </form>
+    </UForm>
 
-    <p v-else-if="hasOwnReview && !isAdmin" class="mb-4 text-sm text-secondary-500">
+    <p v-else-if="hasOwnReview && !isStaff" class="mb-4 text-sm text-secondary-500">
       Вы уже оставили отзыв
     </p>
 
-    <div v-if="status === 'pending' && !items.length" class="flex justify-center py-8">
+    <p v-if="formError && !formOpen" class="mb-4 text-sm text-red-600">
+      {{ formError }}
+    </p>
+
+    <div v-if="reviewsLoading" class="flex justify-center py-8">
       <UIcon name="i-lucide-loader-circle" class="size-8 animate-spin text-primary-700" />
     </div>
     <p v-else-if="!items.length" class="m-0 text-secondary-500">
       Отзывов пока нет
     </p>
 
-    <div v-else class="flex flex-col gap-3" :class="status === 'pending' ? 'opacity-60' : ''">
+    <div v-else class="flex flex-col gap-3">
       <article
         v-for="review in items"
         :key="review.id"
@@ -319,9 +441,45 @@ async function submit() {
                 <div class="font-medium text-secondary-900">
                   {{ review.userName }}
                 </div>
-                <UBadge v-if="isAdmin" color="neutral" variant="soft">
+                <UBadge v-if="isStaff" color="neutral" variant="soft">
                   {{ sourceLabel[review.source] }}
                 </UBadge>
+                <UButton
+                  v-if="review.canEdit"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-pencil"
+                  aria-label="Изменить отзыв"
+                  @click="startEdit(review)"
+                />
+                <UButton
+                  v-if="review.canEdit && confirmDeleteId !== review.id"
+                  size="xs"
+                  color="error"
+                  variant="ghost"
+                  icon="i-lucide-trash-2"
+                  aria-label="Удалить отзыв"
+                  @click="confirmDeleteId = review.id"
+                />
+                <template v-else-if="review.canEdit">
+                  <UButton
+                    size="xs"
+                    color="error"
+                    :loading="deletingId === review.id"
+                    @click="removeReview(review.id)"
+                  >
+                    Удалить
+                  </UButton>
+                  <UButton
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    @click="confirmDeleteId = null"
+                  >
+                    Нет
+                  </UButton>
+                </template>
               </div>
               <div class="text-sm text-secondary-500">
                 {{ formatDate(review.reviewedAt) }}

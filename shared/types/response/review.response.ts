@@ -9,6 +9,7 @@ export interface ListingReviewItem {
   serviceLiked: boolean | null
   /** Оценка по шкале 10. Для Алеана не отдаётся. */
   rating: number | null
+  canEdit: boolean
 }
 
 export interface ListingReviewsPage {

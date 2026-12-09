@@ -6,6 +6,7 @@ import type {
 } from '#shared/types/response/booking.response'
 import { BookingSourceType, BookingStatus, Prisma } from '~~/prisma/generated/client'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 
 const DEFAULT_PAGE = 1
 const DEFAULT_PAGE_SIZE = 10
@@ -269,7 +270,9 @@ function getListingPhoto(
     }
 
     if (listing?.aleanListingData?.HotelImageList?.length) {
-      return listing.aleanListingData.HotelImageList[0]?.Url ?? null
+      return listing.aleanListingData.HotelImageList[0]
+        ? aleanPhotoUrl(listing.aleanListingData.HotelImageList[0])
+        : null
     }
   } catch (photoError) {
     console.warn('Error getting photo for listing:', listing?.id, photoError)

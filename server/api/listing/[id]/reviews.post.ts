@@ -5,7 +5,9 @@ const bodySchema = z.object({
   text: z.string().trim().min(1, 'Напишите текст отзыва').max(5000),
   rating: z.number().min(0.5).max(5).multipleOf(0.5).optional(),
   serviceLiked: z.boolean().optional(),
-  userName: z.string().trim().min(1).max(80).optional()
+  firstName: z.string().trim().min(1).max(40).optional(),
+  lastName: z.string().trim().min(1).max(40).optional(),
+  reviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
 })
 
 function readListingId(event: Parameters<typeof getRouterParam>[0]) {

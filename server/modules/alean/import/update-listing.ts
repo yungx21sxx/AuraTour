@@ -14,6 +14,8 @@ import {
   parseNumberOrNull,
   parseNumberOrZero
 } from './mapping'
+import { unlinkAleanPhoto } from './photos'
+import { syncHotelImages, syncRoomImages } from './sync-images'
 
 export async function updateExistingListing({
   existingListing,
@@ -74,6 +76,7 @@ export async function updateExistingListing({
     = previousCID === hotelMainData.CID
       ? [hotelMainData.CID]
       : [previousCID, hotelMainData.CID]
+  const removedRoomPhotoUrls: string[] = []
 
   await prisma.$transaction(async (tx) => {
     const currentListing = await tx.listing.findUnique({
@@ -176,24 +179,12 @@ export async function updateExistingListing({
       }
     })
 
-    await tx.hotelImage.deleteMany({
-      where: {
-        hotelCID: {
-          in: relatedHotelCIDs
-        }
-      }
-    })
-
-    for (const image of HotelImageList ?? []) {
-      await tx.hotelImage.create({
-        data: {
-          Url: image.Url,
-          Index: parseNumberOrNull(image.Index),
-          Description: image.Description,
-          hotelCID: hotelMainData.CID
-        }
-      })
-    }
+    await syncHotelImages(
+      tx,
+      hotelMainData.CID,
+      relatedHotelCIDs,
+      HotelImageList ?? []
+    )
 
     await tx.meal.deleteMany({
       where: {
@@ -282,26 +273,25 @@ export async function updateExistingListing({
             }
           })
 
-      await tx.roomImage.deleteMany({
-        where: {
-          roomCategoryId: roomCategory.id
-        }
-      })
-
-      for (const image of room.RoomImageList ?? []) {
-        await tx.roomImage.create({
-          data: {
-            Url: image.Url,
-            Index: parseNumberOrNull(image.Index),
-            Description: image.Description,
-            roomCategoryId: roomCategory.id
-          }
-        })
-      }
+      await syncRoomImages(tx, roomCategory.id, room.RoomImageList ?? [])
     }
 
     for (const existingRoomCategoryCID of existingRoomCategoryCIDs) {
       if (!apiRoomCategoryCIDs.has(existingRoomCategoryCID)) {
+        const doomedPhotos = await tx.roomImage.findMany({
+          where: {
+            roomCategory: {
+              RoomCategoryCID: existingRoomCategoryCID
+            }
+          },
+          select: { localUrl: true }
+        })
+
+        for (const photo of doomedPhotos) {
+          if (photo.localUrl)
+            removedRoomPhotoUrls.push(photo.localUrl)
+        }
+
         await tx.roomCategory.delete({
           where: {
             RoomCategoryCID: existingRoomCategoryCID
@@ -311,6 +301,22 @@ export async function updateExistingListing({
     }
 
     if (!RoomCategoryList?.length) {
+      const doomedPhotos = await tx.roomImage.findMany({
+        where: {
+          roomCategory: {
+            hotelCID: {
+              in: relatedHotelCIDs
+            }
+          }
+        },
+        select: { localUrl: true }
+      })
+
+      for (const photo of doomedPhotos) {
+        if (photo.localUrl)
+          removedRoomPhotoUrls.push(photo.localUrl)
+      }
+
       await tx.roomCategory.deleteMany({
         where: {
           hotelCID: {
@@ -323,6 +329,14 @@ export async function updateExistingListing({
     if (currentListing && currentListing.cityId !== city.id)
       await movePublishedCityPosition(tx, existingListing.id, currentListing.cityId)
   })
+
+  for (const localUrl of removedRoomPhotoUrls) {
+    try {
+      await unlinkAleanPhoto(localUrl)
+    } catch (error) {
+      console.error('Не удалось удалить файл фото номера', localUrl, error)
+    }
+  }
 
   return buildResultItem({
     catalogId: hotel.id,

@@ -27,12 +27,12 @@ function readListingId(event: Parameters<typeof getRouterParam>[0]) {
 }
 
 export default defineEventHandler(async (event) => {
-  const userId = event.context.user?.id
+  const user = event.context.user
   const result = await getListingReviewsPage(
     readListingId(event),
     readPage(getQuery(event).page),
-    typeof userId === 'number'
-      ? userId
+    user
+      ? { id: user.id, role: user.role }
       : null
   )
 

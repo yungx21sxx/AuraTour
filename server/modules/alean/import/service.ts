@@ -16,6 +16,7 @@ import { getAuthorizedAleanService } from '../session'
 import { createListing } from './create-listing'
 import { loadAbkhaziaHotels } from './hotels'
 import { buildResultItem, getErrorMessage } from './mapping'
+import { downloadMissingAleanPhotos, removePendingAleanPhotos } from './photos'
 import { updateExistingListing } from './update-listing'
 
 type Listener = (event: AleanImportEvent) => void
@@ -313,6 +314,18 @@ class AleanImportService {
           this.emitLog('error', `Ошибка импорта "${hotel.name}": ${getErrorMessage(error)}`)
         }
       }
+
+      this.state.phase = 'removing-photos'
+      this.broadcastSummary()
+      await removePendingAleanPhotos((level, message) => {
+        this.emitLog(level, message)
+      })
+
+      this.state.phase = 'downloading-photos'
+      this.broadcastSummary()
+      await downloadMissingAleanPhotos((level, message) => {
+        this.emitLog(level, message)
+      })
 
       this.emitLog('info', 'Старт синхронизации фильтров Alean')
       const filtersComposeResult = await composeAleanFilters()

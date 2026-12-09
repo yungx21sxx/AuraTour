@@ -6,6 +6,7 @@ import type {
 } from '#shared/types/response/listing.response'
 import type { BookingInfoDTO } from '~/modules/Booking/types/dto.types'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 import { CacheUtils } from '#server/utils/cache.utils'
 
 import { getAleanInfrastructureNames, mapDistanceList, sortPhotosByPosition } from './map'
@@ -91,7 +92,7 @@ export async function searchFilteredListings<
     const manualPhotos = sortPhotosByPosition(manualData?.photos).map(photo => photo.urlMin)
     const photos = isManual
       ? manualPhotos
-      : aleanData?.HotelImageList.map(img => img.Url) || []
+      : aleanData?.HotelImageList.map(img => aleanPhotoUrl(img)) || []
 
     // Формирование объекта
     return {

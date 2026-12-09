@@ -14,6 +14,7 @@ import type {
 } from '#shared/types/response/listing.response'
 import type { AleanTourOffer, AleanToursResult } from './normalize'
 import { prisma } from '#server/db/prisma'
+import { aleanPhotoUrl } from '#server/modules/alean/photo-url'
 import { getAleanInfrastructureNames, mapDistanceList } from '#server/modules/listing/map'
 
 import { parseLocalDate } from '#shared/booking/stayQuery'
@@ -64,7 +65,7 @@ const tourListingInclude = {
       HotelName: true,
       InfrastructureObjectList: true,
       HotelImageList: {
-        select: { Url: true, Index: true }
+        select: { Url: true, localUrl: true, Index: true }
       },
       DistanceList: {
         select: { Name: true, Distance: true }
@@ -264,7 +265,7 @@ function toCard(
     address: listing.address,
     city: listing.city.name,
     id: listing.id,
-    photos: images.map(image => image.Url).slice(0, 6),
+    photos: images.map(image => aleanPhotoUrl(image)).slice(0, 6),
     title: listing.aleanListingData?.HotelName || listing.title,
     sourceType: 'ALEAN',
     seaDistance: listing.seaDistance,
