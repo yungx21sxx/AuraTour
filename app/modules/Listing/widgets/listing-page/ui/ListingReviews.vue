@@ -206,6 +206,56 @@ function onPage(next: number) {
   window.document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+const paginationWrap = ref<HTMLElement | null>(null)
+const pageSiblings = ref(1)
+let paginationObserver: ResizeObserver | null = null
+
+function fitPageButtons() {
+  const wrap = paginationWrap.value
+  if (!wrap?.clientWidth)
+    return
+
+  const list = wrap.querySelector('[data-slot="list"]')
+  const buttons = list
+    ? [...list.children]
+    : []
+  let buttonWidth = 36
+  for (const button of buttons) {
+    buttonWidth = Math.max(buttonWidth, button.getBoundingClientRect().width)
+  }
+
+  const gap = list
+    ? Number.parseFloat(getComputedStyle(list).columnGap) || 4
+    : 4
+  const controls = isMobile.value ? 2 : 4
+  const slot = buttonWidth + gap
+  let count = Math.floor((wrap.clientWidth + gap) / slot) - controls
+  if (count < 1)
+    count = 1
+  if (count % 2 === 0)
+    count -= 1
+
+  const next = (count - 1) / 2
+  if (next !== pageSiblings.value)
+    pageSiblings.value = next
+}
+
+watch(paginationWrap, (element) => {
+  paginationObserver?.disconnect()
+  if (!element)
+    return
+
+  paginationObserver = new ResizeObserver(() => {
+    fitPageButtons()
+  })
+  paginationObserver.observe(element)
+  fitPageButtons()
+})
+
+onBeforeUnmount(() => {
+  paginationObserver?.disconnect()
+})
+
 async function submit() {
   if (!listingId.value)
     return
@@ -532,14 +582,36 @@ async function removeReview(reviewId: number) {
       </article>
     </div>
 
-    <UPagination
-      v-if="total > pageSize"
-      :page="page"
-      :total="total"
-      :items-per-page="pageSize"
-      :sibling-count="isMobile ? 0 : 1"
-      class="mt-4"
-      @update:page="onPage"
-    />
+    <div v-if="total > pageSize" ref="paginationWrap" class="mt-4">
+      <UPagination
+        :page="page"
+        :total="total"
+        :items-per-page="pageSize"
+        :sibling-count="pageSiblings"
+        :show-controls="!isMobile"
+        size="sm"
+        :ui="{ list: 'justify-center' }"
+        @update:page="onPage"
+      >
+        <template v-if="isMobile" #prev>
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="sm"
+            icon="i-lucide-chevron-left"
+            aria-label="Предыдущая страница"
+          />
+        </template>
+        <template v-if="isMobile" #next>
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="sm"
+            icon="i-lucide-chevron-right"
+            aria-label="Следующая страница"
+          />
+        </template>
+      </UPagination>
+    </div>
   </div>
 </template>

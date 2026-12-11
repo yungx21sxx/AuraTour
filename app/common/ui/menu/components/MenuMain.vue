@@ -70,7 +70,7 @@ async function onHotelSelect(hotel: IHotelSearchItem) {
       >
         <MainLogo class="nav__logo h-7 w-auto max-[730px]:h-[27px]" :variant="variant" />
       </NuxtLink>
-      <div class="ml-6 flex min-w-0 items-center gap-4 max-[500px]:ml-auto">
+      <div class="ml-6 flex min-w-0 items-center gap-4 max-md:ml-auto">
         <button
           type="button"
           class="flex h-10 w-[240px] shrink cursor-pointer items-center gap-2 rounded-full border border-solid px-3.5 text-left font-[inherit] text-sm leading-none whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 min-[1280px]:w-[280px] max-[730px]:w-auto max-[730px]:max-w-[280px] max-[730px]:flex-1 max-[500px]:max-w-none"
