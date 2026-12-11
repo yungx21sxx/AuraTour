@@ -246,7 +246,21 @@ if (import.meta.client) {
       <div class="embla__container">
         <template v-if="!props.isLoaded">
           <div v-for="n in 5" :key="`skeleton-${n}`" class="embla__slide">
-            <USkeleton class="listings-swiper__skeleton mr-4 h-[250px] w-[280px]" />
+            <div class="w-[280px]">
+              <USkeleton class="h-[170px] w-full rounded-2xl" />
+              <div class="mt-2">
+                <USkeleton class="mb-2 h-6 w-4/5 rounded-md" />
+                <div class="mt-1 mb-4 flex items-center gap-1 -ml-1">
+                  <USkeleton class="size-5 shrink-0 rounded-full" />
+                  <USkeleton class="h-5 w-2/3 rounded-md" />
+                </div>
+                <div class="mb-2 flex h-6 items-center gap-0.5">
+                  <USkeleton class="h-6 w-24 rounded-md" />
+                  <USkeleton class="size-6 shrink-0 rounded-full" />
+                  <USkeleton class="h-6 w-16 rounded-md" />
+                </div>
+              </div>
+            </div>
           </div>
         </template>
 

@@ -303,7 +303,7 @@ function scrollPhotos(direction: 'prev' | 'next') {
       </div>
     </div>
 
-    <div class="mt-3">
+    <div class="mt-[10px] md:mt-3">
       <div v-if="target === 'lk'" class="mb-2">
         <UBadge v-if="!item.validated" color="tertiary" variant="solid">
           Ожидает проверки
@@ -361,7 +361,7 @@ function scrollPhotos(direction: 'prev' | 'next') {
           <span
             v-if="dailyPriceLabel"
             itemprop="price"
-            class="font-semibold text-secondary-500"
+            class="font-semibold text-primary-700"
           >
             {{ dailyPriceLabel }}
           </span>

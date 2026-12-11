@@ -47,10 +47,6 @@ useSeoMeta({
 
     <div class="wrapper relative z-10 mt-12 md:mt-0">
       <div class="max-w-3xl">
-        <UBreadcrumb
-          :items="breadcrumbItems"
-          class="mb-4 px-0 [&_a]:!text-white/80 [&_li]:!text-white/60 hover:[&_a]:!text-white"
-        />
         <h1
           class="text-4xl font-extrabold leading-tight text-white max-w-[500px] sm:text-5xl lg:text-[46px]"
         >
@@ -92,7 +88,7 @@ useSeoMeta({
           <!-- Left side -->
           <div>
             <div
-              class="inline-flex items-center gap-2 rounded-full bg-primary-100/50 py-2 text-sm font-medium text-primary-700"
+              class="inline-flex px-4 items-center gap-2 rounded-full bg-primary-100/50 py-2 text-sm font-medium text-primary-700"
             >
               <span class="relative flex h-2 w-2">
                 <span

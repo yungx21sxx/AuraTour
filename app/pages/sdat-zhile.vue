@@ -32,21 +32,29 @@ const pageDescription
 
 const steps = [
   {
-    title: '1. Зарегистрируйтесь',
+    title: 'Зарегистрируйтесь',
     text: 'Сначала создайте аккаунт на сайте. После регистрации вы получите доступ к личному кабинету владельца.'
   },
   {
-    title: '2. Загрузите объект через личный кабинет',
+    title: 'Загрузите объект через личный кабинет',
     text: 'Перейдите в личный кабинет, заполните карточку объекта, добавьте описание, фотографии, адрес, цены и правила проживания.'
   },
   {
-    title: '3. Отправьте объект на модерацию',
+    title: 'Отправьте объект на модерацию',
     text: 'После заполнения карточки отправьте объект на проверку. Мы смотрим корректность данных и качество оформления.'
   },
   {
-    title: '4. Дождитесь размещения',
+    title: 'Дождитесь размещения',
     text: 'После успешной модерации объект публикуется на сайте и становится доступен гостям для бронирования.'
   }
+]
+
+const prepare = [
+  'Название и тип объекта',
+  'Точный адрес и описание',
+  'Фотографии хорошего качества',
+  'Цены, условия проживания и правила размещения',
+  'Контактные данные для связи'
 ]
 
 const benefits = [
@@ -182,23 +190,24 @@ async function handlePrimaryAction() {
 </script>
 
 <template>
-  <header class="hero">
-    <MenuMain variant="light" class="hero__menu" />
-    <div class="wrapper hero__wrapper">
-      <div class="hero__content">
-        <UBreadcrumb :items="breadcrumbItems" class="hero__breadcrumbs" />
-        <div class="hero__badge">
-          Для владельцев жилья в Абхазии
-        </div>
-        <h1 class="hero__title">
+  <header
+    class="relative flex min-h-[560px] items-center bg-cover bg-center bg-no-repeat max-[960px]:min-h-dvh"
+    style="background-image: linear-gradient(to bottom, rgba(12, 16, 31, 0.55), rgba(12, 16, 31, 0.28)), url('/main-page/pass-background.webp')"
+  >
+    <MenuMain variant="light" class="absolute top-2.5 w-full" />
+    <div class="wrapper w-full pt-24 pb-12 max-[960px]:pt-[100px]">
+      <div class="max-w-[760px] rounded-[28px] border border-neutral-300/70 bg-neutral-50/90 p-7 shadow-[0_24px_60px_rgba(0,0,0,0.3),0_4px_16px_rgba(0,0,0,0.15)] backdrop-blur-[10px] max-[960px]:p-[22px]">
+        <UBreadcrumb :items="breadcrumbItems" class="mb-3" />
+      
+        <h1 class="mt-[18px] text-[42px] leading-[1.1] font-bold tracking-[-0.02em] text-secondary-900 max-[960px]:text-[34px] max-[640px]:text-[28px]">
           Сдайте жилье через Аура Тур
         </h1>
-        <p class="hero__text">
+        <p class="mt-4 max-w-[38rem] text-[17px] leading-[1.7] text-secondary-500 max-[640px]:text-base">
           Начните с регистрации, затем загрузите объект через личный кабинет, отправьте его на
           модерацию и дождитесь размещения на сайте.
         </p>
-        <div class="hero__actions">
-          <UButton color="primary" size="lg" class="hero__btn" @click="handlePrimaryAction">
+        <div class="mt-6 flex flex-wrap gap-3 max-[640px]:flex-col">
+          <UButton color="primary" size="lg" class="min-h-12 rounded-[14px] px-5 max-[640px]:w-full" @click="handlePrimaryAction">
             {{ authUser ? 'Перейти в личный кабинет' : 'Зарегистрироваться' }}
             <template #trailing>
               <UIcon name="i-lucide-arrow-right" class="size-6" />
@@ -207,7 +216,7 @@ async function handlePrimaryAction() {
           <UButton
             variant="outline"
             size="lg"
-            class="hero__btn"
+            class="min-h-12 rounded-[14px] px-5 max-[640px]:w-full"
             href="/lk/create-listing"
             :disabled="!authUser"
           >
@@ -218,23 +227,30 @@ async function handlePrimaryAction() {
     </div>
   </header>
 
-  <main class="pb-16 mt-8 space-y-6">
-    <section class="wrapper mt-8">
-      <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div class="panel">
-          <h2 class="section-title">
+  <main class="flex flex-col gap-16 py-16">
+    <section class="wrapper">
+      <div class="grid gap-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
+        <div>
+          <p class="mb-2 text-[13px] font-semibold tracking-[0.08em] text-primary-700 uppercase">
+            Шаги
+          </p>
+          <h2 class="mb-8 text-[30px] leading-[1.2] font-semibold tracking-[-0.02em] text-secondary-900 max-[960px]:text-[26px] max-[640px]:text-[22px]">
             Как разместить объект
           </h2>
-          <div class="steps">
-            <article v-for="step in steps" :key="step.title" class="step-card">
-              <div class="step-card__icon">
-                <UIcon name="i-lucide-circle-check" class="size-6 text-primary-700" />
-              </div>
+          <div>
+            <article
+              v-for="(step, index) in steps"
+              :key="step.title"
+              class="grid grid-cols-[2.75rem_1fr] gap-x-4 border-b border-neutral-200 py-6 first:pt-0 last:border-b-0 last:pb-0 max-[640px]:grid-cols-1 max-[640px]:gap-y-2"
+            >
+              <span class="text-[15px] leading-[1.35] font-semibold text-primary-700 tabular-nums">
+                {{ String(index + 1).padStart(2, '0') }}
+              </span>
               <div>
-                <h3 class="step-card__title">
+                <h3 class="text-lg leading-[1.35] font-semibold text-secondary-900">
                   {{ step.title }}
                 </h3>
-                <p class="step-card__text">
+                <p class="mt-2 max-w-[38rem] text-[15px] leading-[1.65] text-secondary-500">
                   {{ step.text }}
                 </p>
               </div>
@@ -242,32 +258,26 @@ async function handlePrimaryAction() {
           </div>
         </div>
 
-        <div class="stack">
-          <section class="panel">
-            <div class="panel__head">
-              <UIcon name="i-lucide-house-plus" class="size-6 text-primary-700" />
-              <h2 class="section-title mb-0">
-                Что подготовить для публикации
-              </h2>
-            </div>
-            <ul class="feature-list">
-              <li>Название и тип объекта</li>
-              <li>Точный адрес и описание</li>
-              <li>Фотографии хорошего качества</li>
-              <li>Цены, условия проживания и правила размещения</li>
-              <li>Контактные данные для связи</li>
+        <div class="lg:pt-9">
+          <section class="border-b border-neutral-200 pb-10">
+            <h2 class="mb-5 text-xl leading-snug font-semibold tracking-[-0.02em] text-secondary-900">
+              Что подготовить
+            </h2>
+            <ul class="m-0 grid gap-3.5">
+              <li v-for="item in prepare" :key="item" class="grid grid-cols-[0.5rem_1fr] gap-3 text-[15px] leading-[1.6] text-secondary-600">
+                <span class="mt-[0.55rem] size-1.5 rounded-full bg-primary-600" />
+                {{ item }}
+              </li>
             </ul>
           </section>
 
-          <section class="panel panel_accent">
-            <div class="panel__head">
-              <UIcon name="i-lucide-shield-check" class="size-6 text-primary-700" />
-              <h2 class="section-title mb-0">
-                Почему это удобно
-              </h2>
-            </div>
-            <ul class="feature-list">
-              <li v-for="benefit in benefits" :key="benefit">
+          <section class="pt-10">
+            <h2 class="mb-5 text-xl leading-snug font-semibold tracking-[-0.02em] text-secondary-900">
+              Почему это удобно
+            </h2>
+            <ul class="m-0 grid gap-3.5">
+              <li v-for="benefit in benefits" :key="benefit" class="grid grid-cols-[0.5rem_1fr] gap-3 text-[15px] leading-[1.6] text-secondary-600">
+                <span class="mt-[0.55rem] size-1.5 rounded-full bg-primary-600" />
                 {{ benefit }}
               </li>
             </ul>
@@ -276,18 +286,20 @@ async function handlePrimaryAction() {
       </div>
     </section>
 
-    <section class="wrapper mt-8">
-      <div class="panel cta">
+    <section class="wrapper">
+      <div class="flex items-center justify-between gap-8 max-[960px]:flex-col max-[960px]:items-start">
         <div>
-          <h2 class="section-title mb-2">
+          <p class="mb-2 text-[13px] font-semibold tracking-[0.08em] text-primary-700 uppercase">
+            Дальше
+          </p>
+          <h2 class="text-[30px] leading-[1.2] font-semibold tracking-[-0.02em] text-secondary-900 max-[960px]:text-[26px] max-[640px]:text-[22px]">
             Коротко о процессе
           </h2>
-          <p class="cta__text">
-            Зарегистрируйтесь, откройте личный кабинет, загрузите объект, отправьте его на модерацию
-            и после одобрения он будет размещен на сайте.
+          <p class="mt-3 max-w-[36rem] text-[17px] leading-[1.6] text-secondary-500">
+            Зарегистрируйтесь, откройте личный кабинет, загрузите объект и отправьте его на модерацию.
           </p>
         </div>
-        <div class="cta__actions">
+        <div class="flex shrink-0 flex-wrap gap-3">
           <UButton color="primary" size="lg" @click="handlePrimaryAction">
             {{ authUser ? 'Открыть личный кабинет' : 'Создать аккаунт' }}
           </UButton>
@@ -306,257 +318,14 @@ async function handlePrimaryAction() {
       </div>
     </section>
 
-    <section class="wrapper mt-8">
-      <div class="panel">
-        <h2 class="section-title">
-          Частые вопросы
-        </h2>
-        <UAccordion :items="faqAccordionItems" />
-      </div>
+    <section class="wrapper">
+      <p class="mb-2 text-[13px] font-semibold tracking-[0.08em] text-primary-700 uppercase">
+        Вопросы
+      </p>
+      <h2 class="mb-7 text-[30px] leading-[1.2] font-semibold tracking-[-0.02em] text-secondary-900 max-[960px]:text-[26px] max-[640px]:text-[22px]">
+        Частые вопросы
+      </h2>
+      <UAccordion :items="faqAccordionItems" />
     </section>
   </main>
 </template>
-
-<style scoped lang="scss">
-  .hero {
-    background-image:
-      linear-gradient(to bottom, rgba(12, 16, 31, 0.55), rgba(12, 16, 31, 0.28)),
-      url('/main-page/pass-background.webp');
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    min-height: 560px;
-    position: relative;
-    display: flex;
-    align-items: center;
-
-    &__menu {
-      position: absolute;
-      top: 10px;
-      width: 100%;
-    }
-
-    &__wrapper {
-      width: 100%;
-      padding-top: 96px;
-      padding-bottom: 48px;
-    }
-
-    &__content {
-      max-width: 760px;
-      border-radius: 28px;
-      padding: 28px;
-      background: color-mix(in srgb, var(--neutral-50) 88%, transparent);
-      border: 1px solid color-mix(in srgb, var(--neutral-300) 70%, transparent);
-      backdrop-filter: blur(10px);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.3),
-        0 4px 16px rgba(0, 0, 0, 0.15);
-    }
-
-    &__breadcrumbs {
-      margin-bottom: 12px;
-    }
-
-    &__badge {
-      display: inline-flex;
-      align-items: center;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--primary-100) 75%, transparent);
-      color: var(--primary-800);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-    }
-
-    &__title {
-      margin-top: 18px;
-      font-size: 42px;
-      line-height: 1.15;
-      font-weight: 800;
-      color: var(--secondary-900);
-    }
-
-    &__text {
-      margin-top: 18px;
-      max-width: 620px;
-      font-size: 18px;
-      line-height: 1.6;
-      color: var(--secondary-500);
-    }
-
-    &__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 24px;
-    }
-
-    &__btn {
-      min-height: 48px;
-      border-radius: 14px;
-      padding-inline: 20px;
-    }
-  }
-
-  .panel {
-    border: 1px solid var(--neutral-300);
-    border-radius: 28px;
-    background: var(--neutral-50);
-    padding: 24px;
-    box-shadow: 0 8px 24px rgba(0, 36, 70, 0.05);
-
-    &_accent {
-      background: color-mix(in srgb, var(--primary-100) 28%, var(--neutral-50));
-    }
-
-    &__head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-  }
-
-  .section-title {
-    margin: 0 0 20px;
-    font-size: 30px;
-    line-height: 1.2;
-    color: var(--secondary-900);
-  }
-
-  .steps {
-    display: grid;
-    gap: 14px;
-  }
-
-  .step-card {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 14px;
-    padding: 18px;
-    border-radius: 22px;
-    border: 1px solid var(--neutral-300);
-    background: color-mix(in srgb, var(--neutral-200) 42%, white);
-
-    &__icon {
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      background: var(--primary-100);
-      flex-shrink: 0;
-    }
-
-    &__title {
-      margin: 0 0 8px;
-      font-size: 20px;
-      color: var(--secondary-900);
-    }
-
-    &__text {
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.6;
-      color: var(--secondary-500);
-    }
-  }
-
-  .stack {
-    display: grid;
-    gap: 16px;
-  }
-
-  .feature-list {
-    margin: 0;
-    padding-left: 20px;
-    display: grid;
-    gap: 10px;
-    color: var(--secondary-500);
-    line-height: 1.6;
-    font-size: 16px;
-  }
-
-  .cta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-
-    &__text {
-      margin: 0;
-      max-width: 720px;
-      font-size: 17px;
-      line-height: 1.6;
-      color: var(--secondary-500);
-    }
-
-    &__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-  }
-
-  @media screen and (max-width: 960px) {
-    .hero {
-      min-height: auto;
-
-      &__wrapper {
-        padding-top: 100px;
-      }
-
-      &__content {
-        padding: 22px;
-      }
-
-      &__title {
-        font-size: 34px;
-      }
-    }
-
-    .section-title {
-      font-size: 26px;
-    }
-
-    .cta {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
-  @media screen and (max-width: 640px) {
-    .hero {
-      &__title {
-        font-size: 28px;
-      }
-
-      &__text {
-        font-size: 16px;
-      }
-
-      &__actions {
-        flex-direction: column;
-      }
-
-      &__btn {
-        width: 100%;
-      }
-    }
-
-    .panel {
-      padding: 18px;
-      border-radius: 22px;
-    }
-
-    .step-card {
-      grid-template-columns: 1fr;
-    }
-
-    .section-title {
-      font-size: 22px;
-    }
-  }
-</style>

@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { Swiper as SwiperInstance } from 'swiper'
-import { FreeMode, Keyboard, Virtual, Zoom } from 'swiper/modules'
+import { FreeMode, Keyboard, Zoom } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import AppModal from '~/common/ui/base/AppModal.vue'
 import { useListingGallery } from '~/modules/Listing/features/listing-gallery'
 import GalleryToolbar from '~/modules/Listing/widgets/gallery/ui/GalleryToolbar.vue'
 import 'swiper/css'
-import 'swiper/css/virtual'
 import 'swiper/css/free-mode'
 import 'swiper/css/zoom'
 
@@ -16,9 +15,8 @@ const title = computed(() => gallery.title.value)
 const activeIndex = ref(0)
 const mainSwiper = ref<SwiperInstance | null>(null)
 const thumbsSwiper = ref<SwiperInstance | null>(null)
-const mainModules = [Virtual, Zoom, Keyboard]
+const mainModules = [Zoom, Keyboard]
 const thumbsModules = [FreeMode]
-const mainVirtual = { enabled: true, addSlidesBefore: 1, addSlidesAfter: 1 }
 
 const modalOpen = computed({
   get: () => gallery.currentPhoto.value.modal,
@@ -28,25 +26,39 @@ const modalOpen = computed({
   }
 })
 
-const startIndex = computed(() => {
-  const photo = gallery.currentPhoto.value
-  return photo.room ? photo.room.photoIndex : photo.index
-})
-
 const swiperKey = computed(
   () => `${gallery.currentPhoto.value.room?.roomId ?? 'listing'}-${photos.value.length}`
 )
 
-function scrollTo(index: number) {
-  activeIndex.value = index
-  mainSwiper.value?.slideTo(index)
-  thumbsSwiper.value?.slideTo(index)
+function openedIndex() {
+  const photo = gallery.currentPhoto.value
+  return photo.room ? photo.room.photoIndex : photo.index
+}
+
+function markLoaded(event: Event) {
+  const image = event.target
+  if (image instanceof HTMLImageElement)
+    image.classList.add('loaded')
+}
+
+function slideMain(index: number) {
+  const swiper = mainSwiper.value
+  const last = photos.value.length - 1
+  if (!swiper || swiper.destroyed || last < 0)
+    return
+
+  const next = Math.min(Math.max(index, 0), last)
+  const result = swiper.slideTo(next, 0) as unknown
+  if (result instanceof Promise)
+    result.catch(() => {})
 }
 
 function onMainSwiper(swiper: SwiperInstance) {
   mainSwiper.value = swiper
-  swiper.slideTo(startIndex.value, 0)
-  activeIndex.value = startIndex.value
+  const index = openedIndex()
+  activeIndex.value = index
+  slideMain(index)
+  thumbsSwiper.value?.slideTo(index, 0)
 }
 
 function onSlideChange(swiper: SwiperInstance) {
@@ -55,12 +67,17 @@ function onSlideChange(swiper: SwiperInstance) {
 }
 
 function closeModal() {
-  if (mainSwiper.value && !gallery.currentPhoto.value.room) {
+  if (mainSwiper.value && !gallery.currentPhoto.value.room)
     gallery.currentPhoto.value.index = mainSwiper.value.activeIndex
-  }
 
   gallery.currentPhoto.value.room = null
   gallery.currentPhoto.value.modal = false
+}
+
+function showPhoto(index: number) {
+  activeIndex.value = index
+  slideMain(index)
+  thumbsSwiper.value?.slideTo(index)
 }
 </script>
 
@@ -74,22 +91,29 @@ function closeModal() {
             :key="`main-${swiperKey}`"
             class="h-full w-full"
             :modules="mainModules"
-            :virtual="mainVirtual"
             :zoom="true"
             :keyboard="{ enabled: true, onlyInViewport: false }"
-            :initial-slide="startIndex"
-            :slides-per-view="1"
             @swiper="onMainSwiper"
             @slide-change="onSlideChange"
           >
             <SwiperSlide
               v-for="(photo, index) in photos"
-              :key="`main-${index}`"
-              :virtual-index="index"
+              :key="photo.id ?? index"
               class="h-full"
             >
               <div class="swiper-zoom-container">
-                <img :src="photo.urlFull" :alt="title">
+                <img
+                  v-if="Math.abs(index - activeIndex) <= 1"
+                  class="gallery-full__img"
+                  :src="photo.urlFull"
+                  :alt="title"
+                  decoding="async"
+                  @load="markLoaded"
+                >
+                <div
+                  v-if="Math.abs(index - activeIndex) <= 1"
+                  class="gallery-full__preloader"
+                />
               </div>
             </SwiperSlide>
           </Swiper>
@@ -97,7 +121,7 @@ function closeModal() {
             type="button"
             aria-label="Предыдущее фото"
             class="absolute top-1/2 left-3 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-secondary-900 shadow-sm"
-            @click="mainSwiper?.slidePrev()"
+            @click="showPhoto(activeIndex - 1)"
           >
             <UIcon name="i-lucide-chevron-left" class="size-5" />
           </button>
@@ -105,11 +129,11 @@ function closeModal() {
             type="button"
             aria-label="Следующее фото"
             class="absolute top-1/2 right-3 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-secondary-900 shadow-sm"
-            @click="mainSwiper?.slideNext()"
+            @click="showPhoto(activeIndex + 1)"
           >
             <UIcon name="i-lucide-chevron-right" class="size-5" />
           </button>
-          <p class="pointer-events-none absolute bottom-3 left-0 z-10 w-full text-center text-sm text-primary-700">
+          <p class="pointer-events-none absolute bottom-3 left-0 z-10 w-full text-center text-sm text-orange-300">
             {{ activeIndex + 1 }} / {{ photos.length }}
           </p>
         </div>
@@ -120,14 +144,20 @@ function closeModal() {
           slides-per-view="auto"
           :space-between="10"
           free-mode
+          watch-slides-progress
           @swiper="thumbsSwiper = $event"
         >
-          <SwiperSlide v-for="(photo, index) in photos" :key="`thumb-${index}`" class="!w-[90px]">
-            <button type="button" class="block py-3" @click="scrollTo(index)">
+          <SwiperSlide
+            v-for="(photo, index) in photos"
+            :key="`thumb-${photo.id ?? index}`"
+            class="!w-[90px]"
+          >
+            <button type="button" class="block py-3" @click="showPhoto(index)">
               <img
-                class="h-[62px] w-[90px] rounded-xl object-cover"
-                :class="index === activeIndex ? 'ring-2 ring-primary-700' : 'ring-2 ring-transparent'"
+                class="h-[62px] w-[90px] rounded-xl object-cover ring-2"
+                :class="index === activeIndex ? 'ring-orange-300' : 'ring-transparent'"
                 :src="photo.urlMin"
+                loading="lazy"
                 alt=""
               >
             </button>
@@ -137,3 +167,40 @@ function closeModal() {
     </div>
   </AppModal>
 </template>
+
+<style scoped>
+.gallery-full__img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.gallery-full__img.loaded {
+  opacity: 1;
+}
+
+.gallery-full__img.loaded + .gallery-full__preloader {
+  display: none;
+}
+
+.gallery-full__preloader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  border: 3px solid rgba(112, 89, 255, 0.25);
+  border-top-color: #7059ff;
+  border-radius: 50%;
+  animation: gallery-full-spin 0.8s linear infinite;
+}
+
+@keyframes gallery-full-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+</style>

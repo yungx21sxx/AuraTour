@@ -42,10 +42,12 @@ const link = computed(() => ({
 
       <div class="flex mb-2 gap-0.5">
         <span class="font-semibold text-secondary-500">
-          от {{ listing.minPrice.toLocaleString('ru-RU') }} ₽
+          {{ listing.minPrice > 0 ? `от ${listing.minPrice.toLocaleString('ru-RU')} ₽` : 'по запросу' }}
         </span>
-        <UIcon name="i-lucide-dot" class="size-6 text-secondary-500" />
-        <span class="text-secondary-500 font-normal leading-6 flex items-center">в сутки</span>
+        <template v-if="listing.minPrice > 0">
+          <UIcon name="i-lucide-dot" class="size-6 text-secondary-500" />
+          <span class="text-secondary-500 font-normal leading-6 flex items-center">в сутки</span>
+        </template>
       </div>
     </div>
   </NuxtLink>

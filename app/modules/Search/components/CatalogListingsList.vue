@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-else class="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+    <div v-else class="grid grid-cols-1 gap-y-4 gap-x-6 md:gap-y-6 md:grid-cols-2 xl:grid-cols-3">
       <ListingItemCatalog
         v-for="item in listings"
         :key="item.id"
